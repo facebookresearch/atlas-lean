@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/games-and-advantages/win-prob-bind-affine.md"}], "id": "af_d0385f0d6478e751496b1bab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.winProb_bind_affine"}}]}

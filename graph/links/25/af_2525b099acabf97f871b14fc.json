@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/indexed-minimum-priority-queue/extract-min-ret.md"}], "id": "af_2525b099acabf97f871b14fc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IndexedMinQueue.extractMin_ret"}}]}

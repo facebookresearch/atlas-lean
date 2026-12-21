@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/sparse-table/level-length.md"}], "id": "af_745321fbcdf18d8016705d93", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SparseTable.level_length"}}]}

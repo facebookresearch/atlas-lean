@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/riemann-stieltjes-and-gauge-integrals/stieltjes-product-integrals/neg.md"}], "id": "af_c65853b4456faa066e6d3925", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.StieltjesProductIntegral.IsControl.neg"}}]}

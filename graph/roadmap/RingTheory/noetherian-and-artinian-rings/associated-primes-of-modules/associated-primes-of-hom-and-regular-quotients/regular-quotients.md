@@ -10,14 +10,14 @@ $$\mathfrak p\in\operatorname{Ass}_R(M/xM)\quad\Longleftrightarrow\quad\mathfrak
 
 - [Noetherian ring](../../noetherian-ring.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
-- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Prime ideal of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
 - [Quotient module](../../../../Algebra/modules/quotient-module.md)
 - [The zero divisors on a module over a Noetherian ring are the elements of its associated primes](../zero-divisors-associated-primes.md), for zero divisors on a module and its associated primes over a Noetherian ring.
 
 ## Proof depends on
 
 - [Associated primes of the module of linear maps](hom-module.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Support of the quotient M/IM of a finitely generated module](../../../modules/support-quotient-by-ideal-times-module.md), for the membership of $\mathfrak p$ in the support of $R/\mathfrak p$.
 
 ## Expansion

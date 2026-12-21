@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/abs-period-expectation-le.md"}], "id": "af_d14dbdd23db32bac06840b51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PublicLotteryRepeatedGame.abs_periodExpectation_le"}}]}

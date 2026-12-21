@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/std-simplex-radial-boundary/rad-denom-pos-of-ne-bary.md"}], "id": "af_1546652b55146c527be4a47c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StdSimplexRadialBoundary.radDenom_pos_of_ne_bary"}}]}

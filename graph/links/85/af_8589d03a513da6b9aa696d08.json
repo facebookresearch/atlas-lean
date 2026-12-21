@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/nerve-homotopies/prod-two-comp-nerve-chain-functor.md"}], "id": "af_8589d03a513da6b9aa696d08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTrans.prod_δ_two_comp_nerveChainFunctor"}}]}

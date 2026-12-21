@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/mathieu23-inverse-galois/render.md"}], "id": "af_9d3f5e77dc0c3158b41436bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Mathieu23InverseGaloisWanted.MagmaPolynomialExpression.render"}}]}

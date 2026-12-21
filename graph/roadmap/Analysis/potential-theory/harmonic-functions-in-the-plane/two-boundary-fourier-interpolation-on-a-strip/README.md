@@ -5,4 +5,5 @@ These pages cover tangential Fourier modes for harmonic functions on a horizonta
 - [Dirichlet traces on a horizontal strip](dirichlet-traces-on-a-horizontal-strip.md)
 - [Matching exponential modes at the two strip boundaries](matching-exponential-modes-at-the-two-strip-boundaries.md)
 - [Two-trace Fourier formula for the strip](two-trace-fourier-formula-for-the-strip.md)
-- [Decay away from the prescribed boundary line](decay-away-from-the-prescribed-boundary-line.md)
+- [Uniform boundedness of the two strip weights](uniform-boundedness-of-the-two-strip-weights.md)
+- [Uniform rapid decay of the strip weights away from their boundary lines](uniform-rapid-decay-of-the-strip-weights.md)

@@ -19,10 +19,19 @@ There are no negative eigenvalues.
 
 ## Expansion
 
-Attach the parity and zero tests for the positive case, and supply the negative-parameter hyperbolic endpoint check: Example 4.1.5 states the exclusion but skips that computation; compare pp. 191–192.
+- Prove that $\cos(-x)=\cos x$ for every real $x$ (Mathlib, `Real.cos_neg`).
+- Prove that $\sin(-x)=-\sin x$ for every real $x$ (Mathlib, `Real.sin_neg`).
+- Prove that $\sin x=0$ if and only if $x=n\pi$ for some integer $n$, for every real $x$ (Mathlib, `Real.sin_eq_zero_iff`).
+- Prove that $\cosh(-x)=\cosh x$ for every real $x$ (Mathlib, `Real.cosh_neg`).
+- Prove that $\sinh(-x)=-\sinh x$ for every real $x$ (Mathlib, `Real.sinh_neg`).
+- Prove that $\sinh x\ne0$ if and only if $x\ne0$, for every real $x$ (Mathlib, `Real.sinh_ne_zero`).
+- Prove that for $\lambda<0$ every solution of $y''+\lambda y=0$ on $[-\pi,\pi]$ has the form $y(t)=A\cosh(\sqrt{-\lambda}\,t)+B\sinh(\sqrt{-\lambda}\,t)$ with real constants $A$ and $B$ (stated without proof in Lebl, 2026, Example 4.1.4, p. 191).
 
 ## Sources
 
 - Mathlib, [cosine parity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L600 "Real.cos_neg"), [sine parity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L591 "Real.sin_neg"), [sine-zero criterion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean#L526 "Real.sin_eq_zero_iff") and [hyperbolic sine nonvanishing](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/DerivHyp.lean#L410 "Real.sinh_ne_zero").
 
 - Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., v6.11, §4.1.2, (4.3), p. 190, and Example 4.1.5, p. 192, for the periodic spectrum and eigenspaces. For positive parameter the derivative-matching check is posed as an exercise in the example; the negative case is stated without repeating the calculation.
+- Jiří Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*, sixth edition, version 6.12 (2026), read; the step locators follow this version.
+
+- Mathlib, [hyperbolic cosine parity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L771 "Real.cosh_neg") and [hyperbolic sine parity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L756 "Real.sinh_neg").

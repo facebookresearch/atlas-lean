@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/kramers-wannier/kramers-wannier-duality-for-finite-planar-subgra/kwg-subdiv-graph.md"}], "id": "af_0593a8c7ff0bfa2bbbfab4ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Ising.kwg_subdivGraph"}}]}

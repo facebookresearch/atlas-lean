@@ -66,6 +66,36 @@ private theorem cons_append_eq_comp {A : Type*} {n p : ℕ} (a : A)
         (Fin.natAdd n j).castSucc from Nat.le_add_right n j.val)]
       simp only [Fin.succ_natAdd, Fin.append_right, Fin.cons_succ]
 
+/-- For strictly increasing negative and positive blocks with positive multiplicities totalling
+`h`, inserting zero between them with multiplicity `h - α - β` gives a strictly increasing
+tuple whose generalized `(h - β)`-fold sumset is the bounded subsequence sumset, provided
+`1 ≤ α` and `α + β < h`. -/
+public theorem mixedSign_padding {n p : ℕ} {c : Fin n → ℤ} {d : Fin p → ℤ}
+    (hc : StrictMono c) (hcneg : ∀ i, c i < 0) (hd : StrictMono d) (hdpos : ∀ j, 0 < d j)
+    {tn : Fin n → ℕ} {tp : Fin p → ℕ} (htn : ∀ i, 0 < tn i) (htp : ∀ j, 0 < tp j)
+    {h α β : ℕ} (hh : h = ∑ i, tn i + ∑ j, tp j) (hα : 1 ≤ α) (hαβ : α + β + 1 ≤ h) :
+    StrictMono (Fin.append c (Fin.cons 0 d)) ∧
+      boundedSubsequenceSums α β (repetitionSequence c tn + repetitionSequence d tp) =
+        generalizedHFoldSumset (Fin.append c (Fin.cons 0 d))
+          (Fin.append tn (Fin.cons (h - α - β) tp)) (h - β) := by
+  refine ⟨strictMono_append hc (Fin.strictMono_cons.2 ⟨hdpos, hd⟩)
+    (fun i j => Fin.cases (hcneg i) (fun j => (hcneg i).trans (hdpos j)) j), ?_⟩
+  have hmono := strictMono_append hc hd fun i j => (hcneg i).trans (hdpos j)
+  have hnonzero (i : Fin (n + p)) : Fin.append c d i ≠ 0 := by
+    refine Fin.addCases (fun j => ?_) (fun j => ?_) i
+    · simpa only [Fin.append_left] using (hcneg j).ne
+    · simpa only [Fin.append_right] using (hdpos j).ne'
+  have ht (i : Fin (n + p)) : 0 < Fin.append tn tp i := by
+    refine Fin.addCases (fun j => ?_) (fun j => ?_) i
+    · simpa only [Fin.append_left] using htn j
+    · simpa only [Fin.append_right] using htp j
+  have hsum : h = ∑ i, Fin.append tn tp i := by
+    simpa only [Fin.sum_univ_add, Fin.append_left, Fin.append_right] using hh
+  rw [← repetitionSequence_append,
+    boundedSubsequenceSums_eq_generalizedHFoldSumset_of_zero_not_mem _ hmono.injective hnonzero
+      _ ht h hsum α β hα hαβ,
+    cons_append_eq_comp, cons_append_eq_comp, generalizedHFoldSumset_comp_perm]
+
 /-- **Lower bound for bounded subsequence sums of a mixed-sign sequence.** Let $1 \le n \le p$, let
 $t_0, \dots, t_{n-1}$ and $t_{n+1}, \dots, t_{n+p}$ be positive integers, let $h$ be their sum,
 and let $\alpha, \beta$ be natural numbers with $1 \le \alpha$ and $\alpha + \beta \le h - 1$.
@@ -104,32 +134,13 @@ public theorem card_boundedSubsequenceSums_ge_mixedSign {n p : ℕ} (hn : 1 ≤ 
     simp only [r, Fin.sum_univ_add, Fin.sum_univ_succ, Fin.append_left, Fin.append_right,
       Fin.cons_zero, Fin.cons_succ]
     omega
-  have hrewrite (c : Fin n → ℤ) (d : Fin p → ℤ) (hc : StrictMono c) (hcneg : ∀ i, c i < 0)
-      (hd : StrictMono d) (hdpos : ∀ j, 0 < d j) :
-      boundedSubsequenceSums α β (repetitionSequence c tn + repetitionSequence d tp) =
-        generalizedHFoldSumset (Fin.append c (Fin.cons 0 d)) r (h - β) := by
-    have hmono := strictMono_append hc hd fun i j => (hcneg i).trans (hdpos j)
-    have hnonzero (i : Fin (n + p)) : Fin.append c d i ≠ 0 := by
-      refine Fin.addCases (fun j => ?_) (fun j => ?_) i
-      · simpa only [Fin.append_left] using (hcneg j).ne
-      · simpa only [Fin.append_right] using (hdpos j).ne'
-    have ht (i : Fin (n + p)) : 0 < Fin.append tn tp i := by
-      refine Fin.addCases (fun j => ?_) (fun j => ?_) i
-      · simpa only [Fin.append_left] using htn j
-      · simpa only [Fin.append_right] using htp j
-    have hsum : h = ∑ i, Fin.append tn tp i := by
-      simpa only [Fin.sum_univ_add, Fin.append_left, Fin.append_right] using hh
-    rw [← repetitionSequence_append,
-      boundedSubsequenceSums_eq_generalizedHFoldSumset_of_zero_not_mem _ hmono.injective hnonzero
-        _ ht h hsum α β hα hαβ,
-      cons_append_eq_comp, cons_append_eq_comp, generalizedHFoldSumset_comp_perm]
   obtain ⟨hlower, a, ha, heq⟩ :=
     yangChen_card_generalizedHFoldSumset_ge r hr (h - β) (by omega) hcap
   constructor
   · intro c d hc hcneg hd hdpos
-    rw [hrewrite c d hc hcneg hd hdpos]
-    exact hlower _ (strictMono_append hc (Fin.strictMono_cons.2 ⟨hdpos, hd⟩)
-      fun i j => Fin.cases (hcneg i) (fun j => (hcneg i).trans (hdpos j)) j)
+    obtain ⟨hmono, he⟩ := mixedSign_padding hc hcneg hd hdpos htn htp hh hα hαβ
+    rw [he]
+    exact hlower _ hmono
   · let z := Fin.natAdd n (0 : Fin (p + 1))
     let c (i : Fin n) := a (i.castAdd (p + 1)) - a z
     let d (j : Fin p) := a (Fin.natAdd n j.succ) - a z
@@ -149,7 +160,8 @@ public theorem card_boundedSubsequenceSums_ge_mixedSign {n p : ℕ} (hn : 1 ≤ 
         · simp [z]
         · simp [d]
     refine ⟨c, d, hc, hcneg, hd, hdpos, ?_⟩
-    rw [hrewrite c d hc hcneg hd hdpos, hshift, card_generalizedHFoldSumset_sub_const]
+    rw [(mixedSign_padding hc hcneg hd hdpos htn htp hh hα hαβ).2, hshift,
+      card_generalizedHFoldSumset_sub_const]
     exact heq
 
 end MetaMathlibExt

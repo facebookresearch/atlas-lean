@@ -8,4 +8,3 @@ Safety of discrete-time and hybrid control systems: closed-loop composition and 
 - [Human-in-the-loop controller model](human-in-the-loop-controller-model.md)
 - [Conditional correctness of prescient advisories (safety case)](conditional-correctness-of-prescient-advisories.md)
 - [Human-in-the-loop control](human-in-the-loop-control/README.md)
-- [The safe backward image of a backup-invariant set is invariant under the backup law](safe-backward-image-backup-invariant.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lattice-based-folding-schemes/ajtai-relaxed-binding.md"}], "id": "af_a1e1967b90550fabd95146a8", "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.LatticeFolding.ajtaiRelaxedBinding"}}]}

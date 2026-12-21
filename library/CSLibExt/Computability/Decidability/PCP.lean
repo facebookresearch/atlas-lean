@@ -96,12 +96,6 @@ def MPCP (P : List (Domino α)) : Prop :=
 domino of $P$ has a nonempty top word and a nonempty bottom word. -/
 def NonemptyWords (P : List (Domino α)) : Prop := ∀ d ∈ P, d.1 ≠ [] ∧ d.2 ≠ []
 
-theorem top_append (s s' : List (Domino α)) : top (s ++ s') = top s ++ top s' :=
-  List.flatMap_append
-
-theorem bottom_append (s s' : List (Domino α)) : bottom (s ++ s') = bottom s ++ bottom s' :=
-  List.flatMap_append
-
 @[simp] theorem top_cons (d : Domino α) (s : List (Domino α)) : top (d :: s) = d.1 ++ top s :=
   List.flatMap_cons
 
@@ -287,9 +281,10 @@ theorem pcp_toPCP_of_mpcp {P : List (Domino α)} (h : MPCP P) : PCP (toPCP P) :=
       · exact Or.inr (Or.inl ⟨e', hmem e' (List.mem_cons_of_mem _ he'), rfl⟩)
       · exact Or.inr (Or.inr rfl)
     · simp only [top_cons, bottom_cons] at heq
-      simp only [top_cons, bottom_cons, top_append, bottom_append, top_map_mapDomino,
-        bottom_map_mapDomino, startDomino, endDomino, top_cons, bottom_cons, top_nil,
-        bottom_nil, List.append_nil]
+      simp only [top_cons, bottom_cons]
+      rw [top, bottom, List.flatMap_append, List.flatMap_append, ← top, ← bottom]
+      simp only [top_map_mapDomino, bottom_map_mapDomino, startDomino, endDomino,
+        List.flatMap_cons, List.flatMap_nil, List.append_nil]
       have hT : starBefore d.1 ++ starBefore (top s) = starBefore (d.1 ++ top s) :=
         (List.flatMap_append).symm
       have hB : starAfter d.2 ++ starAfter (bottom s) = starAfter (d.2 ++ bottom s) :=

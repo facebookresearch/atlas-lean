@@ -64,6 +64,8 @@ satisfy the first-step recursion, which passes to the limit by monotone converge
 * J. R. Norris, *Markov Chains*, Cambridge University Press, 1997, §2.6 and §3.3.
 -/
 
+open ProbabilityTheory.IsRateMatrix (ctmc_map_first)
+
 @[expose] public section
 
 open Finset MeasureTheory Filter Topology Matrix
@@ -218,16 +220,6 @@ private lemma measurable_hitTrunc [MeasurableSpace ι] [DiscreteMeasurableSpace 
     · rw [show hitTrunc Q A (n + 1) i = _ from funext (hitTrunc_succ_of_notMem hi n)]
       exact (measurable_ctmcHoldingTime i 0).add (measurable_comp_first i ih)
 
-private lemma measurable_shift_tail [MeasurableSpace ι] (n : ℕ) :
-    Measurable[⨆ k ∈ Set.Ici n,
-      MeasurableSpace.comap (fun ω : ℕ → (ι → ι) × ℝ => ω k) inferInstance] (ctmcShift n) := by
-  rw [measurable_iff_comap_le, MeasurableSpace.pi, MeasurableSpace.comap_iSup]
-  refine iSup_le fun j => ?_
-  rw [MeasurableSpace.comap_comp]
-  exact le_iSup₂ (f := fun k (_ : k ∈ Set.Ici n) =>
-    MeasurableSpace.comap (fun ω : ℕ → (ι → ι) × ℝ => ω k) inferInstance) (n + j)
-    (Set.mem_Ici.mpr (Nat.le_add_right n j))
-
 end Path
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {Q : Matrix ι ι ℝ}
@@ -247,40 +239,6 @@ private lemma neg_diag_pos (hQ : IsRateMatrix Q) {i : ι} (hq : Q i i ≠ 0) : 0
 section Step
 
 variable [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
-
-omit [DiscreteMeasurableSpace ι] in
-private lemma step_indep (hQ : IsRateMatrix Q) (n : ℕ) :
-    Indep (⨆ k ∈ Set.Iio n, MeasurableSpace.comap (fun ω : ℕ → (ι → ι) × ℝ => ω k) inferInstance)
-      (⨆ k ∈ Set.Ici n, MeasurableSpace.comap (fun ω : ℕ → (ι → ι) × ℝ => ω k) inferInstance)
-      (ctmcInputMeasure hQ) := by
-  have h := iIndepFun_infinitePi (P := fun _ : ℕ => ctmcStepMeasure hQ)
-    (X := fun _ x => x) (fun _ => measurable_id)
-  rw [iIndepFun_iff_iIndep] at h
-  refine indep_iSup_of_disjoint (fun k => (measurable_pi_apply k).comap_le) h ?_
-  exact Set.disjoint_left.mpr fun k hk hk' => absurd (Set.mem_Iio.mp hk) (not_lt.mpr hk')
-
-omit [DiscreteMeasurableSpace ι] in
-/-- Under the law of the steps, the first step is independent of the shifted steps, which have
-the same law. -/
-private lemma map_first_shift (hQ : IsRateMatrix Q) :
-    (ctmcInputMeasure hQ).map (fun ω => (ω 0, ctmcShift 1 ω)) =
-      (ctmcStepMeasure hQ).prod (ctmcInputMeasure hQ) := by
-  have hsh : Measurable (ctmcShift (ι := ι) 1) :=
-    Measurable.of_eval fun j => measurable_pi_apply (1 + j)
-  have hind : IndepFun (fun ω : ℕ → (ι → ι) × ℝ => ω 0) (ctmcShift 1) (ctmcInputMeasure hQ) := by
-    rw [IndepFun_iff_Indep]
-    refine indep_of_indep_of_le_right (indep_of_indep_of_le_left (step_indep hQ 1) ?_)
-      (measurable_shift_tail 1).comap_le
-    exact le_iSup₂ (f := fun k (_ : k ∈ Set.Iio 1) =>
-      MeasurableSpace.comap (fun ω : ℕ → (ι → ι) × ℝ => ω k) inferInstance) 0
-      (Set.mem_Iio.mpr Nat.zero_lt_one)
-  have hmap : (ctmcInputMeasure hQ).map (ctmcShift 1) = ctmcInputMeasure hQ :=
-    Measure.map_infinitePi_infinitePi_of_inj (P := fun _ : ℕ => ctmcStepMeasure hQ)
-      (f := fun j => 1 + j) (add_right_injective 1)
-  rw [(indepFun_iff_map_prod_eq_prod_map_map (measurable_pi_apply 0).aemeasurable
-    hsh.aemeasurable).1 hind, hmap]
-  congr 1
-  exact Measure.infinitePi_map_eval _ 0
 
 /-- **First-step integral**: the first step `(ξ, E)` is independent of the shifted steps, `ξ i`
 has law row `i` of the jump matrix, and the clock `E` has law `expMeasure 1`. -/
@@ -312,7 +270,7 @@ private lemma lintegral_step (hQ : IsRateMatrix Q) (i : ι) {ψ : ℝ → ℝ≥
       = ∫⁻ p, ψ p.1.2 * G (p.1.1 i) p.2 ∂(μ.map fun ω => (ω 0, ctmcShift 1 ω)) :=
         (lintegral_map hF hg).symm
     _ = ∫⁻ a, ∫⁻ ω, ψ a.2 * G (a.1 i) ω ∂μ ∂ctmcStepMeasure hQ := by
-        rw [map_first_shift, lintegral_prod _ hF.aemeasurable]
+        rw [ctmc_map_first, lintegral_prod _ hF.aemeasurable]
     _ = ∫⁻ a, ψ a.2 * K (a.1 i) ∂ctmcStepMeasure hQ := by
         refine lintegral_congr fun a => ?_
         exact lintegral_const_mul _ (hG _)

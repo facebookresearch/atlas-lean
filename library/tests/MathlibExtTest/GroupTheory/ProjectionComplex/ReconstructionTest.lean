@@ -44,7 +44,8 @@ private theorem zeroProjection_reconstructs :
     have hle : d y 0 1 ≤ 0 := by
       simpa [zeroProjection] using (hclose y 0 1 hy0.symm hy1.symm).2
     exact (not_lt_of_ge hle) hlarge
-  refine ⟨d, by simpa using hd, (projectionGraph_adj d 0 0 1).mpr ⟨by decide, Or.inl hEmpty⟩, ?_⟩
+  refine ⟨d, by simpa using hd,
+    (SimpleGraph.fromRel_adj _ 0 1).mpr ⟨by decide, Or.inl hEmpty⟩, ?_⟩
   simpa using hqt 0 (by simp)
 
 private theorem zeroProjection_vertexMetric :
@@ -93,7 +94,7 @@ private theorem threshold_is_strict :
 private theorem large_projections_can_remove_edges :
     ¬ (projectionGraph (fun (_ _ _ : Fin 3) => (1 : ℝ≥0∞)) 0).Adj 0 1 := by
   intro h
-  rcases ((projectionGraph_adj _ _ _ _).mp h).2 with h | h
+  rcases ((SimpleGraph.fromRel_adj _ _ _).mp h).2 with h | h
   · have hm : (2 : Fin 3) ∈ largeProjections (fun _ _ _ => (1 : ℝ≥0∞)) 0 0 1 :=
       mem_largeProjections.mpr ⟨by decide, by decide, zero_lt_one⟩
     exact (Set.notMem_empty 2) (h ▸ hm)

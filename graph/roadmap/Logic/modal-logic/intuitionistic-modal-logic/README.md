@@ -20,9 +20,16 @@ Constructive K (CK) and Intuitionistic K (IK) extend [intuitionistic proposition
 - [Soundness and strong completeness of the CK axiom extensions](ck-extension-soundness-and-completeness.md)
 - [Soundness and completeness of IK](ik-soundness-and-completeness.md)
 
+## Cut-free proofs in CK
+
+- [Cut-free derivations in LCK](lck-derivations.md)
+- [Soundness and completeness of LCK for CK theorems](lck-ck-equivalence.md)
+- [Diamond-freeness in cut-free LCK derivations](lck-subformula.md)
+- [Diamond-free LCK inferences in the box-only system](lck-box-steps.md)
+
 ## Box-only theorems
 
-- [Conservativity of CK over the box-only system](ck-box-fragment.md)
+- [Conservativity of CK over the box-only system](ck-box-conservativity.md)
 - [Conservativity over the box-only system](box-fragment-conservativity.md)
 
 ## Other characterizations of IK

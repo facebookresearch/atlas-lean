@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/functoriality/completed-left-operator-mul.md"}], "id": "af_8d210d3aae5bb57864aa844d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.completedLeftOperator_mul"}}]}

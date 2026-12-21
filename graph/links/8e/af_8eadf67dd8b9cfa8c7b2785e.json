@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/sweep-line-segment-intersection-detection/pairwise-lt-of-pairwise-lt.md"}], "id": "af_8eadf67dd8b9cfa8c7b2785e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.AnySegments.pairwise_lt_of_pairwise_lt"}}]}

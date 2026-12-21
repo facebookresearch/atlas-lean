@@ -88,7 +88,7 @@ zero. Both integrals of $g(x/n)$ on $[0,n]$, with weights $(1+x/n)^{-n}$ and $(1
 converge to $L$ as the integer $n$ tends to infinity. No value of $g(0)$ is prescribed.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
-Exercises 7.13–7.14, p. 65. -/
+Exercises 7.13–7.14, p. 65 (not read; unverified). -/
 theorem binomial_kernel_integrals_tendsto_right_limit {g : ℝ → ℝ} {L M : ℝ} (hg : Measurable g)
     (hb : ∀ y ∈ Ioc (0 : ℝ) 1, |g y| ≤ M) (hlim : Tendsto g (𝓝[>] 0) (𝓝 L)) :
     Tendsto (fun n : ℕ ↦ ∫ x in (0 : ℝ)..n, ((1 + x / n) ^ n)⁻¹ * g (x / n)) atTop (𝓝 L) ∧
@@ -116,7 +116,7 @@ integral, by $(1-x/n)^n$. Both Bochner interval integrals tend to $\log 3$ as th
 $n\to\infty$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
-Exercises 7.13–7.14, p. 65. -/
+Exercises 7.13–7.14, p. 65 (not read; unverified). -/
 theorem binomial_kernel_integrals_log_two_add_cos :
     Tendsto (fun n : ℕ ↦ ∫ x in (0 : ℝ)..n,
       ((1 + x / n) ^ n)⁻¹ * log (2 + cos (x / n))) atTop (𝓝 (log 3)) ∧

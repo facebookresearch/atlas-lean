@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/holomorphic-covering-maps/unrestricted-continuation-of-inverse-branches.md"}], "id": "af_d99efdfc9ca40bb3e8e5993d", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "IsCoveringMap.liftPath_lifts", "relation": "variant"}]}}}

@@ -18,7 +18,7 @@ $$
 
 ## Depends on
 
-- [Delta domains](../../singularity-analysis/transfer-theorems/delta-domain.md)
+- [Delta domains](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/delta-domain.md)
 - [Coefficient profiles for fractional singularities](fractional-singularity-coefficient-profiles.md)
 
 ## Proof depends on

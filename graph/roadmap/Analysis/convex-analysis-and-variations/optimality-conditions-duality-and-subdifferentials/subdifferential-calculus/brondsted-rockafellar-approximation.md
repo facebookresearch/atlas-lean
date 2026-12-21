@@ -19,7 +19,7 @@ takes a maximal chain above $x$ by Zorn's lemma, uses completeness and lower sem
 
 ## Proof depends on
 
-- [Zorn's lemma](../../../../Order/ordered-sets/zorns-lemma.md)
+- [Zorn's lemma](../../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md)
 - [Hahn–Banach separation of an open convex set from a disjoint convex set](../../../banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-separation.md)
 
 ## Sources

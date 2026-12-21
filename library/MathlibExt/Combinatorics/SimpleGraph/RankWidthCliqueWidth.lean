@@ -199,7 +199,7 @@ private theorem collapse (r : Fin k → Fin k) (hr : ∀ i, r (r i) = r i)
   simpa [Function.comp_def] using aux Finset.univ
 
 /-- Coarsening the partition into label classes is possible within the same palette. -/
-private theorem coarsen (h : CWExpressible k V G l) (hm : ∀ x y, l x = l y → m x = m y) :
+theorem coarsen (h : CWExpressible k V G l) (hm : ∀ x y, l x = l y → m x = m y) :
     CWExpressible k V G m := by
   classical
   -- Collapse each new class onto one old label, then permute the representatives.
@@ -229,7 +229,7 @@ private theorem coarsen (h : CWExpressible k V G l) (hm : ∀ x y, l x = l y →
   exact ((congrArg p (hr x)).trans (hp ⟨m x, x, rfl⟩)).symm
 
 /-- Add a finite family of joins, one for each selected pair of distinct labels. -/
-private theorem join_pairs (h : CWExpressible k V G l) (s : Finset (Fin k × Fin k))
+theorem join_pairs (h : CWExpressible k V G l) (s : Finset (Fin k × Fin k))
     (hs : ∀ p ∈ s, p.1 ≠ p.2) :
     CWExpressible k V (G ⊔ fromRel (fun x y => (l x, l y) ∈ s)) l := by
   induction s using Finset.induction_on with

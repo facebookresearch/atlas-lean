@@ -1,8 +1,15 @@
 # Meromorphic continuation of the gamma function
 
-These pages cover the two pieces of Euler’s integral split at one, the resulting series and integral representation, and the residues of the gamma function.
+The complex gamma function $\Gamma:\mathbb C\to\mathbb C$ is meromorphic at every point: near each $z_0$, some nonnegative integral power of $z-z_0$ removes the local singularity (the resulting function is analytic there).
 
-- [The upper tail of the gamma integral is entire](entire-upper-tail-of-the-gamma-integral.md)
-- [Series for the gamma integral from zero to one](series-for-the-gamma-integral-from-zero-to-one.md)
-- [A series and integral representation of the gamma function](series-and-integral-representation-of-the-gamma-function.md)
-- [Residues of gamma at the nonpositive integers](residues-of-gamma-at-the-nonpositive-integers.md)
+## Idea
+
+Meromorphicity permits poles instead of requiring analyticity at every point. A point value assigned by a total-function convention does not remove the distinction between a pole and an analytic point.
+
+## Statements
+
+- [The complex gamma function is globally meromorphic](the-complex-gamma-function-is-globally-meromorph.md) (`Meromorphic.Gamma`)
+- [The upper tail of the gamma integral is entire](entire-upper-tail-of-the-gamma-integral.md): the upper-tail term in the split Euler integral.
+- [Series for the gamma integral from zero to one](series-for-the-gamma-integral-from-zero-to-one.md): the series for the lower part of the integral on the right half-plane.
+- [A series and integral representation of the gamma function](series-and-integral-representation-of-the-gamma-function.md): a stronger statement giving the continuation by an explicit series and integral.
+- [Residues of gamma at the nonpositive integers](residues-of-gamma-at-the-nonpositive-integers.md): a stronger statement identifying the simple poles and their residues.

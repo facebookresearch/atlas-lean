@@ -71,10 +71,6 @@ theorem degreeFiltration_mono : Monotone (degreeFiltration R L) := by
   rintro a ⟨xs, hxs, rfl⟩
   exact ⟨xs, hxs.trans hpq, rfl⟩
 
-theorem one_mem_degreeFiltration (p : ℕ) :
-    (1 : UniversalEnvelopingAlgebra R L) ∈ degreeFiltration R L p :=
-  Submodule.subset_span ⟨[], Nat.zero_le p, word_nil R L⟩
-
 theorem ι_mem_degreeFiltration (x : L) :
     ι R x ∈ degreeFiltration R L 1 :=
   Submodule.subset_span ⟨[x], le_refl 1, by simp [word_cons, word_nil]⟩
@@ -101,7 +97,8 @@ theorem degreeFiltration_zero :
 theorem algebraMap_mem_degreeFiltration (p : ℕ) (r : R) :
     algebraMap R (UniversalEnvelopingAlgebra R L) r ∈ degreeFiltration R L p := by
   rw [Algebra.algebraMap_eq_smul_one]
-  exact (degreeFiltration R L p).smul_mem r (one_mem_degreeFiltration R L p)
+  exact (degreeFiltration R L p).smul_mem r
+    (Submodule.subset_span ⟨[], Nat.zero_le p, word_nil R L⟩)
 
 /-- For a commutative ring R and an R-Lie algebra L, if
 a ∈ F_p and b ∈ F_q in the word-length filtration of U_R(L),
