@@ -133,7 +133,7 @@ lemma differential_boundaryPrimitive_read :
     simp only [differential, Category.assoc, biprod.inr_snd_assoc,
       biprod.inl_fst_assoc, biprod.inl_fst]
   have h₁ := congrArg (fun f : B ⟶ B => f (1 : ℤ)) h
-  simpa only [boundaryPrimitive, ModuleCat.comp_apply, ModuleCat.id_apply] using h₁
+  exact h₁
 
 /-- The displayed differential is nonzero.
 
@@ -183,8 +183,7 @@ lemma differential_homologyOne : differential homologyOne = 0 := by
   have h : ((biprod.inr : B ⟶ Z) ≫ (biprod.inl : Z ⟶ X)) ≫ differential = 0 := by
     simp only [differential, Category.assoc, biprod.inl_snd_assoc, comp_zero, zero_comp]
   have hh := congrArg (fun f : B ⟶ X => f (1 : ℤ)) h
-  simpa only [homologyOne, ModuleCat.comp_apply, ModuleCat.hom_zero,
-    LinearMap.zero_apply] using hh
+  exact hh
 
 /-- The homology projection reads the chosen homology representative as one.
 
@@ -195,7 +194,7 @@ lemma homologyProjection_homologyOne : row.homologyProjection.f 0 homologyOne = 
     simp only [Category.assoc, biprod.inl_fst_assoc, biprod.inr_snd]
   have hh := congrArg (fun f : B ⟶ B => f (1 : ℤ)) h
   change ((biprod.fst : X ⟶ Z) ≫ (biprod.snd : Z ⟶ B)) homologyOne = 1
-  simpa only [homologyOne, ModuleCat.comp_apply, ModuleCat.id_apply] using hh
+  exact hh
 
 /-- The differential followed by the homology projection is zero.
 
@@ -212,7 +211,7 @@ lemma differential_ne_homologyOne (x : X) : differential x ≠ homologyOne := by
   have hh := congrArg (fun y : X => row.homologyProjection.f 0 y) h
   have hz := congrArg (fun f : X ⟶ B => f x) differential_comp_homologyProjection
   have hz' : row.homologyProjection.f 0 (differential x) = 0 := by
-    simpa only [ModuleCat.comp_apply, ModuleCat.hom_zero, LinearMap.zero_apply] using hz
+    exact hz
   rw [hz', homologyProjection_homologyOne] at hh
   exact (by decide : (0 : ℤ) ≠ 1) hh
 
@@ -230,9 +229,10 @@ lemma differential_returnedPrimitive :
   have h := row.homotopyIdProjectionSection.comm 0
   rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel 0 1 from by decide),
     prevD_eq _ (show (ComplexShape.up ℤ).Rel (-1) 0 from by decide)] at h
-  change 𝟙 X = differential ≫ row.homotopyIdProjectionSection.hom 1 0 +
-    row.homotopyIdProjectionSection.hom 0 (-1) ≫ differential +
-      row.homologyProjection.f 0 ≫ row.homologySection.f 0 at h
+  change (𝟙 X : X ⟶ X) =
+    (show X ⟶ X from differential ≫ row.homotopyIdProjectionSection.hom 1 0) +
+    (show X ⟶ X from row.homotopyIdProjectionSection.hom 0 (-1) ≫ differential) +
+    (show X ⟶ X from row.homologyProjection.f 0 ≫ row.homologySection.f 0) at h
   have hp := congrArg (fun f : X ⟶ X => differential ≫ f) h
   simp only [Preadditive.comp_add, Category.comp_id, Category.assoc] at hp
   rw [← Category.assoc differential differential _, differential_square_zero,
@@ -240,7 +240,7 @@ lemma differential_returnedPrimitive :
     differential_comp_homologyProjection, zero_comp] at hp
   simp only [zero_add, add_zero] at hp
   have he := congrArg (fun f : X ⟶ X => f boundaryPrimitive) hp
-  simpa only [returnedPrimitive, ModuleCat.comp_apply] using he.symm
+  exact he.symm
 
 /-- The unbounded integer complex is K-projective.
 
@@ -248,7 +248,7 @@ Source: derived here. -/
 lemma complex_isKProjective : complex.IsKProjective := by
   let M := ((zeroDifferentialFunctor (ComplexShape.up ℤ)).obj row.H)
   letI : ∀ i, Projective (M.X i) := fun _ => by change Projective B; infer_instance
-  letI : M.IsKProjective :=
+  letI : CochainComplex.IsKProjective M :=
     CochainComplex.isKProjective_of_projective_of_zeroDifferentials M (fun _ _ => rfl)
   exact row.homotopyEquiv.symm.isKProjective
 
@@ -297,7 +297,7 @@ def doubleB : B ⟶ B := 𝟙 B + 𝟙 B
 Source: derived here. -/
 lemma doubleB_mono : Mono doubleB :=
   (ModuleCat.mono_iff_injective doubleB).mpr (by
-    intro x y h
+    intro (x : ℤ) (y : ℤ) h
     change x + x = y + y at h
     omega)
 
@@ -306,7 +306,7 @@ lemma doubleB_mono : Mono doubleB :=
 Source: derived here. -/
 lemma doubleB_not_epi : ¬ Epi doubleB := by
   intro h
-  obtain ⟨x, hx⟩ := (ModuleCat.epi_iff_surjective doubleB).mp h (1 : ℤ)
+  obtain ⟨(x : ℤ), hx⟩ := (ModuleCat.epi_iff_surjective doubleB).mp h (1 : ℤ)
   change x + x = 1 at hx
   omega
 
@@ -340,11 +340,17 @@ abbrev modTwo : ModuleCat ℤ := ModuleCat.of ℤ (ZMod 2)
 Source: derived here. -/
 def tensorModTwo : ModuleCat ℤ ⥤ ModuleCat ℤ := MonoidalCategory.tensorLeft modTwo
 
+/-- Native tensoring supplies the coefficient functor's additive structure. -/
+instance tensorModTwo_additive : tensorModTwo.Additive :=
+  inferInstanceAs (MonoidalCategory.tensorLeft modTwo).Additive
+
 /-- Every element of the tensor coefficient image has double zero.
 
 Source: derived here. -/
 lemma tensorModTwo_double_zero (A : ModuleCat ℤ) (x : tensorModTwo.obj A) : x + x = 0 := by
-  change (x : ZMod 2 ⊗[ℤ] A) + x = 0
+  revert x
+  change ∀ x : ZMod 2 ⊗[ℤ] A, x + x = 0
+  intro x
   induction x using TensorProduct.inductionOn with
   | tmul n a =>
       have hn : n + n = 0 := by
