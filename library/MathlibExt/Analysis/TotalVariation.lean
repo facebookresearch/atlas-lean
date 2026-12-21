@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -45,13 +44,18 @@ Functions_, rev. ed., CRC Press, 2015, Section 5.1
 of Bounded Variation and Free Discontinuity Problems_, Oxford University Press, 2000,
 Section 3.1
 (https://global.oup.com/academic/product/functions-of-bounded-variation-and-free-discontinuity-problems-9780198502456). -/
-def_wanted totalVariation (d : ℕ) (_hd : 1 ≤ d)
+noncomputable def totalVariation (d : ℕ) (_hd : 1 ≤ d)
     (Ω : Set (EuclideanSpace ℝ (Fin d))) (_hΩ : IsOpen Ω) (_hne : Ω.Nonempty)
     (u : EuclideanSpace ℝ (Fin d) → ℝ) (_hu : MemLp u 1 (volume.restrict Ω)) :
     {p : ℝ≥0∞ × Prop //
       p.1 = ⨆ φ : {φ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) //
           ContDiff ℝ 1 φ ∧ HasCompactSupport φ ∧ tsupport φ ⊆ Ω ∧ ∀ x, ‖φ x‖ ≤ 1},
         ENNReal.ofReal (∫ x, u x * divergence φ.val x ∂(volume.restrict Ω)) ∧
-      (p.2 ↔ p.1 < ⊤)}
+      (p.2 ↔ p.1 < ⊤)} :=
+  let tv : ℝ≥0∞ :=
+    ⨆ φ : {φ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) //
+        ContDiff ℝ 1 φ ∧ HasCompactSupport φ ∧ tsupport φ ⊆ Ω ∧ ∀ x, ‖φ x‖ ≤ 1},
+      ENNReal.ofReal (∫ x, u x * divergence φ.val x ∂(volume.restrict Ω))
+  ⟨(tv, tv < ⊤), rfl, Iff.rfl⟩
 
 end WantedExt.Analysis.TotalVariationWanted
