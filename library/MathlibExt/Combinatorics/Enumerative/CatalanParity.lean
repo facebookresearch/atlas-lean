@@ -150,7 +150,7 @@ private lemma digits_two_sum_eq_one_of_pow (a : ℕ) :
   rw [hdig, List.sum_append]
   simp
 
-private lemma pow_two_of_digits_sum_eq_one (m : ℕ) (_hm : m ≠ 0)
+private lemma pow_two_of_digits_sum_eq_one (m : ℕ)
     (hsum : (Nat.digits 2 m).sum = 1) : ∃ a, m = 2 ^ a := by
   have hall : ∀ d ∈ Nat.digits 2 m, d < 2 :=
     fun d hd => Nat.digits_lt_base (by norm_num) hd
@@ -182,7 +182,7 @@ theorem catalan_odd_iff (n : ℕ) :
   · intro h0
     have hvn : padicValNat 2 (n + 1) = (Nat.digits 2 n).sum := by omega
     have hs1 : (Nat.digits 2 (n + 1)).sum = 1 := by omega
-    obtain ⟨a, ha⟩ := pow_two_of_digits_sum_eq_one (n + 1) (by omega) hs1
+    obtain ⟨a, ha⟩ := pow_two_of_digits_sum_eq_one (n + 1) hs1
     exact ⟨a, by omega⟩
   · rintro ⟨a, rfl⟩
     have hpos : 0 < 2 ^ a := Nat.pow_pos (by norm_num)
@@ -216,7 +216,7 @@ public theorem four_not_dvd_central_binom_iff {n : ℕ} (hn : 0 < n) :
   change ¬ 2^2 ∣ n.centralBinom ↔ _
   rw [pow_dvd_cbin]
   have h := (pow_dvd_cbin 1 n).mp (Nat.two_dvd_centralBinom_of_one_le hn)
-  exact ⟨fun he ↦ pow_two_of_digits_sum_eq_one n hn.ne' (by omega), fun ⟨k,hk⟩ ↦ by
+  exact ⟨fun he ↦ pow_two_of_digits_sum_eq_one n (by omega), fun ⟨k,hk⟩ ↦ by
     rw [hk,digits_two_sum_eq_one_of_pow]; decide⟩
 
 -- P(n) is the product of the first n positive odd numbers.
@@ -361,7 +361,7 @@ private lemma even_index_mod {b : ℕ} (hb : 0 < b) :
   rw [ite_eq_right h₁,even_cat_mod]
   by_cases hw : (Nat.digits 2 b).sum = 1
   · rw [ite_eq_left hw]
-    obtain ⟨a,ha⟩ := pow_two_of_digits_sum_eq_one b hb.ne' hw
+    obtain ⟨a,ha⟩ := pow_two_of_digits_sum_eq_one b hw
     rcases a with _|a
     · exact (h₁ (by simpa only [pow_zero] using ha)).elim
     rw [ha,binom_pow_mod,pow_succ' 2 a,three_even]; push_cast
