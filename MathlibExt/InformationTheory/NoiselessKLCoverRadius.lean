@@ -26,10 +26,10 @@ the divergence from a point mass to its chosen center is minus the log of its as
 mass (infinite at zero). Consecutive blocks of $d$ symbols, wrapping the last if necessary,
 attain the bound. Overlapping or nonuniform centers cannot improve it.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise I.23, pp. 178–179, relates a divergence cover of channel rows to
-capacity. The exact integer covering profile for point masses is computed here in mass form.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
+author edition of 16 August 2024 (Exercise I.23(a), (I.4)–(I.5), pp. 178–179)][polyanskiy2024itbook]
+for the channel-cover setup.
+The sharp mass threshold for point masses is derived here. -/
 public theorem noiseless_kl_cover_radius (n m d : ℕ) (hn : 0 < n) (hd : 0 < d)
     (short : m * (d - 1) < n) (room : n ≤ m * d) :
     IsGreatest {t : ℝ | ∃ Q : Fin m → Fin n → ℝ, (∀ j x, 0 ≤ Q j x) ∧
