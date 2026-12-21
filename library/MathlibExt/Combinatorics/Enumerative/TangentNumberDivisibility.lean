@@ -74,7 +74,7 @@ private lemma T_even_aux (T : ℕ → ℤ) (hT_zero : T 0 = 0)
           rw [hkT, mul_zero]
       rw [hT, hsum, sub_zero]
 
-private lemma choose_even_aux (n k : ℕ) (_hn : 1 ≤ n) (hkodd : Odd k) (hkle : k ≤ 2 * n) :
+private lemma choose_even_aux (n k : ℕ) (hkodd : Odd k) (hkle : k ≤ 2 * n) :
     2 ∣ (2 * n).choose k := by
   obtain ⟨j, hj⟩ := hkodd
   have hk_eq : k = (2 * j) + 1 := by omega
@@ -102,7 +102,7 @@ private lemma two_mul_choose_odd_div_two_aux (n i : ℕ) (hi : i < n) :
     2 * ((((2 * n).choose (2 * i + 1) : ℕ) : ℤ) / 2)
       = (((2 * n).choose (2 * i + 1) : ℕ) : ℤ) := by
   have hC : 2 ∣ (2 * n).choose (2 * i + 1) :=
-    choose_even_aux n (2 * i + 1) (by omega) ⟨i, rfl⟩ (by omega)
+    choose_even_aux n (2 * i + 1) ⟨i, rfl⟩ (by omega)
   exact Int.mul_ediv_cancel' (by exact_mod_cast hC)
 
 /-- Factorisation of an odd-index term of the recurrence sum: for `i < n`, if
