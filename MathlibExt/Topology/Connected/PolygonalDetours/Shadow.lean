@@ -55,8 +55,9 @@ In a real topological vector space, the set of ordered pairs $(x,z)$ whose close
 a given closed set is closed in the product topology.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§14, Problems 14.24x–14.25x, printed p. 80. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §14, Problems 14.24x–14.25x, printed
+p. 80. -/
 theorem closed_incidence {K : Set E} (hK : IsClosed K) :
     IsClosed {q : E × E | q.2 ∈ shadow K q.1} := by
   let f (w : (E × E) × I) := AffineMap.lineMap w.1.1 w.1.2 (w.2 : ℝ)

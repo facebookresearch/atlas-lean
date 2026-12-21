@@ -58,8 +58,9 @@ outside the obstacles for which every closed segment from a specified endpoint a
 obstacle is itself a dense $G_\delta$. The conclusion includes an empty set of endpoints.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§14, Problems 14.24x–14.25x, printed p. 80. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §14, Problems 14.24x–14.25x, printed
+p. 80. -/
 theorem generic_bends (F : ι → AffineSubspace ℝ E) [Countable ι] {P : Set E} (small : P.Countable)
     (gap : ∀ i, finrank ℝ (F i).direction + 2 ≤ finrank ℝ E) (survive : ∀ x ∈ P, ∀ i, x ∉ F i) :
     Dense (bends P F) ∧ IsGδ (bends P F) := by

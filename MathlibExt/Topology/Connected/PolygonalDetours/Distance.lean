@@ -35,8 +35,9 @@ the sums of the segment lengths of all two-segment paths within the remainder is
 distance between the endpoints.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§14, Problems 14.24x–14.25x, printed p. 80. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §14, Problems 14.24x–14.25x, printed
+p. 80. -/
 theorem cost_glb [FiniteDimensional ℝ E] [Countable ι] (F : ι → AffineSubspace ℝ E)
     (gap : ∀ i, finrank ℝ (F i).direction + 2 ≤ finrank ℝ E) {Ω : Set E} (op : IsOpen Ω)
     (cv : Convex ℝ Ω) {x y : E} (hx : x ∈ Ω \ ⋃ i, (F i : Set E))
@@ -66,8 +67,9 @@ straight segment between the two points lies in the subset.
 
 Source: Derived here for the detours in connection with O. Viro, O. Ivanov, N. Netsvetaev and
 V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§14, Problems 14.24x–14.25x, printed p. 80. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §14, Problems 14.24x–14.25x, printed
+p. 80. -/
 theorem attained_iff [StrictConvexSpace ℝ E] (Ω : Set E) (x y : E) :
     dist x y ∈ costs Ω x y ↔ segment ℝ x y ⊆ Ω := by
   constructor

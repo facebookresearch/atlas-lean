@@ -29,8 +29,9 @@ a degenerate segment.
 
 Source: Polygonal connectivity is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev
 and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§14, Problem 14.25x, printed p. 80. The uniform two-segment bound is derived here. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §14, Problem 14.25x, printed p. 80.
+The uniform two-segment bound is derived here. -/
 theorem euclidean_flats {n : ℕ} {ι : Type*} [Countable ι]
     (F : ι → AffineSubspace ℝ (EuclideanSpace ℝ (Fin n)))
     (gap : ∀ i, finrank ℝ (F i).direction + 2 ≤ n) :
@@ -59,9 +60,9 @@ path-connected, with no closedness or discreteness condition on the removed set.
 
 Source: Polygonal connectivity is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev
 and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§14, Problem 14.24x, printed p. 80. The exercise asks for polygonal connectivity; the conclusion
-here specifies at most two segments. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §14, Problem 14.24x, printed p. 80.
+The exercise asks for polygonal connectivity; the conclusion here specifies at most two segments. -/
 theorem plane_points {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : D.Countable) :
     IsPathConnected Dᶜ ∧ ∀ x ∈ Dᶜ, ∀ y ∈ Dᶜ,
       ∃ z, range ((Path.segment x z).trans (Path.segment z y)) ⊆ Dᶜ := by

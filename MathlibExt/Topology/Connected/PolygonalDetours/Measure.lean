@@ -30,8 +30,9 @@ points that either lie on a flat or cannot be joined to every specified point by
 straight segment has measure zero.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§14, Problems 14.24x–14.25x, printed p. 80. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §14, Problems 14.24x–14.25x, printed
+p. 80. -/
 theorem null_bad_bends (μ : Measure E) [μ.IsAddHaarMeasure] (F : ι → AffineSubspace ℝ E)
     [Countable ι] {P : Set E} (small : P.Countable)
     (gap : ∀ i, finrank ℝ (F i).direction + 2 ≤ finrank ℝ E) (outside : ∀ x ∈ P, ∀ i, x ∉ F i) :
