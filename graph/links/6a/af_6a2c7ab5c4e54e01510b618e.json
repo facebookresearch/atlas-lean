@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/normal-extensions-of-transitive-tense-logic.md"}], "id": "af_6a2c7ab5c4e54e01510b618e", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/normal-extensions-of-transitive-tense-logic.md"}], "id": "af_6a2c7ab5c4e54e01510b618e", "object": [{"location": {"declaration": "Cslib.Modal.Tense.Logic.normalExtensions"}}]}
