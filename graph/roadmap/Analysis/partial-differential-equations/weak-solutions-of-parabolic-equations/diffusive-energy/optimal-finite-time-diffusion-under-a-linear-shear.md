@@ -46,6 +46,13 @@ The optimal *shear* exists in every feasible case, even though the worst-case in
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Parseval's identity on the circle](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
 
+## Expansion
+
+A good expansion links pages for:
+
+- The shear-dependent Fourier multiplier and its exact norm at a fixed time.
+- The fixed-endpoint variational problem for the shear primitive at a prescribed energy.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=194), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §5.2.1, Theorem 5.2.2(iii) and Theorem 5.2.3(iii)–(iv), printed pp. 184–186, for the unitary Fourier convention and the transform rules for differentiation and multiplication by the spatial coordinate. Showing that the Fourier transform and its adjoint compose to the identity in either order is posed as an exercise in Problem 1(a) of Chapter 5, printed p. 195. The main result is derived here.
