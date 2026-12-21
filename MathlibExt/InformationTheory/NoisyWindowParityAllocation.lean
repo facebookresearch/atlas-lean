@@ -53,19 +53,20 @@ private theorem max_hits {a b m : ℝ} (ha : a ≤ m) (hb : b ≤ m) :
     · exact Or.inl
     · rintro (e|e) <;> linarith
 
-/-- **Optimal split for a parity decision from two noisy occupancy reports.**
-Let $u,v$ be the empty probabilities of two independent Poisson counts. A fixed total
-exposure fixes $uv=t^2$ for $0<t\le1$. Either window may have zero length. Each occupancy bit
-is flipped by an independent coin, also independent of the counts, with chance $(1-h)/2$,
-where $0<h<1$. For guessing parity of
-the total count, the maximum of twice the Bayes success probability minus one is $t^2 M$,
-where $M$ is the largest of $t^2$, $h(2-t^2)$ and $h^2(2-t)^2$. If the first term is largest
-every split wins. Otherwise only a single nonempty window or an equal split can win: the
-corresponding term must be largest, with both choices allowed at a tie.
+/-- **Optimal split of a product of two edge functions at a fixed product.**
+Let $0<h<1$, $e=(1-h)/2$ and $\mathrm{edge}(x)=|(1-e)x+e(x^2-x)|+|ex+(1-e)(x^2-x)|$. For
+$0<u,v\le1$ with $uv=t^2$ and $t>0$, the product $\mathrm{edge}(u)\,\mathrm{edge}(v)$ is at most
+$t^2M$, where $M$ is the largest of $t^2$, $h(2-t^2)$ and $h^2(2-t)^2$. Equality holds exactly
+when $t^2=M$, or when $u=1$ or $v=1$ and $h(2-t^2)=M$, or when $u=v$ and $h^2(2-t)^2=M$.
+
+Read as an inference task: if $u,v$ are the empty probabilities of two independent Poisson counts,
+each occupancy bit is flipped independently with chance $e$, and one guesses the parity of the
+total count, then $\mathrm{edge}(u)\,\mathrm{edge}(v)$ is twice the best success probability minus
+one; that identification is not proved here, and the theorem concerns the formula.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, Exercise I.12, p. 177, for the Poisson count law, and §7.3, p. 122, for testing.
-Proved here: the allocation envelope and all winning exposure splits for noisy occupancy bits.
+Proved here: the envelope and all maximizing splits for this formula.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem noisy_window_parity_allocation {h t u v : ℝ} (hp : 0 < h) (hu : h < 1)
     (tp : 0 < t) (up : 0 < u) (ub : u ≤ 1) (vp : 0 < v) (vb : v ≤ 1)
