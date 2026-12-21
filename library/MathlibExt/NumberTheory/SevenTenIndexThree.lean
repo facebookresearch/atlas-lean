@@ -11,6 +11,7 @@ module
 public import Mathlib.NumberTheory.NumberField.Norm
 public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 public import Mathlib.FieldTheory.KummerPolynomial
+public import MathlibExt.NumberTheory.NumberField.ResidueMapIndexObstruction
 import Mathlib.Tactic
 
 /-!
@@ -93,22 +94,25 @@ private lemma iso {R : Type*} [CommRing R] [CharP R 3] [Finite R]
   change e i = ∑ j, c ((Pi.single i 1 : J → ZMod 3) j) * e j
   simp [Pi.single_apply, apply_ite c]
 
-private lemma divides {R : Type*} [CommRing R] [Algebra ℤ R] (h : R →+* (J → ZMod 3))
+/-- A surjection onto $\mathbb F_3^4$ gives four distinct residue maps, so
+`Algebra.prime_dvd_adjoin_index_of_residue_maps` applies. -/
+private lemma divides {R : Type*} [CommRing R] [inst : Algebra ℤ R] (h : R →+* (J → ZMod 3))
     (onto : Function.Surjective h) (z : R) :
     3 ∣ (Algebra.adjoin ℤ { z }).toSubmodule.toAddSubgroup.index := by
-  let S := Algebra.adjoin ℤ { z }; let n := S.toSubmodule.toAddSubgroup.index
-  obtain ⟨i, j, ij, same⟩ := Fintype.exists_ne_map_eq_of_card_lt (h z) (by decide +kernel)
-  have agree {a} (ha : a ∈ S) : h a i = h a j := by
-    induction ha using Algebra.adjoin_induction with
-    | mem x hx => obtain rfl := Set.mem_singleton_iff.mp hx; exact same
-    | algebraMap r => simp
-    | add a b _ _ a b => simp [a, b]
-    | mul a b _ _ a b => simp [a, b]
-  obtain ⟨v, hv⟩ := onto (Pi.single i 1)
-  have both := agree (S.toSubmodule.toAddSubgroup.nsmul_index_mem v)
-  change h (n • v) i = h (n • v) j at both
-  simpa [map_nsmul, hv, Pi.single_apply, ij.symm, nsmul_eq_mul,
-    ZMod.natCast_eq_zero_iff] using both
+  let e : Fin (3 + 1) ≃ J := Fintype.equivOfCardEq (by simp [J])
+  let f : Fin (3 + 1) → R →+* ZMod 3 := fun k => (Pi.evalRingHom _ (e k)).comp h
+  have inj : Function.Injective f := by
+    intro k l hkl
+    obtain ⟨v, hv⟩ := onto (Pi.single (e k) 1)
+    have := congrArg (fun g : R →+* ZMod 3 => g v) hkl
+    simp only [f, RingHom.comp_apply, Pi.evalRingHom_apply, hv, Pi.single_eq_same] at this
+    by_contra ne
+    have ne' : e l ≠ e k := fun h' => ne (e.injective h').symm
+    rw [Pi.single_eq_of_ne ne'] at this
+    exact one_ne_zero this
+  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
+  have h3 := Algebra.prime_dvd_adjoin_index_of_residue_maps f inj z
+  rwa [Subsingleton.elim inst (Ring.toIntAlgebra R)]
 
 /-- **Three divides every power-order index in the biquadratic field of seven and ten.**
 Let $K=\mathbb Q(\sqrt7,\sqrt{10})$, so that $\mathcal O_K/3\mathcal O_K\cong\mathbb F_3^4$. The
