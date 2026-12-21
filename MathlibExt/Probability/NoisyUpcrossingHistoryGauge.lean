@@ -31,9 +31,10 @@ probabilistically, when the input mass is valid, $p$, $p(1-s)$, $(1-p)(1-s)$, $f
 in $[0,1]$, and the reports are conditionally independent given the walk: $p$ is the stationary
 positive mass, $s$ the persistence eigenvalue, and $f+g$ and $f$ the report probabilities.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, walk transition matrices, p. 36. Vadhan describes propagation by transition matrices.
-This marked-edge observation operator is defined here. -/
+Vadhan describes propagation by transition matrices. This marked-edge observation operator is
+defined here.
+
+Source: [Salil P. Vadhan, *Pseudorandomness* (§2.4.2, p. 36)][vadhan2012pseudorandomness]. -/
 def hit (p s f g : ℝ) (n : ℕ) (v : ℝ × ℝ) : ℝ × ℝ :=
   let z := p*v.1+s^n*(v.2-p*v.1)
   let extra := g*(v.1-z)*(p*(1-s))
@@ -46,9 +47,10 @@ probabilistically, under the conditions stated for `hit`, the start is the stati
 the result is the joint probability of positive reports at those edges. Empty gaps between
 observations mean consecutive edges.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, walk transition matrices, p. 36. Vadhan models walks with a transition matrix. The joint
-noisy upcrossing history is defined here. -/
+Vadhan models walks with a transition matrix. The joint noisy upcrossing history is defined
+here.
+
+Source: [Salil P. Vadhan, *Pseudorandomness* (§2.4.2, p. 36)][vadhan2012pseudorandomness]. -/
 def history (p s f g : ℝ) (ns : List ℕ) := (ns.foldl (fun v n ↦ hit p s f g n v) (1,p)).1
 
 /-- **Three short histories identify precisely the all-history gauge.** Take stationary
@@ -59,9 +61,10 @@ stationary upcrossing frequency. No other distinction can be made from joint pos
 reports at any finite set of times. Probability semantics requires the transition and
 report probabilities to belong to the unit interval.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, walk transition matrices, p. 36. Vadhan gives the transition description of a walk. This
-three-reading equivalence and all-gap detector ambiguity are proved here. -/
+Vadhan gives the transition description of a walk. This three-reading equivalence and all-gap
+detector ambiguity are proved here.
+
+Source: [Salil P. Vadhan, *Pseudorandomness* (§2.4.2, p. 36)][vadhan2012pseudorandomness]. -/
 theorem classify (p s f g P S F G : ℝ) (hp : 0 < p ∧ p < 1) (hP : 0 < P ∧ P < 1)
     (hs : s < 1) (hS : S < 1) (hg : 0 < g) (hG : 0 < G) :
     let h := g*(1-p)*p*(1-s); let H := G*(1-P)*P*(1-S)
