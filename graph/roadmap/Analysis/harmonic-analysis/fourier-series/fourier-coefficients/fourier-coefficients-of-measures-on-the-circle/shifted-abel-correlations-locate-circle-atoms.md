@@ -41,4 +41,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=132), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.4, Theorem 3.19, (3.92)–(3.93), printed p. 120, for the disk Herglotz representation of a circle measure, the convention against which $G$ is normalized by the identity $(\zeta+z)/(\zeta-z)=2/(1-z\overline\zeta)-1$ on the unit circle. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=132), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.4, Theorem 3.19, (3.92)–(3.93), printed p. 120, for the disk Herglotz representation of a circle measure, the convention against which $G$ is normalized by the identity $(\zeta+z)/(\zeta-z)=2/(1-z\overline\zeta)-1$ on the unit circle.
+
+- E. Schulte, *On Wiener’s lemma for locally compact abelian groups*, J. Math. Anal. Appl. 498 (2021), 124968; arXiv:2005.05212v1, Theorem 3.9(4) and Definitions 2.1 and 3.1. On the circle the normalized one-sided Abel weights give the zero-lag limit for the squared Fourier coefficients.
+
+The shifted-lag limits, reconstruction of the atoms from them, and the weak-limit formulation are derived here.
