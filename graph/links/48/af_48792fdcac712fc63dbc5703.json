@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/pullback/condition.md"}], "id": "af_48792fdcac712fc63dbc5703", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalCStarPullback.condition"}}]}

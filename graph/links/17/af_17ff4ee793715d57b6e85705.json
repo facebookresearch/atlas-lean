@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/not-yet-classified/part-01/adiabatic-evolution/norm-eq-one.md"}], "id": "af_17ff4ee793715d57b6e85705", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.QuantumAdiabaticEvolution.IsAdiabaticEvolution.norm_eq_one"}}]}

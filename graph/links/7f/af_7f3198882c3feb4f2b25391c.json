@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/summability-kernels/poisson-kernel/has-sum-poisson-kernel-circle.md"}], "id": "af_7f3198882c3feb4f2b25391c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddCircle.hasSum_poissonKernel_circle"}}]}

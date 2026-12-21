@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/algebraic/balanced-model-map-mk-q.md"}], "id": "af_a4b0c412906ad7494ff51a5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.balancedModelMap_mkQ"}}]}

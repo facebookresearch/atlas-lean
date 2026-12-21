@@ -17,7 +17,7 @@ A term that neither evaluates nor diverges *goes wrong*; for example $0\, 0$.
 
 ## Depends on
 
-- [Named, de Bruijn and locally nameless lambda terms](../../type-systems-and-lambda-calculi/syntax-with-binders/named-de-bruijn-and-locally-nameless-lambda-terms.md)
+- [Named, de Bruijn and locally nameless lambda terms](../../type-systems-and-lambda-calculi/normalization-by-evaluation-and-binders/syntax-with-binders/named-de-bruijn-and-locally-nameless-lambda-terms.md)
 
 ## Sources
 

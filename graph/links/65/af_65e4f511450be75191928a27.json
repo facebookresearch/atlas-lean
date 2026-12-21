@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/tanner-high-rate-tradeoff/eventually-distance.md"}], "id": "af_65e4f511450be75191928a27", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.TannerHighRate.eventually_distance"}}]}

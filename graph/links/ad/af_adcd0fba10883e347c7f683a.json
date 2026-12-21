@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/strain-gauge-calibration-and-its-covariance/quad-calibration-has-deriv-at.md"}], "id": "af_adcd0fba10883e347c7f683a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Statistics.CalibrationPorts.quadCalibration_hasDerivAt"}}]}

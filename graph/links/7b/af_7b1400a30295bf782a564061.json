@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sis-model-with-leaky-vaccination/sq-add-sq-le-lyapunov.md"}], "id": "af_7b1400a30295bf782a564061", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SISVaccination.IsSolution.sq_add_sq_le_lyapunov"}}]}

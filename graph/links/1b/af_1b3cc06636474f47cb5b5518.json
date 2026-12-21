@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/infinite-sum/infinity-hom-has-finite-support-iff.md"}], "id": "af_1b3cc06636474f47cb5b5518", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.infinityHom_hasFiniteSupport_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/many-to-many-stability/fixed-points-of-the-many-to-many-operator-are-individually-rational-matchings.md"}], "id": "af_c5fc88c708cb8b48c7f827ed", "object": [{"location": {"declaration": "MathlibExt.GameTheory.ManyToManyMatching.Market.exists_matching_of_mem_fixPointSet"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/digit-carry-balance/sum-digits-add-carries.md"}], "id": "af_0732780b87174f8c83435bf3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Nat.sum_digits_add_carries"}}]}

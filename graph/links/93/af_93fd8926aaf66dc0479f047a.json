@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/counting-partitions/overpartitions-into-odd-parts/overpartition-odd-parts-series.md"}], "id": "af_93fd8926aaf66dc0479f047a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.overpartitionOddPartsSeries"}}]}

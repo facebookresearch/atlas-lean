@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/local-delta.md"}], "id": "af_46173761438e24da5d505cdc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EdmondsKarp.localDelta"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/weighted-vertex-cover-by-the-pricing-method/pricing-vertex-cover.md"}], "id": "af_39e9303ff6dd97ef24d3ca23", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.pricingVertexCover"}}]}

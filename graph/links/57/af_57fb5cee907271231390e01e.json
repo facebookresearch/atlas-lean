@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-04/carry.md"}], "id": "af_57fb5cee907271231390e01e", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.SSVerify.carry"}}]}

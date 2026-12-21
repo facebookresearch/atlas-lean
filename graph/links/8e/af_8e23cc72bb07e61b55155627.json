@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/weighted-shifts/backward-comp-shift-eq-one.md"}], "id": "af_8e23cc72bb07e61b55155627", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.WeightedShiftOperator.backward_comp_shift_eq_one"}}]}

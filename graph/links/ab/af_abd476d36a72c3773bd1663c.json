@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/bounded-nand-evaluator/interpreter-size-quadratic.md"}], "id": "af_abd476d36a72c3773bd1663c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.BoundedNand.interpreter_size_quadratic"}}]}

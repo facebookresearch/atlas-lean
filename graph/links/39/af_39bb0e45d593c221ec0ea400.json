@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/total-discrepancy-earliness-and-tardiness/task.md"}], "id": "af_39bb0e45d593c221ec0ea400", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TotalDiscrepancy.Task"}}]}
