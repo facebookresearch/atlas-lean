@@ -28,9 +28,10 @@ variable {n : ℕ}
 
 private def misses (A : Fin n → Arc) (S : Finset (Fin n)) (u : ℚ) :=
   0 ≤ u ∧ u < 1 ∧ ∀ i ∈ S, ¬(A i).ahead u
-private instance (a : Arc) (u : ℚ) : Decidable (a.ahead u) := by
+private instance instDecidableArcAhead (a : Arc) (u : ℚ) : Decidable (a.ahead u) := by
   unfold Arc.ahead; split <;> infer_instance
-private instance (A : Fin n → Arc) (S : Finset (Fin n)) (u : ℚ) : Decidable (misses A S u) :=
+private instance instDecidableMisses (A : Fin n → Arc) (S : Finset (Fin n)) (u : ℚ) :
+    Decidable (misses A S u) :=
   inferInstanceAs (Decidable (_ ∧ _ ∧ ∀ i ∈ S, ¬(A i).ahead u))
 
 private def next (E : Finset ℚ) (u : ℚ) :=
