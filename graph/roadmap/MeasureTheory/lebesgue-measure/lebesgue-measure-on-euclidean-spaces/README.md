@@ -3,3 +3,5 @@
 - [Lebesgue measure on the real line](lebesgue-measure-on-the-real-line/README.md)
 - [Translation invariance of Lebesgue measure](translation-invariance-of-lebesgue-measure/README.md)
 - [Normalizing volume by a basis](normalizing-volume-by-a-basis/README.md)
+- [Lebesgue measure on the unit interval as a pullback](lebesgue-measure-on-the-unit-interval-as-a-pullb/README.md)
+- [Real and imaginary coordinates preserve complex Lebesgue measure](real-and-imaginary-coordinates-preserve-complex/README.md)
