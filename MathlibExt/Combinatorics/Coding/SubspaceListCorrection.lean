@@ -161,8 +161,9 @@ This is pairwise uniformity, not joint independence of all $2^d-1$ points.
 
 Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version, §3.5.1,
 Construction 3.18 and Proposition 3.19, p. 62 (not read; unverified), for one-bit values; the
-coordinatewise vector-valued form is derived here. It serves the random parameterized subspace
-of the hint in §7.8, Problem 7.12(2), p. 276. -/
+vector-valued form, one copy of the construction per output coordinate, is noted in §3.5.2, p. 65,
+after Proposition 3.24. It serves the random parameterized subspace of the hint in §7.8,
+Problem 7.12(2), p. 276. -/
 theorem pair_uniform {d m : ℕ} (y z : Fin d → ZMod 2) (hy : y ≠ 0) (hz : z ≠ 0) (hne : y ≠ z)
     (f : ((Fin m → ZMod 2) × (Fin m → ZMod 2)) → ℝ) :
     𝔼 R : Fin d → Fin m → ZMod 2, f (eval R y, eval R z) = 𝔼 p, f p :=
