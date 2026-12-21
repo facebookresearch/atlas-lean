@@ -208,11 +208,6 @@ theorem absorbing_conv_absorbing : absorbing.conv absorbing = absorbing := by
   · refine (le_conv_iff absorbing absorbing ht).2 fun s hs => ?_
     simp [absorbing_apply, not_lt.mpr hs.1]
 
--- `ε` is not good.
-theorem not_isGood_absorbing : ¬ absorbing.IsGood := fun h => by
-  have h0 : absorbing 0 = ⊤ := by simp [absorbing_apply]
-  exact ENNReal.top_ne_zero (h0.symm.trans h.2)
-
 -- The sub-additive closure of `ε` is `δ₀`.
 theorem subClosure_absorbing (t : ℝ) :
     absorbing.subClosure t = if t ≤ 0 then 0 else ⊤ := by
@@ -234,7 +229,9 @@ theorem facts_of_apply_eq_absorbing {e : ExtendedCurve}
     (he : ∀ t, e t = if t < 0 then 0 else ⊤) :
     e.conv e = e ∧ ¬ e.IsGood ∧ ∀ t, e.subClosure t = if t ≤ 0 then 0 else ⊤ := by
   obtain rfl : e = absorbing := DFunLike.ext _ _ fun t => (he t).trans (absorbing_apply t).symm
-  exact ⟨absorbing_conv_absorbing, not_isGood_absorbing, subClosure_absorbing⟩
+  exact ⟨absorbing_conv_absorbing,
+    fun h => ENNReal.top_ne_zero ((by simp [absorbing_apply] : absorbing 0 = ⊤).symm.trans h.2),
+    subClosure_absorbing⟩
 
 /-- **Sub-additive closure.** Let $\mathcal F$ be the network-calculus curves: the
 nondecreasing $f : \mathbb R \to [0, +\infty]$ with $f(t) = 0$ for $t < 0$, with min-plus
