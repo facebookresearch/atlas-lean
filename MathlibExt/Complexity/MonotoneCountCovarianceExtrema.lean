@@ -17,7 +17,7 @@ namespace MathlibExt.Probability
 open Finset
 open scoped BigOperators
 
-/-- **Endpoint masses and the best cut bound covariance sharply for increasing scores.**
+/-- **Endpoint masses and the best cut bound covariance sharply for increasing unit-range scores.**
 On an ordered support of at least two points, give every point positive probability. Two
 nondecreasing real scores each start at zero and end at one. Their covariance is at least
 the product of the first and last masses and at most the largest variance of an upper-tail
