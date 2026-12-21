@@ -555,8 +555,8 @@ perfect matching subgraphs of the associated bipartite graph are in bijection wi
 permutations $p$ which either fix $i$ or send it along an arc $i\to p(i)$ at every label.
 The diagonal matching corresponds to the identity. This does not require acyclicity.
 
-Source: McLeman and McNicholas, [§2, matched-column description, p. 3](https://arxiv.org/pdf/1108.3588v1#page=3).
-The bijection states the matching interpretation before imposing uniqueness. -/
+Source: McLeman and McNicholas, [§2, p. 3](https://arxiv.org/pdf/1108.3588v1#page=3), for the
+matched-column graph model. The bijection with admissible permutations is derived here. -/
 public noncomputable def perfectMatchingEquiv :
     {M : (graph D).Subgraph // M.IsPerfectMatching} ≃
       {p : Equiv.Perm V // ∀ i, i = p i ∨ D.Adj i (p i)} := by
