@@ -59,7 +59,7 @@ $$a = \begin{pmatrix} \kappa_1 \\ 0 \end{pmatrix}, \qquad A = \begin{pmatrix} -\
 Other pages state these related results. The
 [first-moment equation of the chemical master equation](../../../Biology/systems-biology/stochastic-biochemical-dynamics/linear-noise-approximation/stochastic-chemical-kinetics/cme-first-moment-equation-and-closure-discrepancy.md)
 gives the mean equation for any network with affine propensities, under its own summability hypotheses, and the
-[exact solution of the chemical master equation for monomolecular networks](../../../Biology/systems-biology/stochastic-reaction-networks/analytic-solution-of-the-cme-for-monomolecular-networks.md)
+[exact solution of the chemical master equation for monomolecular networks](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-reaction-networks/analytic-solution-of-the-cme-for-monomolecular-networks.md)
 gives the whole law from a deterministic initial state when, in addition, every reaction has at most one product
 molecule.
 

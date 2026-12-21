@@ -39,8 +39,8 @@ with $a_1 > 0$ and $\mu_1 > 0$, $A = -\mu_1$, and the stationary law is the Pois
 ## Proof depends on
 
 - [Mean and second-moment equations of first-order reaction networks](moment-equations-of-first-order-reaction-networks.md)
-- [Time-dependent product-form Poisson distributions and dynamical restricted complex balance](../../../Biology/systems-biology/stochastic-reaction-networks/product-form-stationary-distributions/time-dependent-product-form-poisson-distributions-and-dynamical-restricted-complex-balance.md)
-- [Stochastic deficiency zero theorem](../../../Biology/systems-biology/stochastic-reaction-networks/stochastic-complex-balance-and-deficiency-zero/stochastic-deficiency-zero-theorem.md)
+- [Time-dependent product-form Poisson distributions and dynamical restricted complex balance](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-reaction-networks/product-form-stationary-distributions/time-dependent-product-form-poisson-distributions-and-dynamical-restricted-complex-balance.md)
+- [Stochastic deficiency zero theorem](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-reaction-networks/stochastic-complex-balance-and-deficiency-zero/stochastic-deficiency-zero-theorem.md)
 - [Invariant laws and positive recurrence for countable continuous-time chains](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/positive-recurrence-and-invariance-for-countable-ctmcs.md)
 
 ## Remarks
@@ -55,10 +55,10 @@ species can be converted into every other one, and more generally when the conve
 terminal class; otherwise they need not be unique.
 
 Other pages state these related results. The
-[time-dependent product-form Poisson theorem](../../../Biology/systems-biology/stochastic-reaction-networks/product-form-stationary-distributions/time-dependent-product-form-poisson-distributions-and-dynamical-restricted-complex-balance.md)
+[time-dependent product-form Poisson theorem](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-reaction-networks/product-form-stationary-distributions/time-dependent-product-form-poisson-distributions-and-dynamical-restricted-complex-balance.md)
 states when a product-form Poisson initial law stays product-form Poisson, by a condition on the complexes with at
 least two molecules only, and the
-[stochastic deficiency zero theorem](../../../Biology/systems-biology/stochastic-reaction-networks/stochastic-complex-balance-and-deficiency-zero/stochastic-deficiency-zero-theorem.md)
+[stochastic deficiency zero theorem](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-reaction-networks/stochastic-complex-balance-and-deficiency-zero/stochastic-deficiency-zero-theorem.md)
 gives product-form stationary laws for weakly reversible networks of deficiency zero. The network here is one:
 its complexes $\emptyset, S_1, \dots, S_d$ form one linkage class, every reaction lies on a cycle through
 $\emptyset$, and the reaction vectors span $\mathbb{R}^d$. So clause 3 is also the case of that theorem whose
