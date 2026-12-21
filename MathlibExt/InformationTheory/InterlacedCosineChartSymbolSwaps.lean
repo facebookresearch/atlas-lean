@@ -9,7 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import all Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.ChebyshevGauss
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
+import Mathlib.RingTheory.Polynomial.Chebyshev
+import Mathlib.Algebra.Polynomial.Sequence
 public import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.Tactic
 
@@ -61,6 +63,51 @@ private theorem keys (n : ℕ) :
   · have h := Nat.mul_le_mul_right n (show 2*i.val+3≤2*j.val+1 by omega)
     nlinarith only [eq,h,i.isLt]
 
+private theorem cosSum {m : ℕ} (hm : 0 < m) {k : ℕ} (hk0 : 0 < k) (hk : k < 2 * m) :
+    ∑ j : Fin m, cos ((k:ℝ) * ((2*(j.val:ℝ)+1)/(2*m)*π)) = 0 := by
+  have pm : (0:ℝ) < m := by exact_mod_cast hm
+  set a : ℝ := (k:ℝ)*π/(2*m) with ha
+  have hs : sin a ≠ 0 := by
+    have hk' : (k:ℝ) < 2*m := by exact_mod_cast hk
+    have hk1 : (0:ℝ) < k := by exact_mod_cast hk0
+    apply (Real.sin_pos_of_pos_of_lt_pi (by positivity) ?_).ne'
+    rw [ha, div_lt_iff₀ (by positivity)]; nlinarith [pi_pos]
+  have term (j : ℕ) : 2 * sin a * cos ((k:ℝ) * ((2*(j:ℝ)+1)/(2*m)*π)) =
+      sin (a*(2*((j+1:ℕ):ℝ))) - sin (a*(2*(j:ℝ))) := by
+    have e : (k:ℝ) * ((2*(j:ℝ)+1)/(2*m)*π) = a*(2*j+1) := by rw [ha]; field_simp
+    rw [e, two_mul_sin_mul_cos]
+    have e1 : a - a*(2*j+1) = -(a*(2*j)) := by ring
+    have e2 : a + a*(2*j+1) = a*(2*((j+1:ℕ):ℝ)) := by push_cast; ring
+    rw [e1, e2, sin_neg]; ring
+  have tot : 2 * sin a * ∑ j : Fin m, cos ((k:ℝ) * ((2*(j.val:ℝ)+1)/(2*m)*π)) = 0 := by
+    rw [mul_sum, Fin.sum_univ_eq_sum_range
+      (fun j : ℕ => 2 * sin a * cos ((k:ℝ) * ((2*(j:ℝ)+1)/(2*m)*π))) m]
+    simp_rw [term]
+    rw [sum_range_sub (fun j : ℕ => sin (a*(2*(j:ℝ))))]
+    have h2 : a*(2*(m:ℝ)) = k*π := by rw [ha]; field_simp
+    simp [h2, sin_nat_mul_pi]
+  rcases mul_eq_zero.mp tot with h|h
+  · exact absurd h (mul_ne_zero two_ne_zero hs)
+  · exact h
+
+private theorem nodeSum {m N : ℕ} (hm : 0 < m) (hN0 : 0 < N) (hN : N ≤ 2 * m) (c : ℕ → ℝ) :
+    ∑ j : Fin m, (∑ i ∈ range N, c i • (Polynomial.Chebyshev.chebyshevTSequence ℝ) i).eval (key j)
+      = m * c 0 := by
+  obtain ⟨N, rfl⟩ : ∃ N', N = N' + 1 := ⟨N-1, by omega⟩
+  simp_rw [eval_finsetSum, eval_smul, smul_eq_mul]
+  rw [sum_comm, sum_range_succ']
+  have hz : ∀ i ∈ range N, ∑ j : Fin m,
+      c (i+1) * ((Polynomial.Chebyshev.chebyshevTSequence ℝ) (i+1)).eval (key j) = 0 := by
+    intro i hi
+    have hi' := mem_range.mp hi
+    rw [← mul_sum]
+    have h := cosSum hm (k := i+1) (by omega) (by omega)
+    simp only [Polynomial.Chebyshev.chebyshevTSequence, key, Polynomial.Chebyshev.T_real_cos]
+    push_cast at h ⊢
+    rw [h, mul_zero]
+  rw [sum_eq_zero hz, zero_add]
+  simp [Polynomial.Chebyshev.chebyshevTSequence]
+
 /-- **Two arbitrarily large interchangeable banks coexist in a polynomial evaluation code.**
 Use the $n$- and $(n+1)$-point cosine banks for positive $n$, and evaluate all real
 polynomials of degree strictly less than $2n$ on their labelled union. The keys are
@@ -86,16 +133,15 @@ theorem swaps (n : ℕ) (hn : 0 < n) :
   have pn : 0<(n:ℝ) := by exact_mod_cast hn
   let I := Fin n ⊕ Fin (n+1); let chart : I → ℝ := Sum.elim key key
   have inj := keys n
-  have avg (m : ℕ) (P : ℝ[X]) : Chebyshev.sumZeroes m P=π/m*∑ i : Fin m,P.eval (key i) := by
-    rw [Chebyshev.sumZeroes.eq_def]; unfold key; congr 1
-    exact (Fin.sum_univ_eq_sum_range (fun i : ℕ ↦ P.eval (cos ((2*(i:ℝ)+1)/(2*m)*π))) m).symm
   have eq (P : ℝ[X]) (deg : P.degree<2*n) :
       ((n:ℝ)+1)*(∑ i : Fin n,P.eval (key i))=n*(∑ j : Fin (n+1),P.eval (key j)) := by
-    have d : P.degree < 2*↑(n+1:ℕ) := deg.trans_le (by exact_mod_cast (show 2*n≤2*(n+1) by omega))
-    have h := (Chebyshev.integral_eq_sumZeroes hn.ne' deg).symm.trans
-      (Chebyshev.integral_eq_sumZeroes (Nat.succ_ne_zero _) d)
-    rw [avg,avg] at h; push_cast at h; field_simp [pn.ne',pi_pos.ne'] at h
-    linear_combination h
+    have hmem : P ∈ degreeLT ℝ (2*n) := by rwa [mem_degreeLT]
+    rw [← Polynomial.Sequence.span_degreeLT (Polynomial.Chebyshev.chebyshevTSequence ℝ) (by simp),
+      show Set.Iio (2*n) = ((Finset.range (2*n) : Finset ℕ) : Set ℕ) by simp,
+      Submodule.mem_span_image_finset_iff_exists_fun'] at hmem
+    obtain ⟨c, rfl⟩ := hmem
+    rw [nodeSum hn (by omega) le_rfl c, nodeSum (Nat.succ_pos n) (by omega) (by omega) c]
+    push_cast; ring
   have char (u : Fin n → ℝ) (v : Fin (n+1) → ℝ) : code u v ↔
       ((n:ℝ)+1)*(∑ i,u i)=n*(∑ j,v j) := by
     constructor
