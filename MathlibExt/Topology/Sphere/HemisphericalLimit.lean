@@ -64,6 +64,9 @@ private lemma stepC (n m : ℕ) (h : n ≤ m) : Continuous (step n m h) :=
 private abbrev L :=
   TopologicalSpace.DirectLimit.Space Stage step stepC
 
+/-- The infinite sphere $S^\infty$: the direct limit of the round unit spheres
+$S^n\subset\mathbb R^{n+1}$ under the equatorial inclusions, with the direct-limit (weak)
+topology. -/
 def limit : TopCat :=
   TopCat.of L
 
@@ -78,6 +81,7 @@ private lemma inc_step {n m : ℕ} (h : n ≤ m) (a : Stage n) :
 private lemma covered (p : limit) : ∃ n, ∃ a : Stage n, inc n a = p := by
   obtain ⟨⟨n, a⟩, rfl⟩ := Quotient.mk_surjective p; exact ⟨n, a, rfl⟩
 
+/-- The continuous map sending a point of `limit` to its sequence of real coordinates. -/
 def coordinates : C(limit, ℕ → ℝ) :=
   ⟨TopologicalSpace.DirectLimit.lift Stage step stepC (fun _ ↦ Subtype.val)
       (fun _ _ _ _ ↦ rfl),
@@ -152,6 +156,8 @@ private lemma stageOnto (n : ℕ) : Surjective (stageOf n) := by
   rw [mem_sphere_zero_iff_norm]; have h := (energy_head _ z.val).symm.trans z.property.2
   nlinarith [norm_nonneg (head (n + 1) z.val)]
 
+/-- The inclusion of the round unit sphere $S^n\subset\mathbb R^{n+1}$ into `limit`, padding its
+coordinates with zeros. -/
 def stage (n : ℕ) : C(sphere (0 : E(n + 1)) 1, limit) :=
   (inc n).comp ⟨stageOf n, stageOfC n⟩
 
@@ -195,9 +201,13 @@ private def sign (b : Bool) : ℝ :=
 
 private lemma sign_sq (b : Bool) : sign b ^ 2 = 1 := by cases b <;> norm_num [sign]
 
+/-- The closed hemisphere of $S^n$ inside `limit` on which the last coordinate, of index $n$, is
+nonnegative (`b = true`) or nonpositive (`b = false`). -/
 def hemisphere (n : ℕ) (b : Bool) : Set limit :=
   range (stage n) ∩ {p | if b then 0 ≤ coordinates p n else coordinates p n ≤ 0}
 
+/-- The open hemisphere of $S^n$ inside `limit` on which the last coordinate, of index $n$, is
+positive (`b = true`) or negative (`b = false`). -/
 def interiorCell (n : ℕ) (b : Bool) : Set limit :=
   range (stage n) ∩ {p | if b then 0 < coordinates p n else coordinates p n < 0}
 
@@ -462,6 +472,9 @@ private lemma exhaust : (⋃ n, ⋃ b : Bool, cellChart n b '' closedBall 0 1) =
   · exact mem_iUnion.mpr ⟨true, (picture ..).symm ▸ h⟩
   · exact mem_iUnion.mpr ⟨false, (picture ..).symm ▸ h⟩
 
+/-- The hemispherical CW structure on `limit`: two cells in each dimension $n$, whose open cells
+are the open hemispheres `interiorCell n b` and whose closed cells are the closed hemispheres
+`hemisphere n b`. -/
 @[implicit_reducible]
 def decomposition : CWComplex (univ : Set limit) :=
   CWComplex.mkFiniteType univ (fun _ ↦ Bool) cellChart (fun _ ↦ inferInstance)
@@ -469,6 +482,8 @@ def decomposition : CWComplex (univ : Set limit) :=
     (fun A _ h ↦ weak_cells A h) exhaust
 
 attribute [local instance] decomposition
+/-- The labelling of the two $n$-cells of `decomposition` by `Bool`, matching `interiorCell n b`
+and `hemisphere n b`. -/
 def index (n : ℕ) : Bool ≃ Topology.CWComplex.cell (univ : Set limit) n :=
   Equiv.refl _
 

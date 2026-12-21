@@ -23,12 +23,16 @@ attribute [local instance] decomposition
 local notation "SphereSet" => (univ : Set limit)
 local notation "Sub" => Topology.CWComplex.Subcomplex SphereSet
 local notation "cell" => Topology.CWComplex.openCell (C:=SphereSet)
+/-- Normal forms of the subcomplexes of the hemispherical structure: empty, the whole space, or a
+last occupied dimension $n$ together with both $n$-cells (`none`) or one of them (`some b`). -/
 inductive Profile
   | empty
   | whole
   | last (dimension : ℕ) (side : Option Bool)
   deriving DecidableEq
 
+/-- The set described by a profile: empty, all of `limit`, the sphere $S^n$, or the closed
+hemisphere `hemisphere n b`. -/
 @[expose]
 def Profile.carrier : Profile → Set limit
   | .empty => ∅
@@ -212,6 +216,8 @@ private lemma realizes_onto : Surjective realize := by
   · refine ⟨.empty, equal_of_labels (fun n b ↦ ?_)⟩; rw [labels]
     exact iff_of_false id (fun e ↦ any ⟨n, b, e⟩)
 
+/-- The bijection from profiles to subcomplexes of the hemispherical structure; the subcomplex of
+a profile has carrier `Profile.carrier`. -/
 def classification : Profile ≃ Sub :=
   Equiv.ofBijective realize ⟨realizes_inj, realizes_onto⟩
 
@@ -255,6 +261,9 @@ lemma subcomplex_carriers (A : Set limit) :
     · exact
         ⟨classification (.last n (some b)), classification_carrier (.last n (some b))⟩
 
+/-- The containment order on profiles. The empty profile lies below every profile and every profile
+lies below the whole space. Otherwise a smaller last dimension lies below a larger one; at
+equal last dimension a profile lies below itself and below the full sphere. -/
 @[expose]
 def Profile.Below : Profile → Profile → Prop
   | .empty, _ => True
@@ -357,6 +366,9 @@ private def bounded_map (n : ℕ) (u : Option (Fin (n + 1) × Option Bool)) :
     rw [← sphere_profile, classification_le]
     exact (bounded_profile ..).mpr ⟨u, rfl⟩⟩
 
+/-- The bijection from `Option (Fin (n + 1) × Option Bool)` to the subcomplexes contained in the
+$n$-skeleton: `none` gives the empty subcomplex and `some (j, d)` the subcomplex with profile
+`.last j d`. -/
 def boundedClassification (n : ℕ) :
     Option (Fin (n + 1) × Option Bool) ≃
       { B : Sub // B ≤ Topology.CWComplex.skeleton SphereSet n } :=
