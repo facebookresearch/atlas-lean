@@ -1,7 +1,7 @@
 # Central equations for natural duals of Moebius maps
 
 Let $\alpha, \beta, \gamma, \delta$
-and $\xi$ be real numbers with $\alpha > 0$, $\beta < 1$, $\gamma > -1$ and $\delta \ge 0$. Define
+and $\xi$ be real numbers with $\beta < 1$ and $\gamma > -1$ (the source also takes $\alpha > 0$ and $\delta \ge 0$; the general case for arbitrary real $\alpha, \delta$ is derived here). Define
 the dual branches
 $V^\#_{\alpha\gamma}(y) = (\gamma - 2\alpha - \alpha y)/(2\alpha + 1 + \alpha y)$,
 $V^\#_{\alpha\delta}(y) = (2\alpha\delta - 1 + \alpha\delta y)/(2\alpha + 1 + \alpha y)$,

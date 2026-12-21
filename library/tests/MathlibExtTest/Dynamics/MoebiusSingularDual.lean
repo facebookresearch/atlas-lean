@@ -35,29 +35,29 @@ example (α : ℝ) (hα : 0 < α) : (0 : ℝ) ≠ -1 / (α + 1) := by
 -- equations with denominators `3` and `3`, so the hypotheses of both parts hold together. The
 -- first central equation reads `2 = 2`, the second `12 = 12`.
 example : (1 : ℝ) + 1 * (1 / 2) + 1 / 2 = 0 + 2 + 0 * (1 / 2) :=
-  (moebius_dual_central_equations 1 0 2 (1 / 2) 0 one_pos (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).1
+  (moebius_dual_central_equations 1 0 2 (1 / 2) 0 (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)).1
 
 example :
     (1 : ℝ) ^ 2 * 2 + 1 ^ 2 * 2 * (1 / 2) + 2 * 1 + 0 + 0 * 2 + 2 * 1 ^ 2 + 2 * 1 ^ 2 * (1 / 2) +
         4 * 1 * (1 / 2) + 2 * 1 * 2 * (1 / 2) =
       2 + 1 * 2 ^ 2 + 2 * 2 + 2 * 1 * 0 + 1 * 2 + 1 * 0 * 2 + 1 * 0 * 2 * (1 / 2) +
         2 * 1 * 0 * (1 / 2) :=
-  (moebius_dual_central_equations 1 0 2 (1 / 2) 0 one_pos (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2
+  (moebius_dual_central_equations 1 0 2 (1 / 2) 0 (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2
     (by norm_num) (by norm_num)
 
 -- Test section: the first central equation is an obstruction. When
 -- `α + αδ + δ ≠ β + γ + βδ`, a point `ξ` satisfying the first endpoint equation never satisfies
 -- the second; the branches are applied with their formulas written out.
-example (α β γ δ ξ : ℝ) (hα : 0 < α) (hβ : β < 1) (hγ : -1 < γ) (hδ : 0 ≤ δ)
+example (α β γ δ ξ : ℝ) (hβ : β < 1) (hγ : -1 < γ)
     (hne : α + α * δ + δ ≠ β + γ + β * δ)
     (hβden : 3 - 2 * β + (2 - β) * ξ ≠ 0) (hαden : 2 * α + 1 + α * ξ ≠ 0)
     (hβeq : (2 * β + γ - 2 + (β + γ - 1) * ξ) / (3 - 2 * β + (2 - β) * ξ) =
       (2 * δ - 2 * β * δ - 1 + (δ - β * δ - 1) * ξ) / (3 - 2 * β + (2 - β) * ξ)) :
     (2 * α * δ - 1 + α * δ * ξ) / (2 * α + 1 + α * ξ) ≠
       (γ - 2 * α - α * ξ) / (2 * α + 1 + α * ξ) := fun hαeq =>
-  hne (moebius_dual_central_equations α β γ δ ξ (hα := hα) hβ hγ (hδ := hδ)
+  hne (moebius_dual_central_equations α β γ δ ξ hβ hγ
     hβden hαden hβeq hαeq).1
 
 -- Test section: the hypothesis `-1 < γ` cannot be dropped. At `γ = -1` the point `ξ = -2`
