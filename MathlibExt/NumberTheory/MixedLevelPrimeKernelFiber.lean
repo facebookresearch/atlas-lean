@@ -145,11 +145,11 @@ private lemma classify {N p : ℕ} [hp : Fact p.Prime] (hn : N ≠ 0) (div : p �
   exact ⟨r,E1.symm.trans E2⟩
 
 /-- **The prime kernels disjoint from the level point when the prime divides the level.**
-Let $p\mid N$. In $\mathbb C/(\mathbb Z+\mathbb Z\tau)$ there are exactly $p$ subgroups $C$ of order
-$p$ with $C\cap\langle1/N\rangle=0$. The classes of $(τ+r)/p$ label them without repetition, and
-$1/p$ generates the excluded horizontal line. Changing the second period by an integer translates
-the labels. Inside $Γ₁(N)$ the stabilizer of the vertical kernel has upper-right entry zero modulo
-$p$.
+Let $N\ge1$, $p\mid N$ and $\operatorname{Im}\tau>0$. In $\mathbb C/(\mathbb Z+\mathbb Z\tau)$
+there are exactly $p$ subgroups $C$ of order $p$ with $C\cap\langle1/N\rangle=0$. The classes of
+$(τ+r)/p$ label them without repetition, and $1/p$ generates the excluded horizontal line.
+Changing the second period by an integer translates the labels. Inside $Γ₁(N)$ the stabilizer of
+the vertical kernel has upper-right entry zero modulo $p$.
 
 Source: posed as an exercise in Brian Conrad, Stanford Math 248B, Homework 6, Exercise 1(i),
 p. 1, <https://math.stanford.edu/~conrad/248BPage/homework/hmwk6.pdf#page=1>. The disjoint
