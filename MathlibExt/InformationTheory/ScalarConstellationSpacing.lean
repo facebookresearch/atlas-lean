@@ -37,11 +37,15 @@ public theorem scalar_constellation_spacing {n : ℕ} (p y : Fin n → ℝ) (hp 
       (let h := fun i => x i-z i
        P x-P z = (∑ i,p i*(h i)^2) +
          ∑ i, ∑ j,p i*p j*(y i-y j)*(h i-h j)) ∧
+      (let h := fun i => x i-z i
+       0 ≤ ∑ i, ∑ j,p i*p j*(y i-y j)*(h i-h j)) ∧
       (P x=P z ↔ x=z) := by
   intro avg z P ok
   have cert (x : Fin n → ℝ) (good : ok x) :
       (let h := fun i => x i-z i
        P x-P z=(∑ i,p i*(h i)^2)+∑ i,∑ j,p i*p j*(y i-y j)*(h i-h j)) ∧
+      (let h := fun i => x i-z i
+       0 ≤ ∑ i,∑ j,p i*p j*(y i-y j)*(h i-h j)) ∧
       P z ≤ P x ∧ (P x=P z ↔ x=z) := by
     let h := fun i => x i-z i
     have inc : Monotone h := by intro i j le; dsimp only [h,z]; linarith only [good i j le]
@@ -63,12 +67,12 @@ public theorem scalar_constellation_spacing {n : ℕ} (p y : Fin n → ℝ) (hp 
     have nn i : 0 ≤ p i*(h i)^2 := mul_nonneg (hp i).le (sq_nonneg _)
     have u := sum_nonneg (s:=univ) fun i _ => nn i
     have v := sum_nonneg (s:=univ) fun i _ => sum_nonneg (s:=univ) fun j _ => pair i j
-    refine ⟨en,by linarith only [u,v,en],⟨?_,fun e => e ▸ rfl⟩⟩
+    refine ⟨en,v,by linarith only [u,v,en],⟨?_,fun e => e ▸ rfl⟩⟩
     intro eq; have zero : ∑ i,p i*(h i)^2=0 := by linarith only [eq,u,v,en]
     funext i; have g := (sum_eq_zero_iff_of_nonneg (fun i _ => nn i)).mp zero i (mem_univ _)
     exact sub_eq_zero.mp (sq_eq_zero_iff.mp ((mul_eq_zero.mp g).resolve_left (hp i).ne'))
   have gok : ok z := by intro i j _; dsimp only [z]; linarith
-  refine ⟨⟨⟨z,gok,rfl⟩,?_⟩,fun x h => ⟨(cert x h).1,(cert x h).2.2⟩⟩
-  rintro _ ⟨x,h,rfl⟩; exact (cert x h).2.1
+  refine ⟨⟨⟨z,gok,rfl⟩,?_⟩,fun x h => ⟨(cert x h).1,(cert x h).2.1,(cert x h).2.2.2⟩⟩
+  rintro _ ⟨x,h,rfl⟩; exact (cert x h).2.2.1
 
 end InformationTheory
