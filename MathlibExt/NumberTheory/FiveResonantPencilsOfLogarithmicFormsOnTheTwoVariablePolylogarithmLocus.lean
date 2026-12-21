@@ -681,7 +681,7 @@ private lemma nontrivial {K : Type*} [Field K] (i : Fin 5) (a b : K) (e : lin i 
   rcases independent i i a b 0 0 h with ⟨_, ha, hb⟩ | ⟨ha, hb, _⟩ <;> exact ⟨ha, hb⟩
 
 /-- **Five resonant pencils for logarithmic forms.**
-Let $K=\mathbf F_p$ for $p=2,3,5,7,11,13$. In $K(x,y)$ take the logarithmic
+Let $K=\mathbf F_p$ for a prime $p$. In $K(x,y)$ take the logarithmic
 differentials of $x,y,1-x,1-y,1-xy$, respectively called $A,B,C,D,E$.
 Take only constant linear combinations. The annihilator of a nonzero form $u$
 under exterior multiplication has dimension one except on five planes:
@@ -698,7 +698,7 @@ Source: Richard Hain,
 polylogarithm example. The full finite-field classification is derived here. -/
 public theorem
   five_resonant_pencils_of_logarithmic_forms_on_the_two_variable_polylogarithm_locus
-    (p : ℕ) [Fact p.Prime] (_hp : p ∈ ({ 2, 3, 5, 7, 11, 13 } : Finset ℕ)) :
+    (p : ℕ) [Fact p.Prime] :
     let K := ZMod p
     let V := Fin 5 → K
     let T := (K[X])[X]
