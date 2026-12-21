@@ -23,6 +23,9 @@ common zero support (both hypotheses `PMF.pure false`, divergence
 `0`, error `1 / 2`), and a third shows the disjoint point masses
 `pure false` / `pure true` have infinite `klDiv` — the case where a
 bare finite sum would wrongly give `0`.
+
+The last section tests `fano_list_finite`: lists of size one give `fano_finite`'s statement, and
+identical laws (`β = 0`) give `1 - log 2 / log (M / k)`.
 -/
 
 set_option autoImplicit false
@@ -187,5 +190,38 @@ example :
   have h0 := hac hq
   rw [hp] at h0
   exact one_ne_zero h0
+
+/-! ### List estimators (`fano_list_finite`) -/
+
+section ListEstimators
+
+open Finset
+
+-- Test section: `k = 1` with the singleton lists of an estimator is `fano_finite`'s statement.
+example {ι α : Type*} [Fintype ι] [Fintype α] [DecidableEq ι] [MeasurableSpace α]
+    [MeasurableSingletonClass α] (P : ι → PMF α) (est : α → ι) (hM : 2 ≤ Fintype.card ι)
+    (hsupp : ∀ i j a, (P j a) = 0 → (P i a) = 0) (β : ℝ)
+    (hkl : ∀ i j, (InformationTheory.klDiv (P i).toMeasure (P j).toMeasure).toReal ≤ β) :
+    1 - (β + Real.log 2) / Real.log (Fintype.card ι) ≤
+      (∑ i, (∑ a ∈ univ.filter (fun a => est a ≠ i), (P i a).toReal)) / Fintype.card ι := by
+  have h := fano_list_finite P (fun a => {est a}) 1 le_rfl (by omega) (fun a => by simp) hsupp β
+    hkl
+  have hfilt : ∀ i, univ.filter (fun a => i ∉ ({est a} : Finset ι)) =
+      univ.filter (fun a => est a ≠ i) := fun i => by
+    ext a
+    simp [eq_comm]
+  simpa only [hfilt, Nat.cast_one, div_one] using h
+
+-- Test section: identical laws, so every divergence is `0`.
+example {ι α : Type*} [Fintype ι] [Fintype α] [DecidableEq ι] [MeasurableSpace α]
+    [MeasurableSingletonClass α] (p : PMF α) (L : α → Finset ι) (k : ℕ) (hk : 1 ≤ k)
+    (hkM : k < Fintype.card ι) (hL : ∀ a, (L a).card ≤ k) :
+    1 - Real.log 2 / Real.log ((Fintype.card ι : ℝ) / k) ≤
+      (∑ i, ∑ a ∈ univ.filter (fun a => i ∉ L a), (p a).toReal) / Fintype.card ι := by
+  have h := fano_list_finite (fun _ => p) L k hk hkM hL (fun _ _ _ h => h) 0
+    (fun _ _ => by simp)
+  simpa only [zero_add] using h
+
+end ListEstimators
 
 end MathlibExtTest.Probability.LearningTheory.Fano
