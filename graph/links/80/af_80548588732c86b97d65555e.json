@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/free-groupoids-words-and-normal-forms/normal-word-comp-generator.md"}], "id": "af_80548588732c86b97d65555e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quiver.FreeGroupoid.OriginalWords.normalWord_comp_generator"}}]}

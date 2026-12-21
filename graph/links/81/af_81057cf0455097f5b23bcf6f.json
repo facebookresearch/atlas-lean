@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/probability.md"}], "id": "af_81057cf0455097f5b23bcf6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Probabilistic.DTMC.FinitePath.probability"}}]}

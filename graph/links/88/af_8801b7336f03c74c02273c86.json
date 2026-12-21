@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/syntax-and-consistency-of-gradual-types/literal.md"}], "id": "af_8801b7336f03c74c02273c86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.GradualTyping.Literal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sumsets-inverse-theorems/exists-small-sumset-cover.md"}], "id": "af_78eb17bf8b58c22a9137da99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.exists_small_sumset_cover"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/rho.md"}], "id": "af_613a09ffd3c1fd25a30a072e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.InhomogeneousLinearBirthDeath.rho"}}]}

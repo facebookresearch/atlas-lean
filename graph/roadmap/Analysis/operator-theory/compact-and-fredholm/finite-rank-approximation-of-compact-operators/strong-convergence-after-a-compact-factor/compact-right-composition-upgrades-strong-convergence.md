@@ -12,15 +12,15 @@ In this product $K$ acts first. The conclusion is convergence in operator norm, 
 
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
 
 ## Proof depends on
 
 - [Finite-rank estimate from singular directions](finite-rank-estimate-from-singular-directions.md)
 - [Compact operators are norm limits of finite-rank operators](../exists-tendsto-finite-rank-approx.md)
-- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md)
-- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-submultiplicative.md)
+- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/uniform-boundedness-principle/uniform-boundedness-principle.md)
+- [The operator norm is submultiplicative](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md)
 
 ## Expansion
 

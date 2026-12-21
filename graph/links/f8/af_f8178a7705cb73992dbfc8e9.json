@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/expert-loss-coin-rounding/regret.md"}], "id": "af_f8178a7705cb73992dbfc8e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExpertLossCoinRounding.regret"}}]}

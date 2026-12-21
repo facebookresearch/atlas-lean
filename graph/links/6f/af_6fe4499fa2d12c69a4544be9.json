@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/exists-computable-coloring-no-pi-three-h.md"}], "id": "af_6fe4499fa2d12c69a4544be9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.exists_computable_coloring_no_pi_three_hindman_solution"}}]}

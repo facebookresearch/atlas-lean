@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/preservation-and-creation/retract/preserves-colimits-of-shape-of-retract.md"}], "id": "af_4ebdd9d19e232e3cb03abb5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.preservesColimitsOfShape_of_retract"}}]}

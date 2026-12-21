@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/sum-intervene-joint-mul-of-cpt-ne-zero.md"}], "id": "af_9b24528cf7b7fda6b37212f7", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.sum_intervene_joint_mul_of_cpt_ne_zero"}}]}

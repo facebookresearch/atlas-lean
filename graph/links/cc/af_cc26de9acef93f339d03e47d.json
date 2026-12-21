@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reedy-trivial-classes/reedy-left-trivial-cofibrations-eq.md"}], "id": "af_cc26de9acef93f339d03e47d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.reedyLeft_trivialCofibrations_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/signal-processing/fixed-point-fir-filters/fixed-point-firword-refinement/wide-width.md"}], "id": "af_40639cf157e3ef8a2887369f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Numerical.FixedPointFIRWordRefinement.wideWidth"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bounded-generators/representative-target-iso.md"}], "id": "af_c9a6c5e9fbbc411316213d1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FunctorInjective.BoundedGeneratorData.representativeTargetIso"}}]}

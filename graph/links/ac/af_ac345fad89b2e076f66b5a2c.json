@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/closed/app-comp-uncurry-nat-trans-app.md"}], "id": "af_ac345fad89b2e076f66b5a2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.DayFunctor.η_app_comp_uncurry_natTrans_app"}}]}

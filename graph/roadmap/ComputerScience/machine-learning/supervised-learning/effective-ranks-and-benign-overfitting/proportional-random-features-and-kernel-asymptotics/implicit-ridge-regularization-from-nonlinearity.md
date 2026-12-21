@@ -24,7 +24,7 @@ Because $\tilde{\lambda} > \lambda$ strictly, sampling finitely many random feat
 ## Proof depends on
 
 - [Ridge estimate](../../least-squares-ridge-and-lasso-regression/ridge-estimate.md)
-- [Stieltjes transform of a probability measure](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md)
+- [Stieltjes transform of a probability measure](../../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/binomial-chains/matrix.md"}], "id": "af_e91ecf97ec090d4ba26e0f93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BinomialChain.matrix"}}]}

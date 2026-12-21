@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-function-constructions/ram-model-for-several-independent-prf-keys/get-bank.md"}], "id": "af_3168aba6e6fc2784d950870b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.SeveralIndependentKeys.getBank"}}]}

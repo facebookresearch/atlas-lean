@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/beurling-ahlfors-transform/beurling-norm-le-of-is-bound.md"}], "id": "af_bbdb89e0285ec905682dd590", "object": [{"location": {"declaration": "MathlibExt.Analysis.BeurlingAhlfors.beurlingNorm_le_of_isBound"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/polygonal-drawing/segment-set.md"}], "id": "af_bdf896e5e2845dffe2bf6206", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.PolygonalDrawing.PolygonalLine.segmentSet"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/genealogy-based-inference-of-selection/i-indep-set-preimage.md"}], "id": "af_60debf42a26ac00715f94673", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.PhyCConvergenceTest.IsBranchLengthNull.iIndepSet_preimage"}}]}

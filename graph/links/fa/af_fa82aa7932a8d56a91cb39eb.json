@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/length-of-modules/actual-finite-colength-inside-a-common-fraction/is-torsion-quotient-range.md"}], "id": "af_fa82aa7932a8d56a91cb39eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subalgebra.isTorsion_quotient_range"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torus-actions/torus-attracting-order-models/full-attracting.md"}], "id": "af_0ddcccd90b7a8b0c922ddb56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TorusAttractingOrderModels.fullAttracting"}}]}

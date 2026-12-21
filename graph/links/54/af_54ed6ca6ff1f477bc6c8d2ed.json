@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/lande-s-selection-gradient/selected-shift-breeding-eq.md"}], "id": "af_54ed6ca6ff1f477bc6c8d2ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Classical.LandeResponse.selectedShift_breeding_eq"}}]}

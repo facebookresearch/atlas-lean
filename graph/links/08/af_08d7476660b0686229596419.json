@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/boundary-cycles/boundary-from-succ-to-canonical-image-is.md"}], "id": "af_08d7476660b0686229596419", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.boundaryFromSuccToCanonicalImageIso"}}]}

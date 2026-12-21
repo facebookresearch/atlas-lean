@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/conjugacy-classes/conjugacy-in-a-monoid/unit-witness.md"}], "id": "af_d29ffe4b1fac61029730bb8f", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "IsConj", "module": "Mathlib.Algebra.Group.Conj"}}]}

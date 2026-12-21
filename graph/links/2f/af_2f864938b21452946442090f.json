@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/sorting-networks-and-the-zero-one-principle/rank-perm.md"}], "id": "af_2f864938b21452946442090f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.rankPerm"}}]}

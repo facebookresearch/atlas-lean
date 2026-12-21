@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/is-tdi.md"}], "id": "af_bffb652739421734cfa4f523", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.TotalDualIntegrality.IsTDI"}}]}

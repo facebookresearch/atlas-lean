@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/kitaev-s-geometric-lemma/subspace-cos-le-one.md"}], "id": "af_d13ec37aa0109a1e982ec14f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.KitaevGeometricLemma.subspaceCos_le_one"}}]}

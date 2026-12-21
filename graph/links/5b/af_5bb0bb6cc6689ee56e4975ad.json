@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/finrank-quadratic-subalgebra.md"}], "id": "af_5bb0bb6cc6689ee56e4975ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.finrank_quadraticSubalgebra"}}]}

@@ -4,7 +4,7 @@ For $n\ge1$ and a fixed positive even degree $d$, index the coefficients of a re
 
 ## Depends on
 
-- [Semialgebraic set](../../../../AlgebraicGeometry/not-yet-classified/semialgebraic-sets/is-semialgebraic.md)
+- [Semialgebraic set](../../../../AlgebraicGeometry/varieties-and-projective-geometry/real-algebraic-geometry/semialgebraic-sets/is-semialgebraic.md)
 
 ## Proof depends on
 

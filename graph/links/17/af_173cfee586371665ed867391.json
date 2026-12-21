@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/double-tree-approximation-for-metric-tsp/prim-tree-is-tree.md"}], "id": "af_173cfee586371665ed867391", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MetricTSP.primTree_isTree"}}]}

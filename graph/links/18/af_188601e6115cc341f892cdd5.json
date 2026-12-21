@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/dijkstra-s-algorithm/path-weight.md"}], "id": "af_188601e6115cc341f892cdd5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.pathWeight"}}]}

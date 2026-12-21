@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/support-ideal-eq-bot-of-is-empty.md"}], "id": "af_58ba6d13ba10bb7904eab515", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.supportIdeal_eq_bot_of_isEmpty"}}]}

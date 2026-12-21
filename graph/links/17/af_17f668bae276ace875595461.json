@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cocycle-boundary/comp-iso-transport.md"}], "id": "af_17f668bae276ace875595461", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShiftedHom.comp_iso_transport"}}]}

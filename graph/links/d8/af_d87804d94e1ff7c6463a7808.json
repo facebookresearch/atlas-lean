@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/function-field-pullbacks-on-a-weierstrass-curve/generic-x.md"}], "id": "af_d87804d94e1ff7c6463a7808", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.genericX"}}]}

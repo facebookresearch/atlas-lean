@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/elementary-derivatives-and-integrals/log-log-slope-const-mul-rpow.md"}], "id": "af_9dc53c7bb9e5cb530cdb8c02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.logLogSlope_const_mul_rpow"}}]}

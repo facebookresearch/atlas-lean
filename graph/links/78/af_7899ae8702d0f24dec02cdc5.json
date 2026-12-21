@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/collision-probability.md"}], "id": "af_7899ae8702d0f24dec02cdc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.BoundedUniversalHashing.collisionProbability"}}]}

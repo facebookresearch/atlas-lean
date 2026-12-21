@@ -27,3 +27,6 @@ The simplex category, simplicial and cosimplicial objects, simplicial sets with 
 - [Undecidable problems for complexes and maps](undecidable-problems-for-complexes-and-maps/README.md)
 - [Street nerve detection of Thomason weak equivalences in all supplied dimensions](street-nerve-detection-all-strict-dimensions.md)
 - [Higher-category development route](development-route/README.md)
+- [Cores of quasicategories and categorical fibrant replacement of diagrams](quasicategorical-models/README.md)
+- [Mapping simplicial sets, path objects and cosimplicial totalization](simplicial-derived-models/README.md)
+- [Homotopy pullbacks and homotopy limits of simplicial sets](simplicial-homotopy-limits/README.md)

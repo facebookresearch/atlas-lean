@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/subobjects-and-subfunctors/transfinite-union/chain-transfinite-union.md"}], "id": "af_1dbfb7a4816839636bb3e5ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Subfunctor.chainTransfiniteUnion"}}]}

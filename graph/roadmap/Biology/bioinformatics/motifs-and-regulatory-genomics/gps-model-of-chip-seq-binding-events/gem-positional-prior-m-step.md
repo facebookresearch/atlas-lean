@@ -2,7 +2,7 @@
 
 In GEM's mixture model of ChIP-Seq reads, the M-step with a positional prior lowers each event's effective read count by a sparseness pseudo-count $\alpha_s$, raises it by an event-specific pseudo-count $\alpha_m < \alpha_s$, truncates at zero and normalizes. When some event survives, this update is the unique maximizer of the truncated objective among simplex vectors positive on the surviving events.
 
-Let the reads $n$ range over a finite set and the candidate events $m$ over a finite set. Fix real mixture weights $\pi_m$ and real read likelihoods $p(r_n \mid m)$. The E-step [responsibility](../../../../Probability/statistical-estimation/likelihood-and-maximum-likelihood-estimators/responsibility.md) of event $m$ for read $n$ is
+Let the reads $n$ range over a finite set and the candidate events $m$ over a finite set. Fix real mixture weights $\pi_m$ and real read likelihoods $p(r_n \mid m)$. The E-step [responsibility](../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/responsibility.md) of event $m$ for read $n$ is
 
 $$
 \gamma(z_n = m) = \frac{\pi_m\, p(r_n \mid m)}{\sum_{m'} \pi_{m'}\, p(r_n \mid m')},

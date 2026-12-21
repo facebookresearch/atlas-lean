@@ -19,7 +19,7 @@ These counterexamples demonstrate that Slater's condition in conic strong dualit
 ## Depends on
 
 - [Conic Farkas-type infeasibility certificates for LP, SOCP, and SDP](farkas-type-infeasibility-certificates-for-socp-and-sdp.md)
-- [Weak duality and strong duality for conic programs](../../../lagrange-duality/conic-duality.md)
+- [Weak duality and strong duality for conic programs](../../../optimality-conditions-duality-and-subdifferentials/lagrange-duality/conic-duality.md)
 
 ## Proof depends on
 

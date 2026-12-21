@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/nominal-and-real-values/nominal-real-example.md"}], "id": "af_df15b4fef1dc34f8de23826d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.NominalRealDeflator.nominalReal_example"}}]}

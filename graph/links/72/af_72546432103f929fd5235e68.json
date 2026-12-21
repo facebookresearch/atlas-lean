@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/incentives-and-participation-in-contract-markets/with-pref-2.md"}], "id": "af_72546432103f929fd5235e68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.Market.IsStable.withPref"}}]}

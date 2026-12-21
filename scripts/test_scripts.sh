@@ -257,10 +257,10 @@ done
 cp "$REPO_ROOT/scripts/check.sh" "$TMP_ROOT/repo/scripts/"
 cp "$REPO_ROOT/scripts/checks/"{check_diagnostics.sh,check_declaration_collisions.sh,check_declaration_collisions.lean,check_declaration_collisions_bounded.lean,list_v2_modules.sh} \
   "$TMP_ROOT/repo/scripts/checks/"
-mkdir -p "$TMP_ROOT/repo/docs/contributing"
+mkdir -p "$TMP_ROOT/repo/docs/contributing" "$TMP_ROOT/repo/scripts/graph"
 touch "$TMP_ROOT/repo/"{lean-toolchain,README.md,docs/contributing/reviewing.md}
 touch "$TMP_ROOT/repo/scripts/check_copyright.py" "$TMP_ROOT/repo/scripts/checks/check_quoted_passages.py" \
-  "$TMP_ROOT/repo/scripts/checks/import_policy.py"
+  "$TMP_ROOT/repo/scripts/checks/import_policy.py" "$TMP_ROOT/repo/scripts/graph/fragments.py"
 printf '#!/usr/bin/env bash\nexit 0\n' >"$TMP_ROOT/repo/scripts/test_scripts.sh"
 chmod +x "$TMP_ROOT/repo/scripts/test_scripts.sh"
 # LC_ALL=C keeps bash's syntax-error messages untranslated for the greps below.
@@ -1252,8 +1252,9 @@ PY
 
 # These suites always run: they read more than scripts, workflows and the pins (the required checks
 # and their list in CONTRIBUTING.md, the build's cache inputs, the task list's graph data, the
-# queue preflight, which follows this repository's own files, and the merge area of every tracked
-# path), or have not been shown to read only those.
+# queue preflight, which follows this repository's own files, the merge area of every tracked
+# path, and the docs, whose checks a change to the docs alone must run), or have not been shown to
+# read only those.
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_diagnostics_scan.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_health_enumeration.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_scope.py -v
@@ -1266,6 +1267,7 @@ python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_preflight.p
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_merge_areas.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_merge_tasks.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_import_policy.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_docs.py -v
 
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads
 # anything else belongs above.
@@ -1276,6 +1278,7 @@ if [[ "$tool_tests" == run ]]; then
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_reference_workflow.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_bump_cache_workflow.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_graph_folder.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_fragments.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_control_board.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_quoted_passages.py -v
   python3 "$REPO_ROOT/scripts/bump/test_pinned_bump.py"

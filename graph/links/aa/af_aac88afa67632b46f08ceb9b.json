@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/gale-diagrams/finrank-affine-dependences.md"}], "id": "af_aac88afa67632b46f08ceb9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.finrank_affineDependences"}}]}

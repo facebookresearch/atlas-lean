@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/holomorphic-de-rham/chart-domain.md"}], "id": "af_28d2dd7df89364d3d0b6bbb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HolomorphicDeRham.chartDomain"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/multiple-sequence-alignment/relates-in-steps-of-ne-sink.md"}], "id": "af_3271ffc1469f91fc684baa8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.POAGapHeuristic.AlignPath.relatesInSteps_of_ne_sink"}}]}
