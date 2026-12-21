@@ -119,8 +119,9 @@ private lemma annulus (t : ℕ) (pos : 0 < t) :
 /-- **Pick's formula in an affine planar lattice and the square annulus.**
 Let $L$ be a lattice in the plane (possibly translated) with covolume $c$. A full-dimensional convex
 polygon with vertices in $L$, $I$ interior and $B$ boundary points of $L$, has area $c\,(I+B/2-1)$.
-For the closed region between the squares $\max(|x|,|y|)\le2t$ and $\max(|x|,|y|)\le t$ in $\mathbb
-Z^2$, the area is $12t^2$, the boundary count is $24t$, and the area equals $I+B/2$.
+For a positive integer $t$, take the closed region in the real plane between the squares
+$\max(|x|,|y|)\le2t$ and $\max(|x|,|y|)\le t$, and count points of the integer lattice
+$\mathbb Z^2$: the area is $12t^2$, the boundary count is $24t$, and the area equals $I+B/2$.
 
 Source: posed as an exercise in P. L. Clark, *Number Theory: A Contemporary Introduction*,
 Chapter 13 §1.5, Exercise 13.4, p. 169, and the concentric-square example on pp. 168–169
