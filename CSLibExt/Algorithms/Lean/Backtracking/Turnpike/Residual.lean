@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Finset.Prod
+public import CSLibExt.Complexity.NPComplete.PartialDigestSupersetDefs
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Multiset.FinsetOps
 import Mathlib.Algebra.Order.Group.Int
@@ -23,7 +24,7 @@ same numerical gap already occurred among the known coordinates.
 
 @[expose] public section
 namespace Int.Turnpike
-open Finset
+open Finset MetaMathlibExt.Complexity.NPComplete.PartialDigestSuperset
 
 /-- **All endpoint pairs, smaller coordinate first.** Each pair of distinct points is
 represented exactly once and no diagonal pair contributes a zero distance.
@@ -37,11 +38,12 @@ private theorem inPairs {P : Finset ℤ} {a b : ℤ} : (a,b) ∈ pairs P ↔ a �
 private theorem monoPairs {S P : Finset ℤ} (sub : S ⊆ P) : pairs S ⊆ pairs P := by
   rintro ⟨a,b⟩ m; obtain ⟨ha,hb,lt⟩ := inPairs.mp m; exact inPairs.mpr ⟨sub ha,sub hb,lt⟩
 
-/-- **Gap spectrum with repetitions.** This is a multiset, not the set of different
-distances. Its entries are strictly positive integer coordinate differences.
+/-- **The distance multiset through endpoint pairs.** The existing `distances P` maps each
+pair of `pairs P` to its gap, so it is a multiset of strictly positive gaps, one per pair.
 
-Source: integer distance representation defined here on increasing endpoint pairs. -/
-def spectrum (P : Finset ℤ) : Multiset ℕ := (pairs P).val.map (fun e => (e.2-e.1).toNat)
+Source: unfolding of `PartialDigestSuperset.distances`, proved here. -/
+theorem distances_eq_map_pairs (P : Finset ℤ) :
+    distances P = (pairs P).val.map (fun e => (e.2-e.1).toNat) := rfl
 
 /-- **Unaccounted gap occurrences of a potential completion.** Remove the endpoint
 pairs already internal to `S` before measuring the remaining pairs of `P`.
@@ -54,8 +56,8 @@ def pending (P S : Finset ℤ) : Multiset ℕ :=
 the placed spectrum give the entire spectrum of a completion, as multisets.
 
 Source: multiset accounting proved here. -/
-theorem pending_add {S P : Finset ℤ} (sub : S ⊆ P) : pending P S + spectrum S = spectrum P := by
-  unfold pending spectrum; rw [← Multiset.map_add]; congr 1
+theorem pending_add {S P : Finset ℤ} (sub : S ⊆ P) : pending P S + distances S = distances P := by
+  unfold pending; rw [distances_eq_map_pairs,distances_eq_map_pairs,← Multiset.map_add]; congr 1
   rw [Finset.sdiff_val]; exact tsub_add_cancel_of_le (Finset.val_le_iff.mpr (monoPairs sub))
 
 /-- **Identify a remaining occurrence by actual endpoints.** At least one endpoint

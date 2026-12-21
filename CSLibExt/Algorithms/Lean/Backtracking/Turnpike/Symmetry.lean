@@ -21,7 +21,7 @@ therefore unchanged. Both equalities below are of multisets.
 
 @[expose] public section
 namespace Int.Turnpike
-open Finset
+open Finset MetaMathlibExt.Complexity.NPComplete.PartialDigestSuperset
 
 /-- **Translate every integer coordinate by the same offset.**
 
@@ -46,7 +46,7 @@ private theorem inPairs {P : Finset ℤ} {a b : ℤ} : (a,b) ∈ pairs P ↔ a �
 negative original coordinates carry no additional information about absolute position.
 
 Source: proved here by translating every oriented endpoint pair. -/
-theorem spectrum_shift (c : ℤ) (P : Finset ℤ) : spectrum (shift c P) = spectrum P := by
+theorem distances_shift (c : ℤ) (P : Finset ℤ) : distances (shift c P) = distances P := by
   have eq : pairs (shift c P) = (pairs P).map (shiftPair c) := by
     ext ⟨a,b⟩; rw [inPairs,mem_map]; constructor
     · rintro ⟨ha,hb,lt⟩; obtain ⟨x,hx,rfl⟩ := mem_image.mp ha; obtain ⟨y,hy,rfl⟩ := mem_image.mp hb
@@ -54,14 +54,14 @@ theorem spectrum_shift (c : ℤ) (P : Finset ℤ) : spectrum (shift c P) = spect
     · rintro ⟨⟨x,y⟩,h,eq⟩; obtain ⟨rfl,rfl⟩ := Prod.mk.inj eq.symm
       obtain ⟨hx,hy,lt⟩ := inPairs.mp h
       exact ⟨mem_image_of_mem _ hx,mem_image_of_mem _ hy,by omega⟩
-  simp only [spectrum,eq,map_val,Multiset.map_map]; congr 1; funext ⟨a,b⟩
+  simp only [distances_eq_map_pairs,eq,map_val,Multiset.map_map]; congr 1; funext ⟨a,b⟩
   change (c+b-(c+a)).toNat = (b-a).toNat; omega
 
 /-- **Reflection preserves the entire pair-distance multiset.** Both multiplicity and
 cardinality are retained; this does not imply that reflection explains every ambiguity.
 
 Source: proved here by reversing and reflecting each oriented pair. -/
-theorem spectrum_mirror (W : ℤ) (P : Finset ℤ) : spectrum (mirror W P) = spectrum P := by
+theorem distances_mirror (W : ℤ) (P : Finset ℤ) : distances (mirror W P) = distances P := by
   have eq : pairs (mirror W P) = (pairs P).map (mirrorPair W) := by
     ext ⟨a,b⟩; rw [inPairs,mem_map]; constructor
     · rintro ⟨ha,hb,lt⟩; obtain ⟨x,hx,rfl⟩ := mem_image.mp ha; obtain ⟨y,hy,rfl⟩ := mem_image.mp hb
@@ -69,7 +69,7 @@ theorem spectrum_mirror (W : ℤ) (P : Finset ℤ) : spectrum (mirror W P) = spe
     · rintro ⟨⟨x,y⟩,h,eq⟩; obtain ⟨rfl,rfl⟩ := Prod.mk.inj eq.symm
       obtain ⟨hx,hy,lt⟩ := inPairs.mp h
       exact ⟨mem_image_of_mem _ hy,mem_image_of_mem _ hx,by omega⟩
-  simp only [spectrum,eq,map_val,Multiset.map_map]; congr 1; funext ⟨a,b⟩
+  simp only [distances_eq_map_pairs,eq,map_val,Multiset.map_map]; congr 1; funext ⟨a,b⟩
   change (W-a-(W-b)).toNat = (b-a).toNat; omega
 
 /-- **Reflection is its own inverse, even on the empty set.**

@@ -14,10 +14,11 @@ meta import CSLibExt.Algorithms.Lean.Backtracking.Turnpike.Residual
 /-! Equal numerical gaps may occur in both the placed and outstanding pairs. -/
 
 namespace Int.Turnpike.TestsResidual
+open MetaMathlibExt.Complexity.NPComplete.PartialDigestSuperset
 
 private def check : IO Unit := do
   let P : Finset ℤ := {0,2,4,6}; let S : Finset ℤ := {0,2,6}
-  unless pending P S == ([2,2,4] : List ℕ) && spectrum S == ([2,4,6] : List ℕ) do
+  unless pending P S == ([2,2,4] : List ℕ) && distances S == ([2,4,6] : List ℕ) do
     throw (IO.userError "lost a repeated gap by subtracting supports")
 #eval check
 

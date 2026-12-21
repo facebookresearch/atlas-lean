@@ -36,14 +36,8 @@ has no negative coordinate. The empty set is normalized as well.
 Source: normalization convention for exact turnpike reconstruction here. -/
 @[expose] def Normalized (P : Finset ℤ) := (P.Nonempty → 0 ∈ P) ∧ ∀ x ∈ P, 0 ≤ x
 
-/-- **The pair spectrum is the existing distance multiset.** Equality here unfolds the
-original definition, preserving repeated equal gaps rather than testing support equality.
-
-Source: `PartialDigestSuperset.distances` in the existing partial-digest-superset definitions. -/
-theorem spectrum_eq_distances (P : Finset ℤ) : spectrum P = distances P := rfl
-
 private theorem gap_mem {P : Finset ℤ} {a b : ℤ} (ha : a ∈ P) (hb : b ∈ P) (lt : a < b) :
-    (b-a).toNat ∈ spectrum P := Multiset.mem_map.mpr ⟨(a,b),by simp [pairs,ha,hb,lt],rfl⟩
+    (b-a).toNat ∈ distances P := Multiset.mem_map.mpr ⟨(a,b),by simp [ha,hb,lt],rfl⟩
 
 /-- **The observed maximum is the actual right endpoint.** For a normalized nonempty
 set, every gap is bounded by its greatest coordinate and that coordinate is attained
@@ -62,16 +56,16 @@ theorem peak_eq_max {P : Finset ℤ} (norm : Normalized P) (ne : P.Nonempty) :
     change (b-a).toNat = d at eq; change b ≤ W at hi; change d ≤ W.toNat; omega
   change (peak (distances P) : ℤ) = W
   by_cases pos : 0 < W
-  · have member := gap_mem zero high pos; rw [sub_zero,spectrum_eq_distances] at member
+  · have member := gap_mem zero high pos; rw [sub_zero] at member
     have low := (peak_spec _).1 _ member; omega
   · omega
 
 private def searchMany (k : ℕ) (D : Multiset ℕ) :=
-  let W : ℤ := peak D; let S : Finset ℤ := {0,W}; let seed := spectrum S
+  let W : ℤ := peak D; let S : Finset ℤ := {0,W}; let seed := distances S
   if 0 < W ∧ seed ≤ D then complete W k S (D-seed) else ∅
 
 private theorem many_spec (k : ℕ) (D : Multiset ℕ) (P : Finset ℤ) : P ∈ searchMany k D ↔
-    Normalized P ∧ P.card = k+2 ∧ spectrum P = D := by
+    Normalized P ∧ P.card = k+2 ∧ distances P = D := by
   let W : ℤ := peak D; let S : Finset ℤ := {0,W}
   have lo : 0 ∈ S := by simp [S]
   have hi : W ∈ S := by simp [S]
@@ -87,7 +81,7 @@ private theorem many_spec (k : ℕ) (D : Multiset ℕ) (P : Finset ℤ) : P ∈ 
     next => simp at mem
   · rintro ⟨norm,size,eq⟩
     have ne : P.Nonempty := card_pos.mp (by omega); have zero := norm.1 ne
-    have mx : W = P.max' ne := by simpa [W,← eq,← spectrum_eq_distances] using peak_eq_max norm ne
+    have mx : W = P.max' ne := by simpa [W,← eq] using peak_eq_max norm ne
     have high : W ∈ P := mx ▸ max'_mem P ne
     have all (x) (h : x ∈ P) : 0 ≤ x ∧ x ≤ W := ⟨norm.2 x h,mx ▸ le_max' P x h⟩
     have pos : 0 < W := by
@@ -95,9 +89,9 @@ private theorem many_spec (k : ℕ) (D : Multiset ℕ) (P : Finset ℤ) : P ∈ 
       have := card_le_card sub; simp only [card_singleton] at this; omega
     have sub : S ⊆ P := insert_subset zero (singleton_subset_iff.mpr high)
     have sum := pending_add sub; rw [eq] at sum
-    have paid : spectrum S ≤ D := by rw [← sum]; exact Multiset.le_add_left ..
+    have paid : distances S ≤ D := by rw [← sum]; exact Multiset.le_add_left ..
     have card : S.card = 2 := by simp [S,ne_of_lt pos]
-    change P ∈ if 0 < W ∧ spectrum S ≤ D then complete W k S (D-spectrum S) else ∅
+    change P ∈ if 0 < W ∧ distances S ≤ D then complete W k S (D-distances S) else ∅
     rw [ite_eq_left ⟨pos,paid⟩]; apply (mem_complete W k S P _ lo hi (box pos)).mpr
     exact ⟨sub,all,by omega,(tsub_add_cancel_of_le paid).trans eq.symm⟩
 
@@ -140,6 +134,6 @@ theorem mem_reconstruct (n : ℕ) (D : Multiset ℕ) (P : Finset ℤ) : P ∈ re
       | succ k => exact many_spec k D P
   · rw [reconstruct.eq_def,ite_eq_left count]; simp only [notMem_empty,false_iff]
     rintro ⟨_,size,eq⟩
-    apply count; rw [← eq,← spectrum_eq_distances,card_spectrum,size]
+    apply count; rw [← eq,card_distances,size]
 
 end Cslib.Algorithms.Lean.Turnpike

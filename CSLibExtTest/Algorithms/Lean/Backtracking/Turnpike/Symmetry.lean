@@ -13,9 +13,10 @@ import CSLibExt.Algorithms.Lean.Backtracking.Turnpike.Symmetry
 /-! Reflections reverse pair orientation, including for negative coordinates. -/
 
 namespace Int.Turnpike.TestsSymmetry
+open MetaMathlibExt.Complexity.NPComplete.PartialDigestSuperset
 
 example : mirror 3 ({-2,1,6} : Finset ℤ) = {-3,2,5} := by decide
-example (P : Finset ℤ) (c : ℤ) : spectrum (shift c (mirror 7 P)) = spectrum P := by
-  rw [spectrum_shift,spectrum_mirror]
+example (P : Finset ℤ) (c : ℤ) : distances (shift c (mirror 7 P)) = distances P := by
+  rw [distances_shift,distances_mirror]
 
 end Int.Turnpike.TestsSymmetry

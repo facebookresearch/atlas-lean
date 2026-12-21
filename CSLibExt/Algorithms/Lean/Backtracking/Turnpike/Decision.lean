@@ -41,7 +41,7 @@ theorem full_count_iff (n : ℕ) (ds : List ℕ) (count : ds.length = n.choose 2
     (reconstruct n ds).Nonempty ↔ PartialDigestSupersetFeasible (ds,n) := by
   refine ⟨superset_of_nonempty,?_⟩; rintro ⟨P,cap,contains⟩
   change P.card ≤ n at cap; change (ds : Multiset ℕ) ≤ distances P at contains
-  have pc : (distances P).card = P.card.choose 2 := card_spectrum P
+  have pc : (distances P).card = P.card.choose 2 := card_distances P
   have lower := Multiset.card_le_card contains; rw [Multiset.coe_card,count,pc] at lower
   have eq : (ds : Multiset ℕ) = distances P := Multiset.eq_of_le_of_card_le contains (by
     rw [pc,Multiset.coe_card,count]; exact Nat.choose_le_choose 2 cap)
@@ -72,6 +72,6 @@ theorem sparse_separation : PartialDigestSupersetFeasible ([1],3) ∧
     exact ⟨(0,1),by decide,rfl⟩
   · apply Finset.eq_empty_iff_forall_notMem.mpr; intro P m
     obtain ⟨_,size,data⟩ := (mem_reconstruct ..).mp m
-    have cnt := card_spectrum P; rw [spectrum_eq_distances,data,size] at cnt; contradiction
+    have cnt := card_distances P; rw [data,size] at cnt; contradiction
 
 end Cslib.Algorithms.Lean.Turnpike

@@ -23,7 +23,7 @@ The depth counts unplaced points, not distinct gap values.
 
 @[expose] public section
 namespace Cslib.Algorithms.Lean.Turnpike
-open Int.Turnpike Finset
+open Int.Turnpike Finset MetaMathlibExt.Complexity.NPComplete.PartialDigestSuperset
 
 /-- **Maximum gap, or zero if the multiset is empty.** Only this choice of a branch
 coordinate forgets multiplicities. Testing and subtracting a proposed insertion do not.
@@ -69,7 +69,7 @@ No consistency promise on that residual is needed.
 Source: structural induction on the unplaced-point count, using `largest_pending`. -/
 theorem mem_complete (W : ℤ) (t : ℕ) (S P : Finset ℤ) (R : Multiset ℕ) (lo : 0 ∈ S) (hi : W ∈ S)
     (box : ∀ x ∈ S, 0 ≤ x ∧ x ≤ W) : P ∈ complete W t S R ↔
-    S ⊆ P ∧ (∀ x ∈ P, 0 ≤ x ∧ x ≤ W) ∧ P.card = S.card+t ∧ R+spectrum S = spectrum P := by
+    S ⊆ P ∧ (∀ x ∈ P, 0 ≤ x ∧ x ≤ W) ∧ P.card = S.card+t ∧ R+distances S = distances P := by
   induction t generalizing S R with
   | zero =>
     rw [complete]; constructor
@@ -91,7 +91,7 @@ theorem mem_complete (W : ℤ) (t : ℕ) (S P : Finset ℤ) (R : Multiset ℕ) (
         obtain ⟨fresh,left,right,afford⟩ := valid
         obtain ⟨sub,bounds,size,sum⟩ := (ih _ _ (mem_insert_of_mem lo) (mem_insert_of_mem hi)
           (inside x ⟨left,right⟩)).mp branch
-        rw [card_insert_of_notMem fresh] at size; rw [spectrum_insert fresh,← add_assoc,
+        rw [card_insert_of_notMem fresh] at size; rw [distances_insert fresh,← add_assoc,
           tsub_add_cancel_of_le afford] at sum
         exact ⟨(subset_insert ..).trans sub,bounds,by omega,sum⟩
       next => simp at branch
@@ -105,13 +105,13 @@ theorem mem_complete (W : ℤ) (t : ℕ) (S P : Finset ℤ) (R : Multiset ℕ) (
         · exact ⟨r,by simp,a⟩
         · exact ⟨W-r,by simp,b⟩
       have sub' := insert_subset hp sub
-      have all := pending_add sub'; rw [spectrum_insert fresh,← sum,← add_assoc] at all
+      have all := pending_add sub'; rw [distances_insert fresh,← sum,← add_assoc] at all
       have rest : pending P (insert x S)+incident S x = R := add_right_cancel all
       have afford : incident S x ≤ R := by rw [← rest]; exact Multiset.le_add_left _ _
       refine ⟨x,choice,?_⟩; simp only [ite_eq_left (And.intro fresh (And.intro (bounds x hp).1
         (And.intro (bounds x hp).2 afford)))]
       apply (ih _ _ (mem_insert_of_mem lo) (mem_insert_of_mem hi) (inside x (bounds x hp))).mpr
       refine ⟨sub',bounds,by rw [card_insert_of_notMem fresh]; omega,?_⟩
-      rw [spectrum_insert fresh,← add_assoc,tsub_add_cancel_of_le afford,sum]
+      rw [distances_insert fresh,← add_assoc,tsub_add_cancel_of_le afford,sum]
 
 end Cslib.Algorithms.Lean.Turnpike

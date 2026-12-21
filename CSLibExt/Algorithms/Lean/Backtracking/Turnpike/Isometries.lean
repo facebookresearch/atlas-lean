@@ -37,7 +37,7 @@ Source: consequence proved here from translation invariance of the ordered-pair 
 theorem normalize_spec (P : Finset ℤ) : Normalized (normalize P) ∧
     (normalize P).card = P.card ∧ distances (normalize P) = distances P := by
   by_cases ne : P.Nonempty
-  · rw [normalize,dite_eq_left ne]; refine ⟨⟨fun _ => ?_,?_⟩,?_,spectrum_shift ..⟩
+  · rw [normalize,dite_eq_left ne]; refine ⟨⟨fun _ => ?_,?_⟩,?_,distances_shift ..⟩
     · exact mem_image.mpr ⟨_,min'_mem _ _,neg_add_cancel _⟩
     · intro z m; obtain ⟨x,h,rfl⟩ := mem_image.mp m; have := min'_le P x h; omega
     · unfold shift; apply card_image_of_injective; intro a b eq; exact add_left_cancel eq
@@ -66,7 +66,7 @@ theorem mirror_mem {n : ℕ} {D : Multiset ℕ} {P : Finset ℤ} (m : P ∈ reco
   let W : ℤ := peak D
   have c : (mirror W P).card = P.card := by
     unfold mirror; apply card_image_of_injective; intro a b h; change W-a = W-b at h; omega
-  apply (mem_reconstruct ..).mpr; refine ⟨?_,c.trans size,(spectrum_mirror W P).trans data⟩
+  apply (mem_reconstruct ..).mpr; refine ⟨?_,c.trans size,(distances_mirror W P).trans data⟩
   by_cases ne : P.Nonempty
   · have mx : W = P.max' ne := by dsimp [W]; rw [← data]; exact peak_eq_max norm ne
     refine ⟨fun _ => mem_image.mpr ⟨W,mx ▸ max'_mem P ne,sub_self _⟩,?_⟩
@@ -124,6 +124,6 @@ theorem translates_iff (n : ℕ) (D : Multiset ℕ) (P : Finset ℤ) :
   · rintro ⟨Q,m,a,rfl⟩; obtain ⟨_,size,data⟩ := (mem_reconstruct ..).mp m
     have card : (shift a Q).card = Q.card := by
       unfold shift; exact card_image_of_injective _ (fun _ _ h => add_left_cancel h)
-    exact ⟨card.trans size,(spectrum_shift a Q).trans data⟩
+    exact ⟨card.trans size,(distances_shift a Q).trans data⟩
 
 end Cslib.Algorithms.Lean.Turnpike

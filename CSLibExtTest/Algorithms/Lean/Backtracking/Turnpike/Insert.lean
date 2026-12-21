@@ -13,8 +13,9 @@ import CSLibExt.Algorithms.Lean.Backtracking.Turnpike.Insert
 /-! An equidistant insertion charges two copies, and each pair is counted only once. -/
 
 namespace Int.Turnpike.TestsInsert
+open MetaMathlibExt.Complexity.NPComplete.PartialDigestSuperset
 
 example : incident {0,8} 4 = ({4,4} : Multiset ℕ) := by decide
-example : (spectrum ({-3,-1,1,3} : Finset ℤ)).card = 6 := by rw [card_spectrum]; decide
+example : (distances ({-3,-1,1,3} : Finset ℤ)).card = 6 := by rw [card_distances]; decide
 
 end Int.Turnpike.TestsInsert

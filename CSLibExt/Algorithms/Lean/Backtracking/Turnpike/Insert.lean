@@ -23,7 +23,7 @@ when the new point is equidistant from two old ones.
 
 @[expose] public section
 namespace Int.Turnpike
-open Finset
+open Finset MetaMathlibExt.Complexity.NPComplete.PartialDigestSuperset
 
 /-- **New gaps to a proposed coordinate.** One occurrence for every placed point
 strictly to its left or right. On a fresh proposal there are exactly `S.card` occurrences.
@@ -41,8 +41,8 @@ with their multiplicities. The computational test can therefore charge just the 
 multiset rather than measuring the entire extended set again.
 
 Source: ordered-pair count for one fresh coordinate, proved here. -/
-theorem spectrum_insert {S : Finset ℤ} {x : ℤ} (fresh : x ∉ S) :
-    spectrum (insert x S) = incident S x + spectrum S := by
+theorem distances_insert {S : Finset ℤ} {x : ℤ} (fresh : x ∉ S) :
+    distances (insert x S) = incident S x + distances S := by
   let L := (S.filter (· < x)).map (first x); let H := (S.filter (x < ·)).map (second x)
   have left {a b : ℤ} : (a,b) ∈ L ↔ a ∈ S ∧ a < x ∧ b=x := by
     simp only [L,mem_map,mem_filter]; change (∃ t, (t ∈ S ∧ t<x) ∧ (t,x)=(a,b)) ↔ _; grind
@@ -80,10 +80,10 @@ positive distance for every unordered pair, with the same total multiplicity eve
 many distances have the same value.
 
 Source: induction using the verified one-point update. -/
-theorem card_spectrum (P : Finset ℤ) : (spectrum P).card = P.card.choose 2 := by
+theorem card_distances (P : Finset ℤ) : (distances P).card = P.card.choose 2 := by
   induction P using Finset.induction_on with
-  | empty => simp [spectrum,pairs]
-  | @insert x S fresh ih => rw [spectrum_insert fresh,Multiset.card_add,card_incident fresh,ih,
+  | empty => simp [distances_eq_map_pairs,pairs]
+  | @insert x S fresh ih => rw [distances_insert fresh,Multiset.card_add,card_incident fresh,ih,
       card_insert_of_notMem fresh,Nat.choose_succ_succ,Nat.choose_one_right]
 
 end Int.Turnpike
