@@ -98,12 +98,13 @@ private lemma over_lattice {G : Type*} [AddCommGroup G] (A : AddSubgroup G) (p r
 Fix a complex lattice $L$ and a sublattice $A$ of index $p^{r+1}$ for $p$ prime and
 $r\ge1$. The number of index-$p$ sublattices of $L$ containing $A$ is $p+1$ when
 $A\subseteq pL$, and one otherwise. This counts the chains $L\supseteq B\supseteq A$ with
-$[L:B]=p$. The proof does not use $r\ge1$; the hypothesis is kept because the source states
-the result only for $r\ge1$.
+$[L:B]=p$. Milne assumes $r \ge 1$; the statement for every natural number $r$ is derived here.
 
-Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf), v1.31, §5, Example 5.32, pp. 82–83 (the prime-power multiplication rule), with the two cases in the lattice count on p. 71. -/
+Source: J. S. Milne, *Modular Functions and Modular Forms*,
+https://www.jmilne.org/math/CourseNotes/MF.pdf, v1.31, §5, Example 5.32, pp. 82–83 (the prime-power
+multiplication rule), with the two cases in the lattice count on p. 71. -/
 public theorem hecke_two_step_lattice_multiplicity (L : PeriodPair) (p r : ℕ) [Fact p.Prime]
-    (_hr : 1 ≤ r) (A : AddSubgroup L.lattice) (hA : A.index = p ^ (r + 1)) :
+    (A : AddSubgroup L.lattice) (hA : A.index = p ^ (r + 1)) :
     let P := (nsmulAddMonoidHom (α := L.lattice) p).range
     let targets := {B : AddSubgroup L.lattice // B.index=p ∧ A ≤ B}
     (A ≤ P → Nat.card targets=p+1) ∧ (¬A ≤ P → Nat.card targets=1) := by
