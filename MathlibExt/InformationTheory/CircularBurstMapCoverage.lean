@@ -47,11 +47,9 @@ private lemma clustered (w : ℕ) (hw : 0 < w) (g : List ℕ) (hg : ∀ n ∈ g,
 /-- **Best and worst gap placements for a circular code with uniform forward noise.**
 On a circle of $N$ positions use $M$ distinct code letters. Forward noise is uniform on
 $0,\ldots,w-1$, with $1\le w$. In each gap a received position is reachable if and
-only if its offset from the preceding letter is less than $w$. Choosing that preceding
-letter on reachable positions gives one correct message/noise pair per covered position.
-The maximum possible count is $\min(N,Mw)$ and the minimum is $\min(N,M+w-1)$. The
-probability of success for equiprobable messages is the count divided by $Mw$. Balanced
-gaps attain the maximum; a single long gap and unit gaps attain the minimum.
+only if its offset from the preceding letter is less than $w$. The maximum possible count of
+covered positions is $\min(N,Mw)$ and the minimum is $\min(N,M+w-1)$. Balanced gaps attain
+the maximum.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise IV.3, p. 460 (a one-use neighboring-letter channel).
