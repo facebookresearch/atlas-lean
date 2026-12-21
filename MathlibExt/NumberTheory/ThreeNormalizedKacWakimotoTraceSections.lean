@@ -18,8 +18,11 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace OnoThreeTraces
 open PowerSeries Finset
+/-- The triangular number $T(a)=a(a+1)/2$ of an integer $a$, as a natural number. -/
 public def triangular (a : ℤ) : ℕ := (a*(a+1)/2).toNat
 private def inverseCoeff (d n : ℕ) : ℤ := if d∣n then (-1)^(n/d) else 0
+/-- The power series $\sum_{k\ge0}(-1)^kq^{dk}$, the inverse of $1+q^d$ for $d>0$ (first conjunct of
+the main theorem). -/
 public noncomputable def geometric (d : ℕ) : PowerSeries ℤ := PowerSeries.mk (inverseCoeff d)
 private lemma invLaw (d : ℕ) (hd : 0 < d) : (1+X^d)*geometric d=1 := by
   ext n; rw [add_mul,one_mul,map_add,coeff_X_pow_mul',coeff_one]; simp only [geometric,coeff_mk]
@@ -37,12 +40,17 @@ private lemma invLaw (d : ℕ) (hd : 0 < d) : (1+X^d)*geometric d=1 := by
 private def start (s a b : ℤ) := triangular a+triangular b+(s-(a+b)).toNat
 private def atom (s a b : ℤ) (n : ℕ) : ℤ := let d:=a+b-s; let v:=start s a b
   if d=0 then (if n=v then 1 else 0) else if v≤n then 2*inverseCoeff d.natAbs (n-v) else 0
+/-- The weight of the pair $(a,b)$ at charge $s$, with $d=a+b-s$: $q^{T(a)+T(b)}$ when $d=0$, and
+otherwise $2q^{T(a)+T(b)}/(1+q^d)$, written as $2q^{T(a)+T(b)-d}/(1+q^{-d})$ when $d<0$. -/
 public noncomputable def term (s a b : ℤ) : PowerSeries ℤ := let d:=a+b-s; let v:=start s a b
   if d=0 then X^v else (2:PowerSeries ℤ)*(X^v*geometric d.natAbs)
 private lemma termCoeff (s a b : ℤ) (n : ℕ) : coeff n (term s a b)=atom s a b n := by
   unfold term atom; dsimp only
   split_ifs <;> simp_all [coeff_X_pow,coeff_X_pow_mul',two_mul,geometric,eq_comm]
   split_ifs <;> omega
+/-- The doubled $m=3$ Kac–Wakimoto lattice sum $2\sum_{a,b}q^{T(a)+T(b)}/(1+q^{a+b-s})$ (the pairs
+with $a+b=s$ contributing $q^{T(a)+T(b)}$), as the coefficientwise finite sum of `term s a b`
+over all integer pairs. -/
 public noncomputable def K (s : ℤ) := PowerSeries.mk (fun n => ∑ᶠ t : ℤ×ℤ, coeff n (term s t.1 t.2))
 private def box := (Icc (-14:ℤ) 13) ×ˢ (Icc (-14:ℤ) 13)
 private lemma coord (x : ℤ) (h : triangular x ≤ 96) : -14≤x ∧ x≤13 := by
@@ -57,7 +65,10 @@ private lemma exactK (s : ℤ) (n : Fin 97) : coeff n.val (K s)=small s n.val :=
   have bd : start s a b≤n.val := by by_contra! v; simp [atom,not_le.mpr v,ne_of_lt v] at h
   have := n.isLt; unfold start at bd
   exact mem_product.mpr ⟨mem_Icc.mpr (coord a (by omega)),mem_Icc.mpr (coord b (by omega))⟩
+/-- The nontrivial character modulo $4$: $1$ at $d\equiv1$, $-1$ at $d\equiv3$, and $0$ at even
+$d$. -/
 public def chi (d : ℕ) : ℤ := if d%4=1 then 1 else if d%4=3 then -1 else 0
+/-- The number of ordered integer pairs $(a,b)$ with $T(a)+T(b)=n$. -/
 public noncomputable def triangularPairs (n : ℕ) := Nat.card {t:ℤ×ℤ // triangular
     t.1+triangular t.2=n}
 private lemma actualPairs (n : Fin 97) : triangularPairs n.val=(box.filter
