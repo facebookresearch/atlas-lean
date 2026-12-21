@@ -88,22 +88,19 @@ theorem reduction {I J : Type*} [Fintype I] [Fintype J] (A : I → J → ℝ)
   change _ = expected A l m + a * expected A x m + b * expected A l y + (a * b) * expected A x y
   ring
 
-/-- **Sharp loss of a one-sided safety guarantee.** Let $v$ bound from below the payoff of
-a row strategy against each pure column. Forcing row floor mass $L$ onto actions with all
-payoffs at least $s$ leaves a guarantee of $(1-L)v+Ls$. The loss cannot exceed $L(v-s)$.
-It is attained by a two-action game with constant row payoffs $s,v$: forcing the low row
-with probability $L$ and spending all residual mass on the high row pays exactly that amount.
-Negating payoffs gives the corresponding upper guarantee for a minimizing player.
+/-- **Loss of a one-sided safety guarantee.** Let $v$ bound from below the payoff of
+a row strategy against each pure column, and let every payoff of the matrix be at least $s$.
+Forcing row floor mass $L$ leaves a guarantee of $(1-L)v+Ls$, so the loss cannot exceed
+$L(v-s)$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 2.2.1, p. 37, defines safety values.
-The floor-mass bound and its sharpness are proved here. -/
+The floor-mass bound is proved here. -/
 theorem guarantee {I J : Type*} [Fintype I] (A : I → J → ℝ) (l x : I → ℝ) (L s v : ℝ)
     (nn : ∀ i, 0 ≤ l i) (mass : (∑ i, l i) = L) (room : L ≤ 1) (floorA : ∀ i j, s ≤ A i j)
     (safe : ∀ j, v ≤ ∑ i, x i * A i j) :
-    (∀ j, (1 - L) * v + L * s ≤ ∑ i, (l i + (1 - L) * x i) * A i j) ∧
-    (∑ i : Bool, (if i then 1 - L else L) * (if i then v else s)) = (1 - L) * v + L * s := by
-  refine ⟨?_, by simp⟩; intro j
+    ∀ j, (1 - L) * v + L * s ≤ ∑ i, (l i + (1 - L) * x i) * A i j := by
+  intro j
   have low := sum_le_sum (s := univ) (fun i _ => mul_le_mul_of_nonneg_left (floorA i j) (nn i))
   rw [← sum_mul, mass] at low
   simp_rw [add_mul, mul_assoc, sum_add_distrib,← mul_sum]
