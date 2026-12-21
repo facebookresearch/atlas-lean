@@ -50,10 +50,11 @@ def Cert {I : Type*} (f : (I → Bool) → Bool) (x : I → Bool) (C : Finset I)
   ∀ y, (∀ i ∈ C, y i=x i) → f y=f x
 
 /-- **Minimal certificates are precisely minimal transversals of the minimal sensitive blocks.**
-For a Boolean function of finitely many coordinates, a certificate must hit each such block.
-Within a certificate, a coordinate cannot be erased precisely when some minimal sensitive
-block meets the certificate in that coordinate alone. This private-block condition detects
-inclusion minimality without requiring the blocks to be pairwise disjoint.
+At a fixed input of a Boolean function of finitely many coordinates, a coordinate set $C$ is a
+certificate if and only if it meets every inclusion-minimal sensitive block. A certificate $C$
+is inclusion-minimal if and only if for every $i\in C$ some such block meets $C$ exactly in
+$\{i\}$. This private-block condition detects inclusion minimality without requiring the
+blocks to be pairwise disjoint.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §11.4, Definition 11.19 and proof of Theorem 11.21, p. 217,
