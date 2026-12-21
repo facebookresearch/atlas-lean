@@ -22,23 +22,25 @@ Source: the likelihood tie bound for a two-state speed sweep is derived here.
 
 namespace MathlibExt.Probability.ClosedTraceSpeedTies
 
-/-- **Length-normalized likelihood numerator of a closed binary trace.**
-Use transition probabilities $1/(1+z)$ from zero and $r/(1+z)$ from one, where
-$0<r<1$ and $z>0$. A trace starting and ending at zero has $k$ complete excursions,
-$a$ zero stays, and $b$ one stays. Omitting the common denominator $(1+z)^{2k+a+b}$
-leaves the displayed weight for this particular trace, not for its entire count class.
+/-- **Weight of a closed binary trace at speed $z$.**
+For a trace starting and ending at zero with $k$ complete excursions, $a$ zero stays and $b$
+one stays, the weight at speed $z$ is $r^k z^a (z+1-r)^b$. With $0<r<1$ and $z>0$ it can be
+read as the likelihood of that particular trace (not of its entire count class) under
+transition probabilities $1/(1+z)$ from zero and $r/(1+z)$ from one, once the common
+denominator $(1+z)^{2k+a+b}$ is dropped; the definition is only this product, not that model.
 
 Source: this fixed-bias speed family is defined here. -/
 noncomputable def weight (r : ℝ) (k a b : ℕ) (z : ℝ) := r^k*z^a*(z+1-r)^b
 
-/-- **Closed-trace likelihoods have at most two isolated speed ties, and two occur.**
-Fix $0<r<1$. Compare two closed trace inventories of the same total transition count.
-If their likelihoods agree at three different positive speed parameters in increasing
-order, both excursion counts and both stay counts coincide. The limit of two ties is
-attainable: for $r=3/4$ the individual five-step paths 001010 and 011110 tie once on
-each side of $z=1/4$, with their likelihood order reversed at the middle probe. The
-initial zero is included in both displayed paths; this is not a statement about pooled
-probabilities of all paths having a given inventory.
+/-- **Two closed-trace weights have at most two isolated speed ties, and two occur.**
+Fix $0<r<1$. Compare the weights of two closed trace inventories of the same total transition
+count. If the weights agree at three different positive speed parameters in increasing order,
+both excursion counts and both stay counts coincide. The limit of two ties is attainable: for
+$r=3/4$ the weights of the five-step paths 001010 and 011110 tie once on each side of
+$z=1/4$, with their order reversed at the middle probe; the initial zero is included in both
+displayed paths. Through the reading of `weight`, these can be read as ties between the
+likelihoods of the two individual paths (not pooled over all paths with a given inventory);
+the theorem proves the stated computation, not this model.
 
 Source: the main result, the sharp number of isolated speed ties at fixed stationary odds, is
 derived here. -/
