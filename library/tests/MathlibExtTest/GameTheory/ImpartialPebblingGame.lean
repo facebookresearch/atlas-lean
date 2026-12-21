@@ -15,8 +15,7 @@ open MetaMathlibExt
 -- At the largest allowed ℓ for k = 1, the reply leaves every pile at most one.
 example : ∀ b ∈ pebblingMoves (⊤ : SimpleGraph (Fin 3)) 1 ![2, 0, 2],
     ∃ c ∈ pebblingMoves (⊤ : SimpleGraph (Fin 3)) 1 b, ∀ i, c i ≤ 1 :=
-  pebbling_completeThree_response_lowersMax 1 1 (by decide) (by decide) _ (by decide)
-    ⟨0, by decide⟩ (by decide)
+  pebbling_completeThree_response_lowersMax 1 1 _ (by decide) (by decide)
 
 -- Moving into an empty pile forces the reply to draw from the untouched pile.
 example : ![0, 1, 2] ∈ pebblingMoves (⊤ : SimpleGraph (Fin 3)) 1 ![2, 0, 2] ∧
