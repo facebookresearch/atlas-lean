@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/integrand-lt.md"}], "id": "af_59db7064c9a51d7c74a3902b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant.integrand_lt"}}]}

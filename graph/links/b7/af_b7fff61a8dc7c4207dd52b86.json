@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/observable-temporary-storage-transitions/merge-data-memmove.md"}], "id": "af_b7fff61a8dc7c4207dd52b86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mergeDataMemmove?"}}]}

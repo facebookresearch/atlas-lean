@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/inaccessible-entropy-and-universal-one-way-hashing/etcr-game.md"}], "id": "af_21154698369817dff390bd59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.EnhancedTargetCollisionResistanceWanted.etcrGame"}}]}

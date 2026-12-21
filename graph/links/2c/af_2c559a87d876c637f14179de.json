@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/monoidal-structure-on-the-homotopy-category/associator-hom-app.md"}], "id": "af_2c559a87d876c637f14179de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.DerivedTensorSource.MonoidalHo.associator_hom_app"}}]}

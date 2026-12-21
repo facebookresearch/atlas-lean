@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/orthogonal-sum/adjoint-inr.md"}], "id": "af_d603f1728c723a3aee722275", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OrthogonalSum.adjoint_inr"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/the-language-of-pairs-of-models/realize-at-least-in-pred-formula.md"}], "id": "af_85d4323869c25ed13a05521a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.WithPred.realize_atLeastInPredFormula"}}]}

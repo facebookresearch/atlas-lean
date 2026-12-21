@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-list/erase-edge-idempotent.md"}], "id": "af_047a0e551ad34c8eeeeb5271", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.eraseEdge_idempotent"}}]}

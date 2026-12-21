@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/replication-in-the-multi-period-binomial-model/price-ne-zero.md"}], "id": "af_84b0011321f34d6aaa584874", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.BinomialReplication.price_ne_zero"}}]}

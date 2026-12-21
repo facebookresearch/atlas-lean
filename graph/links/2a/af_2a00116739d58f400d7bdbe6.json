@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/closure-conversion/deterministic.md"}], "id": "af_2a00116739d58f400d7bdbe6", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.ClosureConversion.Source.Eval.deterministic"}}]}

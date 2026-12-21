@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-transition-forms/transition-prob-eq-of-ne.md"}], "id": "af_84803e208ba646ab6ae49ea0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LinearBirthDeath.transitionProb_eq_of_ne"}}]}

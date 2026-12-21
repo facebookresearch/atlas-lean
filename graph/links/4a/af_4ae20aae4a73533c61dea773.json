@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/quartet-support-and-determination-of-trees-by-qu/iso-of-quartet-score-eq.md"}], "id": "af_4ae20aae4a73533c61dea773", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.Splits.iso_of_quartetScore_eq"}}]}

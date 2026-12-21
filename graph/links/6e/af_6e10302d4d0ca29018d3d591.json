@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/original-arrow-bounds/exists-regular-bound-above.md"}], "id": "af_6e10302d4d0ca29018d3d591", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.OriginalArrowBounds.existsRegularBoundAbove"}}]}

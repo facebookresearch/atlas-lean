@@ -20,7 +20,7 @@ For every $r \in \mathcal{I}(\nu)$ there exists a unique $\tilde{x} \in B_{\bar{
 ## Proof depends on
 
 - [Newton-like fixed-point operator and radii polynomials](newton-like-operator-and-radii-polynomial.md)
-- [Local convergence of fixed-point iteration](../../numerical-analysis/fixed-point-iteration/local-convergence-of-fixed-point-iteration.md)
+- [Local convergence of fixed-point iteration](../../numerical-analysis/nonlinear-equations-and-optimisation-methods/fixed-point-iteration/local-convergence-of-fixed-point-iteration.md)
 
 ## Sources
 

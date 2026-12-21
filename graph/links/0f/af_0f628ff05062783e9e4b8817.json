@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/tanner-check-dependencies/check-matrix-spec.md"}], "id": "af_0f628ff05062783e9e4b8817", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.TannerChecks.checkMatrix_spec"}}]}

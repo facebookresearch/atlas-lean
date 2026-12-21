@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/kinetic-theory-fluctuations-and-transport/rms-displacement-stokes.md"}], "id": "af_1561fb6d71818780d5d20855", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EinsteinBrownianMotion.rms_displacement_stokes"}}]}

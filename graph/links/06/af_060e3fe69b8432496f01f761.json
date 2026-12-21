@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/tempered-distributions/definitions-and-examples/tempered-distribution.md"}], "id": "af_060e3fe69b8432496f01f761", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "TemperedDistribution", "relation": "stronger"}]}}}

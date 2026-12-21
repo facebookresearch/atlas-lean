@@ -11,7 +11,7 @@ Let $p$ be a hyperbolic repellor for the interval map $f$. One can choose a clos
 ## Proof depends on
 
 - [Inverse function theorem](../../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md)
-- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 

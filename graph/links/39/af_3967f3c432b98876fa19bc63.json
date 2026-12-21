@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-of-nontrivial.md"}], "id": "af_3967f3c432b98876fa19bc63", "object": [{"location": {"declaration": "Cslib.Decidability.not_tm2Decidable_of_nontrivial"}}]}

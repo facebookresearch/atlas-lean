@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/exists-equiv-matrix-of-hyperbolic-plane.md"}], "id": "af_fbb1268a314628a91e696041", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CliffordAlgebra.exists_equiv_matrix_of_hyperbolic_plane"}}]}

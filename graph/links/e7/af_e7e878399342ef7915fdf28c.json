@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/stable-polynomials/eval-univariate-specialization.md"}], "id": "af_e7e878399342ef7915fdf28c", "object": [{"location": {"declaration": "MvPolynomial.eval_univariateSpecialization"}}]}

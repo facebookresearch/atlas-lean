@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/highly-arc-transitive-digraphs/digraph.md"}], "id": "af_35de347e2ec99dcbd95a9835", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.BiregularEdgeDigraph.digraph"}}]}

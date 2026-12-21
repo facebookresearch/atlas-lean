@@ -23,7 +23,7 @@ Conversely, if $P$ is $\psi$-irreducible, aperiodic, and $V$-geometrically ergod
 
 - [Harris recurrence on a general state space](harris-recurrence-general-state-space.md)
 - [Geometric Foster–Lyapunov drift condition](foster-lyapunov-geometric-drift-condition.md)
-- [Total variation distance between finite measures](../../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 

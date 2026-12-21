@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/pseudobulk-mean-eq-cell-mean.md"}], "id": "af_a9d6552abab9557034e23470", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.Pseudobulk.pseudobulkMean_eq_cellMean"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/likelihood-and-parsimony/small-parsimony-problem/sankoff-le-edge-cost.md"}], "id": "af_0a91e6c583a3bfb615592ca6", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.Parsimony.sankoff_le_edgeCost"}}]}

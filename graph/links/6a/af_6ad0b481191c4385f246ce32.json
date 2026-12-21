@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/trace-class-and-traces/is-trace-class-of-finite-dimensional.md"}], "id": "af_6ad0b481191c4385f246ce32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.isTraceClass_of_finiteDimensional"}}]}

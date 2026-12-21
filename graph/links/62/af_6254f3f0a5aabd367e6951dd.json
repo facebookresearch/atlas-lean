@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/singleton-congestion-games/cost-le-cost-update-singleton-iff.md"}], "id": "af_6254f3f0a5aabd367e6951dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.CongestionGame.cost_le_cost_update_singleton_iff"}}]}

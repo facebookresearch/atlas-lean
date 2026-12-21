@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/derived-stacks/derived-prestack-evaluation/evaluate-degree.md"}], "id": "af_1be22f6b26acdc262a8c2742", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedPrestackEvaluation.evaluateDegree"}}]}

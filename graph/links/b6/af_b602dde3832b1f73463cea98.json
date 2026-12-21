@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/local-decoding-truth-table/simulate.md"}], "id": "af_b602dde3832b1f73463cea98", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LocalDecodingTruthTable.simulate"}}]}

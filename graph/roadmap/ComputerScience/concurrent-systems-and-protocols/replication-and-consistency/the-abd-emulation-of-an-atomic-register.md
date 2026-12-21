@@ -6,8 +6,8 @@ In an [asynchronous message-passing system](../distributed-execution-models/asyn
 
 - [Asynchronous message-passing systems](../distributed-execution-models/asynchronous-message-passing-systems.md)
 - [Linearizability](../shared-memory-objects/linearizability.md)
-- [Quorum system](../paxos-consensus/quorum-system.md)
-- [An admissible pattern has at most $T$ faulty processes](../synchronous-consensus-with-crash-failures/card-faulty-le.md)
+- [Quorum system](../consensus-agreement-and-leader-election/paxos-consensus/quorum-system.md)
+- [An admissible pattern has at most $T$ faulty processes](../consensus-agreement-and-leader-election/synchronous-consensus-with-crash-failures/card-faulty-le.md)
 
 ## Sources
 

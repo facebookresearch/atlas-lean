@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/geometric-unramified-evaluation/evaluate-2.md"}], "id": "af_7b5644e56bdb6cdef00f4119", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeometricUnramifiedEvaluation.LocalLift.evaluate"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/of-real-jin-three-spm-le-benchmark.md"}], "id": "af_52cd2255f465b5456dacccf7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.ofReal_jinThreeSPM_le_benchmark"}}]}
