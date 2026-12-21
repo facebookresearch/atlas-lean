@@ -27,7 +27,8 @@ therefore possible whenever $e<t$. A gap equal to the threshold is retained.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Lemma 4.3.7, p. 84, characterizes exact mixed
-best responses by support payoffs. The quantitative pruning bound is proved here. -/
+best responses by support payoffs. The bound follows from Markov's inequality for the weights
+$p_i$ applied to the nonnegative gaps $M-u_i$. -/
 theorem removed {I : Type*} [Fintype I] (p u : I → ℝ) (M e t : ℝ) (ht : 0 < t)
     (nn : ∀ i, 0 ≤ p i) (top : ∀ i, u i ≤ M) (err : (∑ i, p i * (M - u i)) ≤ e) :
     let D := univ.filter fun i => t < M - u i
