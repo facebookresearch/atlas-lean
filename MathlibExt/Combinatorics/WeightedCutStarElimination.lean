@@ -73,8 +73,8 @@ not reductions introducing extra auxiliary vertices.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, Definition 2.37 and Computational Problem 2.38, p. 31. The source does not claim a local
-four-terminal obstruction. Here it follows from the one-versus-three and two-versus-two cut
-equations. -/
+four-terminal obstruction. Here the all-equal boundary fixes the offset at $4$, after which the
+singleton and balanced cut equations are incompatible. -/
 theorem four : ¬∃ c a b d e f g : ℝ, ∀ x y z t : Bool,
     max (edge 1 false x+edge 1 false y+edge 1 false z+edge 1 false t)
         (edge 1 true x+edge 1 true y+edge 1 true z+edge 1 true t) =
