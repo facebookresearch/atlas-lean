@@ -19,6 +19,8 @@ Adelic points of algebraic groups and harmonic analysis on adeles: Haar measures
 - [Uniform summability of adelic translates on compact sets](summability-of-adelic-translates.md)
 - [Poisson summation formula for adeles](adelic-poisson-summation.md)
 - [Siegel sets and reduction theory for adelic groups](reduction-theory-for-adelic-groups.md)
+- [Maximal compact subgroups of a restricted product](maximal-compact-subgroups-of-a-restricted-product.md)
+- [Double cosets in a restricted product](double-cosets-in-a-restricted-product.md)
 - [Adelic points of reductive groups: the norm-one subgroup and maximal compact subgroups](adelic-points-of-reductive-groups.md)
 - [Haar measure on adelic PGL(2)](adelic-box/README.md)
 - [Periodization and unfolding over the adelic box](adelic-periodization/README.md)
