@@ -3,5 +3,6 @@
 The unseeded tiling problem on the nonnegative lattice, expressed with horizontal and vertical matching relations. For the plane version, see [The tiling problem is undecidable](../the-tiling-problem-is-undecidable.md).
 
 - [The quadrant tiling problem](quadrant-tiling-problem.md)
+- [Plane Wang tiling and unseeded quadrant tiling are many-one equivalent](plane-and-quadrant-tilings.md)
 - [Quadrant tiling is undecidable](quadrant-tiling-is-undecidable.md)
 - [The recurring tiling problem for the quadrant is Σ¹₁-complete](recurring-quadrant-tiling-is-sigma-1-1-complete.md)
