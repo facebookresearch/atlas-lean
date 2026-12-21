@@ -33,10 +33,10 @@ For a matrix $A$ of Euclidean operator norm at most one, put $D_A=(I-AA^*)^{1/2}
 This is the two-by-two block matrix with top row $A,D_A$ and bottom row zero.
 
 Source: S. R. Garcia, M. O. Patterson and W. T. Ross, *Partially isometric matrices: a brief
-and selective survey*, in *#operatortheory27*, Theta Series in Advanced Mathematics 23
-(2020), 149–181, read in [arXiv:1903.11648v1](https://arxiv.org/pdf/1903.11648v1#page=14),
-§5.1, definition before (5.1), p. 14, following Halmos and McLaughlin [17] (as attributed,
-not read). -/
+and selective survey*, [arXiv:1903.11648v1](https://arxiv.org/pdf/1903.11648v1#page=14) (2019;
+also published in *#operatortheory27*, Theta Series in Advanced Mathematics 23, 2020), §5.1,
+definition before (5.1), p. 14, following P. R. Halmos and J. E. McLaughlin, *Partial
+isometries*, Pacific J. Math. 13 (1963), 585–596, Theorem 1 (not read; unverified). -/
 @[expose] public noncomputable def block (A : Matrix ι ι ℂ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℂ :=
   fromBlocks A (CFC.sqrt (1 - A * Aᴴ)) 0 0
 
@@ -177,12 +177,12 @@ where $U,Z$ are unitary. In particular every intertwining unitary $U$ for $A,B$ 
 taking $Z=I$. The range condition is pointwise, not merely invariance of the range.
 
 Source: S. R. Garcia, M. O. Patterson and W. T. Ross, *Partially isometric matrices: a brief
-and selective survey*, in *#operatortheory27*, Theta Series in Advanced Mathematics 23
-(2020), 149–181, read in [arXiv:1903.11648v1](https://arxiv.org/pdf/1903.11648v1#page=14),
-§5.1, (5.1) and Theorem 5.2, pp. 14–15. Following Remark 5.3, p. 15, the authors credit
-Halmos and McLaughlin [17, Theorem 1] with the forward implication and the converse when an
-input is invertible (as attributed, not read). The classification of all intertwiners is
-derived here from (5.1). -/
+and selective survey*, [arXiv:1903.11648v1](https://arxiv.org/pdf/1903.11648v1#page=14) (2019;
+also published in *#operatortheory27*, Theta Series in Advanced Mathematics 23, 2020), §5.1,
+(5.1) and Theorem 5.2, pp. 14–15. Remark 5.3, p. 15, credits the forward implication, and the
+converse when an input is invertible, to P. R. Halmos and J. E. McLaughlin, *Partial
+isometries*, Pacific J. Math. 13 (1963), 585–596, Theorem 1 (not read; unverified). The
+classification of all intertwiners is derived here from (5.1). -/
 public theorem similarity_iff_and_intertwiners (A B : Matrix ι ι ℂ) (ha : ‖A‖ ≤ 1) (hb : ‖B‖ ≤ 1) :
     block A * (block A)ᴴ = fromBlocks 1 0 0 0 ∧ block A * (block A)ᴴ * block A = block A ∧
     ((∃ U : unitaryGroup ι ℂ, U.val * A = B * U.val) ↔
