@@ -6,16 +6,16 @@ For real harmonic polynomials of degree at most $n\ge1$ with the same noncritica
 
 ## Depends on
 
-- [Is Harmonic On](../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md): harmonic functions on the disc, including harmonic polynomials.
+- [Is Harmonic On](../../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md): harmonic functions on the disc, including harmonic polynomials.
 
 ## Proof depends on
 
-- [Harmonic functions on simply connected domains are real parts](../../../potential-theory/exists-differentiable-on-re-eq-of-harmon.md): the holomorphic lift $f$ with $u=u(0)+\operatorname{Re}f$ and $f(0)=0$.
-- [Harmonic conjugate](../../../potential-theory/harmonic-functions-in-the-plane/harmonic-conjugate.md): the imaginary part of that lift.
-- [Fourier series of a square-integrable function converge in L²](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md): Parseval's identity on each interior circle, which turns the laws into integral means of $\exp(tf)$.
-- [Cauchy's estimate for Taylor coefficients](../../several-complex-variables/hartogs-theorem-on-separate-analyticity/norm-cauchy-coefficient-le.md): the coefficient bounds that justify extracting Taylor coefficients in $r^2$.
-- [Identity theorem for agreement on a sequence](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/identity-theorem-for-agreement-on-a-sequence.md): each moment curve is determined by its values at radii with an accumulation point.
-- [Lagrange interpolant](../../../approximation-theory/polynomial-approximation-and-interpolation/lagrange-interpolation/eval-interpolant.md): polynomial moment curves are recovered from finitely many radii.
+- [Harmonic functions on simply connected domains are real parts](../../../../potential-theory/exists-differentiable-on-re-eq-of-harmon.md): the holomorphic lift $f$ with $u=u(0)+\operatorname{Re}f$ and $f(0)=0$.
+- [Harmonic conjugate](../../../../potential-theory/harmonic-functions-in-the-plane/harmonic-conjugate.md): the imaginary part of that lift.
+- [Fourier series of a square-integrable function converge in L²](../../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md): Parseval's identity on each interior circle, which turns the laws into integral means of $\exp(tf)$.
+- [Cauchy's estimate for Taylor coefficients](../../../several-complex-variables/hartogs-theorem-on-separate-analyticity/norm-cauchy-coefficient-le.md): the coefficient bounds that justify extracting Taylor coefficients in $r^2$.
+- [Identity theorem for agreement on a sequence](../../../cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/identity-theorem-for-agreement-on-a-sequence.md): each moment curve is determined by its values at radii with an accumulation point.
+- [Lagrange interpolant](../../../../approximation-theory/polynomial-approximation-and-interpolation/lagrange-interpolation/eval-interpolant.md): polynomial moment curves are recovered from finitely many radii.
 
 ## Expansion
 
