@@ -14,19 +14,20 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 # Diffusive energy estimate
 
 For a smooth periodic solution of `c_t + U * c_x = D * c_xx` on
-`[0, L]` with `L > 0` and `D ≥ 0`,
-`d/dt ∫_0^L c^2 / 2 = -D * ∫_0^L c_x^2 ≤ 0`.
+`Set.uIcc 0 L`, `energy_deriv` gives
+`d/dt ∫_0^L c^2 / 2 = -D * ∫_0^L c_x^2` for arbitrary real `L`, `D`, `U`;
+for `L > 0` and `D ≥ 0`, `dissipation_nonpos` shows the right-hand side is `≤ 0`.
 
 The proof is conditional, with hypotheses indexed by the time `t` and
-the points `x ∈ [0, L]`: `ct`, `cx`, `cxx` are the time, space, and
+the points `x ∈ Set.uIcc 0 L`: `cx` and `cxx` are the space and
 second-space derivatives given by `HasDerivAt` hypotheses at `t` and at
-each `x ∈ [0, L]`, the PDE holds at `t` for each `x ∈ [0, L]`, `c t` and
-`cx t` are periodic (equal values at `0` and `L`, so both boundary terms
-vanish), and differentiation under the integral sign is a hypothesis
-(`hInter`). The PDE is not assumed outside `[0, L]` or at other times.
-The derivative hypotheses are full (two-sided) derivatives, so at the
-endpoints `0` and `L` they also involve `c t` and `cx t` just outside
-`[0, L]`, and the time derivatives involve times near `t`. No existence
+each `x ∈ Set.uIcc 0 L`, `ct` enters the PDE at `t` for each
+`x ∈ Set.uIcc 0 L` and the differentiation-under-the-integral hypothesis
+(`hInter`), and `c t` and `cx t` are periodic (equal values at `0` and `L`,
+so both boundary terms vanish). The PDE is not assumed outside
+`Set.uIcc 0 L` or at other times. The spatial derivative hypotheses are
+full (two-sided) derivatives, so at the endpoints `0` and `L` they also
+involve `c t` and `cx t` just outside `Set.uIcc 0 L`. No existence
 result for arbitrary initial data is claimed. Energy here is squared-L2
 concentration, not thermodynamic energy.
 
