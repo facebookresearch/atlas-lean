@@ -345,7 +345,7 @@ exactly when the character of conductor 8, 12 or 24, respectively, takes the val
 
 Source: K. Conrad, [*History of class field theory*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/cfthistory.pdf),
 Theorem 5.8 and Example 5.9, p. 13, for the conductor–discriminant formula and its
-quadratic case. The level-24 character and integral-basis calculations are derived here. -/
+quadratic case. The level-24 integral-basis calculations are derived here. -/
 public theorem the_four_even_characters_at_twenty_four_account_for_the_real_cyclotomic_discriminant
     {K : Type} [Field K] [NumberField K] [IsCyclotomicExtension {24} ℚ K]
     (z : K) (Z : IsPrimitiveRoot z 24) :
