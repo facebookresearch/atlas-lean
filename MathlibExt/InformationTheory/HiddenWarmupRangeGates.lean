@@ -66,13 +66,19 @@ private theorem warm_recover {x y s t n m a b c d : ℝ} (bx : 0 < b) (dy : 0 < 
   exact ⟨rs,rat⟩
 
 /-- **Two range gates identify an uncounted warm-up batch despite missed draws.**
-A batch contains $N\ge2$ uniform observations before the counted additions. At each addition
-a detector retains the batch with probability $s\in(0,1]$, independently. It flags a sample
-range no larger than a fraction $x\in(0,1)$ of the support width. At each gate an unknown
-offset and positive gain are fixed across additions. Five readings, with zero through four
-additions, force the product $sx$ and the combination $N+x/(1-x)$ to match across models.
-Repeating those five readings at half the threshold separates $N,x,s$ even with new offsets
-and gains. A single gate really can hide distinct integer warm-up sizes.
+For a threshold $h$, a retention $s$, a size $N\ge2$, an offset $a$ and a gain $b>0$, put
+$\mathrm{read}_k=a+b\,s^k\bigl((N+k)h^{N+k-1}-(N+k-1)h^{N+k}\bigr)$. Take
+$x,y\in(0,1)$, $s,t\in(0,1]$ and sizes $n,m\ge2$. If the five readings $k=0,\dots,4$ at
+$(x,s,n)$ equal those at $(y,t,m)$ for some offsets and positive gains, then $sx=ty$ and
+$n+x/(1-x)=m+y/(1-y)$. Such matches at both $(x,y)$ and $(x/2,y/2)$, each with its own offsets
+and gains, hold exactly when $n=m$, $x=y$ and $s=t$. The readings at $(1/2,1,3)$ and
+$(2/3,3/4,2)$ agree for every $k$ for suitable positive gains, so one threshold can hide
+distinct sizes.
+
+Reading, not proved here: $(N+k)h^{N+k-1}-(N+k-1)h^{N+k}$ is read as the probability that
+$N+k$ independent uniform observations have range at most the fraction $h$ of the support width,
+and $s^k$ as the probability that a detector retains the batch at each of $k$ independent
+additions.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, Exercise I.18, p. 178, for independent uniform draws at an unknown scale.
