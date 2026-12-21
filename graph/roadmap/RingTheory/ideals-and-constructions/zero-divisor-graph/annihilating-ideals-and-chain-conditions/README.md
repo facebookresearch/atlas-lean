@@ -13,6 +13,8 @@ An ideal can have a common annihilator even when it has many generators. Orderin
 - [Annihilator of an ideal](ideal-annihilator.md) — the ideal of elements that kill every element of a given ideal.
 - [A principal witness for an annihilating ideal](principal-annihilating-witness.md) — a single nonzero annihilator element generates an ideal that kills the given ideal.
 - [Principal ideal vertices and their adjacency](principal-ideal-vertices.md) — translates vertexhood and adjacency into tests on generators.
+- [A nonzero zero divisor gives two families of ideal vertices](zero-divisor-vertex-families.md) — every nonzero subideal of its principal ideal or its annihilator is a vertex.
+- [Vertex chain conditions pass to the two submodule orders](zero-divisor-submodule-chain-conditions.md) — vertex ACC or DCC gives the corresponding condition on submodules of a principal zero-divisor ideal and its annihilator.
 
 ## Finiteness and prime ideals
 
