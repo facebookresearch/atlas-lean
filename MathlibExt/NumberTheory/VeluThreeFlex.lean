@@ -34,9 +34,8 @@ itself does not need it.
 Source: A. Sutherland,
 [*18.783 Elliptic Curves*, Lecture 5](https://math.mit.edu/classes/18.783/2025/LectureNotes5.pdf),
 Fall 2025, Theorem 5.15 and Remark 5.16, pp. 7–8. This is Theorem 5.15 for the subgroup
-$\{0,Q,-Q\}$ of order three, summed over one point of each pair $\pm Q$ and doubled as in
-Remark 5.16; the description of $Q$ as a flex and the direct algebraic verification are derived
-here. -/
+$\{0,Q,-Q\}$, summed over one point of each pair $\pm Q$ and doubled as in Remark 5.16; the
+condition $m^2=3r$ is $x(2Q)=x(Q)$ for the doubling formula on p. 9. -/
 public theorem velu_three_affine_image {K : Type*} [Field K] {A B r s m x y : K}
     (_h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0) (hs : s ≠ 0) (hm : 2 * s * m = 3 * r ^ 2 + A)
     (hf : m ^ 2 = 3 * r) (hQ : s ^ 2 = r ^ 3 + A * r + B) (hE : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0)
