@@ -1,5 +1,6 @@
 # Finite-rank approximation of compact operators
 
+- [The essential norm from orthonormal coordinate tails](essential-norm-from-orthonormal-coordinate-tails.md)
 - [Finite-rank approximation of compact operators](exists-finite-rank-approx.md)
 - [A hyperbolic Dirichlet inverse at distance one from the compact operators](essential-norm-of-a-hyperbolic-dirichlet-inverse.md)
 - [Range-basis expansions of a finite-rank operator and its adjoint](range-basis-expansions-of-an-operator-and-its-adjoint.md)
