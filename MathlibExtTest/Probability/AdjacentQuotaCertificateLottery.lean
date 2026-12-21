@@ -19,6 +19,6 @@ namespace AdjacentQuotaCertificateLotteryTest
 open MathlibExt.Probability.AdjacentQuotaCertificateLottery
 
 example := adjacent (r := 1 / 2) (s := 1 / 2) (by constructor <;> norm_num)
-  (by constructor <;> norm_num) 3 1 (by decide) (by decide) (by norm_num) (by norm_num)
+  (by constructor <;> norm_num) 3 1 (by decide) (by norm_num) (by norm_num)
 
 end AdjacentQuotaCertificateLotteryTest

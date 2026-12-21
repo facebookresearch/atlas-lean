@@ -87,7 +87,7 @@ private theorem envelope {r s : ℝ} (hr : r ∈ Set.Ioo 0 1) (hs : s ∈ Set.Io
 /-- **Only two adjacent interior quotas attain the minimax abstention risk.**
 At horizon $N$ use $i$ calls of the first test and $N-i$ of the second. In their
 respective active cases the miss risks are $r^i$ and $s^{N-i}$, with $0<r,s<1$.
-Assume $1≤k$, $k+1<N$, and a strict crossing from the first risk being larger at $k$
+Assume $k+1<N$ and a strict crossing from the first risk being larger at $k$
 to the second being larger at $k+1$. The displayed lottery uses the lower quota with
 probability $t$, lies strictly between the two pure allocations and equalizes risks.
 For any finite lottery with nonnegative weights totaling one and counts at most $N$,
@@ -98,7 +98,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §2.2.3, Theorem 2.21, p. 22. Vadhan discusses repetition for decision error. Whole-schedule
 lotteries and the extremal support are studied here. -/
 theorem adjacent {r s : ℝ} (hr : r ∈ Set.Ioo 0 1) (hs : s ∈ Set.Ioo 0 1)
-    (N k : ℕ) (_interior : 1 ≤ k) (hk : k + 1 < N)
+    (N k : ℕ) (hk : k + 1 < N)
     (left : s ^ (N - k) < r ^ k) (right : r ^ (k + 1) < s ^ (N - (k + 1))) :
     let a := r^k; let b := s^(N-k); let d := r^(k+1); let e := s^(N-(k+1))
     let t := (e-d)/((a-b)+(e-d)); let V := t*a+(1-t)*d
