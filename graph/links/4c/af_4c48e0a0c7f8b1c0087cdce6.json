@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/housing-markets/ttc-unique-competitive.md"}], "id": "af_4c48e0a0c7f8b1c0087cdce6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.HousingMarket.ttc_unique_competitive"}}]}

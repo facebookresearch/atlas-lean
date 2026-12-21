@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/haplotype-assembly-and-phasing/when-an-erroneous-majority-defeats-minimum-error/profiled-mec.md"}], "id": "af_b190ca76ff91b9cba06664ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Haplotyping.ReadData.profiledMEC"}}]}

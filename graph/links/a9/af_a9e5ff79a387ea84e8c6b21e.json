@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/ideal-airfoil-models/surface-force-y.md"}], "id": "af_a9e5ff79a387ea84e8c6b21e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.IdealAirfoilModels.CylinderPressure.surfaceForceY"}}]}

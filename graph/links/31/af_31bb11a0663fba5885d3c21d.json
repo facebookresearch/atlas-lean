@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/column-buckling/column-buckling-explicit-eigenpairs-and-the-pinn/pinned-mode.md"}], "id": "af_31bb11a0663fba5885d3c21d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.pinnedMode"}}]}

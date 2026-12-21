@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/abelian-arithmetic-heights/naive-height.md"}], "id": "af_092268d42acdf9525b2997ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AbelianArithmeticHeights.SymmetricProjectiveModel.naiveHeight"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/probabilistic-program-runtime/is-fully-probabilistic-assign.md"}], "id": "af_3d9645fd837fa9a2ac8ca21a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.ProbabilisticProgram.isFullyProbabilistic_assign"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/tendsto-pfo-uptake.md"}], "id": "af_2aab32a92476cb5cde330035", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.PseudoFirstOrderSorption.tendsto_pfoUptake"}}]}

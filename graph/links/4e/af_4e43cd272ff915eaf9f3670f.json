@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/six-degree-of-freedom-flight-dynamics-trim-and-l/longitudinal-remainder-bounds.md"}], "id": "af_4e43cd272ff915eaf9f3670f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.FlightPlant.longitudinalRemainder_bounds"}}]}

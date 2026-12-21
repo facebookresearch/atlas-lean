@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/equivariant-section-weights/character-tensor.md"}], "id": "af_59abc421e0b189e4568d731a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EquivariantSectionWeights.characterTensor"}}]}

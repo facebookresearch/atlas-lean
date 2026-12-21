@@ -7,3 +7,4 @@ Concrete categories of algebraic objects (semigroups, monoids, groups, rings, al
 - [Categories of modules](modules/README.md)
 - [Presheaves and sheaves of modules](sheaves-of-modules/README.md)
 - [Products of abelian groups](products-of-abelian-groups/README.md)
+- [Detecting the identity in a directed limit](detecting-the-identity-in-a-directed-limit/README.md)

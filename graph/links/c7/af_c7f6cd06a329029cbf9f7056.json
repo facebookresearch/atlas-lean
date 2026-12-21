@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/king-separation-run-end/gtp-edge-or-thick-vert.md"}], "id": "af_c7f6cd06a329029cbf9f7056", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.gtp_edge_or_thick_vert"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/path-sum-expansion-of-quantum-circuit-amplitudes.md"}], "id": "af_336d5b373047b323e0674a1f", "object": [{"location": {"declaration": "Cslib.Complexity.Classes.applyCircuit_eq_ampSum"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stabilization/is-iso-adjoint-structure-map-iff.md"}], "id": "af_483d217e9ab638b5ec6e8f53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.SymmetricSpectrum.isIso_adjointStructureMap_iff"}}]}

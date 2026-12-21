@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/bernoulli-conjecture/gaussian-sup.md"}], "id": "af_42ff2902f01c7595f96886cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BernoulliProcessBoundednessAMR127Problem0007Wanted.gaussianSup"}}]}

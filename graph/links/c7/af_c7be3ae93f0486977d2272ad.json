@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/is-finite-measure-epoch-intensity.md"}], "id": "af_c7be3ae93f0486977d2272ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IntegratedHazardClock.isFiniteMeasure_epochIntensity"}}]}

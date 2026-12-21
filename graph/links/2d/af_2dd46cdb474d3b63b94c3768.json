@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/continuous-borel-group-maps/borel-hom.md"}], "id": "af_2dd46cdb474d3b63b94c3768", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.ContinuousBorelGroupMaps.borelHom"}}]}
