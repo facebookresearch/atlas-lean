@@ -8,15 +8,11 @@ For a map $A\to B$ of commutative rings with identity and a $B$-module $N$, ever
 - [Module over a semiring](../../../../../Algebra/modules/module.md)
 - [Linear map](../../../../../Algebra/modules/linear-map.md)
 - [Order of a differential operator between modules](order.md)
+- [A relative derivation with values in a semimodule](../derivations-and-square-zero-lifts/relative-derivation.md)
 
 ## Proof depends on
 
-- [Module of Kähler differentials](../module-of-kahler-differentials.md)
-- [The diagonal quotient defining principal parts](diagonal-quotient.md)
-
-## Expansion
-
-The remaining prerequisites are the first principal-parts algebra with its augmentation and the identification of its augmentation ideal with the relative differential module.
+None.
 
 ## Sources
 
