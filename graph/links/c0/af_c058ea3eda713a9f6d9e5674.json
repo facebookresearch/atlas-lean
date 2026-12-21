@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/pollution-game/is-equilibrium.md"}], "id": "af_c058ea3eda713a9f6d9e5674", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PollutionGame.IsEquilibrium"}}]}

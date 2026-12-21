@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/generalized-hofstadter-functions/iterate-before-top.md"}], "id": "af_839b32ddcb044e1e4e1a26bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.iterate_before_top"}}]}

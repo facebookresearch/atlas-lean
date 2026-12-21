@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/geometry-of-banach-spaces/forest-segment-spaces/norm-le-iff.md"}], "id": "af_4485743e264cbe8386684924", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ForestSegmentSpace.SegmentVector.norm_le_iff"}}]}

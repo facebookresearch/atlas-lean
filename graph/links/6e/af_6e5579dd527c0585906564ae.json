@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/unification-and-subsumption/leaf-count.md"}], "id": "af_6e5579dd527c0585906564ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.UnificationWithCommutativeOperatorsShort.leafCount"}}]}

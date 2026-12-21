@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/process-le-two-pow-mul.md"}], "id": "af_4ff6d719c48ea6c44f6b5e30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SizeDependentSplitting.process_le_two_pow_mul"}}]}

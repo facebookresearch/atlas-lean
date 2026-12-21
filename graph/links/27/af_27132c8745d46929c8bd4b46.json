@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/binomial-sums/bounds-on-partial-sums-of-binomial-coefficients/pow-le-mul-choose-four-mul.md"}], "id": "af_27132c8745d46929c8bd4b46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.pow_le_mul_choose_four_mul"}}]}

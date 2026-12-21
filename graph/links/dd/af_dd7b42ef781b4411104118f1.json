@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/polynomial-time-problems/graph-reachability/encode-p-inj.md"}], "id": "af_dd7b42ef781b4411104118f1", "object": [{"location": {"declaration": "Cslib.Complexity.Path.encodeP_inj"}}]}

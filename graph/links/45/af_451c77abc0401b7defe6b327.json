@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/thermal-runaway-and-combustion-acoustics/crit-ratio-no-critical-of-lt.md"}], "id": "af_451c77abc0401b7defe6b327", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionAcoustics.critRatio_no_critical_of_lt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/random-embeddings-orders-and-samplers/mixing-of-random-permutations-on-injections/uniform-row.md"}], "id": "af_6cec2f473a02e9659bdd7c30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.PermutationTupleKernel.uniformRow"}}]}

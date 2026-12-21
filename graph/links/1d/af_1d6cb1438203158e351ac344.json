@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/confounding-bounds-and-sensitivity-analysis/confounding-bounds/arm-confounding-rr.md"}], "id": "af_1d6cb1438203158e351ac344", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.FiniteRiskModel.armConfoundingRR"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/integral-highest-raw-slope.md"}], "id": "af_949cc9f0ba1b705354b45b28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.BulowKlemperer.integral_highest_rawSlope"}}]}

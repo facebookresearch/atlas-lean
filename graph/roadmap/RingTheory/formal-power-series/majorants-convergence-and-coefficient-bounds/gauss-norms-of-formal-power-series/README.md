@@ -12,7 +12,7 @@ The product for the constant coefficient is $1$. The supremum is taken in the re
 
 A bound on all weighted coefficients need not be attained. In a product, several pairs contribute to each coefficient; equality of norms requires enough control to prevent cancellation.
 
-Related reading: [Tate algebra and generalized polyradius Gauss norm](../../../../AlgebraicGeometry/nonarchimedean-geometry/berkovich-spaces/tate-algebra-and-gauss-norm.md), [Sum of a product of power series](../evaluation-of-products-and-reciprocals-under-geo/geometric-sum-mul.md).
+Related reading: [Tate algebra and generalized polyradius Gauss norm](../../../../AlgebraicGeometry/nonarchimedean-geometry/affinoid-algebras-and-berkovich-spaces/berkovich-spaces/tate-algebra-and-gauss-norm.md), [Sum of a product of power series](../evaluation-of-products-and-reciprocals-under-geo/geometric-sum-mul.md).
 
 ## Statements
 

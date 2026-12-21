@@ -23,7 +23,7 @@ $$
 ## Proof depends on
 
 - [Fourier characters at a difference](../../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/fourier-sub-eq.md)
-- [Summable exp neg mul sq](../../../../../NumberTheory/modular-forms-q-series/modular-forms/epstein-zeta-function-of-a-binary-form/summable-exp-neg-mul-sq.md)
+- [Summable exp neg mul sq](../../../../../NumberTheory/modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/epstein-zeta-function-of-a-binary-form/summable-exp-neg-mul-sq.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [A Fourier coefficient is bounded by the L¹ norm](../riemann-lebesgue-lemma/norm-fourier-coeff-le-integral-norm.md): use Haar probability on the circle, so the bound is $(2\pi)^{-1}\int_{-\pi}^{\pi}|g(s)|\,ds$, uniformly in the index.
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-fourier-transform/hadamard-mem-unitary-group.md"}], "id": "af_b26aacbacfc8c4fc9fc2696e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QuantumGates.hadamard_mem_unitaryGroup"}}]}

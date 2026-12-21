@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/log-curves-and-stable-log-maps/log-curve-families/is-marking.md"}], "id": "af_4a1a8893c47843d6a47e638d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.LogCurveFamilies.IsMarking"}}]}

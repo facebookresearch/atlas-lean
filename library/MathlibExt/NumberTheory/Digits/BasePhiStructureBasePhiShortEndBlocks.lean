@@ -337,7 +337,8 @@ private theorem window {N : ℕ} {S : Finset ℤ} (hS : IsBasePhiExpansion N S) 
       ((0 : ℤ) ∉ S → (1 : ℤ) ∉ S → 1 - φ < a * φ - b) ∧
       ((0 : ℤ) ∉ S → (1 : ℤ) ∉ S → (2 : ℤ) ∈ S → 2 - φ < a * φ - b) ∧
       ((0 : ℤ) ∉ S → (1 : ℤ) ∉ S → (2 : ℤ) ∉ S → a * φ - b < 2 - φ) ∧
-      ((-1 : ℤ) ∈ S → 1 ≤ c * φ - b) ∧ ((-1 : ℤ) ∉ S → c * φ - b < 1) := by
+      ((-1 : ℤ) ∈ S → 1 ≤ c * φ - b) ∧ ((-1 : ℤ) ∉ S → c * φ - b < 1) ∧
+      c * φ - b = φ * basePhiValue (S.filter (· < 0)) := by
   classical
   obtain ⟨hB, hval⟩ := hS
   have hφ := goldenRatio_bounds
@@ -473,9 +474,12 @@ private theorem window {N : ℕ} {S : Finset ℤ} (hS : IsBasePhiExpansion N S) 
   generalize ∑ i ∈ Tp, ψ ^ i = x at hP0 hx_lo hx_hi hx1 hx2 ⊢
   generalize ∑ i ∈ Tp, ψ ^ (i - 1) = y₁ at hP1 hx1
   generalize ∑ i ∈ Tp, ψ ^ (i - 2) = y₂ at hP2 hx2
+  have hneg : basePhiValue (S.filter (· < 0)) = ∑ i ∈ Tn, φ ^ i := by
+    simp only [basePhiValue, Tn, not_le]
+  rw [hneg]
   generalize ∑ i ∈ Tn, φ ^ i = v at hN1 ⊢
   have hφ1 : (0 : ℝ) < φ - 1 := by linarith
-  refine ⟨by nlinarith, by nlinarith, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨by nlinarith, by nlinarith, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, rfl⟩
   · by_cases h : (-1 : ℤ) ∈ S
     · linarith [(hN1.1 h).1]
     · exact (hN1.2 h).1
@@ -547,6 +551,30 @@ private theorem window_unique {a b c a' b' c' : ℤ} (h : a + b + c = a' + b' + 
     | (exfalso; linarith)
     | (exfalso; have := h5' (by linarith); linarith)
     | (exfalso; have := h5 (by linarith); linarith)
+
+private theorem window_junction {N : ℕ} {S : Finset ℤ} (hS : IsBasePhiExpansion N S)
+    {t s : ℝ} (d0 : (0 : ℤ) ∉ S → t < 1) (dm : (-1 : ℤ) ∉ S → s < 1) (ht : 1 < t) :
+    s < 1 := by
+  have h0 : (0 : ℤ) ∈ S := by_contradiction fun h => (d0 h).not_gt ht
+  exact dm fun hm => hS.1 (-1) hm (by simpa using h0)
+
+/-- **Window for the negative part of a base phi expansion.** Let $\varphi$ be the golden ratio.
+Every natural number $N$ has a finite set $S$ of integers with no two consecutive and
+$N=\sum_{i\in S}\varphi^i$ such that, for every real $s$, the equality
+$s = \varphi\sum_{i\in S,\ i<0}\varphi^i$ holds if and only if there are integers $a,b,c$
+with $N=a+b+c$, $s=c\varphi-b$ and, writing $t=a\varphi-b$, $-\varphi<t<\varphi+1$,
+$0\le s<\varphi$ and $t>1\Rightarrow s<1$. -/
+public theorem basePhi_negative_window (N : ℕ) :
+    ∃ S, IsBasePhiExpansion N S ∧ ∀ s : ℝ, φ * basePhiValue (S.filter (· < 0)) = s ↔
+      ∃ a b c : ℤ, (N : ℤ) = a + b + c ∧ -φ < a * φ - b ∧ a * φ - b < φ + 1 ∧
+        0 ≤ c * φ - b ∧ c * φ - b < φ ∧ (1 < a * φ - b → c * φ - b < 1) ∧ c * φ - b = s := by
+  obtain ⟨S, hS⟩ := exists_isBasePhiExpansion N
+  obtain ⟨a, b, c, -, -, hs, h1, h2, h3, h4, -, d0, -, -, -, -, -, dm, he⟩ := window hS
+  have hj := window_junction hS d0 dm
+  refine ⟨S, hS, fun s => ⟨fun h => ⟨a, b, c, hs, h1, h2, h3, h4, hj, he.trans h⟩, ?_⟩⟩
+  rintro ⟨a', b', c', hs', k1, k2, k3, k4, kj, hk⟩
+  obtain ⟨rfl, rfl, rfl⟩ := window_unique (hs.symm.trans hs') h1 h2 h3 h4 hj k1 k2 k3 k4 kj
+  exact he.symm.trans hk
 
 /- The floor `⌊nφ⌋` of a multiple of the golden ratio is strictly below `nφ` for `n ≥ 1`. -/
 private theorem floor_mul_lt {n : ℕ} (hn : 1 ≤ n) : (⌊(n : ℝ) * φ⌋ : ℝ) < n * φ := by
@@ -714,13 +742,8 @@ private theorem window_of_triple {N : ℕ} {a' b' c' : ℤ} (hsum : (N : ℤ) = 
       ((0 : ℤ) ∉ S → (1 : ℤ) ∉ S → (2 : ℤ) ∉ S → a' * φ - b' < 2 - φ) ∧
       ((-1 : ℤ) ∈ S → 1 ≤ c' * φ - b') ∧ ((-1 : ℤ) ∉ S → c' * φ - b' < 1) := by
   obtain ⟨S, hS⟩ := exists_isBasePhiExpansion N
-  obtain ⟨a, b, c, -, -, hs, k1, k2, k3, k4, d0, d0', d1, d1', d2, d2', dm, dm'⟩ := window hS
-  have hj : 1 < a * φ - b → c * φ - b < 1 := by
-    intro ht
-    have h0 : (0 : ℤ) ∈ S := by
-      by_contra h
-      linarith [d0' h]
-    exact dm' fun hm => hS.1 (-1) hm (by simpa using h0)
+  obtain ⟨a, b, c, -, -, hs, k1, k2, k3, k4, d0, d0', d1, d1', d2, d2', dm, dm', -⟩ := window hS
+  have hj := window_junction hS d0' dm'
   obtain ⟨rfl, rfl, rfl⟩ := window_unique (hs.symm.trans hsum) k1 k2 k3 k4 hj h1 h2 h3 h4 h5
   exact ⟨S, hS, d0, d0', d1, d1', d2, d2', dm, dm'⟩
 
@@ -748,7 +771,7 @@ public theorem basePhi_short_end_blocks_iff (N : ℕ) :
   have hφ := goldenRatio_bounds
   refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
   · rintro ⟨S, hS, hblk⟩
-    obtain ⟨a, b, c, -, hb, hsum, -, ht2, hs1, -, d0, -, -, -, -, -, -, dm'⟩ := window hS
+    obtain ⟨a, b, c, -, hb, hsum, -, ht2, hs1, -, d0, -, -, -, -, -, -, dm', -⟩ := window hS
     have h0 : (0 : ℤ) ∈ S := by simpa [HasDigitBlock] using hblk
     rw [hsum]
     exact conv_one_fwd hb (d0 h0) ht2 hs1 (dm' fun hm => hS.1 (-1) hm (by simpa using h0))
@@ -777,7 +800,7 @@ public theorem basePhi_short_end_blocks_iff (N : ℕ) :
       linarith [d1' h0 h]
     simpa [HasDigitBlock] using ⟨h1, h0⟩
   · rintro ⟨S, hS, hblk⟩
-    obtain ⟨a, b, c, -, hb, hsum, -, -, hs1, -, -, d0', -, d1', -, -, -, dm'⟩ := window hS
+    obtain ⟨a, b, c, -, hb, hsum, -, -, hs1, -, -, d0', -, d1', -, -, -, dm', -⟩ := window hS
     have h : (1 : ℤ) ∉ S ∧ (0 : ℤ) ∉ S ∧ (-1 : ℤ) ∉ S := by simpa [HasDigitBlock] using hblk
     rw [hsum]
     exact conv_zzz_fwd hb (d1' h.2.1 h.1) (d0' h.2.1) hs1 (dm' h.2.2)
@@ -1068,7 +1091,7 @@ public theorem basePhi_short_end_blocks_zero (N : ℕ) (hN : 1 ≤ N) :
     have h : (2 : ℤ) ∉ S ∧ (1 : ℤ) ∉ S ∧ (0 : ℤ) ∉ S := by simpa [HasDigitBlock] using hblk
     by_cases hm : (-1 : ℤ) ∈ S
     · exact Or.inr (T001.mp ⟨S, hS, by simpa [HasDigitBlock] using ⟨h.2.1, h.2.2, hm⟩⟩)
-    · obtain ⟨a, b, c, ha, -, hsum, -, -, hs1, -, -, -, -, d1', -, d2', -, dm'⟩ := window hS
+    · obtain ⟨a, b, c, ha, -, hsum, -, -, hs1, -, -, -, -, d1', -, d2', -, dm', -⟩ := window hS
       left
       rw [hsum]
       exact conv_zzzz_fwd ha (d1' h.2.2 h.2.1) (d2' h.2.2 h.2.1 h.1) hs1 (dm' hm)

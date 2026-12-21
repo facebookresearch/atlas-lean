@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/method-of-types/prod-apply-eq-prod-pow.md"}], "id": "af_bb6bfe33c2fe73b60585d362", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.MethodOfTypes.prod_apply_eq_prod_pow"}}]}

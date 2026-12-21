@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/growth-types-and-exponential-growth/generators-and-growth-functions/has-polynomial-growth-iff.md"}], "id": "af_0d61df932c92c4859050ff3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Group.Generators.hasPolynomialGrowth_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/skip-list/lookup-insert.md"}], "id": "af_53e5a612a457793cf2469d2c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SkipList.lookup_insert"}}]}

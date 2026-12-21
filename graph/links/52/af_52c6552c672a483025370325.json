@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/computable-reduction-of-context-free-grammars/nullable.md"}], "id": "af_52c6552c672a483025370325", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.nullable"}}]}

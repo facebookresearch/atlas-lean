@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/matching/matching-diagram-functor-map-app.md"}], "id": "af_f3c6a93fe46804b79268bd45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.matchingDiagramFunctor_map_app"}}]}

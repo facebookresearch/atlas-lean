@@ -4,6 +4,10 @@ A tuple of matrices is a tensor in $K^n\otimes (K^n)^*\otimes K^m$. Here the two
 
 - [Block determinants detecting the null cone of the left–right action](block-determinants-and-the-null-cone.md)
 - [Bounds on generating degrees for matrix semi-invariants](generating-invariant-degrees.md)
+- [Null cone of the matrix left–right action](matrix-semi-invariant-null-cone.md)
+- [Block size needed to detect the matrix null cone](null-cone-witness-size.md)
+- [Invariant degree needed to cut out the matrix null cone](null-cone-detecting-degree.md)
+- [Separate concavity of rectangular blow-up rank](rectangular-blowup-rank-concavity.md)
 
 ## Sources
 

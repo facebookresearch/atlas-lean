@@ -8,8 +8,8 @@ In particular the integral of the identity function is $A$. For a vector $v\in\m
 
 ## Depends on
 
-- [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md)
-- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
+- [Projection-valued measures on a Hilbert space](../../spectral-measures-and-integrals/projection-valued-measures.md)
+- [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 - [Eigenspace of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
 - [Orthogonal projection](../../../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md)
 - [Borel σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)

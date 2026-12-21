@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/semidefinite-rounding-for-two-variable-csps/satisfied-weight-2.md"}], "id": "af_e4770c6a8226ba9a5bc037a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MaxTwoSat.Relaxation.satisfiedWeight"}}]}

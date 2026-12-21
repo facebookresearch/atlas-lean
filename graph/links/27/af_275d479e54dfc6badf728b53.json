@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-function-constructions/ram-model-for-several-independent-prf-keys/local-step.md"}], "id": "af_275d479e54dfc6badf728b53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.SeveralIndependentKeys.localStep"}}]}

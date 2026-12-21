@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/oblique-shock-waves/euler-momentum.md"}], "id": "af_07d42fda6b8ce47626f78c39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Physics.eulerMomentum"}}]}

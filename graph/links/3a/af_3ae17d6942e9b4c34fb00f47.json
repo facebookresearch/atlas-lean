@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/genomic-inference-of-genealogies-and-demography/builder-step.md"}], "id": "af_3ae17d6942e9b4c34fb00f47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.DerivedMutationDistance.BuilderStep"}}]}

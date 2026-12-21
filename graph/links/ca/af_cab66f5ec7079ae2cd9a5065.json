@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/block-ciphers-and-strong-prps/is-uniform-block-cipher.md"}], "id": "af_cab66f5ec7079ae2cd9a5065", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.BlockCipher.IsUniformBlockCipher"}}]}

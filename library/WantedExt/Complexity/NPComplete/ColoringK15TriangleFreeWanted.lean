@@ -26,11 +26,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.ColoringK15TriangleFree
 
 @[expose] public section
 
@@ -63,32 +59,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`). The other half of NP-completeness, membership in
+`Cslib.Complexity.NP`, is proved in `CSLibExt.Complexity.NPComplete.ColoringK15TriangleFree`.
 -/
-
-/-- Well-formedness of an instance: a well-formed GRAPH K-COLORABILITY instance (a simple graph
-given by an edge list), `K` is positive, the graph has no triangle, and `K_{1,5}` is not an
-induced subgraph of it. -/
-def WellFormed (i : GraphColoring.GraphColoringInstance) : Prop :=
-  GraphColoring.WellFormed i ∧ 0 < i.2.2 ∧ (GraphColoring.Graph i).CliqueFree 3 ∧
-    ¬ (completeBipartiteGraph (Fin 1) (Fin 5)).IsIndContained (GraphColoring.Graph i)
-
-open Classical in
-/-- GRAPH K-COLORABILITY on `(K_{1,5}, triangle)`-free graphs as a decision problem over
-bitstrings. -/
-noncomputable def coloringK15TriangleFreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GraphColoring.GraphColoringInstance) x with
-  | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
-  | none => false
-
-/-- **GRAPH K-COLORABILITY on `(K_{1,5}, triangle)`-free graphs belongs to NP.** A yes-instance
-has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted coloringK15TriangleFree_mem_NP :
-    coloringK15TriangleFreeDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to GRAPH K-COLORABILITY on `(K_{1,5}, triangle)`-free graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.

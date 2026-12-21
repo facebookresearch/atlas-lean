@@ -17,7 +17,7 @@ Then:
 ## Depends on
 
 - [Epigraph reformulation equivalence and convexity characterization](epigraph-reformulation-equivalence.md)
-- [Weak duality and strong duality for conic programs](../../../lagrange-duality/conic-duality.md)
+- [Weak duality and strong duality for conic programs](../../../optimality-conditions-duality-and-subdifferentials/lagrange-duality/conic-duality.md)
 
 ## Proof depends on
 

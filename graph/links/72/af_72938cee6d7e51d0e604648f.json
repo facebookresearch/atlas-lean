@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/mem-coeff.md"}], "id": "af_72938cee6d7e51d0e604648f", "object": [{"location": {"declaration": "Cslib.Language.KleeneConverse.mem_coeff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/shapley-formula-large-party-game-succ.md"}], "id": "af_06cb26cc9e5e6450e913720f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LargePartyVoting.shapleyFormula_largePartyGame_succ"}}]}

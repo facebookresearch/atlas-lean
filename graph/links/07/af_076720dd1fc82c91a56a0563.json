@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/von-neumann-s-trace-inequality/exists-perm-trace-mul-le-sum-mul-eigenva.md"}], "id": "af_076720dd1fc82c91a56a0563", "object": [{"location": {"declaration": "MetaMathlibExt.exists_perm_trace_mul_le_sum_mul_eigenvalues"}}]}

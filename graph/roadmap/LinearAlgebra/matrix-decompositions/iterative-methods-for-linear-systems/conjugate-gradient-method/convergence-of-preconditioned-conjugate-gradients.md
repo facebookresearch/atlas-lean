@@ -30,7 +30,7 @@ Proof: $L$ is invertible because its diagonal entries are positive. With $\hat p
 
 ## Related topics
 
-- [Stationary iterative methods](../../../../Analysis/numerical-analysis/stationary-iterative-methods/README.md): the Jacobi and SSOR splittings, which also serve as preconditioners.
+- [Stationary iterative methods](../../../../Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/README.md): the Jacobi and SSOR splittings, which also serve as preconditioners.
 - [GMRES residual bound for diagonalizable matrices](../gmres/gmres-residual-bound-for-diagonalizable-matrices.md)
 
 ## Sources

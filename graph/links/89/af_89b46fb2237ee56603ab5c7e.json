@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/single-tape-recognizable-halting.md"}], "id": "af_89b46fb2237ee56603ab5c7e", "object": [{"location": {"declaration": "Cslib.Decidability.singleTapeRecognizable_halting"}}]}

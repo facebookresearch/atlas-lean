@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/finite-ramification-conductors/decomposition-group.md"}], "id": "af_5f68d0d745f7e71ae86bd721", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.FiniteRamificationConductors.DecompositionGroup"}}]}

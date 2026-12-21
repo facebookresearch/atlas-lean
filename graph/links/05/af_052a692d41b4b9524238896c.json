@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/treatment-resistance-and-immune-escape/stochastic-optimal-treatment-in-the-sir-model/kernel.md"}], "id": "af_052a692d41b4b9524238896c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MeanRevertingTreatmentWanted.kernel"}}]}

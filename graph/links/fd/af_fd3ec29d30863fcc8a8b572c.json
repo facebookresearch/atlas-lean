@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/ambiguity-problem-for-context-free-grammars/start-rule.md"}], "id": "af_fd3ec29d30863fcc8a8b572c", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.startRule"}}]}

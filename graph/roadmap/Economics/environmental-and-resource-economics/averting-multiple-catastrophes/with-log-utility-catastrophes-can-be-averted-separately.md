@@ -23,7 +23,7 @@ $$
 \sum_{n \le Q_i(t)} \varphi_{i,n} = \sum_{k \ge 0} \sum_{n \le k} \mathbf 1\{Q_i(t) = k\}\, \varphi_{i,n},
 $$
 
-a sum of nonnegative terms, so by [Tonelli's theorem](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md) its expectation is the sum of the expectations. Each term involves two independent random variables, $Q_i(t)$ and $\varphi_{i,n}$; their [joint law is the product of their laws](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md), so Tonelli's theorem on that product gives
+a sum of nonnegative terms, so by [Tonelli's theorem](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md) its expectation is the sum of the expectations. Each term involves two independent random variables, $Q_i(t)$ and $\varphi_{i,n}$; their [joint law is the product of their laws](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md), so Tonelli's theorem on that product gives
 
 $$
 \mathbb{E}[\mathbf 1\{Q_i(t) = k\}\varphi_{i,n}] = P(Q_i(t) = k)\, m_i.
@@ -74,7 +74,7 @@ Under constant relative risk aversion $\eta > 1$ the corresponding problem is [n
 ## Proof depends on
 
 - [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
-- [Joint law of a finite independent family of random variables](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [Joint law of a finite independent family of random variables](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
 - [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/dual-distrib-equiv-comul.md"}], "id": "af_7df0948ea75418fe7c9f490f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ConvolutionDual.dualDistribEquiv_comul"}}]}

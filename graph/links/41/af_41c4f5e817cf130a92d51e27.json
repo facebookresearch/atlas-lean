@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/contact-and-tribology/contact-and-lubrication/admissible-set-nonempty.md"}], "id": "af_41c4f5e817cf130a92d51e27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.ContactAndLubrication.admissibleSet_nonempty"}}]}

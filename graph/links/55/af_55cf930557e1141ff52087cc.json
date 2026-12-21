@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/up-nat-to-int/is-zero-homology-extend-up-nat-neg.md"}], "id": "af_55cf930557e1141ff52087cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.isZero_homology_extendUpNat_neg"}}]}

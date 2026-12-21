@@ -10,7 +10,7 @@ Here $J_\nu$ is the Bessel function of the first kind. Thus $P_\lambda\psi$ has 
 
 - [Self-adjointness of the free Laplacian](../../../operator-theory/integral-and-multiplication/free-laplacian/self-adjointness-of-the-free-laplacian.md)
 - [Bessel function of the first kind](../bessel-j.md)
-- [Projection-valued measures on a Hilbert space](../../../operator-theory/spectral-theory/projection-valued-measures.md)
+- [Projection-valued measures on a Hilbert space](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): use order and exponent two in the stated dimension, componentwise for complex functions.
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
@@ -19,7 +19,7 @@ Here $J_\nu$ is the Bessel function of the first kind. Thus $P_\lambda\psi$ has 
 ## Proof depends on
 
 - [Hankel kernel for functions of the free Laplacian](../../../operator-theory/integral-and-multiplication/free-laplacian/hankel-kernel-for-functions-of-the-free-laplacian.md): evaluate the radial kernel for $f=\mathbf 1_{[0,\lambda)}$.
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): the indicator in the self-adjoint functional calculus gives a bounded orthogonal projection on the full Hilbert space.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): the indicator in the self-adjoint functional calculus gives a bounded orthogonal projection on the full Hilbert space.
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): the radial kernel from the weighted-square-integrable transform has square-integrable translates; pair a translate with the input to get the convolution representative.
 
 ## Expansion

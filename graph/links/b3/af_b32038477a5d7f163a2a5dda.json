@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/controlled-phase-oracle-mem-unitary-grou.md"}], "id": "af_b32038477a5d7f163a2a5dda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.controlledPhaseOracle_mem_unitaryGroup"}}]}

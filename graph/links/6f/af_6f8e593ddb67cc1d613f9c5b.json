@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/sum-mul-mixed-payoff.md"}], "id": "af_6f8e593ddb67cc1d613f9c5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BestReplyAlternative.sum_mul_mixedPayoff"}}]}

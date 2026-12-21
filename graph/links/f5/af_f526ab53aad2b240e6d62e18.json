@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/commitment-schemes/pedersen-commitments-perfect-hiding-and-binding/dl-game.md"}], "id": "af_f526ab53aad2b240e6d62e18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.Commitment.Pedersen.dlGame"}}]}

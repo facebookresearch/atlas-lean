@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/primes-in-progressions/discrepancy-of-sequences-in-residue-classes/averaged-discrepancy.md"}], "id": "af_b897cc751fe82f97cc96b3d4", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.PrimeDistribution.averagedDiscrepancy"}}]}

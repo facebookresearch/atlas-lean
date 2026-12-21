@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/canonical-one-cell-outputs-after-a-marked-single/state.md"}], "id": "af_d2808503e6f7494e32ee07f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.Canonical.State"}}]}

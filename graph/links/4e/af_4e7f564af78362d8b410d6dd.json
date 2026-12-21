@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/integral-at-primes-add-integral-at-prime.md"}], "id": "af_4e7f564af78362d8b410d6dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.integralAtPrimes_add_integralAtPrimes"}}]}

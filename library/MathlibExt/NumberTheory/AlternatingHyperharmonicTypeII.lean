@@ -114,11 +114,14 @@ public def liCoeffD (m j : ℕ) : ℚ :=
 
 end
 
--- The power-sum polynomial has no constant term, unlike Li's general coefficient array.
-private def powerCoeff (j l : ℕ) : ℚ :=
+/-- For natural numbers $j, l$, the coefficient of degree $l$ in the power-sum polynomial
+for exponent $j$ is Li's $c(j,l)$ if $l \ge 1$, and zero if $l = 0$. -/
+@[expose] public def powerCoeff (j l : ℕ) : ℚ :=
   if 1 ≤ l then liCoeffC j l else 0
 
-private theorem powerCoeff_of_le {j l : ℕ} (hl : 1 ≤ l) (h : l ≤ j + 1) :
+/-- For natural numbers $j, l$ with $1 \le l \le j+1$, the power-sum coefficient is
+$\frac{1}{j+1}\binom{j+1}{j+1-l} B_{j+1-l}$, using the convention $B_1 = 1/2$. -/
+public theorem powerCoeff_of_le {j l : ℕ} (hl : 1 ≤ l) (h : l ≤ j + 1) :
     powerCoeff j l = 1 / ((j + 1 : ℕ) : ℚ) * ((j + 1).choose (j + 1 - l) : ℚ) *
       bernoulli' (j + 1 - l) := by
   simp [powerCoeff, liCoeffC, hl, h]
@@ -132,7 +135,8 @@ private theorem liCoeffD_eq_sum (j d : ℕ) :
     show j + 1 - (i + 1) = j - i by omega, Nat.add_comm 1 i]
   ring
 
-private theorem liCoeffD_zero_of_lt {j d : ℕ} (h : j + 1 < d) : liCoeffD j d = 0 := by
+/-- For natural numbers $j, d$ with $j+1 < d$, Li's coefficient $d(j,d)$ vanishes. -/
+public theorem liCoeffD_zero_of_lt {j d : ℕ} (h : j + 1 < d) : liCoeffD j d = 0 := by
   rw [liCoeffD, Icc_eq_empty_of_lt (by omega : j < d - 1), sum_empty, mul_zero]
 
 private theorem liCoeffD_top (j : ℕ) : liCoeffD j (j + 1) = 1 / ((j + 1 : ℕ) : ℚ) := by
@@ -218,7 +222,9 @@ private theorem liCoeffA_succ_zero (r m : ℕ) (hm : m < r + 2) :
         rw [mem_Icc] at hj
         exact liCoeffA_mul_liCoeffD_eq_zero (by omega)
 
-private def powerSum (j : ℕ) (x : ℚ) : ℚ :=
+/-- For a natural number $j$ and a rational number $x$, the power-sum polynomial is
+$P_j(x) = \sum_{i=0}^{j} c(j,i+1)x^{i+1}$, where $c$ denotes Li's coefficients. -/
+@[expose] public def powerSum (j : ℕ) (x : ℚ) : ℚ :=
   ∑ i ∈ range (j + 1), powerCoeff j (i + 1) * x ^ (i + 1)
 
 private theorem powerSum_nat (n j : ℕ) :
@@ -231,7 +237,9 @@ private theorem powerSum_nat (n j : ℕ) :
   push_cast
   ring
 
-private theorem powerSum_expand (j R : ℕ) (h : j + 1 < R) (x : ℚ) :
+/-- For natural numbers $j, R$ with $j+1 < R$ and a rational number $x$, the power-sum
+polynomial satisfies $P_j(x) = \sum_{l=1}^{R-1} \operatorname{powerCoeff}(j,l)x^l$. -/
+public theorem powerSum_expand (j R : ℕ) (h : j + 1 < R) (x : ℚ) :
     powerSum j x = ∑ l ∈ Ico 1 R, powerCoeff j l * x ^ l := by
   calc
     _ = ∑ l ∈ Ico 1 (j + 2), powerCoeff j l * x ^ l := by
@@ -245,7 +253,10 @@ private theorem powerSum_expand (j R : ℕ) (h : j + 1 < R) (x : ℚ) :
 
 -- At degree zero, `liCoeffD` uses Lemma 3's nonnegative-index convention: the shift uses only
 -- the positive powers of `powerSum` and does not add Definition 4's `k = -1` term.
-private theorem powerSum_shift (j R : ℕ) (h : j + 1 < R) (x : ℚ) :
+/-- For natural numbers $j, R$ with $j+1 < R$ and a rational number $x$, the shifted power-sum
+polynomial satisfies $P_j(x-1) = \sum_{l=0}^{R-1} d(j,l)x^l$, with the nonnegative-index
+convention of `liCoeffD` for the constant term. -/
+public theorem powerSum_shift (j R : ℕ) (h : j + 1 < R) (x : ℚ) :
     powerSum j (x - 1) = ∑ d ∈ range R, liCoeffD j d * x ^ d := by
   calc
     _ = ∑ i ∈ range (j + 1), ∑ d ∈ range R,
@@ -273,7 +284,9 @@ private theorem powerSum_shift (j R : ℕ) (h : j + 1 < R) (x : ℚ) :
       rw [mem_Icc] at hi'
       simp [Nat.choose_eq_zero_of_lt (show i + 1 < d by omega)]
 
-private theorem sum_power_interval (j : ℕ) {k n : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
+/-- For natural numbers $j, k, n$ with $1 \le k \le n$, the sum of $j$-th powers from $k$
+through $n$ is $P_j(n) - P_j(k-1)$ in the rationals, where $P_j$ is `powerSum j`. -/
+public theorem sum_power_interval (j : ℕ) {k n : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
     ∑ i ∈ Ico k (n + 1), (i : ℚ) ^ j = powerSum j n - powerSum j ((k : ℚ) - 1) := by
   rw [show (k : ℚ) - 1 = ((k - 1 : ℕ) : ℚ) by simp [Nat.cast_sub hk],
     powerSum_nat, powerSum_nat, Nat.sub_add_cancel hk]

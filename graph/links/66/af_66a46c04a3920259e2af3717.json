@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-ring-inverse-images/constant-inverse-map.md"}], "id": "af_66a46c04a3920259e2af3717", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeRingInverseImages.constantInverseMap"}}]}

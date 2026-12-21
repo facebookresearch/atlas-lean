@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/multiplication-formula-predicates-for-division-p/add-x-self-mul-sq.md"}], "id": "af_87f1558334bee2a8ca8f3d0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.addX_self_mul_Ψ₂Sq"}}]}

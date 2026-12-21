@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/computation-tree-logic/forall-finally-iff-omega-and-finite.md"}], "id": "af_a78efb689d11b444a83e9ded", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.forallFinally_iff_omega_and_finite"}}]}

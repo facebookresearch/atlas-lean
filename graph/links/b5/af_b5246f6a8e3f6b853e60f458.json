@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/de-moivre-laplace-theorem/standardized-binomial.md"}], "id": "af_b5246f6a8e3f6b853e60f458", "object": [{"location": {"declaration": "MathlibExt.Probability.CharFunStandardizedBinomial.standardizedBinomial"}}]}
