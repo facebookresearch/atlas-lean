@@ -15,7 +15,11 @@ Let $\Gamma \subseteq \mathbb R^2$ be a Borel set with $|\Gamma_x| \le 2$ for ev
 - [Testing measurability on open upper rays](../../../measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/upper-rays.md): strict superlevel sets of the least and greatest elements on the projection.
 - Elementary facts about the real order: a nonempty section with at most two elements consists of its minimum and maximum, which can coincide.
 
+## Expansion
+
+Verify the existence of two ordered Borel functions whose graphs have union exactly $\Gamma$.
+
 ## Sources
 
-- Mathias Beiglböck and Nicolas Juillet, [*On a problem of optimal transport under marginal martingale constraints*](https://doi.org/10.1214/14-AOP966), *The Annals of Probability* 44(1), 42–106 (2016), [§5.1, Lemma 5.5, p. 75](https://www.mat.univie.ac.at/~mathias/BJ_AOP.pdf#page=34), for the projection, ordered Borel functions and exact graph union. The same lemma appears on [p. 35 of the electronic reprint](https://arxiv.org/pdf/1208.1509v2#page=35) (not read; unverified).
-- The proof of Lemma 5.5 refers to Alexander S. Kechris, *Classical Descriptive Set Theory*, Graduate Texts in Mathematics 156, Springer (1995), Theorem 18.11 (not read; unverified). The projection result used here is [Filippo Calderoni, *A Course on Countable Borel Equivalence Relations*, lecture notes dated 29 April 2026, §1.3, Theorem 1.16(1), p. 6](https://sites.math.rutgers.edu/~fc327/cbers.pdf#page=6).
+- Mathias Beiglböck and Nicolas Juillet, *On a problem of optimal transport under marginal martingale constraints*, *The Annals of Probability* 44(1), 42–106 (2016), §5.1, Lemma 5.5, p. 75 (not read; unverified).
+- Alexander S. Kechris, *Classical Descriptive Set Theory*, Graduate Texts in Mathematics 156, Springer (1995), Theorem 18.11 (not read; unverified). The projection result used here is [Filippo Calderoni, *A Course on Countable Borel Equivalence Relations*, lecture notes dated 29 April 2026, §1.3, Theorem 1.16(1), p. 6](https://sites.math.rutgers.edu/~fc327/cbers.pdf#page=6).
