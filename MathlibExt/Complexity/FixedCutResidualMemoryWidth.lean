@@ -30,8 +30,7 @@ def words : Nat → Finset (List Bool)
   | 0 => {[]} | n+1 => (words n).image (·++[false]) ∪ (words n).image (·++[true])
 
 /-- **The residual after a prefix is its finite set of accepting completions at the given length.**
-Completions of any other length are outside this residual. Prefixes need not have distinct
-residuals, even when every input bit must be read in the same order.
+Completions of any other length are outside this residual.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 11, decision-tree input and query model, pp. 211–212,
