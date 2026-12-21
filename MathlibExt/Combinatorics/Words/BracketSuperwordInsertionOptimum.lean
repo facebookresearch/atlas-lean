@@ -48,9 +48,10 @@ attained simultaneously, so their sum is the exact insertion distance.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 balanced-parenthesis grammars, p. 8; Lecture 1, Exercise 27, p. 16,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The book presents
-grammar and cancellation descriptions of balanced words. This is the separate per-symbol lower
-bound for completing one fixed word. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for balanced
+parenthesis strings and their characterization by equal counts with no prefix having more closing
+than opening brackets. The two lower bounds on inserted brackets, the balanced completion and its
+optimality are derived here. -/
 theorem shortest (w : List Bool) :
     let (c,o) := debt w
     let fix := List.replicate c false++w++List.replicate o true
