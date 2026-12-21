@@ -32,7 +32,7 @@ is the unital matrix algebra preserving the span of the coordinate vectors index
 Equivalently, $A_{ij}=0$ whenever $i\notin S$ and $j\in S$.
 
 Source: A. Kosyak, *Irreducibility criterion for the set of two matrices*,
-[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=7), §2, Theorem 7, (7), p. 7,
+[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=7) (2008), §2, Theorem 7, (7), p. 7,
 gives this zero pattern over $\mathbb C$. The arbitrary-field subalgebra is defined here. -/
 @[expose] public def coordinateCutSubalgebra (K : Type*) [Field K] (s : Finset ι) :
     Subalgebra K (Matrix ι ι K) :=
@@ -154,7 +154,7 @@ coordinate subspace: for some nonempty proper subset $S$, every matrix in the su
 zero entries in $S^c\times S$.
 
 Source: A. Kosyak, *Irreducibility criterion for the set of two matrices*,
-[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=7), §2, Theorem 7, (6)–(7), p. 7,
+[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=7) (2008), §2, Theorem 7, (6)–(7), p. 7,
 classifies maximal proper complex algebras spanned by matrix units. The containment statement
 for arbitrary fields and all subalgebras containing the diagonal is derived here. -/
 public theorem exists_le_coordinateCutSubalgebra {K : Type*} [Field K]
@@ -170,7 +170,7 @@ $S$ to the matrices vanishing on $S^c\times S$. Maximality is in the full lattic
 $K$-subalgebras, not merely among a chosen list of patterns.
 
 Source: A. Kosyak, *Irreducibility criterion for the set of two matrices*,
-[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=7), §2, Theorem 7, (6)–(7), p. 7,
+[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=7) (2008), §2, Theorem 7, (6)–(7), p. 7,
 gives the complex matrix-unit-pattern classification. The bijection for all fields and all
 subalgebras containing the diagonal is derived here. -/
 public theorem exists_equiv_coatom_subalgebras_containing_diagonal (K : Type*) [Field K] :
@@ -184,7 +184,7 @@ $K$, exactly $2^n-2$ maximal proper unital subalgebras of $M_n(K)$ contain all d
 This counts subalgebras, not conjugacy classes.
 
 Source: A. Kosyak, *Irreducibility criterion for the set of two matrices*,
-[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=7), §2, Theorem 7, (7), p. 7,
+[arXiv:0807.4696v2](https://arxiv.org/pdf/0807.4696v2#page=7) (2008), §2, Theorem 7, (7), p. 7,
 indexes the complex matrix-unit patterns by proper coordinate subsets. The count over every
 field is derived here. -/
 public theorem natCard_coatom_subalgebras_containing_diagonal (K : Type*) [Field K] {n : ℕ}
