@@ -27,9 +27,9 @@ namespace MathlibExt.Probability.ReversibleTraceMirrorBit
 open Finset
 variable {I : Type*} [Fintype I]
 
-/-- **Forward weight of a walk arm.** Multiply the transition probabilities along a
-path starting at the specified vertex and visiting its listed successors in order. The
-weight of an arm of length zero is one.
+/-- **Forward weight of a walk arm.** The product $P(i,j_1)P(j_1,j_2)\cdots$ of the weights along
+the listed successors $j_1,j_2,\ldots$ of $i$; an arm of length zero has weight one. For
+nonnegative stochastic rows this is the probability of following the arm from $i$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk transitions, pp. 35–36; §6.1.1, biased-source extraction, pp. 167–168. Vadhan
@@ -40,8 +40,10 @@ noncomputable def arm (P : I → I → ℝ) (i : I) : List I → ℝ
   | j::s => P i j*arm P j s
 
 /-- **Chronological weight of the incoming half, including its starting mass.** The
-argument list runs outwards from the midpoint. Traverse it in reverse chronological order
-to compute the probability mass of arriving at the midpoint along that arm.
+argument list runs outwards from the midpoint. The weight is $\pi$ at the far end times the
+weights $P$ along the list, traversed back towards the midpoint. For nonnegative stochastic
+rows and an initial distribution $\pi$ this is the probability of arriving at the midpoint
+along that arm.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk transitions, pp. 35–36; §6.1.1, biased-source extraction, pp. 167–168. The
@@ -51,9 +53,10 @@ noncomputable def incoming (π : I → ℝ) (P : I → I → ℝ) (i : I) : List
   | [] => π i
   | j::s => incoming π P j s*P j i
 
-/-- **Abstention probability from squared transitions.** Apply the entrywise squared
-transition table to the all-ones terminal score, once for each outward step. This is not
-the ordinary two-step transition table.
+/-- **Squared-weight score.** Apply the entrywise squared transition table to the all-ones
+terminal score, once for each outward step: $t_0=1$ and $t_{n+1}(i)=\sum_j P(i,j)^2t_n(j)$.
+This is not the ordinary two-step transition table. For nonnegative stochastic rows,
+$t_n(i)$ is the probability that two independent $n$-step arms from $i$ coincide.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk transitions, pp. 35–36; §6.1.1, biased-source extraction, pp. 167–168. Vadhan
@@ -63,14 +66,15 @@ noncomputable def ties (P : I → I → ℝ) : ℕ → I → ℝ
   | 0,_ => 1
   | n+1,i => ∑ j,(P i j)^2*ties P n j
 
-/-- **Strict mirror comparisons give equal masses.** Let a finite walk start with a
-normalized reversible law and have stochastic transition rows. Split a trace with $2n$
-steps about its midpoint and compare the two outward arms by any injective integer rank.
-Small-before-large and large-before-small have exactly equal raw masses. A tie is precisely
-a palindrome, and its probability is the midpoint average of the squared-transition score.
-If the return probability is positive, conditioning on a strict comparison gives a fair bit.
-Nonnegative transition weights and state masses are needed for the probability reading; the
-algebraic identity needs detailed balance, not aperiodicity or strictly positive masses.
+/-- **Strict mirror comparisons give equal masses.** Let $\pi$ and $P$ satisfy
+$\sum_jP(i,j)=1$, $\sum_i\pi_i=1$ and detailed balance. Split a trace with $2n$ steps about
+its midpoint and compare the two outward arms by an injective integer rank. The raw masses
+$\mathrm{lo}$ of small-before-large and $\mathrm{hi}$ of large-before-small are equal, and
+$2\,\mathrm{lo}+\sum_i\pi_it_n(i)=1$, with $t_n$ the squared-weight score. For nonnegative
+weights these are probabilities: a tie is a palindrome, whose probability is the midpoint
+average of $t_n$, and if the chance $\mathrm{lo}+\mathrm{hi}$ of emitting a bit is positive,
+conditioning on a strict comparison gives a fair bit. The identities need detailed balance,
+not aperiodicity or strictly positive masses.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk transitions, pp. 35–36; §6.1.1, biased-source extraction, pp. 167–168. Vadhan
