@@ -43,8 +43,7 @@ def raw {A : Type*} [DecidableEq A] : List A → Finset (List (List A))
       | [] => [[a]] | u::ps => (a::u)::ps))
 
 /-- **The score is the minimum number of pieces in a palindromic segmentation.**
-There is always at least one such segmentation, even on the empty word. The default bound
-for an empty candidate family is one more than the word length.
+The default bound for an empty candidate family is one more than the word length.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 24, pp. 14–15; Lecture 5, palindrome examples, pp. 6–8,
@@ -66,10 +65,9 @@ def opts {A : Type*} [DecidableEq A] (w : List A) :=
   (raw w).filter (fun p => p.all (fun u => u.reverse==u) && p.length==score w)
 
 /-- **The number of optimal partitions through a given boundary is either zero or a product.**
-For two adjacent words, the cut between them can occur in an optimal partition exactly
-when the sum of the separate minimum piece counts is globally minimal. In that case
-its multiplicity is the product of the two optimal-set sizes. Thus a mandatory cut has
-through-count equal to the full optimal-set size. Cuts at either end are included.
+For two adjacent words, the number of optimal partitions using the cut between them is zero
+unless the sum of the separate minimum piece counts is globally minimal. In that case
+it is the product of the two optimal-set sizes. Cuts at either end are included.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 24, pp. 14–15; Lecture 5, palindrome examples, pp. 6–8,
@@ -159,8 +157,7 @@ theorem boundary {A : Type*} [DecidableEq A] (x y : List A) :
 
 /-- **A boundary is mandatory exactly when the optimal product count exhausts all optima.**
 The cut count includes every least-piece palindrome segmentation using that boundary
-once. A cut incompatible with the optimal piece budget contributes zero, rather than
-the product of two positive counts.
+once. A cut incompatible with the optimal piece budget contributes zero.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 24, pp. 14–15; Lecture 5, palindrome examples, pp. 6–8,
