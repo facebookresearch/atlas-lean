@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/responsive-admissions-as-contracts/contract-eq.md"}], "id": "af_cb6e8004cd17fcf6a411b818", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.Admissions.contract_eq"}}]}

@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsI
 public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqWilf000102120FiveClass
 public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqWilf010102120FiveClasses
 public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqAvoidGFNinePatterns
+public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqAvoidGF010101102201210Catalan
 
 /-!
 # Inversion sequences avoiding sets of length-3 patterns
@@ -133,32 +134,6 @@ public theorem_wanted invSeq_wilf_eight_201_210_and_gf :
         1 - X ^ 2 - 4 * X ^ 3 - 7 * X ^ 4 - 5 * X ^ 5 - 2 * X ^ 6 -
           (1 + X + 2 * X ^ 2 + 2 * X ^ 3 + X ^ 4) * s
 
-/-- **A common generating function for three sets of eight patterns.** Let
-$B_1 = \{000, 010, 100, 101, 102, 120, 201, 210\}$,
-$B_2 = \{000, 010, 100, 102, 110, 120, 201, 210\}$ and
-$B_3 = \{000, 010, 101, 102, 110, 120, 201, 210\}$, where a pattern is written as a digit string
-($101$ is the triple $(1, 0, 1)$). For a set $B$ of patterns let
-$F_B(x) = \sum_{n \ge 1} |I_n(B)| x^n \in \mathbb{Q}[[x]]$ be the generating function of the
-inversion sequences avoiding every pattern in $B$. For each $j \in \{1, 2, 3\}$ and every power
-series $s \in \mathbb{Q}[[x]]$ with constant term $1$ and $s^2 = 1 - 2x - 3x^2$,
-$$x^2 F_{B_j}(x) = 1 - 2x - x^2 + x^3 - (1 - x) s.$$
-
-This is the closed form $F_{B_j}(x) = (1 - 2x - x^2 + x^3 - (1 - x)\sqrt{1 - 2x - 3x^2}) / x^2$
-with the denominator cleared, $s$ standing for $\sqrt{1 - 2x - 3x^2}$.
-
-Source: Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24
-(2024), Article A76, Theorem 18 (`integers-2024-A76-thm-18`). -/
-public theorem_wanted invSeqAvoidGF_eight_radical_three :
-    ∀ B : Set (Fin 3 → ℕ),
-      (B = {![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 0, 1], ![1, 0, 2], ![1, 2, 0], ![2, 0, 1],
-          ![2, 1, 0]} ∨
-        B = {![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 0, 2], ![1, 1, 0], ![1, 2, 0], ![2, 0, 1],
-          ![2, 1, 0]} ∨
-        B = {![0, 0, 0], ![0, 1, 0], ![1, 0, 1], ![1, 0, 2], ![1, 1, 0], ![1, 2, 0], ![2, 0, 1],
-          ![2, 1, 0]}) →
-      ∀ s : ℚ⟦X⟧, constantCoeff s = 1 → s ^ 2 = 1 - 2 * X - 3 * X ^ 2 →
-        X ^ 2 * invSeqAvoidGF B = 1 - 2 * X - X ^ 2 + X ^ 3 - (1 - X) * s
-
 /-- **Inversion sequences avoiding $\{000, 100, 101, 102, 110, 120, 201, 210\}$.** Let
 $B = \{000, 100, 101, 102, 110, 120, 201, 210\}$, where a pattern is written as a digit string
 ($101$ is the triple $(1, 0, 1)$), and let
@@ -199,28 +174,6 @@ public theorem_wanted invSeq_wilfClassCount :
         (P.powersetCard d : Set (Finset (Fin 3 → ℕ))))
     w 5 = 219 ∧ w 6 = 167 ∧ w 7 = 105 ∧ w 8 = 61 ∧ w 9 = 35 ∧ w 10 = 21 ∧ w 11 = 10 ∧
       w 12 = 4 ∧ w 13 = 1
-
-/-- **A Catalan generating function for two sets of five patterns.** Let
-$B = \{010, 101, 102, 201, 210\}$ and $B' = \{011, 101, 110, 201, 210\}$, where a pattern is
-written as a digit string ($101$ is the triple $(1, 0, 1)$). For a set $A$ of patterns let
-$F_A(x) = \sum_{n \ge 1} |I_n(A)| x^n \in \mathbb{Q}[[x]]$ be the generating function of the
-inversion sequences avoiding every pattern in $A$, and let $C(x) = \sum_{n \ge 0} C_n x^n$ be the
-generating function of the Catalan numbers $C_n = \binom{2n}{n}/(n + 1)$. Then $F_B = F_{B'}$
-and
-$$(1 - x)(2 - C(x)) F_B(x) = x.$$
-
-Since $C(x) = (1 - \sqrt{1 - 4x})/(2x)$ and $(1 - x)(2 - C(x))$ is a unit in $\mathbb{Q}[[x]]$,
-this says $F_B(x) = F_{B'}(x) = x / ((1 - x)(2 - (1 - \sqrt{1 - 4x})/(2x)))$.
-
-Source: Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24
-(2024), Article A76, Theorem 3 (`integers-2024-A76-thm-3`). -/
-public theorem_wanted invSeqAvoidGF_010_101_102_201_210_catalan :
-    invSeqAvoidGF ({![0, 1, 0], ![1, 0, 1], ![1, 0, 2], ![2, 0, 1], ![2, 1, 0]} : Set (Fin 3 → ℕ)) =
-        invSeqAvoidGF ({![0, 1, 1], ![1, 0, 1], ![1, 1, 0], ![2, 0, 1], ![2, 1, 0]}
-            : Set (Fin 3 → ℕ)) ∧
-      (1 - X) * (2 - PowerSeries.mk fun n => (catalan n : ℚ)) *
-          invSeqAvoidGF ({![0, 1, 0], ![1, 0, 1], ![1, 0, 2], ![2, 0, 1], ![2, 1, 0]}
-              : Set (Fin 3 → ℕ)) = X
 
 /-- **I-Wilf-equivalence of 101 and 110 alongside 102, 120, 210.** Write a length-3 pattern as the
 word of its values, so $101$ is the pattern $(1, 0, 1)$, and for a set $S$ of patterns let

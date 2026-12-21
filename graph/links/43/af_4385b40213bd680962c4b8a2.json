@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/nondeterministic-turing-machines/not-single-tape-ntmrecognizable-eq-zero.md"}], "id": "af_4385b40213bd680962c4b8a2", "object": [{"location": {"declaration": "Cslib.Decidability.not_singleTapeNTMRecognizable_eq_zero"}}]}

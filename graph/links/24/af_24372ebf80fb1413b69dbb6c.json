@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/brouwer-fixed-point-of-is-compact-convex.md"}], "id": "af_24372ebf80fb1413b69dbb6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.FixedPoint.brouwer_fixedPoint_of_isCompact_convex"}}]}

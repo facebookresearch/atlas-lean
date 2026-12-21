@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/compact-generation/is-weak-homotopy-equivalence-forget.md"}], "id": "af_51d5eda3c3eb6ab0e8b1b42a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "CompactCoherentification.isWeakHomotopyEquivalence_forget"}}]}

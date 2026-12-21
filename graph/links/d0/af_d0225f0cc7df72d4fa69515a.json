@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/bisimulation/iff-hom-bisimilarity-saturate.md"}], "id": "af_d0225f0cc7df72d4fa69515a", "object": [{"location": {"declaration": "Cslib.LTS.HomWeakBisimilarity.iff_homBisimilarity_saturate"}}]}

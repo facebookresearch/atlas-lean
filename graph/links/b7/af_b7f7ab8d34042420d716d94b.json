@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/equivalence/functor-comp-iso.md"}], "id": "af_b7f7ab8d34042420d716d94b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.commHopfAlgCatOpEquivAffineGroupSchemeCat.functorCompιIso"}}]}

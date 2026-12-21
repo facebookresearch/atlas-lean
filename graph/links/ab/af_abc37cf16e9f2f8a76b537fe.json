@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/semantic-bridges-for-one-forward-scan-step/push-pending-run.md"}], "id": "af_abc37cf16e9f2f8a76b537fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.PendingRunsCorrect.pushPendingRun"}}]}

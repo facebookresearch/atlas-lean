@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/strategy-logic/true-in-2.md"}], "id": "af_9cfb3545239ae6d068cb497d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.StrategyLogicImperfectInformationWanted.Semantics.TrueIn"}}]}

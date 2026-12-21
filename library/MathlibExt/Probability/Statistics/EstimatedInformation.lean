@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.Statistics.VectorInference
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousLinearMap
+import all MathlibExt.Probability.Statistics.VectorInference
 
 /-!
 # Estimated information in regular likelihood inference
@@ -66,19 +67,12 @@ plug-in versions.
   `tendstoInMeasure_two_mul_logLikelihood_sub_sub_of_estimator`: the likelihood-ratio statistic
   minus the Wald statistic (null or estimated information) tends to `0` in probability.
 
-## Duplication and follow-up
+## Duplication
 
-`VectorInference` is outside this file's ownership, so some of its private material is copied
-here; all copies are private and faithful. Follow-up once it may be edited:
-
-* rewrite `VectorInference.tendstoInDistribution_two_mul_logLikelihood_sub` (Wilks) to call
-  `tendstoInMeasure_two_mul_logLikelihood_sub_sub`, whose remainder proof repeats the one inside
-  it;
-* replace the note in the `VectorInference` module docstring that estimated-information
-  versions and observed-information consistency "are not covered here" with a pointer to this
-  file;
-* delete the private copy `tendstoInMeasure_add_zero'` in `VectorInference` and use the public
-  `MeasureTheory.tendstoInMeasure_add_zero` (in `MLEAsymptoticNormality`).
+Some private material of `VectorInference` is copied here; all copies are private and faithful.
+`tendstoInMeasure_two_mul_logLikelihood_sub_sub` applies the private lemma of the same name in
+`VectorInference`, which its proof of Wilks' theorem uses; this module imports it with
+`import all`.
 
 ## References
 
@@ -448,151 +442,10 @@ theorem tendstoInMeasure_two_mul_logLikelihood_sub_sub
       (fun (n : ℕ) ω => 2 * ∑ i ∈ Finset.range n,
           (Real.log (p (θhat n ω) (X i ω)) - Real.log (p θ₀ (X i ω))) -
         n * ⟪fisherInformation ν p θ₀ (θhat n ω - θ₀), θhat n ω - θ₀⟫)
-      atTop 0 := by
-  set I := fisherInformation ν p θ₀
-  have hXm : ∀ i, AEMeasurable (X i) P := fun i => (hX_law i).aemeasurable
-  obtain ⟨A, hAI⟩ := exists_hasLaw_inner_fisherInformation (hX_law 0) hs_meas hs_sq hs_mean
-  have hT := tendstoInDistribution_sqrt_smul_sub_inverse_of_likelihoodEquation hδ hX_law
-    hX_indep hs_diff hM_meas hM_int hM hs_meas hs_sq hs_mean hs'_meas hs'_int h_info hI
-    hθ_meas hroot hcons A.continuous.aemeasurable hAI
-  -- notation
-  set H : 𝓧 → E →L[ℝ] E := fun x => fderiv ℝ (fun t => score p t x) θ₀ with hH_def
-  set M' : 𝓧 → ℝ := fun x => |M x| with hM'_def
-  have hM'_meas : Measurable M' := continuous_abs.measurable.comp hM_meas
-  have hM'_int : Integrable M' (lawOf ν p θ₀) := hM_int.abs
-  have hM' : ∀ x, ∀ θ ∈ Metric.ball θ₀ δ,
-      ‖fderiv ℝ (fun t => score p t x) θ - fderiv ℝ (fun t => score p t x) θ₀‖ ≤
-        M' x * ‖θ - θ₀‖ :=
-    fun x θ hθ => (hM x θ hθ).trans (mul_le_mul_of_nonneg_right (le_abs_self _) (norm_nonneg _))
-  set L : ℕ → Ω → ℝ := fun n ω => 2 * ∑ i ∈ Finset.range n,
-    (Real.log (p (θhat n ω) (X i ω)) - Real.log (p θ₀ (X i ω))) with hL_def
-  set W : ℕ → Ω → ℝ := fun n ω => n * ⟪I (θhat n ω - θ₀), θhat n ω - θ₀⟫ with hW_def
-  set T : ℕ → Ω → E := fun n ω => √n • (θhat n ω - θ₀) with hT_def
-  set B : ℕ → Ω → E →L[ℝ] E := fun n ω => (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, H (X i ω)
-    with hB_def
-  set Mb : ℕ → Ω → ℝ := fun n ω => (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, M' (X i ω) with hMb_def
-  set η : ℕ → Ω → ℝ := fun n ω => ‖B n ω - (-I)‖ + 4 * (‖θhat n ω - θ₀‖ * Mb n ω) with hη_def
-  -- measurability
-  have hB_sm : ∀ n, AEStronglyMeasurable (B n) P := fun n => by
-    have h : AEStronglyMeasurable (fun ω => ∑ i ∈ Finset.range n, H (X i ω)) P :=
-      Finset.aestronglyMeasurable_fun_sum _ fun i _ =>
-        hs'_meas.aestronglyMeasurable.comp_aemeasurable (hXm i)
-    exact h.const_smul ((n : ℝ)⁻¹)
-  have hMb_meas : ∀ n, AEMeasurable (Mb n) P := fun n => by
-    have h : AEMeasurable (fun ω => ∑ i ∈ Finset.range n, M' (X i ω)) P :=
-      Finset.aemeasurable_fun_sum _ fun i _ => hM'_meas.comp_aemeasurable (hXm i)
-    exact h.const_mul ((n : ℝ)⁻¹)
-  have hη_meas : ∀ n, AEMeasurable (η n) P := fun n =>
-    ((hB_sm n).sub aestronglyMeasurable_const).norm.aemeasurable.add
-      ((((hθ_meas n).sub_const _).norm.mul (hMb_meas n)).const_mul 4)
-  -- laws of large numbers
-  have hB : TendstoInMeasure P B atTop (fun _ => -I) := by
-    have h := tendstoInMeasure_of_tendsto_ae hB_sm
-      (ae_tendsto_average hX_law hX_indep hs'_meas hs'_int)
-    rwa [h_info] at h
-  have hMb : TendstoInMeasure P Mb atTop (fun _ => ∫ x, M' x ∂(lawOf ν p θ₀)) :=
-    tendstoInMeasure_of_tendsto_ae (fun n => (hMb_meas n).aestronglyMeasurable)
-      (ae_tendsto_average hX_law hX_indep hM'_meas.stronglyMeasurable hM'_int)
-  have hBD : TendstoInMeasure P (fun n ω => ‖B n ω - (-I)‖) atTop 0 := by
-    rw [tendstoInMeasure_iff_norm] at hB ⊢
-    simpa using hB
-  have hdθ : TendstoInMeasure P (fun n ω => ‖θhat n ω - θ₀‖) atTop 0 := by
-    rw [tendstoInMeasure_iff_norm] at hcons ⊢
-    simpa using hcons
-  have hrem : TendstoInMeasure P (fun n ω => 4 * (‖θhat n ω - θ₀‖ * Mb n ω)) atTop 0 := by
-    have h := (hMb.tendstoInDistribution_of_aemeasurable hMb_meas aemeasurable_const
-      ).mul_tendstoInMeasure_zero hdθ (fun n => ((hθ_meas n).sub_const _).norm)
-    have h' : TendstoInMeasure P (fun n ω => ‖θhat n ω - θ₀‖ * Mb n ω) atTop 0 := by
-      simpa only [mul_comm] using h
-    rw [tendstoInMeasure_iff_norm] at h' ⊢
-    intro ε hε
-    refine (h' (ε / 4) (by positivity)).congr fun n => ?_
-    congr 1
-    ext ω
-    simp only [Set.mem_ofPred_eq, Pi.zero_apply, sub_zero, Real.norm_eq_abs, abs_mul,
-      abs_of_pos (by norm_num : (0 : ℝ) < 4)]
-    constructor <;> intro h <;> linarith
-  have hη : TendstoInMeasure P η atTop 0 := tendstoInMeasure_add_zero hBD hrem
-  -- good events
-  set G : ℕ → Set Ω := fun n => {ω | ∑ i ∈ Finset.range n, score p (θhat n ω) (X i ω) = 0} ∩
-    {ω | ‖θhat n ω - θ₀‖ < δ} with hG_def
-  have hG : Tendsto (fun n => P (G n)ᶜ) atTop (𝓝 0) := by
-    have h1 := (tendstoInMeasure_iff_dist.1 hcons) δ hδ
-    have h3 := hroot.add h1
-    simp only [add_zero] at h3
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h3 (fun _ => zero_le)
-      fun n => ?_
-    refine (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
-    simp only [hG_def, Set.mem_compl_iff, Set.mem_inter_iff, Set.mem_ofPred_eq, not_and_or,
-      not_lt] at hω
-    simp only [Set.mem_union, Set.mem_ofPred_eq, dist_eq_norm]
-    exact hω
-  -- deterministic bound on the good events
-  have hbound : ∀ n, ∀ ω ∈ G n, |L n ω - W n ω| ≤ ‖T n ω‖ ^ 2 * η n ω := by
-    intro n ω hω
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp [hL_def, hW_def, hT_def]
-    obtain ⟨hroot', hclose⟩ := hω
-    simp only [Set.mem_ofPred_eq] at hroot' hclose
-    have hball : θhat n ω ∈ Metric.ball θ₀ δ := by
-      rw [Metric.mem_ball, dist_eq_norm]; exact hclose
-    set d := θhat n ω - θ₀ with hd
-    set S0 := ∑ i ∈ Finset.range n, score p θ₀ (X i ω) with hS0
-    set Hs := ∑ i ∈ Finset.range n, H (X i ω) with hHs_def
-    set SM := ∑ i ∈ Finset.range n, M' (X i ω) with hSM_def
-    set e : ℕ → ℝ := fun i => Real.log (p (θhat n ω) (X i ω)) - Real.log (p θ₀ (X i ω)) -
-      ⟪score p θ₀ (X i ω), d⟫ - ⟪H (X i ω) d, d⟫ / 2 with he_def
-    have he : ∀ i, |e i| ≤ M' (X i ω) * ‖d‖ ^ 3 := fun i =>
-      abs_log_sub_sub_sub_le (hℓ_diff (X i ω)) (hs_diff (X i ω)) (hM' (X i ω)) hball
-    have htay : ‖S0 + Hs d‖ ≤ SM * ‖d‖ ^ 2 :=
-      norm_sum_add_sum_apply_le hs_diff hM' n (fun i => X i ω) hball hroot'
-    have hid : L n ω - W n ω =
-        2 * ∑ i ∈ Finset.range n, e i + 2 * ⟪S0 + Hs d, d⟫ - ⟪(Hs + (n : ℝ) • I) d, d⟫ := by
-      simp only [hL_def, hW_def, he_def, hS0, hHs_def, add_apply,
-        smul_apply, inner_add_left, real_inner_smul_left,
-        sum_apply, sum_inner, Finset.sum_sub_distrib, ← Finset.sum_div]
-      ring
-    have h1 : |∑ i ∈ Finset.range n, e i| ≤ SM * ‖d‖ ^ 3 := by
-      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-      rw [hSM_def, Finset.sum_mul]
-      exact Finset.sum_le_sum fun i _ => he i
-    have h2 : |⟪S0 + Hs d, d⟫| ≤ SM * ‖d‖ ^ 3 := by
-      refine (abs_real_inner_le_norm _ _).trans ?_
-      calc ‖S0 + Hs d‖ * ‖d‖ ≤ SM * ‖d‖ ^ 2 * ‖d‖ :=
-            mul_le_mul_of_nonneg_right htay (norm_nonneg _)
-        _ = SM * ‖d‖ ^ 3 := by ring
-    have h3 : |⟪(Hs + (n : ℝ) • I) d, d⟫| ≤ ‖Hs + (n : ℝ) • I‖ * ‖d‖ ^ 2 := by
-      refine (abs_real_inner_le_norm _ _).trans ?_
-      calc ‖(Hs + (n : ℝ) • I) d‖ * ‖d‖ ≤ ‖Hs + (n : ℝ) • I‖ * ‖d‖ * ‖d‖ :=
-            mul_le_mul_of_nonneg_right ((Hs + (n : ℝ) • I).le_opNorm d) (norm_nonneg _)
-        _ = ‖Hs + (n : ℝ) • I‖ * ‖d‖ ^ 2 := by ring
-    have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-    have hSM : SM = n * Mb n ω := by
-      simp only [hMb_def, smul_eq_mul, hSM_def]
-      field_simp
-    have hHs : Hs + (n : ℝ) • I = (n : ℝ) • (B n ω - -I) := by
-      simp only [hB_def, sub_neg_eq_add, smul_add, smul_smul, mul_inv_cancel₀ hn0, one_smul,
-        hHs_def]
-    have hT2 : ‖T n ω‖ ^ 2 = n * ‖d‖ ^ 2 := by
-      simp only [hT_def, norm_smul, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _),
-        mul_pow, Real.sq_sqrt (Nat.cast_nonneg n)]
-      rfl
-    rw [hid]
-    obtain ⟨h1l, h1r⟩ := abs_le.1 h1
-    obtain ⟨h2l, h2r⟩ := abs_le.1 h2
-    obtain ⟨h3l, h3r⟩ := abs_le.1 h3
-    have hfin : 2 * (SM * ‖d‖ ^ 3) + 2 * (SM * ‖d‖ ^ 3) + ‖Hs + (n : ℝ) • I‖ * ‖d‖ ^ 2 =
-        ‖T n ω‖ ^ 2 * η n ω := by
-      rw [hHs, norm_smul, Real.norm_eq_abs, abs_of_pos (by positivity : (0 : ℝ) < n), hSM, hT2]
-      simp only [hη_def]
-      ring
-    rw [← hfin, abs_le]
-    constructor <;> linarith
-  -- conclusion
-  have hV : TendstoInMeasure P (fun n ω => ‖T n ω‖ ^ 2 * η n ω) atTop 0 :=
-    (hT.continuous_comp (g := fun v => ‖v‖ ^ 2) (by fun_prop)).mul_tendstoInMeasure_zero hη
-      hη_meas
-  exact tendstoInMeasure_zero_of_abs_le hV hG hbound
+      atTop 0 :=
+  VectorInference.tendstoInMeasure_two_mul_logLikelihood_sub_sub hδ hX_law hX_indep hℓ_diff
+    hs_diff hM_meas hM_int hM hs_meas hs_sq hs_mean hs'_meas hs'_int h_info hI hθ_meas hroot
+    hcons
 
 /-- **Likelihood ratio versus Wald with estimated information.** Under the hypotheses of
 `tendstoInMeasure_two_mul_logLikelihood_sub_sub`, for any a.e.-measurable operator-valued
@@ -631,8 +484,9 @@ theorem tendstoInMeasure_two_mul_logLikelihood_sub_sub_of_estimator
         n * ⟪Ihat n ω (θhat n ω - θ₀), θhat n ω - θ₀⟫)
       atTop 0 := by
   set I := fisherInformation ν p θ₀
-  have hLW := tendstoInMeasure_two_mul_logLikelihood_sub_sub hδ hX_law hX_indep hℓ_diff hs_diff
-    hM_meas hM_int hM hs_meas hs_sq hs_mean hs'_meas hs'_int h_info hI hθ_meas hroot hcons
+  have hLW := EstimatedInformation.tendstoInMeasure_two_mul_logLikelihood_sub_sub hδ hX_law
+    hX_indep hℓ_diff hs_diff hM_meas hM_int hM hs_meas hs_sq hs_mean hs'_meas hs'_int h_info hI
+    hθ_meas hroot hcons
   obtain ⟨A, hAI⟩ := exists_hasLaw_inner_fisherInformation (hX_law 0) hs_meas hs_sq hs_mean
   have hT := tendstoInDistribution_sqrt_smul_sub_inverse_of_likelihoodEquation hδ hX_law
     hX_indep hs_diff hM_meas hM_int hM hs_meas hs_sq hs_mean hs'_meas hs'_int h_info hI

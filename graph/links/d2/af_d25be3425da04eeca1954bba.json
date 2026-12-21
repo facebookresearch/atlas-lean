@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/selfish-routing-arc-walk-bridge/path-latency-eq-sum-map.md"}], "id": "af_d25be3425da04eeca1954bba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SelfishRouting.RoutingInstance.pathLatency_eq_sum_map"}}]}

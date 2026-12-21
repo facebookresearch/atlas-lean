@@ -19,4 +19,4 @@ The proof has two independent parts: [JOINT REPLENISHMENT (FINITE HORIZON) belon
 - [JOINT REPLENISHMENT (FINITE HORIZON) belongs to NP](joint-replenishment-mem-np.md)
 - [SAT reduces to JOINT REPLENISHMENT (FINITE HORIZON)](sat-dec-poly-many-one-red-joint-replenis.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)

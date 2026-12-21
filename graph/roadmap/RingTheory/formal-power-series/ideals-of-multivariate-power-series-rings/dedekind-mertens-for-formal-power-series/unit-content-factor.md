@@ -15,8 +15,8 @@ The hypothesis is $c(f)=R$; it does not require $f$ to have a multiplicative inv
 
 - [Content estimates for the sum and product of two series](sum-and-product-estimates.md)
 - [Lasker–Noether theorem: primary decomposition in a Noetherian module](../../../noetherian-and-artinian-rings/lasker-noether-theorem.md)
-- [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Radical of an ideal](../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Expansion
 

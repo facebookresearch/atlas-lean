@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-and-regular-intersecti/tm2-decidable-language-le.md"}], "id": "af_de8b9324fb52f54fb46a9c30", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.tm2Decidable_language_le"}}]}

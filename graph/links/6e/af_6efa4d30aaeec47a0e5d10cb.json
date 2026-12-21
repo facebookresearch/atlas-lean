@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/restricted-boltzmann-machine-conditionals/hidden-logit.md"}], "id": "af_6efa4d30aaeec47a0e5d10cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.RBM.hiddenLogit"}}]}

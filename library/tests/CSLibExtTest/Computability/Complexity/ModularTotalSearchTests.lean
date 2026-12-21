@@ -332,4 +332,15 @@ example (S : ℕ → SearchRel) (x : List Bool) :
     bigAndProblem {2, 3} S (bitEncode (x, 5)) [true] = false := by
   simp [bigAndProblem]
 
+-- The class of `S_b` lies in the class of `S₀ & S₁` with no hypothesis on `S₀` and `S₁`. The
+-- relation with no solutions is not total, so it is in no class of total search problems, its own
+-- included; yet every problem that reduces to `S₁` reduces to its combination with `S₁`.
+example : (fun _ _ => false : SearchRel) ∉ syntacticClass (fun _ _ => false) := by
+  rintro ⟨⟨-, htot⟩, -⟩
+  obtain ⟨y, hy⟩ := htot []
+  simp at hy
+
+example (S₁ : SearchRel) : syntacticClass S₁ ⊆ andClass (fun _ _ => false) S₁ :=
+  syntacticClass_subset_andClass (fun _ _ => false) S₁ true
+
 end Cslib.Complexity.ModularTotalSearch.Tests

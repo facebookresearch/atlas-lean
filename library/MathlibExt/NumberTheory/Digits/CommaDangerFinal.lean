@@ -17,8 +17,13 @@ public import Mathlib.Logic.Relation
 public import Mathlib.Order.Lattice.Nat
 public import MathlibExt.NumberTheory.CommaSequence
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Data.Fintype.Sets
 import Mathlib.Data.Nat.Log
 import Mathlib.Data.Nat.ModEq
+import Mathlib.Logic.Function.Iterate
+import MathlibExt.Dynamics.EventuallyPeriodicSequence
 import MathlibExt.NumberTheory.Digits.CommaChildParent
 
 /-!
@@ -645,5 +650,243 @@ public theorem commaReducedGraphEdge_degree_le_one (b : ℕ) (hb : 2 ≤ b) :
     fun _ _ _ h h' => commaReducedGraphEdge_leftUnique hb h h'⟩
 
 end
+
+/-! ## Periodicity of the output offsets
+
+Measure positions from `d * b ^ k - b ^ 2`. Up to the next cutoff the leading digit changes
+only at position `b ^ 2`, and the last digit is just the position modulo `b`. Thus one graph
+on relative positions suffices for every large exponent. A window of `b ^ 2` positions records
+all possible predecessors of the next position. We advance the window one place at a time,
+then sample this finite dynamical system at times `b ^ k`.
+-/
+
+namespace CommaInterval
+
+open Function Relation
+
+private def relativeDigit (b d j : ℕ) : ℕ :=
+  if j < b ^ 2 then (if d = 1 then b - 1 else d - 1) else d
+
+-- The smaller candidates in the minimality test lie no further right than the proposed target.
+private def relativeStep (b d i j : ℕ) : Prop :=
+  i < j ∧ ∃ y : Fin b, j = i + b * (i % b) + y.val ∧ relativeDigit b d j = y.val ∧
+    ∀ z : Fin b, z.val < y.val → relativeDigit b d (i + b * (i % b) + z.val) ≠ z.val
+
+private theorem relativeStep_iff {b d a i j : ℕ} (hb : 2 ≤ b) (hd : 1 ≤ d)
+    (ha : 0 < a) (hdiv : b ∣ a)
+    (hmsd : ∀ t ≤ j, commaMsd b (a + t) = relativeDigit b d t) :
+    IsCommaSucc b (a + i) (a + j) ↔ relativeStep b d i j := by
+  have hmod : (a + i) % b = i % b := by
+    rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hdiv, zero_add, Nat.mod_mod]
+  have hc (z : Fin b) (hz : i + b * (i % b) + z.val ≤ j) :
+      IsCommaCandidate b (a + i) z ↔ relativeDigit b d (i + b * (i % b) + z.val) = z.val := by
+    rw [isCommaCandidate_iff_of_pos (by omega), hmod, ← hmsd _ hz]
+    simp only [Nat.add_assoc]
+  constructor
+  · rintro ⟨y, hy, heq, hmin⟩
+    rw [hmod] at heq
+    have hj : j = i + b * (i % b) + y.val := by omega
+    have hy' := (hc y hj.ge).mp hy
+    have hpos : 0 < relativeDigit b d j := by
+      unfold relativeDigit
+      split_ifs <;> omega
+    rw [← hj] at hy'
+    exact ⟨by omega, y, hj, hy', fun z hz h => hmin z hz ((hc z (by omega)).mpr h)⟩
+  · rintro ⟨-, y, hj, hy, hmin⟩
+    refine ⟨y, (hc y hj.ge).mpr (hj ▸ hy), by rw [hmod]; omega, ?_⟩
+    exact fun z hz h => hmin z hz ((hc z (by omega)).mp h)
+
+private theorem relativePath_iff {b d a i j : ℕ} (hb : 2 ≤ b) (hd : 1 ≤ d)
+    (ha : 0 < a) (hdiv : b ∣ a)
+    (hmsd : ∀ t ≤ j, commaMsd b (a + t) = relativeDigit b d t) :
+    ReflTransGen (IsCommaSucc b) (a + i) (a + j) ↔ ReflTransGen (relativeStep b d) i j := by
+  constructor
+  · intro h
+    generalize he : a + j = x at h
+    induction h generalizing j with
+    | refl => rw [Nat.add_left_cancel he]
+    | @tail x y hp hs ih =>
+      have hlo := le_of_comma_path hp
+      have hhi := le_of_comma_path (ReflTransGen.single hs)
+      obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le (show a ≤ x by omega)
+      subst y
+      exact (ih (fun r hr => hmsd r (by omega)) rfl).tail
+        ((relativeStep_iff hb hd ha hdiv hmsd).mp hs)
+  · intro h
+    induction h with
+    | refl => exact .refl
+    | tail _ hs ih =>
+      exact (ih (fun r hr => hmsd r (hr.trans hs.1.le))).tail
+        ((relativeStep_iff hb hd ha hdiv hmsd).mpr hs)
+
+-- At the right edge, the previous position must belong to the window: every increment
+-- has at most two base-b digits. Beyond the initial block all these positions have digit d.
+private theorem reach_right {b d s n m : ℕ} (hb : 2 ≤ b) (hs : s < b ^ 2)
+    (hn : b ^ 2 ≤ n) (hm : b ^ 2 ≤ m) (hmod : n ≡ m [MOD b])
+    (hw : ∀ i < b ^ 2, ReflTransGen (relativeStep b d) s (n + i) →
+      ReflTransGen (relativeStep b d) s (m + i))
+    (h : ReflTransGen (relativeStep b d) s (n + b ^ 2)) :
+    ReflTransGen (relativeStep b d) s (m + b ^ 2) := by
+  rcases h.cases_tail with he | ⟨x, hp, hx, y, he, hy, hmin⟩
+  · omega
+  have hb0 : 0 < b := by omega
+  have hlt : b * (x % b) + y.val < b ^ 2 := by
+    rw [Nat.pow_two, Nat.mul_comm b (x % b)]
+    exact (Nat.mul_add_lt_iff_of_lt y.isLt hb0).2 (Or.inl (Nat.mod_lt _ hb0))
+  obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le (show n ≤ x by omega)
+  have hres : (n + i) % b = (m + i) % b := hmod.add_right i
+  refine (hw i (by omega) hp).tail ⟨by omega, y, by rw [← hres]; omega, ?_, ?_⟩
+  · simpa only [relativeDigit, ite_eq_right (show ¬ n + b ^ 2 < b ^ 2 by omega),
+      ite_eq_right (show ¬ m + b ^ 2 < b ^ 2 by omega)] using hy
+  · intro z hz
+    specialize hmin z hz
+    unfold relativeDigit at hmin ⊢
+    rw [ite_eq_right (by omega)] at hmin ⊢
+    exact hmin
+
+-- Keep all input positions and digits in the same state, to get a uniform period.
+-- The first coordinate distinguishes every start before the digit change; after that
+-- the residue alone determines the increments available at a given place in the window.
+private def reachWindow (b : ℕ) (hb : 2 ≤ b) (n : ℕ) :
+    Fin (b ^ 2 + 1) × Fin b × (Fin b → Fin (b ^ 2) → Fin (b ^ 2) → Prop) :=
+  (⟨min n (b ^ 2), by omega⟩, ⟨n % b, Nat.mod_lt _ (by omega)⟩,
+    fun d s i => ReflTransGen (relativeStep b d.val) s.val (n + i.val))
+
+private theorem window_congr {b : ℕ} (hb : 2 ≤ b) :
+    FactorsThrough (fun n => reachWindow b hb (n + 1)) (reachWindow b hb) := by
+  intro n m h
+  have hc : min n (b ^ 2) = min m (b ^ 2) := congrArg (fun w => w.1.val) h
+  have hr : n ≡ m [MOD b] := by
+    change n % b = m % b
+    exact congrArg (fun w => w.2.1.val) h
+  by_cases he : n = m
+  · rw [he]
+  have hn : b ^ 2 ≤ n := by omega
+  have hm : b ^ 2 ≤ m := by omega
+  refine Prod.ext (Fin.ext (show min (n + 1) (b ^ 2) = min (m + 1) (b ^ 2) by omega))
+    (Prod.ext (Fin.ext (hr.add_right 1)) ?_)
+  funext d s i
+  have hw (j : ℕ) (hj : j < b ^ 2) : ReflTransGen (relativeStep b d.val) s.val (n + j) =
+      ReflTransGen (relativeStep b d.val) s.val (m + j) :=
+    congrArg (fun w => w.2.2 d s ⟨j, hj⟩) h
+  change ReflTransGen _ _ (n + 1 + i.val) = ReflTransGen _ _ (m + 1 + i.val)
+  rw [Nat.add_assoc, Nat.add_assoc]
+  by_cases hi : 1 + i.val < b ^ 2
+  · exact hw _ hi
+  rw [show 1 + i.val = b ^ 2 by omega]
+  exact propext ⟨reach_right hb s.isLt hn hm hr (fun j hj => (hw j hj).mp),
+    reach_right hb s.isLt hm hn hr.symm (fun j hj => (hw j hj).mpr)⟩
+
+-- If F advances a finite state by one, the iterates F^[b^k] themselves form a finite orbit:
+-- its update is to compose an endomorphism with itself b times.
+private theorem window_period {b : ℕ} (hb : 2 ≤ b) :
+    ∃ L > 0, ∃ K, ∀ k m : ℕ, K ≤ k → K ≤ m → k % L = m % L →
+      reachWindow b hb (b ^ k) = reachWindow b hb (b ^ m) := by
+  classical
+  let w := reachWindow b hb
+  let F := extend w (fun n => w (n + 1)) id
+  have hw (n : ℕ) : w n = F^[n] (w 0) := by
+    induction n with
+    | zero => rfl
+    | succ n ih =>
+      rw [iterate_succ_apply', ← ih]
+      exact ((window_congr hb).extend_apply id n).symm
+  let r := fun k : ℕ => F^[b ^ k]
+  have hr : IsEventuallyPeriodic r := by
+    apply IsEventuallyPeriodic.of_finite_orbit (fun f => f^[b])
+    intro k
+    simp only [r, pow_succ, iterate_mul]
+  obtain ⟨L, K, hL, hp⟩ := hr
+  refine ⟨L, hL, K, ?_⟩
+  have he (k m : ℕ) (hk : K ≤ k) (hle : k ≤ m) (hmod : k % L = m % L) : r k = r m := by
+    obtain ⟨t, rfl⟩ := (Nat.modEq_iff_exists_eq_add hle).mp hmod
+    induction t with
+    | zero => simp
+    | succ t ih =>
+      rw [Nat.mul_succ, ← Nat.add_assoc, hp _ (by omega)]
+      exact ih (by omega) (by simp)
+  intro k m hk hm hmod
+  change w _ = w _
+  rw [hw, hw (b ^ m)]
+  apply congrFun
+  rcases le_total k m with h | h
+  · exact he k m hk h hmod
+  · exact (he m k hm h hmod.symm).symm
+
+private theorem interval_iff {b d u k v : ℕ} (hb : 2 ≤ b) (hd : 1 ≤ d) (hdb : d < b)
+    (hu : u ≤ b ^ 2) (hk : 2 < k) :
+    commaIntervalStep b d u k v ↔
+      v ∈ commaDangerFinalSet b (if d < b - 1 then d + 1 else 1) ∧
+      ReflTransGen (relativeStep b d) (b ^ 2 - u) (b ^ k + (b ^ 2 - v)) := by
+  let a := d * b ^ k - b ^ 2
+  let top := (d + 1) * b ^ k
+  have htop : top = d * b ^ k + b ^ k := Nat.succ_mul d _
+  have hnext : d = b - 1 → top = b ^ (k + 1) := by
+    intro h
+    unfold top
+    rw [show d + 1 = b by omega, Nat.pow_succ']
+  have htop' : (if d < b - 1 then (d + 1) * b ^ k else b ^ (k + 1)) = top := by
+    split
+    · rfl
+    · exact (hnext (by omega)).symm
+  have hf : (0 < v ∧ v ≤ b ^ 2 ∧ (IsCommaTerminal b (top - v) ∨
+      ∀ m, IsCommaSucc b (top - v) m → top ≤ m)) ↔
+      v ∈ commaDangerFinalSet b (if d < b - 1 then d + 1 else 1) := by
+    split
+    · exact commaDanger_final_iff_mem b (d + 1) k v hb (by omega) (by omega) hk
+    · rw [hnext (by omega)]
+      simpa only [one_mul] using
+        commaDanger_final_iff_mem b 1 (k + 1) v hb le_rfl (by omega) (by omega)
+  have hs := sq_lt_cutoff hb hd hk
+  have ha : 0 < a := Nat.sub_pos_of_lt hs
+  have hdiv : b ∣ a := Nat.dvd_sub (dvd_mul_of_dvd_right (dvd_pow_self b (by omega)) d)
+    (dvd_pow_self b (by decide))
+  have hp (hv : 0 < v) (hvb : v ≤ b ^ 2) :
+      ReflTransGen (IsCommaSucc b) (d * b ^ k - u) (top - v) ↔
+        ReflTransGen (relativeStep b d) (b ^ 2 - u) (b ^ k + (b ^ 2 - v)) := by
+    have ha' : a + b ^ 2 = d * b ^ k := Nat.sub_add_cancel hs.le
+    rw [show d * b ^ k - u = a + (b ^ 2 - u) by omega,
+      show top - v = a + (b ^ k + (b ^ 2 - v)) by omega]
+    apply relativePath_iff hb hd ha hdiv
+    intro t ht
+    unfold relativeDigit
+    split
+    · exact commaDangerFinalProof.msd_of_between hb hd hdb hk (Nat.le_add_right a t) (by omega)
+    · have hlo : d * b ^ k ≤ a + t := by omega
+      have hhi : a + t < (d + 1) * b ^ k := by change a + t < top; omega
+      apply commaMsd_eq_of_pow_bounds ((Nat.le_mul_of_pos_left _ hd).trans hlo) _ hlo hhi
+      rw [Nat.pow_succ']
+      exact hhi.trans_le (Nat.mul_le_mul_right _ hdb)
+  unfold commaIntervalStep
+  rw [htop', ← hf]
+  constructor
+  · rintro ⟨hv, hvb, hpath, hfinal⟩
+    exact ⟨⟨hv, hvb, hfinal⟩, (hp hv hvb).mp hpath⟩
+  · rintro ⟨⟨hv, hvb, hfinal⟩, hpath⟩
+    exact ⟨hv, hvb, (hp hv hvb).mpr hpath, hfinal⟩
+
+end CommaInterval
+
+open CommaInterval in
+/-- For each base `b ≥ 2` there are a period `L > 0` and a threshold `K` such that, for fixed
+`1 ≤ d < b`, `0 < u ≤ b²` and any output offset `u'`, the truth of
+`commaIntervalStep b d u k u'` for `k ≥ K` depends only on `k mod L`.
+
+Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
+Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
+Proposition 8 (`jis-2025-25.5.5-prop-8`) (not read; unverified). -/
+public theorem commaIntervalStep_eventually_periodic (b : ℕ) (hb : 2 ≤ b) :
+    ∃ L, 0 < L ∧ ∃ K, ∀ d u u' k k₂, 1 ≤ d → d < b → 0 < u → u ≤ b ^ 2 → K ≤ k → K ≤ k₂ →
+      k % L = k₂ % L → (commaIntervalStep b d u k u' ↔ commaIntervalStep b d u k₂ u') := by
+  obtain ⟨L, hL, K, hw⟩ := window_period hb
+  refine ⟨L, hL, max K 3, ?_⟩
+  intro d u v k m hd hdb hu hub hk hm hmod
+  by_cases hv : 0 < v ∧ v ≤ b ^ 2
+  · rw [interval_iff hb hd hdb hub (by omega), interval_iff hb hd hdb hub (by omega)]
+    have h := hw k m (by omega) (by omega) hmod
+    exact and_congr_right fun _ => Iff.of_eq (congrArg (fun w =>
+      w.2.2 ⟨d, hdb⟩ ⟨b ^ 2 - u, by omega⟩ ⟨b ^ 2 - v, by omega⟩) h)
+  · exact iff_of_false (fun h => hv (commaIntervalStep_bounds h))
+      (fun h => hv (commaIntervalStep_bounds h))
 
 end MetaMathlibExt

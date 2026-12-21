@@ -11,3 +11,8 @@ Valuation subrings lying over a rational prime, their residue characteristics an
 - [Integral representation at a place above a prime](exists-integral-mul-eq-of-lies-over-prim.md)
 - [Rational membership in a valuation subring](rat-cast-mem-iff-padic-val-rat-nonneg.md)
 - [Algebra maps from a torsion group algebra into a valuation subring](add-monoid-algebra-alg-hom-apply-mem-of.md)
+- [Principal Units Torsion](eq-one-of-pow-eq-one-of-mem-principal-un.md)
+- [Frobenius automorphisms at places of the algebraic closure of ℚ](frobenius-exists/README.md)
+- [Henselian valuation rings of inertia fixed fields](henselian-local-ring-inf-fixed-field-of.md)
+- [Valuation rings of inertia fixed fields](inertia-fixed-field/README.md)
+- [The tame character on the inertia subgroup](tame-character/README.md)

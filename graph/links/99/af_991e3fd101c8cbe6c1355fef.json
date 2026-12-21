@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/bondareva-shapley-theorem/convex-set-of-is-core-allocation.md"}], "id": "af_991e3fd101c8cbe6c1355fef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BondarevaShapleyWanted.convex_setOf_isCoreAllocation"}}]}

@@ -24,54 +24,6 @@ namespace MetaMathlibExt
 
 open Real
 
-/-- **Beta-function evaluation of hyperharmonic Euler sums.** Let $k, p \ge 0$ be integers and
-let $r, a$ be complex numbers with $\operatorname{Re}(r) < p + 1$ and $\operatorname{Re}(a) > -k$,
-such that $r$ is not a positive integer and $a$ is not a nonpositive integer. Write
-$H_n^{[r]}(k)$ for the generalized hyperharmonic number and let
-$S(k, r; p + 1; a) = \sum_{n \ge k} H_n^{[r]}(k) / (n + a)^{p+1}$. Then
-
-$$p! \, k! \, S(k, r; p + 1; a) = (-1)^p D_a^p D_r^k B(a, 1 - r),$$
-
-where $B(a, 1 - r) = \Gamma(a) \Gamma(1 - r) \cdot (1/\Gamma)(a + 1 - r)$, with $1/\Gamma$ the
-entire reciprocal of the Gamma function (zero at the poles of $\Gamma$), and $D_a^p D_r^k$ means
-the $k$-th complex derivative in $r$ followed by the $p$-th complex derivative in $a$.
-
-The source also states the identity at positive integers $r$, after removing the singularity of
-$\Gamma(1 - r)$, and at nonpositive integers $a$, and extends it by analytic continuation; those
-cases are not included here.
-
-Source: Paul Thomas Young, *Parametric Euler Sums of Generalized Hyperharmonic Numbers*,
-INTEGERS 26 (2026), Article A81, Theorem 1 (`integers-2026-A81-thm-1`). -/
-public theorem_wanted hyperharmonicEulerSum_eq_iteratedDeriv_beta (k p : ℕ) (r a : ℂ)
-    (hr : r.re < p + 1) (ha : -(k : ℝ) < a.re) (hr' : ∀ m : ℕ, r ≠ m + 1)
-    (ha' : ∀ m : ℕ, a ≠ -m) :
-    (p.factorial * k.factorial : ℂ) * hyperharmonicEulerSum k r (p + 1) a =
-      (-1) ^ p * iteratedDeriv p (fun b => iteratedDeriv k
-        (fun s => Complex.Gamma b * Complex.Gamma (1 - s) * (Complex.Gamma (b + 1 - s))⁻¹) r) a
-
-/-- **Polygamma structure of hyperharmonic Euler sums.** Let $k \ge 0$, $r$ and $p$ be integers
-with $1 \le r \le p$, and let $a \in \mathbb{C} \setminus \mathbb{Z}$. Write $H_n^{[r]}(k)$ for
-the generalized hyperharmonic number. Then the series
-$S(k, r; p + 1; a) = \sum_{n \ge k} H_n^{[r]}(k) / (n + a)^{p+1}$ converges absolutely, and its
-sum lies in the algebra generated over the field $\mathbb{Q}(a)$ by $\psi(a) + \gamma$, the
-derivatives $\psi^{(j)}(a)$ for $j \ge 1$ and the zeta values $\zeta(j)$ for $j \ge 2$, where
-$\psi$ is the digamma function and $\gamma$ is the Euler–Mascheroni constant.
-
-The source also extends the result by continuity to integers $a > -k$; that case is not included
-here.
-
-Source: Paul Thomas Young, *Parametric Euler Sums of Generalized Hyperharmonic Numbers*,
-INTEGERS 26 (2026), Article A81, Theorem 2 (`integers-2026-A81-thm-2`). -/
-public theorem_wanted hyperharmonicEulerSum_mem_adjoin_digamma (k p r : ℕ) (hr : 1 ≤ r)
-    (hrp : r ≤ p) (a : ℂ) (ha : ∀ m : ℤ, a ≠ m) :
-    Summable (fun n : ℕ =>
-        generalizedHyperharmonic (n + k) k r / (((n + k : ℕ) : ℂ) + a) ^ ((p : ℤ) + 1)) ∧
-      hyperharmonicEulerSum k r (p + 1) a ∈
-        Algebra.adjoin (IntermediateField.adjoin ℚ {a})
-          ({Complex.digamma a + Real.eulerMascheroniConstant} ∪
-            Set.range (fun j : ℕ => iteratedDeriv (j + 1) Complex.digamma a) ∪
-            Set.range fun j : ℕ => riemannZeta (j + 2))
-
 /-- **Hyperharmonic Euler sums with rational parameters.** Let $a$ and $r$ be rational numbers
 that are not integers, with $a - r \in \mathbb{Z}$, let $N \ge 1$ be an integer with
 $N a \in \mathbb{Z}$, and let $k \ge 0$ and $p > r$ be integers. Put $M = \mathrm{lcm}(2N, 4)$
@@ -119,23 +71,6 @@ public theorem_wanted hyperharmonicEulerSum_half_mem_eulerSumPeriodAlgebra (k p 
         generalizedHyperharmonic (n + k) k r / (((n + k : ℕ) : ℂ) + (c + 1 / 2)) ^ (p : ℤ)) ∧
       hyperharmonicEulerSum k r p (c + 1 / 2) ∈ eulerSumPeriodAlgebra
 
-/-- **Odd harmonic central binomial sums at integer shifts.** Let $k \ge 0$ and $p > 0$ be
-integers, let $a$ be an integer with $a > -k$, and let $O_n(k)$ denote the depth-$k$ odd harmonic
-number. Then the series of real numbers
-$$\sum_{n \ge 0} \frac{\binom{2n}{n} O_n(k)}{4^n (n + a)^p}$$
-converges, and its sum lies in the algebra $\mathbb{Q}[\log 2, \pi^2, \zeta(3), \zeta(5), \dots]$
-viewed inside $\mathbb{C}$. The terms with $n < k$ are $0$, since $O_n(k) = 0$ for $n < k$, so
-this is also the sum over $n \ge k$.
-
-Source: Paul Thomas Young, *Parametric Euler Sums of Generalized Hyperharmonic Numbers*,
-INTEGERS 26 (2026), Article A81, Corollary 2, second part (`integers-2026-A81-cor-2`). -/
-public theorem_wanted centralBinom_oddMultipleHarmonic_sum_mem_eulerSumPeriodAlgebra
-    (k p : ℕ) (hp : 0 < p) (a : ℤ) (ha : -(k : ℤ) < a) :
-    Summable (fun n : ℕ =>
-        ((2 * n).choose n : ℝ) * oddMultipleHarmonic k n / (4 ^ n * ((n : ℝ) + a) ^ p)) ∧
-      ((∑' n : ℕ, ((2 * n).choose n : ℝ) * oddMultipleHarmonic k n /
-          (4 ^ n * ((n : ℝ) + a) ^ p) : ℝ) : ℂ) ∈ eulerSumPeriodAlgebra
-
 /-- **Odd harmonic central binomial sums with weight $\binom{n}{m}$ at integer shifts.** Let
 $k, m \ge 0$ and $p > m$ be integers, let $a$ be an integer with $a > -k$, and let $O_n(k)$
 denote the depth-$k$ odd harmonic number. Then the series of real numbers
@@ -152,26 +87,6 @@ public theorem_wanted choose_centralBinom_oddMultipleHarmonic_sum_mem_eulerSumPe
         oddMultipleHarmonic k n / (4 ^ n * ((n : ℝ) + a) ^ p)) ∧
       ((∑' n : ℕ, (n.choose m : ℝ) * ((2 * n).choose n : ℝ) * oddMultipleHarmonic k n /
           (4 ^ n * ((n : ℝ) + a) ^ p) : ℝ) : ℂ) ∈ eulerSumPeriodAlgebra
-
-/-- **Central binomial odd harmonic sums over $\binom{n+m}{m}$ lie in the period algebra.** Let
-$O_n(k)$ denote the depth-$k$ odd harmonic number and let
-$A = \mathbb{Q}[\log 2, \pi^2, \zeta(3), \zeta(5), \ldots] \subseteq \mathbb{C}$ be the Euler sum
-period algebra. For integers $k \ge 0$, $p \ge 1$, $m \ge 1$ and $a > -k$, the series
-$$\sum_{n \ge 0} \frac{\binom{2n}{n} O_n(k)}{4^n \binom{n+m}{m} (n + a)^p}$$
-converges and its sum lies in $A$.
-
-The terms with $n < k$ are $0$ because $O_n(k) = 0$ there; this includes the term with
-$n + a = 0$ when $a \le 0$.
-
-Source: Paul Thomas Young, *Parametric Euler Sums of Generalized Hyperharmonic Numbers*,
-INTEGERS 26 (2026), Article A81, Corollary 4, second part (`integers-2026-A81-cor-4`). -/
-public theorem_wanted centralBinom_oddMultipleHarmonic_div_choose_sum_mem_eulerSumPeriodAlgebra
-    (k p m : ℕ) (hp : 0 < p) (hm : 0 < m) (a : ℤ) (ha : -(k : ℤ) < a) :
-    Summable (fun n : ℕ => ((2 * n).choose n : ℝ) * oddMultipleHarmonic k n /
-        (4 ^ n * ((n + m).choose m : ℝ) * ((n : ℝ) + a) ^ p)) ∧
-      ((∑' n : ℕ, ((2 * n).choose n : ℝ) * oddMultipleHarmonic k n /
-          (4 ^ n * ((n + m).choose m : ℝ) * ((n : ℝ) + a) ^ p) : ℝ) : ℂ) ∈
-        eulerSumPeriodAlgebra
 
 /-- **Quarter-shift hyperharmonic Euler sums.** Let $k \ge 0$ and $0 \le r < p$ be integers, and
 let $a$ be a complex number with $a \in \tfrac14 + \mathbb{Z}$ or $a \in \tfrac34 + \mathbb{Z}$.
@@ -192,22 +107,6 @@ public theorem_wanted hyperharmonicEulerSum_quarter_mem_eulerSumBetaPeriodAlgebr
         generalizedHyperharmonic (n + k) k r / (((n + k : ℕ) : ℂ) + a) ^ (p : ℤ)) ∧
       hyperharmonicEulerSum k r p a ∈ eulerSumBetaPeriodAlgebra
 
-/-- **Hyperharmonic Euler sums with half-integer parameter and shift.** Let $k \ge 0$ be an
-integer, let $r, a \in \frac{1}{2} + \mathbb{Z}$, and let $p$ be an integer with $p > r$. Write
-$H_n^{[r]}(k)$ for the generalized hyperharmonic number. Then the series
-$S(k, r; p; a) = \sum_{n \ge k} H_n^{[r]}(k) / (n + a)^p$ converges absolutely, and its sum
-equals $\pi x$ for some $x$ in the $\mathbb{Q}$-subalgebra $\mathbb{Q}[\log 2, \pi^2,
-\zeta(2j+1)_{j \ge 1}]$ of $\mathbb{C}$ generated by $\log 2$, $\pi^2$ and the odd zeta values.
-
-Source: Paul Thomas Young, *Parametric Euler Sums of Generalized Hyperharmonic Numbers*,
-INTEGERS 26 (2026), Article A81, Corollary 7, first part (`integers-2026-A81-cor-7`). -/
-public theorem_wanted hyperharmonicEulerSum_half_half_mem_pi_mul (k : ℕ) (c d p : ℤ)
-    (hp : c < p) :
-    Summable (fun n : ℕ => generalizedHyperharmonic (n + k) k (c + 1 / 2) /
-        (((n + k : ℕ) : ℂ) + (d + 1 / 2)) ^ p) ∧
-      ∃ x ∈ eulerSumPeriodAlgebra,
-        hyperharmonicEulerSum k (c + 1 / 2) p (d + 1 / 2) = π * x
-
 /-- **Odd harmonic central binomial sums with weight $\binom{n}{m}$ at half-integer shifts.**
 Let $k, m \ge 0$ and $p > m$ be integers, let $a = d + 1/2$ with $d$ an integer, and let $O_n(k)$
 denote the depth-$k$ odd harmonic number. Then the series of real numbers
@@ -225,46 +124,6 @@ public theorem_wanted choose_centralBinom_oddMultipleHarmonic_half_sum_mem_pi_mu
       ∃ x ∈ eulerSumPeriodAlgebra,
         ((∑' n : ℕ, (n.choose m : ℝ) * ((2 * n).choose n : ℝ) * oddMultipleHarmonic k n /
           (4 ^ n * ((n : ℝ) + (d + 1 / 2)) ^ p) : ℝ) : ℂ) = π * x
-
-/-- **Central binomial odd harmonic sums over $\binom{n+m}{m}$ at half-integer shifts.** Let
-$O_n(k)$ denote the depth-$k$ odd harmonic number and let
-$A = \mathbb{Q}[\log 2, \pi^2, \zeta(3), \zeta(5), \ldots] \subseteq \mathbb{C}$ be the Euler sum
-period algebra. For integers $k \ge 0$, $p \ge 1$, $m \ge 1$ and $d$, put $a = d + 1/2$. Then the
-series
-$$\sum_{n \ge 0} \frac{\binom{2n}{n} O_n(k)}{4^n \binom{n+m}{m} (n + a)^p}$$
-converges, and its sum equals $q + \pi x$ for some rational number $q$ and some $x \in A$.
-
-The terms with $n < k$ vanish, since $O_n(k) = 0$ for $n < k$.
-
-Source: Paul Thomas Young, *Parametric Euler Sums of Generalized Hyperharmonic Numbers*,
-INTEGERS 26 (2026), Article A81, Corollary 7, third part (`integers-2026-A81-cor-7`). -/
-public theorem_wanted centralBinom_oddMultipleHarmonic_div_choose_half_sum_mem
-    (k p m : ℕ) (hp : 0 < p) (hm : 0 < m) (d : ℤ) :
-    Summable (fun n : ℕ => ((2 * n).choose n : ℝ) * oddMultipleHarmonic k n /
-        (4 ^ n * ((n + m).choose m : ℝ) * ((n : ℝ) + (d + 1 / 2)) ^ p)) ∧
-      ∃ q : ℚ, ∃ x ∈ eulerSumPeriodAlgebra,
-        ((∑' n : ℕ, ((2 * n).choose n : ℝ) * oddMultipleHarmonic k n /
-          (4 ^ n * ((n + m).choose m : ℝ) * ((n : ℝ) + (d + 1 / 2)) ^ p) : ℝ) : ℂ) =
-          q + π * x
-
-/-- **Catalan–odd harmonic sums at the shift $1/2$.** Let $k \ge 0$ and $p \ge 1$ be integers,
-let $C_n$ denote the $n$-th Catalan number and $O_n(k)$ the depth-$k$ odd harmonic number, and
-let $A = \mathbb{Q}[\log 2, \pi^2, \zeta(3), \zeta(5), \ldots] \subseteq \mathbb{C}$ be the Euler
-sum period algebra. Then the series
-$$S = \sum_{n \ge 0} \frac{C_n O_n(k)}{4^n (n + 1/2)^p}$$
-converges, and $S - (-2)^p 2^{k+1} = \pi x$ for some $x \in A$.
-
-The terms with $n < k$ vanish, since $O_n(k) = 0$ for $n < k$.
-
-Source: Paul Thomas Young, *Parametric Euler Sums of Generalized Hyperharmonic Numbers*,
-INTEGERS 26 (2026), Article A81, Corollary 8 (`integers-2026-A81-cor-8`). -/
-public theorem_wanted catalan_oddMultipleHarmonic_half_sum_sub_mem_pi_mul (k p : ℕ)
-    (hp : 0 < p) :
-    Summable (fun n : ℕ => (catalan n : ℝ) * oddMultipleHarmonic k n /
-        (4 ^ n * ((n : ℝ) + 1 / 2) ^ p)) ∧
-      ∃ x ∈ eulerSumPeriodAlgebra,
-        ((∑' n : ℕ, (catalan n : ℝ) * oddMultipleHarmonic k n /
-          (4 ^ n * ((n : ℝ) + 1 / 2) ^ p) : ℝ) : ℂ) - (-2) ^ p * 2 ^ (k + 1) = π * x
 
 /-- **Products of quarter-shift hyperharmonic Euler sums.** Let $k_1, k_2 \ge 0$ be integers,
 let $r_1, r_2 \in \tfrac12 + \mathbb{Z}$, $a \in \tfrac14 + \mathbb{Z}$ and
@@ -333,27 +192,6 @@ public theorem_wanted choose_centralBinom_oddMultipleHarmonic_quarter_sum_mem
         ((∑' n : ℕ, (n.choose m : ℝ) * ((2 * n).choose n : ℝ) * oddMultipleHarmonic k n /
           (4 ^ n * ((n : ℝ) + 1 / 4) ^ p) : ℝ) : ℂ) =
           (((2 * ∫ t in (0 : ℝ)..1, (Real.sqrt (1 - t ^ 4))⁻¹) : ℝ) : ℂ) * x
-
-/-- **Odd harmonic central binomial sums with weight $\binom{n}{m}$ at shift $3/4$.** Let
-$k, m \ge 0$ and $p > m$ be integers, let $O_n(k)$ denote the depth-$k$ odd harmonic number, let
-$\beta$ be the Dirichlet beta function, and let
-$$\varpi = 2 \int_0^1 \frac{dt}{\sqrt{1 - t^4}}$$
-be the lemniscate constant. Then the series of real numbers
-$$\sum_{n \ge 0} \binom{n}{m} \frac{\binom{2n}{n} O_n(k)}{4^n (n + 3/4)^p}$$
-converges, and its sum equals $(\pi / \varpi) x$ for some $x$ in the algebra
-$\mathbb{Q}[\log 2, \pi, \zeta(2j+1)_{j \ge 1}, \beta(2j)_{j \ge 1}] \subseteq \mathbb{C}$. The
-terms with $n < k$ are $0$, since $O_n(k) = 0$ for $n < k$, so this is also the sum over $n \ge k$.
-
-Source: Paul Thomas Young, *Parametric Euler Sums of Generalized Hyperharmonic Numbers*,
-INTEGERS 26 (2026), Article A81, Corollary 10, second statement (`integers-2026-A81-cor-10`). -/
-public theorem_wanted choose_centralBinom_oddMultipleHarmonic_three_quarter_sum_mem
-    (k p m : ℕ) (hmp : m < p) :
-    Summable (fun n : ℕ => (n.choose m : ℝ) * ((2 * n).choose n : ℝ) *
-        oddMultipleHarmonic k n / (4 ^ n * ((n : ℝ) + 3 / 4) ^ p)) ∧
-      ∃ x ∈ eulerSumBetaPeriodAlgebra,
-        ((∑' n : ℕ, (n.choose m : ℝ) * ((2 * n).choose n : ℝ) * oddMultipleHarmonic k n /
-          (4 ^ n * ((n : ℝ) + 3 / 4) ^ p) : ℝ) : ℂ) =
-          ((π / (2 * ∫ t in (0 : ℝ)..1, (Real.sqrt (1 - t ^ 4))⁻¹) : ℝ) : ℂ) * x
 
 /-- **Central binomial odd harmonic sums over $\binom{n+m}{m}$ at the shift $1/4$.** Let $O_n(k)$
 denote the depth-$k$ odd harmonic number, let $\beta(s) = \sum_{n \ge 0} (-1)^n / (2n+1)^s$ be the

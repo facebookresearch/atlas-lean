@@ -14,6 +14,7 @@ noncomputable section
 
 open MathlibExt.LinearAlgebra.HermitianFlags
 open MathlibExt.AlgebraicGeometry.RegularGrothendieckSteinberg
+open WantedExt.AlgebraicGeometry.RegularGrothendieckSteinbergWanted
 
 private def A : Mat 2 := !![2, 1; 0, 3]
 
@@ -33,4 +34,36 @@ example : orthogonalProjector eigenvalueThree = !![1 / 2, 1 / 2; 1 / 2, 1 / 2] :
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [map_ofNat, orthogonalProjector, spectralIdempotent, eigenvalueThree, A,
+      Matrix.mul_apply, Matrix.trace, Fin.sum_univ_two]
+
+/-- The realized comparison sends the eigenvalue-`3` point of `A` to the flag whose rank-one
+projector is that Hermitian projector. -/
+example : (eigenlineSpectralRealization.homeomorphism.symm eigenvalueThree).val.2.val 1 =
+    !![1 / 2, 1 / 2; 1 / 2, 1 / 2] := by
+  rw [eigenlineSpectralRealization.inverse_projector]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [map_ofNat, orthogonalProjector, spectralIdempotent, eigenvalueThree, A,
+      Matrix.mul_apply, Matrix.trace, Fin.sum_univ_two]
+
+/-- Every point of the eigenline incidence over the eigenvalue `3` of `A` carries that projector:
+the realized comparison is injective. -/
+example (p : EigenIncidence) (hp : p.val.1 = eigenvalueThree) :
+    p.val.2.val 1 = !![1 / 2, 1 / 2; 1 / 2, 1 / 2] := by
+  have h := eigenlineSpectralRealization.homeomorphism.symm_apply_apply p
+  rw [eigenlineSpectralRealization.forward, hp] at h
+  rw [← h, eigenlineSpectralRealization.inverse_projector]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [map_ofNat, orthogonalProjector, spectralIdempotent, eigenvalueThree, A,
+      Matrix.mul_apply, Matrix.trace, Fin.sum_univ_two]
+
+/-- The Weyl involution built from the realized comparison moves that point to the eigenline
+of the other eigenvalue `2`, the first coordinate axis. -/
+example (p : EigenIncidence) (hp : p.val.1 = eigenvalueThree) :
+    (eigenDeck eigenlineSpectralRealization p).val.2.val 1 = !![1, 0; 0, 0] := by
+  rw [eigenDeck_projector, hp]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [map_ofNat, orthogonalProjector, spectralIdempotent, deck, eigenvalueThree, A,
       Matrix.mul_apply, Matrix.trace, Fin.sum_univ_two]

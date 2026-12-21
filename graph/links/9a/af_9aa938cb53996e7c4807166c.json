@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/sim-right-rules.md"}], "id": "af_9aa938cb53996e7c4807166c", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.simRightRules"}}]}

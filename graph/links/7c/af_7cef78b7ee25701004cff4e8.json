@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/circulant-matrices/eigenvalues-of-circulant-matrices/circulant-eigenvalue-zero.md"}], "id": "af_7cef78b7ee25701004cff4e8", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.CirculantSpectrum.circulantEigenvalue_zero"}}]}

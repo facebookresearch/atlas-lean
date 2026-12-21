@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/degree-zero/coefficient-arrow-iso-at-bot.md"}], "id": "af_0c5501bd1f6a2ea08f67baae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.StageFactory.coefficientArrowIsoAtBot"}}]}

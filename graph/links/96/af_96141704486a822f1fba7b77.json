@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/star-structures/self-adjoint-skew-adjoint-and-normal-elements/commute-of-commute-mul-sub-mul-2.md"}], "id": "af_96141704486a822f1fba7b77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.commute_of_commute_mul_sub_mul"}}]}

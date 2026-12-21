@@ -64,15 +64,11 @@ lemma pcc_contourLen_empty (B : Finset (Sym2 (Site d))) :
   induction e with
   | h x y => rw [crosses_mk]; simp
 
-lemma pcc_empty_mem_clusterFamily (n : ℕ) :
-    (∅ : Finset (Site d)) ∈ clusterFamily (d := d) n :=
-  Finset.empty_mem_powerset _
-
 lemma pcc_one_le_sum (n : ℕ) (β : ℝ) :
     (1 : ℝ) ≤ ∑ K ∈ clusterFamily (d := d) n,
         Real.exp (-(2 * β) * (contourLen (↑K) (bondFinsetTouch d n) : ℝ)) := by
   have hemp : (∅ : Finset (Site d)) ∈ clusterFamily (d := d) n :=
-    pcc_empty_mem_clusterFamily n
+    Finset.empty_mem_powerset _
   have hcl0 : contourLen ((∅ : Finset (Site d)) : Set (Site d)) (bondFinsetTouch d n) = 0 := by
     have hco : ((∅ : Finset (Site d)) : Set (Site d)) = ∅ := by simp
     rw [hco]; exact pcc_contourLen_empty _
@@ -112,7 +108,7 @@ lemma pcc_minusClusterFinset_mem_originFamily {n : ℕ} (τ : {x // x ∈ box d 
   rw [pcc_mem_originClusterFamily]
   refine ⟨minusClusterFinset_mem_family τ ho, ?_⟩
   rw [minusClusterFinset, Set.Finite.mem_toFinset]
-  exact origin_mem_minusCluster (origin d)
+  exact SimpleGraph.Reachable.refl (origin d)
 
 lemma pcc_probOriginMinus_le_sum_probContour_origin (n : ℕ) (β : ℝ) :
     probOriginMinus (plusField d) n (bondFinsetTouch d n) β 0

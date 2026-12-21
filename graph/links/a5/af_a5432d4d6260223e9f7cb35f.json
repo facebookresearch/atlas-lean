@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/bounded-diagram-profile/exists-profile.md"}], "id": "af_a5432d4d6260223e9f7cb35f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.BoundedDiagramProfile.exists_profile"}}]}

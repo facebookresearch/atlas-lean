@@ -13,11 +13,11 @@ settles it:
 - that for the action of $\operatorname{Ker}(\alpha)$ on $A$ by translation, the morphism
   $(t, s) \colon \operatorname{Ker}(\alpha) \times_k A \to A \times_B A$,
   $(x, a) \mapsto (x + a, a)$, is an isomorphism. With it,
-  [A scheme representing a quotient sheaf](../../../grothendieck-topologies/representing-a-quotient-sheaf.md)
+  [A scheme representing a quotient sheaf](../../../grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/representing-a-quotient-sheaf.md)
   applies to $\alpha$, which is flat and surjective as an isogeny and of finite presentation by
   item 1 of [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), and identifies
   $B$ with the
-  [quotient sheaf](../../../grothendieck-topologies/quotient-sheaf-of-a-pre-relation.md)
+  [quotient sheaf](../../../grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/quotient-sheaf-of-a-pre-relation.md)
   $A/\operatorname{Ker}(\alpha)$.
 
 ## Remarks
@@ -34,12 +34,12 @@ acting on it over an algebraically closed field.
 - [Isogeny of abelian schemes](../is-isogeny.md), for isogenies
 - [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), for the finite flat kernel
   of an isogeny (its item 1)
-- [Quotient sheaf of a pre-relation](../../../grothendieck-topologies/quotient-sheaf-of-a-pre-relation.md),
+- [Quotient sheaf of a pre-relation](../../../grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/quotient-sheaf-of-a-pre-relation.md),
   for the quotient sheaf of $A$ by the action of $\operatorname{Ker}(\alpha)$
 
 ## Proof depends on
 
-- [A scheme representing a quotient sheaf](../../../grothendieck-topologies/representing-a-quotient-sheaf.md),
+- [A scheme representing a quotient sheaf](../../../grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/representing-a-quotient-sheaf.md),
   with the fppf case in the sentence before it, for $B$ representing $A/\operatorname{Ker}(\alpha)$
 - [Isogeny of abelian schemes](../is-isogeny.md), for $\alpha$ flat and surjective
 - [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), for $\alpha$ of finite

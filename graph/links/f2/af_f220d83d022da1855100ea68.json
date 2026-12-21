@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/backward-step.md"}], "id": "af_f220d83d022da1855100ea68", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sequence.HiddenMarkov.backwardStep"}}]}

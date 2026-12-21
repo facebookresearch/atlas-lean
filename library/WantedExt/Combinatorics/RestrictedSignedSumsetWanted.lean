@@ -25,6 +25,7 @@ public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFourEqualO
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFibonacciGrowth
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFourUnequalOuterGaps
 public import MathlibExt.Combinatorics.RestrictedSignedSumsetCardRestrictedSignedSumsetFourFiveGe
+public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetOddProgressionInverse
 
 /-!
 # Restricted signed sumsets (statements)
@@ -40,26 +41,7 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
--- `orderedFinset`, `initialSegment`, and the extension bound are re-exported above.
-
-/-- **Values of a finite integer sequence after its first term.** For a sequence
-$a_0, \dots, a_{k-1}$ of integers, this is the set $\{a_i : 1 \le i < k\}$. When the sequence is
-strictly increasing, it is the set $A' = A \setminus \{a_0\}$ obtained from
-$A = \{a_0, \dots, a_{k-1}\}$ by removing its least element.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, notation `A'`. -/
-public def tailFinset {k : ℕ} (a : Fin k → ℤ) : Finset ℤ :=
-  (Finset.univ.filter fun i : Fin k => 0 < (i : ℕ)).image a
-
-/-- **Zero-based integer interval.** For a natural number $k$, the integer interval $[0, k-1]$ is
-the set $\{0, 1, \dots, k-1\}$ of integers $i$ with $0 \le i < k$; it is empty when $k = 0$.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, interval
-notation. -/
-public def zeroInterval (k : ℕ) : Finset ℤ :=
-  (Finset.range k).image (fun i : ℕ => (i : ℤ))
+-- `orderedFinset`, `initialSegment`, `tailFinset`, and the extension bound are re-exported above.
 
 /-- **The restricted signed 4-fold sumset of $\{1, 3, 5, 7, 9\}$.** The restricted signed 4-fold
 sumset $4^{\wedge}_{\pm} \{1, 3, 5, 7, 9\}$ has exactly $25$ elements.
@@ -116,91 +98,6 @@ restricted signed sumset. -/
 public theorem card_restrictedSignedSumset_three_four :
     (restrictedSignedSumset 3 {1, 2, 3, 4}).card = 19 := by
   decide
-
-
-
-/-- **Inverse theorem for the extremal restricted signed sumset of positive integers.** Let $h$
-and $k$ be natural numbers with $4 \le h \le k - 1$, and let
-$A = \{a_1 < a_2 < \cdots < a_k\}$ be a set of $k$ positive integers. Write
-$A_{h+1} = \{a_1, \dots, a_{h+1}\}$, $A' = \{a_2, \dots, a_k\}$ and $-A' = \{-x : x \in A'\}$.
-Suppose that the restricted signed sumset $h^{\wedge}_{\pm} A$ has exactly $2hk - h^2 + 1$
-elements and that at least one of the following holds:
-(a) there is $d > 0$ with $a_{i+1} = a_i + d$ for all $1 \le i < k$;
-(b) $A_{h+1} = \{b + nd : 0 \le n \le h\}$ for some integers $b$ and $d > 0$;
-(c) $h^{\wedge}_{\pm} A_{h+1}$ has at least $(h+1)^2$ elements and $4 \le h \le k - 3$;
-(d) $h^{\wedge}_{\pm} A = h^{\wedge}(-A') \cup h^{\wedge}_{\pm} A_{h+1} \cup h^{\wedge} A'$, where
-$h^{\wedge}$ is the restricted sumset, and $A' = \{b + nd : 0 \le n < k - 1\}$ for some
-integers $b$ and $d > 0$;
-(e) $h^{\wedge}_{\pm} A_{h+1}$ has at least $(h+1)^2$ elements and
-$A' = \{b + nd : 0 \le n < k - 1\}$ for some integers $b$ and $d > 0$.
-Then $A = a_1 \cdot \{1, 3, \dots, 2k - 1\} = \{(2i - 1) a_1 : 1 \le i \le k\}$.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Theorem 5. -/
-public theorem_wanted eq_scaled_oddProgression_of_extremal
-    (h k : ℕ) (hh : 4 ≤ h) (hk : h ≤ k - 1) (a : Fin k → ℤ)
-    (ha : StrictMono a) (hpos : ∀ i, 0 < a i)
-    (heq : ((restrictedSignedSumset h (orderedFinset a)).card : ℤ) =
-      2 * (h : ℤ) * k - (h : ℤ) ^ 2 + 1)
-    (hcase :
-      (∃ d, IsIndexedAP a d) ∨
-      (∃ b d, 0 < d ∧ (initialSegment a (h + 1) : Set ℤ).IsAPOfLengthWith (h + 1) b d) ∨
-      (((restrictedSignedSumset h (initialSegment a (h + 1))).card : ℤ) ≥
-          ((h + 1 : ℕ) : ℤ) ^ 2 ∧ 4 ≤ h ∧ h ≤ k - 3) ∨
-      (restrictedSignedSumset h (orderedFinset a) =
-          restrictedSumset h ((tailFinset a).image (-·)) ∪
-            restrictedSignedSumset h (initialSegment a (h + 1)) ∪
-            restrictedSumset h (tailFinset a) ∧
-        ∃ b d, 0 < d ∧ (tailFinset a : Set ℤ).IsAPOfLengthWith (k - 1) b d) ∨
-      (((restrictedSignedSumset h (initialSegment a (h + 1))).card : ℤ) ≥
-          ((h + 1 : ℕ) : ℤ) ^ 2 ∧
-        ∃ b d, 0 < d ∧ (tailFinset a : Set ℤ).IsAPOfLengthWith (k - 1) b d)) :
-    orderedFinset a = scaleFinset
-      (a ⟨0, Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 3) (Nat.le_trans hh hk))
-        (Nat.sub_le k 1)⟩) (oddProgression k)
-
-/-- **Inverse theorem for the extremal restricted signed sumset of sets containing zero.** Let
-$h$ and $k$ be natural numbers with $4 \le h \le k - 1$, and let
-$A = \{a_0 < a_1 < \cdots < a_{k-1}\}$ be a set of $k$ nonnegative integers with $a_0 = 0$.
-Write $A_h = \{a_0, \dots, a_h\}$, $A' = \{a_1, \dots, a_{k-1}\}$ and
-$-A' = \{-x : x \in A'\}$. Suppose that the restricted signed sumset $h^{\wedge}_{\pm} A$ has
-exactly $2hk - h(h+1) + 1$ elements and that at least one of the following holds:
-(a) there is $d > 0$ with $a_{i+1} = a_i + d$ for all $0 \le i < k - 1$;
-(b) $A_h = \{b + nd : 0 \le n \le h\}$ for some integers $b$ and $d > 0$;
-(c) $h^{\wedge}_{\pm} A_h$ has at least $h(h+1) + 1$ elements and $4 \le h \le k - 3$;
-(d) $h^{\wedge}_{\pm} A = h^{\wedge}(-A') \cup h^{\wedge}_{\pm} A_h \cup h^{\wedge} A'$, where
-$h^{\wedge}$ is the restricted sumset, and $A' = \{b + nd : 0 \le n < k - 1\}$ for some
-integers $b$ and $d > 0$;
-(e) $h^{\wedge}_{\pm} A_h$ has at least $h(h+1) + 1$ elements and
-$A' = \{b + nd : 0 \le n < k - 1\}$ for some integers $b$ and $d > 0$.
-Then $A = a_1 \cdot \{0, 1, \dots, k - 1\} = \{i a_1 : 0 \le i < k\}$.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Theorem 6. -/
-public theorem_wanted eq_scaled_zeroInterval_of_extremal
-    (h k : ℕ) (hh : 4 ≤ h) (hk : h ≤ k - 1) (a : Fin k → ℤ)
-    (ha : StrictMono a) (hnonneg : ∀ i, 0 ≤ a i)
-    (hzero : a ⟨0, Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 3)
-      (Nat.le_trans hh hk)) (Nat.sub_le k 1)⟩ = 0)
-    (heq : ((restrictedSignedSumset h (orderedFinset a)).card : ℤ) =
-      2 * (h : ℤ) * k - (h : ℤ) * (h + 1) + 1)
-    (hcase :
-      (∃ d, IsIndexedAP a d) ∨
-      (∃ b d, 0 < d ∧ (initialSegment a (h + 1) : Set ℤ).IsAPOfLengthWith (h + 1) b d) ∨
-      (((restrictedSignedSumset h (initialSegment a (h + 1))).card : ℤ) ≥
-          (h : ℤ) * (h + 1) + 1 ∧ 4 ≤ h ∧ h ≤ k - 3) ∨
-      (restrictedSignedSumset h (orderedFinset a) =
-          restrictedSumset h ((tailFinset a).image (-·)) ∪
-            restrictedSignedSumset h (initialSegment a (h + 1)) ∪
-            restrictedSumset h (tailFinset a) ∧
-        ∃ b d, 0 < d ∧ (tailFinset a : Set ℤ).IsAPOfLengthWith (k - 1) b d) ∨
-      (((restrictedSignedSumset h (initialSegment a (h + 1))).card : ℤ) ≥
-          (h : ℤ) * (h + 1) + 1 ∧
-        ∃ b d, 0 < d ∧ (tailFinset a : Set ℤ).IsAPOfLengthWith (k - 1) b d)) :
-    orderedFinset a = scaleFinset
-      (a ⟨1, Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le (Nat.succ_lt_succ (Nat.zero_lt_succ 2))
-        (Nat.le_trans hh hk)) (Nat.sub_le k 1)⟩) (zeroInterval k)
-
 
 /-- **Restricted signed 4-fold sumsets when exactly one gap differs from twice the minimum.**
 Let $a_1 < a_2 < a_3 < a_4 < a_5$ be integers with $a_1 > 0$, let $A = \{a_1, \dots, a_5\}$,

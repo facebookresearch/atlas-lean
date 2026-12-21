@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/exact-sampling-from-coin-flips/expected-cost-eq-lintegral.md"}], "id": "af_51f479632276663381c230a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Sampling.DDGTree.expectedCost_eq_lintegral"}}]}

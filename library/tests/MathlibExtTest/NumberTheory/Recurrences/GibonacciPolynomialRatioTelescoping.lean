@@ -28,7 +28,7 @@ example : HasSum (fun n : ℕ =>
       (F (2 * n + 4 + 2) / F (2 * n + 4)) ^ 2) (33 / 16 : ℝ) := by
   have h := hasSum_gibonacciPoly_pow_ratio_telescoping _ (Or.inl rfl) (x := 3 / 2)
     (by norm_num) (k := 1) (p := 1) (r := 2) (t := 2) (m := 2)
-    (hk := by decide) (hr := by decide) (ht := by decide) (hm := by decide) (htp := by decide)
+    (hk := by decide) (ht := by decide) (htp := by decide)
   have hindex (n : ℕ) : 2 * 1 * (n + 1) + 2 = 2 * n + 4 := by omega
   have hprev (n : ℕ) : 2 * n + 4 - 2 = 2 * n + 2 := by omega
   simp only [hindex, Nat.mul_one, hprev] at h
@@ -42,7 +42,7 @@ example : HasSum (fun n : ℕ =>
       L ((2 * n + 3) * 2 + 1) / L ((2 * n + 3) * 2)) (-5 / 34 : ℝ) := by
   have h := hasSum_gibonacciPoly_pow_ratio_telescoping _ (Or.inr rfl) (x := 3 / 2)
     (by norm_num) (k := 2) (p := 1) (r := 1) (t := 1) (m := 1)
-    (hk := by decide) (hr := by decide) (ht := by decide) (hm := by decide) (htp := by decide)
+    (hk := by decide) (ht := by decide) (htp := by decide)
   have hindex (n : ℕ) : 2 * 1 * (n + 1) + 1 = 2 * n + 3 := by omega
   have hprev (n : ℕ) : 2 * n + 3 - 2 = 2 * n + 1 := by omega
   simp only [hindex, Nat.mul_one, hprev, pow_one] at h

@@ -14,14 +14,14 @@ the images of elements of the Fitting ideal over $R$. No flatness of $S$ is assu
 
 - [Fitting ideals of a finitely generated module](fitting-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Finitely generated module](../../finitely-generated-module.md)
-- [Tensor products and extension of scalars](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/README.md)
+- [Tensor products and extension of scalars](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/README.md)
 
 ## Proof depends on
 
 - [Exact pair of maps and exact sequences of groups](../../../../Algebra/modules/exact-sequence-groups.md)
-- [Base Change Linear Map](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/base-change-linear-map.md)
+- [Base Change Linear Map](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/base-change-linear-map.md)
 - [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
 
 ## Sources
