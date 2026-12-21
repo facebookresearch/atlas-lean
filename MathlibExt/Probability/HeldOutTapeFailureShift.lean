@@ -27,8 +27,8 @@ open Finset
 variable {S I : Type*} [Fintype S] [Fintype I] [DecidableEq I]
 
 /-- **Ordered pass-then-fail count.** For each tape, count ordered pairs of distinct
-inputs on which the first input passes and the second fails. Tape weights average these
-counts before dividing by the number of validation opportunities.
+inputs on which the first input passes and the second fails, and sum these counts with the
+real tape weights $p$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.2, Proposition 3.5, p. 53; §2.3.1, uniform sampling, p. 24. Vadhan studies tapes that work for
@@ -36,13 +36,16 @@ all inputs. Here only one input is used for validating the tape. -/
 noncomputable def passFail (p : S → ℝ) (bad : S → Finset I) :=
   ∑ s,p s*(∑ i,∑ j,if i ∉ bad s ∧ j ∈ bad s ∧ i≠j then (1:ℝ) else 0)
 
-/-- **Failure shift after a successful audit.** For a finite tape law and $N\ge2$
-inputs, a uniform input tests the chosen tape and a distinct uniform input tests it
-again. Let $m$ and $v$ be the mean and variance across tapes of the number of failing
-inputs. Conditional on a first pass of positive probability, the second failure rate
-minus $m/N$ is $(m(N-m)-Nv)/(N(N-1)(N-m))$. All three signs of the shift are determined
-by comparison of $v$ with the binomial variance $m(1-m/N)$. This audit uses the same
-tape twice and different inputs, not a fresh tape or repeated testing of one input.
+/-- **Failure shift after a successful audit.** Let $p$ be real tape weights summing to one,
+on $N\ge2$ inputs, and let $m$ and $v$ be the $p$-weighted mean and variance across tapes of
+the number of failing inputs. The weighted pass-then-fail count is $m(N-m)-v$. If $m<N$, its
+ratio $r$ to $(N-1)(N-m)$ satisfies $r-m/N=(m(N-m)-Nv)/(N(N-1)(N-m))$, and each of the three
+signs of $r-m/N$ holds exactly when $v$ compares the same way with $m(1-m/N)$.
+
+Reading, not proved here: for nonnegative weights, a tape drawn from $p$ is tested on a uniform
+input and then on a distinct uniform input, and $r$ is read as the second failure rate given a
+first pass. This uses the same tape twice and different inputs, not a fresh tape or repeated
+testing of one input.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.2, Proposition 3.5, p. 53; §2.3.1, uniform sampling, p. 24. Vadhan gives a sufficient
