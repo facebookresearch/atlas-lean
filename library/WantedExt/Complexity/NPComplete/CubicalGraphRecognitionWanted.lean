@@ -51,12 +51,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted cubicalGraphRecognition_mem_NP :
     cubicalGraphRecognitionDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to CUBICAL GRAPH RECOGNITION.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Afrati, Papadimitriou and Papageorgiou (1985). -/
-public theorem_wanted satDec_polyManyOneRed_cubicalGraphRecognition :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec cubicalGraphRecognitionDec
-
 end MetaMathlibExt.Complexity.NPComplete.CubicalGraphRecognition
