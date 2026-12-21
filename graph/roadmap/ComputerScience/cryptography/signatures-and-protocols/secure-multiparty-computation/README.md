@@ -30,3 +30,4 @@
 - [Authorization](to-scheme-authorized-iff.md)
 - [Reconstruction by any recombination vector](reconstruct-of-coefficients.md)
 - [Comparing joint share laws](share-law-equivalent-iff.md)
+- [Yao's simulated tables decode to the prescribed output](yao-simulated-tables-decode.md)

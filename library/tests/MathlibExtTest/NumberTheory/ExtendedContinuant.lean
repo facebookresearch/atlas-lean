@@ -85,7 +85,7 @@ example :
     -1 + extendedContinuant tableSequence 5 (-7) +
       3 * extendedContinuant tableSequence 6 (-7) = 0 := by
   have h := silentTerms_table_five_mod_six tableSequence 11 (by decide) (by decide)
-    1 0 (by decide) (by decide) (by decide) (by decide) (by
+    1 0 (by decide) (by decide) (by decide) (by
       intro m hm _
       simp [tableSequence, show -m ≤ -4 by omega])
   have hnum := h.2

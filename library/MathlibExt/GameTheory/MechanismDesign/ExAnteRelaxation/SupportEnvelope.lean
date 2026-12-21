@@ -122,9 +122,6 @@ theorem bddAbove_menu (t : ℝ) : BddAbove (insert 0 ((fun s => t * Q s - P s) '
 theorem le_menuUtility {s : ℝ} (hs : s ∈ S) (t : ℝ) : t * Q s - P s ≤ menuUtility S Q P t :=
   le_csSup (bddAbove_menu hIC hQ t) (mem_insert_of_mem _ ⟨s, hs, rfl⟩)
 
-theorem menuUtility_nonneg (t : ℝ) : 0 ≤ menuUtility S Q P t :=
-  le_csSup (bddAbove_menu hIC hQ t) (mem_insert _ _)
-
 omit hIC hQ in
 theorem menuUtility_le {t c : ℝ} (h : ∀ s ∈ S, t * Q s - P s ≤ c) (hc : 0 ≤ c) :
     menuUtility S Q P t ≤ c :=
@@ -144,19 +141,21 @@ theorem menuUtility_eq (hIR : ∀ t ∈ S, 0 ≤ truthfulUtility Q P t) {t : ℝ
 theorem menuUtility_mono {x y : ℝ} (hxy : x ≤ y) : menuUtility S Q P x ≤ menuUtility S Q P y :=
   menuUtility_le (fun s hs => by
     have := le_menuUtility hIC hQ hs y
-    nlinarith [(hQ s hs).1]) (menuUtility_nonneg hIC hQ y)
+    nlinarith [(hQ s hs).1]) (le_csSup (bddAbove_menu hIC hQ y) (mem_insert _ _))
 
 theorem menuUtility_le_add {x y : ℝ} (hxy : x ≤ y) :
     menuUtility S Q P y ≤ menuUtility S Q P x + (y - x) :=
   menuUtility_le (fun s hs => by
     have := le_menuUtility hIC hQ hs x
-    nlinarith [(hQ s hs).2]) (by linarith [menuUtility_nonneg hIC hQ x])
+    nlinarith [(hQ s hs).2])
+    (add_nonneg (le_csSup (bddAbove_menu hIC hQ x) (mem_insert _ _)) (sub_nonneg.2 hxy))
 
 theorem convexOn_menuUtility : ConvexOn ℝ univ (menuUtility S Q P) := by
   refine ⟨convex_univ, fun x _ y _ a b ha hb hab => ?_⟩
   simp only [smul_eq_mul]
-  refine menuUtility_le (fun s hs => ?_) (by
-    nlinarith [menuUtility_nonneg hIC hQ x, menuUtility_nonneg hIC hQ y])
+  refine menuUtility_le (fun s hs => ?_)
+    (add_nonneg (mul_nonneg ha (le_csSup (bddAbove_menu hIC hQ x) (mem_insert _ _)))
+      (mul_nonneg hb (le_csSup (bddAbove_menu hIC hQ y) (mem_insert _ _))))
   have hx := le_menuUtility hIC hQ hs x
   have hy := le_menuUtility hIC hQ hs y
   have e : (a * x + b * y) * Q s - P s = a * (x * Q s - P s) + b * (y * Q s - P s) := by
@@ -297,7 +296,7 @@ theorem integral_payment_le_of_concave_support {μ : Measure ℝ} [IsProbability
   have h := integral_payment_le_of_concave_general h0
     (fun b => isIncentiveCompatibleOn_envelope hIC hQ hIR 0 b)
     (fun t _ => envelopeAlloc_mem hIC hQ t)
-    (by rw [truthfulUtility_envelope]; exact menuUtility_nonneg hIC hQ 0)
+    (by rw [truthfulUtility_envelope]; exact le_csSup (bddAbove_menu hIC hQ 0) (mem_insert _ _))
     (hP.congr hPe.symm) hR hRmaj
   rwa [integral_congr_ae hPe, integral_congr_ae hQe] at h
 

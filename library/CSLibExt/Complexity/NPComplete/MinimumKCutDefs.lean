@@ -13,8 +13,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # MINIMUM k-CUT: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.MinimumKCutWanted` use,
-moved here so that their proofs can import them.
+The definitions that the statements of `CSLibExt.Complexity.NPComplete.MinimumKCutMemNP` and
+`CSLibExt.Complexity.NPComplete.MinimumKCutHardness` use.
 
 INSTANCE: a graph `G = (V, E)` with edge weights `w : E → ℕ`, an integer `k` with
 `2 ≤ k ≤ |V|` (part of the input), and a bound `B`. QUESTION: is there a partition of `V` into

@@ -276,7 +276,7 @@ theorem integral_sum_pay_le_optimalIcc_of_supportAdmissible (ha : 0 ≤ a) (hab 
       isIncentiveCompatibleOn_envelope (hIC i) hQ01 (hIR i) a b
     have hUt : 0 ≤ truthfulUtility Qt Pt a := by
       rw [truthfulUtility_envelope]
-      exact menuUtility_nonneg (hIC i) hQ01 a
+      exact le_csSup (bddAbove_menu (hIC i) hQ01 a) (Set.mem_insert _ _)
     have hmyerson := integral_payment_mul_density hab hgc hgpos hg1 hICt
     have hvirt : ∫ s in a..b, virtualValue g a b hg1 s * Qt s * g s =
         ∫ t, virtualValue g a b hg1 (t i) * p t i ∂μ := by
