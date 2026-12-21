@@ -22,23 +22,22 @@ open MetaMathlibExt
 example (k : ℕ) :
     ((2 : ℤ) ^ (2 * k + 1) * (2 * ((37 : ℕ) : ℤ) - 1)) ^ 0 - ((37 : ℕ) : ℤ) ^ 0 =
       ((0 : ℕ) : ℤ) ^ 2 :=
-  (prime_pair_two_pow_odd_mul_pow_sub_pow_eq_sq_iff (p := 37) (by norm_num) (by norm_num)
-    (by decide) k 0 0 0).2 (Or.inl rfl)
+  (prime_pair_two_pow_odd_mul_pow_sub_pow_eq_sq_iff (p := 37) (by decide) k 0 0 0).2 (Or.inl rfl)
 
 /-! The second family: for the prime pair `(157, 313)` we have `4 * 157 = 25 ^ 2 + 3`, so
 `2 * 313 - 1 = 25 ^ 2`. -/
 
 example : ((2 : ℤ) ^ (2 * 0 + 1) * (2 * ((157 : ℕ) : ℤ) - 1)) ^ 1 - ((157 : ℕ) : ℤ) ^ 0 =
     ((25 : ℕ) : ℤ) ^ 2 :=
-  (prime_pair_two_pow_odd_mul_pow_sub_pow_eq_sq_iff (p := 157) (by norm_num) (by norm_num)
-    (by decide) 0 1 0 25).2 (Or.inr ⟨rfl, rfl, rfl, rfl⟩)
+  (prime_pair_two_pow_odd_mul_pow_sub_pow_eq_sq_iff (p := 157) (by decide) 0 1 0 25).2
+    (Or.inr ⟨rfl, rfl, rfl, rfl⟩)
 
 /-! For the prime pair `(37, 73)` and `k = 0`, `146 ^ x - 37 ^ y` is a square only for
 `x = y = 0`, because `4 * 37 - 3 = 145` is not a square. -/
 
 example (x y z : ℕ) (h : (146 : ℤ) ^ x - 37 ^ y = (z : ℤ) ^ 2) : x = 0 ∧ y = 0 ∧ z = 0 := by
-  have sol := (prime_pair_two_pow_odd_mul_pow_sub_pow_eq_sq_iff (p := 37) (by norm_num)
-    (by norm_num) (by decide) 0 x y z).1 (by norm_num [h])
+  have sol := (prime_pair_two_pow_odd_mul_pow_sub_pow_eq_sq_iff (p := 37)
+    (by decide) 0 x y z).1 (by norm_num [h])
   simp only [Prod.mk.injEq] at sol
   rcases sol with sol | ⟨h145, -, -, -⟩
   · exact sol
@@ -50,8 +49,8 @@ example (x y z : ℕ) (h : (146 : ℤ) ^ x - 37 ^ y = (z : ℤ) ^ 2) : x = 0 ∧
 
 example (x y z : ℕ) (hx : 0 < x) : (584 : ℤ) ^ x - 37 ^ y ≠ (z : ℤ) ^ 2 := by
   intro h
-  have sol := (prime_pair_two_pow_odd_mul_pow_sub_pow_eq_sq_iff (p := 37) (by norm_num)
-    (by norm_num) (by decide) 1 x y z).1 (by norm_num [h])
+  have sol := (prime_pair_two_pow_odd_mul_pow_sub_pow_eq_sq_iff (p := 37)
+    (by decide) 1 x y z).1 (by norm_num [h])
   simp only [Prod.mk.injEq] at sol
   omega
 
