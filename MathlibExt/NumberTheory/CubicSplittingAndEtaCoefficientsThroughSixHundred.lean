@@ -20,6 +20,9 @@ namespace MetaMathlibExt
 namespace PersiflageEta
 open PowerSeries
 noncomputable section
+/-- **The level-23 eta product.** `eta` is $q\cdot P(q)\cdot P(q^{23})$, where $P$ is Mathlib's
+`pentagonalSeries`, $\sum_k(-1)^kq^{k(3k-1)/2}$. By Euler's pentagonal number theorem
+$P(q)=\prod_{j\ge1}(1-q^j)$, so `eta` is $q\prod_{j\ge1}(1-q^j)(1-q^{23j})$. -/
 public def eta : PowerSeries ℤ := ((pentagonalSeries ℤ)*(expand 23 (by decide)
     (pentagonalSeries ℤ)))*X
 private def eTabPart0 : Array ℤ := #[1,-1,-1,0,0,1,0,1,0,0,0,0,-1,0,0,-1,0,0,0,0,0,0,1,0,0,0,
@@ -184,7 +187,10 @@ private lemma coeffEta (n : ℕ) (hn : n ≤ 600) : coeff n eta = vals n := by
            rw [e] at hn ⊢; exact (by decide +kernel : ∀ i j:Fin 25,let n:=25*i.val+j.val
              n<600 → (∑ t ∈ Finset.range (n+1),eTab t*(if 23∣n-t then eTab ((n-t)/23) else
                0))=vals (n+1)) i j (by omega)
+/-- The two reduced binary quadratic forms of discriminant $-23$: $x^2+xy+6y^2$ for `false` and
+$2x^2+xy+3y^2$ for `true`. -/
 public def form (b : Bool) (x y : ℤ) : ℤ := if b then 2*x^2+x*y+3*y^2 else x^2+x*y+6*y^2
+/-- The number of integer pairs $(x,y)$ with `form b x y = n`. -/
 public def reps (b : Bool) (n : ℕ) := Nat.card {v:ℤ×ℤ // form b v.1 v.2=n}
 private def d (b : Bool) : ℤ := if b then 6 else 12
 private def rad (b : Bool) (n : ℕ) (x : ℤ) := 2*d b*n-23*x^2
@@ -221,11 +227,20 @@ private lemma rc (b : Bool) (n : ℕ) (hn : n ≤ 600) : reps b n=total b n := b
     left_inv:=by rintro ⟨⟨x,y⟩,h⟩; apply Subtype.ext; ext <;> dsimp; have := bound h; omega
     right_inv:=by rintro ⟨i,y⟩; apply pairEq (by apply Fin.ext; dsimp; omega); rfl }
   rw [reps,Nat.card_congr eqv,Nat.card_sigma]; simp [total,Nat.card_eq_fintype_card]
+/-- The residues $x\in\{0,\dots,p-1\}$ with $x^3+1\equiv x\pmod p$, that is, the roots of
+$X^3-X+1$ modulo $p$. -/
 public def cubic (p : ℕ) := (Finset.range p).filter fun x => (x^3+1)%p=x%p
+/-- The indices $0,\dots,600$. -/
 public abbrev I := Fin 601
+/-- The triple $(a_p,r_0(p),r_1(p))$: the coefficient of $q^p$ in `eta`, and the numbers of
+representations of $p$ by `form false` and by `form true`. -/
 public def kind (p : I) := (coeff p.val eta,reps false p.val,reps true p.val)
+/-- The four triples of the main theorem: $(0,0,0)$, $(-1,0,2)$, $(2,4,0)$ and $(1,2,0)$. -/
 public def types : Fin 4 → ℤ×ℕ×ℕ := ![(0,0,0),(-1,0,2),(2,4,0),(1,2,0)]
+/-- The counts $55,39,14,1$ that the main theorem attaches to the four entries of `types`. -/
 public def counts : Fin 4 → ℕ := ![55,39,14,1]
+/-- The primes $5,2,59,23$ that the main theorem gives as the least prime of each entry of
+`types`. -/
 public def first : Fin 4 → ℕ := ![5,2,59,23]
 private def t0Part0 : Array ℕ := #[1,2,0,0,2,0,4,0,4,2,0,0,4,0,0,0,2,0,4,0,0,0,0,2,4,2,4,4,0,0,0,0]
 private def t0Part1 : Array ℕ := #[4,0,0,0,6,0,0,4,0,0,0,0,0,0,0,0,8,2,0,0,4,0,4,0,0,0,4,4,0,0,4,0]
