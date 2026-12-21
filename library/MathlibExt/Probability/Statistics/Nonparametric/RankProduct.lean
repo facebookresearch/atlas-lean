@@ -305,10 +305,6 @@ theorem upperBound_eq_zero_of_lt_one (n : ℕ) (hn : 1 ≤ n) (k : ℕ) {ρ : �
     (hρ1 : ρ < 1) : upperBound n k ρ = 0 :=
   (upperBound_aux n hn k).1 ρ hρ0 hρ1
 
-theorem upperBound_nonneg (n : ℕ) (hn : 1 ≤ n) (k : ℕ) {ρ : ℝ} (hρ : 0 ≤ ρ) :
-    0 ≤ upperBound n k ρ :=
-  (upperBound_aux n hn k).2.1 ρ hρ
-
 theorem upperBound_monotoneOn (n : ℕ) (hn : 1 ≤ n) (k : ℕ) :
     MonotoneOn (upperBound n k) (Set.Ici 0) :=
   (upperBound_aux n hn k).2.2

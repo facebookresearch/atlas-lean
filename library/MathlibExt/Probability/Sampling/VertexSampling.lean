@@ -204,16 +204,6 @@ private theorem deficit_sum (n m : ℕ) (p : ℝ) :
   dsimp [a] at h
   linarith only [h]
 
-/-- Exact relative deficit for a positive total. For `0 ≤ p ≤ 1`, the sum is the
-probability of sampling too few vertices, hence the bias is downward. Outside this
-interval only the algebraic identity is asserted. The cap is immaterial when `m ≤ U.card + 1`. -/
-theorem relative_deficit (U : Finset α) (m : ℕ) (p : ℝ) (w : Finset α → ℝ)
-    (hN : 0 < count m w U) :
-    1 - expectation U p (estimate U.card m w) / count m w U =
-      ∑ r ∈ range (min m (U.card + 1)),
-        (U.card.choose r : ℝ) * p ^ r * (1 - p) ^ (U.card - r) := by
-  rw [expectation_estimate, mul_div_cancel_left₀ _ hN.ne', deficit_sum]
-
 private theorem deficit_bounds (n m : ℕ) {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) :
     0 ≤ 1 - binomTail n m p ∧ 1 - binomTail n m p ≤ (2 : ℝ) ^ m * (1 - p / 2) ^ n := by
   let a := fun r : ℕ => (n.choose r : ℝ) * p ^ r * (1 - p) ^ (n - r)
