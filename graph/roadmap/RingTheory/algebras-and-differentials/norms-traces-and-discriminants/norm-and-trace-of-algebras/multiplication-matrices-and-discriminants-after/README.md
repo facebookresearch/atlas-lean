@@ -6,7 +6,7 @@ Let $S$ be a commutative algebra over a commutative ring $R$, and let $b$ be a f
 
 The trace pairing on the basis gives a matrix. Its entries localize along the base map, and taking a determinant commutes with that map. Reflecting equality back from the localized ring is a different matter: it can fail when a denominator kills a nonzero element.
 
-Related reading: [The norm commutes with base change](../norm-base-change.md), [The trace commutes with base change](../trace-base-change.md), [Discriminants under a change of basis](../../discriminant-change-of-basis.md), [The discriminant commutes with localization](../../../ramification/different-and-discriminant-ideals/map-discriminant-ideal-eq-localization-o.md), [Localization of the extension discriminant](../../../../NumberTheory/algebraic-number-theory/discriminants-ramification/discriminants-of-number-fields/extension-discriminant-localization.md).
+Related reading: [The norm commutes with base change](../norm-base-change.md), [The trace commutes with base change](../trace-base-change.md), [Discriminants under a change of basis](../../discriminant-change-of-basis.md), [The discriminant commutes with localization](../../../../ramification/different-and-discriminant-ideals/map-discriminant-ideal-eq-localization-o.md), [Localization of the extension discriminant](../../../../../NumberTheory/algebraic-number-theory/discriminants-ramification/discriminants-of-number-fields/extension-discriminant-localization.md).
 
 ## Statements
 
