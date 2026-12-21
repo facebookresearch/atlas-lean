@@ -12,13 +12,13 @@ The domain condition controls the images as well as the original coordinates. He
 
 ## Depends on
 
-- [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): each summand and the orthogonal sum are complex Hilbert spaces.
-- [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): self-adjointness includes equality of domains, not just symmetry on finitely supported vectors.
-- [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): each summand has a countable dense subset, as in the Hilbert-space convention of the source.
+- [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): each summand and the orthogonal sum are complex Hilbert spaces.
+- [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): self-adjointness includes equality of domains, not just symmetry on finitely supported vectors.
+- [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): each summand has a countable dense subset, as in the Hilbert-space convention of the source.
 
 ## Proof depends on
 
-- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../spectral-theory/separable-unbounded-spectral-multiplication.md): the multiplication model gives the inverse as multiplication by the reciprocal shifted symbol and yields the uniform bound outside the closure of the block spectra.
+- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../../spectral-theory/spectral-measures-and-integrals/separable-unbounded-spectral-multiplication.md): the multiplication model gives the inverse as multiplication by the reciprocal shifted symbol and yields the uniform bound outside the closure of the block spectra.
 - [Adjoint of a bounded operator between Hilbert spaces](../hilbert-adjoint-operator.md): the coordinate injections and projections are mutually adjoint, which identifies the adjoint domain coordinate by coordinate.
 
 ## Sources
