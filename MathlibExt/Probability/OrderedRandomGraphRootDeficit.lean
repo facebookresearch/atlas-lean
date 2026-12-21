@@ -41,10 +41,12 @@ center $\lambda D$ by $\log(1/\lambda)$. Its limiting CDF is standard Gumbel whe
 the scaled last label escapes to infinity; a finite upper limit $c$ instead gives
 the Gumbel law conditioned to be at most $c$.
 
-Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*,
-[§1.1, printed p. 10](https://www.math.cmu.edu/~af1p/Book.pdf#page=20), for the
-independent-edge graph model only. The orientation, finite laws and limits are
-derived here. The sampling law is the base `randomSubsetLaw`.
+Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*, authors' PDF dated
+14 December 2026,
+[§1.1, printed pp. 11–12](https://www.math.cmu.edu/~af1p/Book.pdf#page=21)
+(the binomial random graph $G_{n,p}$), for the independent-edge graph model only. The
+orientation, finite laws and limits are derived here. The sampling law is the base
+`randomSubsetLaw`.
 -/
 
 open Finset Function Filter Topology MeasureTheory ProbabilityTheory unitInterval
@@ -55,7 +57,9 @@ namespace MathlibExt.Probability.OrderedRandomGraphRootDeficit
 label strictly below $v$. There is exactly one trial per unordered pair.
 
 Source: the independent edge model of Frieze–Karoński
-[§1.1, printed p. 10](https://www.math.cmu.edu/~af1p/Book.pdf#page=20), oriented by label here. -/
+(authors' PDF dated 14 December 2026)
+[§1.1, printed pp. 11–12](https://www.math.cmu.edu/~af1p/Book.pdf#page=21), oriented by label
+here. -/
 public abbrev Edge (N : ℕ) := (v : Fin N) × Fin v.val
 
 private abbrev W (N : ℕ) := Edge N → Bool
@@ -70,7 +74,7 @@ Source: deterministic orientation used here. -/
 /-- **Graph on the previous labels.** Discard only the column of the last vertex.
 
 Source: sequential exposure of the binomial graph of
-[§1.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=20). -/
+[§1.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=21). -/
 @[expose] public def previous {N} (w : Edge (N + 1) → Bool) (e : Edge N) := w ⟨e.1.castSucc, e.2⟩
 
 private def col {N} (w : W (N + 1)) (i : Fin N) := w ⟨Fin.last N, i⟩
@@ -84,7 +88,7 @@ private def extend {N} (s : Finset (Fin N)) (c : Fin N → Bool) :=
 reached precisely when it receives an edge from a previously reached label.
 
 Source: derived here for the
-[independent-edge model](https://www.math.cmu.edu/~af1p/Book.pdf#page=20). -/
+[independent-edge model](https://www.math.cmu.edu/~af1p/Book.pdf#page=21). -/
 @[expose] public def reached : (n : ℕ) → (Edge (n + 1) → Bool) → Finset (Fin (n + 1))
   | 0, _ =>
     {0}
@@ -791,7 +795,7 @@ private lemma threshold_event {l : ℕ → ℝ} (pos : ∀ n, 0 < l n) (z : Tend
 with probability $p$; the vertex order is fixed before sampling the graph.
 
 Source: the independent-edge model of Frieze–Karoński
-[§1.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=20). -/
+[§1.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=21). -/
 public def probability {N : ℕ} (p : I) (A : (Edge N → Bool) → Prop) :=
   (randomSubsetLaw (fun _ : Edge N ↦ p)).real {w | A w}
 
@@ -808,7 +812,7 @@ largest source label have the same CDF. The product runs over labels $d+1$ throu
 $n$; it is empty when $d\ge n$. Equality is in distribution, not graph by graph.
 
 Source: derived here for the binomial graph of
-[§1.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=20). -/
+[§1.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=21). -/
 public theorem finite_law (n d : ℕ) (p : I) :
     let f := ∏ i ∈ range (n - d), (1 - (1 - (p : ℝ)) ^ (d + 1 + i))
     probability p (fun w ↦ deficit n w ≤ d) = f ∧
@@ -959,7 +963,7 @@ public theorem conditional_uniform {p : I} (hp : 0 < (p : ℝ)) (h1 : (p : ℝ) 
 with probability $e^{-\lambda}$. Zero intensity gives the empty graph.
 
 Source: parameterization of the
-[binomial model](https://www.math.cmu.edu/~af1p/Book.pdf#page=20). -/
+[binomial model](https://www.math.cmu.edu/~af1p/Book.pdf#page=21). -/
 public def edgeDensity (l : ℝ) : I := ⟨1 - Real.exp (-max l 0), by
   constructor
   · exact sub_nonneg.mpr (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (le_max_right _ _)))
