@@ -14,7 +14,7 @@ public import Mathlib.Data.Fintype.Fin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic
 
-/-! # Zeroing moves on both parities of a staircase -/
+/-! # Zeroing replacements -/
 
 @[expose] public section
 namespace MathlibExt.GameTheory.StaircaseReplies
@@ -58,7 +58,7 @@ authors' 13 December 2016 edition, Exercise 1.a, p. 20, gives the staircase move
 The finite replacement-size encoding, distinguishing the two directions, is defined here. -/
 def replacements (x e : ℕ) := (range (x + e + 1)).erase x
 
-/-- **Exactly one zeroing replacement at each index.** Let $o$ be a list of natural numbers,
+/-- **At most one zeroing replacement at each index.** Let $o$ be a list of natural numbers,
 $i$ a valid index and $X$ the XOR of the entire list. Replacing its $i$th entry by $y$ gives
 zero XOR exactly when $y=X\mathbin{\rm xor}o_i$. For a natural number $e$, that target lies in
 `replacements` $o_i$ $e$ precisely when $X≠0$ and the target is at most $o_i+e$; it may exceed
