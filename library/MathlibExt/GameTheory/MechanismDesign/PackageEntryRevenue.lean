@@ -145,8 +145,8 @@ theorem entry_curve (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
   · rintro _ ⟨c, hc, rfl⟩; unfold revenue; simp only [max_def]; split_ifs <;> linarith
 
 /-- **When a strong entrant lowers receipts.** With a nonnegative package value $a$, incumbent
-unit value $b≥0$ and entrant value $c≥a$, seller receipts are strictly less than without
-entry exactly when $a>0$ and $2b>a$, and $a$ minus the revenue equals $\min(a,b)$ (that $a$ is
+unit value $b≥0$ and entrant value $c≥a$, seller receipts are strictly less than at $c=0$
+exactly when $a>0$ and $2b>a$, and $a$ minus the revenue equals $\min(a,b)$ (that $a$ is
 the largest entry revenue is proved in `entry_curve`). These statements include zero values.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
