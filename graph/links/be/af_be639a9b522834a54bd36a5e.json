@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/allelic-imbalance-overdispersion/root-init-estimate.md"}], "id": "af_be639a9b522834a54bd36a5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.TreeHMMSpectral.rootInitEstimate"}}]}

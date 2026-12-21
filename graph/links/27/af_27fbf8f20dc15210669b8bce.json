@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/turing-patterns-of-the-brusselator/brusselator.md"}], "id": "af_27fbf8f20dc15210669b8bce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringBrusselator.brusselator"}}]}

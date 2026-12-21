@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/is-dummy.md"}], "id": "af_01f9d0319ed8e886cff1f90c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.IsDummy"}}]}

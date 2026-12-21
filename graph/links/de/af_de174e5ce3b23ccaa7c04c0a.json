@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/discrete-logarithm-and-diffie-hellman-problems/diffie-hellman-problem-variants-and-attacks/ddh-real.md"}], "id": "af_de174e5ce3b23ccaa7c04c0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Families.ddhReal"}}]}

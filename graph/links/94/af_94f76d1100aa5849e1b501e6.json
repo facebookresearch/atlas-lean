@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-stably-isomorphic-equivalence.md"}], "id": "af_94f76d1100aa5849e1b501e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StableSemialgebraicIsomorphism.isStablyIsomorphic_equivalence"}}]}

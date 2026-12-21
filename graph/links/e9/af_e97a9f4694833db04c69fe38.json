@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/theta-sandwich-and-perfect-graph-optimization/vector-colorings-and-vector-chromatic-number.md"}], "id": "af_e97a9f4694833db04c69fe38", "object": [{"location": {"declaration": "SimpleGraph.vectorChromaticNumber_isLeast_and_sdp"}}]}

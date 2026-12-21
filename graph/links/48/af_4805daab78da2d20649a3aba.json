@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/haplotype-assembly-and-phasing/ld-based-haplotype-blocks/region-weight.md"}], "id": "af_4805daab78da2d20649a3aba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.PopulationGenetics.GabrielHaplotypeBlocks.regionWeight"}}]}

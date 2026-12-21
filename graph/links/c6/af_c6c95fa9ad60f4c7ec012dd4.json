@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/conditional-random-fields/hmm-to-crf.md"}], "id": "af_c6c95fa9ad60f4c7ec012dd4", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.ConditionalRandomField.hmmToCRF"}}]}

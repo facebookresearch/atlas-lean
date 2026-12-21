@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/form-eq-neg-sum-mul-mul-vec.md"}], "id": "af_e4dcd9b1a5f807e4a65936b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.form_eq_neg_sum_mul_mulVec"}}]}

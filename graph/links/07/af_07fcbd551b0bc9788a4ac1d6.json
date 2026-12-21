@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/profile-scores-for-amino-acid-substitutions/posterior.md"}], "id": "af_07fcbd551b0bc9788a4ac1d6", "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.PolyPhen.NaiveBayes.posterior"}}]}

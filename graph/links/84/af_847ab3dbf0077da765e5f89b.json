@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/motivic-homotopy-theory/motivic-power-operations/motivic-power-coefficients/odd-term.md"}], "id": "af_847ab3dbf0077da765e5f89b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MotivicPowerCoefficients.oddTerm"}}]}

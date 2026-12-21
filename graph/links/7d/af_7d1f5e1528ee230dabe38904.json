@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/topological-data-analysis/persistent-homology-of-simplicial-filtrations/chains.md"}], "id": "af_7d1f5e1528ee230dabe38904", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.TDA.chains"}}]}

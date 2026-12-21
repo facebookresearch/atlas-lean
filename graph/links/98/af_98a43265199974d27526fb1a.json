@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/support/is-full-iff-of-equiv-inner-preserving-su.md"}], "id": "af_98a43265199974d27526fb1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.isFull_iff_of_equiv_innerPreserving_surjective"}}]}

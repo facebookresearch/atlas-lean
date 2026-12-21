@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/profile-scores-for-amino-acid-substitutions/sum-joint.md"}], "id": "af_9440dad64a1f740fbb60ff4e", "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.PolyPhen.NaiveBayes.sum_joint"}}]}

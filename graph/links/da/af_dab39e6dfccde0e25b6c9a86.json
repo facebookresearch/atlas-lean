@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/matching-pursuit/norm-sq-residue-eq.md"}], "id": "af_dab39e6dfccde0e25b6c9a86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.MatchingPursuit.norm_sq_residue_eq"}}]}

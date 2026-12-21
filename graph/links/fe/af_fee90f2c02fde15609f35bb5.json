@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/profile-scores-for-amino-acid-substitutions/log-likelihood-ratio.md"}], "id": "af_fee90f2c02fde15609f35bb5", "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.PolyPhen.NaiveBayes.logLikelihoodRatio"}}]}

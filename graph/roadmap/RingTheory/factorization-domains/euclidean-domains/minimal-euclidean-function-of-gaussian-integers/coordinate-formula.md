@@ -25,17 +25,13 @@ $$
 
 ## Proof depends on
 
-- [Units of the Gaussian integers](../../../../NumberTheory/algebraic-number-theory/quadratic-fields/gaussian-primes/gaussian-int-is-unit-iff.md), for the nonzero digits. Lenstra’s characterization, as recalled by Graves in (1), v1 p. 1, identifies the nonzero elements of value at most $n$ with the nonzero sums of $(1+i)^s$ for $0\le s\le n$ with coefficients in $\{0,1,-1,i,-i\}$.
+- [Units of the Gaussian integers](../../../../NumberTheory/algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/gaussian-primes/gaussian-int-is-unit-iff.md), for the nonzero digits. Lenstra’s characterization, as recalled by Graves in (1), v1 p. 1, identifies the nonzero elements of value at most $n$ with the nonzero sums of $(1+i)^s$ for $0\le s\le n$ with coefficients in $\{0,1,-1,i,-i\}$.
 - Graves, Definition 2.1 and Theorem 2.2 (v1, p. 2): after removing the largest common power of two from the coordinates, membership in a digit stage is described by bounds on both the larger absolute coordinate and the sum of the absolute coordinates. The disjoint decomposition in Theorem 2.2 shifts the stage by $2j$.
 - Graves, §3 (v1, pp. 6–7), tests the sum of the normalized coordinates against $w_{m+1}-3$ to distinguish the first possible stage from the next one, using $w_{m+2}=2w_m$.
 
 ## Expansion
 
 Use the digit stages and their coordinate bounds to identify the first stage containing the given nonzero element, as in the proof of Theorem 1.2.
-
-## Related results
-
-- [The first division stage gives the least Euclidean norm](https://github.com/facebookresearch/atlas-lean/blob/b5a91411d74e9af8269a28b58477a0ec963e1dd6/graph/roadmap/RingTheory/factorization-domains/euclidean-domains/minimal-euclidean-norms-and-their-order-types/first-entry-in-the-division-stages.md), for the general stage characterization rather than the Gaussian coordinate formula.
 
 ## Sources
 

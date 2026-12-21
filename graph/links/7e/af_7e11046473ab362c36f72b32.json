@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/intersecting-families/macaulay-pow/macaulay-pow-succ-eq.md"}], "id": "af_7e11046473ab362c36f72b32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.macaulayPow_succ_eq"}}]}

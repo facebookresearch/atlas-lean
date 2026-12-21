@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/profile-scores-for-amino-acid-substitutions/posterior-update-le-of-monotone.md"}], "id": "af_ff33c6e26bb16e3963f84daa", "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.PolyPhen.NaiveBayes.posterior_update_le_of_monotone"}}]}

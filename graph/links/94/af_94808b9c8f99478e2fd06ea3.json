@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/derivatives-of-the-norm/has-strict-fderiv-at-norm-sq.md"}], "id": "af_94808b9c8f99478e2fd06ea3", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.NormDerivative.hasStrictFDerivAt_norm_sq"}}]}

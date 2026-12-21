@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/stein-s-lemma-and-james-stein-estimation/james-stein-plus.md"}], "id": "af_118997a982ef0e1bf6bd9c42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.jamesSteinPlus"}}]}

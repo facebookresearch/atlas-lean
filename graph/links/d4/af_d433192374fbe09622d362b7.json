@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pasting-and-interchange/actual-unit-square-constraints-and-their-horizon/unit-naturality-iso-inv.md"}], "id": "af_d433192374fbe09622d362b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.unitNaturalityIso_inv"}}]}

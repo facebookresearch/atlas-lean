@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/list-sort-local-bounds/list-sort-traced-all-accesses-in-bounds.md"}], "id": "af_3100e3515202c8a0465c500d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.listSortTraced_allAccessesInBounds"}}]}

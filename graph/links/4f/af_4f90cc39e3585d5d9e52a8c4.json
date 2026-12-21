@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/functional-dependencies/find-key-is-candidate-key.md"}], "id": "af_4f90cc39e3585d5d9e52a8c4", "object": [{"location": {"declaration": "Cslib.Databases.findKey_isCandidateKey"}}]}

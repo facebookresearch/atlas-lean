@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/topological-models-of-protein-knot-folding/flip.md"}], "id": "af_d8a5d52a1b4a846c6be5be59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.LoopFlippingSymmetries.Crossing.flip"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/profile-scores-for-amino-acid-substitutions/sum-mul-profile-score-nonpos.md"}], "id": "af_105a075be6cdd89fccfed3e7", "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.PolyPhen.sum_mul_profileScore_nonpos"}}]}

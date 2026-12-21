@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-03/acute-triangulations-of-the-cube/tetra-hull.md"}], "id": "af_48181b31e7b592d6078b05c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.AMR37Problem2Wanted.tetraHull"}}]}

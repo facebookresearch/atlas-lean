@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/stationary-entropy-rate/block-prediction-entropy.md"}], "id": "af_ccddc0b8569ce73fb73c2d57", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.blockPredictionEntropy"}}]}

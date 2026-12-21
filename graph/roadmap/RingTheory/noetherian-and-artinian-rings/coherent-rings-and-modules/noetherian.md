@@ -13,14 +13,11 @@ Every commutative Noetherian ring with identity is coherent.
 - [Coherent commutative ring and its finitely generated ideals](coherent-ring.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Finitely generated modules over a Noetherian ring are Noetherian](../finitely-generated-module-noetherian.md)
-
-## Expansion
-
-Use the theorem that every finitely generated module over a Noetherian ring is finitely presented, applied to a finitely generated ideal.
+- [Finite generation and finite presentation over a Noetherian ring](../noetherian-modules-and-rings-basics/finite-presentations.md)
 
 ## Related results
 
-- [Finite generation and finite presentation over a Noetherian ring](https://github.com/facebookresearch/atlas-lean/blob/a993577cac6436564c2aa53455e8568cb0e31871/graph/roadmap/RingTheory/noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/finite-presentations.md)
+- [Finite generation and finite presentation over a Noetherian ring](../noetherian-modules-and-rings-basics/finite-presentations.md)
 
 ## Sources
 

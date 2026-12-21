@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/ulift-comparisons-for-induced-modules/lifted-input-equiv.md"}], "id": "af_1a030f19876dbde0a25a21d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.liftedInputEquiv"}}]}

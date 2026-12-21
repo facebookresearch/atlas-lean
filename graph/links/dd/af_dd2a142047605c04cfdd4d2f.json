@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-tree/mem-suffix-tree-keys.md"}], "id": "af_dd2a142047605c04cfdd4d2f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixTree.mem_suffixTree_keys"}}]}
