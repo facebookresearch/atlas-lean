@@ -147,8 +147,8 @@ $v_k=x_k+y_k\sqrt d=hu^k$: $x_k>0$ for every $k$, and $y_k>0$ exactly when $k\ge
 $k$, $x_{k+1}=(m^2-1)x_k+dm\,y_k$ and $y_{k+1}=m\,x_k+(m^2-1)y_k$. Every pair of positive integers
 $a,b$ with $a^2-db^2=1$ has $b\ge m$.
 
-Source: K. Conrad, [*Pell’s equation, II*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/pelleqn2.pdf),
-Appendix A, Theorem A.1, pp. 12–13. The signed indexing and positive recurrence are derived. -/
+Source: [K. Conrad, *Pell’s equation, II* (Appendix A, Theorem A.1 and proof,
+pp. 12–13)][conradPellII]. The signed indexing and positive recurrence are derived. -/
 public theorem the_single_norm_two_orbit_in_the_orders_of_radicand_m_squared_minus_two
     (m : ℤ) (M : 2 ≤ m) :
     let h : Zsqrtd (m^2-2) := ⟨m,1⟩
