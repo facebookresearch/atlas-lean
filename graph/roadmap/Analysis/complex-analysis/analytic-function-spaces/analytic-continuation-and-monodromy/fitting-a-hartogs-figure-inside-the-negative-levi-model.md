@@ -16,25 +16,32 @@ lies inside $U$, and every holomorphic function on $H$ has a holomorphic extensi
 
 ## Depends on
 
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): each factor of $P$ is an open complex disc. The side and the cap are open subsets of this same product.
-- [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md): the cubic bound means that near zero the absolute value of $E$ is at most a constant times the cube of the Euclidean norm of its arguments.
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the function and its extension are complex differentiable on their respective open sets.
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
+- [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Eventual domination by one constant](../../../asymptotic-analysis/big-o-along-a-filter/eventual-domination-by-one-constant.md)
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
 
-
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): first use the compact side $|z_1|=\lambda$, $z^{\prime}=0$, $|w-is|\le s$ and the compact cap $|z_1|\le\lambda$, $z^{\prime}=0$, $w=is$. On the side $\operatorname{Im}w\ge0$, $|\operatorname{Re}w|\le s$: choose $\lambda$ small and $0<s\le\lambda$ small enough for the chart, so $|E|\le C(2\lambda)^3<\lambda^2/2$. On the cap $|E|\le C|z_1|^3$, so the right-hand side of the model inequality is nonpositive while $\operatorname{Im}w=s>0$. Both compact sets are therefore in $U$.
-- [The distance to a nonempty set vanishes exactly on its closure](../../../../Topology/metric-spaces/distance-to-a-set-vanishes-exactly-on-the-closure.md): the complement of $U$ is closed, so the distance to it is positive at every point of the compact side and cap.
-- [A continuous function attains its minimum on a nonempty compact set](../../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md): that continuous distance has a positive minimum on their union. Take $\epsilon$ small enough compared with the minimum: moving $z_1$ radially to the circle or the closed cap disc, setting $z^{\prime}=0$, and projecting $w$ to the side disc or the cap center moves each coordinate by at most $\epsilon$. Thus the entire open figure stays in $U$.
-- [Identity theorem for holomorphic maps](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): to fill the figure, use the unit coordinates $x=z_1/(\lambda+\epsilon)$, $y=(z^{\prime}/\epsilon,(w-is)/(s+\epsilon))$. Put $a=(\lambda-\epsilon)/(\lambda+\epsilon)$ and $b=\epsilon/(s+\epsilon)$. In the unit product the standard two-block figure $|x|>a$ or $\max_j|y_j|<b$ lies in the image of $H$: its second piece requires more small coordinates than the cap when $n>2$. Extension from this subfigure gives a function on the whole product. It agrees with the original on all of $H$ by the identity theorem, since the side and cap are connected and overlap.
-- [Gluing a Hartogs extension from agreement on the cap](hartogs-figure-polydisc-extension.md)
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md)
+- [A thickening of a compact set stays inside an open set containing it](../../../../Topology/metric-spaces/compact-set-thickening-in-an-open-set.md)
+- [The two-block Hartogs figure](../../several-complex-variables/hartogs-extension-theorem/hartogs-figure/two-block-figure.md)
+- [Holomorphic extension from the figure to the full polydisc](../../several-complex-variables/hartogs-extension-theorem/hartogs-figure/extension-to-the-polydisc.md)
+- [Identity theorem for holomorphic maps](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md)
 
 ## Expansion
 
-Complete the unconditional holomorphic extension from the standard two-block Hartogs figure with one annular coordinate to its full unit polydisc (Lebl, Theorem 2.1.4, pp. 49–50). The inner Cauchy integral must be shown holomorphic on the inner polydisc with the full second block, using the holomorphic kernel and differentiation under the integral in the parameter variables. It must also be shown to equal the given function on the inner cap by the one-variable Cauchy integral formula. These two conclusions give the hypotheses of the gluing lemma. Apply the resulting extension after the indicated translation and scaling, and use the identity theorem to obtain agreement on the entire thicker figure.
+The missing estimates and extension results are:
+
+- A uniform positive margin in the model inequality for some $\lambda,s>0$ on both the side $|z_1|=\lambda$, $z'=0$, $|w-is|\le s$ and the cap $|z_1|\le\lambda$, $z'=0$, $w=is$.
+- A uniform bound tending to zero with $\epsilon$ for the distance from points of $H$ to the union of these two sets.
+- Containment of the two-block figure $H^{1,n-1}_{a,b}$ in the image of $H$ under the coordinatewise normalization of $P$ to the unit polydisc, for $a=(\lambda-\epsilon)/(\lambda+\epsilon)$ and $b=\epsilon/(s+\epsilon)$.
+- Agreement of the extension with the original function on the entire cap $|w-is|<\epsilon$ in $P$, with no further restriction on $z'$.
 
 ## Related topics
 
+- [Gluing a Hartogs extension from agreement on the cap](hartogs-figure-polydisc-extension.md)
 - [Hartogs extension theorem](../../several-complex-variables/hartogs-extension-theorem/hartogs-extension.md): this theorem removes a compact hole. Here the missing part of the figure reaches the boundary of the filled polydisc, so the compact-hole hypothesis is unavailable.
 
 ## Sources
