@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Parity reversals when purchasing extra votes
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.2.3, pp. 22–23. Vadhan uses repeated trials for decision error reduction. These two alternative purchases use unequal reliabilities and are compared after every pilot horizon. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), Foundations and Trends in Theoretical Computer Science, vol. 7, published December 2012 version, §2.2.3, pp. 22–23. Vadhan uses repeated trials for decision error reduction. These two alternative purchases use unequal reliabilities and are compared after every pilot horizon. -/
 
 namespace SpecialistDoubletPilotReversalTest
 open MathlibExt.Probability.SpecialistDoubletPilotReversal

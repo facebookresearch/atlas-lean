@@ -16,7 +16,7 @@ import Mathlib.Tactic
 /-!
 # Parity reversals when purchasing extra votes
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), Foundations and Trends in Theoretical Computer Science, vol. 7, published December 2012 version,
 §2.2.3, pp. 22–23. Vadhan uses repeated trials for decision error reduction. These two alternative
 purchases use unequal reliabilities and are compared after every pilot horizon.
 -/
@@ -31,7 +31,7 @@ odds $t>1$. The last purchase is one independent vote of odds $u$ if `expert` is
 or two independent ordinary votes otherwise. A decision takes the more likely hypothesis
 for each completed transcript. The score omits only the common divisor $2(1+t)^n$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), Foundations and Trends in Theoretical Computer Science, vol. 7, published December 2012 version,
 §2.2.3, pp. 22–23. Vadhan discusses independent repetitions for decision error reduction. The two
 possible follow-up purchases here have different likelihood increments. -/
 noncomputable def score (n : ℕ) (t u : ℝ) (expert : Bool) :=
@@ -47,7 +47,7 @@ $t^2(t+3)/(3t+1)$ lies strictly inside the specified interval. More precisely, a
 clearing the two purchase denominators the even and odd gains are positive multiples
 of the corresponding affine functions of $u$, with multipliers independent of $u$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), Foundations and Trends in Theoretical Computer Science, vol. 7, published December 2012 version,
 §2.2.3, pp. 22–23. Vadhan explains repetition as a means of error reduction. The repeated strict
 preference switches between unequal purchases are derived here. -/
 theorem reversal (m : ℕ) (t : ℝ) (ht : 1 < t) :
