@@ -27,10 +27,11 @@ private theorem bitOK (a b : Bool) : localOK a b ↔ a=false ∨ b=false := by
   cases a <;> cases b <;> unfold localOK <;> decide
 
 /-- **Equilibrium test in path-edge coordinates.** Record an edge as true when its endpoints
-choose different bits. With at least three vertices write the edge string as a first edge,
-a list of internal edges, and a last edge. A vertex pays the count of its disagreeing
-neighbors. Equilibrium permits a tie between staying and flipping. The first vertex's bit
-and this edge string determine all vertex choices, without restricting any edge pattern.
+choose different bits. With at least three vertices write the edge string as a first edge $l$,
+a list $w$ of internal edges, and a last edge $r$. The test asks that the value of $l$ in $\{0,1\}$
+is at most that of its negation, likewise for $r$, and that any two consecutive entries of the
+string $l,w,r$ contain at most as many true entries as false ones. The game itself is
+`IsPureNash`, and its equilibria are counted by `card_isPureNash`.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 4.4.7, p. 88, defines disagreement costs
@@ -44,10 +45,8 @@ private theorem prepend (w : List Bool) : (false::w).IsChain localOK ↔ w.IsCha
   | nil => simp
   | cons x w => simp [List.isChain_cons_cons, bitOK]
 
-/-- **Stable cuts are precisely separated internal edges.** In the binary consensus game
-on a path of $n+3$ vertices, neither terminal edge may disagree and two consecutive internal
-edges may not both disagree. These conditions are necessary and sufficient for stability
-under every single-vertex flip. In particular equally good flips do not disqualify a profile.
+/-- **Characterization of the edge test.** `Equilibrium l w r` holds exactly when $l$ and $r$
+are false and no two consecutive entries of $w$ are both true.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 4.4.7, p. 88, gives the consensus game.
@@ -68,10 +67,11 @@ private def pairBit : List Bool ↪ List Bool := (addBit false).trans (addBit tr
 private theorem addE (b : Bool) (w : List Bool) : addBit b w = b::w := rfl
 private theorem pairE (w : List Bool) : pairBit w = true::false::w := rfl
 
-/-- **Equilibrium cut words.** For a path with $n+3$ vertices this is the finite set of
-possible internal disagreement words of length $n$. The two terminal edges are recorded
-separately and must agree in equilibrium; the arbitrary first vertex bit is not part of the
-word. The empty internal word is included for the three-vertex path.
+/-- **Equilibrium cut words.** `words n` is a finite set of lists of length $n$, built
+recursively: `words 0` holds the empty list, `words 1` holds `[false]` and `[true]`, and
+`words (n + 2)` prefixes `false` to the members of `words (n + 1)` and `true, false` to the
+members of `words n`. By `count`, its members are exactly the lists $w$ of length $n$ with
+`Equilibrium false w false`.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 4.4.7, p. 88, specifies the local game.
@@ -104,11 +104,9 @@ private theorem mem_words (n : ℕ) (w : List Bool) :
         | cons b w => cases b <;>
             simp [addE, pairE, ih, List.isChain_cons_cons, bitOK, prepend]
 
-/-- **Exact path equilibrium count.** Including the independent choice of the first vertex
-bit, the binary path consensus game on $n+3$ vertices has $2F_{n+2}$ pure equilibrium
-profiles, where $F_0=0$ and $F_1=1$. Internal words in the enumeration are exactly the
-stable length-$n$ words; the two color choices are counted separately even for the word
-with no disagreements.
+/-- **Count of the equilibrium edge words.** The members of `words n` are exactly the lists $w$
+of length $n$ with `Equilibrium false w false`, and the product of `{false, true}` with
+`words n` has $2F_{n+2}$ elements, where $F_0=0$ and $F_1=1$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 4.4.7, p. 88, gives binary consensus.
