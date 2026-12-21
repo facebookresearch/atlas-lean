@@ -12,15 +12,11 @@ is arbitrary.
 
 ## Remarks
 
-The source's claims beyond the statement above. Rowland, Bellemare, Dabney, Munos and Teh state: "We consider a Markov
-decision process (MDP) with a finite state space $\mathcal{X}$, a finite action space $\mathcal{A}$, and a transition
-kernel $p : \mathcal{X} \times \mathcal{A} \to \mathscr{P}(\mathbb{R} \times \mathcal{X})$ that defines a joint
-distribution over immediate reward and next state given a current state-action pair." (Section 2.1, p. 2), and they
-take "$\gamma \in [0, 1)$ is the discount factor" (Section 2.2, p. 2). Bellemare, Dabney and Munos state: "We model this
-interaction as a time-homogeneous Markov Decision Process $(\mathcal{X}, \mathcal{A}, R, P, \gamma)$. As usual,
-$\mathcal{X}$ and $\mathcal{A}$ are respectively the state and action spaces, $P$ is the transition kernel
-$P(\cdot \mid x, a)$, $\gamma \in [0, 1]$ is the discount factor, and $R$ is the reward function, which in this work we
-explicitly treat as a random variable." (Section 2, p. 2). A kernel whose reward is independent of the next state is
+The source's claims beyond the statement above. Rowland, Bellemare, Dabney, Munos and Teh (Section 2.1, p. 2;
+Section 2.2, p. 2). Bellemare, Dabney and Munos model the interaction by a time-homogeneous Markov decision process
+$(\mathcal{X}, \mathcal{A}, R, P, \gamma)$, with, in the usual way, state space $\mathcal{X}$, action space
+$\mathcal{A}$, transition kernel $P(\cdot \mid x, a)$ and discount factor $\gamma \in [0, 1]$, the reward function $R$
+being explicitly modelled as random (Section 2, p. 2). A kernel whose reward is independent of the next state is
 treated on the page [Product reward–transition kernels](../law-eq-prod-iff.md).
 
 ## Sources

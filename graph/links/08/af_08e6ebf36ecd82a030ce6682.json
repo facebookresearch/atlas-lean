@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/conjugate-priors/with-density-categorical-seq-kernel.md"}], "id": "af_08e6ebf36ecd82a030ce6682", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bayesian.withDensity_categoricalSeqKernel"}}]}

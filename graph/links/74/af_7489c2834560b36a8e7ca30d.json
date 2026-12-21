@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/rich-lines-and-the-szemer-di-trotter-bound/exists-overlap.md"}], "id": "af_7489c2834560b36a8e7ca30d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.SzemerediTrotter.PlanarSweep.ChargedGap.exists_overlap"}}]}

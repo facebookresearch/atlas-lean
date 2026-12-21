@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/pointwise-modules-of-internal-linear-maps/zero.md"}], "id": "af_c86a1d018c028d9b13cb4659", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ModuleObjCat.IsLinearEvaluation.zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/t-joins-dijoins-and-network-flows/ford-fulkerson-integral-termination.md"}], "id": "af_b7e3e0c193d53b5e571e6b9c", "object": [{"location": {"declaration": "MathlibExt.GraphTheory.FordFulkersonTermination.ford_fulkerson_terminates_integral"}}]}

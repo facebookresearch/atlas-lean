@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pushout-open-complement/is-quotient-map-sum-elim-of-is-pushout.md"}], "id": "af_2caa2088334816593f3e2049", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.isQuotientMap_sumElim_of_isPushout"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/weighted-perfect-numbers/is-sperfect-one-six.md"}], "id": "af_43c32ae9981d10324fcacc9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isSPerfect_one_six"}}]}

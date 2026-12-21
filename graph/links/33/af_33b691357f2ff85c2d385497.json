@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/poisson-point-processes/lintegral-pi-eval.md"}], "id": "af_33b691357f2ff85c2d385497", "object": [{"location": {"declaration": "MathlibExt.Probability.PoissonPointProcess.lintegral_pi_eval"}}]}

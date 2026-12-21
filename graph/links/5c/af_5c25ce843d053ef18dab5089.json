@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/snapshot-model-list-sort-impl/push-pending-run-at-capacity.md"}], "id": "af_5c25ce843d053ef18dab5089", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.pushPendingRun_at_capacity"}}]}

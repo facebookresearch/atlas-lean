@@ -6,7 +6,7 @@ and assume $d(x, y) \le D$ for all $x, y \in X$. For all probability measures $\
 $$W_1(\mu, \nu) \le D \cdot \sup_B |\mu(B) - \nu(B)|,$$
 
 the supremum over measurable sets $B$ being the
-[total variation distance](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+[total variation distance](../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 of this graph.
 
 Proof (the transference plan of Villani's proof of Theorem 6.15): take a Hahn set $S$ for $\mu - \nu$,

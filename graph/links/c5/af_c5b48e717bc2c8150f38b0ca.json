@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/generalized-trace/trace-weight-eq-trace-product.md"}], "id": "af_c5b48e717bc2c8150f38b0ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.Matrix.traceWeight_eq_trace_product"}}]}

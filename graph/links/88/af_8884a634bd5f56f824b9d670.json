@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/replicable-private-and-universal-learning/has-infinite-vcltree-univ.md"}], "id": "af_8884a634bd5f56f824b9d670", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Littlestone.hasInfiniteVCLTree_univ"}}]}

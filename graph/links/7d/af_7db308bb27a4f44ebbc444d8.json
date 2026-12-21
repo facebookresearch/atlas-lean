@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/ell-adic-cohomology/coefficient-map.md"}], "id": "af_7db308bb27a4f44ebbc444d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EllAdicCohomology.coefficientMap"}}]}

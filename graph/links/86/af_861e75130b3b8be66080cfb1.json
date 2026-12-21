@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/log-curves-and-stable-log-maps/log-map-basic-monoids/contact-diagram.md"}], "id": "af_861e75130b3b8be66080cfb1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.LogMapBasicMonoids.ContactDiagram"}}]}

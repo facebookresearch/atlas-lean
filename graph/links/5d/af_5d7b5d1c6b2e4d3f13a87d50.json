@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gale-shapley-algorithm/le-rank-of-rejected.md"}], "id": "af_5d7b5d1c6b2e4d3f13a87d50", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matching.GaleShapley.le_rank_of_rejected"}}]}

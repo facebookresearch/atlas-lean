@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dc-power-flow/unit-voltage-eq-one-of-angle-eq-zero.md"}], "id": "af_2fa27ffee4bd6915dd5de31a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LosslessDCFlowModel.unitVoltage_eq_one_of_angle_eq_zero"}}]}

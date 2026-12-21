@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/car-following-gain/denom-ne-zero-of.md"}], "id": "af_5f62a960413f49f05cb7935d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CarFollowingGain.denom_ne_zero_of"}}]}

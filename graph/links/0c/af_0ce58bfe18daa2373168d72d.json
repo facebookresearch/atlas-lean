@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/fluctuations-and-first-passage/ident-distrib-endpoint-prefix-max.md"}], "id": "af_0ce58bfe18daa2373168d72d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.ReflectedWalk.identDistrib_endpoint_prefixMax"}}]}

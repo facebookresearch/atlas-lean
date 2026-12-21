@@ -30,7 +30,7 @@ $$P_t(\omega) = \Big\{ \int_\Omega p_{t+1}(\omega')\, dm(\omega') : p_{t+1}(\ome
 
 $$V_t(h, \omega) = \min_{m \in P_t(\omega)} \int \sum_{\tau \ge t} \beta^{\tau - t} u(h_\tau)\, dm.$$
 
-Moreover $\beta$ and $P$ are unique and $u$ is unique up to a positive linear transformation.
+Moreover $P$ is unique and $u$ is unique up to a positive linear transformation, and $\beta$ is unique when $T \ge 1$; for $T = 0$ the discount factor does not enter the representation and is not identified. The source states the uniqueness of $\beta$ without the restriction on $T$.
 
 ## Depends on
 
