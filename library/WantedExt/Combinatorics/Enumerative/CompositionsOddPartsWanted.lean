@@ -33,6 +33,7 @@ public import MathlibExt.Combinatorics.Enumerative.CompositionsOddParts
 public import MathlibExt.Combinatorics.Enumerative.CyclicCompositionParity
 public import MathlibExt.NumberTheory.GeneralizedFibonacciPolynomial
 public import MathlibExt.NumberTheory.LucasSequence
+public import MathlibExt.Combinatorics.Enumerative.CyclicCompositionOddCore
 public import MathlibExt.NumberTheory.NStepFibonacciSequence
 public import MathlibExt.NumberTheory.NStepLucasSequence
 public import MathlibExt.Combinatorics.Enumerative.CompositionsOddPartsCompositionCountModOddEq
@@ -117,23 +118,6 @@ public theorem cyclicCompositionCountMod_id_one_zero_three :
   decide
 
 
-/-- Theorem 22: for `n ≥ 1`, with `n_O` the greatest odd divisor of `n` and
-`d*(n) = 2 d(O; 2n) - d(ℕ_[ν]; n)` (the paper's identification of the coefficients of
-`h*(x)`), `d*(n) = d(O; n_O) = (1/n_O)∑_{k ∣ n_O} φ(k) L_{n_O/k}` (`L` the Lucas numbers).
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Theorem 22 (`jis-2024-24.3.6-thm-22`). -/
-public theorem_wanted cyclicCompositionCount_dual_defect_eq {n : ℕ} (hn : 0 < n) :
-    (2 * cyclicCompositionCountMod (setMultiplicity {a | Odd a}) 1 0 (2 * n)
-        - cyclicCompositionCountMod id 1 0 n : ℤ)
-        = cyclicCompositionCountMod (setMultiplicity {a | Odd a}) 1 0
-            (n / 2 ^ n.factorization 2) ∧
-      (cyclicCompositionCountMod (setMultiplicity {a | Odd a}) 1 0 (n / 2 ^ n.factorization 2)
-          : ℚ)
-        = (1 / (n / 2 ^ n.factorization 2 : ℕ) : ℚ)
-          * ∑ k ∈ (n / 2 ^ n.factorization 2).divisors,
-              (Nat.totient k : ℚ) * lucasNumber ((n / 2 ^ n.factorization 2) / k)
 
 end
 
