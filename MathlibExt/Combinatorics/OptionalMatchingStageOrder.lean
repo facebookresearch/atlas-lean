@@ -14,10 +14,11 @@ import Mathlib.Tactic
 /-!
 # Square obstructions to ordered optional pairings
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan considers independent repetitions. The endpoint survey and
-exact switching obstruction for two pairings are local.
--/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, Foundations and Trends in Theoretical Computer Science 7(1–3),
+§2.2.3, Theorem 2.21, p. 22. Vadhan considers independent repetitions. The endpoint survey and exact
+switching obstruction for two pairings are local. -/
 
 @[expose] public section
 
@@ -30,9 +31,11 @@ second pairing $t$. Only the resulting set of named endpoints is recorded, not t
 choices or their probabilities. For disjoint perfect pairings the four outcomes at a
 site are distinct, so the same readout is obtained from two independent fair switches.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan considers independent repetitions of randomized procedures.
-The optional pairing survey is defined here. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, Foundations and Trends in Theoretical Computer Science 7(1–3),
+§2.2.3, Theorem 2.21, p. 22. Vadhan considers independent repetitions of randomized procedures. The
+optional pairing survey is defined here. -/
 def panel {I : Type*} [DecidableEq I] (s t : I → I) (i : I) : Finset I := {i,s i,t i,t (s i)}
 
 private def valid {I : Type*} (s t : I → I) := Function.Involutive s ∧ Function.Involutive t ∧
@@ -98,7 +101,9 @@ orders differ at every site. A coincidence closes the site and its three other e
 into a square on which the two stages can be exchanged independently of everything else.
 No finite-size, connectedness, or transitivity assumption is imposed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, Foundations and Trends in Theoretical Computer Science 7(1–3),
 §2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent choices in repeated randomized
 experiments. The identification criterion for two optional matching stages is proved here. -/
 theorem unique {I : Type*} [DecidableEq I] (s t : I → I) (ss : Function.Involutive s)
