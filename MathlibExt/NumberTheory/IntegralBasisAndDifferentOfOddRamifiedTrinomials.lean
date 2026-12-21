@@ -388,10 +388,10 @@ private lemma discrete (h : ℕ) (x : E h) (X : x ≠ 0) : ∃ k : ℤ, ‖x‖ 
   dsimp only [f]
   rw [norm_smul,V,norm_pow,coeffNorm _ _ nz,zpow_add₀ (qPos h).ne',zpow_natCast]
 
-/-- **An Eisenstein equation for the auxiliary uniformizer.**
-For $n=2h+1$, the polynomial $X^n-3(1-X^2)^h$ is irreducible over $\mathbb Q_3$. This equation is
-derived here. -/
-public theorem the_auxiliary_uniformizer_equation_for_the_odd_ternary_family_is_irreducible
+/-- **Irreducibility of $X^{2h+1}-3(1-X^2)^h$ over $\mathbb Q_3$.**
+For every natural number $h$, the polynomial $X^{2h+1}-3(1-X^2)^h$ is irreducible in
+$\mathbb Q_3[X]$. This is an application of Eisenstein's criterion at the prime $3$. -/
+public theorem irreducible_X_pow_sub_three_mul_one_sub_X_sq_pow
     (h : ℕ) : Irreducible (X ^ (2 * h + 1)-C 3 * (1-X ^ 2) ^ h : ℚ_[3][X]) := irr h
 
 /-- **Integral basis, index and different for $X^n-9X-9$ over $\mathbb Q_3$, $n$ odd.**
@@ -412,7 +412,7 @@ pairing. -/
 public theorem the_integral_basis_and_different_of_the_odd_degree_three_adic_nine_x_plus_nine_family
     (h : ℕ) (H : 0 < h) :
     letI : Fact (Irreducible (X^(2*h+1)-C 3*(1-X^2)^h : ℚ_[3][X])) :=
-      ⟨the_auxiliary_uniformizer_equation_for_the_odd_ternary_family_is_irreducible h⟩
+      ⟨irreducible_X_pow_sub_three_mul_one_sub_X_sq_pow h⟩
     let E := AdjoinRoot (X^(2*h+1)-C 3*(1-X^2)^h : ℚ_[3][X])
       ∃ (α : E) (t : ℝ) (B : Basis (Fin (2 * h + 1)) ℚ_[3] E), 0 < t ∧ t < 1 ∧
         Module.finrank ℚ_[3] E = (2 * h + 1) ∧
