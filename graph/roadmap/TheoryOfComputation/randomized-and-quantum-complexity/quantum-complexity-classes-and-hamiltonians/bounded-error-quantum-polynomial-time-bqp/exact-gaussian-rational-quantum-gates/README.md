@@ -38,5 +38,6 @@
 - [Controlled gates on distinct in-range qubits are well-formed](controlled-gate-well-formed.md)
 - [The five-gate Toffoli construction](toffoli-gates.md)
 - [The five Toffoli gates are well formed](toffoli-gates-well-formed.md)
+- [Basis action of the five encoded Toffoli gates](five-gate-toffoli-basis-action.md)
 - [The Hadamard matrix](hadamard.md)
 - [The encoded phase-shifted Hadamard is a global phase times Hadamard](omega-h-eq-smul-hadamard.md)
