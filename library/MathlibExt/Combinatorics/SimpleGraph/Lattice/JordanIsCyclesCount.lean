@@ -618,9 +618,6 @@ theorem jic_twoSq_isCycles : jic_twoSq_P.G.IsCycles := by
   · exact ⟨4, 6, by decide,
       by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jic_twoSq_rel]⟩
 
-theorem jic_faithfulDiscreteJordan_twoSquares : whc_FaithfulDiscreteJordan jic_twoSq_P :=
-  jic_faithfulDiscreteJordan jic_twoSq_P jic_twoSq_isCycles
-
 end Lattice
 
 end StatMech
