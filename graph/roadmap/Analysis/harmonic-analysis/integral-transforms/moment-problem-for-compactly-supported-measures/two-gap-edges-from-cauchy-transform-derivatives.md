@@ -25,6 +25,10 @@ In particular $l_n<0<r_n$ eventually. Thereafter $c+1/l_n$ increases (non-strict
 
 - [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md): determines a compactly supported measure from all moments; the two convergent bounds here can be formed from finite derivative data.
 
+## Proof depends on
+
+- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+
 ## Expansion
 
 A good expansion links:
