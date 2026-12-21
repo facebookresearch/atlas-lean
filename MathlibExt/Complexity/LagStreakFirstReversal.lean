@@ -33,15 +33,19 @@ private theorem odd_lag_chain_count (n d : ℕ) (pd : 0 < d) :
   rw [form]; change (if l%2=0 then r else d-r)=_
   rcases (show l%2=0 ∨ l%2=1 by omega) with z|z <;> rw [z] <;> simp <;> omega
 
-/-- **Delay divisibility orders disagreement streaks, with a sharp first reversal off the lattice.**
-Compare each bit in an iid binary stream with the bit $d>0$ positions earlier. For the
-same interior nonfair bias $p$ in both experiments, set $v=p(1-p)$. The probability of
-$n$ consecutive disagreements at delay $a$ is at least that at delay $b$ for every $n$
-exactly when $a$ divides $b$. For $a<b$ the first strict advantage for $a$ occurs at
-$n=a+1$. If $a$ does not divide $b$, the first strict advantage for $b$ is at
-$n=2b-(b\bmod a)+1$. The statistic below is the squared streak probability: the adjacent
-comparisons form chains modulo $d$, and a chain of $j$ edges contributes $v^j$ times
-$4v$ if $j$ is odd. The regression counts actual biased bit strings at two different lags.
+/-- **Delay divisibility orders the streak statistic, with a sharp first reversal off the lattice.**
+Let $0<v<1/4$, and for a delay $d>0$ and a horizon $n$ let $w_d(n)$ be the distance from $n$ to
+the nearest multiple of $2d$ and $\mathrm{run}_d(n)=v^n(4v)^{w_d(n)}$. Then
+$\mathrm{run}_b(n)\le\mathrm{run}_a(n)$ for every $n$ exactly when $a$ divides $b$. For $a<b$
+the two agree up to $n=a$ and the first strict advantage for $a$ occurs at $n=a+1$. If $a$ does
+not divide $b$, then $\mathrm{run}_b\le\mathrm{run}_a$ up to $n=2b-(b\bmod a)$, and the first
+strict advantage for $b$ is at $n=2b-(b\bmod a)+1$.
+
+Read with $v=p(1-p)$ for an iid stream of $p$-biased bits, $\mathrm{run}_d(n)$ is the square of
+the probability that $n$ consecutive bits all disagree with the bits $d$ positions earlier (the
+comparisons form chains modulo $d$, and a chain of $j$ edges contributes $v^j$, times $4v$ if
+$j$ is odd); the theorem proves the stated order for $\mathrm{run}$, not this identity. The test
+counts actual biased bit strings at two different lags.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, describes independent finite-coordinate
