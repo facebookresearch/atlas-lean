@@ -21,13 +21,15 @@ namespace InformationTheory
 open Finset
 
 /-- **One fixed-margin test works against every increased success-odds ratio.**
-Two independent binomial counts have group sizes $n,m$ and success odds $u\theta,u$ with
-$u>0$. Conditional on $k$ successes in total, the first count has masses proportional to
-$\binom ni\binom m{k-i}\theta^i$; the common nuisance odds disappear. At a fixed threshold,
-reject for larger counts and randomize at equality with a probability $\gamma\in[0,1]$. No
-randomized test of at most its null size has greater power for any $\theta\ge1$. Size is compared
-without the common null
-normalizer. The support is assumed nonempty and the alternative normalizer positive.
+For $i=0,\dots,k$ let $W_i=\binom ni\binom m{k-i}$, $T_i=W_i\theta^i$ and
+$U_i=W_i(u\theta)^iu^{k-i}$, where $u>0$ and $\theta\ge1$. Then $U_i/\sum_jU_j=T_i/\sum_jT_j$ for
+every $i$. Let $h$ reject when $i>c$ and randomize with probability $\gamma\in[0,1]$ at $i=c$.
+Among all randomized tests $g$ with $\sum_iW_ig_i\le\sum_iW_ih_i$, none has larger
+$\sum_iT_ig_i/\sum_iT_i$ than $h$. Size is compared without the common null normalizer. The
+alternative normalizer $\sum_iT_i$ is assumed positive. Read probabilistically, $U$ is
+proportional to the joint masses of two independent binomial counts with group sizes $n,m$ and
+success odds $u\theta,u$ that total $k$, so the conditional law of the first count given the
+total does not depend on $u$; the theorem proves the identity, not this model.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §14.1, pp. 276–277, formulates testing with one error constrained;
