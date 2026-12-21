@@ -49,12 +49,8 @@ point whose basic neighborhoods contain that point and all but finitely many of 
 prefixes. The resulting space is separable and locally compact Hausdorff. The subspace of
 infinite sequences is closed and discrete, and is not separable in its own topology.
 
-Source: An example of nonhereditary separability is posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §16, Problem 16.5, p. 88; it
-does not prescribe this construction. The classical binary prefix family is that of V. de
-Oliveira Rodrigues, V. dos Santos Ronchim and P. Szeptycki,
+Source: This example of nonhereditary separability is derived here. The classical binary prefix
+family is that of V. de Oliveira Rodrigues, V. dos Santos Ronchim and P. Szeptycki,
 [*Special sets of reals and weak forms of normality on Isbell–Mrówka spaces*](https://arxiv.org/pdf/2112.09830v1),
 (2021), §1, p. 1 (the space), and Definition 2.1, p. 3 (the branches), taking all binary
 sequences. -/

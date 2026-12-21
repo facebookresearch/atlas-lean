@@ -197,11 +197,7 @@ needed.
 Source: Derived here for the classical Isbell–Mrówka construction in
 V. de Oliveira Rodrigues, V. dos Santos Ronchim and P. Szeptycki,
 [*Special sets of reals and weak forms of normality on Isbell–Mrówka spaces*](https://arxiv.org/pdf/2112.09830v1),
-(2021), §1, p. 1. An example of the phenomenon is requested in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §16, Problem 16.5, p. 88,
-which asks only for an example of nonhereditary separability. -/
+(2021), §1, p. 1. The separability criterion for subspaces is derived here. -/
 theorem separable_iff (A : I → Set D) (S : Set (D ⊕ I)) : let _ := topology A
     SeparableSpace S ↔ (L ⁻¹' S).Countable ∧ {i | R i ∈ S ∧ (A i ∩ L ⁻¹' S).Finite}.Countable := by
   let := topology A
