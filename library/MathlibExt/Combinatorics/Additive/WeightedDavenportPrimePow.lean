@@ -179,6 +179,24 @@ private theorem ceilDiv_mul_of_remainder {n β k : ℕ} (hβ : 0 < β) (hk : 0 <
 
 end weightedDavenport_pi_zmod_prime_pow_of_not_dvd
 
+open weightedDavenport_pi_zmod_prime_pow_of_not_dvd in
+/-- **Olson's theorem for abelian $p$-groups.** Let $p$ be a prime, $r \ge 0$ and let
+$e_1, \dots, e_r \ge 1$ be natural numbers. The Davenport constant $D(G) = D_{\{1\}}(G)$ of
+$G = \mathbb{Z}/p^{e_1}\mathbb{Z} \oplus \dots \oplus \mathbb{Z}/p^{e_r}\mathbb{Z}$ is
+$D(G) = 1 + \sum_{i=1}^{r} (p^{e_i} - 1)$. For $r = 0$ the group $G$ is trivial and this reads
+$D(G) = 1$.
+
+Source: Md Ibrahim Molla, *New Families of Weight Sets Yielding Prescribed Weighted Zero-Sum
+Constants*, INTEGERS 26 (2026), Article A89, Theorem 4 (`integers-2026-A89-thm-4`). -/
+public theorem weightedDavenport_one_pi_zmod_prime_pow (p r : ℕ) (hp : p.Prime)
+    (e : Fin r → ℕ) (he : ∀ i, 1 ≤ e i) :
+    weightedDavenport {1} ((i : Fin r) → ZMod (p ^ e i)) =
+      ((1 + ∑ i, (p ^ e i - 1) : ℕ) : ℕ∞) := by
+  have : Fact p.Prime := ⟨hp⟩
+  -- With no scaling, the weight bound is one and the ceilings are the original orders.
+  simpa using weightedDavenport_eq_of_ceilDiv (p := p) (t := 0) (β := 1) (A := {1})
+    e (fun i => Nat.le_of_lt (he i)) (by simp) (by simp) (by simp)
+
 open weightedDavenport_pi_zmod_prime_pow_of_dvd in
 /-- **Weighted Davenport constant of abelian $p$-groups, divisible case.** Let $p$ be a prime,
 let $r \ge 1$, let $e_1 \le e_2 \le \dots \le e_r$ be natural numbers and let

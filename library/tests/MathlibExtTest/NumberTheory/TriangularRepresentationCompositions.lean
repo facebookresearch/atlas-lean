@@ -40,3 +40,13 @@ private lemma degree_two (k : ℤ) :
 example : (sumOfTriangularRepCount 1 2 : ℚ) = 0 := by norm_num [degree_two]
 example : (sumOfTriangularRepCount 0 2 : ℚ) = 0 := by norm_num [degree_two]
 example : (sumOfTriangularRepCount (-1) 2 : ℚ) = 1 := by norm_num [degree_two]
+
+-- The divisors of 2 give d_F(2) = 1 - 2 = -1, so b_2 = -1/2.
+example : triangularLogCoeff 2 * ((2 : ℕ) : ℚ) = -1 := by
+  have h : (∑ d ∈ Nat.divisors 2, (-1 : ℤ) ^ (d - 1) * (d : ℤ)) = -1 := by decide
+  rw [triangularLogCoeff_mul, h]
+  norm_num
+
+-- 3 = 2 · 3 / 2 is the triangular number of index 2, and the coefficient of q^3 is 1.
+example : (Set.ncard {k : ℕ | k * (k + 1) / 2 = 3} : ℤ) = 1 :=
+  (coeff_triangularThetaSeries_ncard 3).symm.trans coeff_triangularThetaSeries_small.2.2.2

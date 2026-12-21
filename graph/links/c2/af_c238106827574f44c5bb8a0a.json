@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pasting-and-interchange/two-factor-naturality-pasting/map-square.md"}], "id": "af_c238106827574f44c5bb8a0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Pseudofunctor.mapSquare"}}]}

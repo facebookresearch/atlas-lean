@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/cek-machine/inj.md"}], "id": "af_1b32a19b42f4bdb35b902b3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.CEKCorrect.inj"}}]}

@@ -1,4 +1,4 @@
 # Circuit Game
 
-A circuit's acceptance game on the canonical encoding of the public statement and
-ciphertext, followed by uniform random inputs. Missing input bits are padded by zeros.
+A circuit's acceptance game on the ciphertext alone, followed by uniform random inputs.
+The statement is not an input. Missing ciphertext bits are padded by zeros.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/exists-unique-lift.md"}], "id": "af_5c87521db168b1a2eb571ddd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreeLattice.existsUnique_lift"}}]}

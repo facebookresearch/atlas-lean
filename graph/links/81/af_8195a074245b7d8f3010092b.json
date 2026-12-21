@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/lamport-clocks/clock-condition.md"}], "id": "af_8195a074245b7d8f3010092b", "object": [{"location": {"declaration": "Cslib.Distributed.LamportClock.clock_condition"}}]}

@@ -13,3 +13,5 @@ Block designs, Steiner systems, pairwise balanced designs and linear spaces, Lat
 - [Snevily's conjecture on Latin transversals](snevily-s-conjecture-on-latin-transversals/README.md)
 - [Counting binary matrices up to cyclic rotations](binary-matrix-rotation-orbit-count.md)
 - [Mann's product criterion for orthogonal Latin squares](mann-product-criterion-for-orthogonal-la.md)
+- [Transversal Parity](four-dvd-card-latin-transversals.md)
+- [Ryser's conjecture on transversals of odd Latin squares](odd-latin-square-transversal/README.md)

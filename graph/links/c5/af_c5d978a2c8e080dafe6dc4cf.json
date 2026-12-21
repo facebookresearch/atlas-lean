@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regret-and-empirical-equilibria/is-correlated-eq-of-subseq-tendsto.md"}], "id": "af_c5d978a2c8e080dafe6dc4cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalDeviations.isCorrelatedEq_of_subseq_tendsto"}}]}

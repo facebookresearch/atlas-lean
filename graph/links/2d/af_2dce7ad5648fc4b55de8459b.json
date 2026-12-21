@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/consensus-from-test-and-set/step-2.md"}], "id": "af_2dce7ad5648fc4b55de8459b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.TestAndSetConsensus.Reachable.step"}}]}

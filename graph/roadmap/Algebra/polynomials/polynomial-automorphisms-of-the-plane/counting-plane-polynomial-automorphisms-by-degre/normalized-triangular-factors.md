@@ -25,10 +25,15 @@ If $n_i=\deg h_i$, then $\deg\varphi=n_1\cdots n_k$. For $k=0$ the expression is
 - [Equality criterion for left cosets of a subgroup](../../../../GroupTheory/group-basics/left-coset-equality-criterion.md), for checking representatives modulo the intersection of the affine and triangular subgroups.
 
 The proof uses the Jung–van der Kulk description of the plane automorphism group recalled by Drensky–Yu (pp. 1–2), the reduced-word lemma for the amalgam (Lemma 1.1), and the leading homogeneous terms in Proposition 1.2.
+- [Left coset representatives in the affine subgroup of plane automorphisms](affine-left-coset-representatives.md)
+- [Left coset representatives in the triangular subgroup of plane automorphisms](triangular-left-coset-representatives.md)
+- [Leading homogeneous pair for a shear with an affine tail](leading-homogeneous-pair-with-affine-tail.md)
+- [Leading homogeneous pair after prepending a normalized shear](leading-homogeneous-pair-after-prepending-a-shear.md)
 
 ## Expansion
 
-Formalize the normalized representatives and the induction on leading terms in Drensky–Yu, Proposition 1.2 (pp. 4–6).
+
+The affine and triangular coset representative lemmas identify the normalized factors. The leading homogeneous pair lemmas give the base case and the induction step for the product of degrees. It remains to state the Jung–van der Kulk amalgam description for the plane and specialize the reduced-word lemma, absorbing the final affine representative and the intersection factor into the affine tail.
 
 ## Related results
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/exists-norm-exp-smul-mul-vec-le.md"}], "id": "af_be2e2c66469986b557da16f4", "object": [{"location": {"declaration": "Matrix.IsHurwitz.exists_norm_exp_smul_mulVec_le"}}]}

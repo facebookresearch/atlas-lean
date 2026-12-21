@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/laser-method-and-tensor-barriers/is-isomorphic.md"}], "id": "af_7b3123ce566f86bdfbccd9a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.AsymptoticSpectrum.IsIsomorphic"}}]}

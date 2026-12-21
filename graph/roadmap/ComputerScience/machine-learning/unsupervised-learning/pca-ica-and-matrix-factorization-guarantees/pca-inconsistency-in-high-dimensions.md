@@ -17,12 +17,12 @@ Reduce to the spiked sample covariance and use the BBP-type characterization of 
 ## Depends on
 
 - [Hotelling's characterization of the principal axes](../../../../Probability/linear-models-multivariate/principal-component-analysis/rayleigh-le-of-orthogonal.md)
-- [Johnstone's Tracy–Widom limit](../../../../Probability/high-dimensional-probability/johnstone-largest-eigenvalue-tracy-widom.md)
+- [Johnstone's Tracy–Widom limit](../../../../Probability/high-dimensional-probability/random-matrices/johnstone-largest-eigenvalue-tracy-widom.md)
 
 ## Proof depends on
 
 - [Hotelling's characterization of the principal axes](../../../../Probability/linear-models-multivariate/principal-component-analysis/rayleigh-le-of-orthogonal.md)
-- [Johnstone's Tracy–Widom limit](../../../../Probability/high-dimensional-probability/johnstone-largest-eigenvalue-tracy-widom.md)
+- [Johnstone's Tracy–Widom limit](../../../../Probability/high-dimensional-probability/random-matrices/johnstone-largest-eigenvalue-tracy-widom.md)
 
 ## Sources
 

@@ -21,7 +21,6 @@ example : ((1 : ℝ) / 4 = 1 / 4) ∧ ((1 / 2 : ℝ) / 2 = 1 / 4) := by
   let share (_ : Bool) : ℝ := 1 / 2
   have h := mixer_splitter_balances inlet feed share
     (by intro i s; cases i <;> cases s <;> norm_num [inlet, feed])
-    (by intro s; cases s <;> norm_num [feed])
     (by intro k; norm_num [share]) (by norm_num [share, Fintype.sum_bool])
   have hm := h.2.1 (by norm_num [inlet, feed, Fintype.sum_bool])
   have hs := h.2.2.2 true (by norm_num [share, feed, Fintype.sum_bool])

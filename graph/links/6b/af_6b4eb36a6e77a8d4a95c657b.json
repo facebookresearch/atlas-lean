@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/finite-root-stacks/native-root-family-line-maps/inverse-image-line.md"}], "id": "af_6b4eb36a6e77a8d4a95c657b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NativeRootFamilyLineMaps.inverseImageLine"}}]}

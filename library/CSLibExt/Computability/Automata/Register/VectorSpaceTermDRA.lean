@@ -700,45 +700,6 @@ theorem orbitFinite_nerodeClass_of_linearTermDRA_vecF2 {S : Type*}
 
 /-! ### Split theorem for complementary `LinearTermRA`s over `(𝔽₂^(ℕ), +, 0)` -/
 
-private theorem supports_configLang_linearTerm {S Q : Type*} {r : ℕ}
-    (A : LinearTermRA S Q r) (c : Config Q VecF2 r) :
-    MulAction.Supports VecF2Aut (c.atoms : Set VecF2) (DataWord.ofLang (A.configLang c)) := by
-  intro g hg
-  have hgc : g • c = c := Config.ext rfl (funext fun i => by
-    change Option.map (g • ·) (c.regs i) = c.regs i
-    cases h : c.regs i with
-    | none => rfl
-    | some a =>
-      have ha : a ∈ c.atoms := Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ i, by simp [h]⟩
-      exact congrArg some (hg (Finset.mem_coe.mpr ha)))
-  have h1 := A.configLang_smul g c
-  rw [hgc] at h1
-  exact (DataWord.smul_ofLang g (A.configLang c)).trans (congrArg DataWord.ofLang h1.symm)
-
-private def configLinearTermFSSet {S Q : Type*} {r : ℕ}
-    (A : LinearTermRA S Q r) (c : Config Q VecF2 r) :
-    DclFSSet VecF2Aut VecF2 (DataWord S VecF2) where
-  carrier := DataWord.ofLang (A.configLang c)
-  finiteSupport := ⟨c.atoms, supports_configLang_linearTerm A c⟩
-
-private theorem configLinearTermFSSet_smul {S Q : Type*} {r : ℕ}
-    (A : LinearTermRA S Q r) (g : VecF2Aut) (c : Config Q VecF2 r) :
-    configLinearTermFSSet A (g • c) = g • configLinearTermFSSet A c := by
-  ext w
-  change w ∈ DataWord.ofLang (A.configLang (g • c)) ↔ w ∈ g • DataWord.ofLang (A.configLang c)
-  rw [A.configLang_smul, DataWord.smul_ofLang]
-
-private theorem card_clSupp_configLinearTermFSSet_le {S Q : Type*} {r : ℕ}
-    (A : LinearTermRA S Q r) (c : Config Q VecF2 r) :
-    (VecF2.modClosureSystem_vecF2.clSupp (configLinearTermFSSet A c)).card ≤ 2 ^ r := by
-  have hsup : MulAction.Supports VecF2Aut (c.atoms : Set VecF2) (configLinearTermFSSet A c) :=
-    DclFSSet.supports_iff_carrier.mpr (supports_configLang_linearTerm A c)
-  have hsub := VecF2.modClosureSystem_vecF2.clSupp_subset_cl hsup
-  calc (VecF2.modClosureSystem_vecF2.clSupp (configLinearTermFSSet A c)).card
-      ≤ (VecF2.addSpan c.atoms).card := Finset.card_le_card hsub
-    _ ≤ 2 ^ c.atoms.card := VecF2.card_addSpan_le c.atoms
-    _ ≤ 2 ^ r := Nat.pow_le_pow_right (by decide) c.card_atoms_le
-
 /-- Let $A$ and $B$ be `LinearTermRA`s with finite state types $Q_1$, $Q_2$ and $r_1$, $r_2$
 registers, such that the language of $B$ is the complement of the language of $A$. Then the
 Myhill–Nerode quotient of the language of $A$ has at most
@@ -750,131 +711,11 @@ theorem hasAtMostOrbits_nerodeClass_of_complementary_linearTermNras_vecF2
     (hcompl : B.language = A.languageᶜ) :
     HasAtMostOrbits VecF2Aut
       (Set.univ : Set (DataNerodeClass A.language A.language_equivariant))
-      (vecF2NerodeOrbitBound (Nat.card Q₁) r₁ (Nat.card Q₂) r₂) := by
-  classical
-  let L := A.language
-  have hL_eqv := A.language_equivariant
-  have hLc_eqv : IsEquivariantLang VecF2Aut Lᶜ := hcompl ▸ B.language_equivariant
-  let cfgToFS : Config Q₁ VecF2 r₁ ⊕ Config Q₂ VecF2 r₂ →
-      DclFSSet VecF2Aut VecF2 (DataWord S VecF2)
-    | .inl c => configLinearTermFSSet A c
-    | .inr c => configLinearTermFSSet B c
-  have hcfg_eqv : ∀ (g : VecF2Aut) (c : Config Q₁ VecF2 r₁ ⊕ Config Q₂ VecF2 r₂),
-      cfgToFS (g • c) = g • cfgToFS c := by
-    intro g c; cases c with
-    | inl c => exact configLinearTermFSSet_smul A g c
-    | inr c => exact configLinearTermFSSet_smul B g c
-  let ℱ := Set.range cfgToFS
-  have hℱinv : ∀ g : VecF2Aut, ∀ {F}, F ∈ ℱ → g • F ∈ ℱ := by
-    rintro g _ ⟨c, rfl⟩; exact ⟨g • c, hcfg_eqv g c⟩
-  have hCorb : HasAtMostOrbits VecF2Aut
-      (Set.univ : Set (Config Q₁ VecF2 r₁ ⊕ Config Q₂ VecF2 r₂))
-      (vecF2ConfigOrbitBound (Nat.card Q₁) r₁ + vecF2ConfigOrbitBound (Nat.card Q₂) r₂) := by
-    have hsum := (hasAtMostOrbits_config_vecF2 Q₁ r₁).sum (hasAtMostOrbits_config_vecF2 Q₂ r₂)
-    have huniv : (Sum.inl '' (Set.univ : Set (Config Q₁ VecF2 r₁)) ∪
-        Sum.inr '' (Set.univ : Set (Config Q₂ VecF2 r₂))) = Set.univ := by
-      ext c; cases c <;> simp
-    rwa [huniv] at hsum
-  have hℱorb : HasAtMostOrbits VecF2Aut ℱ
-      (vecF2ConfigOrbitBound (Nat.card Q₁) r₁ + vecF2ConfigOrbitBound (Nat.card Q₂) r₂) := by
-    simpa [ℱ, Set.image_univ] using hCorb.image hcfg_eqv
-  have hℱdim : ∀ F ∈ ℱ, (VecF2.modClosureSystem_vecF2.clSupp F).card ≤ 2 ^ max r₁ r₂ := by
-    rintro _ ⟨c, rfl⟩
-    cases c with
-    | inl c =>
-      exact (card_clSupp_configLinearTermFSSet_le A c).trans
-        (Nat.pow_le_pow_right (by decide) (le_max_left r₁ r₂))
-    | inr c =>
-      exact (card_clSupp_configLinearTermFSSet_le B c).trans
-        (Nat.pow_le_pow_right (by decide) (le_max_right r₁ r₂))
-  have hSplitsOrb := VecF2.modClosureSystem_vecF2.hasAtMostOrbits_splits hℱinv hℱorb hℱdim
-  have hwordSplit : ∀ v : List (S × VecF2),
-      IsSplit (DclFSSet.carrier '' ℱ)
-        (DataWord.ofLang (L.leftQuotient v)) (DataWord.ofLang (Lᶜ.leftQuotient v)) := by
-    intro v
-    have hdisj : Disjoint (DataWord.ofLang (L.leftQuotient v))
-        (DataWord.ofLang (Lᶜ.leftQuotient v)) :=
-      Set.disjoint_left.mpr fun _ hw₁ hw₂ => hw₂ hw₁
-    have hcov : DataWord.ofLang (L.leftQuotient v) ∪ DataWord.ofLang (Lᶜ.leftQuotient v) =
-        Set.univ := by
-      ext w; simp only [Set.mem_union, DataWord.mem_ofLang, Language.mem_leftQuotient,
-        Set.mem_univ, iff_true]; exact Classical.em _
-    have hAfin := A.reachable_finite v
-    have hBfin := B.reachable_finite v
-    refine ⟨hcov, hdisj, ?_, ?_⟩
-    · refine ⟨hAfin.toFinset.image fun c => DataWord.ofLang (A.configLang c), ?_, ?_⟩
-      · intro K hK
-        obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hK)
-        exact ⟨configLinearTermFSSet A c, ⟨Sum.inl c, rfl⟩, rfl⟩
-      · ext w
-        rw [DataWord.mem_ofLang]
-        have hq := congrArg (w.toList ∈ ·) (A.leftQuotient_language v)
-        change (w.toList ∈ L.leftQuotient v) =
-          (w.toList ∈ ⋃ c ∈ A.reachable v, (A.configLang c : Set (List (S × VecF2)))) at hq
-        rw [hq]
-        exact ⟨fun hw => by
-            obtain ⟨_, hK, hwK⟩ := Set.mem_iUnion₂.mp hw
-            obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hK
-            exact Set.mem_iUnion₂.mpr ⟨c, hAfin.mem_toFinset.mp hc, hwK⟩,
-          fun hw => by
-            obtain ⟨c, hc, hwc⟩ := Set.mem_iUnion₂.mp hw
-            exact Set.mem_iUnion₂.mpr ⟨DataWord.ofLang (A.configLang c),
-              Finset.mem_image_of_mem _ (hAfin.mem_toFinset.mpr hc), hwc⟩⟩
-    · refine ⟨hBfin.toFinset.image fun c => DataWord.ofLang (B.configLang c), ?_, ?_⟩
-      · intro K hK
-        obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hK)
-        exact ⟨configLinearTermFSSet B c, ⟨Sum.inr c, rfl⟩, rfl⟩
-      · ext w
-        rw [← hcompl, DataWord.mem_ofLang]
-        have hq := congrArg (w.toList ∈ ·) (B.leftQuotient_language v)
-        change (w.toList ∈ B.language.leftQuotient v) =
-          (w.toList ∈ ⋃ c ∈ B.reachable v, (B.configLang c : Set (List (S × VecF2)))) at hq
-        rw [hq]
-        exact ⟨fun hw => by
-            obtain ⟨_, hK, hwK⟩ := Set.mem_iUnion₂.mp hw
-            obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hK
-            exact Set.mem_iUnion₂.mpr ⟨c, hBfin.mem_toFinset.mp hc, hwK⟩,
-          fun hw => by
-            obtain ⟨c, hc, hwc⟩ := Set.mem_iUnion₂.mp hw
-            exact Set.mem_iUnion₂.mpr ⟨DataWord.ofLang (B.configLang c),
-              Finset.mem_image_of_mem _ (hBfin.mem_toFinset.mpr hc), hwc⟩⟩
-  let toSplit : DataNerodeClass L hL_eqv →
-      Set (DataWord S VecF2) × Set (DataWord S VecF2) := fun q =>
-    Quotient.lift (s := nerodeSetoid L)
-      (fun v => (DataWord.ofLang (L.leftQuotient v), DataWord.ofLang (Lᶜ.leftQuotient v)))
-      (fun u v huv => by
-        have h1 : L.leftQuotient u = L.leftQuotient v := huv
-        have h2 : Lᶜ.leftQuotient u = Lᶜ.leftQuotient v := by
-          ext z; exact not_congr ((nerodeRel_iff.mp huv) z)
-        exact Prod.ext (congrArg DataWord.ofLang h1) (congrArg DataWord.ofLang h2))
-      q.toNerode
-  have htoSplit_eqv : ∀ (g : VecF2Aut) (q : DataNerodeClass L hL_eqv),
-      toSplit (g • q) = g • toSplit q := by
-    rintro g ⟨q⟩
-    induction q using Quotient.inductionOn with
-    | _ v =>
-      have hleft : ∀ (K : Language (S × VecF2)),
-          IsEquivariantLang VecF2Aut K →
-          DataWord.ofLang (K.leftQuotient (actWord g v)) =
-            g • DataWord.ofLang (K.leftQuotient v) := by
-        intro K hK; ext w
-        rw [Set.mem_smul_set_iff_inv_smul_mem, DataWord.mem_ofLang, DataWord.mem_ofLang,
-          Language.mem_leftQuotient, Language.mem_leftQuotient]
-        have h := isEquivariantLang_iff.mp hK g⁻¹ (actWord g v ++ w.toList)
-        simpa [actWord_append, actWord_inv_cancel] using h.symm
-      exact Prod.ext (hleft L hL_eqv) (hleft Lᶜ hLc_eqv)
-  have htoSplit_inj : Set.InjOn toSplit (Set.univ : Set (DataNerodeClass L hL_eqv)) := by
-    rintro ⟨q₁⟩ _ ⟨q₂⟩ _ hEq
-    induction q₁ using Quotient.inductionOn with
-    | _ v₁ =>
-      induction q₂ using Quotient.inductionOn with
-      | _ v₂ =>
-        exact DataNerodeClass.ext (Quotient.sound
-          (DataWord.ofLang_injective (congrArg Prod.fst hEq)))
-  exact hSplitsOrb.of_injOn htoSplit_eqv (fun ⟨q⟩ _ => by
-      induction q using Quotient.inductionOn with
-      | _ v => exact hwordSplit v)
-    htoSplit_inj (fun _ _ _ => Set.mem_univ _)
+      (vecF2NerodeOrbitBound (Nat.card Q₁) r₁ (Nat.card Q₂) r₂) :=
+  hasAtMostOrbits_nerodeClass_of_configLang_cover_vecF2 A.language_equivariant
+    A.configLang A.configLang_smul B.configLang B.configLang_smul
+    A.reachable A.reachable_finite B.reachable B.reachable_finite
+    A.leftQuotient_language (fun v => by rw [← hcompl]; exact B.leftQuotient_language v)
 
 theorem orbitFinite_nerodeClass_of_linearTermNra_and_coNra_vecF2 {S : Type*}
     {L : Language (S × VecF2)}

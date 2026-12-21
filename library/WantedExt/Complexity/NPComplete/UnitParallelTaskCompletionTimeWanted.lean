@@ -50,9 +50,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states membership in `Cslib.Complexity.NP`. The other half of NP-completeness,
+`satDec_polyManyOneRed_unitParallelTaskCompletionTime`, is proved in
+`CSLibExt.Complexity.NPComplete.UnitParallelTaskCompletionTimeHardness`.
 -/
 
 /-- **UNIT-TIME PARALLEL-TASK SCHEDULING with total completion time bound (`P|sizeⱼ, pⱼ = 1|∑ Cⱼ`)
@@ -60,14 +60,5 @@ belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
 time. -/
 public theorem_wanted unitParallelTaskCompletionTime_mem_NP :
     unitParallelTaskCompletionTimeDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to UNIT-TIME PARALLEL-TASK SCHEDULING with total completion time bound
-(`P|sizeⱼ, pⱼ = 1|∑ Cⱼ`).** The reduction is polynomial-time and preserves the decision on every
-bit string.
-
-For the underlying NP-hardness result: Drozdowski and Dell'Olmo (2000). -/
-public theorem_wanted satDec_polyManyOneRed_unitParallelTaskCompletionTime :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec unitParallelTaskCompletionTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitParallelTaskCompletionTime

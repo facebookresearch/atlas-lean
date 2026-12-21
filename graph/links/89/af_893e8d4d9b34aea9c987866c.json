@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/bit-stream/to-bits-be-to-uint8.md"}], "id": "af_893e8d4d9b34aea9c987866c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UInt8.toBitsBE_toUInt8"}}]}

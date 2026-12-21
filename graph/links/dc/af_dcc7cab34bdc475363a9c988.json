@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/oeis-a113609/is-prime-power-or-one.md"}], "id": "af_dcc7cab34bdc475363a9c988", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA113609Wanted.IsPrimePowerOrOne"}}]}

@@ -84,6 +84,17 @@ Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Section 1.
 public noncomputable def multiplePolylogStar (k : List ℕ) : ℝ⟦X⟧ :=
   mk (multiplePolylogStarCoeffRev k.reverse)
 
+/-- **Depth-one non-strict multiple polylogarithm.** For all natural numbers $a$ and $m$, the
+coefficient of $z^m$ in the non-strict multiple polylogarithm $\mathrm{Li}^{\star}_{(a)}(z)$ is
+$1/m^a$, with the conventions $0^0 = 1$ and $1/0 = 0$. In particular
+$\mathrm{Li}^{\star}_{(a)}(z) = \sum_{m \ge 1} z^m / m^a$ for $a \ge 1$.
+
+Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
+Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Section 1. -/
+public theorem coeff_multiplePolylogStar_singleton (a m : ℕ) :
+    coeff m (multiplePolylogStar [a]) = 1 / (m : ℝ) ^ a := by
+  simp [multiplePolylogStar, multiplePolylogStarCoeffRev, Finset.sum_ite_eq']
+
 /-- **Hoffman dual on reversed lists.** The auxiliary map $R$ on finite lists
 $l = (l_1, \dots, l_m)$ of natural numbers is defined recursively by: $R(()) = ()$; $R(l) = ()$
 if $l_1 = 0$; $R((1)) = (1)$; if $l_1 = 1$ and $m \ge 2$, then $R(l)$ is $R((l_2, \dots, l_m))$
@@ -119,6 +130,15 @@ Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
 Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Section 2. -/
 public def hoffmanDual (k : List ℕ) : List ℕ :=
   (hoffmanDualRev k.reverse).reverse
+
+/-- **Small values of the Hoffman dual.** The Hoffman dual index satisfies $(1)^\vee = (1)$,
+$(3)^\vee = (1, 1, 1)$ and $(1, 2)^\vee = (2, 1)$.
+
+Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
+Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Section 2. -/
+public theorem hoffmanDual_small_values :
+    hoffmanDual [1] = [1] ∧ hoffmanDual [3] = [1, 1, 1] ∧ hoffmanDual [1, 2] = [2, 1] := by
+  decide
 
 namespace multiPolyBernoulliStar_duality
 

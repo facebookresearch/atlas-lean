@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cofibration-retraction/exists-cylinder-retraction.md"}], "id": "af_f99bc11d9a8616affe2ccfae", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Set.HasHomotopyExtensionProperty.exists_cylinder_retraction"}}]}

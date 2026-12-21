@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/take-set.md"}], "id": "af_277244514b4be0038bf094a3", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.take_set"}}]}
