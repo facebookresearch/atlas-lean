@@ -18,6 +18,7 @@ public import MathlibExt.Combinatorics.Additive.LargeSumFreeSets
 public import MathlibExt.Combinatorics.Additive.MaximalDistinctSumFreeSets
 public import MathlibExt.Combinatorics.SimpleGraph.MaximalIndependentSets
 public import MathlibExt.GroupTheory.FiniteAbelian.SubgroupCount
+public import MathlibExt.Combinatorics.Additive.SumFreeAbelianGroupsLargestSumFreeCardUnivEq
 
 /-!
 # Sum-free sets in abelian groups
@@ -30,6 +31,10 @@ independent sets in graphs are in `MathlibExt.Combinatorics.SimpleGraph.MaximalI
 
 A *Schur triple* is `x + y = z`; it is *distinct* when `x, y, z` are pairwise distinct. The
 paper's decompositions `G = ℤ_{2^{α₁}} ⊕ … ⊕ K` are written as explicit products.
+
+Proved and moved to
+`MathlibExt.Combinatorics.Additive.SumFreeAbelianGroupsLargestSumFreeCardUnivEq`:
+`largestSumFreeCard_univ_eq`.
 -/
 
 namespace MetaMathlibExt
@@ -80,26 +85,6 @@ public theorem isTypeOneGroup_iff (G : Type*) [Fintype G] (p : ℕ) :
     IsTypeOneGroup G p ↔ p.Prime ∧ p % 3 = 2 ∧ p ∣ Fintype.card G ∧
       ∀ q : ℕ, q.Prime → q % 3 = 2 → q ∣ Fintype.card G → p ≤ q :=
   Iff.rfl
-
-/-- **Diananda–Yap and Green–Ruzsa theorem.** Let $G$ be a finite abelian group of order $n$, and
-let $\mu(G)$ be the largest size of a sum-free subset of $G$. If $G$ is of type $\mathrm{I}(p)$
-for a natural number $p$, then $\mu(G) = n\left(\frac{1}{3} + \frac{1}{3p}\right)$. If no prime
-$q \equiv 2 \pmod 3$ divides $n$ and $3 \mid n$ (type $\mathrm{II}$), then $\mu(G) = n/3$. If no
-prime $q \equiv 2 \pmod 3$ divides $n$ and $3 \nmid n$ (type $\mathrm{III}$), then
-$\mu(G) = n\left(\frac{1}{3} - \frac{1}{3m}\right)$, where $m$ is the exponent of $G$.
-
-The paper quotes this result from Diananda–Yap and Green–Ruzsa.
-
-Source: Nathanaël Hassler and Andrew Treglown, *Notes on Sum-Free Sets in Abelian Groups*,
-INTEGERS 26 (2026), Article A97, Theorem 1 (`integers-2026-A97-thm-1`), with Definition 1. -/
-public theorem_wanted largestSumFreeCard_univ_eq {G : Type*} [AddCommGroup G] [Fintype G] :
-    (∀ p, IsTypeOneGroup G p →
-      (largestSumFreeCard (Set.univ : Set G) : ℚ) = Fintype.card G * (1 / 3 + 1 / (3 * p))) ∧
-    ((∀ q : ℕ, q.Prime → q % 3 = 2 → ¬ q ∣ Fintype.card G) → 3 ∣ Fintype.card G →
-      (largestSumFreeCard (Set.univ : Set G) : ℚ) = Fintype.card G / 3) ∧
-    ((∀ q : ℕ, q.Prime → q % 3 = 2 → ¬ q ∣ Fintype.card G) → ¬ 3 ∣ Fintype.card G →
-      (largestSumFreeCard (Set.univ : Set G) : ℚ) =
-        Fintype.card G * (1 / 3 - 1 / (3 * AddMonoid.exponent G)))
 
 /-- **Container lemma.** For every real $\delta > 0$ there is a natural number $n_0$ such that
 every finite abelian group $G$ of order $n \ge n_0$ has a family $\mathcal{F}$ of subsets of $G$
