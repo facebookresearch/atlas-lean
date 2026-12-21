@@ -54,14 +54,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted partiallyOrderedKnapsack_mem_NP :
     partiallyOrderedKnapsackDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to PARTIALLY ORDERED KNAPSACK.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-Underlying hardness: Johnson and Niemi (1983), as stated in Kolliopoulos and Steiner,
-*Partially-ordered knapsack and applications to scheduling*, §1, the paragraph stating that
-partially ordered knapsack is strongly NP-complete even when the partial order is bipartite. -/
-public theorem_wanted satDec_polyManyOneRed_partiallyOrderedKnapsack :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec partiallyOrderedKnapsackDec
-
 end MetaMathlibExt.Complexity.NPComplete.PartiallyOrderedKnapsack
