@@ -819,7 +819,7 @@ The ratios $|J_n|/|S_n|=1,2,4$ occur at 175, 276 and 60 moduli respectively. The
 refine the exercise asking for a positive Jacobi symbol on a nonsquare.
 
 Source: The underlying problem is posed as an exercise in William Stein,
-*Elementary Number Theory: Primes, Congruences, and Secrets*,
+*Elementary Number Theory: Primes, Congruences, and Secrets*, version of January 23, 2017,
 [Exercise 4.9(a,b), p. 91](https://wstein.org/ent/ent.pdf#page=98). -/
 public theorem positive_jacobi_symbols_on_nonsquares_through_modulus_1023 :
     (∀ i:I,squares i ⊆ positive i) ∧ (∀ z:Fin 3,(Finset.univ.filter (fun i:I =>
