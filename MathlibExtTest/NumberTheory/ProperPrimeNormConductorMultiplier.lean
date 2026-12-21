@@ -14,7 +14,7 @@ import MathlibExt.NumberTheory.ProperPrimeNormConductorMultiplier
 
 -- The conductor-one order really is the maximal order.
 example (K : Type*) [Field K] [NumberField K] :
-    MetaMathlibExt.cmConductorOrder K 1 = ⊤ := by
+    ((NumberField.orderOfConductor K 1).comap (integralClosure ℤ K).val).toSubring = ⊤ := by
   apply top_unique
   intro x _
-  exact ⟨0,x,by simp⟩
+  exact ⟨0,x,x.2,by simp⟩

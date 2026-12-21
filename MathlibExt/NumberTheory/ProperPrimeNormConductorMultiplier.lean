@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.NumberField.QuadraticUnitsModConductor
 public import Mathlib.RingTheory.IntegralClosure.IsIntegral.AlmostIntegral
+public import MathlibExt.NumberTheory.NumberField.OrderOfConductor
 import Mathlib.Data.ZMod.QuotientGroup
 import Mathlib.Tactic
 
@@ -27,8 +28,9 @@ open NumberField Ideal Module UniqueFactorizationMonoid
 open scoped nonZeroDivisors
 noncomputable section
 
-/-- The order obtained by adding the integers to the conductor multiple of the maximal order. -/
-@[expose] public def cmConductorOrder (K : Type*) [Field K] [NumberField K] (f : ℕ) :
+-- `ℤ + f𝒪_K` as a subring of `𝒪_K`; `conductorOrder_eq` identifies it with
+-- `NumberField.orderOfConductor K f` pulled back to `𝒪_K`.
+private def conductorOrder (K : Type*) [Field K] (f : ℕ) :
     Subring (integralClosure ℤ K) where
   carrier := {x | ∃ z : ℤ, ∃ y, x=z+(f:integralClosure ℤ K)*y}
   one_mem' := ⟨1,0,by simp⟩
@@ -40,7 +42,18 @@ noncomputable section
     exact ⟨z*w,z*v+w*y+f*y*v,by push_cast; ring⟩
 
 private abbrev S (K : Type*) [Field K] := integralClosure ℤ K
-private abbrev O (K : Type*) [Field K] [NumberField K] := cmConductorOrder K
+private abbrev O (K : Type*) [Field K] := conductorOrder K
+
+private lemma conductorOrder_eq (K : Type*) [Field K] [NumberField K] (f : ℕ) :
+    conductorOrder K f =
+      ((NumberField.orderOfConductor K f).comap (integralClosure ℤ K).val).toSubring := by
+  ext x
+  change (∃ z : ℤ, ∃ y, x=z+(f:integralClosure ℤ K)*y) ↔
+    (x : K) ∈ NumberField.orderOfConductor K f
+  rw [NumberField.mem_orderOfConductor]
+  constructor
+  · rintro ⟨z,y,rfl⟩; exact ⟨z,y,y.2,by simp⟩
+  · rintro ⟨z,y,hy,e⟩; exact ⟨z,⟨y,hy⟩,Subtype.ext (by simpa using e)⟩
 private abbrev idx {R : Type*} [CommRing R] (I : Ideal R) := Nat.card (R ⧸ I)
 private abbrev indexP (R : Type*) [CommRing R] (p : ℕ) := {I : Ideal R // idx I = p}
 
@@ -67,9 +80,11 @@ private def residueEquiv (R : Type*) [CommRing R] {p : ℕ} (hp : p.Prime) :
 
 variable {K : Type*} [Field K] [NumberField K]
 private def scaled (f : ℕ) (x : S K) : O K f := ⟨f*x,0,x,by simp⟩
+omit [NumberField K] in
 private lemma scaled_mul (f : ℕ) (x y : S K) :
     scaled f x * scaled f y = (f:O K f) * scaled f (x*y) := by
   apply Subtype.ext; dsimp [scaled]; ring
+omit [NumberField K] in
 private lemma scaled_coe (f : ℕ) (x : O K f) : scaled f (x:S K)=(f:O K f)*x := rfl
 private def restriction {p f : ℕ} (hp : p.Prime) (good : ¬ p ∣ f) :
     (S K →+* ZMod p) ≃ (O K f →+* ZMod p) := by
@@ -98,10 +113,9 @@ private def restriction {p f : ℕ} (hp : p.Prime) (good : ¬ p ∣ f) :
     rw [scaled_coe,map_mul,map_natCast]; field_simp
 
 /-- The ambient field elements carrying the given integral ideal into itself by multiplication. -/
-public def cmIdealMultiplier {K : Type*} [Field K] [NumberField K] {f : ℕ}
-    (I : Ideal (cmConductorOrder K f)) : Set K := {x | ∀ i : I, ∃ j : I,
-      x * (((i : cmConductorOrder K f) : integralClosure ℤ K) : K) =
-        (((j : cmConductorOrder K f) : integralClosure ℤ K) : K)}
+public def cmIdealMultiplier {K : Type*} [Field K] {R : Subring (integralClosure ℤ K)}
+    (I : Ideal R) : Set K := {x | ∀ i : I, ∃ j : I,
+      x * (((i : R) : integralClosure ℤ K) : K) = (((j : R) : integralClosure ℤ K) : K)}
 private def carrierK (f : ℕ) : Set K := (fun y : S K ↦ (y:K)) '' (O K f : Set (S K))
 private lemma proper_good {p f : ℕ} (hp : p.Prime) (good : ¬ p ∣ f) (I : indexP (O K f) p) :
     cmIdealMultiplier I.1 = carrierK f := by
@@ -241,23 +255,12 @@ private lemma badCase {p g : ℕ} (hp : p.Prime) (gp : 0 < g) (basis : Basis (Fi
       linear_combination vv⟩
     exact hp.not_dvd_one (by exact_mod_cast dv)
 
-/-- **Proper prime-norm ideals in a quadratic order, and the multiplier at a conductor prime.**
-At a good prime contraction is a bijection and all the ideals counted are proper. At a bad
-prime the unique prime-norm ideal has as multiplier exactly the order of conductor $f/p$.
-Here $\mathcal O=\mathbb Z+f\mathcal O_K$ is the order of conductor $f$ in a quadratic field $K$,
-and $p$ is prime. The result also holds in the real quadratic case. The good-prime count uses the
-maximal order's splitting sign.
-
-Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 22,
-Lemma 22.6 and Corollary 22.7, pp. 5–6, <https://math.mit.edu/classes/18.783/2019/LectureNotes22.pdf#page=5>.
-The multiplier identification is derived here. The splitting of $p$ in $\mathcal O_K$ is taken as
-known. -/
-public theorem quadratic_order_proper_prime_norm_ideals_and_conductor_multiplier
+private theorem main_aux
     (K : Type*) [Field K] [NumberField K] (rank : Module.finrank ℚ K = 2)
     (basis : Basis (Fin 2) ℤ (integralClosure ℤ K)) (first : basis 0 = 1)
     {f p : ℕ} (hf : 0 < f) (hp : p.Prime) :
     let S := integralClosure ℤ K
-    let R := cmConductorOrder K f
+    let R := conductorOrder K f
     let ideals := {I : Ideal R // Nat.card (R ⧸ I) = p}
     (¬p ∣ f → (∃ e : {J : Ideal S // Nat.card (S ⧸ J) = p} ≃ ideals,
       ∀ J, (e J).1 = Ideal.comap R.subtype J.1 ∧ Ideal.map R.subtype (e J).1 = J.1) ∧
@@ -265,8 +268,8 @@ public theorem quadratic_order_proper_prime_norm_ideals_and_conductor_multiplier
       ∀ I : ideals, cmIdealMultiplier I.1 = (fun z : S ↦ (z : K)) '' (R : Set S)) ∧
     (p ∣ f → ∃ I : ideals, (∀ J : ideals, J = I) ∧
       (∀ x : S, (∃ i : I.1, ((i : R) : S) = x) ↔
-        ∃ y ∈ cmConductorOrder K (f/p), x = (p : S) * y) ∧
-      cmIdealMultiplier I.1 = (fun z : S ↦ (z : K)) '' (cmConductorOrder K (f/p) : Set S) ∧
+        ∃ y ∈ conductorOrder K (f/p), x = (p : S) * y) ∧
+      cmIdealMultiplier I.1 = (fun z : S ↦ (z : K)) '' (conductorOrder K (f/p) : Set S) ∧
       cmIdealMultiplier I.1 ≠ (fun z : S ↦ (z : K)) '' (R : Set S)) := by
   dsimp only; constructor
   · intro good
@@ -297,6 +300,39 @@ public theorem quadratic_order_proper_prime_norm_ideals_and_conductor_multiplier
     · change cmIdealMultiplier I.1 = carrierK (p*g/p)
       rw [Nat.mul_div_cancel_left _ hp.pos]; exact hM
     · rw [hM]; exact hn
+
+
+/-- **Proper prime-norm ideals in a quadratic order, and the multiplier at a conductor prime.**
+At a good prime contraction is a bijection and all the ideals counted are proper. At a bad
+prime the unique prime-norm ideal has as multiplier exactly the order of conductor $f/p$.
+Here $\mathcal O=\mathbb Z+f\mathcal O_K$ is the order of conductor $f$ in a quadratic field $K$,
+and $p$ is prime. The result also holds in the real quadratic case. The good-prime count uses the
+maximal order's splitting sign.
+
+Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 22,
+Lemma 22.6 and Corollary 22.7, pp. 5–6, <https://math.mit.edu/classes/18.783/2019/LectureNotes22.pdf#page=5>.
+The multiplier identification is derived here. The splitting of $p$ in $\mathcal O_K$ is taken as
+known. -/
+public theorem quadratic_order_proper_prime_norm_ideals_and_conductor_multiplier
+    (K : Type*) [Field K] [NumberField K] (rank : Module.finrank ℚ K = 2)
+    (basis : Basis (Fin 2) ℤ (integralClosure ℤ K)) (first : basis 0 = 1)
+    {f p : ℕ} (hf : 0 < f) (hp : p.Prime) :
+    let S := integralClosure ℤ K
+    let R := ((NumberField.orderOfConductor K f).comap (integralClosure ℤ K).val).toSubring
+    let R' := ((NumberField.orderOfConductor K (f/p)).comap (integralClosure ℤ K).val).toSubring
+    let ideals := {I : Ideal R // Nat.card (R ⧸ I) = p}
+    (¬p ∣ f → (∃ e : {J : Ideal S // Nat.card (S ⧸ J) = p} ≃ ideals,
+      ∀ J, (e J).1 = Ideal.comap R.subtype J.1 ∧ Ideal.map R.subtype (e J).1 = J.1) ∧
+      (Nat.card ideals : ℤ) = 1 + NumberField.quadraticSplittingSign K p ∧
+      ∀ I : ideals, cmIdealMultiplier I.1 = (fun z : S ↦ (z : K)) '' (R : Set S)) ∧
+    (p ∣ f → ∃ I : ideals, (∀ J : ideals, J = I) ∧
+      (∀ x : S, (∃ i : I.1, ((i : R) : S) = x) ↔
+        ∃ y ∈ R', x = (p : S) * y) ∧
+      cmIdealMultiplier I.1 = (fun z : S ↦ (z : K)) '' (R' : Set S) ∧
+      cmIdealMultiplier I.1 ≠ (fun z : S ↦ (z : K)) '' (R : Set S)) := by
+  dsimp only
+  rw [← conductorOrder_eq K f, ← conductorOrder_eq K (f/p)]
+  exact main_aux K rank basis first hf hp
 
 end
 end MetaMathlibExt
