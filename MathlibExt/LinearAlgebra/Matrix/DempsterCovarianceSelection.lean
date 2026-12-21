@@ -197,8 +197,9 @@ Parsimony*, IEEE Trans. Inform. Theory 57 (2011), no. 6, 3925–3931
 ([DOI](https://doi.org/10.1109/TIT.2011.2143970)), read in
 [arXiv:1006.5385v1, §I, Theorem 1.1 and Eq. (1), p. 2](https://arxiv.org/pdf/1006.5385v1#page=2).
 They attribute the unique inverse-zero completion and its Gaussian entropy maximum to Dempster.
-The symmetric-mask formulation with fixed diagonal and strict uniqueness for the log-determinant
-objective are derived here. -/
+The characterization of maximizers by the zeros of the inverse and their uniqueness follow
+Theorem 2.3 (with Lemma 3.2 and the Remark after Problem 2.2, p. 4) together with Theorem 1.1.
+This statement assumes every diagonal entry is prescribed. -/
 public theorem Matrix.dempster_covariance_selection {n : ℕ} (P : Set (Fin n × Fin n))
     (C : Matrix (Fin n) (Fin n) ℝ) (hdiag : ∀ i, (i, i) ∈ P)
     (hsym : ∀ i j, (i, j) ∈ P → (j, i) ∈ P)
