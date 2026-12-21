@@ -14,9 +14,10 @@ import Mathlib.Tactic
 /-!
 # Simultaneous exact Hamming shells for four binary words
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, Definition 5.2, p. 133. Vadhan defines relative Hamming distance as a fraction. The exact
-integer shell spectrum for a common received word is proved here.
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*, Vol. 7,
+Nos. 1–3 (2011), 1–336, §5.1, Definition 5.2, p. 133. Vadhan defines relative Hamming distance as a
+fraction. The exact integer shell spectrum for a common received word is proved here.
 -/
 
 @[expose] public section
@@ -30,9 +31,10 @@ are 000, 011, 101, and 110. A received word is specified by seven sets of positi
 for its ones, indexed from zero within each block. The four mismatch counts must all
 equal $D$; a smaller distance is not accepted.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, Definition 5.2, p. 133. Vadhan defines relative Hamming distance. This predicate uses
-unnormalized counts and equality. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §5.1, Definition 5.2, p. 133. Vadhan defines relative Hamming
+distance. This predicate uses unnormalized counts and equality. -/
 def shell (s b D : ℕ) : Prop :=
   ∃ A B C H X Y Z : Finset ℕ,
     A ⊆ Finset.range s ∧ B ⊆ Finset.range s ∧ C ⊆ Finset.range s ∧ H ⊆ Finset.range s ∧
@@ -69,9 +71,10 @@ are exactly $s+2j$ for $0≤j≤s$. If $b>0$, an integer $D≥0$ occurs exactly 
 $2s+3b≤2D≤6s+3b$. Thus there is no missing integer between the endpoints in the
 positive-split case; when no integer meets the bounds there is no common shell.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, Definition 5.2, p. 133. Vadhan defines distance as the fraction of mismatching symbols.
-This integer shell spectrum is proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §5.1, Definition 5.2, p. 133. Vadhan defines distance as the
+fraction of mismatching symbols. This integer shell spectrum is proved here. -/
 theorem spectrum (s b D : ℕ) : shell s b D ↔
     if b = 0 then ∃ j ≤ s, D = s + 2 * j else 2*s + 3*b ≤ 2*D ∧ 2*D ≤ 6*s + 3*b := by
   rw [counted]
