@@ -15,6 +15,7 @@ import Mathlib.Tactic
 # Which balanced trees tolerate unpredictable bits
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.1, Proposition 6.6, pp. 170–171. Vadhan gives the impossibility bound for extraction from
 unpredictable bits. The equality classification for individual trees is established here.
 -/
@@ -27,6 +28,7 @@ An internal node inspects one more bit and chooses its first or second subtree.
 Branches need not have equal depth, and a terminal node inspects no further bits.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.1, Proposition 6.6, pp. 170–171. Vadhan studies deterministic output bits computed from a
 source with prefix-dependent conditional probabilities. Here the rule may terminate early. -/
 inductive Rule where
@@ -42,6 +44,7 @@ $[1/(1+s),s/(1+s)]$, this is the largest acceptance probability of the rule over
 the module defines only the recursion and does not prove this reading.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.1, Proposition 6.6, pp. 170–171. Vadhan imposes two-sided bounds on the bit probabilities at
 every prefix. This recursion computes the upper endpoint for an individual rule. -/
 noncomputable def peak (s : ℝ) : Rule → ℝ
@@ -53,6 +56,7 @@ The list includes the root, both subtrees of every internal node, and all termin
 outputs. Multiplicity is immaterial when testing membership of its entries in a set.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.1, Proposition 6.6, pp. 170–171. Vadhan allows the next-bit distribution to depend on the
 prefix. These masses use fair continuation from each such prefix. -/
 noncomputable def levels : Rule → List ℝ
@@ -130,6 +134,7 @@ biases is not proved here (see `peak`). Terminal
 outputs and redundant branches are both allowed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.1, Proposition 6.6, pp. 170–171. Vadhan states that no deterministic bit rule beats the
 single-bit worst-case error, leaving the proof as Problem 6.6. The assertion here characterizes
 individual balanced rules at equality. -/
