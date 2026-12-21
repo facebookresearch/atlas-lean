@@ -18,8 +18,11 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace ZagierRoots
 open Finset
+/-- **Indices of the 480 vectors** of each configuration. -/
 public abbrev I := Fin 480
+/-- **The sixteen coordinates.** -/
 public abbrev J := Fin 16
+/-- **Integer vectors** in sixteen coordinates. -/
 public abbrev V := J → ℤ
 private def coord (c : ℕ) (j : J) : ℤ := (((c >>> (3 * j.val)) % 8 : ℕ) : ℤ) - 2
 private def eCodePart0 : Array ℕ := #[80421421917312,80421421917344,80421421917316,
@@ -1075,6 +1078,10 @@ private def dStar0 : List I := [4,5,8,9,12,13,16,17,20,21,24,25,28,29,32,33,36,3
     48,49,52,53,56,57,60,61,64,65,68,69,72,73,76,77,80,81,84,85,88,89,92,93,96,97,100,101,104,
       105,108,109,112,113]
 private def code (b : Bool) (i : I) := if b then dCode i.val else eCode i.val
+/-- **The `i`-th vector of configuration `b`**, in doubled integral coordinates, decoded from a
+packed table: `false` for the $E_8\oplus E_8$ configuration and `true` for the $D_{16}^+$ one.
+The theorem proves that the 480 vectors are distinct, have squared length 8, and include
+`sparse` and `halfVector` at the indices `atSparse` and `atHalf`. -/
 public def vector (b : Bool) (i : I) : V := coord (code b i)
 private def base : ℕ := 8192
 private lemma deval (p : Polynomial ℕ) (x : ℕ) : p.eval x=p.coeff 0+x*p.divX.eval x := by
@@ -3230,6 +3237,8 @@ private lemma pc (f : J → ℕ) (j : J) : (poly f).coeff j.val = f j := by
   · simp
 private lemma pv (f : J → ℕ) (x : ℕ) : (poly f).eval x = ∑ j : J, f j * x ^ j.val := by
   simp [poly,Polynomial.eval_finsetSum]
+/-- **Inner product of the vectors `x` and `y` of configuration `b`**, computed from packed
+base-8192 encodings; the theorem proves that it equals $\sum_j$ `vector b x j * vector b y j`. -/
 public def dot (b : Bool) (x y : I) :
     ℤ := ((forward b x * backward b y / base ^ 15 % base : ℕ) : ℤ) - 2 * sums b
     x-2*sums b y-64
@@ -3256,18 +3265,29 @@ private lemma dotEq (b : Bool) (x y : I) : dot b x y = ∑ j : J, vector b x j *
   simp_rw [h] at z; unfold dot; rw [←z,←(v b x).2.2.2.2,←(v b y).2.2.2.2]; push_cast
   have e (i:I) (j:J) : (digitAt b i j:ℤ)=vector b i j+2 := by unfold digitAt vector coord; omega
   simp_rw [e,add_mul,mul_add,Finset.sum_add_distrib,←Finset.sum_mul,←Finset.mul_sum]; simp; ring
+/-- **The vector with entries $\pm2$ at the coordinates `j` and `k`** (sign $+$ when the
+corresponding flag is `true`) and $0$ elsewhere. -/
 public def sparse (j k : J) (s t : Bool) : V := fun h => if h = j then (if s then 2 else - 2) else
     if h=k then (if t then 2 else -2) else 0
+/-- **A vector with entries $\pm1$ on one block of eight coordinates** (the last eight when
+`right` is `true`, the first eight otherwise) and $0$ on the other block; the sign at coordinate
+$j$ is $+$ exactly when bit $7-(j\bmod 8)$ of `bits` is set. -/
 public def halfVector (right : Bool) (bits : Fin 256) : V := fun j => if decide (8 ≤ j.val) = right
     then (if bits.val.testBit (7-j.val%8) then 1 else -1) else 0
+/-- **Even number of ones** among the eight bits of `bits`. -/
 public def allowable (bits : Fin 256) :=
   (∑ j : Fin 8, if bits.val.testBit j.val then (1 : ℕ) else 0) % 2 = 0
 private instance allowDec (bits : Fin 256) : Decidable (allowable bits) := by
   unfold allowable; infer_instance
 private def pairIndex (n j k : ℕ) := j * (2 * n - j - 1) / 2 + k - j - 1
+/-- **An index of configuration `b`**, computed from $j$, $k$ and the two sign flags; the theorem
+proves that `vector b` there is `sparse j k s t` when $j<k$ (and, for `b = false`, $j$ and $k$ lie
+in the same block of eight). -/
 public def atSparse (b : Bool) (j k : J) (s t : Bool) : I := Fin.ofNat 480
   ((if b then 4*pairIndex 16 j.val k.val else 240*(j.val/8)+4*pairIndex 8 (j.val%8)
     (k.val%8))+(if s then 2 else 0)+(if t then 1 else 0))
+/-- **An index of the `false` configuration**, computed from the block and the bits; the theorem
+proves that `vector false` there is `halfVector side bits` when `bits` is allowable. -/
 public def atHalf (side : Bool) (bits : Fin 256) : I := Fin.ofNat 480 ((if side then 240 else
     0)+112+bits.val/2)
 private lemma sparseEq (b : Bool) (j k : J) (s t : Bool) (lt : j < k)
@@ -3706,11 +3726,16 @@ private lemma distinct (b : Bool) : Function.Injective (vector b) := by
     intro i j e; have v:=up.injective ((see i).1.trans (e.trans (see j).1.symm))
     exact (see i).2.symm.trans ((congrArg (index b) v).trans (see j).2)
   intro i j e; exact inj ((val i).symm.trans ((congrArg sumCode e).trans (val j)))
+/-- **Adjacency**: the vectors `x` and `y` of configuration `b` have doubled inner product $4$
+(inner product one before doubling). -/
 @[expose] public def edge (b : Bool) (x y : I) := dot b x y = 4
 public instance edgeDec (b : Bool) (x y : I) :
     Decidable (edge b x y) := by unfold edge; infer_instance
 private lemma symm (b : Bool) (x y : I) : dot b x y = dot b y x := by
   rw [dotEq,dotEq]; apply sum_congr rfl; intro j _; ring
+/-- **Component label**: `true` exactly for the indices at least 240 of the `false` configuration.
+The theorem proves that two indices are joined by a chain of edges exactly when their labels
+agree. -/
 public def side (b : Bool) (x : I) := decide (b = false ∧ 240 ≤ x.val)
 private def basePt (b : Bool) (x : I) : I := if side b x then 240 else 0
 private def parent (b : Bool) (x : I) :
@@ -3743,7 +3768,9 @@ private lemma component (b : Bool) (x y : I) : Relation.ReflTransGen (edge b) x 
     have hx:=reach _ x rfl; have hy:=reach _ y rfl
     let _ : Std.Symm (edge b) := ⟨fun x y e => by unfold edge at e ⊢; rw [symm b y x]; exact e⟩
     rw [e] at hx; exact (Relation.ReflTransGen.stdSymm.symm _ _ hx).trans hy
+/-- **The indices joined to `x`** by `edge b`. -/
 public def neighbors (b : Bool) (x : I) := univ.filter (edge b x)
+/-- **The number of common neighbors** of `x` and `y` in configuration `b`. -/
 public def common (b : Bool) (x y : I) := ((neighbors b x) ∩ (neighbors b y)).card
 private abbrev G := Fin 4
 private def twist (b : Bool) (g : G) (j : J) : J := let h:=if b then 16 else 8
@@ -4179,6 +4206,8 @@ private lemma commonIso (b : Bool) (g : G) (x y : I) : common b (move b g x) (mo
     unfold edge; rw [preserve]
   change (if edge b (move b g x) (move b g j) ∧ edge b (move b g y) (move b g j) then 1 else 0)=_
   simp only [e]
+/-- **The number of indices orthogonal to `x`** (inner product $0$) that have exactly `k` common
+neighbors with `x`. -/
 public def row (b : Bool) (x : I) (k : ℕ) :=
   (univ.filter (fun j : I => dot b x j = 0 ∧ common b x j = k)).card
 private lemma rowIso (b : Bool) (g : G) (x : I) (k : ℕ) : row b (move b g x) k = row b x k := by
@@ -4188,6 +4217,8 @@ private lemma rowIso (b : Bool) (g : G) (x : I) (k : ℕ) : row b (move b g x) k
   apply sum_congr rfl; intro j _
   change (if dot b (move b g x) (move b g j)=0 ∧ common b (move b g x) (move b g j)=k then 1
     else 0)=_; rw [preserve,commonIso]
+/-- **Table of the values of `row`**, which the theorem proves do not depend on `x`: for `false`,
+240 at $k=0$ and 126 at $k=12$; for `true`, 364 at $k=4$ and 2 at $k=28$; and 0 otherwise. -/
 public def countRow (b : Bool) (k : ℕ) := if b then (if k = 4 then 364 else if k = 28 then 2 else 0)
     else (if k=0 then 240 else if k=12 then 126 else 0)
 private def values0Part0 : Array ℕ := #[56,12,12,0,27,27,1,1,27,27,1,1,27,27,1,1,27,27,1,1,27,
@@ -4337,6 +4368,8 @@ private lemma groupSize (b : Bool) (x : I) :
   cases b with
   | true => change (univ.filter (fun y:I => false=side true y)).card=480; decide +kernel
   | false => cases e:side false x <;> decide +kernel
+/-- **Half the sum of `row b x k` over all `x`**: the number of unordered orthogonal pairs with `k`
+common neighbors. -/
 public def unordered (b : Bool) (k : ℕ) := (∑ i : I, row b i k) / 2
 end ZagierRoots
 open ZagierRoots
