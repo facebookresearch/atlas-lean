@@ -12,7 +12,6 @@ public import MathlibExt.Combinatorics.Enumerative.LindstromGesselViennot
 public import Mathlib.Combinatorics.SimpleGraph.Matching
 public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import all MathlibExt.Combinatorics.Digraph.WalkCoverSafeSequences
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.GroupTheory.Perm.List
@@ -104,8 +103,23 @@ private lemma encode {M : (graph D).Subgraph} (hm : M.IsPerfectMatching) :
 
 private lemma simple_route [Finite V] {i j : V} (r : Relation.ReflTransGen D.Adj i j) :
     (D.pathsBetween i j).Nonempty := by
-  obtain ⟨p, ⟨chain, first, last⟩, nd⟩ := Digraph.reaches_exists_path r
-  exact ⟨p, mem_pathsBetween.mpr ⟨chain, nd, first, last⟩⟩
+  classical
+  induction r using Relation.ReflTransGen.head_induction_on with
+  | refl => exact ⟨[j], mem_pathsBetween.mpr ⟨List.isChain_singleton j, List.nodup_singleton j,
+      rfl, rfl⟩⟩
+  | @head a k hik _ ih =>
+    obtain ⟨p, hp⟩ := ih
+    obtain ⟨chain, nd, first, last⟩ := mem_pathsBetween.mp hp
+    by_cases ha : a ∈ p
+    · obtain ⟨s, t, rfl⟩ := List.append_of_mem ha
+      refine ⟨a :: t, mem_pathsBetween.mpr ⟨?_, ?_, rfl, ?_⟩⟩
+      · exact chain.right_of_append
+      · exact nd.sublist (List.sublist_append_right s (a :: t))
+      · rw [← last, List.getLast?_append_of_ne_nil _ (List.cons_ne_nil a t)]
+    · obtain ⟨q, rfl⟩ := List.head?_eq_some_iff.mp first
+      refine ⟨a :: k :: q, mem_pathsBetween.mpr ⟨List.isChain_cons_cons.mpr ⟨hik, chain⟩,
+        List.nodup_cons.mpr ⟨ha, nd⟩, rfl, ?_⟩⟩
+      rw [← last, List.getLast?_cons_cons]
 
 private lemma uniq_perm_iff [Finite V] (irr : ∀ i, ¬D.Adj i i) :
     (∀ (p : Equiv.Perm V), (∀ i, i = p i ∨ D.Adj i (p i)) → ∀ i, p i = i) ↔ D.IsAcyclic := by
