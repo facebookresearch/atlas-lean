@@ -32,7 +32,7 @@ private lemma inv_true (s : List Bool) :
   cases j <;> decide
 
 /-- **A move exchanges unequal adjacent bits, in either direction, without an idle step.**
-The surrounding words remain unchanged. In particular a constant word has no move.
+The surrounding words remain unchanged.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 11, pp. 10–11,
