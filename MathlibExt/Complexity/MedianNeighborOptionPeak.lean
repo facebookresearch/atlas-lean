@@ -24,9 +24,7 @@ $l^2 I(a)/2=1/48$ exactly when $m=1/2$ and $k\in\{1,2\}$.
 
 Motivation, not formalized here: draw $2k+1$ independent uniform observations, condition on
 the median $m$, and replace the minimum or the maximum by a fresh uniform draw to maximize the
-expected absolute change of the median. Read probabilistically, $l^2 I(a)/2$ is the extra
-value of knowing the median's two neighbors before choosing; the theorem proves the analytic
-statement, not this model.
+expected absolute change of the median. The analytic statement above is motivated by this model.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, describes independent finite trials, as used in
