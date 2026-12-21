@@ -308,7 +308,8 @@ public theorem exists_load_le_iff (ls : List ℕ) {m : ℕ} (D : ℕ) :
 
 -- For `m ≥ 1`, tasks of lengths `l₁, …, lₙ` have an `m`-processor schedule that meets the
 -- deadline `D` exactly when the lengths fit into `m` bins of capacity `D`.
-private theorem feasible_iff_binPackingFeasible (ls : List ℕ) {m : ℕ} (D : ℕ) (hm : 0 < m) :
+-- Public, without a page, so that other scheduling reductions can reuse it.
+public theorem feasible_iff_binPackingFeasible (ls : List ℕ) {m : ℕ} (D : ℕ) (hm : 0 < m) :
     MultiprocessorSchedulingFeasible (ls, m, D) ↔ BinPackingFeasible (ls, D, m) := by
   rw [← exists_load_le_iff]
   constructor
