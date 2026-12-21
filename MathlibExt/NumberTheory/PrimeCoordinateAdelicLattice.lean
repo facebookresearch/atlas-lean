@@ -147,7 +147,8 @@ the rational diagonal only at zero.
 
 Source: Brian Conrad, *K-structures*, Math 248B, Example 2.1, p. 2,
 <https://math.stanford.edu/~conrad/248BPage/handouts/Kstructure.pdf#page=2>. The element
-with coordinate $p$ at every prime, the density and the quotient are derived here. -/
+with coordinate $p$ at every prime, the density, the quotient and the trivial intersection with the
+rational diagonal are derived here. -/
 public theorem prime_coordinate_adelic_lattice :
     let α := primeCoordinateElement
     let e := primeCoordinateIntegral
