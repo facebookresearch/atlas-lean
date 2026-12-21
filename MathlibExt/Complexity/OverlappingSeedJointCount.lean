@@ -23,10 +23,9 @@ A view receives the shared bits and its own private bits. More generally both ma
 over arbitrary finite enumerated types. Multiple different private seeds are counted even
 if the view produces the same answer on them.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §16.2.2, Definition 16.16 and proof of Lemma 16.19, pp. 290–291,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is the fixed-overlap counting
-profile for one projected computation. -/
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach* (§16.2.2,
+Definition 16.16 and proof of Lemma 16.19, pp. 290–291)][arora2007complexity]. This is the
+fixed-overlap counting profile for one projected computation. -/
 def profile {S U : Type*} [Fintype U] (f : S → U → Bool) (s : S) : ℚ :=
   ∑ u, ((f s u).toNat : ℚ)
 
@@ -36,10 +35,9 @@ Under the uniform product law the two outputs are conditionally independent give
 slice $s$, but they need not be independent unconditionally. Counts are rational to allow
 signed differences of the profiles in the criterion below.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §16.2.2, Definition 16.16 and proof of Lemma 16.19, pp. 290–291,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This counts two evaluations using
-possibly overlapping parts of one seed. -/
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach* (§16.2.2,
+Definition 16.16 and proof of Lemma 16.19, pp. 290–291)][arora2007complexity]. This counts
+two evaluations using possibly overlapping parts of one seed. -/
 def joint {S U V : Type*} [Fintype S] [Fintype U] [Fintype V] (f : S → U → Bool)
     (g : S → V → Bool) : ℚ := ∑ s, ∑ u, ∑ v, (((f s u && g s v).toNat : Nat) : ℚ)
 
@@ -50,11 +48,11 @@ cross-product of the totals, doubled, is the sum over all ordered shared-seed pa
 the products of the two profile differences. Thus independence of the two Boolean outputs
 is equivalent to this signed sum vanishing; disjoint private positions alone do not suffice.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §16.2.2, Definition 16.16 and proof of Lemma 16.19, pp. 290–291,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source uses overlapping projections
-in the NW generator. This exact joint count and criterion describe two views only, not
-pseudorandomness of the generator. -/
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach* (§16.2.2,
+Definition 16.16 and proof of Lemma 16.19, pp. 290–291)][arora2007complexity]. The source
+uses overlapping projections in the NW generator and splits the coordinates; the signed
+difference identity is derived here. This exact joint count and criterion describe two views
+only, not pseudorandomness of the generator. -/
 theorem correlation {S U V : Type*} [Fintype S] [Fintype U] [Fintype V]
     [Nonempty S] [Nonempty U] [Nonempty V] (f : S → U → Bool) (g : S → V → Bool) :
     let a := profile f; let b := profile g
