@@ -23,11 +23,11 @@ example : nondecreasingRectangleTotal 3 2 2 3 = 15 := by decide
 
 -- A height larger than every letter gives zero at every admissible length.
 example (n : ℕ) (hn : 2 ≤ n) : (nondecreasingRectangleTotal 2 4 2 n : ℤ) = 0 := by
-  simpa using (nondecreasingRectangleTotal_r_by_s 2 4 2 (by decide) (by decide) (by decide)).2 n hn
+  simpa using (nondecreasingRectangleTotal_r_by_s 2 4 2 (by decide) (by decide)).2 n hn
 
 -- At width one the higher numerator coefficients vanish.
 example : (nondecreasingRectangleTotal 3 2 1 3 : ℤ) = 30 := by
-  rw [(nondecreasingRectangleTotal_r_by_s 3 2 1 (by decide) (by decide) (by decide)).2 3
+  rw [(nondecreasingRectangleTotal_r_by_s 3 2 1 (by decide) (by decide)).2 3
     (by decide)]
   decide
 

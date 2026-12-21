@@ -269,20 +269,20 @@ private noncomputable def paddedPathEquiv {n k : ℕ} (hn : 1 ≤ n) :
 
 open Classical in
 /-- **Descending $k$-Naples parking functions and Dyck paths.** For all natural numbers $n \ge 1$
-and $k \ge 1$, the number of weakly decreasing $k$-Naples parking functions of length $n$ equals
+and $k$, the number of weakly decreasing $k$-Naples parking functions of length $n$ equals
 the number of Dyck paths of semilength $n + k$ (that is, with $2(n + k)$ steps) whose first $k$
 steps are Up and whose last $k + 1$ steps are Down.
 
 Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
 *Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Proposition 3. -/
-public theorem descendingNaplesCount_eq_card_dyckPath {n k : ℕ} (hn : 1 ≤ n)
-    (hk : 1 ≤ k) :
+Article A44, Proposition 3.
+The source states it for $k \ge 1$; the case $k = 0$ is derived here. -/
+public theorem descendingNaplesCount_eq_card_dyckPath {n k : ℕ} (hn : 1 ≤ n) :
     descendingNaplesCount n k = (Finset.univ.filter
       fun p : {p : DyckWord // p.semilength = n + k} =>
         List.replicate k DyckStep.U <+: p.1.toList ∧
           List.replicate (k + 1) DyckStep.D <:+ p.1.toList).card := by
-  rw [descendingNaplesCount_eq_card_kDyckPath hn hk, ← Fintype.card_subtype, ← Fintype.card_subtype]
+  rw [descendingNaplesCount_eq_card_kDyckPath hn, ← Fintype.card_subtype, ← Fintype.card_subtype]
   exact Fintype.card_congr (paddedPathEquiv hn)
 
 -- No interior return lies in either padding block; in the middle the height is raised by k.
