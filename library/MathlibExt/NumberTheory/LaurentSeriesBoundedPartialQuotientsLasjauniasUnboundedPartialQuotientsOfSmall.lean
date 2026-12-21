@@ -31,7 +31,12 @@ namespace MetaMathlibExt
 
 open HahnSeries
 
-private theorem bounded_approximation {K : Type*} [Field K] (α : LaurentSeries K)
+/-- **Approximations of a Laurent series with bounded partial quotients.** Let $\alpha$ be an
+irrational Laurent series over a field $K$ and $B$ an integer such that no partial quotient of
+$\alpha$ has a nonzero coefficient below degree $-B$. Then for polynomials $P$ and $Q \ne 0$, the
+order of $Q \alpha - P$, with $P$ and $Q$ read in the inverse variable, is at most
+$\deg Q + B$. -/
+public theorem bounded_approximation {K : Type*} [Field K] (α : LaurentSeries K)
     (hα : LaurentIsIrrational α) (B : ℤ)
     (hB : ∀ n : ℕ, ∀ m : ℤ, m < -B → (laurentPartialQuotient α n).coeff m = 0)
     (P Q : Polynomial K) (hQ : Q ≠ 0) :
