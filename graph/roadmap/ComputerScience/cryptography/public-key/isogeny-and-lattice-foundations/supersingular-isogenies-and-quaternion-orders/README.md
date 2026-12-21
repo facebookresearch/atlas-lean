@@ -14,4 +14,5 @@
 - [The supersingular isogeny path and endomorphism ring problems](isogeny-path-and-endring-problems.md)
 - [Equivalence of the isogeny path and endomorphism ring problems](path-endring-equivalence.md)
 - [The Charles–Goren–Lauter walk with endpoint output](cgl-endpoint-walk-hash.md)
-- [Collisions and preimages of the endpoint walk give isogenies between supersingular curves](cgl-endpoint-collisions-and-preimages-give-isogenies.md)
+- [A CGL endpoint preimage gives an isogeny chain of the prescribed length](cgl-endpoint-preimage-isogeny.md)
+- [A CGL endpoint collision gives a non-scalar endomorphism of the start curve](cgl-endpoint-collision-endomorphism.md)
