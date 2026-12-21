@@ -20,6 +20,8 @@ raw augmentation is inverted only in the localization of entire diagrams.
 The exterior map is a full DG coefficient-section map on a projective
 source, followed by the original QQ/QA/derived-scalar span. The final
 cone enters the injective weight target and has that whole diagram class.
+`MathlibExt.AlgebraicGeometry.ComputedGlobalExteriorRepresentative` constructs
+a cochain representative of the computed global exterior map.
 The unresolved comparison proof concerns the computed RΓ(exterior-square
 L_F) to DR(F)(2)[-2] map. Neither that map nor its equivalence is an input
 endpoint. All QA polynomial/simplex forms, actions, balanced quotient,
@@ -151,22 +153,6 @@ theorem_wanted native_parameter_weight_pullback_quasiIso (k : Type u) [CommRing 
     (FF : GlobalNCModel D 2 NC X.functor)
     (FP : GlobalNCModel D 2 NC (affineParameterPrestack Q X.functor)) :
     QuasiIso (coefficientWeightPullback (affineParameterPoint Q X.functor) FF FP)
-
-/-- Construct a native cochain representative of the already computed injective global exterior map. -/
-def_wanted computed_global_exterior_representative (k : Type u) [CommRing k] [Algebra ℚ k]
-    [IsNoetherianRing k] (Q : AlgebraReplacementFunctor k) (D : AffineDRSystem Q)
-    (NC : NegativeCyclicDiagram D.functor (2 : ℤ))
-    (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N) (M : AffineModuleFibration N S)
-    (U : RegularUnitSystem M) (R : RawModuleRealization M) (L : CochainLiftModel k)
-    (X : DerivedStack Q) (geometric : IsDerivedArtin X) (lfp : IsLocallyOfFinitePresentationStack X)
-    (G : QCohEnhancement M U X.functor) (CY : CotangentContext R G)
-    (H : CoherentMonoidalEnhancement G) (E : ExteriorSquare H CY.cotangent.object)
-    (B : UniversalExteriorFamilies D L X.functor G CY H E) (C : CoherentExteriorCone B)
-    (FF : GlobalNCModel D 2 NC X.functor)
-    (FP : GlobalNCModel D 2 NC (affineParameterPrestack Q X.functor))
-    [PreservesLimit FP.ordinary.diagram (coefficientWeightFunctor k)]
-    [QuasiIso (coefficientWeightPullback (affineParameterPoint Q X.functor) FF FP)] :
-    GlobalExteriorRepresentative C FF FP
 
 /-- Let $k$ be a Noetherian commutative $\mathbb{Q}$-algebra and $X$ a derived Artin stack locally
 of finite presentation over $k$ (`geometric`, `lfp`), with the given model data (`Q`, `D`, `NC`,
