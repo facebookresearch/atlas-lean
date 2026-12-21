@@ -65,8 +65,9 @@ private lemma contentEquiv (a : R (N := N)) : Function.Bijective (collect a) := 
     exact ⟨⟨red y,⟨d,hd,sc⟩,⟨y,rfl,ypr⟩⟩,Subtype.ext xy.symm⟩
 
 /-- **A general level-N Eisenstein sum is a finite linear combination of primitive sums.**
-For $N\ge1$, $k\ge3$ and $a\in(\mathbb Z/N\mathbb Z)^2$, the sum of $(m\tau+n)^{-k}$ over the
-nonzero integer pairs $(m,n)\equiv a\pmod N$ equals $\sum_v c_v\,G_v(\tau)$. Here $G_v$ is the
+For integers $N\ge1$ and $k\ge3$, $a\in(\mathbb Z/N\mathbb Z)^2$ and $\tau$ in the upper half-plane,
+the sum of $(m\tau+n)^{-k}$ over the nonzero integer pairs $(m,n)\equiv a\pmod N$ converges
+absolutely and equals $\sum_v c_v\,G_v(\tau)$. Here $G_v$ is the
 corresponding sum over coprime pairs $(m,n)\equiv v$, and $c_v=\sum d^{-k}$ over the positive
 integers $d$ with $dv\equiv a\pmod N$. Classes without a primitive representative contribute zero.
 No parity factor is needed.
