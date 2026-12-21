@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/cascade-step-of-no-trials.md"}], "id": "af_31f09ae6761648f0296bca6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GraphInfluenceModels.cascadeStep_of_no_trials"}}]}

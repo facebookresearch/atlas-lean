@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/is-linear-gauge.md"}], "id": "af_0cd2ff6e623c71c6a8e97d00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.SequenceGaugeRegularizers.IsLinearGauge"}}]}

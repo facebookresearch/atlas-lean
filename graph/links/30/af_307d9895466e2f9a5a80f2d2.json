@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/projective-and-injective-resolutions/resolution-comparison/cast-2.md"}], "id": "af_307d9895466e2f9a5a80f2d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ProjectiveResolution.Hom.cast"}}]}

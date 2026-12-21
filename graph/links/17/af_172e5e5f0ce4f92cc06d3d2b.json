@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/indian-buffet-process/history-rate.md"}], "id": "af_172e5e5f0ce4f92cc06d3d2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.IndianBuffet.historyRate"}}]}

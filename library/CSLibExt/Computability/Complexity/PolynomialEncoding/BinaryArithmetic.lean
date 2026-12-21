@@ -1,0 +1,202 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.Karp.PartitionMembership
+import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
+import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import MathlibExt.Computability.TuringMachine.Iteration
+
+/-!
+# Computing with binary payloads
+
+Addition reads the target produced by the PARTITION reduction on a two-entry list.
+Multiplication uses Horner's rule on the multiplier's bits, most significant first. Starting
+with the leading one already processed bounds the growth of the accumulator by two bits per
+step. A guard enforces this bound even on arbitrary strings presented to the step function.
+-/
+
+namespace Cslib.Complexity.PolynomialEncoding.FrameLoop
+
+open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw polyEncode)
+open MetaMathlibExt.Complexity.NPComplete.Partition
+open Cslib.Complexity.PolynomialEncoding.StreamScan
+open Cslib.Complexity.FramedCNF
+
+private abbrev Bits := List Bool
+
+/-- For polynomial-time bit-string maps `a` and `b`, the canonical binary encoding of the
+sum of their decoded natural numbers is polynomial-time, even on noncanonical payloads. -/
+public theorem polyEncodeAdd {a b : List Bool → List Bool} (ha : IsPolyTime a)
+    (hb : IsPolyTime b) :
+    IsPolyTime fun s => encodeNat (decodeNat (a s) + decodeNat (b s)) := by
+  have h := (polyPack ha (hb.comp polyDelimit)).comp
+    (MembershipMachine.isPolyTime_reduceToSubsetSum.comp polyFirstFrame)
+  convert h using 2 with s
+  have hd : bitDecode (α := List ℕ) (delimit (a s) ++ delimit (b s)) =
+      some [decodeNat (a s), decodeNat (b s)] := by
+    have he := undelimitBlocks_flatten_delimit [a s, b s]
+    simp only [List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil,
+      List.append_nil] at he
+    change (undelimitBlocks _).bind (List.mapM bitDecode) = _
+    rw [he]
+    rfl
+  simp [Function.comp_def, reduceToSubsetSum, hd, Karp.encodeSS]
+
+private theorem polySelf : IsPolyTime (id : Bits → Bits) :=
+  polyFromRaw (f := unframeBits) (polyBlocks [] (fun b => [b]) (fun _ => [])) unframeBits_encode
+
+private def flipStep (s : Bits) : Bits :=
+  if (firstFrame s).isEmpty then s else
+    delimit (firstFrame s).tail ++ (firstFrame s).headD false :: afterFrame s
+
+private theorem flip_run (r t : Bits) (k : ℕ) (hk : r.length ≤ k) :
+    afterFrame (flipStep^[k] (delimit r ++ t)) = r.reverse ++ t := by
+  induction r generalizing k t with
+  | nil =>
+    rw [Function.iterate_fixed (f := flipStep) (by simp [flipStep])]
+    simp
+  | cons b r ih =>
+    cases k with
+    | zero => simp at hk
+    | succ k =>
+      rw [Function.iterate_succ_apply]
+      have he : flipStep (delimit (b :: r) ++ t) = delimit r ++ b :: t := by
+        simp [flipStep]
+      rw [he, ih _ _ (by simpa using hk)]
+      simp
+
+private theorem polyFlip : IsPolyTime (List.reverse : Bits → Bits) := by
+  have hs : IsPolyTime flipStep :=
+    polyIte (polyFirstFrame.comp polyIsEmpty) polySelf
+      (polyPack (polyFirstFrame.comp polyTail)
+        (polyAppend ((polyHead polyFirstFrame).comp polyEncode) polyAfterFrame))
+  have hi := hs.iterate 6 fun s => by
+    rw [length_bitEncode_bits, length_bitEncode_bits]
+    have := length_frames s
+    unfold flipStep
+    split
+    · omega
+    · simp only [List.length_append, length_delimit, List.length_cons, List.length_tail]
+      omega
+  have h := ((polyPack polySelf (polyConst [])).comp hi).comp polyAfterFrame
+  convert h using 1
+  funext s
+  exact (List.append_nil s.reverse).symm.trans (flip_run s []
+    ((bitEncode (delimit s ++ [])).length + 1) (by
+      simp [length_bitEncode_bits, length_delimit]; omega)).symm
+
+private def digit (y a : ℕ) (b : Bool) := a + a + if b then y else 0
+
+private def step (s : Bits) : Bits :=
+  let r := firstFrame s
+  let y := firstFrame (afterFrame s)
+  let a := afterFrame (afterFrame s)
+  if r.isEmpty then s else if decide (decodeNat a < decodeNat y) then s else
+    delimit r.tail ++ (delimit y ++ encodeNat (digit (decodeNat y) (decodeNat a) (r.headD false)))
+
+private theorem polyStep : IsPolyTime step := by
+  have hy := polyAfterFrame.comp polyFirstFrame
+  have ha := polyAfterFrame.comp polyAfterFrame
+  have ht := polyEncodeAdd ha ha
+  have hd := polyIte (polyHead polyFirstFrame) (polyEncodeAdd ht hy) ht
+  have he : IsPolyTime fun s => encodeNat (digit (decodeNat (firstFrame (afterFrame s)))
+      (decodeNat (afterFrame (afterFrame s))) ((firstFrame s).headD false)) := by
+    convert hd using 2 with s
+    simp [digit]
+    split <;> simp
+  exact polyIte (polyFirstFrame.comp polyIsEmpty) polySelf
+    (polyIte (polyNatLt ha hy) polySelf
+      (polyPack (polyFirstFrame.comp polyTail) (polyPack hy he)))
+
+private theorem step_bound (s : Bits) : (step s).length ≤ s.length + 5 := by
+  have h₁ := length_frames s
+  have h₂ := length_frames (afterFrame s)
+  have h₃ := length_normalizeNat_le (afterFrame (afterFrame s))
+  rw [normalizeNat_eq_encode_decode, BinaryNatEncoding.length_encodeNat] at h₃
+  simp only [step, decide_eq_true_eq]
+  split
+  · omega
+  split
+  · omega
+  next h =>
+    have hg : ∀ {a y : ℕ}, ¬ a < y → ∀ b, (digit y a b).size ≤ a.size + 2 := by
+      intro a y h b
+      rw [Nat.size_le, pow_add]
+      have := Nat.lt_size_self a
+      unfold digit
+      split <;> omega
+    have := hg h ((firstFrame s).headD false)
+    simp only [List.length_append, length_delimit, List.length_tail,
+      BinaryNatEncoding.length_encodeNat]
+    omega
+
+private def state (r : Bits) (y a : ℕ) := delimit r ++ (delimit (encodeNat y) ++ encodeNat a)
+
+private theorem step_run (r : Bits) (y a k : ℕ) (ha : y ≤ a) (hk : r.length ≤ k) :
+    afterFrame (afterFrame (step^[k] (state r y a))) = encodeNat (r.foldl (digit y) a) := by
+  induction r generalizing a k with
+  | nil =>
+    rw [Function.iterate_fixed (f := step) (by simp [state, step])]
+    simp [state]
+  | cons b r ih =>
+    cases k with
+    | zero => simp at hk
+    | succ k =>
+      have he : step (state (b :: r) y a) = state r y (digit y a b) := by
+        simp [step, state, not_lt.mpr ha]
+      rw [Function.iterate_succ_apply, he, List.foldl_cons]
+      exact ih _ k (by unfold digit; omega) (by simpa using hk)
+
+private theorem digits_mul (n y : ℕ) :
+    (if (encodeNat n).isEmpty then 0 else
+      (encodeNat n).reverse.tail.foldl (digit y) y) = n * y := by
+  have hp (p : PosNum) : (encodePosNum p).reverse.tail.foldl (digit y) y = (p : ℕ) * y := by
+    induction p with
+    | one => simp [encodePosNum]
+    | bit0 p ih | bit1 p ih =>
+      have hn : (encodePosNum p).reverse ≠ [] := by simp [encodePosNum_nonempty]
+      simp only [encodePosNum, List.reverse_cons, List.tail_append_of_ne_nil hn,
+        List.foldl_append, ih, List.foldl_cons, List.foldl_nil, PosNum.cast_bit0,
+        PosNum.cast_bit1]
+      simp [digit, add_mul]
+  unfold encodeNat
+  generalize h : (n : Num) = m
+  have hm : (m : ℕ) = n := h ▸ Num.to_of_nat n
+  rw [← hm]
+  cases m with
+  | zero => simp [encodeNum]
+  | pos p => simpa [encodeNum, encodePosNum_nonempty] using hp p
+
+/-- For polynomial-time bit-string maps `a` and `b`, the canonical binary encoding of the
+product of their decoded natural numbers is polynomial-time, even on noncanonical payloads. -/
+public theorem polyEncodeMul {a b : List Bool → List Bool} (ha : IsPolyTime a)
+    (hb : IsPolyTime b) :
+    IsPolyTime fun s => encodeNat (decodeNat (a s) * decodeNat (b s)) := by
+  have hn := NormalizeMachine.isPolyTime_normalizeNat
+  have hx := ha.comp hn
+  have hy := hb.comp hn
+  have hi := polyPack ((hx.comp polyFlip).comp polyTail) (polyPack hy hy)
+  have hloop := polyStep.iterate 15 fun s => by
+    rw [length_bitEncode_bits, length_bitEncode_bits]
+    have := step_bound s
+    omega
+  have h := polyIte (hx.comp polyIsEmpty) (polyConst (encodeNat 0))
+    (((hi.comp hloop).comp polyAfterFrame).comp polyAfterFrame)
+  convert h using 2 with s
+  simp only [Function.comp_apply, normalizeNat_eq_encode_decode]
+  rw [← digits_mul]
+  split
+  · rfl
+  · exact (step_run _ _ _ _ le_rfl (by
+      simp [length_bitEncode_bits, length_delimit]; omega)).symm
+
+end Cslib.Complexity.PolynomialEncoding.FrameLoop

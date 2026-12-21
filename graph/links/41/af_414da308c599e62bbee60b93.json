@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/earliest-due-date-rule.md"}], "id": "af_414da308c599e62bbee60b93", "object": [{"location": {"declaration": "Cslib.Scheduling.SingleMachine.maxLateness_le_of_pairwise_dueDate_le"}}]}

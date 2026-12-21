@@ -4,7 +4,7 @@ Which deposit contains a higher proportion of red-ware sherds? For this question
 
 ## Choose the counting unit
 
-Consider two illustrative assemblages recorded using the same recovery and sorting protocol. Count each recovered sherd once. For this example every sherd can be classified as red ware or other; the two classes do not overlap. The red-ware share is the [sample proportion](../../../Probability/statistical-estimation/likelihood-and-maximum-likelihood-estimators/bernoulli-mle/sample-proportion.md) on a **nonempty** classified group. For an empty group, report “no classified sherds,” not a measured share of zero. If some sherds cannot be classified, report how many and whether they enter the denominator.
+Consider two illustrative assemblages recorded using the same recovery and sorting protocol. Count each recovered sherd once. For this example every sherd can be classified as red ware or other; the two classes do not overlap. The red-ware share is the [sample proportion](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/bernoulli-mle/sample-proportion.md) on a **nonempty** classified group. For an empty group, report “no classified sherds,” not a measured share of zero. If some sherds cannot be classified, report how many and whether they enter the denominator.
 
 | Context | Red-ware sherds | Other sherds | Red-ware share of classified sherds |
 |---|---:|---:|---:|

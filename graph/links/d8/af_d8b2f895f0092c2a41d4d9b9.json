@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/discrete-privacy-mechanisms/geom-exp-eq-inv.md"}], "id": "af_d8b2f895f0092c2a41d4d9b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.DiscreteMechanisms.geomExp_eq_inv"}}]}

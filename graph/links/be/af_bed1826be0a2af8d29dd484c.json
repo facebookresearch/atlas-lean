@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/facial-surjectivity/fsv-canonical-eq-single-orbit.md"}], "id": "af_bed1826be0a2af8d29dd484c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.fsv_canonical_eq_singleOrbit"}}]}

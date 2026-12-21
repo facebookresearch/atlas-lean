@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/quotient-hom-colimit/quotient-hom-cocone-val.md"}], "id": "af_a3c60fdca68767e4a63019cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Torsion.quotientHomCocone_val"}}]}

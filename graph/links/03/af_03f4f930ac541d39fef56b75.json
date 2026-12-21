@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/standard-brownian-law/covariance-eq.md"}], "id": "af_03f4f930ac541d39fef56b75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.IsStandardBrownianMotion.covariance_eq"}}]}

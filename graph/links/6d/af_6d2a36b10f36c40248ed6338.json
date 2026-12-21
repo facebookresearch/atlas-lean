@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/factorized-groups/exact-factorizations-by-subsets/is-exact-three-factorization.md"}], "id": "af_6d2a36b10f36c40248ed6338", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.KourovkaExactFactorizationDivisibilityWanted.IsExactThreeFactorization"}}]}

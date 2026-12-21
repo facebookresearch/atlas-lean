@@ -54,8 +54,8 @@ Kirkpatrick and Barton state the rule in words: an inversion whose fitness is de
 it carries, and which captures a haplotype whose frequency recombination decreases, is favored (Figure 1,
 p. 420), and its rate of spread equals the rate at which recombination decreases the frequency of the
 captured haplotype before the inversion appears, the inversion being neutral, $\lambda = 1$, when the loci are
-completely linked (p. 422). They state that the rule "applies regardless of whether mating is random, whether
-mutation or other forces are acting, or whether selection is during the haploid or the diploid phase"
+completely linked (p. 422). They state that the rule holds with random or non-random mating, with or without
+mutation and other forces, and with selection in the haploid phase or in the diploid one
 (p. 420). They derive the factor $(1 - m)W_I/\bar W$, the first equality of their (1), for two haploid loci
 with multiplicative effects, and its extension (2) to more loci, with selection coefficients that may differ
 between loci (p. 421). The statement does not assert that an equilibrium at which recombination decreases the frequency of $AB$ exists, nor what

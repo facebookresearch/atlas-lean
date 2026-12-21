@@ -40,17 +40,11 @@
 
 **The source's claims beyond the statement above.**
 
-> Suppose $\Gamma$ is a group that acts on $E$ and that $K$ is $\Gamma$-invariant, i.e., $K(\gamma x, \gamma y) = K(x, y)$ for all $\gamma \in \Gamma$, $x \in E$, and $y \in E$. (This is equivalent to the operator $K$ being $\Gamma$-equivariant.) Then the probability measure $\mathbf{P}^K$ is $\Gamma$-invariant.
+R. Lyons, "Determinantal probability: basic properties and conjectures", ICM 2014, §5, p. 157: if a group $\Gamma$ acts on $E$ and $K$ is $\Gamma$-invariant, that is, $K(\gamma x, \gamma y) = K(x, y)$ for all $\gamma \in \Gamma$, $x \in E$ and $y \in E$ (equivalently, the operator $K$ is $\Gamma$-equivariant), then $\mathbf{P}^K$ is a $\Gamma$-invariant probability measure.
 
-— R. Lyons, "Determinantal probability: basic properties and conjectures", ICM 2014, §5, p. 157.
+R. Lyons, "Determinantal probability measures", §1: conversely, a known fact (see, e.g., Section 8) is that whenever $Q$ represents, on $\ell^2(E)$, a positive contraction, some determinantal probability measure corresponds to $Q$.
 
-> Conversely, it is known (see, e.g., Section 8) that there is a determinantal probability measure corresponding to $Q$ if $Q$ is the matrix of a positive contraction on $\ell^2(E)$.
-
-— R. Lyons, "Determinantal probability measures", §1.
-
-> Suppose that $\mu$ is a determinantal measure on $2^{[n]}$ whose corresponding matrix is a positive contraction. Then $\mu$ is strongly Rayleigh.
-
-— J. Borcea, P. Brändén and T. M. Liggett, arXiv:0707.2340v2, Proposition 3.5, p. 18.
+J. Borcea, P. Brändén and T. M. Liggett, arXiv:0707.2340v2, Proposition 3.5, p. 18: a determinantal measure $\mu$ on $2^{[n]}$ with a positive-contraction matrix is strongly Rayleigh.
 
 ## Depends on
 

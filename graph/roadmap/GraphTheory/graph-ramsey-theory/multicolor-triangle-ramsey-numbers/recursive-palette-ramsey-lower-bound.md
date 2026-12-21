@@ -4,7 +4,7 @@ This is the statement that the following holds. Let $H,a$ be natural numbers wit
 
 $$ R_q(3)\ge (H/e^4)^q. $$
 
-The power and the comparison are in the reals, with natural exponent $q$. This bound applies at the specified color count, not automatically to all larger counts with the same exponent. OpenAI's unrefereed Ten Advances (2026) claims a bound of this form with unspecified absolute constants. The constant $e^4$ and the parameter $a$ are those of `recursivePaletteRamsey_exponential_bound`, a claimed statement of OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`).
+The power and the comparison are in the reals, with natural exponent $q$. This bound applies at the specified color count, not automatically to all larger counts with the same exponent. OpenAI's unrefereed Ten Advances (2026) claims a bound of this form with unspecified absolute constants. The constant $e^4$ and the parameter $a$ are those of `recursivePaletteRamsey_exponential_bound`, a claimed statement of OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`) (not read; unverified).
 
 ## Depends on
 
@@ -13,9 +13,6 @@ The power and the comparison are in the reals, with natural exponent $q$. This b
 ## Proof depends on
 
 - [Recursive separated-palette colorings, as a claimed construction](recursive-separated-palette-colorings.md)
-- [Edge coloring for one palette stage](palette-stage-edge-coloring.md)
-- [Triangle-freeness of a stage coloring](triangle-freeness-of-a-stage-coloring.md)
-- [Order invariant for a palette stage](palette-stage-order-bound.md)
 
 ## Sources
 

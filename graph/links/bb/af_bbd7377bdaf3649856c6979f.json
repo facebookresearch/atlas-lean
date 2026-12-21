@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/polynomial-time-problems/graph-reachability/mark-pass.md"}], "id": "af_bbd7377bdaf3649856c6979f", "object": [{"location": {"declaration": "Cslib.Complexity.Path.markPass"}}]}

@@ -5,25 +5,20 @@ classification for self-join-free Boolean conjunctive queries.
 
 ## Expansion
 
-A sound expansion has separate pages for:
-
-1. **Repairs.** For a schema with one primary key per relation, a block is a maximal set of facts of
-   one relation that agree on its key; a repair is a subinstance that contains exactly one fact of every block.
-2. **CERTAINTY.** For a Boolean query $q$, $\mathrm{CERTAINTY}(q)$ asks whether $q$ holds in every repair.
-3. **Attack graph.** For a self-join-free Boolean conjunctive query, the full definitions from the
-   source: the closure of an atom's key under the functional dependencies of the other atoms, the
-   attack relation between atoms, and weak attacks.
-4. **Classification.** The complexity of $\mathrm{CERTAINTY}(q)$ determined by the attack graph (acyclic,
-   cycles of weak attacks only, or a strong cycle), each case with its exact complexity class from the
-   source.
-
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: Conjunctive queries, answers and canonical databases.
+1. **Repairs.** Give the foundational definitions for finite instances with one primary key per relation. A block groups all facts of a relation with the same key values. A repair is an inclusion-maximal subset with no two distinct facts in the same block. The existing block-selection characterization, that a repair contains exactly one fact per block, is downstream of these definitions.
+2. **CERTAINTY.** Give a separate definition of the decision problem that accepts a finite input instance precisely when a fixed Boolean query $q$ is true in every repair. The query and the schema, including its keys, are fixed rather than supplied as input.
+3. **Classification.** Establish the three cases of Theorem 2 for a fixed self-join-free Boolean conjunctive query. An acyclic attack graph gives first-order definability. A cyclic graph with no strong cycle gives polynomial-time decidability and deterministic logspace hardness under first-order many-one reductions. A strong cycle gives coNP-completeness. Grounding preserves acyclicity; the uniform choice of key values for an unattacked atom and the first-order rewriting still need supporting pages. The cyclic logspace lower bound, the polynomial-time upper bound without strong cycles, and the coNP-hardness and membership bounds also need supporting pages.
+4. **Statement prerequisite.** Conjunctive queries, their answers, and canonical databases.
 
 ## Depends on
 
+
 - [Functional dependency](../functional-dependencies/fd.md)
+- [Attack graph of a self-join-free Boolean conjunctive query](conjunctive-query-attack-graph.md)
+
+## Proof depends on
+
+- [Grounding a variable preserves attack-graph acyclicity](acyclic-attacks-after-grounding.md)
 
 ## Sources
 

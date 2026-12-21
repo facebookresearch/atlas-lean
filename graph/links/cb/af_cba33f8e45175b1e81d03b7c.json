@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/paging-and-k-server/pager-of-misses-le-alg-cost.md"}], "id": "af_cba33f8e45175b1e81d03b7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.KServer.pagerOf_misses_le_algCost"}}]}

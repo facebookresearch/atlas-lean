@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/knot-theory/knot-diagrams/exists-unique-is-over-point.md"}], "id": "af_d6c34a76c102da35aa09a4d1", "object": [{"location": {"declaration": "MathlibExt.Topology.Knot.Euclidean.ParametrizedLink.existsUnique_isOverPoint"}}]}

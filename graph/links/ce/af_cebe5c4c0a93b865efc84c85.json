@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/augmentation/alg-hom-eq-comp-augment-right-of-is-redu.md"}], "id": "af_cebe5c4c0a93b865efc84c85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Algebra.TensorProduct.algHom_eq_comp_augmentRight_of_isReduced"}}]}
