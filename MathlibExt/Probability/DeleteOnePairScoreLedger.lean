@@ -27,8 +27,7 @@ open Finset
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
 /-- **Ordered-pair score remaining after a deletion.** Remove every ordered pair
-incident to one index. For a symmetric zero-diagonal score this is twice the surviving
-unordered-pair total. No independence of scores sharing an index is assumed.
+incident to one index. No independence of scores sharing an index is assumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, second moments, pp. 68–69.
