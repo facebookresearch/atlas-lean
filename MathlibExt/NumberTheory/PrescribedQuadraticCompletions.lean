@@ -76,8 +76,7 @@ and every $p\in S$.
 Source: Brian Conrad, *Global extensions approximating local extensions*, Math 248A, Example 3.2,
 p. 5, <https://math.stanford.edu/~conrad/248APage/handouts/localglobal.pdf#page=5>, which states
 and proves the existence of infinitely many such fields; this is its degree-two case over ℚ. The
-proof here multiplies one representative by primes congruent to 1 modulo $8\prod_{p\in S}p$ and
-separates the resulting fields by their $p$-adic valuations. -/
+proof here multiplies one representative by primes congruent to 1 modulo $8\prod_{p\in S}p$. -/
 public theorem prescribed_quadratic_completions (S : Finset Nat.Primes) (E : S → Type*)
     [∀ p, Field (E p)] [∀ p : S, Algebra ℚ_[p.val.val] (E p)]
     [∀ p : S, Algebra.IsQuadraticExtension ℚ_[p.val.val] (E p)] :
