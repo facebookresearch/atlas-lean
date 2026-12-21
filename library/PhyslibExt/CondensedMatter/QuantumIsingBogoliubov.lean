@@ -111,10 +111,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 Define the complex band vector $w_{q,k}$ for every cyclic $k$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (46)–(48), pp. 13–14)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def bandVector (J h : ℝ) (odd : Bool) (k : ZMod N) : ℂ :=
   (2 * (h - J * (modePhase odd k).re) : ℝ) +
     (2 * J * (modePhase odd k).im : ℝ) * Complex.I
@@ -166,10 +166,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 Define the nonnegative band energy $\varepsilon_{q,k}=|w_{q,k}|$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (55), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def bandEnergy (J h : ℝ) (odd : Bool) (k : ZMod N) : ℝ :=
   ‖bandVector J h odd k‖
 
@@ -220,10 +220,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 Define the real mixing coefficient $u_k=\cos(\arg(w_{q,k})/2)$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (56), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def mixingCos (J h : ℝ) (odd : Bool) (k : ZMod N) : ℝ :=
   Real.cos ((bandVector J h odd k).arg / 2)
 
@@ -274,10 +274,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 Define the real mixing coefficient $v_k=\sin(\arg(w_{q,k})/2)$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (56), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def mixingSin (J h : ℝ) (odd : Bool) (k : ZMod N) : ℝ :=
   Real.sin ((bandVector J h odd k).arg / 2)
 
@@ -568,10 +568,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 Define the canonical annihilator $\gamma_k$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (56), (62), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def bogoliubovAnnihilation (J h : ℝ) (odd : Bool) (k : ZMod N) :
     Operator N :=
   (mixingCos J h odd k : ℂ) • fourierAnnihilation (boundaryTwist N odd) k -
@@ -625,10 +625,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 Define the paired annihilator $\eta_k$, with coefficients evaluated at $k$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (56), (62), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def bogoliubovPartner (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   (mixingCos J h odd k : ℂ) •
     fourierAnnihilation (boundaryTwist N odd) (partner odd k) +
@@ -1101,10 +1101,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 Define the opposite-momentum matrix $A_{q,k}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (46)–(48), pp. 13–14)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def pairedHamiltonian (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   ((bandVector J h odd k).re : ℂ) •
     (fourierCreation (boundaryTwist N odd) k * fourierAnnihilation (boundaryTwist N odd) k +
@@ -2181,10 +2181,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 Define the canonical occupation Hamiltonian $G_q$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def bogoliubovHamiltonian (J h : ℝ) (odd : Bool) : Operator N :=
   (∑ k : ZMod N, (bandEnergy J h odd k : ℂ) •
     ((bogoliubovAnnihilation J h odd k).conjTranspose * bogoliubovAnnihilation J h odd k)) -
