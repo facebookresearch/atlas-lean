@@ -24,14 +24,13 @@ variable {Q A : Type*} [Fintype Q] [DecidableEq Q] [Fintype A]
 /-- **A prefix run starts at the specified state and applies its letters in chronological order.**
 The list is stored newest first, so a new input letter can be placed at its head. On the
 empty input the state is unchanged. No clock-dependent transition or decoder is implicit.
+This is core `List.foldr δ x w`, under a name.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic transitions and word runs, pp. 3–4,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
 supplies deterministic runs. The list convention is local. Defined here. -/
-def run {S : Type*} (δ : A → S → S) (x : S) : List A → S
-  | [] => x
-  | a::w => δ a (run δ x w)
+abbrev run {S : Type*} (δ : A → S → S) (x : S) (w : List A) : S := w.foldr δ x
 
 /-- **Each visible type must retain its old stock and accommodate every letter's arrivals.**
 Initially one hidden representative is needed per visible state. On a finite letter alphabet

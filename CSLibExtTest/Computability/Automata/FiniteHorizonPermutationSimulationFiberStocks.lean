@@ -15,3 +15,8 @@ open ReversibleStock
 
 private def reset (a _ : Bool) := a
 example : stock reset 3 false = 8 ∧ stock reset 3 true = 8 := by decide +kernel
+
+-- Runs are stored newest first: `[true, false]` reads `false` and then `true`.
+private def tick (a : Bool) (n : ℕ) : ℕ := if a then n + 1 else 2 * n
+#guard run tick 1 [true, false] == 3
+#guard run tick 1 [false, true] == 4
