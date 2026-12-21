@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/message-sequence-chart-graphs/is-walk.md"}], "id": "af_fe538c82572f813f13ae774a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MessageSequenceCharts.Graph.IsWalk"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/feistel-rounds/feistel-round.md"}], "id": "af_3cccdc38b92257c5dab26dcf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Feistel.feistelRound"}}]}

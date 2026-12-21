@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/lower-bounds-for-ac0-circuits/dnf-restrict.md"}], "id": "af_403bd0fd30e2ce589e84326c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ExtendedSwitchingLemmaWanted.dnfRestrict"}}]}

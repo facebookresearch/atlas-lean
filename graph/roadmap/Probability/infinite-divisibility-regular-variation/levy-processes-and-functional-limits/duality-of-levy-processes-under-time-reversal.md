@@ -13,8 +13,8 @@ Let $X = (X_s)_{s \ge 0}$ be a real-valued [Lévy process](levy-process-definiti
 ## Proof depends on
 
 - [Lévy process and characteristic exponent](levy-process-definition.md)
-- [Evaluation events are measurable](../../stochastic-calculus/markov-property-of-processes-with-independent-in/measurable-set-pi-eval-preimage.md)
-- [Joint law of a finite independent family of random variables](../../foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [Evaluation events are measurable](../../stochastic-calculus/markov-properties-and-paths-of-brownian-motion/markov-property-of-processes-with-independent-in/measurable-set-pi-eval-preimage.md)
+- [Joint law of a finite independent family of random variables](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
 - [Dynkin's π–λ theorem](../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
 
 ## Sources

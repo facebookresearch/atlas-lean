@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/eq-above.md"}], "id": "af_7df348200602000d7604c5fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.BitBlastingWanted.eqAbove"}}]}

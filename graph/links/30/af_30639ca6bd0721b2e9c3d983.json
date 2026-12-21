@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/inversion/inversion-in-spheres-and-moebius-transformations/inversions-and-reflections/extended-inversion.md"}], "id": "af_30639ca6bd0721b2e9c3d983", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Mobius.extendedInversion"}}]}

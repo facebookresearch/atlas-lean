@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/ramsey-theory/van-der-waerden-theorems/accessible-sets-and-diffsequences/color-eq.md"}], "id": "af_d11881656aa41d18d486ca4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsMonochromatic.color_eq"}}]}

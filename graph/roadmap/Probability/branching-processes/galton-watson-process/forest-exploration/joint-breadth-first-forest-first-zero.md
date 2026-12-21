@@ -8,15 +8,18 @@ on the domain of the exploration, including its last step if it terminates. The 
 
 ## Depends on
 
+
 - [Labelled Galton–Watson trees and projection to generation counts](../ulam-harris-labelled-galton-watson-trees-and-pro.md) (the underlying ordered tree only)
+- [Breadth-first forest queue and offspring code](offspring-law-under-forest-exploration.md)
 
 ## Proof depends on
 
-None.
+
+- [Each generation is a finite block of the joint breadth-first order](joint-breadth-first-generation-blocks.md)
 
 ## Expansion
 
-State the deterministic joint breadth-first enumeration of a locally finite ordered forest and the corresponding finite-step queue size. Include exhaustion of each finite generation and the infinite-forest case. Keep any probabilistic continuation of the walk separate from the stopped queue.
+The joint breadth-first order exhausts each finite generation and reaches every vertex even in an infinite forest. Establish that the queue length equals $S_j$ at step zero and after each removal, including steps within a generation and the final removal in a finite forest. Use this identity and exhaustion to justify that the first zero occurs after the last vertex in a finite forest and that no finite step has queue length zero in an infinite forest. Keep any probabilistic continuation separate from the stopped queue.
 
 ## Sources
 

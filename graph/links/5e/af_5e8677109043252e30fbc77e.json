@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-processes/sharp-restart/measurable-elapsed.md"}], "id": "af_5e8677109043252e30fbc77e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Restart.measurable_elapsed"}}]}

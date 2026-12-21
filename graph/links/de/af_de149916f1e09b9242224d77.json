@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/anytime-online-gradient-descent/diagonal-ada-grad-iter.md"}], "id": "af_de149916f1e09b9242224d77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.AdaGrad.diagonalAdaGradIter"}}]}

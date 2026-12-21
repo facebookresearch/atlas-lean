@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/donaldson-thomas-theory/affine-critical-kernel-models/critical-kernel.md"}], "id": "af_e9fd507f721bbfb93fb3bdb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineCriticalKernelModels.CriticalKernel"}}]}

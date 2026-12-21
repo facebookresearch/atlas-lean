@@ -15,16 +15,16 @@ with inclusion on the left. This is the twist by $\mathbb Q_p(-i)$ of the positi
 - [The element t lies in A_cris, and the ring B_cris](t-in-a-cris.md)
 - [The Frobenius endomorphism of A_cris, B_cris^+ and B_cris](frobenius-on-b-cris.md)
 - [The element t = log[ε] of B_dR^+](../ring-r-and-b-dr/the-element-t.md)
-- [Cyclotomic character and Tate twists](../../../../cyclotomic-character-and-tate-twists.md)
+- [Cyclotomic character and Tate twists](../../../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md)
 - [Exact pair of maps and exact sequences of groups](../../../../../../../Algebra/modules/exact-sequence-groups.md), for the underlying additive groups
 - [The filtered Frobenius exact sequence for the positive crystalline period ring](filtered-frobenius-sequence-for-b-cris-plus.md), for the sequence being twisted
 
 ## Proof depends on
 
 - [The filtered Frobenius exact sequence for the positive crystalline period ring](filtered-frobenius-sequence-for-b-cris-plus.md), in weight $r+i$
-- [Cyclotomic character and Tate twists](../../../../cyclotomic-character-and-tate-twists.md), for the action on the tensor product
-- [Nonzero free modules are faithfully flat](../../../../../../../RingTheory/modules/flat-modules-and-exact-tensor-products/nonzero-free-modules-are-faithfully-flat.md), for the one-dimensional twisting factor
-- [Tensoring with a flat module preserves exactness](../../../../../../../RingTheory/modules/flat-modules-and-exact-tensor-products/tensor-with-a-flat-module-preserves-exactness.md)
+- [Cyclotomic character and Tate twists](../../../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for the action on the tensor product
+- [Nonzero free modules are faithfully flat](../../../../../../../RingTheory/modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/nonzero-free-modules-are-faithfully-flat.md), for the one-dimensional twisting factor
+- [Tensoring with a flat module preserves exactness](../../../../../../../RingTheory/modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/tensor-with-a-flat-module-preserves-exactness.md)
 - [The Frobenius endomorphism of A_cris, B_cris^+ and B_cris](frobenius-on-b-cris.md), for $\varphi(t^{-i})=p^{-i}t^{-i}$
 - [The element t = log[ε] of B_dR^+](../ring-r-and-b-dr/the-element-t.md), for $g(t^{-i})=\chi(g)^{-i}t^{-i}$
 

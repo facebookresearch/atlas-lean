@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/topological-data-analysis/simplicial-complexes-from-point-clouds/cech-complex-mono.md"}], "id": "af_fd418f8ee4e2e3c86342f1f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.TDA.cechComplex_mono"}}]}

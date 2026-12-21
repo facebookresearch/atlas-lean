@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/lower-bound-for-comparison-sorting/factorial-le-two-pow-height.md"}], "id": "af_f00711d28aac81c547b2e9cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complexity.DecisionTreeCounting.factorial_le_two_pow_height"}}]}

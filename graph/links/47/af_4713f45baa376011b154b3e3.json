@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/real-sequences-and-subsequences/arithmetic-subsequences/tendsto-iff-even-and-odd.md"}], "id": "af_4713f45baa376011b154b3e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Filter.tendsto_iff_even_and_odd"}}]}

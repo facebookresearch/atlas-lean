@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/single-peaked-functions/peak-spec.md"}], "id": "af_2193a6297f467e05d88ee1fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Calculus.SinglePeaked.peak_spec"}}]}

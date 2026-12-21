@@ -9,7 +9,7 @@ For [regular languages](../../regular-languages-and-finite-automata/kleene-s-the
 ## Depends on
 
 - [Antichain growth of a language](antichain-growth-of-a-language.md)
-- [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
+- [Partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
 - [Context-free languages](../../context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

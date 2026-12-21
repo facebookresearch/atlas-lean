@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/douglas-factorization-lemma/majorization-iff-exists-factorization.md"}], "id": "af_5ff0804373d0b58e55b212a6", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.DouglasLemma.majorization_iff_exists_factorization"}}]}

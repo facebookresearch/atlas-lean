@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/star-completion/normed-star-ring-star-coe.md"}], "id": "af_98869a5a98b4eb352c19ff20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniformSpace.Completion.normedStarRing_star_coe"}}]}

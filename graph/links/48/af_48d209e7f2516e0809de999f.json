@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/closure-conversion/closure-convert-flat-correct.md"}], "id": "af_48d209e7f2516e0809de999f", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.ClosureConversion.closureConvertFlat_correct"}}]}

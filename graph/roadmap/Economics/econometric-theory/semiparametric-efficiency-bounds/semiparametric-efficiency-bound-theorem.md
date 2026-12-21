@@ -20,7 +20,7 @@ Consequently, for any regular asymptotically normal estimator with asymptotic co
 ## Proof depends on
 
 - [Efficient influence function as the orthogonal projection onto the tangent space](efficient-influence-function-projection.md)
-- [Hájek's convolution theorem](../../../Probability/statistical-estimation/asymptotic-efficiency-and-adaptive-estimation/hajek-convolution.md)
+- [Hájek's convolution theorem](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-efficiency-and-adaptive-estimation/hajek-convolution.md)
 
 ## Expansion
 

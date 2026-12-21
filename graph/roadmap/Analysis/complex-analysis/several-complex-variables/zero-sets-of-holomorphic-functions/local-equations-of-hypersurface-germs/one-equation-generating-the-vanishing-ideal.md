@@ -11,7 +11,7 @@ Here $I_p(X)$ consists of all holomorphic germs vanishing on $X$ near $p$, and p
 - [Holomorphic Germs At](../../rings-of-convergent-power-series/holomorphic-germs-at.md)
 - [Vanishing Ideal](../../analytic-nullstellensatz/vanishing-ideal.md)
 - [Zero Set](../../analytic-nullstellensatz/zero-set.md)
-- [Ideal of a ring](../../../../../RingTheory/commutative-rings/ideal.md)
+- [Ideal of a ring](../../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on

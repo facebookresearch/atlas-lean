@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/symbolic-protocol-analysis-and-intruder-models/strand-spaces/subterm-concat-iff.md"}], "id": "af_20d181f54dd0b0237028fe3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.StrandSpaces.Term.subterm_concat_iff"}}]}

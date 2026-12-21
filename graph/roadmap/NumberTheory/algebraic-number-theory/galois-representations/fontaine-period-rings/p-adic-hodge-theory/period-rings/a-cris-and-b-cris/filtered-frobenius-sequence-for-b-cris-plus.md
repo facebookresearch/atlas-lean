@@ -13,7 +13,7 @@ $$
 - [The element t lies in A_cris, and the ring B_cris](t-in-a-cris.md)
 - [The Frobenius endomorphism of A_cris, B_cris^+ and B_cris](frobenius-on-b-cris.md)
 - [The element t = log[ε] of B_dR^+](../ring-r-and-b-dr/the-element-t.md)
-- [Cyclotomic character and Tate twists](../../../../cyclotomic-character-and-tate-twists.md)
+- [Cyclotomic character and Tate twists](../../../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md)
 - [Exact pair of maps and exact sequences of groups](../../../../../../../Algebra/modules/exact-sequence-groups.md), for the underlying additive groups
 
 ## Proof depends on

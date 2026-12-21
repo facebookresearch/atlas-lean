@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/gauss-pivot-elim-step.md"}], "id": "af_85e9aeb1132f573fa9c35dd4", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.GaussPivotWanted.gauss_pivot_elim_step"}}]}

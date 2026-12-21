@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/policy-gradients-for-softmax-policies/softmax-objective.md"}], "id": "af_b63916407b2b98ad5ec7245d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.Simplex.softmaxObjective"}}]}

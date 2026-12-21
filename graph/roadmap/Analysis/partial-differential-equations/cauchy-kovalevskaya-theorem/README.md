@@ -11,3 +11,4 @@
 ## Principal parts
 
 - [Change of type across the Tricomi line](change-of-type-across-the-tricomi-line.md)
+- [Inertia of the principal part of a second-order plane equation](inertia-of-the-principal-part-of-a-plane-equation.md)

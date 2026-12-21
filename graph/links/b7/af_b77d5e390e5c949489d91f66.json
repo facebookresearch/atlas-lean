@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-separates/obs-orbit-separates-of-covers-boundary.md"}], "id": "af_b77d5e390e5c949489d91f66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.obs_orbitSeparates_of_coversBoundary"}}]}

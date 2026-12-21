@@ -39,8 +39,8 @@ need the Atkin–Lehner eigenvalues of $f$ at the primes dividing $N_2$.
 
 ## Depends on
 
-- [Hecke operator](hecke-operators/hecke-operator.md), for the eigenform condition
-- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md), for the Hecke operators $T_p$ on weight-two forms for $\Gamma_0(N)$
+- [Hecke operator](hecke-operators-on-q-expansions/hecke-operators/hecke-operator.md), for the eigenform condition
+- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md), for the Hecke operators $T_p$ on weight-two forms for $\Gamma_0(N)$
 - [Prime number](../../../primes-primality/prime-number.md)
 
 ## Sources

@@ -4,14 +4,17 @@ Let $H$ be a complex Hilbert space. A *(concrete) operator system* in $B(H)$ is 
 
 For each $n \ge 1$, identify $M_n(B(H))$ with $B(H^n)$, where $H^n = H \oplus \cdots \oplus H$ ($n$ copies), so that $[T_{ij}]$ acts by $(x_j)_j \mapsto (\sum_j T_{ij} x_j)_i$. The space $M_n(\mathcal S)$ of $n\times n$ matrices with entries in $\mathcal S$ is then a subspace of $B(H^n)$. It carries the operator norm of $B(H^n)$ and the positive cone $M_n(\mathcal S)^+ = M_n(\mathcal S) \cap B(H^n)^+$, the set of its elements that are positive operators on $H^n$. The family of cones $(M_n(\mathcal S)^+)_{n \ge 1}$ is the *matrix order* of $\mathcal S$.
 
-## Expansion
-
-A good expansion of this node links each notion it is built from: bounded linear operators; Hilbert spaces; positive operators.
-
 ## Depends on
 
-- [Inner product on a finite ℓ² product of inner product spaces](../../../hilbert-spaces/hilbert-direct-sum-finite.md)
+- [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Adjoint of a bounded operator between Hilbert spaces](../../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
+- [Inner product on a finite ℓ² product of inner product spaces](../../../hilbert-spaces/hilbert-direct-sum-finite.md)
+- [Positive operator on a real or complex inner product space](../../../operator-theory/bounded-operators/positive-operator-hilbert.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

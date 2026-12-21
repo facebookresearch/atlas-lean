@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/quickselect/quickselect-eq-some-of-count-rank.md"}], "id": "af_843c2a81b3c47e94dcdc10fb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.quickselect_eq_some_of_count_rank"}}]}

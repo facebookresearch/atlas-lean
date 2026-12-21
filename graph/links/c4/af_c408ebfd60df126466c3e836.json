@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-fields/finite-witness-union-bound/finite-event-mass.md"}], "id": "af_c408ebfd60df126466c3e836", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Probability.finiteEventMass"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/commutative-rings/exists-char-zero-eigenvector-of-residual.md"}], "id": "af_a6c1bb54fa16da0f22a7d9cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DeligneSerre.exists_charZero_eigenvector_of_residual_character"}}]}

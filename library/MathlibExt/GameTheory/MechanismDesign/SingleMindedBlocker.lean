@@ -118,8 +118,6 @@ theorem Beats.mono {j : ι} (h : Beats s before x j) (hxx' : x ≤ x') : Beats s
     · exact Or.inl (h.1 ▸ hlt)
     · exact Or.inr ⟨h.1.trans heq, h.2⟩
 
-theorem beats_of_lt {j : ι} (h : s j < x) : Beats s before x j := Or.inl h
-
 /-- The maximum of `0` and the rival scores, multiplied by the square root of the request size
 `k`. This is the critical bid when `k > 0`. -/
 noncomputable def price (s : ι → ℝ) (R : List ι) (k : ℕ) : ℝ := blockerScore s R * √(k : ℝ)
@@ -147,7 +145,7 @@ theorem price_le_of_mem (hk : 0 < k) (hb : b ∈ thresholdSet s before R k) : pr
 /-- When `k > 0`, every bid strictly above `price s R k` lies in `thresholdSet s before R k`. -/
 theorem mem_thresholdSet_of_price_lt (hk : 0 < k) (hb : price s R k < b) :
     b ∈ thresholdSet s before R k := by
-  refine ⟨(price_nonneg s R k).trans hb.le, fun j hj ↦ beats_of_lt ?_⟩
+  refine ⟨(price_nonneg s R k).trans hb.le, fun j hj ↦ Or.inl ?_⟩
   rw [price, ← lt_div_sqrt_iff hk] at hb
   exact (le_blockerScore hj).trans_lt hb
 
