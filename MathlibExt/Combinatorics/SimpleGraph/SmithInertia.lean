@@ -34,7 +34,7 @@ variable {V W I : Type*}
 of the ordinary zero-one adjacency matrix, with algebraic multiplicity. We use its complex
 Hermitian realization; the three coordinates count eigenvalue indices, not distinct values.
 
-Source: Duan, Huang, Huang, Stanić and Wang, [*A complete characterization of graphs with exactly two positive eigenvalues*, §1, p. 1](https://arxiv.org/pdf/1805.09151v3#page=1), inertia of a graph. -/
+Source: Duan, Huang, Huang, Stanić and Wang, [*A complete characterization of graphs with exactly two positive eigenvalues*, arXiv:1805.09151v3 (2022), §1, p. 1](https://arxiv.org/pdf/1805.09151v3#page=1), inertia of a graph. -/
 public noncomputable def inertia [Fintype V] [DecidableEq V] (G :
     SimpleGraph V) [DecidableRel G.Adj] : ℕ × ℕ × ℕ :=
   let d := (G.isHermitian_adjMatrix ℂ).eigenvalues
@@ -213,7 +213,7 @@ has `r` nonempty parts on its support and `n` vertices in total, its adjacency i
 `(1,r−1,n−r)`. In particular isolated vertices change only the zero count, and the part
 sizes can be unequal. The rank is exactly the number of nonempty parts.
 
-Source: J. H. Smith (not read; unverified); Duan et al., [§1, pp. 1–2 and Theorem 2.3, p. 3](https://arxiv.org/pdf/1805.09151v3#page=3); exact inertia derived here. -/
+Source: J. H. Smith, *Symmetry and multiple eigenvalues of graphs*, Glasnik Mat. Ser. III 12(1) (1977) 3–8 (not read; unverified); Duan et al., [§1, pp. 1–2 and Theorem 2.3, p. 3](https://arxiv.org/pdf/1805.09151v3#page=3); exact inertia derived here. -/
 public theorem inertia_of_parts [Fintype V] [DecidableEq V] [Finite I] {G :
     SimpleGraph V} [DecidableRel G.Adj] {f : V → Option I} (h : Parts G f) {v w : V}
       (edge : G.Adj v w) : inertia G = (1, Nat.card I - 1, Fintype.card V - Nat.card I) := by
@@ -386,7 +386,7 @@ induced graph on the support is complete multipartite, the numbers of positive, 
 and zero eigenvalues are `1`, `r−1` and `n−r`. Here `r` is computed as the number of
 distinct nonempty neighborhoods, not the number of vertices of nonzero degree.
 
-Source: Smith (not read; unverified); Duan et al., [Theorem 2.3, p. 3](https://arxiv.org/pdf/1805.09151v3#page=3); negative index and nullity derived here. -/
+Source: J. H. Smith, *Symmetry and multiple eigenvalues of graphs*, Glasnik Mat. Ser. III 12(1) (1977) 3–8 (not read; unverified); Duan et al., [Theorem 2.3, p. 3](https://arxiv.org/pdf/1805.09151v3#page=3); negative index and nullity derived here. -/
 public theorem inertia_of_multipartite (h : (G.induce G.support).IsCompleteMultipartite) (ne :
     G ≠ ⊥) : inertia G = (1, (rows G).card - 1, Fintype.card V - (rows G).card) := by
   obtain ⟨u, v, ed⟩ := has_edge G ne
@@ -401,7 +401,7 @@ exactly one positive adjacency eigenvalue, counted with multiplicity, if and onl
 an edge and its nonisolated vertices induce a complete multipartite graph. The explicit edge
 condition excludes the edgeless and empty cases, for which the positive count is zero.
 
-Source: J. H. Smith, *Symmetry and multiple eigenvalues of graphs* (not read; unverified); Duan et al., [Theorem 2.3, p. 3 and the convention on parts on p. 2](https://arxiv.org/pdf/1805.09151v3#page=3). -/
+Source: J. H. Smith, *Symmetry and multiple eigenvalues of graphs*, Glasnik Mat. Ser. III 12(1) (1977) 3–8 (not read; unverified); Duan et al., [Theorem 2.3, p. 3 and the convention on parts on p. 2](https://arxiv.org/pdf/1805.09151v3#page=3). -/
 public theorem positive_eq_one_iff : (inertia G).1 = 1 ↔ G ≠ ⊥ ∧
     (G.induce G.support).IsCompleteMultipartite := by
   constructor
@@ -478,7 +478,7 @@ public theorem witnesses_iff : (witnesses G).Nonempty ↔ 2 ≤ (inertia G).1 :=
 edgeless graph or a graph whose support is complete multipartite. Otherwise return `none`:
 there are at least two positive eigenvalues, and no full inertia is inferred in that case.
 
-Source: Smith (not read; unverified); Duan et al., [Theorem 2.3, p. 3](https://arxiv.org/pdf/1805.09151v3#page=3); finite evaluation from rows and obstruction witnesses. -/
+Source: J. H. Smith, *Symmetry and multiple eigenvalues of graphs*, Glasnik Mat. Ser. III 12(1) (1977) 3–8 (not read; unverified); Duan et al., [Theorem 2.3, p. 3](https://arxiv.org/pdf/1805.09151v3#page=3); finite evaluation from rows and obstruction witnesses. -/
 @[expose] public def classify : Option (ℕ × ℕ × ℕ) := if G.edgeFinset = ∅ then some
     (0, 0, Fintype.card V) else if (witnesses G).Nonempty then none else some (1,
       (rows G).card - 1, Fintype.card V - (rows G).card)
