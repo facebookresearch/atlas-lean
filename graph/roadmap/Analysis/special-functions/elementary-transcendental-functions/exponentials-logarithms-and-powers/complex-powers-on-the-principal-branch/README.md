@@ -9,3 +9,4 @@ On the negative real axis the chosen argument is $\pi$, rather than $-\pi$. In p
 ## Statements
 
 - [A single-valued power for complex arguments](a-single-valued-power-for-complex-arguments.md) (`Complex.cpow`)
+- [Principal power of a product when the arguments add without wrapping](principal-power-of-a-product-without-argument-wrap.md) (`Complex.mul_cpow`)

@@ -1,4 +1,4 @@
-# Centred window coefficients and the two-ray contour
+# Coefficients in a centred fractional-power window
 
 Let $H(z)=\sum_{j\ge0}h_jz^j$ have nonnegative real coefficients, support of largest span one, finite positive radius of convergence $\rho$, and holomorphic continuation to a Delta domain at $\rho$. In that domain, write $Z=1-z/\rho$ and use the principal power $Z^\lambda$. Assume
 
@@ -23,21 +23,23 @@ $$
 - [Two-ray contour approximation for coefficients of centred semi-large powers](two-ray-approximation-for-centred-semi-large-powers.md)
 - [Cauchy's theorem for a curve minus small circles](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/curve-integral-eq-sum-circle-integral.md)
 - [ML estimate for contour integrals](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
-- [Real part of a principal complex power with real exponent](real-part-of-a-principal-power.md): estimate the real part in the sectors between a ray and the imaginary axis.
-- [Integrability of a power times a stretched exponential](integrable-power-times-a-stretched-exponential.md): control the tails of the absolute integrals.
-- [Principal power of a product when the arguments add without wrapping](principal-power-of-a-product-without-argument-wrap.md): separate a positive dilation factor from a complex power.
-- [Real-line integral under scalar dilation](real-line-integral-under-scalar-dilation.md): rescale the real parameter on the imaginary axis.
+- [Real part of a principal complex power with real exponent](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/real-part-of-a-principal-power.md)
+- [Integrability of a power times a stretched exponential](../../../../../Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/gaussian-integrals-with-exponential-weights/integrable-power-times-a-stretched-exponential.md)
+- [Principal power of a product when the arguments add without wrapping](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/complex-powers-on-the-principal-branch/principal-power-of-a-product-without-argument-wrap.md)
+- [Real-line integral under scalar dilation](../../../../../MeasureTheory/haar-measure/real-line-integral-under-scalar-dilation.md)
 
 ## Expansion
 
-The missing step is the contour identification for the full real window. Obtain a settling source or a checked proof for the following target before making it a separate statement. For $1<\lambda<2$, $\beta>0$ and **every** real $y$, use the principal power and let $\mathcal L$ run inward along $1+r e^{-i\pi/\lambda}$ from $r=\infty$ to $r=0$, then outward along $1+r e^{i\pi/\lambda}$ from $r=0$ to $r=\infty$. Establish absolute convergence on this path and on the upward imaginary axis, then compare the integrals, with the goal
+For $1<\lambda<2$, $\beta>0$ and every real $y$, let $\mathcal L$ run from infinity to $1$ along $1+r e^{-i\pi/\lambda}$ and from $1$ to infinity along $1+r e^{i\pi/\lambda}$, with $r\ge 0$. The power $t^\lambda$ is principal. The remaining targets are:
+
+- Absolute convergence of the integrals of $e^{\beta t^\lambda-yt}$ on $\mathcal L$ and on the upward imaginary axis.
+- Equality of the two contour integrals.
+- The positive scaling identity for the imaginary-axis integral and the resulting profile formula
 
 $$
 \frac{1}{2\pi i}\int_{\mathcal L} e^{\beta t^\lambda-yt}\,dt
 =\beta^{-1/\lambda} S_\lambda(\beta^{-1/\lambda}y).
 $$
-
-Control the outer connectors and the indentation at zero without crossing the principal cut. Keep the positive rescaling on the axis separate from the change of contour. For the coefficient formula use $\beta=c/a$ and $y=\mu x_{n,k}$.
 
 ## Sources
 
