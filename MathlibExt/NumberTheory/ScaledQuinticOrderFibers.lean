@@ -230,8 +230,9 @@ $\mathbb Z[7a]/5\to\mathbb Z[a]/5$ is an isomorphism, so contraction distinguish
 
 Source: William Stein, *Algebraic Number Theory, a Computational Approach*, November 14, 2012,
 §4.2, pp. 54–55, <https://wstein.org/books/ant/ant.pdf#page=54>. The polynomials for $7a$
-and $5a$ are given there; indices and fiber maps are derived. The previously computed
-unscaled quintic fibers are taken as known. -/
+and $5a$ are given there; indices and fiber maps are derived. The factorization of $f_1$
+modulo $5$ and the three primes of $\mathbb Z[a]$ above $5$ are in the source (§4.1.2,
+pp. 51–52, and p. 54). -/
 public theorem scaled_quintic_order_fibers_at_five :
     (∀ c : ℤ, ∃ q : O(c) →+* O((c:k)), Function.Surjective q ∧ RingHom.ker q = span {(5:O(c))} ∧
       q (root (steinScaledQuintic c)) = root (steinScaledQuintic (c:k)) ∧
