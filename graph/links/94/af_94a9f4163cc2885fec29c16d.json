@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/summable.md"}], "id": "af_94a9f4163cc2885fec29c16d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.TimeVaryingScalarRecursion.summable"}}]}

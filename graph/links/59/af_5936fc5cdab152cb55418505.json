@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/mutation-selection-balance/equilibrium.md"}], "id": "af_5936fc5cdab152cb55418505", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.KilledAncestralSelectionGraph.equilibrium"}}]}

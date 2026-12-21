@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/measurable-init.md"}], "id": "af_0a49a9e37f6dc3694b19f916", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.BulowKlemperer.measurable_init"}}]}

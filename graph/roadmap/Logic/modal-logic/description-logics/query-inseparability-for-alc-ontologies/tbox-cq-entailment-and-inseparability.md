@@ -24,7 +24,7 @@ Theorem 43 of the source (p. 29) has three parts. (i) For $\mathcal{Q} \in \{CQ,
 - [Σ-rCQ entailment and inseparability between EL and ALC KBs are undecidable](rooted-cq-entailment-and-inseparability.md)
 - [Full signature CQ and rCQ entailment and inseparability between EL and ALC KBs are undecidable](full-signature-cq-entailment-and-inseparability.md)
 - [The rectangle tiling problem](rectangle-tiling-problem.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

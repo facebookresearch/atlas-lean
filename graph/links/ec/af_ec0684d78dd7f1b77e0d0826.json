@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/random-graphs-exponential-families-and-block-mod/sum-ergm-prob.md"}], "id": "af_ec0684d78dd7f1b77e0d0826", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Networks.sum_ergmProb"}}]}

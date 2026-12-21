@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/emptiness-of-realtime-alternating-automata/state-kind.md"}], "id": "af_7dc74a588625de7bac8743fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.RealtimeA1CAWanted.StateKind"}}]}

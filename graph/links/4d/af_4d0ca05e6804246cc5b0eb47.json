@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/multigrid-methods/inverse-sub-step-eq-mul-vec.md"}], "id": "af_4d0ca05e6804246cc5b0eb47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.TwoGridLevel.inverse_sub_step_eq_mulVec"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/weighted-four-row-permutation-average.md"}], "id": "af_e1d9d0985e613e67fb39ff34", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.WeightedPermutationAverage.Law.average"}}]}

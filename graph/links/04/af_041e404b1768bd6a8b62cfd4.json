@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/treap/heap-ordered.md"}], "id": "af_041e404b1768bd6a8b62cfd4", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Treap.Tree.HeapOrdered"}}]}

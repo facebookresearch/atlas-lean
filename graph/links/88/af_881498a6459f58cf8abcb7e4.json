@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-04/encode-nat-decode-nat-iff.md"}], "id": "af_881498a6459f58cf8abcb7e4", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.SSVerify.encodeNat_decodeNat_iff"}}]}

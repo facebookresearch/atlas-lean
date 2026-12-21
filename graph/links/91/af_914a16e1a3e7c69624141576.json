@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/suffix-array-perm.md"}], "id": "af_914a16e1a3e7c69624141576", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixArray.suffixArray_perm"}}]}

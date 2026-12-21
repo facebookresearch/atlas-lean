@@ -4,7 +4,7 @@ Let $q$ be real and locally integrable on $\mathbb R$ with $\sup_{j\in\mathbb Z}
 
 ## Depends on
 
-- [Representation of a densely defined closed nonnegative form](../../../../operator-theory/spectral-theory/closed-nonnegative-form-representation.md): shift $h$ by $b\|\cdot\|^2$ so the form is nonnegative, closed with form norm equivalent to the $H^1$ norm; subtract $bI$ from the represented operator.
+- [Representation of a densely defined closed nonnegative form](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/closed-nonnegative-form-representation.md): shift $h$ by $b\|\cdot\|^2$ so the form is nonnegative, closed with form norm equivalent to the $H^1$ norm; subtract $bI$ from the represented operator.
 - [Densely defined Hilbert operators and their adjoints](../../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): here $k=1$, $p=2$, in one dimension; for complex functions apply the weak-derivative definition to the real and imaginary parts.
 - [Absolutely continuous function on an interval](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md): local absolute continuity means this condition on every compact subinterval.
@@ -12,8 +12,8 @@ Let $q$ be real and locally integrable on $\mathbb R$ with $\sup_{j\in\mathbb Z}
 ## Proof depends on
 
 - [Cutting an eigenfunction at its nodes](cutting-an-eigenfunction-at-its-nodes.md): the disjoint pieces span a space of dimension one more than the number of nodes, with constant Rayleigh quotient.
-- [Representation of a densely defined closed nonnegative form](../../../../operator-theory/spectral-theory/closed-nonnegative-form-representation.md): shift $H$ by $b$ so that $H+bI\ge0$. For a form vector $v$, $h[v]+b\|v\|^2=\|(H+bI)^{1/2}v\|^2$; spectral integration of the square root therefore gives $h[v]=\int t\,d\mu_v(t)$ without requiring $v\in D(H)$.
-- [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md): if the projection onto energies at most the eigenvalue killed a nonzero trial vector, its spectral integral would be strictly greater than that eigenvalue times its squared norm.
+- [Representation of a densely defined closed nonnegative form](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/closed-nonnegative-form-representation.md): shift $H$ by $b$ so that $H+bI\ge0$. For a form vector $v$, $h[v]+b\|v\|^2=\|(H+bI)^{1/2}v\|^2$; spectral integration of the square root therefore gives $h[v]=\int t\,d\mu_v(t)$ without requiring $v\in D(H)$.
+- [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md): if the projection onto energies at most the eigenvalue killed a nonzero trial vector, its spectral integral would be strictly greater than that eigenvalue times its squared norm.
 
 ## Expansion
 

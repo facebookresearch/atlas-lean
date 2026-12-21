@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/dvd-coeff-of-smul-eq-mul-x-add-c-pow-sub.md"}], "id": "af_a6cf9227e3fc3c0b6dcb7d5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PowerSeries.dvd_coeff_of_smul_eq_mul_X_add_C_pow_sub_X_pow"}}]}

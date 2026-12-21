@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/real-rooted-extremal/pseudo-jacobi-weight.md"}], "id": "af_b45b2d7d2345848c84c2d5d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.pseudoJacobiWeight"}}]}

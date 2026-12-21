@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/is-symplectic-basis-standard-symplectic.md"}], "id": "af_4c0adc887d4690204181499b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.isSymplecticBasis_standardSymplecticForm"}}]}

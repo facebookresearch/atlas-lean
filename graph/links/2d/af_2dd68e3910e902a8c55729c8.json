@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/quad-form-fwd-geom.md"}], "id": "af_2dd68e3910e902a8c55729c8", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftNumericalRange.quadForm_fwd_geom"}}]}

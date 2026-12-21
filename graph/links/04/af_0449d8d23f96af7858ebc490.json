@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/fourier-coefficients-degree-and-correlation-immunity/mod-three-parity-bias.md"}], "id": "af_0449d8d23f96af7858ebc490", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.mod_three_parity_bias"}}]}

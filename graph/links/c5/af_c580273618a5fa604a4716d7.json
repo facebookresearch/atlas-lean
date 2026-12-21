@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/norm-le-liminf-norm-of-forall-tendsto.md"}], "id": "af_c580273618a5fa604a4716d7", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Module.WeakConvergence.norm_le_liminf_norm_of_forall_tendsto"}}]}

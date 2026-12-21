@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/critical-pairs/relation-error-linear-apply.md"}], "id": "af_060cda62a9c1939a5be13620", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniversalEnvelopingAlgebra.PBW.relationErrorLinear_apply"}}]}

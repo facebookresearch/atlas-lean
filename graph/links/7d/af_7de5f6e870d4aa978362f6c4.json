@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/boolean-closure-of-b-chi-automata/compl-any.md"}], "id": "af_7de5f6e870d4aa978362f6c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ωLanguage.IsRegular.compl_any"}}]}

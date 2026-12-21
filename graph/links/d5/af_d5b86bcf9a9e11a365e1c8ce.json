@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/language-quotients-and-syntactic-monoids/syntactic-rel-iff-mem-context-quotient.md"}], "id": "af_d5b86bcf9a9e11a365e1c8ce", "object": [{"location": {"declaration": "Cslib.Language.syntacticRel_iff_mem_contextQuotient"}}]}

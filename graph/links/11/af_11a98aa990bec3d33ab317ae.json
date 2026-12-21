@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/automatic-sequences/dumont-thomas-numeration/of-top-prefix.md"}], "id": "af_11a98aa990bec3d33ab317ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsLetterAdmissibleSequence.of_top_prefix"}}]}

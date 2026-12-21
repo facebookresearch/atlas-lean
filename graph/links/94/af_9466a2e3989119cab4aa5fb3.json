@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/integral-at-primes-empty.md"}], "id": "af_9466a2e3989119cab4aa5fb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.integralAtPrimes_empty"}}]}

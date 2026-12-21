@@ -9,7 +9,7 @@ The parameter in this predicate is any natural number, not necessarily prime or 
 
 ## Related results
 
-- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Sources
 

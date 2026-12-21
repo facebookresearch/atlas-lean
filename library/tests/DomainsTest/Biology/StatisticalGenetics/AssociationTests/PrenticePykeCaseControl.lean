@@ -52,9 +52,9 @@ example : μ.real D / μ.real Set.univ = 1 / 2 ∧
     have hX (x : Unit) : X ⁻¹' {x} = Set.univ := by cases x; simp [X]
     have h :=
       WantedExt.Biology.StatisticalGenetics.PrenticePykeCaseControlWanted.caseControl_logistic
-        (K := 0) μ X measurable_const (fun _ ↦ 0) D S
-        (D.toFinite.measurableSet) (S.toFinite.measurableSet) 0 0 (1 / 2) 1
-        (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+        (K := 0) μ X (fun _ ↦ 0) D S
+        (D.toFinite.measurableSet) 0 0 (1 / 2) 1
+        (by norm_num) (by norm_num)
         (by intro x; simp only [hX, Set.inter_univ, dotProduct_zero, add_zero, Real.sigmoid_zero,
               huniv, mul_one, hD]; norm_num)
         (by intro x; simp only [hX, Set.inter_univ, Set.inter_comm S D, hDS, one_mul])

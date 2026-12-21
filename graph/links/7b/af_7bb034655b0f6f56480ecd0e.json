@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/bauer-fike-theorem/exists-mem-spectrum-norm-sub-le.md"}], "id": "af_7bb034655b0f6f56480ecd0e", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BauerFike.exists_mem_spectrum_norm_sub_le"}}]}

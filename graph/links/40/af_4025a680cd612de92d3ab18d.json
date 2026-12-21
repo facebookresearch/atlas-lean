@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/cyclic-tuple-coordinates/insert-nth-apply-last-of-ne-last.md"}], "id": "af_4025a680cd612de92d3ab18d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Fin.insertNth_apply_last_of_ne_last"}}]}

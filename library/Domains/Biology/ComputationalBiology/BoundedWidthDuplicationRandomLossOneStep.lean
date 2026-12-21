@@ -211,7 +211,7 @@ theorem exists_widthObtainable_one_or_hasPattern {K : ℕ} (hK : 1 ≤ K) {n : �
   · left
     refine ⟨0, Nat.zero_le _, ?_⟩
     rw [WidthObtainable, hσ]
-    refine (eq_finRange_of_isChain (splitList_perm keep) ?_).symm
+    refine (eq_finRange_of_isChain (List.filter_append_perm _ _) ?_).symm
     rw [List.isChain_iff_pairwise]
     refine List.pairwise_append.2 ⟨((List.pairwise_lt_finRange n).filter _).imp le_of_lt,
       ((List.pairwise_lt_finRange n).filter _).imp le_of_lt, fun a ha b hb => ?_⟩

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/closed-loop-transfer-maps-of-a-feedback-loop.md"}], "id": "af_0accb5f354db200251ffb71f", "object": [{"location": {"declaration": "MetaMathlibExt.Matrix.closed_loop_transfer_existsUnique"}}]}

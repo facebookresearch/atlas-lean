@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/method-of-types/count-log-count-eq-sum-log.md"}], "id": "af_d98ff28d9853d74adcc8f598", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.countLogCount_eq_sum_log"}}]}

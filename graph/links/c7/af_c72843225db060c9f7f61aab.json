@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/condition-numbers-of-sign-matrices/exists-realize-iff.md"}], "id": "af_c72843225db060c9f7f61aab", "object": [{"location": {"declaration": "Matrix.SignConditionNumber.exists_realize_iff"}}]}

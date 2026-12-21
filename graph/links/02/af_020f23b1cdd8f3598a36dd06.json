@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/neural-fields-with-delays-and-diffusion/site.md"}], "id": "af_020f23b1cdd8f3598a36dd06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Neuroscience.DelayedDiffusiveKernel.Site"}}]}

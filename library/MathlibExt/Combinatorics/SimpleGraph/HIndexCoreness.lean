@@ -146,16 +146,12 @@ theorem mem_kCore {k : ℕ} {v : V} :
     v ∈ G.kCore k ↔ ∃ S : Set V, (∀ w ∈ S, k ≤ (G.neighborSet w ∩ S).ncard) ∧ v ∈ S := by
   simp [kCore]
 
--- Every vertex set inducing minimum degree at least `k` lies in the `k`-core.
-theorem subset_kCore {S : Set V} {k : ℕ} (hS : ∀ w ∈ S, k ≤ (G.neighborSet w ∩ S).ncard) :
-    S ⊆ G.kCore k :=
-  Set.subset_sUnion_of_mem hS
-
 -- The `k`-core itself induces minimum degree at least `k`, so it is the largest such set.
 theorem le_ncard_neighborSet_inter_kCore {k : ℕ} {v : V} (hv : v ∈ G.kCore k) :
     k ≤ (G.neighborSet v ∩ G.kCore k).ncard := by
   obtain ⟨S, hS, hvS⟩ := mem_kCore.1 hv
-  exact (hS v hvS).trans (Set.ncard_le_ncard (Set.inter_subset_inter_right _ (subset_kCore hS)))
+  exact (hS v hvS).trans
+    (Set.ncard_le_ncard (Set.inter_subset_inter_right _ (Set.subset_sUnion_of_mem hS)))
 
 variable (G) in
 theorem kCore_anti : Antitone G.kCore :=
@@ -164,7 +160,8 @@ theorem kCore_anti : Antitone G.kCore :=
 variable (G) in
 @[simp]
 theorem kCore_zero : G.kCore 0 = Set.univ :=
-  Set.eq_univ_of_forall fun _ => subset_kCore (S := Set.univ) (fun _ _ => Nat.zero_le _) trivial
+  Set.eq_univ_of_forall fun _ =>
+    Set.subset_sUnion_of_mem (t := Set.univ) (fun _ _ => Nat.zero_le _) trivial
 
 theorem le_card_of_mem_kCore {k : ℕ} {v : V} (hv : v ∈ G.kCore k) : k ≤ Nat.card V :=
   (le_ncard_neighborSet_inter_kCore hv).trans <|
@@ -218,7 +215,7 @@ private theorem forall_mem_prune_iterate_iff (k : ℕ) (i : V) :
     (∀ n, i ∈ (G.prune k)^[n] Set.univ) ↔ i ∈ G.kCore (k + 1) := by
   refine ⟨fun hi => ?_, fun hi n => kCore_succ_subset_prune_iterate k n hi⟩
   obtain ⟨N, hN⟩ := exists_prune_iterate_fixed (G := G) k
-  refine subset_kCore (fun w hw => ?_) (hi N)
+  refine Set.subset_sUnion_of_mem (fun w hw => ?_) (hi N)
   rw [← hN] at hw
   exact Nat.succ_le_of_lt (hN ▸ hw.2)
 
@@ -304,7 +301,7 @@ theorem iteratedHIndex_le_coreness_of_succ_eq {N : ℕ}
     G.iteratedHIndex N i ≤ G.coreness i := by
   classical
   rw [le_coreness_iff]
-  refine subset_kCore (S := {j | G.iteratedHIndex N i ≤ G.iteratedHIndex N j})
+  refine Set.subset_sUnion_of_mem (t := {j | G.iteratedHIndex N i ≤ G.iteratedHIndex N j})
     (fun j hj => ?_) (le_refl (G.iteratedHIndex N i))
   have hfix : G.iteratedHIndex N j ≤
       #{l ∈ G.neighborFinset j | ((G.iteratedHIndex N j : ℕ) : ℝ) ≤ G.iteratedHIndex N l} := by

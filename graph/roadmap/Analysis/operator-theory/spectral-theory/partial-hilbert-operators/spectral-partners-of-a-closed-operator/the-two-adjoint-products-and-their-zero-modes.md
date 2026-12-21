@@ -16,7 +16,7 @@ These are separate identities; they do not identify the two nullspaces with each
 ## Proof depends on
 
 - [Closedness of the adjoint, and the closure as the double adjoint](../../../symmetric-and-closed-unbounded-operators/adjoint-is-closed-and-closure-is-double-adjoint.md)
-- [Polar decomposition of a closed densely defined operator](../../polar-decomposition-of-closed-operators.md): apply the nonnegative-product and norm identities to the closed operator and its adjoint; the latter is densely defined and its adjoint is the original closed operator.
+- [Polar decomposition of a closed densely defined operator](../../spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md): apply the nonnegative-product and norm identities to the closed operator and its adjoint; the latter is densely defined and its adjoint is the original closed operator.
 
 ## Sources
 

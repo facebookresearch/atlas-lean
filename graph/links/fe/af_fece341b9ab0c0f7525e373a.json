@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/henselian-rings-and-hensel-s-lemma/exists-comp-eq-of-henselian-ring.md"}], "id": "af_fece341b9ab0c0f7525e373a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgHom.exists_comp_eq_of_henselianRing"}}]}

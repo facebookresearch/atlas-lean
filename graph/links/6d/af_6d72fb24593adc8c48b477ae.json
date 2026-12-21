@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-and-induced-cycles-and-tours/traveling-salesperson-problem/hamiltonian-cycle-to-tsp-time.md"}], "id": "af_6d72fb24593adc8c48b477ae", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Graph.hamiltonianCycleToTsp_time"}}]}

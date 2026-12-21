@@ -9,7 +9,7 @@ In the [assignment economy with coordination frictions](../assignment-with-coord
 ## Proof depends on
 
 - [Aggregate output as a weighted sum of exponentials of the queues](../assignment-with-coordination-frictions/output-as-a-weighted-sum-of-exponentials.md): $Y$ is differentiable on $\mathbb R^{M \times N}$, and $\partial Y/\partial q_{m,n}$ is $\nu_n$ times the marginal product in the conditions.
-- [Karush–Kuhn–Tucker conditions with mixed constraints under LICQ](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md): applied to minimizing $-Y$ on the finite-dimensional space $\mathbb R^{M \times N}$ with inequality constraints $g_{m,n}(q) = -q_{m,n} \le 0$ and equality constraints $h_m(q) = \sum_n \nu_n q_{m,n} - \mu_m = 0$.
+- [Karush–Kuhn–Tucker conditions with mixed constraints under LICQ](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md): applied to minimizing $-Y$ on the finite-dimensional space $\mathbb R^{M \times N}$ with inequality constraints $g_{m,n}(q) = -q_{m,n} \le 0$ and equality constraints $h_m(q) = \sum_n \nu_n q_{m,n} - \mu_m = 0$.
 
 *Hypotheses.* The constraints are affine, so they are differentiable and $C^1$. A social optimum maximizes $Y$ on the feasible set, so it is a local minimum of $-Y$ there. For LICQ, suppose
 

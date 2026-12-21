@@ -62,7 +62,7 @@ uses a construction of Behrend's type, which a good expansion states and links: 
 such that for all $n \ge 1$ and $L \ge 2$ some set $T$ of at least $n e^{-C \sqrt{\log n \log L}} / L$
 integers in $[0, n/4L)$ has no three distinct elements $s_1, s_2, s_3$ with
 $j(s_2 - s_1) = i(s_3 - s_1)$ for distinct nonzero integers $i, j$ with $|i|, |j| \le L$. It is built
-from [Behrend's lemma](../../../Combinatorics/additive-combinatorics/progressions-dense-sets/bounds-for-roth-numbers/behrend-large-sphere.md)
+from [Behrend's lemma](../../../Combinatorics/additive-combinatorics/progressions-dense-sets/roth-numbers-and-three-term-progressions/bounds-for-roth-numbers/behrend-large-sphere.md)
 that some sphere centred at the origin contains many of the lattice points of a cube. On the route
 through Green's description the same construction is only present in a bundle of conditions, whose
 consumer on that route projects another of its components.
@@ -85,7 +85,7 @@ locators under Sources:
 - [Green's parametrization of the cuspidal characters of $\mathrm{GL}_n(\mathbb{F}_q)$](../../../GroupTheory/characters-of-finite-groups/green-cuspidal-characters-of-gl-n.md), for the case of a prime field, in the first intermediate statement
 - [Definite-side hypotheses for families of characters](../../../RepresentationTheory/automorphic-representations/definite-side-hypotheses-for-character-families.md), in the first intermediate statement
 - [Window bound for Tate–Shafarevich groups of Tate twists over subfields of cyclotomic fields](../../algebraic-number-theory/galois-representations/tate-shafarevich-window-bound-over-cyclotomic-subfields.md), in the second intermediate statement
-- [Behrend's lemma: some sphere contains many lattice points of a cube](../../../Combinatorics/additive-combinatorics/progressions-dense-sets/bounds-for-roth-numbers/behrend-large-sphere.md), in the host supply of the second intermediate statement only, for the construction of large sets of integers without the linear relations above
+- [Behrend's lemma: some sphere contains many lattice points of a cube](../../../Combinatorics/additive-combinatorics/progressions-dense-sets/roth-numbers-and-three-term-progressions/bounds-for-roth-numbers/behrend-large-sphere.md), in the host supply of the second intermediate statement only, for the construction of large sets of integers without the linear relations above
 
 ## Sources
 

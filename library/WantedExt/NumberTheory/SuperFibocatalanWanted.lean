@@ -32,7 +32,8 @@ available here (including the super FiboCatalan half of
 Corollary 5). The product identities, FiboCatalan numbers and their identity,
 super FiboCatalan integrality, fibonomial coefficients and the integral fibonomial quotient,
 Lucas factorial and Lucas Catalan identity are imported from
-`MathlibExt.NumberTheory.SuperFibocatalan`. The Lucas product criterion (Theorem 1)
+`MathlibExt.NumberTheory.SuperFibocatalan`. The Lucas product criterion (Theorem 1),
+non-negativity of the Lucas super FiboCatalan coefficients (Theorem 3)
 and the Lucas quotient (Corollary 12) are imported from
 `MathlibExt.NumberTheory.LucasProductQuotient`. One further statement is already covered in
 MathlibExt and is not restated: Corollary 9, via
@@ -76,23 +77,6 @@ the empty product. -/
 noncomputable def lucasKDivFactorial (k n : ℕ) :
     MvPolynomial (Fin 2) ℤ :=
   ∏ i ∈ Finset.Icc 1 n, lucasPoly (k * i)
-
-/-- **Lucas super FiboCatalan numbers have non-negative coefficients.** Let $\{k\}$ be the
-Lucas polynomials in $s$ and $t$ ($\{0\} = 0$, $\{1\} = 1$, $\{k+2\} = s\{k+1\} + t\{k\}$) and
-let $\{k\}! = \{1\}\{2\} \cdots \{k\}$ be the Lucas factorial. For all natural numbers $m$
-and $n$ there is a polynomial $p \in \mathbb{Z}[s, t]$ with non-negative coefficients such
-that $p \, \{m\}! \, \{n\}! \, \{m+n\}! = \{2m\}! \, \{2n\}!$; that is, the Lucas analogue
-$S\{m, n\} = \{2m\}! \, \{2n\}!/(\{m\}! \, \{n\}! \, \{m+n\}!)$ of the super FiboCatalan number
-is a polynomial in $s$ and $t$ with non-negative integer coefficients.
-
-Source: Kendra Killpatrick, "Super FiboCatalan Numbers and
-Their Lucas Analogues", Theorem 3. -/
-theorem_wanted exists_nonneg_poly_superLucasCatalan (m n : ℕ) :
-    ∃ p : MvPolynomial (Fin 2) ℤ,
-      (∀ σ : Fin 2 →₀ ℕ, 0 ≤ p.coeff σ) ∧
-      p * (lucasFactorial m * lucasFactorial n *
-          lucasFactorial (m + n)) =
-        lucasFactorial (2 * m) * lucasFactorial (2 * n)
 
 /-- **Lucas generalized FiboCatalan numbers have non-negative coefficients.** Let $\{k\}$ be
 the Lucas polynomials in $s$ and $t$ ($\{0\} = 0$, $\{1\} = 1$, $\{k+2\} = s\{k+1\} + t\{k\}$)

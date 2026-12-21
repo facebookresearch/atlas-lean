@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/real-zero-polynomials-and-amalgamation/restrict-shared.md"}], "id": "af_0877d178bfc0cf2027b406ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.RealZeroAmalgamation.restrictShared"}}]}

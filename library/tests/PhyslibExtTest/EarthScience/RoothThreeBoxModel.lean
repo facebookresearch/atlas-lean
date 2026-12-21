@@ -132,8 +132,7 @@ example : (2:ℝ) = 1 * 1 * ((1:ℝ) - 0) + 1 * 1 * ((1 + 0) - 0) :=
   (EarthScience.rooth_three_box_salinity_equations
     1 1 1 1 0 1 1 1 1 1 (-2) 1 2 0
     (fun s : ℝ => s) (fun s : ℝ => 2 - 2 * s) (fun s : ℝ => 1 + s)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) north_hF2 north_hq north_h1 north_h2 north_h3).1
+    (by norm_num) (by norm_num) (by norm_num) north_hF2 north_hq north_h1 north_h2 north_h3).1
 
 /-- Northern sinking (`q = 2`): the three regime equations give the nonzero rates `1, -2, 1`,
 matching the linear salinities. -/
@@ -142,8 +141,7 @@ example : HasDerivAt (fun s : ℝ => s) (1:ℝ) (0:ℝ) ∧
   obtain ⟨e1, e2, e3⟩ := (EarthScience.rooth_three_box_salinity_equations
     1 1 1 1 0 1 1 1 1 1 (-2) 1 2 0
     (fun s : ℝ => s) (fun s : ℝ => 2 - 2 * s) (fun s : ℝ => 1 + s)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) north_hF2 north_hq north_h1 north_h2 north_h3).2.1
+    (by norm_num) (by norm_num) (by norm_num) north_hF2 north_hq north_h1 north_h2 north_h3).2.1
     (show (0:ℝ) ≤ 2 by norm_num)
   refine ⟨e1.congr_deriv ?_, e2.congr_deriv ?_, e3.congr_deriv ?_⟩ <;> norm_num
 
@@ -155,16 +153,14 @@ example : HasDerivAt
   (EarthScience.rooth_three_box_salinity_equations
     1 1 1 1 0 1 1 1 1 1 (-2) 1 2 0
     (fun s : ℝ => s) (fun s : ℝ => 2 - 2 * s) (fun s : ℝ => 1 + s)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) north_hF2 north_hq north_h1 north_h2 north_h3).2.2.2
+    (by norm_num) (by norm_num) (by norm_num) north_hF2 north_hq north_h1 north_h2 north_h3).2.2.2
 
 /-- Southern sinking (`q = -2`): `|q| = -q` and the thermal-plus-haline split. -/
 example : |(-2:ℝ)| = -(-2) ∧ (-2:ℝ) = 1 * 1 * ((0:ℝ) - 1) + 1 * 1 * (0 - (1 + 0)) := by
   have happ := EarthScience.rooth_three_box_salinity_equations
     1 1 1 0 1 1 1 1 1 1 (-2) 1 (-2) 0
     (fun s : ℝ => 1 + s) (fun s : ℝ => 2 - 2 * s) (fun s : ℝ => s)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) south_hF2 south_hq south_h1 south_h2 south_h3
+    (by norm_num) (by norm_num) (by norm_num) south_hF2 south_hq south_h1 south_h2 south_h3
   refine ⟨((happ.2.2.1) (show (-2:ℝ) < 0 by norm_num)).1, happ.1⟩
 
 /-- Southern sinking (`q = -2`): the three regime equations give the nonzero rates `1, -2, 1`,
@@ -174,8 +170,7 @@ example : HasDerivAt (fun s : ℝ => 1 + s) (1:ℝ) (0:ℝ) ∧
   obtain ⟨-, e1, e2, e3⟩ := (EarthScience.rooth_three_box_salinity_equations
     1 1 1 0 1 1 1 1 1 1 (-2) 1 (-2) 0
     (fun s : ℝ => 1 + s) (fun s : ℝ => 2 - 2 * s) (fun s : ℝ => s)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) south_hF2 south_hq south_h1 south_h2 south_h3).2.2.1
+    (by norm_num) (by norm_num) (by norm_num) south_hF2 south_hq south_h1 south_h2 south_h3).2.2.1
     (show (-2:ℝ) < 0 by norm_num)
   refine ⟨e1.congr_deriv ?_, e2.congr_deriv ?_, e3.congr_deriv ?_⟩ <;> norm_num
 
@@ -187,7 +182,6 @@ example : HasDerivAt
   (EarthScience.rooth_three_box_salinity_equations
     1 1 1 0 1 1 1 1 1 1 (-2) 1 (-2) 0
     (fun s : ℝ => 1 + s) (fun s : ℝ => 2 - 2 * s) (fun s : ℝ => s)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) south_hF2 south_hq south_h1 south_h2 south_h3).2.2.2
+    (by norm_num) (by norm_num) (by norm_num) south_hF2 south_hq south_h1 south_h2 south_h3).2.2.2
 
 end PhyslibExtTest.EarthScience.RoothThreeBoxModel

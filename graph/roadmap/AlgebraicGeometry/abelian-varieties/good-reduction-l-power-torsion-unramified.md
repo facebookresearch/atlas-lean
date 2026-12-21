@@ -11,7 +11,7 @@ $$A(K_v^{\mathrm{un}})[\ell^n] = A(\bar K_v)[\ell^n],$$
 and this group has $\ell^{2ng}$ elements.
 
 For an elliptic curve over a discrete valuation ring, the
-[Néron–Ogg–Shafarevich criterion, easy direction](../elliptic-curves/good-reduction-torsion-unramified.md) states the
+[Néron–Ogg–Shafarevich criterion, easy direction](../elliptic-curves/reduction-and-integral-models/good-reduction-torsion-unramified.md) states the
 analogue for its points of order $n$, with $n$ nonzero in the residue field.
 
 ## Depends on

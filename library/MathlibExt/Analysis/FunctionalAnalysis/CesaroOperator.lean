@@ -72,11 +72,6 @@ the average of its first $n + 1$ terms, $\frac{1}{n+1} \sum_{k=0}^{n} x(k)$. -/
 def cesaroMean (x : ℕ → 𝕜) (n : ℕ) : 𝕜 :=
   (∑ k ∈ Finset.range (n + 1), x k) / ((n : 𝕜) + 1)
 
-/-- **The Cesàro denominator $n + 1$ is nonzero.** Let $\mathbb{K}$ be $\mathbb{R}$ or
-$\mathbb{C}$. For every natural number $n$, the element $n + 1$ of $\mathbb{K}$ is nonzero. -/
-@[deprecated Nat.cast_add_one_ne_zero +typeChanged (since := "2026-11-09")]
-lemma cesaro_den_ne_zero (n : ℕ) : ((n : 𝕜) + 1) ≠ 0 := Nat.cast_add_one_ne_zero n
-
 /-- **Norm of the Cesàro denominator.** Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$. For every
 natural number $n$, the element $n + 1$ of $\mathbb{K}$ (the denominator of the $n$-th Cesàro
 mean) has norm equal to the real number $n + 1$. -/

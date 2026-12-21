@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/computability-of-winning-strategies/payoff-eq-i-union-cylinder.md"}], "id": "af_53aa84b8fdc54012ed0025a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FiniteComputableGame.payoff_eq_iUnion_cylinder"}}]}
