@@ -67,12 +67,11 @@ private lemma initial (S : Finset Nat.Primes) (a : (p : S) → ℚ_[p.val.val]ˣ
   exact ⟨y, by simpa [A,embedding,p.2] using hy⟩
 
 /-- **Infinitely many quadratic number fields have the specified quadratic local fields.**
-Let $S$ be a finite set of places of $\mathbb Q$ and, for each $v\in S$, let $L_v$ be a quadratic
-extension of $\mathbb Q_v$. There are infinitely many quadratic fields $K$ with $K\otimes_{\mathbb
-Q}\mathbb Q_v\cong L_v$ for every $v\in S$. A negative representative of the prescribed
-squareclasses is multiplied by different primes that are squares at every specified place. The
-tensor products are isomorphic to the given fields; distinct twists have different squareclasses
-already over the rationals.
+Let $S$ be a finite set of primes and, for each $p\in S$, let $E_p$ be a quadratic field
+extension of $\mathbb Q_p$. Then there are rationals $d_0,d_1,\dots<0$ such that each
+$\mathbb Q(\sqrt{d_n})$ is a field, no two are isomorphic over $\mathbb Q$, and
+$\mathbb Q_p\otimes_{\mathbb Q}\mathbb Q(\sqrt{d_n})\cong E_p$ over $\mathbb Q_p$ for every $n$
+and every $p\in S$.
 
 Source: Brian Conrad, *Global extensions approximating local extensions*, Math 248A, Example 3.2,
 p. 5, <https://math.stanford.edu/~conrad/248APage/handouts/localglobal.pdf#page=5>, which states
