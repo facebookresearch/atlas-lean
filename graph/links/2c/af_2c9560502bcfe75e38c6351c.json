@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/oracle-algorithms/query-at-eq-none-of-lt.md"}], "id": "af_2c9560502bcfe75e38c6351c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.OracleComp.queryAt_eq_none_of_lt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/emptiness-of-b-chi-automata/buchi-kosaraju-emptiness/scan-blocks-c.md"}], "id": "af_0956793c4904a1d87a9dafec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BuchiKosarajuEmptiness.scanBlocksC"}}]}

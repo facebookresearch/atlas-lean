@@ -4,7 +4,7 @@ There is a finite graph $N$ and an injective placement of its vertices in the Eu
 
 ## Remarks
 
-The source's claims beyond the statement above. De Grey's abstract states: “We present a family of finite unit-distance graphs in the plane that are not 4-colourable, thereby improving the lower bound of the Hadwiger-Nelson problem.”
+The source's claims beyond the statement above. De Grey's abstract announces a family of plane graphs, each finite and made of unit distances, that admit no proper colouring with 4 colours, which raises the lower bound for the Hadwiger-Nelson problem.
 
 ## Sources
 

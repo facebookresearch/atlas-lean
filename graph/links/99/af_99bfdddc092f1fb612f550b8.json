@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/2-satisfiability/satisfies-of-imp-edge.md"}], "id": "af_99bfdddc092f1fb612f550b8", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.TwoSAT.satisfies_of_impEdge"}}]}

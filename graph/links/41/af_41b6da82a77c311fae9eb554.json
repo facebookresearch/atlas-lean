@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/lambert-w-function/lambert-w-strict-mono-on.md"}], "id": "af_41b6da82a77c311fae9eb554", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lambertW_strictMonoOn"}}]}

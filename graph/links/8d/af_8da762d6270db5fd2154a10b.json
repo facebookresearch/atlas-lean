@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/complex-dynamics/wandering-domains-in-higher-dimensional-complex/is-complex-henon-map.md"}], "id": "af_8da762d6270db5fd2154a10b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.HenonWanderingDomainAMR119Problem0061Wanted.IsComplexHenonMap"}}]}

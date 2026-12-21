@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/hyperplane-expectation.md"}], "id": "af_16d98acd027d6242a1039dd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Optimization.GoemansWilliamson.hyperplaneExpectation"}}]}

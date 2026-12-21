@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/effective-ranks-and-benign-overfitting/tsum-sq-tail-le.md"}], "id": "af_0396aed22dfdc55538793270", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.EffectiveRank.tsum_sq_tail_le"}}]}

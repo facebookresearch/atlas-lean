@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-02/is-v.md"}], "id": "af_c8b9c19a8590a4701fa8db03", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitSS.isV"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/pebbling-contradictions-of-directed-acyclic-grap/satisfies-substitute-iff.md"}], "id": "af_c38e4260de6fe501a8af8557", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Pebbling.Block.satisfies_substitute_iff"}}]}

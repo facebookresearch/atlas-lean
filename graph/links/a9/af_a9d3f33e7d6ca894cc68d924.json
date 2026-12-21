@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/time-and-resource-bounded-runs-of-abstract-machi/bounded-step.md"}], "id": "af_a9d3f33e7d6ca894cc68d924", "object": [{"location": {"declaration": "Cslib.OutputReachability.boundedStep"}}]}

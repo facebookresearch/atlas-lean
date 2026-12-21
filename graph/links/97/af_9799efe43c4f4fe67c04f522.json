@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comparing-monads-induced-by-adjunctions/hom-eq-comp-of-counit-square.md"}], "id": "af_9799efe43c4f4fe67c04f522", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.hom_eq_comp_of_counit_square"}}]}

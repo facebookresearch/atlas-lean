@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/relative-words-over-a-category/relative-word-layer-pushout/layer-is-pushout.md"}], "id": "af_570456c6807e5cef0720559c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.RelativeGenerators.layerIsPushout"}}]}

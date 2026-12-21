@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/inv-coe.md"}], "id": "af_fc250ea82fc471de71adb7b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RiemannSphere.inv_coe"}}]}

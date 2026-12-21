@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/q-gram-filtering-and-approximate-matching/approximate-string-matching/delta-mem.md"}], "id": "af_304535a98d166fea519db2c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.MyersBitVector.delta_mem"}}]}

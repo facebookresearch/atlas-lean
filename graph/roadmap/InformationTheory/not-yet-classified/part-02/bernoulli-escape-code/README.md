@@ -1,0 +1,18 @@
+# Bernoulli Escape Code
+
+- [Weight-threshold dictionary](dictionary.md)
+- [Membership by the number of ones](mem-dictionary.md)
+- [Index width for the short branch](width.md)
+- [Tagged binary encoder](encode.md)
+- [Total decoder with a raw escape branch](decode.md)
+- [Decoding is exact on every input](decode-encode.md)
+- [The tagged encoder is prefix-free](prefix-free.md)
+- [One-branch code lengths](length-encode.md)
+- [Independent Bernoulli block law](law.md)
+- [Expected code length under iid Bernoulli bits](mean-length.md)
+- [Exact length in terms of the binomial upper tail](mean-exact.md)
+- [The escape payload is the unmodified input](encode-escape.md)
+- [Finite redundancy bound](rate-bound.md)
+- [Eventual expected rate at a prescribed entropy target](eventual-entropy-target.md)
+- [Full dictionary and fair-source endpoint](mean-full.md)
+- [Zero-error expected rate within arbitrary entropy slack](entropy-slack.md)

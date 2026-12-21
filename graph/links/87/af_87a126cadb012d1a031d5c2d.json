@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-01/check-cnf-ret.md"}], "id": "af_87a126cadb012d1a031d5c2d", "object": [{"location": {"declaration": "Cslib.CookLevin.checkCNF_ret"}}]}

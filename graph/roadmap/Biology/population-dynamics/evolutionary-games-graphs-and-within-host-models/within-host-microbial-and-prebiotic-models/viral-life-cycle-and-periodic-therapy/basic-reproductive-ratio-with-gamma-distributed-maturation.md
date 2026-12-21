@@ -25,7 +25,7 @@ $R_0 < 1$ implies it dies out.
 ## Proof depends on
 
 - [Arrival times of exponential interarrivals are Erlang](../../../../../Probability/point-processes/poisson-processes/has-law-arrival-time.md)
-- [Compound-interest limit in a Banach algebra](../../../../../Analysis/operator-algebras/exponential-limits-and-the-lie-trotter-formula/tendsto-one-add-inv-smul-pow.md)
+- [Compound-interest limit in a Banach algebra](../../../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/tendsto-one-add-inv-smul-pow.md)
 
 ## Proof sketch
 

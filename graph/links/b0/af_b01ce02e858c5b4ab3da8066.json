@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/indirect-mechanisms-and-ex-post-implementation/is-ex-post-nash-2.md"}], "id": "af_b01ce02e858c5b4ab3da8066", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.IsDominantStrategyProfile.isExPostNash"}}]}

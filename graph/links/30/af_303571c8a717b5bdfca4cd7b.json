@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/structural-de-rham-period-sources/structural-theta.md"}], "id": "af_303571c8a717b5bdfca4cd7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.StructuralDeRhamPeriodSources.WittScalarSource.structuralTheta"}}]}

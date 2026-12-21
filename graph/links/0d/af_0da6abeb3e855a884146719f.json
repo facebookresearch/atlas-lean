@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/rate-shifting-reed-solomon-proximity-tests/relative-distance.md"}], "id": "af_0da6abeb3e855a884146719f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.IOPP.relativeDistance"}}]}

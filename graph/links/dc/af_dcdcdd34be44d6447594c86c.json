@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/flattened-stirling-permutations/first-le.md"}], "id": "af_dcdcdd34be44d6447594c86c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsFlattenedWord.first_le"}}]}

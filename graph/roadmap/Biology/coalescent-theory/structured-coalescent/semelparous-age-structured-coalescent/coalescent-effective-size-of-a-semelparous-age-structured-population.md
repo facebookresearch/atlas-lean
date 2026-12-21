@@ -11,13 +11,13 @@ where $\kappa$ is determined by the stationary distribution of the age-class mov
 ## Depends on
 
 - [Rate matrix of Kingman's partition-valued coalescent](../../partition-valued-kingman-coalescent/partition-rate.md)
-- [Finite-state Markov chain with a given transition matrix](../../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
+- [Finite-state Markov chain with a given transition matrix](../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
 
 ## Proof depends on
 
-- [Möhle's lemma on Markov chains with two time scales](../../../../Probability/markov-chains/finite-markov-chains/mohle-s-separation-of-timescales-lemma-for-finit.md)
-- [Uniqueness of the stationary distribution of a primitive chain](../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/stationary-unique.md)
-- [Convergence of matrix powers to the stationary distribution](../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/tendsto-pow-apply.md)
+- [Möhle's lemma on Markov chains with two time scales](../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/mohle-s-separation-of-timescales-lemma-for-finit.md)
+- [Uniqueness of the stationary distribution of a primitive chain](../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/stationary-unique.md)
+- [Convergence of matrix powers to the stationary distribution](../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/tendsto-pow-apply.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/even-odd/nat-degree-contract-two-le.md"}], "id": "af_73461f094f00abfcb7a6bf9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.natDegree_contract_two_le"}}]}

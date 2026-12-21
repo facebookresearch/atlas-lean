@@ -6,7 +6,7 @@ For specular reflection, as $s\to\infty$ the drag and lift coefficients tend to 
 
 ## Remarks
 
-The source's claims beyond the statement above. Comparing diffuse and specular drag, Stalder and Zurick (p. 11) report that “the value for diffuse reflection has a larger value at low angles of attack”.
+The source's claims beyond the statement above. Comparing diffuse and specular drag, Stalder and Zurick (p. 11) report that diffuse reflection gives the larger value when the angle of attack is low.
 
 ## Background
 

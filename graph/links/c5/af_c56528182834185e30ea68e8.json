@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/minimal-deterministic-automaton/minimized-dfa-step-minimized-state.md"}], "id": "af_c56528182834185e30ea68e8", "object": [{"location": {"declaration": "Cslib.Language.minimizedDFA_step_minimizedState"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binomial-heap/child-valid.md"}], "id": "af_d3a189f12ff023ec05182039", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinomialTree.Valid.child_valid"}}]}

@@ -16,7 +16,7 @@ The proof has two independent parts: [DISCRETE (r|X_p)-MEDIANOID belongs to NP](
 - [DISCRETE (r|X_p)-MEDIANOID belongs to NP](competitive-location-medianoid-mem-np.md)
 - [SAT reduces to DISCRETE (r|X_p)-MEDIANOID](sat-dec-poly-many-one-red-competitive-lo.md)
 - [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

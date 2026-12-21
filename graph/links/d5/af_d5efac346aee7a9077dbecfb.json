@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/1-nearest-neighbor-classification/nearest-neighbor-cube.md"}], "id": "af_d5efac346aee7a9077dbecfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.NearestNeighborCube"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/non-unital-gelfand/eval-zero-at-infty.md"}], "id": "af_3297481d81b8fabb3a779d0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeakDual.CharacterSpace.eval_zero_at_infty"}}]}

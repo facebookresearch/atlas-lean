@@ -30,12 +30,12 @@ $\mathrm{U}(V)(F) \backslash \mathrm{U}(V)(\mathbb{A})$ is compact.
 ## Depends on
 
 - [Splitting characters and the Weil representation of unitary dual pairs](weil-representation-of-unitary-dual-pairs.md), for $\omega$, its Schrödinger model and $\theta(\varphi)$
-- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for the finite volume of $\mathrm{U}(V)(F) \backslash \mathrm{U}(V)(\mathbb{A})$
+- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for the finite volume of $\mathrm{U}(V)(F) \backslash \mathrm{U}(V)(\mathbb{A})$
 - [Automorphic forms, cusp forms and automorphic representations](../automorphic-forms-on-reductive-groups/automorphic-forms-and-automorphic-representations.md), for automorphic forms on $\mathrm{U}(W_n)(\mathbb{A})$
 
 ## Proof depends on
 
-- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for the Siegel sets of $\mathrm{U}(V)(\mathbb{A})$, the integration estimates on them (Weil's §§9–11, with the weights of the modulus character of the stabilizer of a maximal isotropic subspace, $\lvert \det \rvert_E^{m - r}$ on its $\mathrm{GL}$ factor) and their bounded overlap: for sufficiency, Weil's estimate (his §12, Lemma 5), which bounds the compact family of translated test functions pointwise by one positive Schwartz function on the vector space and sums its lattice translates on a Siegel set, specialized to unitary groups (his §51, Proposition 8); for necessity, take $g = 1$ and a non-negative test function, bounded below near $0$ at the archimedean places and a lattice indicator at the finite places, scale a rational maximal isotropic subspace by $t$ at the archimedean places in a cusp of the Siegel set, holding the other coordinates in bounded windows: the rational points in the dilated box contribute at least a constant times $t^{2[F:\mathbb{Q}]rn}$, against the modulus factor $t^{-2[F:\mathbb{Q}]r(m-r)}$ and the measure $dt/t$, so that the integral diverges when $m - r \le n$ and $r > 0$
+- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for the Siegel sets of $\mathrm{U}(V)(\mathbb{A})$, the integration estimates on them (Weil's §§9–11, with the weights of the modulus character of the stabilizer of a maximal isotropic subspace, $\lvert \det \rvert_E^{m - r}$ on its $\mathrm{GL}$ factor) and their bounded overlap: for sufficiency, Weil's estimate (his §12, Lemma 5), which bounds the compact family of translated test functions pointwise by one positive Schwartz function on the vector space and sums its lattice translates on a Siegel set, specialized to unitary groups (his §51, Proposition 8); for necessity, take $g = 1$ and a non-negative test function, bounded below near $0$ at the archimedean places and a lattice indicator at the finite places, scale a rational maximal isotropic subspace by $t$ at the archimedean places in a cusp of the Siegel set, holding the other coordinates in bounded windows: the rational points in the dilated box contribute at least a constant times $t^{2[F:\mathbb{Q}]rn}$, against the modulus factor $t^{-2[F:\mathbb{Q}]r(m-r)}$ and the measure $dt/t$, so that the integral diverges when $m - r \le n$ and $r > 0$
 - [Global Weil representation and theta functions](global-weil-representation-and-theta-functions.md), for the theta distribution, its transformation law and the moderate growth of $\theta(\varphi)$ in $g$
 
 ## Sources
@@ -54,7 +54,9 @@ $\mathrm{U}(V)(F) \backslash \mathrm{U}(V)(\mathbb{A})$ is compact.
   Lemma 5 and the remark after it (the estimate of the theta series, and the question whether the
   condition is necessary), Chapter II, §27 (type I₂), and Chapter VI, §51, Proposition 8 (the unitary case:
   convergence whenever $m - r > n$), the source GQT cite.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states the sufficiency, for $n \ge 1$ and all Schwartz data, as
   `GlobalTheory.Published.WeilThetaConvergence`.

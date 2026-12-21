@@ -9,15 +9,15 @@ Let $U \subseteq \mathbb{R}^n$ be a bounded open set and let $T > 0$. Let $L(t) 
 
 ## Depends on
 
-- [Space-time cylinder](../../weak-solutions-of-parabolic-equations/cylinder.md)
-- [Sobolev space $H^1_0(U)$](../../weak-solutions-of-elliptic-equations/mem-h10-on.md)
-- [Weak solution of a divergence-form elliptic equation](../../weak-solutions-of-elliptic-equations/is-weak-solution-on.md)
+- [Space-time cylinder](../../parabolic-equations/weak-solutions-of-parabolic-equations/cylinder.md)
+- [Sobolev space $H^1_0(U)$](../../elliptic-equations/weak-solutions-of-elliptic-equations/mem-h10-on.md)
+- [Weak solution of a divergence-form elliptic equation](../../elliptic-equations/weak-solutions-of-elliptic-equations/is-weak-solution-on.md)
 - [Class `L^q(0, T; W^{k,p}(U))`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-lq-sobolev.md)
 
 ## Proof depends on
 
-- [Weak solution of a divergence-form elliptic equation](../../weak-solutions-of-elliptic-equations/is-weak-solution-on.md)
-- [Sobolev space $H^1_0(U)$](../../weak-solutions-of-elliptic-equations/mem-h10-on.md)
+- [Weak solution of a divergence-form elliptic equation](../../elliptic-equations/weak-solutions-of-elliptic-equations/is-weak-solution-on.md)
+- [Sobolev space $H^1_0(U)$](../../elliptic-equations/weak-solutions-of-elliptic-equations/mem-h10-on.md)
 
 ## Sources
 

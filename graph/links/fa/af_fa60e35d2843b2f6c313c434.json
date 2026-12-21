@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-fourier-coeff-comp-flip-coord.md"}], "id": "af_fa60e35d2843b2f6c313c434", "object": [{"location": {"declaration": "BooleanCube.boolFourierCoeff_comp_flipCoord"}}]}

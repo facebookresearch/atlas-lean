@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/halving-sequences-of-natural-numbers/le-div-two-pow-of-halving.md"}], "id": "af_7b4c99eec6861a1f9f835702", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Nat.le_div_two_pow_of_halving"}}]}

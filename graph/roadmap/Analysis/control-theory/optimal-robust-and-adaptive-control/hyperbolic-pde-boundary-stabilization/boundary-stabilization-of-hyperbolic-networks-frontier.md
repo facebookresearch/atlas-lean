@@ -17,14 +17,21 @@ Consider a finite network of $N$ intervals $[0, L_k]$ carrying $2 \times 2$ or $
 
 ## Proof depends on
 
+
 - [Exponential boundary feedback stabilization of the 1D Saint-Venant equations](saint-venant-boundary-feedback-stabilization.md)
 - [Boundary backstepping stabilization of congested ARZ freeway traffic](arz-freeway-boundary-stabilization-by-backstepping.md)
 - [Stabilization of ring-road stop-and-go traffic waves by a single Lagrangian autonomous vehicle](lagrangian-av-stabilization-of-ring-road-stop-and-go-waves.md)
 - [Local exact boundary controllability of 1D quasilinear hyperbolic systems](exact-boundary-controllability-1d-quasilinear-hyperbolic.md)
+- [L¹ monotonicity under zero-reference nonlocal flux feedback](nonlocal-feedback-l1-monotonicity.md)
 
 ## Expansion
 
-A full expansion should decompose this frontier node into: (1) explicit block-matrix dissipative boundary conditions for cascaded and star-shaped $2 \times 2$ hyperbolic networks (Saint-Venant pools and gas/traffic networks); (2) BV-norm boundary stabilization of scalar conservation laws with nonlocal or delayed velocity feedback (Coron–Wang 2013); (3) PDE–ODE coupled backstepping and Lyapunov stabilization of continuum ARZ traffic by a moving autonomous vehicle; and (4) observability and output-feedback separation principles on hyperbolic networks.
+The scalar nonlocal-velocity model and its zero-reference $L^1$ monotonicity estimate supply the setup and control of the $L^1$ part of the BV norm for classical solutions. The remaining steps are:
+
+1. Explicit block-matrix boundary dissipativity conditions for cascaded and star-shaped $2\times2$ hyperbolic networks, including Saint-Venant pools and gas or traffic networks.
+2. Boundary stabilization in the BV norm for scalar conservation laws with nonlocal or delayed velocity feedback, including total-variation decay for the nonlocal closed loop and analysis of the delayed case.
+3. Coupled PDE–ODE backstepping and Lyapunov stabilization of continuum ARZ traffic by a moving autonomous vehicle.
+4. Observability and output-feedback separation principles for hyperbolic networks.
 
 ## Sources
 

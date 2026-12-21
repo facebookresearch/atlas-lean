@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/reserve-le-of-right-slope-pos.md"}], "id": "af_a941f3cb76e5be6eb184bbc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve.reserve_le_of_rightSlope_pos"}}]}

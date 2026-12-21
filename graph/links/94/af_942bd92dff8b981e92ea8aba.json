@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/pattern-regularity/regularity-closure-is-least.md"}], "id": "af_942bd92dff8b981e92ea8aba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.regularityClosure_isLeast"}}]}

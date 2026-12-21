@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/two-phase-commit/aborted-imp-not-committed.md"}], "id": "af_9b3b3017b66480d715fd29a1", "object": [{"location": {"declaration": "Cslib.Distributed.TwoPhaseCommit.aborted_imp_not_committed"}}]}
