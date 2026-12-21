@@ -102,8 +102,8 @@ private theorem major {a b : ℝ} (side : a + b = 2 / 3 ∨ a = 0 ∧ 2 / 3 ≤ 
 
 /-- **A three-success threshold has a sharp two-site reliability law.**
 In four conditionally independent trials with common success rate $p$, the probability
-of at least three successes is $4p^3-3p^4$. Take two rates $0≤a<b≤1$ and upper-site
-weight $0<z<1$. Require either $a+b=2/3$, or $a=0$ and $b≥2/3$. Among finite mixtures
+of at least three successes is $4p^3-3p^4$. Take two rates $0≤a<b$ and an upper-site
+weight $z$. Require either $a+b=2/3$, or $a=0$ and $b≥2/3$. Among finite mixtures
 with nonnegative weights summing to one and the same first two moments as this pair,
 the two-site mixture maximizes the threshold probability. Equality holds precisely when
 every positive-weight rate belongs to the pair.
@@ -113,7 +113,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 mixture optimum is proved here. -/
 theorem optimum {I : Type*} [Fintype I] (w p : I → ℝ) (hw : ∀ i, 0 ≤ w i)
     (hp : ∀ i, p i ∈ Set.Icc 0 1) (h1 : ∑ i, w i = 1) {a b z : ℝ}
-    (ha : 0 ≤ a) (hab : a < b) (_hb : b ≤ 1) (_hz : z ∈ Set.Ioo 0 1)
+    (ha : 0 ≤ a) (hab : a < b)
     (side : a + b = 2 / 3 ∨ a = 0 ∧ 2 / 3 ≤ b)
     (hm : ∑ i, w i * p i = (1 - z) * a + z * b)
     (hs : ∑ i, w i * p i ^ 2 = (1 - z) * a ^ 2 + z * b ^ 2) :
