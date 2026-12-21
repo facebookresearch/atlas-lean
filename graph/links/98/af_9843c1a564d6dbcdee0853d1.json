@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/electrical-dimensions/permittivity-dim-mul-length.md"}], "id": "af_9843c1a564d6dbcdee0853d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.ElectricalDimensions.permittivityDim_mul_length"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/integer-data/singular-homology-int-data-eq-zero-iff-t.md"}], "id": "af_460560e2c8b1d2631a4ee9cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.singularHomologyIntData_δ_eq_zero_iff_true"}}]}

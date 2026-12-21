@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/balanced-extension-of-scalars/right-map.md"}], "id": "af_2118612cf81cf2b8b5d5fd9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.ExtensionOfScalars.rightMap"}}]}

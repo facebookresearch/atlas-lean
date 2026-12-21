@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/finite-selmer-group.md"}], "id": "af_d5d3cccfc956f4062f08d996", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.DedekindDomain.SelmerGroup.finite_selmerGroup"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/packing-matrix-transpose-mul-vec.md"}], "id": "af_485b9d85fb3dea5d48ad4ecb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.packingMatrix_transpose_mulVec"}}]}

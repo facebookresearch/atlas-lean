@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/obfuscation-and-witness-encryption/sparse-error-lpn.md"}], "id": "af_5136a021453c13f4315852b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.SparseErrorLPN.sparseErrorLPN"}}]}

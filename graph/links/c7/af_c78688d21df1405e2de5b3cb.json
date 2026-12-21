@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/categorical-coefficient-limits/categorical-map.md"}], "id": "af_c78688d21df1405e2de5b3cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.CategoricalCoefficientLimits.categoricalMap"}}]}

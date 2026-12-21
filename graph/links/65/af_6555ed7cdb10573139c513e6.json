@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/maximal-segment-score-of-a-random-sequence/score-prob-le-lindley.md"}], "id": "af_6555ed7cdb10573139c513e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.SingleSequence.scoreProb_le_lindley"}}]}

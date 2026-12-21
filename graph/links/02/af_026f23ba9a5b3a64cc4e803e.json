@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/janson-s-inequalities/random-subset-law-real-first-elem.md"}], "id": "af_026f23ba9a5b3a64cc4e803e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Combinatorics.RandomSubset.randomSubsetLaw_real_firstElem"}}]}

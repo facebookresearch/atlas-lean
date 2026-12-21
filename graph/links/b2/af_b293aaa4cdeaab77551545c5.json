@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/rsa-attacks-and-reductions/rsa-unit-preimage-variant.md"}], "id": "af_b293aaa4cdeaab77551545c5", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.rsa_unit_preimage_variant"}}]}

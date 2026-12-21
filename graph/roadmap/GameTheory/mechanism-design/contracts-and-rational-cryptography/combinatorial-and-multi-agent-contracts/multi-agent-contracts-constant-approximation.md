@@ -1,6 +1,6 @@
 # Constant-factor approximation of multi-agent contracts for submodular and XOS rewards
 
-For multi-agent contract instances with a submodular reward function given by a value oracle, there is a polynomial-time algorithm computing linear contracts whose principal utility is at least a constant fraction of the optimum. The same holds for XOS reward functions (pointwise maxima of additive functions) given value and demand oracles. Constant approximation is best possible for submodular rewards even with value and demand oracles: there is a constant $\eta > 1$ such that every (possibly randomized) algorithm making subexponentially many value and demand queries returns an $\eta$-approximately optimal contract only with probability exponentially small in $n$.
+For multi-agent contract instances with a submodular reward function given by a value oracle, there is a polynomial-time algorithm computing linear contracts whose principal utility is at least a constant fraction of the optimum. The same holds for XOS reward functions (see [the finite max-of-additive representation](../../combinatorial-auctions/is-xos-iff-eq-sup.md)) given value and demand oracles. Constant approximation is best possible for submodular rewards even with value and demand oracles: there is a constant $\eta > 1$ such that every (possibly randomized) algorithm making subexponentially many value and demand queries returns an $\eta$-approximately optimal contract only with probability exponentially small in $n$.
 
 ## Proof sketch
 
@@ -10,7 +10,10 @@ For an optimal set $S^\star$ and every $S \subseteq S^\star$, $\sum_{i \in S} \s
 
 - [Multi-agent binary-action contract with a team reward function](multi-agent-binary-action-contract.md)
 - [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
-- [XOS set functions, demand queries and value queries](xos-functions-demand-and-value-queries.md)
+- [XOS valuations](xos-functions-demand-and-value-queries.md)
+- [XOS valuations are maxima of finitely many nonnegative additive clauses](../../combinatorial-auctions/is-xos-iff-eq-sup.md)
+- [Value Query](../../combinatorial-auctions/value-query.md)
+- [Demand Query](../../combinatorial-auctions/demand-query.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/unitary-hom-classes/mk-eq-mk-iff.md"}], "id": "af_30d06a00b26209ec33005d1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarExtension.UnitaryHomClasses.mk_eq_mk_iff"}}]}

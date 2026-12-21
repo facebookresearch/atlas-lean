@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/d-ary-heap/root-le.md"}], "id": "af_8a338a51a2c1365013db0c0d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DaryHeapOrdered.root_le"}}]}

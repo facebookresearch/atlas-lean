@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/has-fderiv-at-lagrangian.md"}], "id": "af_6c702da198c70bc1de466356", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LagrangeDuality.hasFDerivAt_lagrangian"}}]}

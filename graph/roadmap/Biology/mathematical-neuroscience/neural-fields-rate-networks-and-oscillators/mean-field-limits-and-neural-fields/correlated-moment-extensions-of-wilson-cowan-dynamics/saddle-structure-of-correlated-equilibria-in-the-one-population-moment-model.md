@@ -37,7 +37,7 @@ has determinant $-f''(s^*)^2w^4\Delta^*<0$ whenever $\Delta^*>0$, so the fixed p
 
 ## Remarks
 
-The source's claims beyond the statement above. Touboul and Ermentrout, Section 1.3: "both Bressloff (4) and BCC (6) models converge to the same equations"; proof of Theorem 2: "the function $f$ is assumed to be sigmoidal"; Section 2.2.1, after Theorem 2: "We can now easily conclude that there are no acceptable cycles." and "Thus, the only stable behavior are the uncorrelated stationary states of the scalar WC equation." (Sections and theorem as numbered in arXiv:1008.2839v2.)
+The source's claims beyond the statement above. Touboul and Ermentrout, Section 1.3: the Bressloff model (4) and the BCC model (6) both converge to identical equations; proof of Theorem 2: $f$ is taken to be sigmoidal; Section 2.2.1, after Theorem 2: it follows readily that no acceptable cycle exists, so that, apart from the scalar WC equation's uncorrelated stationary states, no behaviour is stable. (Sections and theorem as numbered in arXiv:1008.2839v2.)
 
 ## Sources
 

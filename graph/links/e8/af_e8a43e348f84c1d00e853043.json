@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/algebra/tensor-comap-regular-mul-hom.md"}], "id": "af_e8a43e348f84c1d00e853043", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.tensorπ_comapRegular_mul_hom"}}]}

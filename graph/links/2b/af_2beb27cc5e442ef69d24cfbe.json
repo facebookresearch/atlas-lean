@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/consistent-2-term-dnf/assignment.md"}], "id": "af_2beb27cc5e442ef69d24cfbe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ConsistentTwoTermDNF.assignment"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-states-distances-and-entropy/tensor-network-states/open-boundary-mpo-eq-diagonal.md"}], "id": "af_6b2ba62037cf5eacf62c3fcf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.Finite.openBoundaryMPO_eq_diagonal"}}]}

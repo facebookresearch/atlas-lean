@@ -11,7 +11,7 @@
 
 ## Remarks
 
-**The source's version.** Weitzel, Wiechert and Nöh (2007), section "Isomorphic subgraphs within the cascade", Lemma 3: the induced paths are "copies" of the original reaction sequence and "do not share common cumomer nodes (i.e. disjoint isomorphic paths)".
+**The source's version.** Weitzel, Wiechert and Nöh (2007), section "Isomorphic subgraphs within the cascade", Lemma 3: the induced paths are copies of the original reaction sequence with no cumomer node in common, that is, disjoint isomorphic paths.
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/prismatic-sites-and-comparisons/prismatic-cosimplicial-algebras/cup-ring.md"}], "id": "af_8985c80d07f67a6b41bd2218", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PrismaticCosimplicialAlgebras.cupRing"}}]}

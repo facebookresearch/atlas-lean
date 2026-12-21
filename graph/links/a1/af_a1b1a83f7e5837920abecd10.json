@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/face-numbers-of-convex-polytopes/boundary-complex.md"}], "id": "af_a1b1a83f7e5837920abecd10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.FaceNumbersWanted.boundaryComplex"}}]}

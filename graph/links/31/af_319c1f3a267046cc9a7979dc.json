@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/unimodular-polynomials/circle-sup-norm.md"}], "id": "af_319c1f3a267046cc9a7979dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.UnimodularPolynomialSupNormErdosProblem230Wanted.circleSupNorm"}}]}

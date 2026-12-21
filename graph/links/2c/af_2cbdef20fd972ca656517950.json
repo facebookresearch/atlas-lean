@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/rigidity-of-bar-joint-frameworks/is-generically-globally-rigid-path-power.md"}], "id": "af_2cbdef20fd972ca656517950", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Rigidity.isGenericallyGloballyRigid_pathPower"}}]}

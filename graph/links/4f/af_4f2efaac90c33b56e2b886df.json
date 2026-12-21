@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/dijkstra-priority-queue-costs/charged-cost.md"}], "id": "af_4f2efaac90c33b56e2b886df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.DijkstraPriorityQueue.Counts.chargedCost"}}]}

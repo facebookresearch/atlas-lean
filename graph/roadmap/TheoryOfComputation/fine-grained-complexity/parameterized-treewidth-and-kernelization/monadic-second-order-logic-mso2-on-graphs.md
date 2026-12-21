@@ -14,11 +14,11 @@ Adding modular cardinality predicates $\mathrm{card}_{p, q}(X)$ ($|X| \equiv p \
 
 ## Depends on
 
-- [Logics on finite structures as query languages](../../descriptive-complexity/finite-model-theory/logics-on-finite-structures-as-query-languages.md)
+- [Logics on finite structures as query languages](../../computational-complexity/descriptive-complexity/finite-model-theory/logics-on-finite-structures-as-query-languages.md)
 
 ## Proof depends on
 
-- [Logics on finite structures as query languages](../../descriptive-complexity/finite-model-theory/logics-on-finite-structures-as-query-languages.md)
+- [Logics on finite structures as query languages](../../computational-complexity/descriptive-complexity/finite-model-theory/logics-on-finite-structures-as-query-languages.md)
 
 ## Sources
 

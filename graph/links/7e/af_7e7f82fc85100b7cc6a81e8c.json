@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-list/semantically-equivalent.md"}], "id": "af_7e7f82fc85100b7cc6a81e8c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.SemanticallyEquivalent"}}]}

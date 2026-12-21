@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/strategy-logic/atl-with-strategy-contexts.md"}], "id": "af_4f3c2b9d17e914926d16baa5", "object": [{"location": {"declaration": "Cslib.Logic.ATLStrategyContexts.StateFormula.SatisfiesAt"}}]}

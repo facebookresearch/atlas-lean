@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/rep-const-smul-germ.md"}], "id": "af_a75ed27f0fd1c4e9a84bced3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HolomorphicNearSpectrum.rep_const_smul_germ"}}]}

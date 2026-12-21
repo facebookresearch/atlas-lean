@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/move-last-to-root.md"}], "id": "af_f8a183c148b5c3eca6161c27", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.moveLastToRoot"}}]}

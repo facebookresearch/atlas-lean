@@ -29,7 +29,7 @@ where $D_m = \operatorname{lcm}\{1, \dots, m\}$. In particular, taking $r = 3$ e
 
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
 - [Arithmetic cancellation factor $\Phi_n$ via $p$-adic valuations](arithmetic-cancellation-factor-phi.md)
-- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../p-adic-numbers/p-adic-order-integer-additive.md)
+- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-order-integer-additive.md)
 
 ## Proof route
 

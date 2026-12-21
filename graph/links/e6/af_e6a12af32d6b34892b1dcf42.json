@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/not-many-one-reducible-not-halting.md"}], "id": "af_e6a12af32d6b34892b1dcf42", "object": [{"location": {"declaration": "Cslib.Decidability.not_manyOneReducible_not_halting"}}]}

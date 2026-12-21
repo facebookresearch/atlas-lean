@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-07/nodup-hf-picks.md"}], "id": "af_c4220ff7d1c4a80804162bb1", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.nodup_hfPicks"}}]}
