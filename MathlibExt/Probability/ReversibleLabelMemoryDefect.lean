@@ -34,14 +34,16 @@ Here several states may display the same label. -/
 noncomputable def toLabel (P : I → I → ℝ) (label : I → B) (i : I) (b : B) :=
   ∑ j,if label j=b then P i j else 0
 
-/-- **Three-time diagonal discrepancy at a coarse label.** Suppose a finite walk
-satisfies detailed balance under nonnegative state masses. Fix a central label of positive
-mass. In a stationary trajectory, the probability of equal preceding and following labels
-conditional on this central label exceeds the corresponding independent-marginal baseline
-by the sum of conditional variances of the one-step label probabilities. The excess is
+/-- **Three-time diagonal discrepancy at a coarse label.** Suppose a real matrix $P$
+satisfies detailed balance with respect to nonnegative state masses $m$. Fix a central label
+whose class $C$ has positive mass $Z$, and write $q_i(a)$ for the weight that row $i$ gives to
+label $a$ and $u(a)$ for the $m$-weighted average of $q_i(a)$ over $C$. Let
+$\mathrm{joint}(a)=\bigl(\sum_{i\in C}\sum_{j:\,\mathrm{label}(j)=a} m_jP_{ji}\,q_i(a)\bigr)/Z$.
+Then the discrepancy $D=\sum_a \mathrm{joint}(a)-\sum_a u(a)^2$ equals
+$\bigl(\sum_a\sum_{i\in C} m_i\,(q_i(a)-u(a))^2\bigr)/Z$, the sum over labels of the
+$m$-weighted variance of $q_\cdot(a)$ over $C$; in particular $0\le D$. The excess is
 zero exactly when every positive-mass state in the central class has the same outgoing
-label probabilities. The algebra uses detailed balance; the probability interpretation
-requires stochastic rows and stationary starting mass.
+label weights.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk transition rows, pp. 35–36. Vadhan uses finite random-walk matrices. The
