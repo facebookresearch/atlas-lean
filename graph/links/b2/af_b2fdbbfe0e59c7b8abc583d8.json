@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/two-word-support-pencil/support-bound.md"}], "id": "af_b2fdbbfe0e59c7b8abc583d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.TwoWordSupportPencil.support_bound"}}]}

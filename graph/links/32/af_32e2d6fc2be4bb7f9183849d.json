@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/normalization-by-evaluation-and-binders/normalization-by-evaluation/is-canonical-exists-unique-nf.md"}], "id": "af_32e2d6fc2be4bb7f9183849d", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.isCanonical_existsUniqueNf"}}]}

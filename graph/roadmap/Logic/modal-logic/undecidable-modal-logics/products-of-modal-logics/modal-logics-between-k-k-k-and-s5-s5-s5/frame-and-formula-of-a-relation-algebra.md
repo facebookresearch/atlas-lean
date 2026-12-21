@@ -1,6 +1,6 @@
 # The n-frame and the frame formula of a finite simple relation algebra
 
-Let $\mathfrak{A}$ be a finite simple [relation algebra](relation-algebras.md) and let $n \ge 3$. A triple $(t_0, t_1, t_2)$ of atoms of $\mathfrak{A}$ is *consistent* if $t_2^\smile \le t_0 ; t_1$. Let $T_{\mathfrak{A}}$ be the set of consistent triples, and write $t$ for the triple $(t_0, t_1, t_2)$. The *$n$-frame of $\mathfrak{A}$* is
+Let $\mathfrak{A}$ be a finite simple [relation algebra](simple-relation-algebras.md) and let $n \ge 3$. A triple $(t_0, t_1, t_2)$ of atoms of $\mathfrak{A}$ is *consistent* if $t_2^\smile \le t_0 ; t_1$. Let $T_{\mathfrak{A}}$ be the set of consistent triples, and write $t$ for the triple $(t_0, t_1, t_2)$. The *$n$-frame of $\mathfrak{A}$* is
 
 $$
 \mathcal{F}_{\mathfrak{A},n} = (T_{\mathfrak{A}}, R_0, R_1, \dots, R_{n-1}),
@@ -16,13 +16,13 @@ where $\Box_i^+ \psi$ abbreviates $\psi \wedge \Box_i \psi$ and $\Box^+ \psi$ ab
 
 ## Remarks
 
-The source states: "Now take some finite simple relation algebra $\mathfrak{A}$. Call a triple $(t_0, t_1, t_2)$ of atoms of $\mathfrak{A}$ consistent if $t_2^\smile \le t_0 ; t_1$ holds." and: "Definition of the $n$-frame $\mathcal{F}_{\mathfrak{A},n}$ and the 3-modal formula $\varphi_{\mathfrak{A}}$: Introduce a point $t = t_0t_1t_2$ for each consistent triple $(t_0, t_1, t_2)$ of atoms of $\mathfrak{A}$. Write $\mathcal{T}_{\mathfrak{A}}$ for the set of all such points. For $t, t' \in \mathcal{T}_{\mathfrak{A}}$ and $i < 3$ define $tR_it'$ iff $t_i = t'_i$. For $3 \le i < n$, let $R_i$ be the identity on $\mathcal{T}_{\mathfrak{A}}$, and let $\mathcal{F}_{\mathfrak{A},n} = (\mathcal{T}_{\mathfrak{A}}, R_0, R_1, R_2, \dots, R_{n-1})$. Then clearly $\mathcal{F}_{\mathfrak{A},n}$ is finite and the $R_i$ are equivalence relations." and: "Now define $\varphi_{\mathfrak{A}}$ as the Yankov–Fine frame formula of $\mathcal{F}_{\mathfrak{A},3}$ (cf. Section 2)." (p. 5).
+On p. 5, for a finite simple relation algebra $\mathfrak{A}$, the source calls a triple $(t_0, t_1, t_2)$ of atoms consistent if $t_2^\smile \le t_0 ; t_1$, and builds from these triples both the $n$-frame $\mathcal{F}_{\mathfrak{A},n}$ and the 3-modal formula $\varphi_{\mathfrak{A}}$. The points form the set $\mathcal{T}_{\mathfrak{A}}$, one point $t = t_0t_1t_2$ per consistent triple; two points are $R_i$-related, for $i < 3$, when they share their $i$-th atom, $t_i = t'_i$, and for $3 \le i < n$ the relation $R_i$ is the identity on $\mathcal{T}_{\mathfrak{A}}$. The source sets $\mathcal{F}_{\mathfrak{A},n} = (\mathcal{T}_{\mathfrak{A}}, R_0, R_1, R_2, \dots, R_{n-1})$, observes that it is finite with all $R_i$ equivalences, and takes $\varphi_{\mathfrak{A}}$ to be the Yankov–Fine frame formula of $\mathcal{F}_{\mathfrak{A},3}$, as described in its Section 2.
 
-The source states: "For each point $p \in \mathcal{F}$, introduce a propositional variable, denoted also by $p$. Define $\varphi_{\mathcal{F}}$ as the Yankov–Fine frame formula of $\mathcal{F}$" and, after the three conjuncts (2) to (4): "Here, $\Box_i^+ \psi$ abbreviates $\psi \wedge \Box_i \psi$, and $\Box^+ \psi$ abbreviates $\Box_0^+ \Box_1^+ \Box_2^+ \psi$." (p. 3). The source states that it defines $\mathcal{F}_{\mathfrak{A},n}$ and $\varphi_{\mathfrak{A}}$ "(in a recursive way)" (p. 3).
+There (p. 3) each point $p$ of $\mathcal{F}$ gets its own propositional variable, also named $p$, and $\varphi_{\mathcal{F}}$ is the Yankov–Fine frame formula of $\mathcal{F}$; after the conjuncts (2) to (4) the source uses $\Box_i^+ \psi$ for $\psi \wedge \Box_i \psi$ and $\Box^+ \psi$ for $\Box_0^+ \Box_1^+ \Box_2^+ \psi$. It also notes on p. 3 that $\mathcal{F}_{\mathfrak{A},n}$ and $\varphi_{\mathfrak{A}}$ are obtained recursively.
 
 ## Depends on
 
-- [Relation algebras, simple relation algebras and their representations](relation-algebras.md)
+- [Simple relation algebras](simple-relation-algebras.md)
 - [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
 
 ## Proof depends on

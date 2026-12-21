@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/laws-of-large-numbers/covariance-nonneg-of-same-monotonicity.md"}], "id": "af_809def8c4e18611af6bc6486", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.covariance_nonneg_of_same_monotonicity"}}]}

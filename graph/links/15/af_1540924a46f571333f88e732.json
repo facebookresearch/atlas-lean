@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/kendall-tau-a/kendall-tau-kernel.md"}], "id": "af_1540924a46f571333f88e732", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.kendallTauKernel"}}]}

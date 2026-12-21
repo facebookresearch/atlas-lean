@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/dynamic-information-flow/store.md"}], "id": "af_fc4209470d54ed4871e7666f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.UniversalLabelling.Store"}}]}

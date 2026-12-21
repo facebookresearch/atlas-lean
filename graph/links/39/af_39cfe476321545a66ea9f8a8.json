@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/sampling-from-fair-coins-and-oracle-stability/uniform-block-attempt.md"}], "id": "af_39cfe476321545a66ea9f8a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.uniformBlockAttempt"}}]}

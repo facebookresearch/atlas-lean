@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/partition-congruences/card-two-part-sizes-add-sigma-mod-eq-zer.md"}], "id": "af_00a20ce307f57335e56dc5b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.Partition.card_twoPartSizes_add_sigma_modEq_zero"}}]}

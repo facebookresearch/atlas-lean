@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games-in-strategic-form/is-nash-of-is-maximal-improvement-path.md"}], "id": "af_3673461933a38839659d2547", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.isNash_of_isMaximalImprovementPath"}}]}

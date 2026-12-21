@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/third-cuboid-conjecture/third-cuboid-polynomial-irreducible.md"}], "id": "af_b48b580e4ebb61eae7946589", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ThirdCuboidConjectureWanted.third_cuboid_polynomial_irreducible"}}]}

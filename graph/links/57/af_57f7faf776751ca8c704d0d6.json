@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-motive-generators/localizing-generator-source.md"}], "id": "af_57f7faf776751ca8c704d0d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeMotiveGenerators.LocalizingGeneratorSource"}}]}

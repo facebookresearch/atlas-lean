@@ -19,5 +19,5 @@ sequences of σ-fields.
 ## Background
 
 - [Martingale convergence theorem](../martingale-convergence-theorems/README.md): convergence of uniformly integrable martingales
-- [Tower property](../../foundations/conditional-expectation/tower-property/README.md): the tower property
+- [Tower property](../../foundations/conditional-expectation-and-conditioning/conditional-expectation/tower-property/README.md): the tower property
 - [Uniform integrability](../uniform-integrability/README.md): uniform integrability

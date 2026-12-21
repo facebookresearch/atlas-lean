@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/packings-and-coverings/euclidean-sphere-packings/sphere-packing-in-four-dimensions/bounds-on-the-optimal-density/upper-bound-d-lov2014.md"}], "id": "af_6c3a028c99b909d47ba1d091", "object": [{"location": {"declaration": "MathlibExt.Geometry.SpherePackingDensityFourWanted.upperBound_dLOV2014"}}]}

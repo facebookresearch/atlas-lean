@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/sequential-idempotent-requests-to-a-hash-table/chained-serve-hits.md"}], "id": "af_73f4e75bf3d25b510ae23331", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HashTable.chained_serve_hits"}}]}

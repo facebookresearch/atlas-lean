@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/rna-and-protein-structure-combinatorics/max-arcs-eq.md"}], "id": "af_2294db8d6f13240c04e9f06c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks.maxArcs_eq"}}]}
