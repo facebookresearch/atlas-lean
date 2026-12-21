@@ -12,19 +12,23 @@ Valid principles such as $\mu X.\mu Y.\varphi(X, Y) \leftrightarrow \mu X.\varph
 
 ## Depends on
 
+
 - [Formulas of the modal μ-calculus](../mu-formula.md)
 - [Satisfaction in the modal μ-calculus](../sat.md)
+- [Kozen’s proof system for the modal μ-calculus](kozen-modal-mu-proof-system.md)
 
 ## Proof depends on
+
 
 - [Every μ-calculus formula is equivalent to a disjunctive formula](disjunctive-normal-form-theorem-for-the-mu-calculus.md)
 - [Satisfiability of disjunctive μ-calculus formulas reduces to fixpoint-free formulas](satisfiability-of-disjunctive-mu-formulas-is-linear.md)
 - [Formulas of the modal μ-calculus](../mu-formula.md)
 - [Satisfaction in the modal μ-calculus](../sat.md)
+- [Consistency-preserving strengthening of a least-fixpoint unfolding](least-fixpoint-consistency-strengthening.md)
 
 ## Expansion
 
-Needs a page stating Kozen's proof system formally (multimodal $\mathsf{K}$ plus the fixpoint axiom and rule) and, for the proof, the provable equivalence of every formula with its normal form and the model construction for consistent normal-form formulas.
+Two proof steps remain: show that every closed modal μ-calculus formula is provably equivalent in Kozen’s system to a formula in automaton normal form, and give the tableau construction of a model for each automaton-normal-form formula consistent in that system. The consistency-strengthening lemma supplies a step in the tableau argument, but not the model construction.
 
 ## Sources
 

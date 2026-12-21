@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bounded-generators/compact-cofibration-arrows-iff.md"}], "id": "af_1276c5df046c8ccacf9a9869", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FunctorInjective.compactCofibrationArrows_iff"}}]}

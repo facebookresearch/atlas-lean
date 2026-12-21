@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/bisulfite-aware-de-bruijn-hashing/kmers-text-hash.md"}], "id": "af_4a3c7d6a330c139ff2f2baa4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.BisulfiteDeBruijnHash.kmers_textHash"}}]}

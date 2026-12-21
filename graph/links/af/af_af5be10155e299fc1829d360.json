@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/sigma-kdouble-distance/language.md"}], "id": "af_af5be10155e299fc1829d360", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.SigmaKDoubleDistance.language"}}]}

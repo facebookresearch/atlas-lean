@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/markov-equivalence-and-bayesian-network-scores/seq-prob.md"}], "id": "af_0bd5d4b7182055bb561d80f7", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesianDirichlet.seqProb"}}]}

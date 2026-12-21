@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/nilradical-reduction-of-commutative-algebras/reduction-pi-mk-eq-zero-iff.md"}], "id": "af_1baf6c475039d533b3775411", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.reductionPi_mk_eq_zero_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-02/or-gadget-sound.md"}], "id": "af_1793ad50a463fa63413efab9", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.or_gadget_sound"}}]}

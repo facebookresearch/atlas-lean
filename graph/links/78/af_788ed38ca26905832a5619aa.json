@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/weighted-congestion-games/weighted-cost-eq-sum.md"}], "id": "af_788ed38ca26905832a5619aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.CongestionGame.weightedCost_eq_sum"}}]}

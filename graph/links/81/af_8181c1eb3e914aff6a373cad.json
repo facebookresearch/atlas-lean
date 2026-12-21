@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-states-distances-and-entropy/absolutely-maximally-entangled-states/reduced-density-first.md"}], "id": "af_8181c1eb3e914aff6a373cad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OpenQuantumProblem35.reducedDensityFirst"}}]}

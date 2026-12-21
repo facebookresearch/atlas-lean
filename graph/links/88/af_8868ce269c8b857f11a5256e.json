@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/spectral-sequences/spectral-sequences-of-filtered-complexes/filtered-chain-complexes/d-comp-apply.md"}], "id": "af_8868ce269c8b857f11a5256e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FilteredChainComplex.Filtration.d₁_comp_apply"}}]}

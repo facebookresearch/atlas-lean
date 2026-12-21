@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/generic-attacks-on-hash-functions/rainbow-suffix.md"}], "id": "af_eda6cc67b16207a22cae4aa6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.RainbowTable.rainbowSuffix"}}]}

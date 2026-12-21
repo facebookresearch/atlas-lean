@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/circuit-layers/compile-parallel.md"}], "id": "af_77c46d46a6ca8506ba8935f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.ParallelBits.compile_parallel"}}]}

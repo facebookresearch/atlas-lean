@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/transcendence-irrationality/erdos258-irrationality/conjecture.md"}], "id": "af_336a709c7e863721abecda77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.Erdos258IrrationalityWanted.conjecture"}}]}

@@ -4,4 +4,4 @@ Let $\sigma$ be real, $(\mathcal{F}_t)_{t \ge 0}$ a filtration on a measurable s
 
 $$f(X_t) - f(X_0) - \int_0^t (L_\sigma f)(X_s)\, ds$$
 
-is an $(\mathcal{F}_t)$-martingale under $\mu$, where $L_\sigma$ is the [backward generator](../wright-fisher-diffusion/generator.md).
+is an $(\mathcal{F}_t)$-martingale under $\mu$, where $L_\sigma$ is the [backward generator](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator.md).

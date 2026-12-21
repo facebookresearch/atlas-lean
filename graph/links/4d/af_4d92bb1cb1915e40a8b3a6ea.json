@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/standard-examples/quotient-manifolds/exists-deck.md"}], "id": "af_4d92bb1cb1915e40a8b3a6ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalDiffeomorph.exists_deck"}}]}

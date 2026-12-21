@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/catalan-numbers-lattice-paths/catalan-numbers/generalized-catalan-schr-der-numbers/coeff-mk-catalan-sq.md"}], "id": "af_a7c78b05dba8ddbcc95c1b19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.coeff_mk_catalan_sq"}}]}

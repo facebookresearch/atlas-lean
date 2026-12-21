@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/probabilistic-databases/positive-partitioned-two-cnfcount.md"}], "id": "af_355b0f867aee4dd80f6ab3af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.positivePartitionedTwoCNFCount"}}]}
