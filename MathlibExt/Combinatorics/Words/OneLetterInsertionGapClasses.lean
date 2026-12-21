@@ -22,7 +22,9 @@ to the final gap; the equivalence theorem below uses legal indices only.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.10, subsequence by deletion, p. 77,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+The cited section supplies only the definition of a subsequence by deletion; this insertion is
+defined here. -/
 def put {A : Type*} (a : A) : List A → Nat → List A
   | [],_ => [a] | b::w,0 => a::b::w | b::w,i+1 => b::put a w i
 
@@ -32,8 +34,9 @@ the initial insertion is dropped, since it already occurs in the moved list.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.10, subsequence by deletion, p. 77,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This records only the
-distinct words, not all possible deletion witnesses. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+The cited section supplies only the definition of a subsequence by deletion; this duplicate-free
+enumeration is defined here. -/
 def images {A : Type*} [DecidableEq A] (a : A) : List A → List (List A)
   | [] => [[a]]
   | b::w => (if a=b then [] else [a::b::w]) ++ (images a w).map (b::·)
@@ -45,9 +48,9 @@ outputs, and its length is one plus the number of nonmatching letters.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.10, subsequence by deletion, p. 77,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The book defines
-subsequences by deleting letters. This is a classification of the positions where the inverse
-single-letter insertion has equal outcomes. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+The cited section supplies only the definition of a subsequence by deletion; the gap classification,
+the count $1+|\{b\in w : b\ne a\}|$ and the duplicate-free enumeration are derived here. -/
 theorem gaps {A : Type*} [DecidableEq A] (a : A) (w : List A) :
     (∀ i j, i≤j → j≤w.length → (put a w i=put a w j ↔
       ∀ b ∈ (w.drop i).take (j-i), b=a)) ∧ (images a w).Nodup ∧
@@ -107,8 +110,9 @@ This test needs only the predecessor of that gap, not all the previous outputs.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.10, subsequence by deletion, p. 77,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This local
-representative test refines the deletion-based comparison. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+The cited section supplies only the definition of a subsequence by deletion; the earliest-gap test
+is derived here. -/
 theorem earliest {A : Type*} (a : A) (w : List A) (j : Nat) (lim : j ≤ w.length) :
     (∀ i<j, put a w i≠put a w j) ↔ j=0 ∨ w[j-1]?≠some a := by
   have init (v : List A) : put a v 0=a::v := by cases v <;> rfl
