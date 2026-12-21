@@ -31,7 +31,7 @@ specified by its seed bit. The readout is the square of the signed weighted tota
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.6, pp. 75–76. Vadhan asks about squared sign counters for a stream's second
-frequency moment. Here the signs are fully independent fair bits. -/
+frequency moment. -/
 noncomputable def counter (w : I → ℝ) (x : I → Bool) := (∑ i,w i*(if x i then 1 else -1))^2
 
 /-- **Least-square prediction from a specified set of signs.** For independent fair
