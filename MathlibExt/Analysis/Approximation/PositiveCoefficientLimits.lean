@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Topology.Algebra.Polynomial
 public import Mathlib.Topology.UniformSpace.UniformConvergence
+import Mathlib.RingTheory.PowerSeries.Trunc
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -28,20 +29,18 @@ private lemma hasSum_eval_coeff (p : ℝ[X]) (x : ℝ) :
   rw [eval_eq_sum, Polynomial.sum]
   exact hasSum_sum_of_ne_finset_zero fun k hk => by simp [notMem_support_iff.mp hk]
 
-private noncomputable def partialPoly (a : ℕ → ℝ) (n : ℕ) : ℝ[X] :=
-  ∑ k ∈ Finset.range n, monomial k (a k)
-
 private lemma partial_nonneg {a : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) (n j : ℕ) :
-    0 ≤ (partialPoly a n).coeff j := by
-  rw [partialPoly, finsetSum_coeff]; apply Finset.sum_nonneg; intro k _
-  rw [coeff_monomial_apply]; split <;> simp [ha]
+    0 ≤ (PowerSeries.trunc n (PowerSeries.mk a)).coeff j := by
+  rw [PowerSeries.coeff_trunc]; split <;> simp [ha]
 
 private lemma partial_eval (a : ℕ → ℝ) (n : ℕ) (x : ℝ) :
-    (partialPoly a n).eval x = ∑ k ∈ Finset.range n, a k * x ^ k := by
-  simp [partialPoly, eval_finsetSum, eval_monomial]
+    (PowerSeries.trunc n (PowerSeries.mk a)).eval x = ∑ k ∈ Finset.range n, a k * x ^ k := by
+  rw [Polynomial.eval, PowerSeries.eval₂_trunc_eq_sum_range]
+  simp
 
 private lemma uniform_partial {a : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) (hs : Summable a) :
-    TendstoUniformlyOn (fun n x => (partialPoly a n).eval x) (fun x => ∑' k, a k * x ^ k)
+    TendstoUniformlyOn (fun n x => (PowerSeries.trunc n (PowerSeries.mk a)).eval x)
+      (fun x => ∑' k, a k * x ^ k)
       atTop (Icc 0 1) := by
   simp only [partial_eval]
   apply tendstoUniformlyOn_tsum_nat hs; intro k x hx
@@ -94,7 +93,8 @@ theorem pointwise_limit_nonneg_coeff_iff (f : ℝ → ℝ) :
   · rintro ⟨a, ha, hs, hb, he⟩
     let d := f 1 - ∑' k, a k
     have hd : 0 ≤ d := sub_nonneg.mpr hb
-    refine ⟨fun n => partialPoly a n + monomial n d, fun n k => ?_, fun x hx => ?_⟩
+    refine ⟨fun n => PowerSeries.trunc n (PowerSeries.mk a) + monomial n d, fun n k => ?_,
+      fun x hx => ?_⟩
     · rw [coeff_add, coeff_monomial_apply]
       exact add_nonneg (partial_nonneg ha n k) (by split <;> simp [hd])
     · by_cases h : x = 1
@@ -124,10 +124,10 @@ theorem uniform_limit_nonneg_coeff_iff (f : ℝ → ℝ) :
     apply hEq.of_subset_closure
       (H.continuousOn (Frequently.of_forall fun n => (p n).continuous.continuousOn))
       ((uniform_partial ha hs).continuousOn (Frequently.of_forall fun n =>
-        (partialPoly a n).continuous.continuousOn)) Ico_subset_Icc_self
+        (PowerSeries.trunc n (PowerSeries.mk a)).continuous.continuousOn)) Ico_subset_Icc_self
     rw [closure_Ico zero_ne_one]
   · rintro ⟨a, ha, hs, he⟩
-    exact ⟨partialPoly a, partial_nonneg ha,
+    exact ⟨fun n => PowerSeries.trunc n (PowerSeries.mk a), partial_nonneg ha,
       (uniform_partial ha hs).congr_right (fun x hx => (he x hx).symm)⟩
 
 end Polynomial
