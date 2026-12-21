@@ -58,7 +58,12 @@ in the opposite direction cannot yield a shorter schedule.
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Appendix 1.A, buffer-zone encoding, pp. 36–37,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The appendix's ignored buffer symbol
-motivates this model; the cited pages contain neither the slide model nor the distance theorem. -/
+motivates this model; the cited pages contain neither the slide model nor the distance theorem.
+The classical core is in H. Eriksson, K. Eriksson and J. Sjöstrand, *Expected number of inversions
+after a sequence of random adjacent transpositions*, arXiv:math/0411197v1 (2004), §2, p. 2: the
+shortest walk of adjacent transpositions from the identity to a permutation $\pi$ has length
+$\operatorname{inv}(\pi)$. That passage concerns permutations of distinct symbols; the version
+here, for words of holes and live cells with slides in either direction, is derived here. -/
 theorem distance {A : Type*} (w : List (Option A)) :
     let packed := (w.filterMap id).map some ++ List.replicate (w.countP Option.isNone) none
     moves (debt w) w packed ∧ ∀ n, moves n w packed → debt w≤n := by
