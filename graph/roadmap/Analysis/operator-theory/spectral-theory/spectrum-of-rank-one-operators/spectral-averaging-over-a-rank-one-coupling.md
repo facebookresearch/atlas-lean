@@ -40,4 +40,8 @@ A good expansion links:
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=172), AMS Graduate Studies in Mathematics 157 (2014), §6.1, Problem 6.4, p. 160, for the setting: the rank-one perturbation $A+\alpha\langle\psi,\cdot\rangle\psi$ of a self-adjoint operator $A$.
 
-The main result is derived here.
+
+
+- B. Simon, *Spectral analysis of rank one perturbations and applications*, CRM Proc. Lecture Notes 8 (1995), 109–149; author’s preprint mp_arc 94-91, §I.3, Theorem I.8, (I.17)–(I.18). With a nonnegative unperturbed operator, parameter averaging gives Lebesgue measure. A scalar shift also covers operators bounded below.
+
+The extension to an operator not bounded below, the bounded-density consequence and the one-dimensional sharpness example are derived here.
