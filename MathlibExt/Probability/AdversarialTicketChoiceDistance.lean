@@ -39,13 +39,11 @@ generated batch. -/
 noncomputable def selected (v : A → Y) (pick : (Fin (r + 1) → A) → Fin (r + 1)) (E : Finset Y) :=
   #{u : Fin (r + 1) → A | v (u (pick u)) ∈ E}
 
-/-- **Exact worst distortion under postselection.** For a nonempty finite ticket space
-of size $N$, draw $r+1$ tickets independently. If an event has $m$ favorable tickets, the
-largest possible number of selected hits is $N^{r+1}-(N-m)^{r+1}$. It is attained by choosing
-an event hit whenever present. Consequently the worst variation from the original value law
-is the largest, over output events, of this hit count minus $mN^r$, divided by $N^{r+1}$.
-The theorem supplies one event and one deterministic selector that attain that global bound;
-the one-sided event maximum equals total variation for probability laws.
+/-- **Exact worst distortion under postselection.** For a finite ticket space of size $N$ and
+$r+1$ tickets, let $m(E)$ be the number of tickets whose value lies in an event $E$. Every
+selector gives at most $M(E)=N^{r+1}-(N-m(E))^{r+1}$ selected hits, and some selector attains
+this count. Moreover, some event $E$ and some selector attain $M(E)$, and for every event $U$ and
+every selector, the selected hit count for $U$ minus $m(U)N^r$ is at most $M(E)-m(E)N^r$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169; §2.2.3, independent repetitions, pp. 22–23. The
