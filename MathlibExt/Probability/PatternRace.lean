@@ -305,8 +305,7 @@ and a set of target words. -/
   (Measure.pi (fun _ : Fin n ↦ μ)).real {w | stoppedWindow L R (List.ofFn w) ∈ S}
 
 /-- **Eventual first-winner probability.** For a target $w$, take the supremum over finite
-horizons of the probability that the stopped window equals $w$. Once $w$ wins it remains
-the stopped window at every later horizon.
+horizons of the probability that the stopped window equals $w$.
 
 Source: J. B. Miller, *Penney's Game Odds From No-Arbitrage*,
 [§3, (4)–(5), p. 11](https://arxiv.org/pdf/1904.09888v3#page=12), for the two-word win
