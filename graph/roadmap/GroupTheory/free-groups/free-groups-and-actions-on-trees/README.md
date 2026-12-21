@@ -5,6 +5,7 @@ Cayley trees of free groups, free actions on graphs, the characterization of fre
 - [The Cayley graph of a free group with respect to a free basis is a tree](cayley-graph-of-a-free-group-is-a-tree.md)
 - [A generating set whose Cayley graph is a tree is a free basis](cayley-tree-criterion-for-free-generation.md)
 - [Free action of a group on a graph](free-action-on-a-graph.md)
+- [Uniqueness of roots in a free group](unique-roots-in-a-free-group.md)
 - [A group is free if and only if it acts freely on a tree](free-groups-are-the-groups-acting-freely-on-trees.md)
 - [A finite group acting on a tree fixes a vertex or an edge](finite-group-actions-on-trees-have-a-fixed-point.md)
 - [Nielsen–Schreier theorem](nielsen-schreier-theorem.md)
