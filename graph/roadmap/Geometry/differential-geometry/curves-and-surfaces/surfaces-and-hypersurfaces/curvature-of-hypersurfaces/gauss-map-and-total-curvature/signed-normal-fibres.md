@@ -15,12 +15,14 @@ A unit vector specifies a **directed** normal, not just a tangent plane. Let $M$
 - [Orienting a smooth surface in three-space](../../orientation-of-an-embedded-surface.md)
 - [The shape operator and the derivative of the unit normal](../normal-derivative.md)
 - [Principal curvatures, their product and the normal map’s area factor](../quadratic-contact.md)
-- [Degree as the multiplier of integration on top forms](../../../../differentiable-manifolds/differential-forms-and-integration/mapping-degree-by-integration/top-degree-pullback-and-integration.md)
+- [Degree as the multiplier of integration on top forms](../../../../differentiable-manifolds/differential-forms-and-integration/mapping-degree-by-integration/degree-as-integral-multiplier.md)
 
 ## Proof depends on
 
 - [Critical values have measure zero in Euclidean target charts](../../../../differentiable-manifolds/differential-topology/sard-s-theorem/sard-theorem.md)
 - [Computing that degree by signs on one regular fibre](../../../../differentiable-manifolds/differential-forms-and-integration/mapping-degree-by-integration/signed-fibres-over-regular-values.md)
+- [Degree of a composite of smooth maps](../../../../differentiable-manifolds/differential-forms-and-integration/mapping-degree-by-integration/degree-of-a-composite.md) for composition with the antipodal map.
+- [Degree under a change of orientation](../../../../differentiable-manifolds/differential-forms-and-integration/mapping-degree-by-integration/degree-and-orientation.md) for reversal of the surface orientation.
 
 ## Sources
 
