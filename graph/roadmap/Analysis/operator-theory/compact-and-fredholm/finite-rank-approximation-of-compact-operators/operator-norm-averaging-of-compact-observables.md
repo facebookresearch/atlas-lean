@@ -10,6 +10,7 @@ The integrand is continuous in $t$ for the operator norm and the integral is tak
 
 ## Depends on
 
+- [An operator in the Heisenberg picture](../../spectral-theory/spectrum-of-self-adjoint-operators/time-averages-of-heisenberg-operators/an-operator-in-the-heisenberg-picture.md)
 - [Projection-valued measures on a Hilbert space](../../spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md)
 - [The unitary exponential of a self-adjoint operator](../../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
 
