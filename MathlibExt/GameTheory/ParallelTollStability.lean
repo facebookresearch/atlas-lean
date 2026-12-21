@@ -20,9 +20,10 @@ namespace MathlibExt.GameTheory.ParallelTollStability
 open Finset
 
 /-- **Variational residual for a tolled flow.** At loads $x_i$ the perceived time on route
-$i$ is $a_ix_i+b_i+p_i$. A candidate flow has residual at most $e$ on a feasible set if
-its time advantage over each feasible rerouting, evaluated at its original loads, is at most
-$e$. Zero residual is the Wardrop variational inequality. No derivative of the delay is used.
+$i$ is $a_ix_i+b_i+p_i$. A candidate flow $x$ has residual at most $e$ on a feasible set $K$
+if $x\in K$ and no feasible rerouting $y\in K$ saves more than $e$ at the times evaluated at
+$x$: $\sum_i(x_i-y_i)(a_ix_i+b_i+p_i)\le e$. Zero residual is the Wardrop variational
+inequality. No derivative of the delay is used.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Lemma 8.1.7, p. 152, proves the unpriced equilibrium
