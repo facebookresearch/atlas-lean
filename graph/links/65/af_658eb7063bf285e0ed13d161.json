@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/conseq-2.md"}], "id": "af_658eb7063bf285e0ed13d161", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.Datalog.Program.conseq"}}]}

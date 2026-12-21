@@ -35,7 +35,7 @@ $\varphi(h_\ast) = (p+1) C h_\ast^p$.
 
 ## Related topics
 
-- [The relative error bound](../../../../ComputerScience/algebraic-and-numerical-algorithms/floating-point-rounding/abs-fl-sub-le.md)
+- [The relative error bound](../../../../ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/abs-fl-sub-le.md)
 
 ## Sources
 

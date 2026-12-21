@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/is-cohesive-zero.md"}], "id": "af_7022af6d5d1eb59664f43a50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.isCohesive_zero"}}]}

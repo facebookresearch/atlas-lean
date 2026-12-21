@@ -20,14 +20,8 @@ I. Holyer, "The NP-completeness of edge-coloring", SIAM Journal on Computing 10(
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.CubicChromaticIndexMemNP
 public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.Combinatorics.SimpleGraph.LineGraph
 
 @[expose] public section
 
@@ -53,44 +47,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+`CSLibExt.Complexity.NPComplete.CubicChromaticIndexMemNP` defines this problem and proves
+membership in `Cslib.Complexity.NP`. This module states the other half of NP-completeness:
+a polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: vertex count `n` (vertices `0, …, n - 1`) and edge list. -/
-abbrev CubicChromaticIndexInstance := ℕ × List (ℕ × ℕ)
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : CubicChromaticIndexInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2
-
-open Classical in
-/-- Well-formedness of an instance: the edge list describes a simple graph (no duplicate edges
-in either orientation, no self-loops, endpoints in range), and the graph is cubic: every vertex
-has degree exactly 3. -/
-def WellFormed (i : CubicChromaticIndexInstance) : Prop :=
-  (i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2) ∧
-    (Graph i).IsRegularOfDegree 3
-
-/-- The edges can be colored with 3 colors, edges sharing an endpoint getting different
-colors: the line graph is 3-colorable (chromatic index at most 3). -/
-def CubicChromaticIndexFeasible (i : CubicChromaticIndexInstance) : Prop :=
-  (Graph i).lineGraph.Colorable 3
-
-open Classical in
-/-- CHROMATIC INDEX of cubic graphs as a decision problem over bitstrings. -/
-noncomputable def cubicChromaticIndexDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CubicChromaticIndexInstance) x with
-  | some i => decide (WellFormed i ∧ CubicChromaticIndexFeasible i)
-  | none => false
-
-/-- **CHROMATIC INDEX of cubic graphs belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted cubicChromaticIndex_mem_NP :
-    cubicChromaticIndexDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to CHROMATIC INDEX of cubic graphs.** The reduction is polynomial-time and
 preserves the decision on every bit string.

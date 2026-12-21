@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/to-simplicial/to-simplicial-nat-trans.md"}], "id": "af_216f87f7be2a5e744e567f50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Data.toSimplicialNatTrans"}}]}

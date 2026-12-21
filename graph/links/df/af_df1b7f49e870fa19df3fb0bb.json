@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/random-k-sat/prefix-survives-iff.md"}], "id": "af_df1b7f49e870fa19df3fb0bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Combinatorics.RandomKSat.prefixSurvives_iff"}}]}

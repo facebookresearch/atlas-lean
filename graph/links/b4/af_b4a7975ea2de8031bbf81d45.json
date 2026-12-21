@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/hermitian-lattices/hermitian-lattice-definitions/unitary-group.md"}], "id": "af_b4a7975ea2de8031bbf81d45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HermitianLattice.unitaryGroup"}}]}

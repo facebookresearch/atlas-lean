@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/mathieu23-inverse-galois/mathieu23-polynomial-construction.md"}], "id": "af_ac7348a3c98b80923f33917e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Mathieu23InverseGaloisWanted.Mathieu23PolynomialConstruction"}}]}

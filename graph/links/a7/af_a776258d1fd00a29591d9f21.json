@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-complex-mapping-cone/interval-mapping-cone-desc.md"}], "id": "af_a776258d1fd00a29591d9f21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.intervalMappingConeDesc"}}]}

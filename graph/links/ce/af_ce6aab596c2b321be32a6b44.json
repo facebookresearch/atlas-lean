@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/well-separated-pair-decompositions/insert.md"}], "id": "af_ce6aab596c2b321be32a6b44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.IsWellSeparatedPairDecomposition.insert"}}]}

@@ -7,8 +7,8 @@ Suppose a real sequence $(x_n)_{n\ge1}$ is either nondecreasing or nonincreasing
 - [Real sequences](real-sequence.md)
 - [Convergence to a real limit](limit.md)
 - [Bounded real sequences](bounded.md)
-- [Successor criterion for monotone or antitone sequences](../../../Order/ordered-sets/monotone-sequences/monotone-or-antitone-nat-iff.md)
-- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
+- [Successor criterion for monotone or antitone sequences](../../../Order/ordered-sets/monotone-functions-maxima-and-minima/monotone-sequences/monotone-or-antitone-nat-iff.md)
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Proof depends on
 

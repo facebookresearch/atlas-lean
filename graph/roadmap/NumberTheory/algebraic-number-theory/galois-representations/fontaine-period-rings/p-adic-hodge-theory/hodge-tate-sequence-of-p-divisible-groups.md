@@ -34,7 +34,7 @@ $\alpha_G \colon T \otimes_{\mathbb{Z}_p} \mathcal{O}_C \to (\operatorname{Lie} 
 ## Depends on
 
 - [p-divisible group](../../../../../AlgebraicGeometry/abelian-varieties/deformations-and-p-divisible-groups/p-divisible-group.md), for $p$-divisible groups, their Serre duals and the Cartier duality between their finite levels
-- [Cyclotomic character and Tate twists](../../cyclotomic-character-and-tate-twists.md), for the twist $(1)$
+- [Cyclotomic character and Tate twists](../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for the twist $(1)$
 
 ## Proof depends on
 

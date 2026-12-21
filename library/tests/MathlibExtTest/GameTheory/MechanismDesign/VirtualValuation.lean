@@ -52,7 +52,7 @@ example {Q P : ℝ → ℝ} (h : IsIncentiveCompatibleOn Q P 0 100)
     (hQ : ∀ t ∈ Icc (0 : ℝ) 100, Q t ∈ Icc (0 : ℝ) 1) (hU : 0 ≤ truthfulUtility Q P 0) :
     ∫ t in (0 : ℝ)..100, P t * (1 / 100) ≤
       ∫ t in (0 : ℝ)..100, postedPricePayment 50 t * (1 / 100) := by
-  refine integral_payment_mul_density_le_postedPrice (by norm_num) continuousOn_const
+  refine integral_payment_mul_density_le_postedPrice continuousOn_const
     (fun _ _ => by norm_num) uniform_one ⟨by norm_num, by norm_num⟩ ?_ ?_ h hQ hU
   · intro t _ ht
     rw [virtualValue_uniform]; linarith

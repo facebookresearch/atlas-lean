@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/exponential-production-decline/exp-rate.md"}], "id": "af_6af42e58666bdf0c9a6edb41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Resource.DeclineCurve.expRate"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/dna-origami-scaffold-routing/turning-costs.md"}], "id": "af_27dc792c82ca354b0192261e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.TurningCosts"}}]}

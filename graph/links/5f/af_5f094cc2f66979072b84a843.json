@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/backward-value.md"}], "id": "af_5f094cc2f66979072b84a843", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DeterministicFiniteHorizon.ControlProblem.backwardValue"}}]}

@@ -1,8 +1,8 @@
 # Uninterpreted programs and their verification problem
 
-An uninterpreted program is a while program over finitely many variables whose assignments apply uninterpreted function symbols and whose conditions compare variables. It is correct if every execution that is feasible in some data model ends in a state satisfying an equality postcondition.
+An uninterpreted program is a finite while program (each concrete program and postcondition mentions finitely many variables from an ambient variable type $V$) whose assignments apply uninterpreted function symbols and whose conditions compare variables. It is correct if every execution that is feasible in some data model ends in a state satisfying an equality postcondition.
 
-**Programs.** Fix a finite set $V$ of variables and an algebraic signature $\Sigma = (\mathcal{C}, \mathcal{F})$ of constants and function symbols with arities, containing a constant $\hat{x}$ for the initial value of each $x \in V$. Programs (with relations and constants eliminated, which loses no generality) are
+**Programs.** Fix an arbitrary ambient type $V$ of variables and an algebraic signature $\Sigma = (\mathcal{C}, \mathcal{F})$ of constants and function symbols with arities, containing a constant $\hat{x}$ for the initial value of each $x \in V$. Programs (with relations and constants eliminated, which loses no generality) are
 
 $$
 s ::= \mathtt{skip} \mid x := y \mid x := f(\vec{z}) \mid \mathtt{assume}(c) \mid s ; s \mid \mathtt{if}\ c\ \mathtt{then}\ s\ \mathtt{else}\ s \mid \mathtt{while}\ c\ s, \qquad c ::= x = y \mid x \ne y,
@@ -17,3 +17,5 @@ with $x, y \in V$, $f \in \mathcal{F}$ and $\vec{z}$ a tuple of variables.
 ## Sources
 
 - Umang Mathur, P. Madhusudan and Mahesh Viswanathan, "Decidable verification of uninterpreted programs", *Proceedings of the ACM on Programming Languages* 3(POPL), 29 pages, 2019, <https://doi.org/10.1145/3290359>; read as arXiv:1811.00192v4, <https://arxiv.org/abs/1811.00192v4>: Section 2 (signatures, program syntax, executions, computed terms, assumes, feasibility and the definition of the verification problem) of that version.
+
+The source fixes a finite ambient set $V$ of variables (§§2.2–2.3, Definitions 1 and 4); the extension of this reduction to an arbitrary ambient variable type $V$ (where each concrete program and postcondition still uses finitely many variables, and a variable of $\varphi$ supplies the impossible branch) is derived here.

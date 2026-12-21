@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/reimer-inequality/reimer-symmetric-box-compression/rit-collapse-lhs.md"}], "id": "af_7a8dcb2fd022fd5ec71b7529", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.rit_collapseLHS"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/lehmer-s-mahler-measure-problem/lehmer-constant-le-int-mahler-measure.md"}], "id": "af_9f2df9081867b37aaeeaa70c", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.LehmerConstant.lehmerConstant_le_intMahlerMeasure"}}]}

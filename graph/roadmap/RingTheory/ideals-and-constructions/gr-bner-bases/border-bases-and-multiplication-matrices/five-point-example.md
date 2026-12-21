@@ -13,8 +13,8 @@ But for every monomial order the initial ideal of $I$ meets $O$. Thus these five
 - [Monomial order](../monomial-order.md)
 - [Initial ideal for a monomial order](../../initial-ideals-of-determinantal-ideals/initial-ideal.md)
 - [Gröbner basis](../is-groebner-basis.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 

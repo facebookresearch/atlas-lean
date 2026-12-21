@@ -15,16 +15,16 @@ Isolate the transfer-current identity for the inclusion probability of an indivi
 ## Depends on
 
 - [Weighted spanning-tree law on a finite network](weighted-spanning-tree-law.md)
-- [Effective resistance on a finite multigraph](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/effective-resistance.md)
+- [Effective resistance on a finite multigraph](../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/effective-resistance-and-electrical-networks/effective-resistance.md)
 
 ## Proof depends on
 
-- [Current of a potential](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/current-of.md)
-- [Thomson's principle, equality case](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/flow-energy-eq-effective-resistance-iff.md)
+- [Current of a potential](../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/effective-resistance-and-electrical-networks/current-of.md)
+- [Thomson's principle, equality case](../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/effective-resistance-and-electrical-networks/flow-energy-eq-effective-resistance-iff.md)
 
 ## Remarks
 
-The [simple-graph form](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/kirchhoff-effective-resistance-formula-weighted.md) indexes an edge by its endpoints only.
+The [simple-graph form](../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/effective-resistance-and-electrical-networks/kirchhoff-effective-resistance-formula-weighted.md) indexes an edge by its endpoints only.
 
 ## Sources
 

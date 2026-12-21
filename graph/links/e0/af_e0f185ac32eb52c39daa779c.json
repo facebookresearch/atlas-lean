@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/one-parameter-groups-of-matrices/exp-smul-eq-sum-add.md"}], "id": "af_e0f185ac32eb52c39daa779c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.LinearFlow.exp_smul_eq_sum_add"}}]}

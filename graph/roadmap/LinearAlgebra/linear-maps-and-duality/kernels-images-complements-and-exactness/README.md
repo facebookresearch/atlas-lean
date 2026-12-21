@@ -13,3 +13,8 @@ Kernels and images of linear maps, complementary subspaces and idempotents, fact
 - [Graph Complement](is-compl-map-subtype-add-subtype-comp.md)
 - [When the kernel and range are complementary](ker-range-is-compl-tfae.md)
 - [Kernels and cokernels of maps intertwining endomorphisms](kernel-cokernel-map/README.md)
+
+- [Exactness of precomposition with a short right-exact pair](exactness-of-precomposition-with-a-short-right-e/README.md)
+- [Index of a linear map](index-of-a-linear-map/README.md)
+- [The fixed submodule of a linear endomorphism](the-fixed-submodule-of-a-linear-endomorphism/README.md)
+- [The kernel of a projection is a complement](the-kernel-of-a-projection-is-a-complement/README.md)

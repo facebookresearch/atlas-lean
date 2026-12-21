@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/list-ranking-by-pointer-jumping/seg-sum-one.md"}], "id": "af_168089b7969421f42ea70f98", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.ListPrefix.segSum_one"}}]}

@@ -86,11 +86,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **3-COLORABILITY OF LINEAR DOMINO GRAPHS OF MAXIMUM DEGREE 4 belongs to NP.** A yes-instance
-has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted threeColorabilityLinearDominoMaxDegreeFour_mem_NP :
-    threeColorabilityLinearDominoMaxDegreeFourDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to 3-COLORABILITY OF LINEAR DOMINO GRAPHS OF MAXIMUM DEGREE 4.** The reduction
 is polynomial-time and preserves the decision on every bit string.
 

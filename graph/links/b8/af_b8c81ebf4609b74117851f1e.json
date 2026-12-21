@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/training-a-3-node-neural-network/well-formed.md"}], "id": "af_b8c81ebf4609b74117851f1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TrainingThreeNodeNeuralNetwork.WellFormed"}}]}

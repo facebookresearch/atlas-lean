@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/atomic-and-quantum-physics/einstein-s-1905-light-quanta-argument/wien-entropy-density-eq.md"}], "id": "af_c7793ec11cae495f78a1cae1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EinsteinLightQuanta.wienEntropyDensity_eq"}}]}

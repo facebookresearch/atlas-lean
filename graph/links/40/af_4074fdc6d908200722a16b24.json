@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/wavelets/wavelet-scattering-transform/modulus-layer.md"}], "id": "af_4074fdc6d908200722a16b24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Wavelet.Scattering1D.modulusLayer"}}]}

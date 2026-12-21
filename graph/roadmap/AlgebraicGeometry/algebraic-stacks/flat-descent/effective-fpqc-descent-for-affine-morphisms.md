@@ -12,16 +12,16 @@ Because the pullback functor from $S$-schemes to descent data along an fpqc cove
 
 - [Fpqc descent for quasi-coherent sheaves](fpqc-descent-for-quasi-coherent-sheaves.md)
 - [Fpqc descent of affine and quasi-affine morphism properties](fpqc-descent-of-affine-and-quasi-affine-properties.md)
-- [Descent Action](../../schemes-and-morphisms/descent-action/descent-action.md)
-- [Effective](../../schemes-and-morphisms/descent-action/effective.md)
+- [Descent Action](../../schemes-and-morphisms/flat-morphisms-and-descent/descent-action/descent-action.md)
+- [Effective](../../schemes-and-morphisms/flat-morphisms-and-descent/descent-action/effective.md)
 
 ## Proof depends on
 
 - [Faithfully flat descent for modules](faithfully-flat-descent-for-modules.md)
 - [Fpqc descent for quasi-coherent sheaves](fpqc-descent-for-quasi-coherent-sheaves.md)
 - [Fpqc descent of affine and quasi-affine morphism properties](fpqc-descent-of-affine-and-quasi-affine-properties.md)
-- [Faithfully flat descent for algebras](../../../RingTheory/modules/bijective-tensor-product-equalizer-of-fa.md)
-- [Effective of finite Locally Free](../../schemes-and-morphisms/descent-action/effective-of-finite-locally-free.md)
+- [Faithfully flat descent for algebras](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/bijective-tensor-product-equalizer-of-fa.md)
+- [Effective of finite Locally Free](../../schemes-and-morphisms/flat-morphisms-and-descent/descent-action/effective-of-finite-locally-free.md)
 
 ## Sources
 

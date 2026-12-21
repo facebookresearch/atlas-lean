@@ -36,7 +36,7 @@ example (σ τ : Field.absoluteGaloisGroup K) (x : AlgebraicClosure K) :
 -- The stabilizer, written as a set of automorphisms fixing `x`, is open.
 example (x : AlgebraicClosure K) :
     IsOpen {σ : Field.absoluteGaloisGroup K | σ • x = x} :=
-  Field.absoluteGaloisGroup.isOpen_stabilizer x
+  stabilizer_isOpen_of_isIntegral x
 
 -- Elements of `K` are fixed by every element of the absolute Galois group.
 example (σ : Field.absoluteGaloisGroup K) (a : K) :

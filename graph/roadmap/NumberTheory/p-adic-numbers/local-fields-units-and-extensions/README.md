@@ -13,3 +13,4 @@ Nonarchimedean local fields and their extensions: higher unit groups and indices
 - [Composition of the binomial endomorphisms of the multiplicative Lubin–Tate law](multiplicative-lubin-tate-binomial-endom.md)
 - [Lifting the exponent for a p-adic matrix close to the identity](padic-matrix-power-norm.md)
 - [The four cyclic cubic extensions of the seven-adic field](the-four-cyclic-cubic-extensions-of-the.md)
+- [Compact valuation balls in a local field](compact-valuation-balls-in-a-local-field/README.md)

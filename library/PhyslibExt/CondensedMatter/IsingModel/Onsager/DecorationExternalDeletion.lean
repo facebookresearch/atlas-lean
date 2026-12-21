@@ -190,28 +190,10 @@ lemma ons_KWmatDecorationWeightedPhase_scaleExternal
 
 /-! ## C. Cancellations -/
 
-lemma ons_decLoopSum_both_zero
-    (L : ℕ) [NeZero L] [Fact (2 < L)] (n : ℕ)
-    (decWeight : ons_DecEdge L → ℂ) (a b : Fin 2)
-    (e : ons_Dart L) :
-    (∑ loop ∈ (Finset.univ :
-        Finset (Fin (n + 1) → ons_Dart L)).filter
-        (fun loop => (∃ i, loop i = e) ∧
-          ∃ j, loop j = ons_dartRev L e),
-      ons_loopWeight
-        (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
-          (ons_spinPhase L a) (ons_spinPhase L b)) loop) = 0 := by
-  have hset :
-      ((Finset.univ : Finset (Fin (n + 1) → ons_Dart L)).filter
-        (fun loop => (∃ i, loop i = e) ∧
-          ∃ j, loop j = ons_dartRev L e)) =
-        ons_loopSetBoth (n := n + 1) e (ons_dartRev L e) := by
-    ext loop
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-      ons_mem_loopSetBoth]
-  rw [hset]
-  exact ons_KWmatDecorationWeightedPhase_lemma5
-    L decWeight ons_turnRoot ons_turnRoot_sq a b e
+private lemma ons_maskMatrix_empty {E : Type*} [DecidableEq E] (Λ : Matrix E E ℂ) :
+    ons_maskMatrix (∅ : Finset E) Λ = Λ := by
+  ext i j
+  simp [ons_maskMatrix]
 
 lemma ons_decMaskLoopSum_both_zero
     (L : ℕ) [NeZero L] [Fact (2 < L)] (n : ℕ)
@@ -241,45 +223,19 @@ lemma ons_decMaskLoopSum_both_zero
     L decWeight ons_turnRoot ons_turnRoot_sq a b
       forbidden hforbidden e
 
-lemma ons_decLoopSum_orientation_symm
-    (L : ℕ) [NeZero L] [Fact (2 < L)] {n : ℕ} [NeZero n]
+lemma ons_decLoopSum_both_zero
+    (L : ℕ) [NeZero L] [Fact (2 < L)] (n : ℕ)
     (decWeight : ons_DecEdge L → ℂ) (a b : Fin 2)
     (e : ons_Dart L) :
-    (∑ loop ∈ Finset.univ.filter
-        (fun loop : Fin n → ons_Dart L =>
-          (∃ i, loop i = e) ∧
-            ¬ ∃ j, loop j = ons_dartRev L e),
+    (∑ loop ∈ (Finset.univ :
+        Finset (Fin (n + 1) → ons_Dart L)).filter
+        (fun loop => (∃ i, loop i = e) ∧
+          ∃ j, loop j = ons_dartRev L e),
       ons_loopWeight
         (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
-          (ons_spinPhase L a) (ons_spinPhase L b)) loop) =
-      ∑ loop ∈ Finset.univ.filter
-        (fun loop : Fin n → ons_Dart L =>
-          (∃ i, loop i = ons_dartRev L e) ∧
-            ¬ ∃ j, loop j = e),
-      ons_loopWeight
-        (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
-          (ons_spinPhase L a) (ons_spinPhase L b)) loop := by
-  refine Finset.sum_nbij' (ons_loopRev L) (ons_loopRev L)
-    ?_ ?_ ?_ ?_ ?_
-  · intro loop hloop
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hloop ⊢
-    obtain ⟨⟨i, hie⟩, hne⟩ := hloop
-    constructor
-    · rw [ons_visits_loopRev, ons_dartRev_involutive L e]
-      exact ⟨i, hie⟩
-    · rwa [ons_visits_loopRev]
-  · intro loop hloop
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hloop ⊢
-    obtain ⟨⟨i, hie⟩, hne⟩ := hloop
-    constructor
-    · rw [ons_visits_loopRev]
-      exact ⟨i, hie⟩
-    · rwa [ons_visits_loopRev, ons_dartRev_involutive L e]
-  · exact fun loop _ => ons_loopRev_involutive L n loop
-  · exact fun loop _ => ons_loopRev_involutive L n loop
-  · intro loop hloop
-    exact (ons_loopWeight_KWmatDecorationWeightedPhase_loopRev
-      L decWeight a b loop).symm
+          (ons_spinPhase L a) (ons_spinPhase L b)) loop) = 0 := by
+  simpa only [ons_maskMatrix_empty] using
+    ons_decMaskLoopSum_both_zero L n decWeight a b ∅ (by simp) e
 
 lemma ons_decMaskLoopSum_orientation_symm
     (L : ℕ) [NeZero L] [Fact (2 < L)] {n : ℕ} [NeZero n]
@@ -326,44 +282,26 @@ lemma ons_decMaskLoopSum_orientation_symm
     exact (ons_loopWeight_KWmatDecorationWeightedPhase_mask_loopRev
       L decWeight a b forbidden hforbidden loop).symm
 
-lemma ons_decLoopSum_two_bucket
-    (L : ℕ) [NeZero L] [Fact (2 < L)] {n : ℕ}
+lemma ons_decLoopSum_orientation_symm
+    (L : ℕ) [NeZero L] [Fact (2 < L)] {n : ℕ} [NeZero n]
     (decWeight : ons_DecEdge L → ℂ) (a b : Fin 2)
     (e : ons_Dart L) :
-    (∑ loop : Fin (n + 1) → ons_Dart L,
+    (∑ loop ∈ Finset.univ.filter
+        (fun loop : Fin n → ons_Dart L =>
+          (∃ i, loop i = e) ∧
+            ¬ ∃ j, loop j = ons_dartRev L e),
       ons_loopWeight
         (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
           (ons_spinPhase L a) (ons_spinPhase L b)) loop) =
-      2 * ons_decPhaseBucketE L decWeight a b e n +
-        ons_decPhaseBucketN L decWeight a b e n := by
-  let M := ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
-    (ons_spinPhase L a) (ons_spinPhase L b)
-  let P : (Fin (n + 1) → ons_Dart L) → Prop :=
-    fun loop => ∃ i, loop i = e
-  let Q : (Fin (n + 1) → ons_Dart L) → Prop :=
-    fun loop => ∃ j, loop j = ons_dartRev L e
-  have hsplit := ons_sum_split_by_two P Q
-    (fun loop => ons_loopWeight M loop)
-  have hboth := ons_decLoopSum_both_zero
-    L n decWeight a b e
-  have hsymm := ons_decLoopSum_orientation_symm
-    (L := L) (n := n + 1) decWeight a b e
-  have hset :
-      Finset.univ.filter
-          (fun loop : Fin (n + 1) → ons_Dart L =>
-            (∃ i, loop i = ons_dartRev L e) ∧
-              ¬ ∃ j, loop j = e) =
-        Finset.univ.filter
-          (fun loop : Fin (n + 1) → ons_Dart L =>
-            ¬ (∃ i, loop i = e) ∧
-              ∃ j, loop j = ons_dartRev L e) := by
-    ext loop
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact and_comm
-  rw [hset] at hsymm
-  simp only [P, Q, M] at hsplit
-  unfold ons_decPhaseBucketE ons_decPhaseBucketN
-  linear_combination hsplit + hboth - hsymm
+      ∑ loop ∈ Finset.univ.filter
+        (fun loop : Fin n → ons_Dart L =>
+          (∃ i, loop i = ons_dartRev L e) ∧
+            ¬ ∃ j, loop j = e),
+      ons_loopWeight
+        (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
+          (ons_spinPhase L a) (ons_spinPhase L b)) loop := by
+  simpa only [ons_maskMatrix_empty] using
+    ons_decMaskLoopSum_orientation_symm L (n := n) decWeight a b ∅ (by simp) e
 
 lemma ons_decMaskLoopSum_two_bucket
     (L : ℕ) [NeZero L] [Fact (2 < L)] {n : ℕ}
@@ -409,6 +347,20 @@ lemma ons_decMaskLoopSum_two_bucket
   simp only [P, Q, M] at hsplit
   unfold ons_decMaskPhaseBucketE ons_decMaskPhaseBucketN
   linear_combination hsplit + hboth - hsymm
+
+lemma ons_decLoopSum_two_bucket
+    (L : ℕ) [NeZero L] [Fact (2 < L)] {n : ℕ}
+    (decWeight : ons_DecEdge L → ℂ) (a b : Fin 2)
+    (e : ons_Dart L) :
+    (∑ loop : Fin (n + 1) → ons_Dart L,
+      ons_loopWeight
+        (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
+          (ons_spinPhase L a) (ons_spinPhase L b)) loop) =
+      2 * ons_decPhaseBucketE L decWeight a b e n +
+        ons_decPhaseBucketN L decWeight a b e n := by
+  simpa only [ons_decPhaseBucketE, ons_decPhaseBucketN, ons_decMaskPhaseBucketE,
+    ons_decMaskPhaseBucketN, ons_maskMatrix_empty] using
+    ons_decMaskLoopSum_two_bucket L (n := n) decWeight a b ∅ (by simp) e
 
 /-! ## D. Deletion and affine dependence -/
 
@@ -622,11 +574,7 @@ lemma ons_detWalkRoot_decoration_scaleExternal_affine
       s(e, ons_dartRev L e) t)
     a b q hq hentryScaled hsmall hcard
     (∅ : Finset (ons_Dart L)) (by simp) e
-  have hmaskEmpty (A : Matrix (ons_Dart L) (ons_Dart L) ℂ) :
-      ons_maskMatrix (∅ : Finset (ons_Dart L)) A = A := by
-    ext d₂ d₁
-    simp [ons_maskMatrix]
-  rw [hmaskEmpty] at hdel
+  rw [ons_maskMatrix_empty] at hdel
   simp only [Finset.union_empty] at hdel
   have hscale : Mt =
       ons_scaleColumns

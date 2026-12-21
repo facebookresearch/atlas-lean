@@ -171,8 +171,9 @@ public theorem zeckAdicPrefixValue_succ (m : ℕ) (x : ℕ → Bool) :
 
 namespace zeckNIZ_cylinder_shift
 
-/-- The prefix value of order $m$ only depends on the digits $x_2, \dots, x_{m+1}$. -/
-private theorem prefixValue_congr {m : ℕ} {x x' : ℕ → Bool}
+/-- **Agreement of prefix values.** Binary sequences agreeing in digits $2$ through $m+1$
+have the same prefix value of order $m$. -/
+public theorem prefixValue_congr {m : ℕ} {x x' : ℕ → Bool}
     (h : ∀ i, 2 ≤ i → i ≤ m + 1 → x i = x' i) :
     zeckAdicPrefixValue m x = zeckAdicPrefixValue m x' :=
   Finset.sum_congr rfl fun i hi => by
@@ -344,7 +345,10 @@ public theorem zeckNIZ_cylinder_shift {r k : ℕ} (hr : 1 ≤ r) (hk : 2 ≤ k)
 
 open Nat (fib) in
 open zeckNIZ_cylinder_shift (prefixValue_lt) in
-private theorem mem_zeckNIZ_iff_interval {r k : ℕ} (hr : 1 ≤ r) (hk : 2 ≤ k)
+/-- **New-information zone as a prefix interval.** For $r ≥ 1$, $k ≥ 2$ and a
+Zeckendorf-adic integer $x$, membership in the new-information zone of order $k$ is equivalent
+to $v_k(x) < F_k ≤ v_k(x) + r < F_{k+1}$, where $v_k$ is the prefix value. -/
+public theorem mem_zeckNIZ_iff_interval {r k : ℕ} (hr : 1 ≤ r) (hk : 2 ≤ k)
     {x : ℕ → Bool} (hx : x ∈ zeckAdic) :
     x ∈ zeckNIZ r k ↔ zeckAdicPrefixValue k x < fib k ∧
       fib k ≤ zeckAdicPrefixValue k x + r ∧ zeckAdicPrefixValue k x + r < fib (k + 1) := by
@@ -525,8 +529,9 @@ private theorem zeckendorf_fib_add {k w : ℕ} (hw : w < fib k) :
     omega
   rw [Nat.zeckendorf_of_pos hpos, hg, Nat.add_sub_cancel_left]
 
-/-- The Zeckendorf sum of digits of $F_{k+1} + w$ for $w < F_k$. -/
-private theorem length_fib_add {k w : ℕ} (hw : w < fib k) :
+/-- **Prepending a Fibonacci summand.** For $w < F_k$, the Zeckendorf representation of
+$F_{k+1} + w$ has one more term than that of $w$. -/
+public theorem length_fib_add {k w : ℕ} (hw : w < fib k) :
     (zeckendorf (fib (k + 1) + w)).length = (zeckendorf w).length + 1 := by
   rw [zeckendorf_fib_add hw, List.length_cons]
 
@@ -669,8 +674,9 @@ private theorem diff_low {n u : ℕ} (hu : u < fib (n + 1)) :
   rw [show 0 + u + fib (n + 2) = fib (n + 2) + u by omega, Nat.zero_add, h]
   omega
 
-/-- $s(F_{n+1} + u + F_{n+2}) - s(F_{n+1} + u) = 0$ for $u < F_n$. -/
-private theorem diff_mid {n u : ℕ} (hu : u < fib n) :
+/-- **Combining consecutive Fibonacci summands.** For $u < F_n$, adding $F_{n+2}$ to
+$F_{n+1}+u$ does not change the number of terms in its Zeckendorf representation. -/
+public theorem diff_mid {n u : ℕ} (hu : u < fib n) :
     ((zeckendorf (fib (n + 1) + u + fib (n + 2))).length : ℤ) -
       (zeckendorf (fib (n + 1) + u)).length = 0 := by
   have f3 : fib (n + 3) = fib (n + 1) + fib (n + 2) := Nat.fib_add_two

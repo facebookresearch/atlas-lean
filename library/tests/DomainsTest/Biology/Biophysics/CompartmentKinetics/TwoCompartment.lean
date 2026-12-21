@@ -20,7 +20,6 @@ open MathlibExt.Biology.Biophysics.CompartmentKinetics.TwoCompartment
 example : 0 ≤ ∫ s in (0:ℝ)..2,
     Real.exp (-1 * (2 - s)) * (1 * (10 * Real.exp (-(1 + 1) * s))) :=
   peripheral_amount_nonneg (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num)
 
 /-- Zero dose: the integrand is zero, so the amount is zero. -/
 example : (∫ s in (0:ℝ)..2,

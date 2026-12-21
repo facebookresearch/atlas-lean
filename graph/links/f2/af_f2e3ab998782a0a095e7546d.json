@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/of-move.md"}], "id": "af_f2e3ab998782a0a095e7546d", "object": [{"location": {"declaration": "Cslib.Games.ParityGame.WinsFrom.of_move"}}]}

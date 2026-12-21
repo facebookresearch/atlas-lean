@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pointed-exact-sequence/is-exact-sequence.md"}], "id": "af_1ce5d57e15821aa57aa897b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Pointed.IsExactSequence"}}]}

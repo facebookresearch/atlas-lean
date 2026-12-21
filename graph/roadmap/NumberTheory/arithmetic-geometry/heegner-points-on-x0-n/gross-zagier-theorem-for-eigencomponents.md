@@ -7,7 +7,7 @@ let $H$ be its Hilbert class field, $J$ the Jacobian of $X_0(N)$, $x$ a
 [Heegner point of discriminant $D$](galois-and-atkin-lehner-action-on-heegner-points.md), and $c \in J(H)$ the class of
 $(x) - (\infty)$. For a character $\chi$ of $\operatorname{Gal}(H/K)$ put $c_\chi = \sum_{\sigma} \chi^{-1}(\sigma)\, c^\sigma$ in
 $J(H) \otimes \mathbb{C}$, and for a normalized newform $f$ of weight $2$ and level $N$ let $c_{\chi, f}$ be the projection of
-$c_\chi$ to the $f$-isotypical component for the [Hecke endomorphisms](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md).
+$c_\chi$ to the $f$-isotypical component for the [Hecke endomorphisms](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md).
 Let $\hat h$ be the canonical height on $J$ over $H$, the
 [Néron–Tate height](../../../AlgebraicGeometry/abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md), extended to a
 Hermitian form on $J(H) \otimes \mathbb{C}$. Then
@@ -24,7 +24,7 @@ with $\omega_f = 2\pi i f(z)\, dz$.
 
 - [Galois and Atkin–Lehner action on Heegner points](galois-and-atkin-lehner-action-on-heegner-points.md), for the Heegner points and the action of $\operatorname{Gal}(H/K)$
 - [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md)
-- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md)
+- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md)
 - [Rankin $L$-series of a newform and an ideal class](../../modular-forms-q-series/rankin-method-and-holomorphic-projection/rankin-l-series-of-a-newform-and-an-ideal-class.md)
 - [Petersson pairing of cusp forms for Γ₀(N)](../../modular-forms-q-series/modular-forms/petersson-inner-product-and-l-functions/petersson-inner-product/petersson.md)
 - [Continuation, functional equation and central vanishing of the Rankin $L$-series](../../modular-forms-q-series/rankin-method-and-holomorphic-projection/continuation-and-central-vanishing-of-rankin-l-series.md), for $L'(f, \chi, 1)$

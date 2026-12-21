@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/normal-modal-logics/deriv.md"}], "id": "af_dc716d93b6da9b8de93abc2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.InputOutput.Deriv"}}]}

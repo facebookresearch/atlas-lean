@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/cayley-transform/norm-eq-one-of-mem-spectrum-cayley-trans.md"}], "id": "af_edcdf9b92dd56644f4ad5c12", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CayleyTransform.ContinuousLinearMap.norm_eq_one_of_mem_spectrum_cayleyTransform"}}]}

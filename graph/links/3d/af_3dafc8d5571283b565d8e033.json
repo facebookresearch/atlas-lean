@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/css-codes/inner-codeword-eq-zero.md"}], "id": "af_3dafc8d5571283b565d8e033", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CSS.inner_codeword_eq_zero"}}]}

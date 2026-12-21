@@ -34,7 +34,7 @@ Then every Lebesgue measurable subset of $V$ has measure zero. The set $V$ itsel
 measurable or bounded, nor must it meet every coset.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6,
-Exercise 4.13, p. 40, hint p. 419; §4.4; §4.6, Exercise 4.11, p. 40. -/
+Exercise 4.13, p. 40, hint p. 419; §4.4; §4.6, Exercise 4.11, p. 40 (not read; unverified). -/
 theorem volume_eq_zero_of_subset_rational_selector {V B : Set ℝ}
     (hV : ∀ x ∈ V, ∀ y ∈ V, ∀ q : ℚ, x - y = q → x = y)
     (hB : B ⊆ V) (hm : NullMeasurableSet B volume) : volume B = 0 := by
@@ -57,7 +57,7 @@ exactly once. The covering by rational translates expresses existence of a repre
 difference condition gives uniqueness. No measurability hypothesis on $A$ is needed.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6,
-Exercise 4.14, p. 40, hint pp. 419–420; §4.4. -/
+Exercise 4.14, p. 40, hint pp. 419–420; §4.4 (not read; unverified). -/
 theorem volume_pos_iff_exists_nonmeasurable_rational_selector (A : Set ℝ) :
     0 < volume A ↔ ∃ V ⊆ A, ¬ NullMeasurableSet V volume ∧
       (∀ x ∈ V, ∀ y ∈ V, ∀ q : ℚ, x - y = q → x = y) ∧
