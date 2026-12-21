@@ -26,7 +26,7 @@ Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, 
 of August 16, 2024, Part I, Exercise I.7, displayed entropy maximum, pp. 175–176. The exercise
 states, without a proof, that for $0\le\alpha\le 1/2$ and word length $d\ge 1$ the
 maximum is $d\,h(\alpha)$ and that the product law $\mathrm{Ber}(\alpha)^{\otimes d}$ attains it.
-The case $n=0$, the exact mean $na$ of the optimizer and its normalization are derived here.
+The case $n=0$ is derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem hamming_budget_entropy (n : ℕ) (a : ℝ) (ha : 0 < a) (hb : a ≤ 1 / 2) :
     let bit := fun b : Bool => if b then a else 1 - a
