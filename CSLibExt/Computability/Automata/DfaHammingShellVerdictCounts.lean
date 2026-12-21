@@ -23,8 +23,8 @@ budget permits only the center itself, even when the center is empty.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 finite-state transition semantics, pp. 3–4,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This groups
-perturbations of a DFA input by the positions on which they differ. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The cited pages
+define the transition on strings; this generator is not stated there. -/
 def sphere : List Bool → Nat → List (List Bool)
   | w,0 => [w] | [],_+1 => []
   | a::w,k+1 => (sphere w (k+1)).map (a::·) ++ (sphere w k).map ((!a)::·)
