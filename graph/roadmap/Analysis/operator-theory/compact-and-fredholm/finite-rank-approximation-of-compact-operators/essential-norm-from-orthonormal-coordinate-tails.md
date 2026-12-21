@@ -27,6 +27,9 @@ attained by $A=TP_n$. The constraint means that $A$ uses only the first $n$ inpu
 - [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/hilbert-adjoint-operator.md)
 - [Finite-rank approximation of compact operators](exists-finite-rank-approx.md)
 
+- [Finite-rank operators are compact](../../spectral-theory/spectrum-of-finite-rank-operators/is-compact-operator-of-finite-dimensiona.md).
+- [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md), for the norm closedness of the compact operators.
+
 ## Expansion
 
 A good expansion links these prerequisites:
