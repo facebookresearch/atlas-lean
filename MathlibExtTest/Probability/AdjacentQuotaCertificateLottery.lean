@@ -13,7 +13,12 @@ import Mathlib.Tactic
 
 /-! # Randomized call quotas for two one-sided certificates
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.2.3, Theorem 2.21, p. 22. Vadhan treats error reduction by independent repetition. This allocation randomizes the whole count before the certificate race, rather than choosing a test by an independent coin at each step. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336, §2.2.3, Theorem 2.21,
+p. 22. Vadhan treats error reduction by independent repetition. This allocation randomizes the whole
+count before the certificate race, rather than choosing a test by an independent coin at each step.
+-/
 
 namespace AdjacentQuotaCertificateLotteryTest
 open MathlibExt.Probability.AdjacentQuotaCertificateLottery

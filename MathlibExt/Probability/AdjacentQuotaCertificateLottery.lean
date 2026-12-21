@@ -15,10 +15,11 @@ import Mathlib.Tactic
 /-!
 # Randomized call quotas for two one-sided certificates
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan treats error reduction by independent repetition. This
-allocation randomizes the whole count before the certificate race, rather than choosing a test by
-an independent coin at each step.
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336, §2.2.3, Theorem 2.21,
+p. 22. Vadhan treats error reduction by independent repetition. This allocation randomizes the whole
+count before the certificate race, rather than choosing a test by an independent coin at each step.
 -/
 
 @[expose] public section
@@ -94,9 +95,11 @@ For any finite lottery with nonnegative weights totaling one and counts at most 
 the worse mean risk is at least that common value. Equality requires and is guaranteed
 by equal mean risks and support on the two stated counts.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan discusses repetition for decision error. Whole-schedule
-lotteries and the extremal support are studied here. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336, §2.2.3, Theorem 2.21,
+p. 22. Vadhan discusses repetition for decision error. Whole-schedule lotteries and the extremal
+support are studied here. -/
 theorem adjacent {r s : ℝ} (hr : r ∈ Set.Ioo 0 1) (hs : s ∈ Set.Ioo 0 1)
     (N k : ℕ) (hk : k + 1 < N)
     (left : s ^ (N - k) < r ^ k) (right : r ^ (k + 1) < s ^ (N - (k + 1))) :
