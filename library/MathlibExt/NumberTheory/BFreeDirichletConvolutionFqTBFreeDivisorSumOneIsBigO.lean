@@ -112,7 +112,7 @@ private theorem monic_count_real {F : Type*} [Field F] [Fintype F] (N : ℕ) :
       ((Fintype.card F : ℝ) ^ (N + 1) - 1) / (Fintype.card F - 1) := by
   exact_mod_cast monic_count_natDegree_le (F := F) N
 
-private theorem kappaMin_ge_two {F : Type*} [Field F] (κ : F[X] → ℕ)
+theorem kappaMin_ge_two {F : Type*} [Field F] (κ : F[X] → ℕ)
     (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) :
     2 ≤ kappaMin κ := by
   let : Nonempty {P : F[X] // P.Monic ∧ Irreducible P} :=
@@ -161,11 +161,13 @@ private theorem summable_monic_weight {F : Type*} [Field F] [Fintype F]
   congr 2
   exact_mod_cast (coeffs a.1).symm a.2 |>.property.2
 
-private noncomputable def primeWeight {F : Type*} [Field F] [Fintype F]
+/-- For a monic irreducible polynomial $P$ over a field of order $q$, the weight at real
+parameter $s$ is $q^{-s\kappa(P)\deg P}$. -/
+noncomputable def primeWeight {F : Type*} [Field F] [Fintype F]
     (κ : F[X] → ℕ) (s : ℝ) (P : {P : F[X] // P.Monic ∧ Irreducible P}) : ℝ :=
   (Fintype.card F : ℝ) ^ (-s * (κ P * P.val.natDegree : ℕ))
 
-private theorem summable_primeWeight {F : Type*} [Field F] [Fintype F]
+theorem summable_primeWeight {F : Type*} [Field F] [Fintype F]
     (κ : F[X] → ℕ) {s : ℝ} (hs : 0 < s) (hsk : 1 < s * (kappaMin κ : ℝ)) :
     Summable (primeWeight κ s) := by
   have hq : 1 ≤ (Fintype.card F : ℝ) := by
