@@ -24,4 +24,4 @@ $$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=33), §7.6, Definition 7.15, (7.51)–(7.55), pp. 178–179; (7.57) and the normalization on p. 180; (7.59)–(7.61) on p. 181.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 7, §7.6, Definition 7.15, (7.51)–(7.55), pp. 178–179; (7.57) and the normalization on p. 180; (7.59)–(7.61) on p. 181 (not read; unverified).

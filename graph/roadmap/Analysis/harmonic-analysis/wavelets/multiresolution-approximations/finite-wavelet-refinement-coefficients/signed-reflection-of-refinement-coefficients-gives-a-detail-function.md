@@ -22,7 +22,7 @@ This function is in the detail space $W_0=V_1\cap V_0^\perp$: in particular it i
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=33), §7.6, the definition of the detail spaces following (7.55), p. 179, and (7.57)–(7.58) and the cancellation immediately below (7.58), p. 180.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 7, §7.6, the definition of the detail spaces following (7.55), p. 179, and (7.57)–(7.58) and the cancellation immediately below (7.58), p. 180 (not read; unverified).
 
 ## Related topics
 

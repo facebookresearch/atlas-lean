@@ -22,7 +22,7 @@ Attach a justification of the two vanishing moments asserted for the four-coeffi
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=34), §7.6, (7.58), p. 180, and (7.62) with the four coefficients and the choice $p=2$, printed p. 181. The text states that this choice has two vanishing moments; it does not work out the moment calculation there.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 7, §7.6, (7.58), p. 180, and (7.62) with the four coefficients and the choice $p=2$, printed p. 181. The text states that this choice has two vanishing moments; it does not work out the moment calculation there (not read; unverified).
 
 ## Related topics
 
