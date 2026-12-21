@@ -26,9 +26,10 @@ namespace MathlibExt.Combinatorics.LatentAddressCollisionAudit
 open Finset
 variable {S B : Type*} [Fintype S] [Fintype B] [DecidableEq B]
 
-/-- **Shared-environment address mass.** Select one environment, then generate all
-addresses independently from its bucket law. If the environment were chosen afresh for
-every address, their joint law would instead be the product of the marginal bucket laws.
+/-- **Shared-environment address mass.** The value at an address vector $x$ is
+$\sum_s p_s\prod_i q_s(x_i)$. When $p$ and every $q_s$ are nonnegative and sum to one, this is
+the joint law of the addresses when one environment is drawn from $p$ and all addresses are
+then drawn independently from its bucket law.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21 and collisions, pp. 64, 66–67; §6.1.1, Definition 6.2, p. 169.
