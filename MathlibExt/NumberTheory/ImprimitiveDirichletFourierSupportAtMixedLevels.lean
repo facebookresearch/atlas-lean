@@ -86,7 +86,7 @@ private lemma muTest (l a : ℕ) (L : l ≠ 0) :
   have S := congrArg (fun g : ArithmeticFunction ℂ ↦ g (a.gcd l)) (coe_moebius_mul_coe_zeta (R:=ℂ))
   simpa only [coe_mul_zeta_apply,ArithmeticFunction.intCoe_apply,ArithmeticFunction.one_apply,
       Nat.Coprime] using S
-private lemma induced {f l : ℕ} [NeZero f] [NeZero l] (χ : DirichletCharacter ℂ f) (a : ℕ) :
+private lemma induced {f l : ℕ} [NeZero l] (χ : DirichletCharacter ℂ f) (a : ℕ) :
     changeLevel (dvd_mul_right f l) χ a=χ a*(∑ d∈l.divisors,if d∣a then (moebius d:ℂ) else 0) := by
   rw [muTest _ _ (NeZero.ne l)]; by_cases F : a.Coprime f <;> by_cases L : a.Coprime l
   · rw [ite_eq_left L,mul_one]; let u := ZMod.unitOfCoprime a (Nat.coprime_mul_iff_right.mpr ⟨F,L⟩)
