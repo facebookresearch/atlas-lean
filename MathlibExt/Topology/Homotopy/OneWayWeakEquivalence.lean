@@ -93,7 +93,8 @@ private def liftConnected [PathConnectedSpace D] (f : C(D, X)) :
     C(D, Σ c, X.pathComponentSubspace c) :=
   let d₀ := Classical.choice (inferInstance : Nonempty D)
   let k : C(D, X.pathComponentSubspace (.mk (f d₀))) := ⟨fun d ↦ ⟨f d,
-    X.zerothHomotopy_mk_eq_of_pathConnectedSpace f d d₀⟩, f.continuous.subtype_mk _⟩
+    ZerothHomotopy.sound ((PathConnectedSpace.somePath d d₀).map f.continuous)⟩,
+    f.continuous.subtype_mk _⟩
   ⟨Sigma.mk _ ∘ k, continuous_sigmaMk.comp k.continuous⟩
 
 /- This proof only tests on path-connected domains: the interval, a cube, and its cylinder. -/
