@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/relative-pushout-pasting/lower-source.md"}], "id": "af_c8a64d776fd589e49b7fd2cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.RelativePushoutPasting.Data.lowerSource"}}]}

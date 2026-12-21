@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/posterior-viterbi-topology-decoding/label-admissible.md"}], "id": "af_f7a7854653c4304c1a6ad8fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.PosteriorViterbi.Grammar.LabelAdmissible"}}]}

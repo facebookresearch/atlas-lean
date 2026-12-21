@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/epistemic-logic/decode-f.md"}], "id": "af_77811cf20b0f7ccb23d3d2e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Epistemic.Parameterized.Formula.decodeF"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/primes-with-a-given-number-of-binary-digits/uniform-nbit-prime-apply-of-mem.md"}], "id": "af_52bb4518c8a8bf3b0ce83c71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.uniformNBitPrime_apply_of_mem"}}]}

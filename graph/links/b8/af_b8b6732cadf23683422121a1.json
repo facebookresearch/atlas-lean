@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/finite-state/born-prob.md"}], "id": "af_b8b6732cadf23683422121a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quantum.FiniteState.bornProb"}}]}

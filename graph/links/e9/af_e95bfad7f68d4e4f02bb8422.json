@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/finite-tensor-folds-with-independently-sized-coe/iso-at-zero.md"}], "id": "af_e95bfad7f68d4e4f02bb8422", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.TensorFold.isoAt_zero"}}]}

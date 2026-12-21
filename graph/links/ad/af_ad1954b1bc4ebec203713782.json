@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/frobenius-and-perfection/frobenius-geometry/absolute-frobenius.md"}], "id": "af_ad1954b1bc4ebec203713782", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FrobeniusGeometry.absoluteFrobenius"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/directional-selection-in-ancient-dna-time-transects/measurable-count-law.md"}], "id": "af_c11530fc57bd193d7e8059f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.LogitLinearMixedModel.measurable_countLaw"}}]}

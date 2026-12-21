@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/laplacian-int-eq-lap-matrix.md"}], "id": "af_d31a8cba454c8f3e890c7f07", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.MatrixTreeWanted.laplacianInt_eq_lapMatrix"}}]}

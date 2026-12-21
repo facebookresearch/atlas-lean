@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/cbc-mac-and-mac-security/length-prepended-cbc-mac-scheme.md"}], "id": "af_82a3ebe6654d4d513ce66ae6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Modes.lengthPrependedCbcMacScheme"}}]}

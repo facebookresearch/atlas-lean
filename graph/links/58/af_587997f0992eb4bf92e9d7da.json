@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/tree-width/mono.md"}], "id": "af_587997f0992eb4bf92e9d7da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.HasTreewidthAtMost.mono"}}]}

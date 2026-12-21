@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/multiple-zeta-values/summable-prod-fin.md"}], "id": "af_a41cabac1f116de0b3e65e1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.MultipleZeta.summable_prod_fin"}}]}

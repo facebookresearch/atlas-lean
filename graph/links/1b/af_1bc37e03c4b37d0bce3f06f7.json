@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/graded-mixed-cochain-models/negative-cyclic-model.md"}], "id": "af_1bc37e03c4b37d0bce3f06f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.GradedMixedCochainModels.NegativeCyclicModel"}}]}

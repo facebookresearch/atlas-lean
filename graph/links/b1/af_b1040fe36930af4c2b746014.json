@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/idempotent-range/is-idempotent-elem-comp-of-comp-comp-eq.md"}], "id": "af_b1040fe36930af4c2b746014", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.isIdempotentElem_comp_of_comp_comp_eq_self"}}]}

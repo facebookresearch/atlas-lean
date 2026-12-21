@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/cbc-mac-and-mac-security/win-prob-batch-collision-game-le.md"}], "id": "af_adc1d8ee50e5a485d2feb65d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.UniversalHashing.winProb_batchCollisionGame_le"}}]}

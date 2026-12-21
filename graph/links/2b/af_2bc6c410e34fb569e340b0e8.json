@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/runge-kutta-methods/stage-eq.md"}], "id": "af_2bc6c410e34fb569e340b0e8", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.RungeKutta.stage_eq"}}]}

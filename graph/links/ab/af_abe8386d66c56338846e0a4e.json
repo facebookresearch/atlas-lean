@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-bases/additive-representation-functions/sum-conv-eq-add-ring-convolution.md"}], "id": "af_abe8386d66c56338846e0a4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AdditiveCombinatorics.sumConv_eq_addRingConvolution"}}]}

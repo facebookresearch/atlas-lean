@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/restrict-canonical-extend-to-canonical.md"}], "id": "af_c0c8461f4d088659d0ee5617", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerDuals.restrictCanonical_extendToCanonical"}}]}

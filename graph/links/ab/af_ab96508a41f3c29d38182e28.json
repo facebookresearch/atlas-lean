@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-01/box-boundary-integral-add-hom.md"}], "id": "af_ab96508a41f3c29d38182e28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.boxBoundaryIntegralAddHom"}}]}

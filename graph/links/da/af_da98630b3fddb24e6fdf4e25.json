@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/mathieu23-inverse-galois/eval.md"}], "id": "af_da98630b3fddb24e6fdf4e25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Mathieu23InverseGaloisWanted.MagmaPolynomialExpression.eval"}}]}
