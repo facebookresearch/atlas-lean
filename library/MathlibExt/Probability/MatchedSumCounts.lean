@@ -169,7 +169,8 @@ private noncomputable abbrev qsum (x y : Fin n → ℝ) (e : Equiv.Perm (Fin n))
 
 private lemma quantile_le (x y : Fin n → ℝ) (e : Equiv.Perm (Fin n)) (r : Fin n) (t : ℝ) :
     qsum x y e r ≤ t ↔ r.val < matchedSumCount x y t e := by
-  exact ProbabilityTheory.orderStatistic_le_iff (fun i ↦ x i + y (e i)) r t
+  exact MathlibExt.Probability.Statistics.Measurement.orderStatistic_le_iff
+    (fun i ↦ x i + y (e i)) r t
 
 /-- **Two antidiagonals determine threshold bounds for a matched-sum order statistic.**
 For two samples of size $n$, write $a_i,b_i$ for their sorted values. Fix rank $r$ counting
