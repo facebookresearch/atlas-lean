@@ -16,6 +16,8 @@ What replaces a linear map when multiplication by a scalar need not commute with
 
 ## Changing the order
 
+- [Transition maps between module quotients by ideal powers](ideal-power-transitions.md)
+- [Composition of quotient maps for nested submodules](quotient-map-composition.md)
 - [Truncating principal parts preserves universal values](truncation.md)
 - [The first-order principal-parts sequence of a module](first-order-sequence.md)
 - [First-order operators on the ring and derivations](first-order-derivation.md)
