@@ -18,11 +18,10 @@ public import CSLibExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysDef
 
 Two-machine unit flow shop, single transport robot, total weighted tardiness.
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.RobotFlowShopUnitWeightedTardinessWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`. `RobotFlowShopUnitReleaseLatenessDefs`,
-`RobotFlowShopUnitReleaseTotalCompletionDefs`, `RobotFlowShopUnitTotalTardinessDefs` and
-`RobotFlowShopUnitWeightedLateJobsDefs` build on them.
+These definitions were first stated in a WantedExt module and moved here so that the proofs of
+the problem's NP membership and SAT hardness can import them from `CSLibExt`.
+`RobotFlowShopUnitReleaseLatenessDefs`, `RobotFlowShopUnitReleaseTotalCompletionDefs`,
+`RobotFlowShopUnitTotalTardinessDefs` and `RobotFlowShopUnitWeightedLateJobsDefs` build on them.
 
 INSTANCE: two machines `M₁, M₂` in a flow shop and `n` jobs, each job `j` consisting of an
 operation of unit length on `M₁` (`p₁ⱼ = 1`) followed by an operation of unit length on `M₂`
