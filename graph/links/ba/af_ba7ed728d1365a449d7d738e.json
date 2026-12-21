@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/split-trees.md"}], "id": "af_ba7ed728d1365a449d7d738e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.splitTrees"}}]}

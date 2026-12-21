@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/conduction-ports/quadratic-functional-rate-nonpos.md"}], "id": "af_d676259ca6caaf42ceedf6ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConductionPorts.quadraticFunctional_rate_nonpos"}}]}

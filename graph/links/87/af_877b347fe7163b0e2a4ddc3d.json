@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/tree-percolation/pgf-binomial-eq-tree-gf.md"}], "id": "af_877b347fe7163b0e2a4ddc3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.pgf_binomial_eq_treeGF"}}]}

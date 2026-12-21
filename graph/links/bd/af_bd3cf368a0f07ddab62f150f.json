@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/non-negative-matrix-factorization/has-deriv-at-objective-h.md"}], "id": "af_bd3cf368a0f07ddab62f150f", "object": [{"location": {"declaration": "Cslib.MachineLearning.NMF.hasDerivAt_objective_H"}}]}

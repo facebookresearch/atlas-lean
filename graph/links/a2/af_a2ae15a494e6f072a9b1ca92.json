@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/c0-direct-sum/graded-eval.md"}], "id": "af_a2ae15a494e6f072a9b1ca92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarC0Sum.gradedEval"}}]}

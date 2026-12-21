@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lattice-based-folding-schemes/is-ajtai-module-sis.md"}], "id": "af_647f577b12a8a4d5503c137d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.LatticeFolding.IsAjtaiModuleSIS"}}]}

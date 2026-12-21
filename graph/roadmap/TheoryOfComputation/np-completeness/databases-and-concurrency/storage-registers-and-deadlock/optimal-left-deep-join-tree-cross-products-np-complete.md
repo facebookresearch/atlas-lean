@@ -16,7 +16,7 @@ The proof has two independent parts: [OPTIMAL LEFT-DEEP JOIN TREE WITH CROSS PRO
 - [OPTIMAL LEFT-DEEP JOIN TREE WITH CROSS PRODUCTS belongs to NP](optimal-left-deep-join-tree-cross-produc-4.md)
 - [SAT reduces to OPTIMAL LEFT-DEEP JOIN TREE WITH CROSS PRODUCTS](sat-dec-poly-many-one-red-optimal-left-d.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

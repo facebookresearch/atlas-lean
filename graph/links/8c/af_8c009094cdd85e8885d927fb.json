@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/filtrations-and-hilbert-samuel-functions/function/associated-graded-module-length-function.md"}], "id": "af_8c009094cdd85e8885d927fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.associatedGradedModuleLengthFunction"}}]}

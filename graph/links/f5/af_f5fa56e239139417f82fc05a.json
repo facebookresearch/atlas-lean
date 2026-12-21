@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/exists-finite-eigenvalue-enumeration.md"}], "id": "af_f5fa56e239139417f82fc05a", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CompactSelfAdjointMaximumPrinciple.exists_finite_eigenvalue_enumeration"}}]}

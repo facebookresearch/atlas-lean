@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/conservation-genetics/kstep-rescue/rescue-prob-nonneg.md"}], "id": "af_df1c35fb2d3b3a44aa3c815e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.KStepRescue.rescueProb_nonneg"}}]}

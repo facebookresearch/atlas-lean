@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/poisson-laws-and-binomial-thinning/binomial-thinning-sum.md"}], "id": "af_3cca4173ffa789d63054c009", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.binomialThinning_sum"}}]}

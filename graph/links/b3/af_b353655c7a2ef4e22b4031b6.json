@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/not-yet-classified/erdos-problem1130/conjecture-holds.md"}], "id": "af_b353655c7a2ef4e22b4031b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem1130Wanted.conjecture_holds"}}]}

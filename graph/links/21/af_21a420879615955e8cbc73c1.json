@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/multigroup-sis-epidemic-threshold/exists-unique-solution.md"}], "id": "af_21a420879615955e8cbc73c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MultigroupSISThreshold.exists_unique_solution"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/transitive-closure/transitive-closure-cell-eq-true-iff.md"}], "id": "af_759a03e94306bbb62c7d1cdd", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TransitiveClosure.transitiveClosure_cell_eq_true_iff"}}]}

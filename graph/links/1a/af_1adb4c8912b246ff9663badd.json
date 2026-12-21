@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/myerson-s-lemma-and-revenue-equivalence/payment-formula.md"}], "id": "af_1adb4c8912b246ff9663badd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleParameter.IsIncentiveCompatibleOn.payment_formula"}}]}

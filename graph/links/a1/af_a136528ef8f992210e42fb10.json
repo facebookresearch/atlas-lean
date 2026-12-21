@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/infinite-volume-random-cluster-measures/burton-keane/bc12-box-origin-trifurcation.md"}], "id": "af_a136528ef8f992210e42fb10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Walls.bc12_BoxOriginTrifurcation"}}]}

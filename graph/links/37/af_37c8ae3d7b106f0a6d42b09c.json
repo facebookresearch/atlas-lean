@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/harris-fkg-bk/continuous-fkg/has-fkg-subsingleton.md"}], "id": "af_37c8ae3d7b106f0a6d42b09c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Probability.hasFKG_subsingleton"}}]}
