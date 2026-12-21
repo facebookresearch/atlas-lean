@@ -16,10 +16,11 @@ import Mathlib.Tactic
 /-!
 # Repeated preference changes under geometric sampling
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Computational Problem 2.23, p. 24. Vadhan asks for a uniform average from oracle access. The
-geometric read and the change of ordering for equally balanced tapes are local.
--/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), §2.3, Computational Problem 2.23, p.
+24. Vadhan asks for a uniform average from oracle access. The geometric read and the change of
+ordering for equally balanced tapes are local. -/
 
 @[expose] public section
 
@@ -30,9 +31,11 @@ At zero-based position $i$ a one contributes $q^i$ and a zero contributes nothin
 For $0<q<1$ and equal tape lengths these counts have the same ordering as the chances
 of reading a one with a common truncated geometric sampling law.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Computational Problem 2.23, p. 24. Vadhan asks for estimation of an oracle average with
-uniform sampling. The geometric read is defined here. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), §2.3, Computational Problem 2.23, p.
+24. Vadhan asks for estimation of an oracle average with uniform sampling. The geometric read is
+defined here. -/
 def readout (q : ℝ) : List Bool → ℝ
   | [] => 0
   | b :: l => (if b then 1 else 0) + q * readout q l
@@ -93,9 +96,11 @@ strictly inside that interval, the readouts tie exactly at the first $n$ thresho
 Away from ties the advantage has sign $(-1)^k$ when precisely $k$ thresholds have
 been passed. Threshold $j$ solves $u+u^2=1$ with $u=q^{2·3^j}$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Computational Problem 2.23, p. 24. Vadhan's sampling problem targets a uniform mean. The
-two-tape construction and its reversals are proved here. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), §2.3, Computational Problem 2.23, p.
+24. Vadhan's sampling problem targets a uniform mean. The two-tape construction and its reversals
+are proved here. -/
 theorem ladder (n : ℕ) : ∃ A B : List Bool, ∃ c : ℕ → ℝ,
     A.length = 2 * 3^n ∧ B.length = 2 * 3^n ∧ A.count true = 3^n ∧ B.count true = 3^n ∧
     StrictMono c ∧ (∀ i, c i ∈ Set.Ioo 0 1 ∧ c i ^ (2 * 3^i) + (c i ^ (2 * 3^i))^2 = 1) ∧

@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Repeated preference changes under geometric sampling
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3, Computational Problem 2.23, p. 24. Vadhan asks for a uniform average from oracle access. The geometric read and the change of ordering for equally balanced tapes are local. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), §2.3, Computational Problem 2.23, p.
+24. Vadhan asks for a uniform average from oracle access. The geometric read and the change of
+ordering for equally balanced tapes are local. -/
 
 namespace GeometricReadoutPreferenceLadderTest
 open MathlibExt.Probability.GeometricReadoutPreferenceLadder
