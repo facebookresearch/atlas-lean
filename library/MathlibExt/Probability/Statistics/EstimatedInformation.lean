@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Probability.Statistics.VectorInference
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousLinearMap
-import all MathlibExt.Probability.Statistics.VectorInference
 
 /-!
 # Estimated information in regular likelihood inference
@@ -70,9 +69,8 @@ plug-in versions.
 ## Duplication
 
 Some private material of `VectorInference` is copied here; all copies are private and faithful.
-`tendstoInMeasure_two_mul_logLikelihood_sub_sub` applies the private lemma of the same name in
-`VectorInference`, which its proof of Wilks' theorem uses; this module imports it with
-`import all`.
+`tendstoInMeasure_two_mul_logLikelihood_sub_sub` applies the lemma of the same name in
+`VectorInference`, which its proof of Wilks' theorem uses.
 
 ## References
 
