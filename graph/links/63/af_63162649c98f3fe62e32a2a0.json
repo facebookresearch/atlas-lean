@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-stacks/theta-stacks-and-lifting-criteria/theta-scheme-parameters/restrict-stack.md"}], "id": "af_63162649c98f3fe62e32a2a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ThetaSchemeParameters.restrictStack"}}]}

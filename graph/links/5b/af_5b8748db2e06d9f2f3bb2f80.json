@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/exists-cell-scale-iff.md"}], "id": "af_5b8748db2e06d9f2f3bb2f80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.PlateEffects.exists_cellScale_iff"}}]}

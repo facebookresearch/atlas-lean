@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/bij-on-aeval-x-add-c-of-is-lower-set.md"}], "id": "af_0e4fc5f07fc036b310d2a68e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.bijOn_aeval_X_add_C_of_isLowerSet"}}]}

@@ -37,7 +37,7 @@ Because $\psi$ is strictly positive and continuous, $F(R) = \lambda \int_{X(0)}^
 ## Proof depends on
 
 - [Ha–Tadmor dissipative flocking inequality](ha-tadmor-dissipative-flocking-inequality.md)
-- [One-sided decay estimate for a linear differential inequality](../../../Analysis/ordinary-differential-equations/gronwall-inequality/differential-inequalities-and-comparison/le-of-decay.md)
+- [One-sided decay estimate for a linear differential inequality](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/differential-inequalities-and-comparison/le-of-decay.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/comma-slice-and-arrow-categories/under-point-records/left-forget.md"}], "id": "af_c0ab891fb2fda6a7f6e2d575", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.UnderPointRecords.left_forget"}}]}

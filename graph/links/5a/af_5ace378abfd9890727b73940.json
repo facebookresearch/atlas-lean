@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/epistemic-logic/is-ppal.md"}], "id": "af_5ace378abfd9890727b73940", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Epistemic.Parameterized.Formula.IsPPAL"}}]}

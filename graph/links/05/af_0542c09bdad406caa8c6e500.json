@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/gns-construction/to-gns-eq-zero-iff.md"}], "id": "af_0542c09bdad406caa8c6e500", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.toGNS_eq_zero_iff"}}]}

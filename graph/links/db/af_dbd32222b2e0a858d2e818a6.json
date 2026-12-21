@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/quasi-coherent-sheaves/derived-qcoh-module-families/qcoh-pullback.md"}], "id": "af_dbd32222b2e0a858d2e818a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedQCohModuleFamilies.qcohPullback"}}]}

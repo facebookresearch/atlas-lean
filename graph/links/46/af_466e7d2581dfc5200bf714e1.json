@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/sketching-streaming-and-similarity-hashing/streaming-and-memory-hierarchy-models/bounded-law.md"}], "id": "af_466e7d2581dfc5200bf714e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MorrisCounter.boundedLaw"}}]}

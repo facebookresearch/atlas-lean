@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/nucleolus-and-ntu-games/nucleolus-subset-imputations.md"}], "id": "af_7d78866a553eaee9f7a7db94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Nucleolus.nucleolus_subset_imputations"}}]}

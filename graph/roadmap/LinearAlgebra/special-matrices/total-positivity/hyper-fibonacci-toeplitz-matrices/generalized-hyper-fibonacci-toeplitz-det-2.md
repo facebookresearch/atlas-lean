@@ -9,4 +9,4 @@ that $\det T^{(r)}_{m,n} > 0$ for every $n \ge N$.
 
 ## Sources
 
-- Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui, *Total Positivity of Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer Sequences 29 (2026), Article 26.2.5, Corollary 9 (`jis-2026-26.2.5-cor-9`).
+- The eventual strict positivity of each stated lower-order Toeplitz determinant is proved here. See also A. Taane, I.-E. Djellas and M. Mekkaoui, *Total Positivity of Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer Sequences 29 (2026), Article 26.2.5.

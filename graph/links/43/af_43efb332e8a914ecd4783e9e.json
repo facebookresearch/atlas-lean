@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/tensor-criteria-for-a-derived-monoidal-structure/is-cofibrant-tensor-obj.md"}], "id": "af_43efb332e8a914ecd4783e9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.DerivedTensorSource.TensorCriteria.isCofibrant_tensorObj"}}]}

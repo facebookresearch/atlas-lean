@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/gibbs-detailed-balance.md"}], "id": "af_901539a2172ab5e4d6790876", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sampling.gibbs_detailedBalance"}}]}

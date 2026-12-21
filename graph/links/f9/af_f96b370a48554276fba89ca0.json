@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/binary-polynomial-arithmetic-on-bitvectors/to-polynomial-xor.md"}], "id": "af_f96b370a48554276fba89ca0", "object": [{"location": {"declaration": "BitVec.toPolynomial_xor"}}]}

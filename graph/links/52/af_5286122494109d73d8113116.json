@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/assignment-game/exists-stable-of-maximum.md"}], "id": "af_5286122494109d73d8113116", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.AssignmentGame.exists_stable_of_maximum"}}]}

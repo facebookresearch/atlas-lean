@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/clifford-group/phase-at-mem-unitary-group.md"}], "id": "af_6fe7456802e3e4f0e8bbe22d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Clifford.phaseAt_mem_unitaryGroup"}}]}

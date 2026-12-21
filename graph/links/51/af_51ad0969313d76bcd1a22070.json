@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/cyclic-norm-element/signed-cyclic-norm-element-inverse.md"}], "id": "af_51ad0969313d76bcd1a22070", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.signedCyclicNormElement_inverse"}}]}

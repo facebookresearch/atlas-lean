@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/fundamental-group/of-fundamental-group-bijective.md"}], "id": "af_c37c7107bc9bc41d082cad09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ActionFundamentalGroup.ofFundamentalGroup_bijective"}}]}
