@@ -250,9 +250,12 @@ author's online edition, §3.H, Example 3H.3, printed p. 330, for the exact sequ
 $R=V=\mathbb Z$. The statement with general $R$ and $V$ is derived here. -/
 theorem connecting_lift (n : ℕ) (z : (chains V X).cycles (n + 1)) (x : (chains V E).X (n + 1))
     (hx : (projectChains V p).f (n + 1) x = (chains V X).iCycles (n + 1) z) :
-    ∃! w : (c.signComplex V).cycles n,
-      (c.signInclusion V).f n ((c.signComplex V).iCycles n w) = (chains V E).d (n + 1) n x ∧
-      c.connecting V n ((chains V X).homologyπ (n + 1) z) = (c.signComplex V).homologyπ n w := by
+    ∃ w : (c.signComplex V).cycles n,
+      ((c.signInclusion V).f n ((c.signComplex V).iCycles n w) = (chains V E).d (n + 1) n x ∧
+        c.connecting V n ((chains V X).homologyπ (n + 1) z) = (c.signComplex V).homologyπ n w) ∧
+      ∀ w' : (c.signComplex V).cycles n,
+        (c.signInclusion V).f n ((c.signComplex V).iCycles n w') = (chains V E).d (n + 1) n x →
+          w' = w := by
   let S := c.signSequence V
   have h := c.signSequence_exact V
   have hd := (HomologicalComplex.shortExact_iff_degreewise_shortExact S).mp h n
@@ -266,7 +269,7 @@ theorem connecting_lift (n : ℕ) (z : (chains V X).cycles (n + 1)) (x : (chains
     (congrArg ((c.signInclusion V).f n) hw).trans hv
   refine ⟨w, ⟨hw', h.moduleCat_δ_homologyπ _ _ rfl z x hx w hw'⟩, fun w' hw'₂ => ?_⟩
   exact (c.signComplex V).moduleCat_iCycles_injective n (hd.moduleCat_injective_f
-    (hw'₂.1.trans hw'.symm))
+    (hw'₂.trans hw'.symm))
 
 /-- **Signed homology is upstairs homology between two vanishing base groups.**
 Let $E\to X$ be a double cover and $V$ an $R$-module over a commutative ring $R$. If
