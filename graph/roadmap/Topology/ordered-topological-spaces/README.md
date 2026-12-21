@@ -26,3 +26,4 @@ Order topologies and order-closed topologies on ordered sets: the intermediate v
 - [Hemicontinuity of set-valued maps](hemicontinuity-of-set-valued-maps/README.md)
 - [Strictly ordered limits give an eventual strict inequality](eventually-lt.md)
 - [Convergence of an order-reversing map to a greatest lower bound](tendsto-at-top-is-glb.md)
+- [Upper bound for a continuous image of a compact set](upper-bound-for-a-continuous-image-of-a-compact-set.md)
