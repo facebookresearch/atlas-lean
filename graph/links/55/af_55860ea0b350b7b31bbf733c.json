@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/gaussian-observation-laws/variance-gaussian-location-posterior.md"}], "id": "af_55860ea0b350b7b31bbf733c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.variance_gaussianLocationPosterior"}}]}

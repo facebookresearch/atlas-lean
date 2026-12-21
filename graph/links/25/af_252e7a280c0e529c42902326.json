@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/algebraic-operations/to-tensor-star-tmul.md"}], "id": "af_252e7a280c0e529c42902326", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.AlgebraicTensorProduct.toTensor_star_tmul"}}]}

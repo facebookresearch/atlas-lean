@@ -11,12 +11,12 @@ The source works with codewords of degree at most $k'$ and rate $\rho = (k' + 1)
 ## Depends on
 
 - [Correlated agreement of a tuple of words with a code](correlated-agreement.md)
-- [Reed-Solomon code](../reed-solomon-codes/code.md)
+- [Reed-Solomon code](../polynomial-codes-and-finite-field-roots/reed-solomon-codes/code.md)
 
 ## Proof depends on
 
-- [Berlekamp-Welch decoder](../reed-solomon-codes/decode.md)
-- [Reed-Solomon codes are MDS](../reed-solomon-codes/min-dist-code.md)
+- [Berlekamp-Welch decoder](../polynomial-codes-and-finite-field-roots/reed-solomon-codes/decode.md)
+- [Reed-Solomon codes are MDS](../polynomial-codes-and-finite-field-roots/reed-solomon-codes/min-dist-code.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/condorcet-domains/is-ranked-last-zero-or-last.md"}], "id": "af_6641613d0a54435929206a8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.isRankedLast_zero_or_last"}}]}

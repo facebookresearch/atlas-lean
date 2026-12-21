@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionary-dynamics-and-revision-protocols/dot-product-choice-bounds.md"}], "id": "af_ec06e34231630c0115e1296d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PerturbedBestResponse.dotProduct_choice_bounds"}}]}

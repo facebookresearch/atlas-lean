@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/virtual-classes/affine-obstruction-complexes/degree-zero.md"}], "id": "af_e8745ac174648062d432775b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineObstructionComplexes.degreeZero"}}]}

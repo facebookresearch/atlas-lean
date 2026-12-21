@@ -32,14 +32,14 @@ class RedteamPortTest(unittest.TestCase):
                                                "packages": [], "name": "fixture", "lakeDir": ".lake",
                                                "fixedToolchain": False}),
             "lakefile.toml": ('name = "fixture"\n[leanOptions]\nautoImplicit = false\n'
-                              'relaxedAutoImplicit = false\n[[lean_lib]]\nname = "MathlibExt"\n'
+                              'relaxedAutoImplicit = false\n[[lean_lib]]\nname = "MathlibExt"\nsrcDir = "library"\n'
                               'globs = ["MathlibExt.+"]\n'),
-            "MathlibExt/A.lean": "def sample : Nat := 0\n",
-            "CSLibExt/B.lean": "public import MathlibExt.A\n",
-            "PhyslibExt/Sub/C.lean": "def other : Nat := 0\n",
-            "Domains/D.lean": "theorem another : True := trivial\n",
-            "WantedExt/E.lean": "def wanted : Nat := 0\n",
-            "MathlibExtTest/F.lean": "def test : Nat := 0\n",
+            "library/MathlibExt/A.lean": "def sample : Nat := 0\n",
+            "library/CSLibExt/B.lean": "public import MathlibExt.A\n",
+            "library/PhyslibExt/Sub/C.lean": "def other : Nat := 0\n",
+            "library/Domains/D.lean": "theorem another : True := trivial\n",
+            "library/WantedExt/E.lean": "def wanted : Nat := 0\n",
+            "library/tests/MathlibExtTest/F.lean": "def test : Nat := 0\n",
             "TauCeti/G.lean": "def wrongRepo : Nat := 0\n",
         }.items():
             path = self.repo / source
@@ -62,7 +62,7 @@ class RedteamPortTest(unittest.TestCase):
                         '    print("4.36.0")\n'
                         'elif args[:4] == ["--no-cache", "--rehash", "--json", "query"]:\n'
                         '    mod = args[-1].removeprefix("+").removesuffix(":olean")\n'
-                        '    source = pathlib.Path(mod.replace(".", "/") + ".lean").read_text()\n'
+                        '    source = pathlib.Path("library/" + mod.replace(".", "/") + ".lean").read_text()\n'
                         '    rows = json.loads(os.environ["LEAN_FIXTURES"])[source]\n'
                         '    print(json.dumps(json.dumps(rows)))\n'
                         'else:\n'
@@ -86,15 +86,15 @@ class RedteamPortTest(unittest.TestCase):
 
     def test_scope_score_and_suspected_priority(self):
         rows = self.queue()
-        self.assertEqual([row["file"] for row in rows], ["MathlibExt/A.lean", "PhyslibExt/Sub/C.lean",
-                                                        "CSLibExt/B.lean", "Domains/D.lean"])
+        self.assertEqual([row["file"] for row in rows], ["library/MathlibExt/A.lean", "library/PhyslibExt/Sub/C.lean",
+                                                        "library/CSLibExt/B.lean", "library/Domains/D.lean"])
         self.assertEqual((rows[0]["defs"], rows[0]["importers"], rows[0]["score"]), (1, 1, 4))
-        self.assertEqual([row["file"] for row in self.queue("--under", "Domains/")], ["Domains/D.lean"])
-        row = {"id": "RT-test", "file": "Domains/D.lean", "decl": "another", "category": "generality",
+        self.assertEqual([row["file"] for row in self.queue("--under", "library/Domains/")], ["library/Domains/D.lean"])
+        row = {"id": "RT-test", "file": "library/Domains/D.lean", "decl": "another", "category": "generality",
                "severity": "MAJOR", "status": "suspected", "claim": "test claim", "pattern": "test",
                "rubric": "generality"}
         self.run_command("finding", json.dumps(row))
-        self.assertEqual((self.queue()[0]["file"], self.queue()[0]["tier"]), ("Domains/D.lean", 0))
+        self.assertEqual((self.queue()[0]["file"], self.queue()[0]["tier"]), ("library/Domains/D.lean", 0))
         self.run_command("finding", json.dumps({"id": "RT-test", "status": "confirmed"}), code=1)
         receipt = {"id": "RT-test", "status": "confirmed", "evidence": {"lean": "fixture", "result": "compiles"},
                    "astra": {"model": "gpt-6.2-sol", "verdict": "disagrees", "summary": "fixture"},
@@ -103,10 +103,10 @@ class RedteamPortTest(unittest.TestCase):
         tally = json.loads(self.run_command("tally", "--json").stdout)
         self.assertEqual((tally["wins"], tally["queued_topics"]), (1, 1))
 
-    def inventory(self, path="MathlibExt/A.lean", *args):
+    def inventory(self, path="library/MathlibExt/A.lean", *args):
         return json.loads(self.run_command("inventory", path, *args).stdout)
 
-    def complete_audit(self, path="MathlibExt/A.lean", *args):
+    def complete_audit(self, path="library/MathlibExt/A.lean", *args):
         row = self.inventory(path, *args)
         row["matrix"] = {key: dict.fromkeys(CATEGORIES, "ok") for key in row["matrix"]}
         return row
@@ -123,12 +123,12 @@ class RedteamPortTest(unittest.TestCase):
         del row["yes"]
         self.run_command("claim", "acquire", row["file"])
         self.run_command("audit", json.dumps(row))
-        self.assertNotIn("MathlibExt/A.lean", {item["file"] for item in self.queue()})
+        self.assertNotIn("library/MathlibExt/A.lean", {item["file"] for item in self.queue()})
         self.run_command("reviews", code=2)
         self.run_command("yes", code=2)
 
     def test_audit_needs_both_namespaced_declarations(self):
-        path = "MathlibExt/A.lean"
+        path = "library/MathlibExt/A.lean"
         source = ("namespace A\n/- outer /- nested -/\ntheorem ghost : True := trivial\n-/\n"
                   "/- before -/ theorem foo : True := trivial\nend A\n"
                   "namespace B\ntheorem foo : True := trivial\nend B\n")
@@ -172,13 +172,13 @@ class RedteamPortTest(unittest.TestCase):
         self.run_command("audit", json.dumps(original), "--ref", original["main"], owner="successor")
 
     def test_inventory_checks_local_imports_at_the_pinned_revision(self):
-        path = "MathlibExt/A.lean"
-        dep = self.repo / "MathlibExt/Dependency.lean"
+        path = "library/MathlibExt/A.lean"
+        dep = self.repo / "library/MathlibExt/Dependency.lean"
         source = "import MathlibExt.Dependency\ntheorem usesDependency : PinnedFact := pinnedProof\n"
         (self.repo / path).write_text(source)
         old_dep = "abbrev PinnedFact := True\ntheorem pinnedProof : PinnedFact := trivial\n"
         dep.write_text(old_dep)
-        self.git("add", "--", "MathlibExt")
+        self.git("add", "--", "library/MathlibExt")
         self.git("commit", "-qm", "source with a local import")
         old = self.git("rev-parse", "HEAD")
         self.git("update-ref", "refs/remotes/origin/main", old)
@@ -188,7 +188,7 @@ class RedteamPortTest(unittest.TestCase):
         self.assertIn("clean checkout at pinned revision", self.run_command(
             "inventory", path, "--ref", old, code=1).stderr)
         self.git("commit", "-qam", "change only the imported module")
-        self.assertEqual(self.git("diff", "--name-only", old, "HEAD"), "MathlibExt/Dependency.lean")
+        self.assertEqual(self.git("diff", "--name-only", old, "HEAD"), "library/MathlibExt/Dependency.lean")
         self.assertIn("clean checkout at pinned revision", self.run_command(
             "inventory", path, "--ref", old, code=1).stderr)
         self.assertIn("not on refreshed origin/main", self.run_command(
@@ -201,7 +201,7 @@ class RedteamPortTest(unittest.TestCase):
         self.assertIn("usesDependency@L2", self.inventory(path, "--ref", old)["matrix"])
 
     def test_inventory_uses_atlas_lake_options(self):
-        path = "MathlibExt/A.lean"
+        path = "library/MathlibExt/A.lean"
         (self.repo / path).write_text("def implicitFixture (x : α) := x\n")
         self.git("commit", "-qam", "requires default autoImplicit")
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
@@ -218,7 +218,7 @@ class RedteamPortTest(unittest.TestCase):
                     "pageInfo": {"hasNextPage": cursor is not None, "endCursor": cursor}}
 
         first_path = {"path": "README.md"}
-        hidden_path = {"path": "MathlibExt/A.lean"}
+        hidden_path = {"path": "library/MathlibExt/A.lean"}
         revision = {"baseRefOid": "a" * 40, "headRefOid": "b" * 40}
         stub = {
             "": {"pullRequests": page([dict(revision, number=7, files=page([first_path], 1))], 2, "next")},
@@ -236,7 +236,7 @@ class RedteamPortTest(unittest.TestCase):
         self.assertIn("coverage is incomplete", self.run_command("next", "--json", code=2).stderr)
 
     def test_null_pr_files_fall_back_to_exact_merge_base_diff(self):
-        path = "MathlibExt/A.lean"
+        path = "library/MathlibExt/A.lean"
         base = self.git("rev-parse", "HEAD")
         (self.repo / path).unlink()
         self.git("commit", "-qam", "PR removes the candidate file")
@@ -257,7 +257,7 @@ class RedteamPortTest(unittest.TestCase):
         self.assertIn("PR #7289:", self.run_command("next", "--json", code=2).stderr)
 
     def test_claims_use_local_git_and_exclude_second_owner(self):
-        path = "MathlibExt/A.lean"
+        path = "library/MathlibExt/A.lean"
         self.run_command("claim", "acquire", path)
         ref = "refs/atlas-redteam-claims/redteam/" + path
         self.assertTrue(self.git("rev-parse", "--verify", ref))
@@ -267,7 +267,7 @@ class RedteamPortTest(unittest.TestCase):
         self.assertEqual(self.git("for-each-ref", "--format=%(refname)", "refs/atlas-redteam-claims/"), "")
 
     def test_claims_refuse_public_atlas_remote(self):
-        path = "MathlibExt/A.lean"
+        path = "library/MathlibExt/A.lean"
         public = "https://github.com/facebookresearch/atlas-lean.git"
         self.env["GIT_ALLOW_PROTOCOL"] = "file"
         self.git("remote", "add", "origin", public)
@@ -314,7 +314,7 @@ class RedteamPortTest(unittest.TestCase):
 
     def test_expired_claim_is_visible_and_can_be_recovered(self):
         self.gh_fixture(None)
-        path = "MathlibExt/A.lean"
+        path = "library/MathlibExt/A.lean"
 
         def ranked():
             return json.loads(self.run_command("next", "--under", path, "--json", owner="successor").stdout)
@@ -335,7 +335,7 @@ class RedteamPortTest(unittest.TestCase):
                        env=self.env, check=True)
         subprocess.run(["git", "push", "-q", "origin", "main"], cwd=self.ledger,
                        env=self.env, check=True)
-        path = "MathlibExt/A.lean"
+        path = "library/MathlibExt/A.lean"
         partial = self.inventory(path)
         partial["matrix"] = {"sample@L1": {"generality": "ok"}}
         (self.ledger / "private-scratch.txt").write_text("not a ledger entry")
@@ -368,7 +368,7 @@ class RedteamPortTest(unittest.TestCase):
 
     def test_malformed_lease_blocks_ranking_and_acquisition(self):
         self.gh_fixture(None)
-        path = "MathlibExt/A.lean"
+        path = "library/MathlibExt/A.lean"
         ref = "refs/atlas-redteam-claims/redteam/" + path
         commit = self.git("commit-tree", "HEAD^{tree}", "-m", '{"owner":"test-owner","expires_at":1}',
                           "-m", "unexpected extra paragraph")
@@ -378,7 +378,7 @@ class RedteamPortTest(unittest.TestCase):
         self.run_command("claim", "acquire", path, owner="successor", code=1)
 
     def test_repair_pr_lifecycle_never_infers_landing_from_closure(self):
-        path = "MathlibExt/A.lean"
+        path = "library/MathlibExt/A.lean"
         finding = {"id": "RT-test", "file": path, "decl": "sample", "category": "generality",
                    "severity": "MINOR", "status": "confirmed", "claim": "fixture", "pattern": "test",
                    "rubric": "generality"}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/key-encapsulation-and-hybrid-encryption/correct.md"}], "id": "af_3fe73b0162a8cbf7abaeb15e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.KEM.KEMScheme.Correct"}}]}

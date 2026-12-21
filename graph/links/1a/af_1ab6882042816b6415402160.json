@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/cisnim/triple-swap.md"}], "id": "af_1ab6882042816b6415402160", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Sym.cons_swap", "module": "Mathlib.Data.Sym.Basic"}}]}

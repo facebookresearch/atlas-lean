@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/polygon-geometry/polygons/illumination-of-mirrored-rooms/illuminates.md"}], "id": "af_71b881b990e36037bb0345cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.MirroredRoomIlluminationAMR38Problem0009Wanted.Illuminates"}}]}

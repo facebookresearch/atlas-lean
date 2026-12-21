@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/young-diagrams-statistics/diagonal-sequences-of-integer-partitions/diagonal-max-partition-sorted-gt.md"}], "id": "af_0095f3e069fa82ea31e272fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.diagonalMaxPartition_sortedGT"}}]}

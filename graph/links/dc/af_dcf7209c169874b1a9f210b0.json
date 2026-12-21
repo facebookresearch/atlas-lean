@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/banded-sequence-alignment/exists-banded-eq-banded-score.md"}], "id": "af_dcf7209c169874b1a9f210b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.exists_banded_eq_bandedScore"}}]}

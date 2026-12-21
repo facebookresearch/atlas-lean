@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-dynamical-systems/additive/integer-action.md"}], "id": "af_b67d5fb5507deb638a67ba16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointNormCStarAddAction.integerAction"}}]}

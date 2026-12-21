@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/kron-reduction-and-thevenin-norton-equivalents/one-port-iff-norton.md"}], "id": "af_15df75776afd6414108bcea0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.TheveninNortonPort.onePort_iff_norton"}}]}

@@ -10,7 +10,7 @@ An energy level $H^{-1}(E)$ is the set of phase points at which this function ha
 
 ## Depends on
 
-- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../../../../Analysis/harmonic-analysis/fourier-series/convolutions-and-translates-on-the-circle/t.md)
+- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../../../../Analysis/harmonic-analysis/fourier-series/fourier-coefficients/convolutions-and-translates-on-the-circle/t.md)
 - [Fréchet derivative at a point](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Sources

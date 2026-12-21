@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/fresh-extension-fst.md"}], "id": "af_54815ef49b33ade15d4249ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.NoiselessGaussianDensity.freshExtension_fst"}}]}

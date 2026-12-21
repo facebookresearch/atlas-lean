@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-list/walk-erase-edge-imp.md"}], "id": "af_51e840e6bb59c3376b07c0cf", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.walk_eraseEdge_imp"}}]}

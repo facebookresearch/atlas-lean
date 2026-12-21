@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/alternating-flip.md"}], "id": "af_4a78a5b9779ea6ce76b88426", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Chemistry.VariationalPerturbationHuckel.alternatingFlip"}}]}

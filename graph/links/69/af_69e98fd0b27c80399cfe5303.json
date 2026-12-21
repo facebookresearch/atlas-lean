@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/sidorenko-s-conjecture/sidorenko-conjecture.md"}], "id": "af_69e98fd0b27c80399cfe5303", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.SidorenkoConjectureWanted.SidorenkoConjecture"}}]}
