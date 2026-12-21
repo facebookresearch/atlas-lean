@@ -1,41 +1,57 @@
 # Mode of the k-mismatch extension length distribution
 
-**Model.** Two DNA sequences $S_1, S_2$ of equal length $L$ evolve without indels from a common
-ancestor. Aligned (homologous) positions match with probability $p$, and unaligned (background) pairs
-match with probability $q$, all position pairs independently:
-$P(S_1(i) = S_2(j)) = p$ if $i = j$ and $q$ otherwise. The target is $p$, from which the number of
+**Model.** Two DNA sequences $S_1, S_2$ of length $L$ evolve without indels from a common
+ancestor. Fix a position $i$ of $S_1$. Ignore edge effects: for each of the $L$ candidate starts
+$j$ in $S_2$ there is a comparison at every offset $n \ge 0$. Model the matches between positions
+$i+n$ and $j+n$ by mutually independent Bernoulli indicators, with match probability $p$ if $j=i$
+and $q$ otherwise, where $0 \le p < 1$ and $0 \le q < 1$. The target is $p$, from which the number of
 substitutions per site follows by the Jukes-Cantor correction.
 
-**k-mismatch extensions.** For position $i$ of $S_1$ let $X_i$ be the length of the longest substring
-starting at $i$ that occurs exactly in $S_2$, starting at $j^*$. Skip the mismatch that ends this match
-and let $\hat{X}_i(k)$ be the length of the longest gap-free extension starting at $i + X_i + 1$ in
-$S_1$ and $j^* + X_i + 1$ in $S_2$ with Hamming distance exactly $k$ (it ends just before the
-$(k+1)$-st mismatch).
+**Extensions.** For each $j$ count the consecutive matches before the first mismatch. From these
+lengths choose a start $j^*$ attaining their maximum $X_i$, breaking ties against $i$. The length
+of a run with no mismatch is set to zero on that null event. Skip the mismatch at offset $X_i$.
+For an integer $k \ge 0$, the gap-free extension starting at offset $X_i+1$ has length
+$\hat X_i(k)=m$ if its first $m$ comparisons contain exactly $k$ mismatches and the next is a
+mismatch.
 
-**Theorem.** Ignore edge effects (the sequences are long enough that no extension reaches their ends) and assume $j^* \ne i$ whenever the longest exact match starting at $i$ also occurs at a position other than $i$ (ties are resolved against the homologous position). Then for $m \ge k$,
+**Distribution.** Morgenstern, Schöbel and Leimeister give the homologous selection probability
 
-$$P\bigl(\hat{X}_i(k) = m\bigr) = P(j^* = i) \binom{m}{k} p^{m-k} (1-p)^{k+1} + P(j^* \ne i) \binom{m}{k} q^{m-k} (1-q)^{k+1},$$
+$$w=P(j^*=i)=\sum_{n=0}^{\infty}(1-q^n)^{L-1}p^n(1-p).$$
 
-a mixture of a homologous and a background negative binomial law, each unimodal. The homologous part
-$H_k(m)$ satisfies $H_k(m+1) = \frac{(m+1)p}{m+1-k} H_k(m)$, so it increases exactly while
-$\frac{m+1-k}{m+1} \le p$, with maximum near $m_H = \frac{k}{1-p} - 1$; the background part peaks near
-$m_B = \frac{k}{1-q} - 1$. Moreover $P(j^* = i) = \sum_m (1 - q^m)^{L-1} p^m (1-p)$.
+Take $0^0=1$, including when $L=1$. For each integer $m\ge k$ they give the mixture
 
-**Estimator.** If $m_{\max}$ is the mode of the homologous part,
-$\frac{m_{\max} - k}{m_{\max}} \le p \le \frac{m_{\max} + 1 - k}{m_{\max} + 1}$, so the second peak $m_E$ of the
-smoothed empirical length distribution gives
+$$P(\hat X_i(k)=m)=w H_p(m)+(1-w)H_q(m),\qquad H_r(m)=\binom{m}{k}r^{m-k}(1-r)^{k+1}.$$
 
-$$\hat{p} \approx \frac{m_E + 1 - k}{m_E + 1}.$$
+Here $H_r(m)$ is the [negative binomial mass](../../../../Probability/distributions/discrete/geometric-distribution/neg-binomial-trials-pmf.md)
+for $m+1$ trials up to and including mismatch number $k+1$, with mismatch probability $1-r$.
 
-## Depends on
+**Modes.** For $r=p,q$, the component $H_r$ is nondecreasing from $k$ to a mode in
+$[k/(1-r)-1,k/(1-r)]$ and nonincreasing thereafter. Write $m_H=k/(1-p)-1$ and
+$m_B=k/(1-q)-1$ for the respective left endpoints. For $m\ge k$,
 
-- [Jukes–Cantor distance](../../substitution-models/jukes-cantor-model/jc-distance.md)
+$$H_p(m+1)=\frac{(m+1)p}{m+1-k}H_p(m).$$
 
-## Expansion
+The comparison includes the zero tail at $p=0$:
 
-Conditional on the exact match being homologous ($j^* = i$), positions after it are independent
-Bernoulli($p$) matches, so the extension length is the number of trials before the $(k+1)$-st failure,
-a negative binomial; the background case is identical with $q$. For realistic genome lengths
+$$H_p(m)\le H_p(m+1)\iff\frac{m+1-k}{m+1}\le p\ \text{or}\ (p=0\ \text{and}\ m>k).$$
+
+**Estimator.** Any mode $m_{\max}\ge k$ of the homologous component gives the interval
+
+$$\frac{m_{\max}-k}{m_{\max}}\le p\le\frac{m_{\max}+1-k}{m_{\max}+1}.$$
+
+The lower endpoint is taken as zero when $m_{\max}=k=0$. The pair consisting of $p$ and its
+[Jukes–Cantor correction](../../substitution-models/jukes-cantor-model/jc-distance.md) lies on
+the curve $r\mapsto(r,d_{JC}(1-r))$ over this interval. The correction uses $\log 0=0$ and
+$\log x=\log|x|$ for $x<0$; it represents a distance only for $r>1/4$ here.
+The empirical rule substitutes the second peak $m_E$ of the smoothed length histogram into the
+upper endpoint, giving $\hat p\approx(m_E+1-k)/(m_E+1)$; the bound is for a population component mode,
+not for the empirical peak.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+For realistic genome lengths
 $P(j^* = i) \ll P(j^* \ne i)$, so moment estimators built on the average match length are swamped by
 background matches. Because $p > q$, choosing $k$ large separates $m_H$ from $m_B$, and the location of
 the homologous peak, unlike its height, does not depend on the unknown mixing weight. The estimate is
