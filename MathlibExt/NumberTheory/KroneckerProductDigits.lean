@@ -56,11 +56,12 @@ private lemma digit_sum (n k B : ℕ) (hB : 0 < B) (c : ℕ → ℕ) (hc : ∀ i
 Let $f,g\in\mathbb F_p[x]$ have degree at most $d$, lift their coefficients to $\{0,\dots,p-1\}$,
 and let $B=2^m$ with $(d+1)(p-1)^2<B$. Then the $k$-th base-$B$ digit of $F(B)G(B)$ is the $k$-th
 coefficient of the integer product $FG$, and its reduction mod $p$ is the $k$-th coefficient of
-$fg$. No running-time bound is asserted.
+$fg$. No running-time bound is asserted. The source chooses a logarithmic block width; the
+bound here is a sufficient carry-free condition without logarithms, derived here, and can allow
+fewer bits.
 
 Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 3,
-§3.6, p. 13, <https://math.mit.edu/classes/18.783/2019/LectureNotes3.pdf#page=13>.
-The bound is stated without logarithms as a sufficient carry-free condition. -/
+§3.6, p. 13, <https://math.mit.edu/classes/18.783/2019/LectureNotes3.pdf#page=13>. -/
 public theorem kronecker_substitution_recovers_prime_field_product_coefficients
     {p d m : ℕ} (hp : p.Prime) (f g : (ZMod p)[X]) (hf : f.natDegree ≤ d) (hg : g.natDegree ≤ d)
     (wide : (d + 1) * (p - 1) ^ 2 < 2 ^ m) :
