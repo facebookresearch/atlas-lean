@@ -1,6 +1,6 @@
 # Validity of network histories and blocking loops
 
-**Network histories.** Nodes (genes or proteins) descend from ancestral nodes by duplications encoded in a binary *duplication forest* $F$: an internal node $u$ duplicates into children $u_L, u_R$ and then ceases to exist, and leaves are labelled Present or Absent (lost). Interaction gain and loss are recorded by *flip edges*: non-tree edges $\{u,v\}$ between forest nodes, each toggling the interaction between the lineages of $u$ and $v$. With $P_u$ the path from $u$ to its root, two Present leaves $u, v$ interact iff an odd number of flip edges join a node of $P_u$ to a node of $P_v$. The union $H$ of $F$ and the flip edges is a *network history*; it *constructs* a graph $G$ if its Present leaves are the nodes of $G$ and the implied interactions are exactly the edges of $G$.
+**Network histories.** Nodes (genes or proteins) descend from ancestral nodes by duplications encoded in a finite binary *duplication forest* $F$: an internal node $u$ duplicates into children $u_L, u_R$ and then ceases to exist, and leaves are labelled Present or Absent (lost). Interaction gain and loss are recorded by *flip edges*: non-tree edges $\{u,v\}$ between forest nodes, each toggling the interaction between the lineages of $u$ and $v$. With $P_u$ the path from $u$ to its root, two Present leaves $u, v$ interact iff an odd number of flip edges join a node of $P_u$ to a node of $P_v$. The union $H$ of $F$ and the flip edges is a *network history*; it *constructs* a graph $G$ if its Present leaves are the nodes of $G$ and the implied interactions are exactly the edges of $G$.
 
 **Validity.** $H$ is *valid* if there are creation and duplication times $t^c_u < t^d_u$ for every node (with $t^d_u = \infty$ for Present leaves and $t^d_u = t^c_v$ for each child $v$ of $u$) and a time $t_{\{u,w\}}$ for every flip edge with
 
@@ -14,7 +14,7 @@ i.e. each interaction event happens while both endpoints exist.
 
 ## Remarks
 
-**Minimum Flips problem.** Given a duplication forest $F$ and an extant network $G$, find a valid history constructing $G$ with the minimum number of flip edges. Whether this problem is NP-hard or polynomial in general is open; avoiding only 1- and 2-blocking loops can be done optimally in polynomial time, which gives a fast heuristic.
+The source's claims beyond the statement above. Patro et al. ask for a valid history (by the statement above, one with no blocking loop) that is built on the duplication forest and constructs the observed network with as few flip edges as possible. They leave the general complexity of this problem open and give a polynomial-time algorithm for the relaxation that rules out blocking loops of lengths one and two but allows longer loops (Methods, Problem 1 and the subsection on the fast heuristic algorithm).
 
 ## Expansion
 
