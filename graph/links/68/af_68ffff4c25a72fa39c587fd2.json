@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/beta-cmatch/bcm-theta-zero-of-decay.md"}], "id": "af_68ffff4c25a72fa39c587fd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.BetaCMatch.bcm_theta_zero_of_decay"}}]}

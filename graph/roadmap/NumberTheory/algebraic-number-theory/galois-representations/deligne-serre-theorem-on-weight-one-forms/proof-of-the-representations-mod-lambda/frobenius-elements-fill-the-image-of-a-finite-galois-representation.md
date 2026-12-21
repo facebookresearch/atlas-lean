@@ -8,6 +8,9 @@ polynomials](../image-of-galois-steps/equal-frobenius-polynomials-proof/semisimp
 coefficients of $\det(1 - F_{\varphi,p} T)$ lie in a subfield $k_0$ of $k$ for every $p \notin S$, then the coefficients
 of $\det(1 - sT)$ lie in $k_0$ for every $s \in \varphi(G)$.
 
+[The conditional form of this statement](../exists-is-arith-frob-at-eq-of-chebotarev.md) assumes the Chebotarev density
+theorem, in a form stated there, as a hypothesis, and drops the condition that $\varphi$ is unramified outside $S$.
+
 Proof. The kernel of $\varphi$ cuts out a finite Galois extension $L/\mathbb{Q}$, unramified outside $S$, with
 $\operatorname{Gal}(L/\mathbb{Q}) \cong \varphi(G)$. By the [Chebotarev density
 theorem](../../../adeles-class-field-theory/chebotarev-density-theorem.md) every conjugacy class of

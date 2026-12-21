@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/min-dist-code-eq-singleton.md"}], "id": "af_d1f0f452e708a2c160dbd0a2", "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.minDist_code_eq_singleton"}}]}

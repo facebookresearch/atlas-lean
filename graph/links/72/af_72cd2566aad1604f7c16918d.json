@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/truncate-eq-self-of-support-subset.md"}], "id": "af_72cd2566aad1604f7c16918d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.StandardPre.truncate_eq_self_of_support_subset"}}]}

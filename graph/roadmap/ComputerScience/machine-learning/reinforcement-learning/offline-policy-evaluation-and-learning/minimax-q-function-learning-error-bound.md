@@ -24,6 +24,7 @@ Realizability of $\mathcal Q$ makes the right side of the second bound $0$ but i
 
 - [Minimax Q-function learning](minimax-q-function-learning.md)
 - [Discounted state-action density ratio](discounted-state-action-density-ratio.md)
+- [Error bound for minimax weight learning](minimax-weight-learning-error-bound.md)
 
 ## Proof depends on
 

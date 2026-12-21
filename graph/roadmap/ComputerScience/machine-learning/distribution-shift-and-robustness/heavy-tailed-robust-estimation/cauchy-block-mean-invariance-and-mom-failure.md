@@ -23,7 +23,7 @@ which is independent of $m$ and does not converge to $0$ as $m \to \infty$.
 ## Depends on
 
 - [Characteristic function of a random variable](../../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/characteristic-function-random-variable.md)
-- [Chebyshev's inequality](../../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
+- [Chebyshev's inequality](../../../../Probability/moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 
 ## Proof depends on
 

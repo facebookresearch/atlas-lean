@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/zhang-rot-symmetry/zrs-side-family-is-increasing.md"}], "id": "af_5be821cd54b5c8ea227f3ffc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.zrs_sideFamily_isIncreasing"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/fixed-points-domain-theory/scott-s-inverse-limit-theorem.md"}], "id": "af_5f6271a4e48bd23de905ffe6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Order.InverseLimitDomainWanted.exists_orderIso_scottContinuous_self"}}]}

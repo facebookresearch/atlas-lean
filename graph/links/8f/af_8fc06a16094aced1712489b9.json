@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/iso-recursive-types/iso-recursive-types-a-closed-term-of-every-type/fix-self.md"}], "id": "af_8fc06a16094aced1712489b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.IsoRecursive.fixSelf"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/harmonic-numbers/hyperharmonic-numbers-and-sums-over-primes/is-equivalent-add-choose.md"}], "id": "af_4e379729f1c645e9d2074172", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isEquivalent_add_choose"}}]}

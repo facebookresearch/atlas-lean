@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/tag-systems/phase-of-run.md"}], "id": "af_0e1591a5b78842e35e7daf00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CyclicTagSystem.phase_of_run"}}]}

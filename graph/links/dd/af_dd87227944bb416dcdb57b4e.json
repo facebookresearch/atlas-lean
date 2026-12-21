@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/differential-privacy/completeness-failure-event.md"}], "id": "af_dd87227944bb416dcdb57b4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.Fingerprinting.completenessFailureEvent"}}]}

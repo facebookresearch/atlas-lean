@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/non-closure-of-context-free-languages/eq-pow-lang-is-context-free.md"}], "id": "af_857c9a047338c325eb709890", "object": [{"location": {"declaration": "Cslib.Language.eqPowLang_isContextFree"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/suffix-array.md"}], "id": "af_4e09a4ffb8f402e62995f60b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixArray.suffixArray"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/chi-boundedness-and-hereditary-graph-classes/clique-free-segment-intersection-graphs-that-are/intersection-graph.md"}], "id": "af_17b5db2c16d32f405dcfdf44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.intersectionGraph"}}]}

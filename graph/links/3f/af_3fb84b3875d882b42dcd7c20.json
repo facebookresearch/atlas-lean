@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/leaky-integrate-and-fire-neuron/lif-tendsto.md"}], "id": "af_3fb84b3875d882b42dcd7c20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.IntegrateAndFire.FirstHit.lif_tendsto"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regrets-and-cycling-in-matrix-games/col-regret-le-iff-external-regret-le.md"}], "id": "af_d8def51398a5ed97f14feb32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MatrixGameCycling.colRegret_le_iff_externalRegret_le"}}]}

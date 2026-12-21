@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-equation/heat-solution-eq-kernel.md"}], "id": "af_7ab6994ad2d603a849fd5a0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HeatKernelWanted.Analysis.ODE.heatSolution_eq_kernel"}}]}

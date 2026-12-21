@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reedy-trivial-classes/reedy-right-trivial-fibrations-eq.md"}], "id": "af_970ce87b1c6871f42fc54c4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.reedyRight_trivialFibrations_eq"}}]}

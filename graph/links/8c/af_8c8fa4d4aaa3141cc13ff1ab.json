@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/set-of-is-first-acceptor-eq-pi.md"}], "id": "af_8c8fa4d4aaa3141cc13ff1ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.setOf_isFirstAcceptor_eq_pi"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/pomset-automata/exists-finite-pa-of-grammar.md"}], "id": "af_21059406aa36d9d6e8c9b7ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Pomset.exists_finite_pa_of_grammar"}}]}

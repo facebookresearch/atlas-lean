@@ -19,6 +19,7 @@ Classical analyses that compete with $\pi^\star$ often require $\|\nu/\mu\|_\inf
 - [Regret bound for Bellman-consistent pessimism](bellman-consistent-pessimism-regret-bound.md)
 - [Discounted state-action occupancy of a row-stochastic policy](../stochastic-policies-and-discounted-occupancy/occupancy.md)
 - [Optimal value of a discounted Markov decision process](../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
+- [Single-policy concentrability coefficient](single-policy-concentrability.md)
 
 ## Proof depends on
 

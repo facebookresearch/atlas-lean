@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/cancer-cell-fraction-estimation/two-point-rate-exp-growth-path.md"}], "id": "af_e151ad3eaf7604f88a20c1b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ClonalGrowthRate.twoPointRate_expGrowthPath"}}]}

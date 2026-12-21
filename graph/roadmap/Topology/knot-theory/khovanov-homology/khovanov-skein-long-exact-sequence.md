@@ -22,12 +22,12 @@ whose alternating sum of graded ranks recovers $\widehat{J}_D(q) = q \widehat{J}
 ## Depends on
 
 - [Khovanov bigraded cochain complex and Khovanov homology](khovanov-bigraded-chain-complex.md)
-- [Exactness of the six-term segments of the long exact homology sequence](../../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md)
+- [Exactness of the six-term segments of the long exact homology sequence](../../../CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-and-functoriality/long-exact-homology-sequence.md)
 
 ## Proof depends on
 
 - [Khovanov bigraded cochain complex and Khovanov homology](khovanov-bigraded-chain-complex.md)
-- [Exactness of the six-term segments of the long exact homology sequence](../../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md)
+- [Exactness of the six-term segments of the long exact homology sequence](../../../CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-and-functoriality/long-exact-homology-sequence.md)
 
 ## Sources
 

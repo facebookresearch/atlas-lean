@@ -13,6 +13,10 @@ isogenies of bounded degree; and Raynaud's estimate removes the auxiliary height
 - [Gaudron–Rémond period theorem](period-theorem-proof/README.md)
 - [Field of definition of the endomorphisms of a product of isogenous abelian varieties](silverberg-field-of-definition.md)
 - [Last minimum of a lattice of homomorphisms from an abelian subvariety](last-minimum-from-an-abelian-subvariety.md)
+- [Transference bound for the period lattice of a polarized abelian variety](period-lattice-transference-bound.md)
+- [Dimension bound from generating periods and the isogeny invariant](dimension-bound-from-generating-periods-and-isogeny-invariant.md)
+- [Eight short periods determine the Zarhin product of a simple abelian variety](eight-short-periods-determine-zarhin-product.md)
+- [Norm bound for the eight product periods in the Zarhin product](norm-bound-for-eight-product-periods.md)
 - [Abelian subvariety of bounded degree from the period theorem](abelian-subvariety-from-the-period-theorem.md)
 - [Isogeny degrees from last minima](isogeny-degree-from-last-minima.md)
 - [Bounds for the last minima of the lattices of homomorphisms](last-minimum-bounds.md)
@@ -21,3 +25,4 @@ isogenies of bounded degree; and Raynaud's estimate removes the auxiliary height
 - [Gaudron–Rémond isogeny estimate](exists-isogenies-degree-le-kappa.md)
 
 - [Lower bound for Autissier's invariant of a period matrix](le-two-mul-autissier-invariant.md)
+- [Siegel avoidance in a normed lattice](siegel-avoidance-for-lattices.md)

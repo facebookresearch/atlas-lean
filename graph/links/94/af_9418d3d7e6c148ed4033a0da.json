@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/factorial-prime-power-comparison/pow-factorization-factorial-ceil-div-sub.md"}], "id": "af_9418d3d7e6c148ed4033a0da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.pow_factorization_factorial_ceilDiv_sub_one_le"}}]}

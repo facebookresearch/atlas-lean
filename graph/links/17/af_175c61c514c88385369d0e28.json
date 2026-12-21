@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/geometric-perf-kfront-doors/supported-perf.md"}], "id": "af_175c61c514c88385369d0e28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeometricPerfKFrontDoors.supportedPerf"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-program-constraints/accepting-runs-pairwise.md"}], "id": "af_11afe4a1ea80b10e3450a20d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.PSST.Machine.acceptingRuns_pairwise"}}]}

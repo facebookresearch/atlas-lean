@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/function-field-pullbacks-on-a-weierstrass-curve/point-pull.md"}], "id": "af_ad0bda46426f041d0fc9b401", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.pointPull"}}]}

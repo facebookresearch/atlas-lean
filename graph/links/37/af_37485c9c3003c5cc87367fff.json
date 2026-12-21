@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/ctl/ctl-state-and-path-formulas/toggle-serial.md"}], "id": "af_37485c9c3003c5cc87367fff", "object": [{"location": {"declaration": "Cslib.CTLStar.toggle_serial"}}]}

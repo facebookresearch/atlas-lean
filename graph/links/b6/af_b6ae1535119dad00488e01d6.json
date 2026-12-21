@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/pcf-and-computational-adequacy/instantiate-subst-lift.md"}], "id": "af_b6ae1535119dad00488e01d6", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.PCF.Tm.instantiate_subst_lift"}}]}

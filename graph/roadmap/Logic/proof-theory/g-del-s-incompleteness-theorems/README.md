@@ -2,7 +2,7 @@
 
 - [Abstract Gödel–Rosser incompleteness theorem](godel-rosser-abstract-schema.md)
 - [Gödel's second incompleteness theorem, abstract Hilbert–Bernays–Löb form](hilbert-bernays-lob-second-incompletenes.md)
-- [The first-order theory of the ring of integers is undecidable](first-order-theory-of-the-integers-is-undecidable.md)
+- [Undecidability of the theories of the natural numbers and the integers](undecidability-of-the-ring-of-integers/README.md)
 - [Provability in Peano arithmetic](paprovable.md)
 - [Consistency of Peano arithmetic](paconsistent.md)
 - [Gödel's first incompleteness theorem](godel-first-incompleteness.md)

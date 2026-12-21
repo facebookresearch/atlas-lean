@@ -17,12 +17,12 @@ positive fragment of Japaridze's GLP, yields the worm notation system for $\vare
 
 [Propositional logic](propositional-logic/README.md) covers natural deduction and its completeness,
 [Craig interpolation](propositional-logic/craig-interpolation/README.md) and satisfiability, from the
-[Tseitin transformation](propositional-logic/tseitin-transformation/README.md) and resolution to the DPLL procedure
+[Tseitin transformation](propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/README.md) and resolution to the DPLL procedure
 and binary decision diagrams. [First-order logic](first-order-logic/README.md) centers on
 [Gödel's completeness theorem](first-order-logic/g-del-s-completeness-theorem/README.md) in its strong form, built
 from Henkin witnesses, and in [temporal logic](temporal-logic/README.md) every formula of linear temporal logic has a
 Büchi automaton accepting exactly the words that satisfy it, the basis of
-[LTL model checking](temporal-logic/model-checking-for-linear-temporal-logic/README.md).
+[LTL model checking](temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-linear-temporal-logic/README.md).
 
 [Proof theory](proof-theory/README.md) has
 [cut elimination for classical linear logic](proof-theory/cut-elimination-for-classical-linear-logic/README.md) and
@@ -41,4 +41,3 @@ transcendental part of a definable set by a polynomial in $g$ and $\log H$.
 - [Model theory](model-theory/README.md)
 
 - [Type-theoretic foundations](type-theoretic-foundations/README.md)
-- [Unsorted yet](not-yet-classified/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/sym-ok.md"}], "id": "af_16051110cf212eda95846b87", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.symOk"}}]}

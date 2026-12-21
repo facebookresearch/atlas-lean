@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/nat-card-eq-2.md"}], "id": "af_09d6ccba5c93fb5f0216082d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.IsNonsplitCartanSubgroup.natCard_eq"}}]}

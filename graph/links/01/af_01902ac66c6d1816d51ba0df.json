@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/simplicial/chain-complex-iso-hom-f.md"}], "id": "af_01902ac66c6d1816d51ba0df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.chainComplexIso_hom_f"}}]}

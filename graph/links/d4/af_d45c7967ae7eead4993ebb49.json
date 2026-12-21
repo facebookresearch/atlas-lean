@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/rotation-reflection-relators.md"}], "id": "af_d45c7967ae7eead4993ebb49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DihedralGroup.rotationReflectionRelators"}}]}

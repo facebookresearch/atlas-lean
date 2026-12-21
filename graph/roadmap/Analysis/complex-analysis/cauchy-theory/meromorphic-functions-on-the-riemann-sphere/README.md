@@ -32,3 +32,4 @@
 ## Approximation on compact sets
 
 - [Rational approximation with prescribed poles](rational-approximation-with-prescribed-poles/README.md)
+- [Runge approximation on open plane sets](runge-exhaustions/README.md)

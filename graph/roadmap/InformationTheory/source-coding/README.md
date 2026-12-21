@@ -15,7 +15,7 @@ Lossless compression of information sources by variable-length codes, including 
 - [Achievability of the rate-distortion function](achievability-of-the-rate-distortion-function.md)
 - [Converse for lossy source coding](converse-for-lossy-source-coding.md)
 - [Slepian–Wolf theorem](slepianwolf-theorem.md)
-- [Arithmetic coding](arithmetic-coding.md)
+- [Arithmetic coding](arithmetic-coding/README.md)
 - [Joint typicality (finite iid)](joint-typicality.md)
 - [LZ78 incremental parsing and phrase-count bound](lz78-incremental-parsing-and-phrase-count-bound.md)
 - [AEP and typical sets (finite iid)](remaining-clauses-of-aep-and-typical-sets.md)
@@ -27,3 +27,6 @@ Lossless compression of information sources by variable-length codes, including 
 - [The Gaussian rate-distortion function at every distortion level](the-gaussian-rate-distortion-function-at-every-d/README.md)
 - [Slepian-Wolf core: chain rule and random binning](slepian-wolf-core-chain-rule-and-random-binning/README.md)
 - [Prefix-Free Compression Bounds](prefix-free-compression-bounds/README.md)
+- [LZ78 compression and decompression](lz78/README.md)
+
+- [Kraft–McMillan inequality](kraft-mcmillan-inequality/README.md)

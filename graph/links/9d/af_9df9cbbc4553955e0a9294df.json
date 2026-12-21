@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/clocked-universal-turing-machine/step-time.md"}], "id": "af_9df9cbbc4553955e0a9294df", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Clocked.stepTime"}}]}

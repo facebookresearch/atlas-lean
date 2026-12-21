@@ -12,7 +12,7 @@ By the Margulis-Russo formula, $\frac{d}{dp}\mu_p(\mathcal{F})$ is the total inf
 
 ## Proof depends on
 
-- [KKL inequality for $p$-biased measures](../../boolean-functions/kahn-kalai-linial-inequality/kkl-pbiased.md)
+- [KKL inequality for $p$-biased measures](../../boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/kkl-pbiased.md)
 
 ## Sources
 
