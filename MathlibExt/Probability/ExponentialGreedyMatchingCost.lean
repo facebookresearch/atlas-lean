@@ -48,11 +48,11 @@ $N\exp(-2C_N)$ converge on every Borel set to the chi-square law with $2p+1$ deg
 of freedom. The even and odd costs, centered by $\tfrac12\log N$, therefore approach
 $-\log\chi_1$ and $-\log\chi_3$, respectively.
 
-Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*,
-[§22.4, p. 508](https://www.math.cmu.edu/~af1p/Book.pdf#page=518) for the independent
-complete-graph cost field (here genuinely exponential, not only ranked), and
-[§6.4, p. 112](https://www.math.cmu.edu/~af1p/Book.pdf#page=122) for residual-edge
-selection and endpoint deletion. The cost laws and parity limits are derived here.
+Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*, Cambridge University Press,
+2015, DOI 10.1017/CBO9781316339831 (not read; unverified): §22.4, p. 508, for the independent
+complete-graph cost field (here genuinely exponential, not only ranked), and §6.4, p. 112, for
+residual-edge selection and endpoint deletion. The locators are not verified against this
+edition. The cost laws and parity limits are derived here.
 -/
 
 noncomputable section
@@ -321,7 +321,8 @@ private lemma residual_law {I J : Type*} [Fintype I] [Fintype J] (e : I) (q : J 
 /-- **Edges of the complete graph.** A single cost is attached to each unordered pair
 of distinct labels; opposite orientations are not separate clocks.
 
-Source: Frieze–Karoński [§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: Frieze and Karoński, *Introduction to Random Graphs* (Cambridge University Press, 2015),
+§22.4 (not read; unverified). The locator is not verified against this edition. -/
 public abbrev Edge (n : ℕ) := ↥((Finset.univ : Finset (Fin n)).powersetCard 2)
 
 private lemma two {n} (e : Edge n) : e.val.card = 2 := (Finset.mem_powersetCard.mp e.2).2
@@ -1349,16 +1350,17 @@ private lemma center_limit {p : ℕ} (hp : p ≤ 1) (t : ℝ) :
 /-- **Independent edge costs on the complete graph.** The coordinates are unordered edges;
 each coordinate has the exponential law with rate one. The field is sampled once.
 
-Source: Frieze–Karoński
-[§22.4, printed p. 508](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: Frieze and Karoński, *Introduction to Random Graphs* (Cambridge University Press, 2015),
+§22.4, printed p. 508 (not read; unverified). The locator is not verified against this edition. -/
 public def edgeLaw (n : ℕ) := Measure.pi (fun _ : Edge n ↦ expMeasure 1)
 
 /-- **Cheapest-edge matching in acceptance order.** Start with $p+2m$ labeled vertices,
 choose a cheapest remaining edge, delete both endpoints and continue for $m$ steps.
 Ties use a fixed selection from the set of minimizers. For $p=0,1$ this exhausts all edges.
 
-Source: the residual-edge deletion rule in Frieze–Karoński
-[§6.4, p. 112](https://www.math.cmu.edu/~af1p/Book.pdf#page=122), here ordered by sampled costs. -/
+Source: the residual-edge deletion rule in Frieze and Karoński, *Introduction to Random Graphs*
+(Cambridge University Press, 2015), §6.4, p. 112 (not read; unverified), here ordered by sampled
+costs. The locator is not verified against this edition. -/
 public def matching (p m : ℕ) (w : Edge (p + 2 * m) → ℝ) : List (Edge (p + 2 * m)) :=
     decode p m (alg p m w)
 
@@ -1366,7 +1368,9 @@ public def matching (p m : ℕ) (w : Edge (p + 2 * m) → ℝ) : List (Edge (p +
 pairwise disjoint edges. At each index its original cost is at most that of any edge
 disjoint from all previously accepted edges, even on fields with ties.
 
-Source: the deletion rule of [§6.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=122). -/
+Source: the deletion rule of Frieze and Karoński, *Introduction to Random Graphs* (Cambridge
+University Press, 2015), §6.4 (not read; unverified). The locator is not verified against this
+edition. -/
 public theorem matching_spec (p m : ℕ) (w : Edge (p + 2 * m) → ℝ) :
     let l := matching p m w
     l.length = m ∧ l.Pairwise (fun a b ↦ Disjoint a.val b.val) ∧
@@ -1377,7 +1381,9 @@ public theorem matching_spec (p m : ℕ) (w : Edge (p + 2 * m) → ℝ) :
 /-- **Original total greedy cost.** Sum the weights in the sampled field at the accepted
 edges. This is not the weight of an optimal matching and not the sum of waiting gaps.
 
-Source: defined here for the costs of [§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: defined here for the costs of Frieze and Karoński, *Introduction to Random Graphs*
+(Cambridge University Press, 2015), §22.4 (not read; unverified). The locator is not verified
+against this edition. -/
 @[expose] public def matchingCost (p m : ℕ) (w : Edge (p + 2 * m) → ℝ) :=
     ((matching p m w).map w).sum
 
@@ -1385,8 +1391,9 @@ Source: defined here for the costs of [§22.4](https://www.math.cmu.edu/~af1p/Bo
 are between successive original accepted weights in acceptance order. For arbitrary real inputs
 the first difference can be negative; these are waiting times under the exponential edge law.
 
-Source: derived here from the
-[exponential edge field](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: derived here from the exponential edge field of Frieze and Karoński, *Introduction to Random
+Graphs* (Cambridge University Press, 2015), §22.4 (not read; unverified). The locator is not
+verified against this edition. -/
 public def waitingGaps (p m : ℕ) (w : Edge (p + 2 * m) → ℝ) : Fin m → ℝ := times p m w
 
 /-- **Gaps and the original clock readings.** Taking differences of the accepted weights
@@ -1412,8 +1419,9 @@ subtract its actual ringing time from any injectively selected other coordinates
 Their unnormalized law factors into the probability of that event and a fresh product
 of rate-one exponentials. In particular one may select just the surviving edges.
 
-Source: derived here by translating the original independent costs of
-[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: derived here by translating the original independent costs of Frieze and Karoński,
+*Introduction to Random Graphs* (Cambridge University Press, 2015), §22.4 (not read; unverified).
+The locator is not verified against this edition. -/
 public theorem residual_field {n : ℕ} {J : Type*} [Fintype J] (e : Edge n) (q : J ↪ Edge n)
     (away : ∀ j, q j ≠ e) (s : ℝ) (hs : 0 ≤ s) :
     ((edgeLaw n).restrict {w | (∀ i, i ≠ e → w e < w i) ∧ s < w e}).map (fun w j ↦ w (q j) - w e) =
@@ -1428,8 +1436,9 @@ matching has the same probability. Independently, the gap while $k$ vertices are
 has rate $\binom{k}{2}$, and all gaps are independent. The formula applies to any Borel
 set of gap vectors, not only a product of tail events.
 
-Source: derived here for the
-[independent rate-one exponential costs](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: derived here for the independent rate-one exponential costs of Frieze and Karoński,
+*Introduction to Random Graphs* (Cambridge University Press, 2015), §22.4 (not read; unverified).
+The locator is not verified against this edition. -/
 public theorem ordered_law (p m : ℕ) (l : List (Edge (p + 2 * m))) (hl : l.length = m)
     (hd : l.Pairwise (fun a b ↦ Disjoint a.val b.val)) (B : Set (Fin m → ℝ))
     (mb : MeasurableSet B) :
@@ -1457,8 +1466,9 @@ private lemma lam_eq (p m : ℕ) (i : Fin m) : lam p m i = contributionRate p m 
 the original accepted edge costs has the law of a sum of independent exponentials with
 rates $2j+2p-1$ for $j=1,\ldots,m$.
 
-Source: derived here from the
-[rate-one edge field](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: derived here from the rate-one edge field of Frieze and Karoński, *Introduction to Random
+Graphs* (Cambridge University Press, 2015), §22.4 (not read; unverified). The locator is not
+verified against this edition. -/
 public theorem cost_distribution (p m : ℕ) (hp : p ≤ 1) :
     (edgeLaw (p + 2 * m)).map (matchingCost p m) =
       (Measure.pi (fun i : Fin m ↦ expMeasure (contributionRate p m i))).map
