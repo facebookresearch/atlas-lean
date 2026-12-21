@@ -14,9 +14,9 @@ If $s$ is the number of digits in the standard base-$k$ expansion of $n$ (zero d
 
 ## Proof depends on
 
-- [Jordan block](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/jordan-block.md)
+- [Jordan block](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/jordan-block.md)
 - [Sequences with linear representations are regular over a Noetherian ring](is-kregular-sequence-over-2.md)
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), Remark 3.1.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), Remark 3.1.

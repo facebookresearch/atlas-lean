@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/ctl/ctl-state-and-path-formulas/path-sat-state.md"}], "id": "af_fca7a40e3ab74e6865ac2607", "object": [{"location": {"declaration": "Cslib.CTLStar.pathSat_state"}}]}

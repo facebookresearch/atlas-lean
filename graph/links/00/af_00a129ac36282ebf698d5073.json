@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/natural-policy-gradient/npg-improvement.md"}], "id": "af_00a129ac36282ebf698d5073", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.Simplex.npg_improvement"}}]}

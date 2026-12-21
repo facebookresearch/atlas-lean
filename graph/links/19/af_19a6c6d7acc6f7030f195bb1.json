@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/type-beta-confluence-and-conversion-inversion/conv-iff-join.md"}], "id": "af_19a6c6d7acc6f7030f195bb1", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Ty.conv_iff_join"}}]}

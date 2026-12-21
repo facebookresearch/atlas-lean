@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/path-bottleneck.md"}], "id": "af_9f2399bf615080df4b0eb7e1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EdmondsKarp.pathBottleneck"}}]}

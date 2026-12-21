@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-on-cslib-s-single-tape-machines/fin-machine.md"}], "id": "af_f05fd34e2233b9f9c69f8efb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.finMachine"}}]}

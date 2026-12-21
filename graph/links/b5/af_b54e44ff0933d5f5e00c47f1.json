@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/recursive-van-emde-boas-trees/runs.md"}], "id": "af_b54e44ff0933d5f5e00c47f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.VanEmdeBoas.ExcludedMinimum.Runs"}}]}

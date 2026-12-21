@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/claw-free-domination/of-is-ind-contained.md"}], "id": "af_11751064dfa850376f7f1e34", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.IsClawFree.of_isIndContained"}}]}

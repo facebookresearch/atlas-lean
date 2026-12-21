@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/approximate-policy-iteration/policy-bellman-sub-le.md"}], "id": "af_5d6cc64d4e1fd7b4cd72a808", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.policyBellman_sub_le"}}]}

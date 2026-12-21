@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/generic-string-kernel-for-peptides/substring-pair-kernel.md"}], "id": "af_80cec14f56c9f3fb2de1a301", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.StringKernels.substringPairKernel"}}]}

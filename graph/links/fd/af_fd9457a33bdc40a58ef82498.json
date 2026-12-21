@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equations-with-length/negation-reduces-length-to-one-terminal.md"}], "id": "af_fd9457a33bdc40a58ef82498", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.WordEquationsWithLength.OneTerminalWithNegationWanted.negation_reduces_length_constraints_to_one_terminal"}}]}

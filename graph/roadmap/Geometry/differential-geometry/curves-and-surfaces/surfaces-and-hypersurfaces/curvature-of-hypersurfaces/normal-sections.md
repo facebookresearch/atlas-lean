@@ -21,7 +21,7 @@ Fix a unit tangent $v$ at a point $p$ of a smooth surface in Euclidean three-spa
 
 ## Proof depends on
 
-- [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 - [Eigenbasis expansion of the Rayleigh form](../../../../../Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/rayleigh-form-eq-expansion.md)
 
 ## Sources

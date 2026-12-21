@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/talagrand-std-gaussian.md"}], "id": "af_82b6a53811afbc6aeb7e99d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.TalagrandTransportWanted.talagrand_stdGaussian"}}]}

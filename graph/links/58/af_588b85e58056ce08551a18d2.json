@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/the-existing-untyped-beta-conversion-term-model/refl.md"}], "id": "af_588b85e58056ce08551a18d2", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.BetaEq.refl"}}]}

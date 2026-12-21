@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/specific-entropy-change-perfect-gas.md"}], "id": "af_84b463e603793fbc6d379625", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.specificEntropyChange_perfectGas"}}]}
