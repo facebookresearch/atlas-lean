@@ -9,4 +9,3 @@
 - [Weak convergence from boundedness and convergence on a dense set](weak-convergence-from-boundedness-and-a-dense-set.md)
 - [Weak Cauchy sequences in a separable Hilbert space are bounded](weak-cauchy-sequences-are-bounded.md)
 - [Weak Cauchy sequences in a separable Hilbert space converge weakly](weak-cauchy-sequences-converge-weakly.md)
-- [Bounded sequences in a separable Hilbert space have weakly convergent subsequences](bounded-sequences-have-weakly-convergent-subsequences.md)
