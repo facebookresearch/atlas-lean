@@ -47,7 +47,10 @@ open scoped IntermediateField
 namespace NumberField
 namespace CubicIntegralBasis
 
-private theorem lattice_discr {B ι : Type*} [CommRing B] [Fintype ι] [DecidableEq ι]
+/-- **Discriminant of a sublattice.** Let `b` be a $\mathbb Z$-basis of `B` and `c` a basis of a
+submodule `N`, indexed by the same type. The discriminant of `c`, read in `B`, is the square of
+the index of `N` times the discriminant of `b`. -/
+public theorem discr_eq_index_sq_mul {B ι : Type*} [CommRing B] [Fintype ι] [DecidableEq ι]
     (b : Basis ι ℤ B) (N : Submodule ℤ B) (c : Basis ι ℤ N) :
     Algebra.discr ℤ (fun i ↦ (c i : B)) =
       (N.toAddSubgroup.index : ℤ) ^ 2 * Algebra.discr ℤ b := by
@@ -59,20 +62,29 @@ private theorem lattice_discr {B ι : Type*} [CommRing B] [Fintype ι] [Decidabl
   conv_lhs => rw [← b.toMatrix_map_vecMul v]
   exact Algebra.discr_of_matrix_vecMul b _
 
-private theorem discr_as_resultant {R : Type*} [CommRing R] {f : R[X]} (hm : f.Monic)
+/-- **Discriminant as a resultant.** For a monic polynomial $f$ of positive degree $n$,
+$\operatorname{disc} f=(-1)^{n(n-1)/2}\operatorname{Res}(f,f')$, the resultant taken with
+degrees $n$ and $n-1$. -/
+public theorem discr_as_resultant {R : Type*} [CommRing R] {f : R[X]} (hm : f.Monic)
     (hd : 0 < f.degree) : f.discr = (-1) ^ (f.natDegree * (f.natDegree - 1) / 2) *
       f.resultant f.derivative f.natDegree (f.natDegree - 1) := by
   rw [resultant_deriv hd, hm.leadingCoeff, mul_one, ← mul_assoc, ← mul_pow]
   simp
 
-private theorem map_monic_discr {R S : Type*} [CommRing R] [CommRing S] [Nontrivial S]
+/-- **Discriminants of monic polynomials commute with ring maps.** For a ring map $\varphi$ to a
+nontrivial ring and a monic $f$ of positive degree, $\varphi(\operatorname{disc} f)$ is the
+discriminant of the image of $f$. -/
+public theorem map_monic_discr {R S : Type*} [CommRing R] [CommRing S] [Nontrivial S]
     (φ : R →+* S) {f : R[X]} (hm : f.Monic) (hd : 0 < f.natDegree) :
     φ f.discr = (f.map φ).discr := by
   rw [discr_as_resultant hm (natDegree_pos_iff_degree_pos.mp hd),
     discr_as_resultant (hm.map φ) (natDegree_pos_iff_degree_pos.mp (by rwa [hm.natDegree_map])),
     hm.natDegree_map, derivative_map, resultant_map_map, map_mul, map_pow, map_neg, map_one]
 
-private theorem discr_minpoly_powerBasis {F L : Type*} [Field F] [Field L] [Algebra F L]
+/-- **Discriminant of a power basis.** For a finite separable field extension with a power basis,
+the discriminant of the minimal polynomial of the generator equals the discriminant of the
+power basis. -/
+public theorem discr_minpoly_powerBasis {F L : Type*} [Field F] [Field L] [Algebra F L]
     [FiniteDimensional F L] [Algebra.IsSeparable F L] (pb : PowerBasis F L) :
     (minpoly F pb.gen).discr = Algebra.discr F pb.basis := by
   classical
@@ -100,7 +112,10 @@ private theorem discr_minpoly_powerBasis {F L : Type*} [Field F] [Field L] [Alge
 
 variable {K : Type*} [Field K] [NumberField K]
 
-private theorem discr_minpoly_eq_index_sq_mul_discr (α : 𝓞 K) (hα : ℚ⟮(α : K)⟯ = ⊤) :
+/-- **The index formula.** Let $\alpha$ be an algebraic integer of a number field $K$ with
+$\mathbb Q(\alpha)=K$. The discriminant of its minimal polynomial over $\mathbb Z$ is the square of
+the index of $\mathbb Z[\alpha]$ in the ring of integers times the discriminant of $K$. -/
+public theorem discr_minpoly_eq_index_sq_mul_discr (α : 𝓞 K) (hα : ℚ⟮(α : K)⟯ = ⊤) :
     (minpoly ℤ α).discr = ((Algebra.adjoin ℤ {α}).toSubmodule.toAddSubgroup.index : ℤ) ^ 2 *
       discr K := by
   classical
@@ -118,7 +133,7 @@ private theorem discr_minpoly_eq_index_sq_mul_discr (α : 𝓞 K) (hα : ℚ⟮(
     rw [← b.natDegree_minpoly, ← hmin, hm.natDegree_map]; rfl
   let z := Module.finBasisOfFinrankEq ℤ (𝓞 K)
     ((RingOfIntegers.rank K).trans (b.finrank.trans hc.symm))
-  rw [← discr_eq_discr K z, ← lattice_discr z A.toSubmodule c.basis]
+  rw [← discr_eq_discr K z, ← discr_eq_index_sq_mul z A.toSubmodule c.basis]
   apply (Int.cast_injective (α := ℚ))
   change algebraMap ℤ ℚ _ = algebraMap ℤ ℚ _
   rw [map_monic_discr _ hm (minpoly.natDegree_pos (Algebra.IsIntegral.isIntegral α)), hmin,
@@ -131,7 +146,11 @@ private theorem discr_minpoly_eq_index_sq_mul_discr (α : 𝓞 K) (hα : ℚ⟮(
     Subalgebra.coe_pow, c, Algebra.adjoin.powerBasis'_gen, b, PowerBasis.ofAdjoinEqTop_gen]
   exact (Algebra.coe_trace_int (α ^ (i : ℕ) * α ^ (j : ℕ))).symm
 
-private theorem adjoin_eq_top_of_squarefree_discr_minpoly (α : 𝓞 K) (hα : ℚ⟮(α : K)⟯ = ⊤)
+/-- **A squarefree discriminant gives a monogenic ring of integers.** Let $\alpha$ be an algebraic
+integer of a number field $K$ with $\mathbb Q(\alpha)=K$. If the discriminant of its minimal
+polynomial over $\mathbb Z$ is squarefree, then $\mathbb Z[\alpha]$ is the whole ring of
+integers. -/
+public theorem adjoin_eq_top_of_squarefree_discr_minpoly (α : 𝓞 K) (hα : ℚ⟮(α : K)⟯ = ⊤)
     (hs : Squarefree (minpoly ℤ α).discr) : Algebra.adjoin ℤ {α} = ⊤ := by
   let H := (Algebra.adjoin ℤ {α}).toSubmodule.toAddSubgroup
   have hu : IsUnit (H.index : ℤ) := hs _ <| by
