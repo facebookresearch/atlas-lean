@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/homotopy-and-derived-categories/dg-categories-and-dg-functors/dgtensor-product/dg-comp-dg-tensor-hom.md"}], "id": "af_7e5f28915cf393fea2655a35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.dgComp_dgTensorHom"}}]}

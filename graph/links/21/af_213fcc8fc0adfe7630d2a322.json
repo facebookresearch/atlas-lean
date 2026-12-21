@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/kidney-exchange/kidney-exchange-instance.md"}], "id": "af_213fcc8fc0adfe7630d2a322", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KidneyExchange.KidneyExchangeInstance"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/missing-not-at-random-identification-with-a-shad/map-shadow-obs-eq-iff.md"}], "id": "af_58e321be9d4f75e6963629f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.map_shadowObs_eq_iff"}}]}

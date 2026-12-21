@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/disjoint-set-data-structure/union-with-cost-time-le-depth.md"}], "id": "af_f93a7099adc1602fa3290f2d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UnionFind.unionWithCost_time_le_depth"}}]}

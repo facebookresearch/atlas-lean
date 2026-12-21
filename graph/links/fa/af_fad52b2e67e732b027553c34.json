@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/exists-is-legal.md"}], "id": "af_fad52b2e67e732b027553c34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.SelfridgeConway.exists_isLegal"}}]}

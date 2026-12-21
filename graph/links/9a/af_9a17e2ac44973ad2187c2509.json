@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/games-and-advantages/eq-pure-of-not-mem-support.md"}], "id": "af_9a17e2ac44973ad2187c2509", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.eq_pure_of_not_mem_support"}}]}

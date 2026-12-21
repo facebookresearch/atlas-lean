@@ -27,7 +27,7 @@ Unlike the untyped ancestral recombination graph, lineages here are typed and th
 ## Depends on
 
 - [Coalescent with recombination: ancestral-material state space and generator](../coalescent-with-recombination-ancestral-material.md)
-- [The neutral K-allele Wright–Fisher semigroup on the simplex by multinomial duality](../../../population-genetics/diffusion-theory/wright-fisher-semigroup-and-moment-duality/neutral-k-allele-semigroup-on-the-simplex-via-mu.md)
+- [The neutral K-allele Wright–Fisher semigroup on the simplex by multinomial duality](../../../population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-semigroup-and-moment-duality/neutral-k-allele-semigroup-on-the-simplex-via-mu.md)
 
 ## Expansion
 

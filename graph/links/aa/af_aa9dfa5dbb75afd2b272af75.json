@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/check-bits.md"}], "id": "af_aa9dfa5dbb75afd2b272af75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Coding.FixedLengthCRCFrames.checkBits"}}]}

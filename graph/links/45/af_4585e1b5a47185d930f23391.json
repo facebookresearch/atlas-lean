@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/closure-properties-and-constructions/capped-nfa-run-vector/push.md"}], "id": "af_4585e1b5a47185d930f23391", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RunThreshold.push"}}]}

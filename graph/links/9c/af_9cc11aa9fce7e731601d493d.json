@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/satisfies-of-agree.md"}], "id": "af_9cc11aa9fce7e731601d493d", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.Tseitin.satisfies_of_agree"}}]}

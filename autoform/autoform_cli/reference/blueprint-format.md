@@ -17,8 +17,8 @@ Unplaced leaves appear under “Other statements”, unplaced module catalogs un
 contents; large inventories belong in coverage, and a detailed container
 introduces its mathematics in prose and places statements under headings.
 
-An article's [annotation](links.md) in `blueprint/links/`, which `autoform links
-set` writes, records its checked facts, and the page its mathematics:
+An article's [annotation](links.md) in `blueprint/links/` records its checked
+facts, and the page its mathematics:
 
 ```markdown
 # Separating hyperplane theorem
@@ -149,8 +149,9 @@ Render omits the hidden directory from the site and the publication hash.
 
 ## Assertions and derived status
 
-An article asserts only facts a human or agent verified, recorded by
-`links set`; the last four keys are settings, kept in frontmatter:
+An article asserts only facts a human or agent verified, recorded in its
+annotation ([Annotations](links.md)); the last four keys are settings, kept in
+frontmatter:
 
 | Key | Meaning |
 | --- | --- |
@@ -166,7 +167,7 @@ An article asserts only facts a human or agent verified, recorded by
 | `not_ready: true` | Needs more blueprint work before it can be attempted. |
 | `lean: Ns.decl` | Declaration name(s) that discharge the article. On a target recording `statement: formalized`, the first takes its progress credit, and `audit` warns `duplicate-lean-target` when another target takes credit for the same declaration (see [Warnings](validation-and-audit.md#warnings)). |
 | `discussion: 42` | Issue number or URL where the article is being discussed. |
-| `article_id: af_...` | Durable identity, `af_` plus 24 lowercase hex digits; `autoform work` requires it on unfinished formalizable leaves, `review record` on the article it records, and `review prepare`, `review check`, and `render --review` on every Lean-mapped article but a module catalog. |
+| `article_id: af_...` | Durable identity, `af_` plus 24 lowercase hex digits; `autoform work` requires it on unfinished formalizable leaves. |
 | `review_approved: sha256:<64 hex>` | The hash of the complete review surface someone approved for this article. It shows that surface is unchanged, not who approved it. |
 | `open_statements: allowed` | Project policy, valid only in `roadmap/README.md`: a theorem's statement may land with a `sorry` proof (see [Open statements](open-statements.md#open-statements)). Absent or `forbidden` keeps the strict policy. |
 | `published: false` | Folder setting, valid only in the `README.md` of a folder below `roadmap/` or `sources/`. Render leaves the folder out of the site and of the publication hash. Below `roadmap/`, `check` and `audit` validate the folder and everything in it, no link on a published roadmap article may point into it, whether a dependency, a source or prose, and `audit` and render reject coverage evidence that points into it. Any other link into the folder keeps only its text, with a warning; below `sources/`, `check` and render also warn about a setting there that does not parse or takes no effect. A folder inside an unpublished one is unpublished too, whatever its own README says. |

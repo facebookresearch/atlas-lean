@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/scalar-gaussian-channel/input-feasible-zero.md"}], "id": "af_2cf7644b382391de2bb55b45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.AWGNCapacityValue.inputFeasible_zero"}}]}

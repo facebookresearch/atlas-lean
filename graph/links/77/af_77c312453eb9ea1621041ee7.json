@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/reimer-inequality/reimer-butterfly-mono-refute/refute-w-nonneg.md"}], "id": "af_77c312453eb9ea1621041ee7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.refuteW_nonneg"}}]}

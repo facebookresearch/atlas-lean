@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/small-acyclic-complexes/exists-small-bounded-above-acyclic-subco.md"}], "id": "af_9034ed1b825f4e5af34333ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.exists_small_boundedAbove_acyclic_subcomplex"}}]}

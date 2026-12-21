@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/single-peaked-skew-saddles/interval-security.md"}], "id": "af_f811ed4449242cb2b7865755", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SkewPureSaddles.interval_security"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/probabilistic-oracle-programs/run-probabilistic-oracle-bind.md"}], "id": "af_a705e5b4421e70c96a2775f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.runProbabilisticOracle_bind"}}]}

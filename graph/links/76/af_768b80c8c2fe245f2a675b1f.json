@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/norm-exp-step-sub-sub-smul-field-le.md"}], "id": "af_768b80c8c2fe245f2a675b1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.ReplicatorExpStep.norm_expStep_sub_sub_smul_field_le"}}]}

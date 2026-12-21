@@ -4,7 +4,8 @@ Let $R_q = \mathbb{Z}_q[X]/(X^n + 1)$. For a module matrix $\mathbf{A} \in R_q^{
 
 ## Depends on
 
-- [The negacyclic ring $\mathbb{Z}_q[X]/(X^n+1)$](negacyclic-ring.md)
+- [The negacyclic ring](../negacyclic-ring.md)
+- [Coefficient vectors in the negacyclic ring](../mk-sum-monomial-eq-iff.md)
 - [The short integer solution problem (SIS)](short-integer-solution-problem.md)
 
 ## Sources

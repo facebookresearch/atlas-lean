@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/roots-of-p-adic-polynomials/strassmann-zero-bound.md"}], "id": "af_459baf81d4921e425e0290d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Padic.strassmann_zero_bound"}}]}

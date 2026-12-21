@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/is-feasible-rule-menu-iff.md"}], "id": "af_f8cca74c9f81a6e68791d18a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerCertificate.isFeasibleRule_menu_iff"}}]}

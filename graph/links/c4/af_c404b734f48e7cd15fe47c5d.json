@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/rule.md"}], "id": "af_c404b734f48e7cd15fe47c5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.PushdownSaturation.Rule"}}]}

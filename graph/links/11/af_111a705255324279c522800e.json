@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/saddle-quadratic-form-neg.md"}], "id": "af_111a705255324279c522800e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.saddle_quadratic_form_neg"}}]}

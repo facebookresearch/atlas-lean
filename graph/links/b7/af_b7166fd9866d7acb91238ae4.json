@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/random-coverings-of-the-circle/open-arc.md"}], "id": "af_b7166fd9866d7acb91238ae4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.RandomArcCoveringErdosProblem526Wanted.openArc"}}]}

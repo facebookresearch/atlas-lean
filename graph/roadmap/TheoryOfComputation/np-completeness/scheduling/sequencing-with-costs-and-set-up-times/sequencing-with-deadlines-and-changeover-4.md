@@ -16,7 +16,7 @@ The proof has two independent parts: [SEQUENCING WITH DEADLINES AND CHANGEOVER C
 - [SEQUENCING WITH DEADLINES AND CHANGEOVER COSTS belongs to NP](sequencing-with-deadlines-and-changeover-4-2.md)
 - [SAT reduces to SEQUENCING WITH DEADLINES AND CHANGEOVER COSTS](sat-dec-poly-many-one-red-sequencing-wit.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fields-electromagnetism/electromagnetic-fields-and-waves/ohm-s-law-for-a-uniform-conductor/conductance.md"}], "id": "af_4ad085f1186e9d8eff89cdc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.UniformOhmicBar.conductance"}}]}

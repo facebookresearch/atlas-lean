@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/linear-time-string-transforms-on-the-word-ram/last-column-ranks.md"}], "id": "af_6f0ff2b249922eb8218684a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.BWT.lastColumnRanks"}}]}

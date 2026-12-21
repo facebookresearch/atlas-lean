@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/groves-payment-truthful.md"}], "id": "af_97aaeef53a7fdc16042e9048", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.MaximalInRange.IsMaximalInRange.grovesPayment_truthful"}}]}

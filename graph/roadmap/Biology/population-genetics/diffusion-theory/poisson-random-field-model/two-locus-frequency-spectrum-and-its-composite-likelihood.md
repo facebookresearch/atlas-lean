@@ -21,7 +21,7 @@ If $\tilde M$ is the model spectrum at $\theta = 1$, the maximum-likelihood muta
 ## Depends on
 
 - [Linkage disequilibrium of a two-locus gamete law](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
-- [Multinomial mass function](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial-real.md)
+- [Multinomial mass function](../../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial-real.md)
 - [Poisson law as a probability measure](../../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure.md)
 
 ## Remarks

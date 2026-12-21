@@ -41,10 +41,10 @@ convergence in $\mu$-measure, and the bounded convergence theorem gives the limi
 
 ## Proof depends on
 
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - [The Dirichlet integral](../../../../Analysis/special-functions/elementary-transcendental-functions/sine-integral/tendsto-sine-integral-at-top.md)
 - [Convergence in probability via subsequential a.s. convergence](../../../convergence-of-measures/convergence-in-probability/convergence-in-probability-iff-subsequen.md)
-- [Bounded convergence theorem](../../../../MeasureTheory/integration/bounded-convergence-theorem/tendsto-integral-of-bounded-convergence.md)
+- [Bounded convergence theorem](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/bounded-convergence-theorem/tendsto-integral-of-bounded-convergence.md)
 - [Additivity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
 - [Homogeneity of the integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md)
 - [Continuous maps are Borel measurable](../../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/continuous-maps-are-borel-measurable/borel-measurable.md)

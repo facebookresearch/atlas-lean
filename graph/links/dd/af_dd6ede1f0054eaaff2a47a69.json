@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/advanced-type-systems/gradual-typing/the-gradually-typed-lambda-calculus.md"}], "id": "af_dd6ede1f0054eaaff2a47a69", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.GradualTyping.HasType"}}]}

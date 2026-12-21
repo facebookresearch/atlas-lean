@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/kesten-crossing-decay/kcd-local-one-arm.md"}], "id": "af_145fb4d2cfb0fbe7f5029a99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.kcd_localOneArm"}}]}

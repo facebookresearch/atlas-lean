@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/uniform-convergence/translated-peaks/lipschitz-with-translated-peak.md"}], "id": "af_38b8c970d05ae3c68bfaa781", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Real.lipschitzWith_translatedPeak"}}]}

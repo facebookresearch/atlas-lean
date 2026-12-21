@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/sampled-coordinate-pruning/sample-prob.md"}], "id": "af_8d879b2ccc24f6516fd7bcf5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.SampledPruning.sampleProb"}}]}

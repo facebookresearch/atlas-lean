@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/subgroup-embedding/block-lattices-of-groups/eval-block-sup.md"}], "id": "af_6306520dc722a7898bc02ccc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.BlockLatticeVarietyKourovka11Problem93Wanted.LatticeTerm.evalBlock_sup"}}]}

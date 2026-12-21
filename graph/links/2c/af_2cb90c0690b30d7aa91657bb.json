@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/localizing-the-favored-mutation-in-a-sweep/inserted-score-of-mem.md"}], "id": "af_2cb90c0690b30d7aa91657bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.SelectionScan.ISAFE.insertedScore_of_mem"}}]}

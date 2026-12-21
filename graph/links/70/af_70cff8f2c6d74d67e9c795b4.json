@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/chinese-wall-policy/exists-granted-transition-of-empty-row.md"}], "id": "af_70cff8f2c6d74d67e9c795b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.AccessControl.ChineseWall.exists_granted_transition_of_empty_row"}}]}

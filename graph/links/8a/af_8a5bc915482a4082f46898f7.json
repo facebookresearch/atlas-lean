@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/fjord-interior-disconnected/iwc-right-pocket-step.md"}], "id": "af_8a5bc915482a4082f46898f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.iwc_rightPocket_step"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/parametrized-additive-cochains/codegeneracy-apply.md"}], "id": "af_3fa8bd5f8312a61a6423a7e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.SimplicialCochains.codegeneracy_apply"}}]}

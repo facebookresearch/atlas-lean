@@ -14,6 +14,6 @@
 
 ## Related topics
 
-- [Fingerprinting with irreducible polynomials](../../../FieldTheory/finite-fields/fingerprinting-with-irreducible-polynomials/README.md):
+- [Fingerprinting with irreducible polynomials](../../../FieldTheory/finite-fields/polynomials-over-finite-fields/fingerprinting-with-irreducible-polynomials/README.md):
   Rabin's fingerprints modulo a random irreducible polynomial over GF(2), with the counting bound
   behind their error probability.

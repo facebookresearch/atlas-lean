@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/g-del-s-completeness-theorem/realize-term-model-iff.md"}], "id": "af_f7ec628d26e2493ebc7d722b", "object": [{"location": {"declaration": "Cslib.Logic.FOL.realize_termModel_iff"}}]}

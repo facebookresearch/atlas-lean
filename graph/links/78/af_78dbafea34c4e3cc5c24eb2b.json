@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-specification/label-of-formulas-iff.md"}], "id": "af_78dbafea34c4e3cc5c24eb2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.KripkeStructure.label_ofFormulas_iff"}}]}

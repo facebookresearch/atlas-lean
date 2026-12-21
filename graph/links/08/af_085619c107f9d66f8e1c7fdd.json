@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/milne-five-torsion-curve-at-thirteen.md"}], "id": "af_085619c107f9d66f8e1c7fdd", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.milne_five_torsion_curve_at_thirteen"}}]}
