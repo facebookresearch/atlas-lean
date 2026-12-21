@@ -56,13 +56,4 @@ bounded certificate checkable in polynomial time. -/
 public theorem_wanted maximumFixedLengthDisjointPaths_mem_NP :
     maximumFixedLengthDisjointPathsDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MAXIMUM FIXED-LENGTH DISJOINT PATHS.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [ND42]; Itai, Perl and Shiloach
-(1982). -/
-public theorem_wanted satDec_polyManyOneRed_maximumFixedLengthDisjointPaths :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec maximumFixedLengthDisjointPathsDec
-
 end MetaMathlibExt.Complexity.NPComplete.MaximumFixedLengthDisjointPaths
