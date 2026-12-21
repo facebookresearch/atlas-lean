@@ -5,3 +5,4 @@
 - [Range-basis expansions of a finite-rank operator and its adjoint](range-basis-expansions-of-an-operator-and-its-adjoint.md)
 - [Compact operators are norm limits of finite-rank operators](exists-tendsto-finite-rank-approx.md)
 - [Strong convergence after a compact factor](strong-convergence-after-a-compact-factor/README.md)
+- [Operator-norm convergence of Heisenberg averages for compact operators](operator-norm-averaging-of-compact-observables.md)
