@@ -101,8 +101,8 @@ Sources:
   [§4.1.3, Lemma 4.15, pp. 89–90](https://people.seas.harvard.edu/~salil/pseudorandomness/expanders.pdf#page=10),
   states the bound for two vertex sets of one $D$-regular digraph on $N$ vertices whose
   random-walk matrix has norm at most $\lambda$ on vectors orthogonal to the uniform one. The
-  dart-bijection form follows from it by identifying the two sides through a bijection. Equal
-  side sizes and the case of empty sides ($N=0$) are proved here.
+  dart-bijection form follows from it by identifying the two sides through a bijection. The case
+  of empty sides ($N=0$) is proved here.
 - S. Hoory, N. Linial and A. Wigderson, *Expander graphs and their applications*, §2.4,
   Lemma 2.5, p. 454. -/
 public theorem expander_mixing {D : ℕ} (hD : 1 ≤ D) (B : L × Fin D ≃ R × Fin D) :
