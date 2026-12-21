@@ -40,4 +40,8 @@ A good expansion links:
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §5.2.B, “Laplace transform”, (5.2.B.7), printed p. 193, for the right-half-plane convention of the Laplace transform.
 
-The main result is derived here.
+
+
+- J. R. Partington, *Nearly Invariant Subspaces and their Applications*, Cambridge University Press (2026), Chapter 1, §1.1: (1.3), p. 4, gives the half-plane Paley–Wiener map and its norm; (1.8)–(1.9), p. 5, identify the evaluation kernel and give the kernel for a closed subspace by orthogonal projection. These supply the unconstrained case.
+
+The projected kernel for the prescribed zeros with multiplicity, the resulting constrained maximum and its extremizers are computed here.
