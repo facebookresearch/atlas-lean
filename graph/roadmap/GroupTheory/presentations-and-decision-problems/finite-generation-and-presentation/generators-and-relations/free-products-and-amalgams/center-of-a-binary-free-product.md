@@ -13,4 +13,4 @@ Let $G$ and $H$ be groups, each containing an element other than its identity. I
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*, Chapter 1](https://pi.math.cornell.edu/~hatcher/AT/ATch1.pdf), Cambridge University Press (2002), §1.2, Exercise 1, p. 52; also used in Example 1.24, p. 48.
+- Allen Hatcher, [*Algebraic Topology*, Chapter 1](https://pi.math.cornell.edu/~hatcher/AT/ATch1.pdf), Cambridge University Press (2002), §1.2. The result is posed in the first clause of Exercise 1, p. 52, and used in Example 1.24, p. 48.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionary-dynamics-and-revision-protocols/convex-simplex-interior.md"}], "id": "af_66b117885c1365395bbb0f1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PerturbedBestResponse.convex_simplexInterior"}}]}

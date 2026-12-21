@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-quarantine-and-vaccination-with-distributed-delay/params.md"}], "id": "af_1dc793f72e63be13e3da3601", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MemoryDrivenSVQI.Params"}}]}

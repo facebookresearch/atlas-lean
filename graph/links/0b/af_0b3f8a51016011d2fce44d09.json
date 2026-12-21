@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/stirling-bell-eulerian/generalized-stirling-numbers/stirling-matrices/sum-range-choose-succ-mul.md"}], "id": "af_0b3f8a51016011d2fce44d09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sum_range_choose_succ_mul"}}]}

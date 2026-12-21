@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/adic-derived-contracts/derived-adjunction.md"}], "id": "af_ac2367d9b1ff0b40ff6b7f7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AdicDerivedContracts.DerivedAdjunction"}}]}

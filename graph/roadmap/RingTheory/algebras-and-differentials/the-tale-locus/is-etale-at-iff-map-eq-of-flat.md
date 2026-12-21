@@ -9,7 +9,7 @@ and (6), for a flat morphism.
 
 ## Remarks
 
-The source's version, condition (6) of the lemma: "The local ring map $\mathcal{O}_{S, s} \to \mathcal{O}_{X, x}$ is flat, we have $\mathfrak m_s\mathcal{O}_{X, x} = \mathfrak m_x$ and the field extension $\kappa(x)/\kappa(s)$ is finite separable", for a morphism $f \colon X \to S$ locally of finite presentation, $x \in X$ and $s = f(x)$.
+The source's version, condition (6) of the lemma: $\mathcal{O}_{S, s} \to \mathcal{O}_{X, x}$ is a flat local ring map, $\mathfrak m_s\mathcal{O}_{X, x} = \mathfrak m_x$, and $\kappa(x)/\kappa(s)$ is a finite separable field extension, for a morphism $f \colon X \to S$ locally of finite presentation, $x \in X$ and $s = f(x)$.
 
 ## Expansion
 

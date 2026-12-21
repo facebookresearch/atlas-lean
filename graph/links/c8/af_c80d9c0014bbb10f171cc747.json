@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/quantity-calculus-and-dimensionless-groups/rescale-transitive.md"}], "id": "af_c80d9c0014bbb10f171cc747", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.QuantityCalculus.rescale_transitive"}}]}

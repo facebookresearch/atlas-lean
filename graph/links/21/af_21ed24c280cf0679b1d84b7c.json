@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/largest-and-smallest-eigenvalues/l2-op-norm-eq-max-real-root-charpoly.md"}], "id": "af_21ed24c280cf0679b1d84b7c", "object": [{"location": {"declaration": "Matrix.PosSemidef.l2_opNorm_eq_maxRealRoot_charpoly"}}]}

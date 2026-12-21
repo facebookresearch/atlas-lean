@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/parity-compression/parity-row-compress-linear-eq-padded-ent.md"}], "id": "af_ac37ea91d99b7ee666870a07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.parityRowCompressLinear_eq_padded_entry"}}]}

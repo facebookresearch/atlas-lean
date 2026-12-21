@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/weighted-projective-space-simplices/weight-lcm-eq-multiset-lcm.md"}], "id": "af_52521d8b1c7df79e47b16326", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.weightLcm_eq_multiset_lcm"}}]}

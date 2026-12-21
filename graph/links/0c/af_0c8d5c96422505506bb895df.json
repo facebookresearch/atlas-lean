@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/base-excited-oscillator/base-excited-plant.md"}], "id": "af_0c8d5c96422505506bb895df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RelativeOscillator.baseExcitedPlant"}}]}

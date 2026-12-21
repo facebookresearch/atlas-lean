@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/total-domination/is-total-dominating-set.md"}], "id": "af_82cbdcd28751a044102003ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsTotalDominatingSet"}}]}

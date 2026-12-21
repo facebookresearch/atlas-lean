@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/localization-of-categories/coaugmented-localization/precomp-unit-bijective.md"}], "id": "af_2c09760fc468b98841d6751e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.CoaugmentedLocalization.precomp_unit_bijective"}}]}

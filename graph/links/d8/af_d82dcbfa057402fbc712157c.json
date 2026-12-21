@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/birthday-bound/collision-game.md"}], "id": "af_d82dcbfa057402fbc712157c", "object": [{"location": {"declaration": "Cslib.Crypto.Birthday.collisionGame"}}]}

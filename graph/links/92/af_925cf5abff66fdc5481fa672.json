@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/guarded-darcy-friction-loss-and-its-dissipated-p/power-law-friction-darcy-factor-pos.md"}], "id": "af_925cf5abff66fdc5481fa672", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PipeFrictionPorts.powerLawFriction_darcyFactor_pos"}}]}

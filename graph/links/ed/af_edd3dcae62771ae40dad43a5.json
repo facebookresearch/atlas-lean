@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/complexity-of-the-permanent/card-perfect-matchings-mod-two.md"}], "id": "af_edd3dcae62771ae40dad43a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.PermanentCounting.card_perfect_matchings_mod_two"}}]}

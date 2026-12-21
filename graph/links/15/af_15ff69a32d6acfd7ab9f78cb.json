@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/counting-partitions/bounds-on-the-partition-function/card-monotone.md"}], "id": "af_15ff69a32d6acfd7ab9f78cb", "object": [{"location": {"declaration": "Nat.Partition.card_monotone"}}]}

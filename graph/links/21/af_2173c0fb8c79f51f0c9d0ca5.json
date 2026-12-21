@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/boolean-circuits/eval-snoc-line-last.md"}], "id": "af_2173c0fb8c79f51f0c9d0ca5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.Circuit.eval_snocLine_last"}}]}

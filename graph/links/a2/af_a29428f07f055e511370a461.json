@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/generator-basis-cover/source-simplex.md"}], "id": "af_a29428f07f055e511370a461", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.GeneratorBasis.sourceSimplex"}}]}

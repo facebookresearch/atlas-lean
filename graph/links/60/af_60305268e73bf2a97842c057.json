@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/allelic-imbalance-overdispersion/sum-mul-pooled-mass.md"}], "id": "af_60305268e73bf2a97842c057", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.AllelicImbalance.sum_mul_pooledMass"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/adsorption-equilibria-in-porous-solids/langmuir-coverage-zero.md"}], "id": "af_20f7dc1166b0bf991541106e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Adsorption.LangmuirIsotherm.langmuirCoverage_zero"}}]}

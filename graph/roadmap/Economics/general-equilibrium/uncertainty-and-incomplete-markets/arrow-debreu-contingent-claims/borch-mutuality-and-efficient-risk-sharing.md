@@ -19,6 +19,7 @@ Consider the one-period [contingent-commodity exchange economy](date-event-tree-
 
 ## Depends on
 
+- [Date-event contingent-commodity exchange economy](date-event-tree-and-contingent-commodities.md)
 - [Arrow–Debreu contingent-claims equilibrium](arrow-debreu-contingent-claims-equilibrium.md)
 - [Pareto efficient allocation](../../first-welfare-theorem/is-pareto-efficient.md)
 
@@ -27,7 +28,7 @@ Consider the one-period [contingent-commodity exchange economy](date-event-tree-
 - [Arrow–Debreu contingent-claims equilibrium](arrow-debreu-contingent-claims-equilibrium.md)
 - [Walrasian equilibrium allocations are Pareto efficient](../../first-welfare-theorem/is-pareto-efficient-of-is-walrasian-equi.md)
 - [Equilibrium with transfers under the cheaper-bundle condition](../../second-welfare-theorem/is-equilibrium-with-transfers-of-cheaper.md)
-- [Karush–Kuhn–Tucker conditions for inequality constraints](../../../../Analysis/convex-analysis-and-variations/karush-kuhn-tucker-inequality.md)
+- [Karush–Kuhn–Tucker conditions for inequality constraints](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/karush-kuhn-tucker-inequality.md)
 
 ## Sources
 

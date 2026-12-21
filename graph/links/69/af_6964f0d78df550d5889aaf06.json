@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-linear-array-time-of-vector.md"}], "id": "af_6964f0d78df550d5889aaf06", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftLinearArray_time_of_vector"}}]}

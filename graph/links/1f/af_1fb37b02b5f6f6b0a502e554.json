@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pairing-cell-reader/rank-cell-dim.md"}], "id": "af_1fb37b02b5f6f6b0a502e554", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Subcomplex.PairingCore.rankCell_dim"}}]}

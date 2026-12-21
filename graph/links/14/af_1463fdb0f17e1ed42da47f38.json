@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/limits-of-diagrams/colimit-hom-family-functions/cocone-desc-legs-function.md"}], "id": "af_1463fdb0f17e1ed42da47f38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.ColimitHomFamily.coconeDesc_legs_function"}}]}

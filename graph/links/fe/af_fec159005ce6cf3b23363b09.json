@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/majorization-bounds-for-sums-of-convex-functions/sum-sq-le-sq-mul-floor-add-fract-sq.md"}], "id": "af_fec159005ce6cf3b23363b09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.sum_sq_le_sq_mul_floor_add_fract_sq"}}]}

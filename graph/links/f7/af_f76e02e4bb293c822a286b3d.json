@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/s-union-diff-chain-ne-univ.md"}], "id": "af_f76e02e4bb293c822a286b3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.SplitExamples.FiniteSets.sUnion_diff_chain_ne_univ"}}]}

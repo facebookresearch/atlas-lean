@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/seidel-switching-and-two-graphs/is-two-graph.md"}], "id": "af_4a6dc1f172dedeb6474fa279", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.IsTwoGraph"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/potential-outcomes-and-causal-identification/inverse-probability-weighting-equals-standardization.md"}], "id": "af_eb720a3de0b4d42a2936cd61", "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.integral_ipw_eq_sum_standardized"}}]}

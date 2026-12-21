@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/chain-complex-augmentation-homology/augmentation-kernel-map.md"}], "id": "af_57c55b62b5574685214a58d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.augmentationKernelMap"}}]}

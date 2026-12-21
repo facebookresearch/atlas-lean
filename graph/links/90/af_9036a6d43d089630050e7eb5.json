@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/ball-tree/dist-sq-comm.md"}], "id": "af_9036a6d43d089630050e7eb5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BallTree.distSq_comm"}}]}

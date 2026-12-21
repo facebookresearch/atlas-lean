@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/ramp.md"}], "id": "af_27437b24f73d6cc737614fcb", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.FiniteElement1D.ramp"}}]}

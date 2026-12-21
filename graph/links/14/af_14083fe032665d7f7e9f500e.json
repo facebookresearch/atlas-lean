@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/thompson-s-construction/card-state.md"}], "id": "af_14083fe032665d7f7e9f500e", "object": [{"location": {"declaration": "Cslib.Automata.Thompson.card_state"}}]}

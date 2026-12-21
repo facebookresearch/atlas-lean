@@ -2,7 +2,7 @@
 
 A sample of ten readings and a sample of ten thousand can have the same parent distribution but very different maxima. These three lessons ask what is exact for a fixed sample, what survives a change of scale, and what can be inferred from a high threshold.
 
-**Before starting.** You need a first course in probability: [cumulative distribution functions](../properties-of-distribution-functions/distribution-function-properties.md), [mutual independence](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md), conditional probability, and the elementary exponential limit $(1+t/n)^n\to e^t$ for fixed real $t$. No density estimation or measure theory is required.
+**Before starting.** You need a first course in probability: [cumulative distribution functions](../properties-of-distribution-functions/distribution-function-properties.md), [mutual independence](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md), conditional probability, and the elementary exponential limit $(1+t/n)^n\to e^t$ for fixed real $t$. No density estimation or measure theory is required.
 
 ## Three lessons
 

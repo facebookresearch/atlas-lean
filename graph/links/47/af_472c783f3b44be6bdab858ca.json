@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/common-scalar-annihilators/annihilator-tuple-le-right.md"}], "id": "af_472c783f3b44be6bdab858ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.annihilator_tuple_le_right"}}]}

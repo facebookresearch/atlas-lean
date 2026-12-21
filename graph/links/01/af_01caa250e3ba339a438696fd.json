@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/realizability-of-specifications-over-infinite.md"}], "id": "af_01caa250e3ba339a438696fd", "object": [{"location": {"declaration": "Cslib.Games.OmegaRealizabilityWanted.omega_realizability_iff"}}]}

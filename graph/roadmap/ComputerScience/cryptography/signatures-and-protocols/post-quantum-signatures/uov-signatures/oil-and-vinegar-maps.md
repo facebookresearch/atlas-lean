@@ -1,13 +1,23 @@
 # Oil-and-vinegar quadratic maps and the UOV trapdoor
 
-Let $\mathbb{F}$ be a finite field and $n = v + o$ with $v$ *vinegar* and $o$ *oil* variables. A homogeneous *oil-and-vinegar* quadratic polynomial in $x = (x_V, x_O)$ is one with no oil–oil monomials, $f(x) = \sum_{i, j \le v} \alpha_{ij} x_i x_j + \sum_{i \le v < j} \beta_{ij} x_i x_j$. The UOV *central map* is $\mathcal{F} = (f_1, \dots, f_o)$ with independent such polynomials, and the *public map* is $\mathcal{P} = \mathcal{F} \circ T$ for a uniform invertible linear map $T$ of $\mathbb{F}^n$. Its *secret subspace* is $\mathcal{O} = T^{-1}(\{x_V = 0\})$. In UOV version 3.0 the oil subspace is the column space of $\binom{\mathbf{O}}{I_o}$ for $\mathbf{O} \in \mathbb{F}^{v \times o}$, and each public polynomial is given by an upper-triangular block matrix $\begin{pmatrix} P^{(1)} & P^{(2)} \\ 0 & P^{(3)} \end{pmatrix}$. The fields are $\mathbb{F}_{16} = \mathbb{F}_2[X]/(X^4 + X + 1)$ and $\mathbb{F}_{256} = \mathbb{F}_2[X]/(X^8 + X^4 + X^3 + X + 1)$.
+Let $F$ be a finite field with decidable equality, let $v,o$ be nonnegative integers and put $n=v+o$. Write $x=(x_V,x_O)\in F^n$ with $v$ vinegar coordinates and $o$ oil coordinates. An oil-and-vinegar polynomial is homogeneous of degree two with no oil–oil monomial: every term with nonzero coefficient contains a vinegar variable. This includes the zero polynomial.
+
+For the original UOV construction, key generation draws $f_1,\ldots,f_o$ independently and uniformly from these polynomials over $F$. Independently, it draws a matrix $T$ uniformly from the invertible $n\times n$ matrices over $F$. The central map is $\mathcal{F}(x)=(f_1(x),\ldots,f_o(x))$. The output is the public map $\mathcal{P}:F^n\to F^o$, $\mathcal{P}(x)=\mathcal{F}(Tx)$, paired with the secret key $((f_1,\ldots,f_o),T)$.
+
+This definition allows empty coordinate blocks: for $v=0$ the only choice for each polynomial is zero, and for $o=0$ the tuple of polynomials is empty.
 
 ## Remarks
 
-The source's claims beyond the statement above. Beullens and coauthors generate the public key as "a sequence of multivariate quadratic polynomials $p_1, \dots, p_m$ that vanish on the oil space $\mathcal{O}$ determined by $\mathbf{O}$", and write: "Here, $\mathrm{Upper}(M)$ denotes the unique upper-triangular matrix $M'$ such that the difference $M' - M$ is alternating" (Section 3.1, "About the public key", p. 12). These are [The UOV public map vanishes on its secret subspace](../public-map-eq-zero-and-finrank-secret-su.md) and [Uniqueness of the UOV 3.0 matrix $P^{(3)}$](../exists-unique-block-triangular-eq-zero-o.md).
+Other pages state these related results.
 
-See also [Oil-and-vinegar polynomials vanish on the oil subspace](../eval-eq-zero-of-mem-oil-subspace.md).
+- [Oil-and-vinegar polynomials in coordinates](../is-oil-vinegar-iff.md)
+- [Oil-and-vinegar polynomials vanish on the oil subspace](../eval-eq-zero-of-mem-oil-subspace.md)
+- [The UOV public map vanishes on its secret subspace](../public-map-eq-zero-and-finrank-secret-su.md)
+- [The UOV 3.0 oil space is a secret subspace](../oil-space-eq-secret-subspace-and-finrank.md)
+- [The UOV 3.0 matrix $P^{(3)}$](../eq-zero-on-oil-space-iff-eq-upper.md)
+- [Uniqueness of the UOV 3.0 matrix $P^{(3)}$](../exists-unique-block-triangular-eq-zero-o.md)
+- [The fields of UOV 3.0](../irreducible-and-nat-card-f16-f256.md)
 
 ## Sources
 
-- Ward Beullens et al., "UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and Supporting Documentation", Version 3.0, 2026.
+- W. Beullens et al., [*UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and Supporting Documentation*](https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/UOV_Specification_R3.pdf), version 3.0, 30 August 2026. Section 2.1, p. 7 and Section 2.3, pp. 9–10 (Figure 1) give the finite field, polynomials and original key generation for $m=o$ and $n>2m$. The definition here allows arbitrary $v,o$. For the related pages, see Section 3.1, pp. 11–12 for the original secret subspace and the version 3.0 column space, upper-triangular public matrices and $\mathrm{Upper}$ operation, and Section 3.3, p. 19 for the two fields.
