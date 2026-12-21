@@ -20,9 +20,11 @@ namespace ReflectedScan
 The orientation bit selects which high bit is listed first. The inner forward half always
 starts with the all-false suffix; its last suffix is the first of the reflected half.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §4.2, Example 4.6, p. 78, <https://theory.cs.princeton.edu/complexity/book.pdf>. This
-gives a concrete alternative order for the source's assignment enumeration. -/
+This gives a concrete alternative order for the assignment enumeration in Arora and Barak's
+Example 4.6.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, §4.2, Example 4.6, p. 78)][arora2007complexity]. -/
 def rows : Nat → Bool → List (List Bool)
   | 0,_ => [[]] | n+1,b => (rows n false).map (b::·) ++ (rows n true).map ((!b)::·)
 
@@ -30,9 +32,10 @@ def rows : Nat → Bool → List (List Bool)
 The result gives the last bit and the total count including the transition from the
 supplied initial bit to the first observed bit. The empty scan leaves both unchanged.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §4.2, Example 4.6, p. 78, <https://theory.cs.princeton.edu/complexity/book.pdf>. This
-provides per-coordinate accounting for the reflected order. -/
+This scan provides per-coordinate accounting for the reflected order of `rows`.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, §4.2, Example 4.6, p. 78)][arora2007complexity]. -/
 def scan (x : Bool) : List Bool → Bool × Nat
   | [] => (x,0)
   | a::s => let p := scan a s; (p.1,(x ^^ a).toNat+p.2)
@@ -43,10 +46,11 @@ adds one flip precisely when it differs from the first listed bit. The last list
 the complement of the initial high bit for coordinate zero, and false for the other
 coordinates. No transition closing the list back to its beginning is counted.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §4.2, Example 4.6, p. 78, <https://theory.cs.princeton.edu/complexity/book.pdf>. The
-text cycles through all assignments but does not specify this ordering or these coordinate
-counts. Here the counts follow from the matching reflected boundary. -/
+Arora and Barak's Example 4.6 cycles through all assignments but does not specify this ordering
+or these coordinate counts. Here the counts follow from the matching reflected boundary.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, §4.2, Example 4.6, p. 78)][arora2007complexity]. -/
 theorem profile (n : Nat) (b : Bool) :
     (rows n b).Nodup ∧ (∀ w, w ∈ rows n b ↔ w.length=n) ∧
     ∀ j<n, ∀ x, scan x ((rows n b).map (fun w => w[j]?.getD false))=
