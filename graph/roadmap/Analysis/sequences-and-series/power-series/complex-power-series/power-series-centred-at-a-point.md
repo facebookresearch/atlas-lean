@@ -12,6 +12,10 @@ in the complex variable $z$: its terms are the functions $z \mapsto c_k (z - z_0
 
 - [Convergence of a series in order](../../convergence/riemann-rearrangement-theorem/ordered-has-sum.md): convergence of the real series of absolute values through its partial sums.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, §2.3.2 (pp. 41–42) for the centred series and absolute convergence; the finite geometric sum in Proposition 2.3.1 (p. 41) starts with $1$, including at zero.
