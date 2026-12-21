@@ -30,8 +30,7 @@ public import WantedExt.Complexity.NPComplete.ExternalMacroDataCompressionWanted
 
 namespace MetaMathlibExt.Complexity.NPComplete.InternalMacroDataCompression
 
-open ExternalMacroDataCompression (ExternalMacroDataCompressionInstance MacroSymbol IsOver
-  pointerCount ReplaceStep WellFormed)
+open ExternalMacroDataCompression (ExternalMacroDataCompressionInstance WellFormed)
 
 /-!
 # INTERNAL MACRO DATA COMPRESSION is NP-complete
@@ -61,15 +60,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some string `C` over `Σ ∪ {p₁, …, p_|s|}` with `|C| + (h - 1) · (pointer occurrences in C)
-≤ B`, and substrings `σ p` of `C` for the pointers, such that repeated replacement leads from `C`
-to `s`. -/
-def InternalMacroDataCompressionFeasible (i : ExternalMacroDataCompressionInstance) : Prop :=
-  ∃ C : List MacroSymbol, IsOver i.1 i.2.1.length C ∧
-    C.length + (i.2.2.1 - 1) * pointerCount C ≤ i.2.2.2 ∧
-    ∃ σ : ℕ → List MacroSymbol, (∀ p < i.2.1.length, σ p <:+: C) ∧
-      Relation.ReflTransGen (ReplaceStep σ) C (i.2.1.map Sum.inl)
 
 open Classical in
 /-- INTERNAL MACRO DATA COMPRESSION as a decision problem over bitstrings. -/

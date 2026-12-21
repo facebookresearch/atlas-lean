@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-fields/tail-specification/ts-is-ergodic-of-extreme.md"}], "id": "af_a305e679a00a351338a7f18d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.ts_isErgodic_of_extreme"}}]}

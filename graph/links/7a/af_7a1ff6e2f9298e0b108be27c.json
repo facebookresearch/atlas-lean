@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/age-of-infection-and-renewal-models/age-of-infection-mckendrick-von-foerster-models/slab-end.md"}], "id": "af_7a1ff6e2f9298e0b108be27c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.AgeStructuredSIRVaccination.slabEnd"}}]}

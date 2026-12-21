@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/interlacing-families-and-ramanujan-lifts/matching-polynomial-eq-charpoly.md"}], "id": "af_3ace905cdbb0d2cf03754129", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsAcyclic.matchingPolynomial_eq_charpoly"}}]}

@@ -16,7 +16,7 @@ Write $A_t=\lambda\int_0^t H_s^2\,ds$, the predictable quadratic variation of $M
 
 - [Predictable integrals against a compensated Poisson process](compensated-poisson-integral.md)
 - [Doob's finite-horizon maximal inequality](../martingales/doob-s-maximal-inequalities/doob-sq-maximal-ineq.md)
-- [First Borel–Cantelli lemma](../foundations/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
+- [First Borel–Cantelli lemma](../foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
 - [Divergence of renewal epochs](../point-processes/renewal-processes/ae-tendsto-arrival-time.md)
 
 ## Sources

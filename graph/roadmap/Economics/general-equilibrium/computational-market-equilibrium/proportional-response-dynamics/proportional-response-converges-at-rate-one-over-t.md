@@ -30,8 +30,8 @@ because $\sum_{i,j} b^\star_{ij} \log b^\star_{ij} \le 0$ and $-\sum_i B_i \log 
 - [Log-sum inequality](../../../../InformationTheory/information-inequalities/sum-mul-log-sum-div-sum-le-sum-mul-log-d.md)
 - [The Bregman divergence of the entropy is the Kullback–Leibler divergence](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-descent/bregman-entropy-eq.md)
 - [Three-point identity for Bregman divergences](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-descent/bregman-three-point.md)
-- [Optimality criterion for convex problems](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)
-- [First-order condition for convexity](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+- [Optimality criterion for convex problems](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)
+- [First-order condition for convexity](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
 
 ## Sources
 

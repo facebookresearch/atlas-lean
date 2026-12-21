@@ -17,7 +17,7 @@ Here the bracket takes the Taylor coefficient at $t=0$ with $y$ fixed. For $k=d$
 ## Depends on
 
 - [Mixed coordinates for transverse divisors](mixed-coordinates-for-transverse-divisors.md)
-- [Holomorphic Forms](../../../../../AlgebraicGeometry/not-yet-classified/holomorphic-de-rham/holomorphic-forms.md)
+- [Holomorphic Forms](../../../../../AlgebraicGeometry/hodge-theory/holomorphic-de-rham/holomorphic-forms.md)
 
 ## Proof depends on
 

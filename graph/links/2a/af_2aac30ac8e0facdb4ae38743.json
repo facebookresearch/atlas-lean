@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consistent-cuts/global-time.md"}], "id": "af_2aac30ac8e0facdb4ae38743", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.ConsistentCut.globalTime"}}]}

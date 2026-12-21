@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fenwick-tree/size-eq-length-of-valid.md"}], "id": "af_f74930ce740b8d0cbc6a456d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FenwickTree.size_eq_length_of_valid"}}]}

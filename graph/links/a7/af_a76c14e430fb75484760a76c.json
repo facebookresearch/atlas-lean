@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/g-bel-sequences/gobel-sequence-log-series-sub-correction.md"}], "id": "af_a76c14e430fb75484760a76c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.gobelSequence_log_series_sub_correction_series"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/chapman-kolmogorov-equations/forward-vec-congr.md"}], "id": "af_bb531497bd56801a3fa860f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.InhomogeneousPathSums.forwardVec_congr"}}]}

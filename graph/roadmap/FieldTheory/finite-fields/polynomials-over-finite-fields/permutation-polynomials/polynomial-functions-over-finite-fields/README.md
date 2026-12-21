@@ -13,7 +13,7 @@ Whether a univariate polynomial permutes a finite field is a question about its 
 ## Representing value tables
 
 - [Dimension of the reduced polynomial space over a finite field](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Finite/Polynomial.lean#L206 "MvPolynomial.finrank_R")
-- [Low-degree extensions with individual degree |H| - 1](../../../../../InformationTheory/error-correcting-codes/reed-muller-codes-and-local-decoding/low-degree-extension-individual-degree.md)
+- [Low-degree extensions with individual degree |H| - 1](../../../../../InformationTheory/error-correcting-codes/local-testing-and-decoding/reed-muller-codes-and-local-decoding/low-degree-extension-individual-degree.md)
 - [A reduced polynomial vanishing on the whole field grid is zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Finite/Polynomial.lean#L220 "MvPolynomial.eq_zero_of_eval_eq_zero")
 
 ## Related articles

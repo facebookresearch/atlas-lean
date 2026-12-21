@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/set-partitions-of-a-given-type/mem-disjoint-families-of-type.md"}], "id": "af_2d2c1853fcff896d5afa2fa0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.mem_disjointFamiliesOfType"}}]}

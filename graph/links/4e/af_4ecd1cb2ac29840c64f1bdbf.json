@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-with-shared-services/part-06/expose-minimum.md"}], "id": "af_4ecd1cb2ac29840c64f1bdbf", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Runtime.GuardedFrontier.expose_minimum"}}]}

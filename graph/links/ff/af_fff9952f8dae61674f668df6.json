@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/malaria-and-parasitic-transmission-models/schistosomiasis-transmission-models/lyapunov-stable.md"}], "id": "af_fff9952f8dae61674f668df6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SchistosomiasisCycle.LyapunovStable"}}]}

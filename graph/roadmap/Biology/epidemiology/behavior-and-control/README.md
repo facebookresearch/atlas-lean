@@ -14,8 +14,7 @@ Epidemic models coupled to human behavior and interventions: behavioral feedback
 - [Vector-borne transmission with protective behaviour](vector-borne-transmission-with-protective-behaviour/README.md)
 - [Kinetic crowd evacuation with contagion](kinetic-crowd-evacuation-with-contagion/README.md)
 - [Adaptive-contact SAIS on multilayer networks](adaptive-contact-sais-on-multilayer-networks/README.md)
-- [COVID-19 vaccine hesitancy model](covid-19-vaccine-hesitancy-model/README.md)
-- [Carrier epidemic model with information-dependent vaccination](carrier-epidemic-model-with-information-dependent-vaccination/README.md)
+- [Vaccination strategies and optimal control of epidemics](vaccination-strategies-and-optimal-control/README.md)
 - [Behavioral quarantine and vaccination with distributed delay](behavioral-quarantine-and-vaccination-with-distributed-delay/README.md)
 - [Delayed HIV/AIDS model with education campaigns](delayed-hiv-aids-model-with-education-campaigns/README.md)
 

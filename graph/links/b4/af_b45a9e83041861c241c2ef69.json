@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/dividend-discount-model/finite-dividend-discount.md"}], "id": "af_b45a9e83041861c241c2ef69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.FiniteDividendDiscount.finiteDividendDiscount"}}]}

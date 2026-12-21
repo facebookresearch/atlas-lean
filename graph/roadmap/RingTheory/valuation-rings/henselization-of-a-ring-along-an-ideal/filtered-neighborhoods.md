@@ -6,16 +6,16 @@ Let $(A,I)$ be a pair and let $\mathcal N(A,I)$ consist of étale $A$-algebras i
 
 - [Étale neighborhoods that preserve the quotient by the ideal](etale-neighborhoods.md)
 - [Maps of rings with chosen ideals](maps-of-pairs.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Category](../../../CategoryTheory/categories-and-functors/category.md)
 
 ## Proof depends on
 
 - [Étale neighborhoods that preserve the quotient by the ideal](etale-neighborhoods.md)
-- [Universal-property criterion for a pushout square of algebras](../../algebras-and-differentials/is-pushout-of-forall-exists-unique-alg-h.md)
+- [Universal-property criterion for a pushout square of algebras](../../algebras-and-differentials/tensor-products-and-base-change-of-algebras/is-pushout-of-forall-exists-unique-alg-h.md)
 - [Scalar extension and restriction of commutative algebras](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/extend-restrict-scalars-adj.md)
-- [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-morphism-of-schemes.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Expansion
 

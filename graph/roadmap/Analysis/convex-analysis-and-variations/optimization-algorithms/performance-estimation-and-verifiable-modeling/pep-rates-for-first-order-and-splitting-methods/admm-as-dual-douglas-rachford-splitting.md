@@ -24,13 +24,13 @@ satisfy the exact Douglas–Rachford update $w^{k+1} = T_{\text{DR}}(w^k) = w^k 
 
 - [Douglas–Rachford splitting operator](douglas-rachford-splitting-definition.md)
 - [Convergence of ADMM](../../alternating-direction-method-of-multipliers/admm-residual-and-objective-convergence.md)
-- [Fenchel duality in finite dimensions](../../../fenchel-moreau-theorem/fenchel-duality-in-finite-dimensions.md)
+- [Fenchel duality in finite dimensions](../../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-duality-in-finite-dimensions.md)
 
 ## Proof depends on
 
 - [Douglas–Rachford splitting operator](douglas-rachford-splitting-definition.md)
-- [Fenchel duality in finite dimensions](../../../fenchel-moreau-theorem/fenchel-duality-in-finite-dimensions.md)
-- [Moreau decomposition](../../../moreau-decomposition/moreau-decomposition.md)
+- [Fenchel duality in finite dimensions](../../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-duality-in-finite-dimensions.md)
+- [Moreau decomposition](../../../projections-regularization-and-variational-inequalities/moreau-decomposition/moreau-decomposition.md)
 
 ## Sources
 

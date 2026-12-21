@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/age-of-infection-and-renewal-models/age-of-infection-mckendrick-von-foerster-models/params-2.md"}], "id": "af_d768db71eebff7ac362bde97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ImmunityAgeReinfection.Params"}}]}

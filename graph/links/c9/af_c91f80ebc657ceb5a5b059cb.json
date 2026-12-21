@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/multivariable-calculus/the-smooth-envelope-theorem/value-function.md"}], "id": "af_c91f80ebc657ceb5a5b059cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Envelope.valueFunction"}}]}

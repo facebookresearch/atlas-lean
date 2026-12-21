@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/age-of-infection-and-renewal-models/age-of-infection-mckendrick-von-foerster-models/immune-rate.md"}], "id": "af_b6b412d9b45fcab0ab70a7c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ImmuneStatusSIRS.immuneRate"}}]}

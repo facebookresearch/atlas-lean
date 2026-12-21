@@ -17,6 +17,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts.graph import check_mathgraph_map as checker
+from scripts.graph import fragments
 from scripts.graph import generate_wiki as wiki
 from scripts.graph import sync_wiki as sync
 
@@ -74,7 +75,8 @@ class Fixture(unittest.TestCase):
         vault = self.tmp / "graph"
         for one in (patch.object(wiki, "ROOT", self.tmp), patch.object(wiki, "VAULT", vault),
                     patch.object(wiki, "ROADMAP", vault / "roadmap"),
-                    patch.object(wiki, "TAXONOMY", self.tmp / "scripts" / "taxonomy.json"),
+                    patch.object(wiki, "TAXONOMY", vault / "taxonomy.json"),
+                    patch.object(wiki, "PLACEMENTS", vault / "taxonomy"),
                     patch.object(sync, "LINKS", vault / "links"),
                     patch.object(checker, "MAP", self.tmp / "scripts" / "mathgraph-map.jsonl")):
             one.start()
@@ -91,11 +93,20 @@ class Fixture(unittest.TestCase):
         return path
 
     def annotate(self, path: str, **fields) -> None:
-        links = sync.links_file(wiki.ROADMAP / path)
-        links.parent.mkdir(parents=True, exist_ok=True)
-        row = {"subject": [{"type": "generic", "uri": f"../roadmap/{path}"}], **fields}
-        with links.open("a") as handle:
-            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        """The row of the page *path*, with *fields*, written as its own file."""
+        self.rewrite({"subject": [{"type": "generic", "uri": f"../roadmap/{path}"}], **fields})
+
+    def rewrite(self, *rows: dict) -> None:
+        """Each of *rows* written as its own file, in place of the row of its article id
+        (sync_wiki.write_annotations)."""
+        sync.write_annotations({sync.row_file(row["id"]): [row] for row in rows})
+
+    def write_rows(self, rows: list[dict]) -> None:
+        """The wiki's rows replaced by *rows*."""
+        for folder in sync.LINKS.iterdir():
+            if folder.is_dir():
+                shutil.rmtree(folder)
+        self.rewrite(*rows)
 
     def imported(self, key: str, sketch: str | None = None, pending: list | None = None,
                  mathlib: dict | None = None, folder: str = "graph") -> dict:
@@ -167,14 +178,24 @@ class Fixture(unittest.TestCase):
         self.git("commit", "-q", "--allow-empty", "-m", "base")
         return self.git("rev-parse", "HEAD")
 
-    def rows(self, subject: str = "Algebra") -> list[dict]:
-        return [json.loads(line) for line in (sync.LINKS / f"{subject}.jsonl").read_text().splitlines()]
+    def rows(self) -> list[dict]:
+        """Every row of the wiki, as the sync reads them."""
+        return [row for rows in sync.read_annotations().values() for row in rows]
 
     def row_of(self, page: str) -> dict:
         return next(row for row in self.rows() if row["subject"][0]["uri"] == f"../roadmap/{page}")
 
     def mapped(self) -> list[dict]:
         return [json.loads(line) for line in checker.MAP.read_text().splitlines()]
+
+
+def refusal(text: str) -> str:
+    """Why fragments.strict_loads refuses *text*."""
+    try:
+        fragments.strict_loads(text)
+    except ValueError as error:
+        return str(error)
+    raise AssertionError(f"{text} is strict JSON")
 
 
 class Map(Fixture):
@@ -213,6 +234,10 @@ class Map(Fixture):
             "a value ending in a line break": ([checker.map_line({**alpha, "revision": REVISION + "\n"})],
                                                f"{line} 1: revision: '{REVISION}\\n' does not match"),
             "a line that is not JSON": (["{not json"], f"{line} 1: not a JSON object"),
+            # No strict JSON, in the words of the one strict reader, fragments.strict_loads.
+            **{name: ([text], f"{line} 1: not a JSON object: {refusal(text)}") for name, text in (
+                ("a key given twice", checker.map_line(alpha)[:-1] + ', "key": "alpha"}'),
+                ("NaN", checker.map_line(alpha)[:-1] + ', "x": NaN}'))},
             "no final line break": ([checker.map_line(alpha)], f"{line} 1: the map does not end in a line break"),
             "its own key pending": ([checker.map_line({**alpha, "pending": [missing("p-group"), missing("alpha")]})],
                                     f"{line} 1: pending/1: alpha is the row itself"),
@@ -369,15 +394,14 @@ class AppendedLines(Fixture):
     def where(self, base: str, number: int = 1, key: str = "alpha") -> str:
         return f"scripts/mathgraph-map.jsonl line {number} ({key}), appended since {base}"
 
-    def appended(self) -> tuple[str, dict, Path, str]:
+    def appended(self) -> tuple[str, dict, list[dict]]:
         """The fixture committed, then a result imported with a sketch and a pending prerequisite: the base commit, the
-        map's line, the links file and the links file's text."""
+        map's line and the wiki's rows."""
         base = self.commit()
         line = self.imported("alpha", sketch="It follows.", pending=[missing("p-group")])
         code, out, err = self.check_map("--base", base)
         self.assertEqual((code, err), (0, ""))
-        links = sync.LINKS / "Algebra.jsonl"
-        return base, line, links, links.read_text()
+        return base, line, self.rows()
 
     def test_a_line_for_no_page_or_for_a_page_the_base_has(self) -> None:
         base = self.commit()
@@ -393,7 +417,7 @@ class AppendedLines(Fixture):
                          f"in the tree of {base} already, so this change did not add it", "--base", base)
 
     def test_a_line_whose_digests_seed_or_pending_list_differ_from_its_page(self) -> None:
-        base, line, _, _ = self.appended()
+        base, line, _ = self.appended()
         where, other = self.where(base), digest("another statement")
         cases = {
             "statement": ({**line, "statement_sha256": other},
@@ -425,36 +449,31 @@ class AppendedLines(Fixture):
         self.map_refused(f"{where}: graph/roadmap/Algebra/groups/alpha.md is a symbolic link", "--base", base)
 
     def test_a_line_whose_page_has_no_matching_annotation(self) -> None:
-        base, line, links, text = self.appended()
+        base, line, rows = self.appended()
         where = self.where(base)
-        rows = [json.loads(entry) for entry in text.splitlines()]
         mine = next(row for row in rows if row["subject"][0]["uri"].endswith("/alpha.md"))
         other_seed = {**mine["extensions"][sync.OWN]["seed"], "revision": "e" * 40}
-
-        def with_rows(*replaced: dict) -> str:
-            return "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in replaced)
-
         cases = {
-            "another seed": (with_rows(*[row if row is not mine else
-                                         {**mine, "extensions": {**mine["extensions"],
-                                                                 sync.OWN: {**mine["extensions"][sync.OWN],
-                                                                            "seed": other_seed}}} for row in rows]),
+            "another seed": ([row if row is not mine else
+                              {**mine, "extensions": {**mine["extensions"],
+                                                      sync.OWN: {**mine["extensions"][sync.OWN], "seed": other_seed}}}
+                              for row in rows],
                              f"{where}: the seed of its page's annotation is {json.dumps(other_seed)}, not the line's "
                              f"{json.dumps(mine['extensions'][sync.OWN]['seed'])}"),
-            "another id": (with_rows(*[row if row is not mine else {**mine, "id": "af_" + "0" * 24} for row in rows]),
-                           f"{where}: its page's annotation id is \"af_{'0' * 24}\", not {mine['id']}, which the line's "
-                           "seed gives"),
-            "no annotation": (with_rows(*[row for row in rows if row is not mine]),
+            "another id": ([row if row is not mine else {**mine, "id": "af_" + "d" * 24} for row in rows],
+                           f"{where}: its page's annotation id is \"af_{'d' * 24}\", not {mine['id']}, which the "
+                           "line's seed gives"),
+            "no annotation": ([row for row in rows if row is not mine],
                               f"{where}: its page graph/roadmap/Algebra/groups/alpha.md has no annotation"),
-            "two annotations": (text + with_rows(mine),
+            "two annotations": ([*rows, {**mine, "id": "af_" + "e" * 24}],
                                 f"{where}: its page graph/roadmap/Algebra/groups/alpha.md has more than one "
                                 "annotation row"),
         }
         for name, (written, message) in cases.items():
             with self.subTest(name):
-                links.write_text(written)
+                self.write_rows(written)
                 self.map_refused(message, "--base", base)
-        links.write_text(text)
+        self.write_rows(rows)
         self.assertEqual(self.check_map("--base", base)[0], 0)
 
     def test_lines_of_the_base_map_are_never_checked_against_the_pages(self) -> None:
@@ -463,12 +482,43 @@ class AppendedLines(Fixture):
         self.imported("alpha")
         base = self.commit()
         self.imported("beta")
-        links = sync.LINKS / "Algebra.jsonl"
         (wiki.ROADMAP / "Algebra/groups/alpha.md").unlink()
-        links.write_text("".join(entry + "\n" for entry in links.read_text().splitlines() if "/alpha.md" not in entry))
+        self.write_rows([row for row in self.rows() if not row["subject"][0]["uri"].endswith("/alpha.md")])
         code, out, err = self.check_map("--base", base)
         self.assertEqual((code, err), (0, ""))
         self.assertIn(f"the 1 lines of the map at {base} are its first, unchanged, and 1 are appended", out)
+
+    def test_the_rows_are_read_in_either_layout(self) -> None:
+        # Before the cutover the rows were in a links file a subject (scripts/graph/fragments.py), which the check
+        # reads alike.
+        base, line, rows = self.appended()
+        for folder in [path for path in sync.LINKS.iterdir() if path.is_dir()]:
+            shutil.rmtree(folder)
+        for name, text in fragments.legacy_links(rows).items():
+            self.write(f"graph/links/{name}", text)
+        self.assertEqual(sorted(self.rows(), key=lambda row: row["id"]), sorted(rows, key=lambda row: row["id"]))
+        code, out, err = self.check_map("--base", base)
+        self.assertEqual((code, err), (0, ""))
+        self.write_map(checker.map_line({**line, "pending": []}))
+        self.map_refused(f"{self.where(base)}: its pending list is not that of its page's annotation", "--base", base)
+
+    def test_a_symbolic_link_among_the_rows_or_the_placements_stops_the_check(self) -> None:
+        # The files the importer read are read through no link (input_problems): a row's own file, or a placement's,
+        # that is one stops the check before it reads a row.
+        base, line, rows = self.appended()
+        row = sync.row_file(rows[0]["id"])
+        text = row.read_text()
+        row.unlink()
+        row.symlink_to(self.write("elsewhere.json", text))
+        self.map_refused(f"{row.relative_to(self.tmp).as_posix()} is a symbolic link; the check reads no path through "
+                         "one", "--base", base)
+        row.unlink()
+        row.write_text(text)
+        self.assertEqual(self.check_map("--base", base)[0], 0)
+        placement = wiki.PLACEMENTS / "MathlibExt" / "Algebra" / "Groups.json"
+        placement.parent.mkdir(parents=True)
+        placement.symlink_to(self.write("placement.json", '{"title": "Groups", "to": "Algebra/groups"}\n'))
+        self.map_refused("graph/taxonomy/MathlibExt/Algebra/Groups.json is a symbolic link", "--base", base)
 
 
 SQRT_TWO = {"declaration": "irrational_sqrt_two", "module": "Mathlib.NumberTheory.Real.Irrational"}
@@ -502,13 +552,10 @@ class MathlibLines(Fixture):
     def test_a_declaration_has_one_page_whoever_credits_it(self) -> None:
         # A page that credits the name as a declaration of this project is a claimant as much as a Mathlib-credited
         # one.
-        links = sync.LINKS / "Algebra.jsonl"
         cosets = self.row_of("Algebra/groups/cosets.md")
         base = self.commit()
         self.imported("sqrt-two-irrational", mathlib=SQRT_TWO)
-        after = links.read_text()
-        links.write_text(after.replace(json.dumps(cosets, ensure_ascii=False), json.dumps(
-            {**cosets, "object": [{"location": {"declaration": "irrational_sqrt_two"}}]}, ensure_ascii=False), 1))
+        self.rewrite({**cosets, "object": [{"location": {"declaration": "irrational_sqrt_two"}}]})
         self.assertEqual(sync.page_owner(self.row_of("Algebra/groups/cosets.md")), ("atlas", "irrational_sqrt_two", None))
         self.map_refused(f"scripts/mathgraph-map.jsonl line 1 (sqrt-two-irrational), appended since {base}: "
                          "graph/roadmap/Algebra/groups/cosets.md credits irrational_sqrt_two as a declaration of "
@@ -550,9 +597,7 @@ class MathlibLines(Fixture):
         self.imported("sqrt-two-irrational", mathlib=SQRT_TWO)
         self.imported("alpha")
         self.assertEqual(self.check_map("--base", base)[0], 0)
-        links = sync.LINKS / "Algebra.jsonl"
-        text = links.read_text()
-        rows = [json.loads(entry) for entry in text.splitlines()]
+        rows = self.rows()
         mine = self.row_of("Algebra/groups/sqrt-two-irrational.md")
         planned_row = self.row_of("Algebra/groups/alpha.md")
 
@@ -576,16 +621,15 @@ class MathlibLines(Fixture):
                  f"{where(2, 'alpha')}: its page's annotation credits the Mathlib declaration irrational_sqrt_two in "
                  "Mathlib.NumberTheory.Real.Irrational, as sync_wiki reads it, not no declaration")):
             with self.subTest(name):
-                links.write_text("".join(json.dumps(new if row == old else row, ensure_ascii=False) + "\n"
-                                         for row in rows))
+                self.write_rows([new if row == old else row for row in rows])
                 self.map_refused(message, "--base", base)
         # Another page that credits the same declaration, which sync_wiki refuses: a declaration has one page.
         cosets = self.row_of("Algebra/groups/cosets.md")
-        links.write_text("".join(json.dumps({**cosets, "object": mine["object"], "extensions": {
-            "org.autoform": {"mathlib": True}}} if row == cosets else row, ensure_ascii=False) + "\n" for row in rows))
+        self.write_rows([{**cosets, "object": mine["object"], "extensions": {"org.autoform": {"mathlib": True}}}
+                         if row == cosets else row for row in rows])
         self.map_refused(f"{where(1, 'sqrt-two-irrational')}: graph/roadmap/Algebra/groups/cosets.md credits "
                          "irrational_sqrt_two to Mathlib too; a declaration has one page", "--base", base)
-        links.write_text(text)
+        self.write_rows(rows)
         self.write("lake-manifest.json", json.dumps({"version": 7, "packages": [{"name": "mathlib", "rev": "f" * 40}]}))
         self.map_refused(f"{where(1, 'sqrt-two-irrational')}: mathlib/rev is {MATHLIB_REV}, not the Mathlib revision "
                          f"lake-manifest.json pins: {'f' * 40}", "--base", base)

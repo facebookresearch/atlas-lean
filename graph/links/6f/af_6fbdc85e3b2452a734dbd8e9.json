@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/age-of-infection-and-renewal-models/age-of-infection-mckendrick-von-foerster-models/boost-gain.md"}], "id": "af_6fbdc85e3b2452a734dbd8e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ImmuneStatusSIRS.boostGain"}}]}

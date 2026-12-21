@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/vaccination-and-optimal-control/quarantine-and-hospitalization-intervention-models/first-integral.md"}], "id": "af_df191cd570532aa8c913ce37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SIRICUViability.firstIntegral"}}]}

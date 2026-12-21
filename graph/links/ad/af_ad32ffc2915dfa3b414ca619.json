@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/online-mechanism-design/period-law.md"}], "id": "af_ad32ffc2915dfa3b414ca619", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DynamicPivotWanted.periodLaw"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/vaccination-and-optimal-control/prep-spillover-sensitivity-analysis/with-prep-self.md"}], "id": "af_dabddcb940bff2c0e338e608", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.PrEPSpilloverSensitivity.withPrep_self"}}]}

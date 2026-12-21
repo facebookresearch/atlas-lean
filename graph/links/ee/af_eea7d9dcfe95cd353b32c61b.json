@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/age-of-infection-and-renewal-models/age-of-infection-mckendrick-von-foerster-models/is-nonneg.md"}], "id": "af_eea7d9dcfe95cd353b32c61b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ImmuneStatusSIRS.IsNonneg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/discrete-gauss-bonnet-formula-for-polyominoes/euler-char-singleton.md"}], "id": "af_53bfc31a50f849715b9a82d9", "object": [{"location": {"declaration": "StatMech.Onsager.CellEuler.eulerChar_singleton"}}]}

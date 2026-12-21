@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/critical-infusion-rate-in-saturable-elimination/tendsto-at-top-critical.md"}], "id": "af_09e958c86f25df3279d9a178", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.SaturableEliminationBoundary.tendsto_atTop_critical"}}]}

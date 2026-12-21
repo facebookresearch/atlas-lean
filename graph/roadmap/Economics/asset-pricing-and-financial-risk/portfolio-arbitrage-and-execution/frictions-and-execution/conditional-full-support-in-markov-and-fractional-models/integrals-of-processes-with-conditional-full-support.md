@@ -1,6 +1,6 @@
 # Integrals of processes with conditional full support
 
-Let $(X_t)_{t \in [0, T]}$ be a real continuous adapted process such that for every $t \in [0, T)$ the support of a [regular conditional distribution](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md) of $X|_{[t, T]}$ given $\mathcal F_t$ is almost surely the set $C_{X_t}[t, T]$ of all real continuous paths on $[t, T]$ starting at $X_t$. Then:
+Let $(X_t)_{t \in [0, T]}$ be a real continuous adapted process such that for every $t \in [0, T)$ the support of a [regular conditional distribution](../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md) of $X|_{[t, T]}$ given $\mathcal F_t$ is almost surely the set $C_{X_t}[t, T]$ of all real continuous paths on $[t, T]$ starting at $X_t$. Then:
 
 1. $Y_t = \int_0^t X_s\, ds$ satisfies the same condition;
 2. $S_t = \exp(Y_t)$ has [conditional full support](../consistent-price-systems-and-face-lifting/conditional-full-support.md) and continuously differentiable paths.
@@ -8,11 +8,11 @@ Let $(X_t)_{t \in [0, T]}$ be a real continuous adapted process such that for ev
 ## Depends on
 
 - [Conditional full support and consistent price systems](../consistent-price-systems-and-face-lifting/conditional-full-support.md)
-- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 
 ## Proof depends on
 
-- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 
 ## Expansion
 

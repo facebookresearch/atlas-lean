@@ -2,6 +2,8 @@
 
 Classical inequalities for sums, sequences, means and integrals of real or complex numbers: Hardy, Hilbert, Carleman, Wirtinger, Opial, Landau–Kolmogorov, Hermite–Hadamard, Kantorovich and Popoviciu, power-sum and elementary log/exp bounds; inequalities stated with Sobolev norms go to Function spaces, eigenvalue inequalities to Operator theory.
 
+- [Hölder conjugate exponents](h-lder-conjugate-exponents/README.md)
+- [Natural powers of a weighted arithmetic mean](natural-powers-of-a-weighted-arithmetic-mean/README.md)
 - [Bernoulli's inequality](bernoulli-s-inequality/README.md)
 - [Carleman's inequality](carleman-s-inequality/README.md)
 - [Coefficient bounds for homogeneous polynomials](coefficient-bounds-for-homogeneous-polynomials/README.md)

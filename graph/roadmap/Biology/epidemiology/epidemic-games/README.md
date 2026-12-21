@@ -14,3 +14,4 @@ Population and dynamic games in which individuals choose social contact or vacci
 - [Replicator dynamics of intervention adherence](replicator-dynamics-of-intervention-adherence/README.md)
 - [Behavioral replicator dynamics of self-restraint](behavioral-replicator-dynamics-of-self-restraint/README.md)
 - [Incentive design for epidemic control](incentive-design-for-epidemic-control/README.md)
+- [A social distancing game during an epidemic](social-distancing-game/README.md)

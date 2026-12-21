@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/vaccination-and-optimal-control/prep-spillover-sensitivity-analysis/omega-of-has-deriv-at.md"}], "id": "af_11c500bf35cda85b6e235804", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MultigroupHIVPrEP.omega_of_hasDerivAt"}}]}

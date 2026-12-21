@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/lin-occ-aux-succ-none-take.md"}], "id": "af_3abfe1b5320daf84b6308679", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.PollakPartialParking.linOccAux_succ_none_take"}}]}

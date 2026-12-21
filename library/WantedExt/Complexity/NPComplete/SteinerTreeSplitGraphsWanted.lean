@@ -20,16 +20,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.SteinerTreeWanted
-public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import CSLibExt.Complexity.NPComplete.SteinerTreeSplitGraphsMemNP
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.SteinerTreeSplitGraphs
-
-open MetaMathlibExt.Complexity.NPComplete.SteinerTree (SteinerTreeInstance SteinerTreeFeasible)
 
 /-!
 # STEINER TREE IN SPLIT GRAPHS is NP-complete
@@ -47,7 +42,7 @@ NP-complete". A split graph is a graph "which can be partitioned into a clique a
 set" (same abstract): `IsSplitGraph G`, with Mathlib's `SimpleGraph.IsClique` and
 `SimpleGraph.IsIndepSet`.
 
-The instance type and the question are those of `WantedExt.Complexity.NPComplete.SteinerTreeWanted`
+The instance type and the question are those of `CSLibExt.Complexity.NPComplete.SteinerTreeDefs`
 (`SteinerTree.SteinerTreeInstance`: a vertex count, weighted edges `(u, v, w)`, the terminals `R`
 and the bound `K`; `SteinerTree.SteinerTreeFeasible`: some sublist of the edges of total weight at
 most `K` connects all terminals). The restriction is added to `WellFormed`: the parent's
@@ -61,38 +56,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP` (`steinerTreeSplitGraphs_mem_NP`) and a polynomial-time many-one reduction
-`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
-`satDec_polyManyOneRed_steinerTreeSplitGraphs`. `Cslib.Complexity.NPHard.of_polyManyOneRed`, applied
-to `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into NP-hardness, and
-`Cslib.Complexity.NPComplete.mk` combines it with membership.
+This module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`). The definitions and the membership proof
+`steinerTreeSplitGraphs_mem_NP` are in `CSLibExt.Complexity.NPComplete.SteinerTreeSplitGraphsMemNP`.
 -/
-
-/-- `G` is a split graph: some set of vertices is a clique and its complement is an independent
-set. -/
-def IsSplitGraph {V : Type*} (G : SimpleGraph V) : Prop :=
-  ∃ S : Set V, G.IsClique S ∧ G.IsIndepSet Sᶜ
-
-/-- Well-formedness of an instance: it is a well-formed STEINER TREE IN GRAPHS instance, every
-edge has weight `1`, and its graph is a connected split graph. -/
-def WellFormed (i : SteinerTreeInstance) : Prop :=
-  SteinerTree.WellFormed i ∧ (∀ e ∈ i.2.1, e.2.2 = 1) ∧
-    (SteinerTree.Graph i i.2.1).Connected ∧ IsSplitGraph (SteinerTree.Graph i i.2.1)
-
-open Classical in
-/-- STEINER TREE IN SPLIT GRAPHS as a decision problem over bitstrings. -/
-noncomputable def steinerTreeSplitGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SteinerTreeInstance) x with
-  | some i => decide (WellFormed i ∧ SteinerTreeFeasible i)
-  | none => false
-
-/-- **STEINER TREE IN SPLIT GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted steinerTreeSplitGraphs_mem_NP :
-    steinerTreeSplitGraphsDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to STEINER TREE IN SPLIT GRAPHS.** The reduction is polynomial-time and
 preserves the decision on every bit string.

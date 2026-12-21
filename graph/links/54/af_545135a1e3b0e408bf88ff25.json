@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/vector-clocks/eq-or-happens-before-of-le.md"}], "id": "af_545135a1e3b0e408bf88ff25", "object": [{"location": {"declaration": "Cslib.Distributed.VectorClock.eq_or_happensBefore_of_le"}}]}

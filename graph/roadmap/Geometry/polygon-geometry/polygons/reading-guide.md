@@ -19,7 +19,7 @@ A study progression through the quadrilateral geometry of the olympiad and class
 
 ## 4. Tangential and bicentric quadrilaterals
 
-[Pitot's theorem](tangential-and-bicentric-quadrilaterals/pitot-theorem.md), [Anne's theorem](tangential-and-bicentric-quadrilaterals/anne-theorem.md), [Newton's theorem](tangential-and-bicentric-quadrilaterals/newton-theorem-tangential-quadrilateral.md) and [Fuss's theorem](tangential-and-bicentric-quadrilaterals/fuss-theorem.md), with [Poncelet's porism](../../euclidean-geometry/circles-and-conics/poncelet-porism-circles.md) as the general closure statement.
+[Pitot's theorem](tangential-and-bicentric-quadrilaterals/pitot-theorem.md), [Anne's theorem](tangential-and-bicentric-quadrilaterals/anne-theorem.md), [Newton's theorem](tangential-and-bicentric-quadrilaterals/newton-theorem-tangential-quadrilateral.md) and [Fuss's theorem](tangential-and-bicentric-quadrilaterals/fuss-theorem.md), with [Poncelet's porism](../../euclidean-geometry/circles-and-conics/closure-of-poncelet-paths.md) as the general closure statement.
 
 ## 5. Complete quadrilaterals
 

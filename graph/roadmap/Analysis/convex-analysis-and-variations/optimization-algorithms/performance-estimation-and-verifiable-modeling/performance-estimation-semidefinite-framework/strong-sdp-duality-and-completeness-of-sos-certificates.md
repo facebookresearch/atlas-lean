@@ -17,14 +17,14 @@ Consequently, sum-of-squares combinations of the Taylor–Hendrickx–Glineur in
 - [Exactness of the PEP SDP without dimension relaxation](exactness-without-dimension-relaxation.md)
 - [Slater's condition for the primal PEP semidefinite program](slater-condition-for-pep-sdp.md)
 - [Dual PEP feasibility yields a finite sum-of-squares proof certificate](dual-pep-weak-duality-and-sos-proof-certificate.md)
-- [Weak duality and strong duality for conic programs](../../../lagrange-duality/conic-duality.md)
+- [Weak duality and strong duality for conic programs](../../../optimality-conditions-duality-and-subdifferentials/lagrange-duality/conic-duality.md)
 
 ## Proof depends on
 
 - [Exactness of the PEP SDP without dimension relaxation](exactness-without-dimension-relaxation.md)
 - [Slater's condition for the primal PEP semidefinite program](slater-condition-for-pep-sdp.md)
 - [Dual PEP feasibility yields a finite sum-of-squares proof certificate](dual-pep-weak-duality-and-sos-proof-certificate.md)
-- [Weak duality and strong duality for conic programs](../../../lagrange-duality/conic-duality.md)
+- [Weak duality and strong duality for conic programs](../../../optimality-conditions-duality-and-subdifferentials/lagrange-duality/conic-duality.md)
 
 ## Sources
 
