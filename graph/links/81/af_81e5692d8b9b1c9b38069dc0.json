@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/two-process-bakery-algorithm/step.md"}], "id": "af_81e5692d8b9b1c9b38069dc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.Bakery.step"}}]}

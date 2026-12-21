@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/determinantal-and-rayleigh-laws/marginal-apply-singleton.md"}], "id": "af_3331da2381e99d43668b181b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryCylinderLaw.marginal_apply_singleton"}}]}

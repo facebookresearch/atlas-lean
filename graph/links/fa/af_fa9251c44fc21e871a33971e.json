@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/convex-projection-inner-self.md"}], "id": "af_fa9251c44fc21e871a33971e", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.MoreauDecomposition.convexProjection_inner_self"}}]}

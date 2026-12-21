@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/is-homogeneous-det-of-row.md"}], "id": "af_8f20f6dad7a46a6915a4de7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.isHomogeneous_det_of_row"}}]}

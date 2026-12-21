@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/dynamic-information-flow/evaluation.md"}], "id": "af_a7522e6b4a2af3516ae18940", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.UniversalLabelling.Evaluation"}}]}

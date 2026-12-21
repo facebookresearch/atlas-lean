@@ -1,16 +1,11 @@
 # No mechanism is strategy-proof, individually rational and chain-efficient
 
-In [refugee matching with multidimensional knapsack constraints](refugee-matching-with-multidimensional-knapsack-constraints.md) there are markets, given by families with their sizes, localities with their capacities and priorities, and an endowment, for which no mechanism is strategy-proof, individually rational and chain-efficient. Such a market exists with a single dimension and family sizes at most $2$.
+Some refugee-matching market, with one dimension and family sizes at most $2$, admits no mechanism that is strategy-proof, individually rational and chain-efficient, and none that is strategy-proof, individually rational and Pareto-efficient.
 
-Since a Pareto-efficient matching has no Pareto-improving chain, it follows that no mechanism is strategy-proof, individually rational and Pareto-efficient in these markets.
+**Theorem.** There is a market of [refugee matching with multidimensional knapsack constraints](refugee-matching-with-multidimensional-knapsack-constraints.md) with four families, five localities, one of which is the null locality, and a single dimension, given by sizes, capacities, priorities and an endowment that meet the conditions of that model, in which every family has size at most $2$, such that:
 
-## Depends on
-
-- [Refugee matching with multidimensional knapsack constraints](refugee-matching-with-multidimensional-knapsack-constraints.md)
-
-## Proof depends on
-
-None among these pages. The source proves the theorem by a counterexample with one dimension and family sizes at most $2$, given in its online appendix.
+1. no mechanism is strategy-proof, individually rational and chain-efficient;
+2. no mechanism is strategy-proof, individually rational and Pareto-efficient, where a mechanism is *Pareto-efficient* if, for every preference profile, the matching it selects is Pareto dominated by no matching.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/two-sequence-karlin-altschul-statistics/two-expect-zip-with.md"}], "id": "af_ad46f76351a386d1fa65c2cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.TwoSequence.twoExpect_zipWith"}}]}

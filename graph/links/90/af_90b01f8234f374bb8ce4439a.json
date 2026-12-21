@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/stable-matching-structure-and-polytopes/is-blocking-pair.md"}], "id": "af_90b01f8234f374bb8ce4439a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.GraphTheory.HospitalsResidents.IsBlockingPair"}}]}

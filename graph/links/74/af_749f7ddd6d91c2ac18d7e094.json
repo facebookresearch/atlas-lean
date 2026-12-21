@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/weighted-groves-payment-unit.md"}], "id": "af_749f7ddd6d91c2ac18d7e094", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.AffineMaximizer.weightedGrovesPayment_unit"}}]}

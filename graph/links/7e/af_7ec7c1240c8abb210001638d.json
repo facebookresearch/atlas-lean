@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/star-completion/completion-star-ring.md"}], "id": "af_7ec7c1240c8abb210001638d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniformSpace.Completion.completionStarRing"}}]}

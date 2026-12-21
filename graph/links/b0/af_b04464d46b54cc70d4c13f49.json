@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/property-testing-linearity-and-dictator-tests/long-code-and-hastad-tests/is-folded.md"}], "id": "af_b04464d46b54cc70d4c13f49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LongCodeFoldedWanted.IsFolded"}}]}

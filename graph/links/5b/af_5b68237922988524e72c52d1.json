@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-cone/cone-height-eq-zero-exists-base.md"}], "id": "af_5b68237922988524e72c52d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.coneHeight_eq_zero_exists_base"}}]}

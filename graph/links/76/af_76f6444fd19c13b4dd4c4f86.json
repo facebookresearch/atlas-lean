@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/coordinate-norms-and-isometries/unit-coordinate-equiv-symm-apply.md"}], "id": "af_76f6444fd19c13b4dd4c4f86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.unitCoordinateEquiv_symm_apply"}}]}

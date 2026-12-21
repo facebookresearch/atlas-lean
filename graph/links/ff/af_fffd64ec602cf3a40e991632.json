@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/partial-semilinear-maps/of-linear-pmap-natural-comp.md"}], "id": "af_fffd64ec602cf3a40e991632", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearPMap.ofLinearPMap_naturalComp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/extract-min-cons-elements.md"}], "id": "af_ca81ff721d32f3bb434676c1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MinHeap.extractMin_cons_elements"}}]}

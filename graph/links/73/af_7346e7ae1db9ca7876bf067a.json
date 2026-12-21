@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/subcomplex-attachment-compat/exists-finite-attachment-chain-of-le-of.md"}], "id": "af_7346e7ae1db9ca7876bf067a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.boundary.exists_finite_attachment_chain_of_le_of_finite"}}]}

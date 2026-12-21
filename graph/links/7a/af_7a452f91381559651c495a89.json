@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/derived-enriched-hom/element-whisker-left.md"}], "id": "af_7a452f91381559651c495a89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ReplacementEnrichedHomMap.element_whiskerLeft"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/complex-rate-eq-zero-iff.md"}], "id": "af_497ed096636f7026458f5a73", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.MichaelisMenten.complexRate_eq_zero_iff"}}]}

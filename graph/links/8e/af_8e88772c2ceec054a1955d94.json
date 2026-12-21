@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/exit-time/link-exit-time-ne-top-iff.md"}], "id": "af_8e88772c2ceec054a1955d94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.ExitTime.linkExitTime_ne_top_iff"}}]}

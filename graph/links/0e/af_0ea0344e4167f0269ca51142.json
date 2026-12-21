@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/relative-latching-iso/relative-latching-map-initial-arrow-iso.md"}], "id": "af_0ea0344e4167f0269ca51142", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.relativeLatchingMapInitialArrowIso"}}]}
