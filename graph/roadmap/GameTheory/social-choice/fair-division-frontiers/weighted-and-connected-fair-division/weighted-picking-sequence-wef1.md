@@ -8,7 +8,7 @@ Fix agents $i, j$. Up to the moment when $i$ makes her $k$-th pick, $j$ has made
 
 ## Depends on
 
-- [Weighted envy-freeness up to one good](weighted-envy-freeness-up-to-one-good.md)
+- [Weighted envy-freeness up to one good](is-wef1.md)
 - [Pareto-optimal allocation](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-pareto-optimal.md)
 
 ## Proof depends on
