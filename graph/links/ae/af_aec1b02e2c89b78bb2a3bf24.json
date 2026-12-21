@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/sorting-by-reversals/framed-init-get-last.md"}], "id": "af_aec1b02e2c89b78bb2a3bf24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Rearrangement.SortingByReversals.framed_init_getLast"}}]}

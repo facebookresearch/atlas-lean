@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/walks-and-edge-volumes-in-arc-networks/is-arc-walk.md"}], "id": "af_8d9fc03fe81fe3bdec953d46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.ArcNetwork.IsArcWalk"}}]}

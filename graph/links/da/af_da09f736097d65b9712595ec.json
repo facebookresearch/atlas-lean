@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/quotients-by-finite-locally-free-relations/glue-aux/iso-w.md"}], "id": "af_da09f736097d65b9712595ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.GlueData.MkCore.isoW"}}]}

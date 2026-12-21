@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/donaldson-thomas-theory/stable-pairs/stable-pair-trace-models/super-trace.md"}], "id": "af_5d827e982592cc12793126df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StablePairTraceModels.superTrace"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/root-height-bound/abs-log-height.md"}], "id": "af_18cb2f4efabebcd784a3a6b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicCurve.absLogHeight"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/fibonacci-lucas-numbers/bernoulli-fibonacci-and-euler-lucas-double-sums/add-mul-fib-beta-pow-eq-sum.md"}], "id": "af_6be660f79bc2ca9cc8a86234", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.FiniteSumsFibLucasWanted.add_mul_fibBeta_pow_eq_sum"}}]}

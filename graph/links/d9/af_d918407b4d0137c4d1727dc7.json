@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/tree-shape-and-balance/tree-balance-indices/colless-index-eq.md"}], "id": "af_d918407b4d0137c4d1727dc7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree.Swap.collessIndex_eq"}}]}

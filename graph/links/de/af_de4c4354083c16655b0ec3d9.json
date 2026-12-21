@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/selection-and-dominance-in-kimura-s-fixation-pro/kimura-fixation-neg.md"}], "id": "af_de4c4354083c16655b0ec3d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Diffusion.kimuraFixation_neg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/special-primes/fermat-numbers-composite-beyond-four/conjecture-holds.md"}], "id": "af_1a676a69ecc37d5c7c812ba3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.FermatNumbersCompositeBeyondFourWanted.conjecture_holds"}}]}

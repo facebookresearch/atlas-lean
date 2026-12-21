@@ -22,8 +22,8 @@ $$
 ## Proof depends on
 
 - [Geweke time-domain linear Granger causality and instantaneous feedback](time-domain-geweke-granger-causality.md)
-- [Fischer's determinant inequality](../../../LinearAlgebra/positive-definite-matrices/fischer-s-determinant-inequality/fischer-det-from-blocks-le.md)
-- [Equality case of Fischer's inequality](../../../LinearAlgebra/positive-definite-matrices/fischer-s-determinant-inequality/fischer-det-from-blocks-eq-iff.md)
+- [Fischer's determinant inequality](../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/fischer-s-determinant-inequality/fischer-det-from-blocks-le.md)
+- [Equality case of Fischer's inequality](../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/fischer-s-determinant-inequality/fischer-det-from-blocks-eq-iff.md)
 - [Schur complement of a positive-definite block matrix is positive definite](../../../LinearAlgebra/positive-definite-matrices/positive-definiteness-of-schur-complements/schur-complement-pos-def.md)
 
 ## Sources

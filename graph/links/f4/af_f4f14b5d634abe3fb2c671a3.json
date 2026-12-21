@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/forward-dataflow-equations-and-path-values/mem-predecessors.md"}], "id": "af_f4f14b5d634abe3fb2c671a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.StaticAnalysis.mem_predecessors"}}]}

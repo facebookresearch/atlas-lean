@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/optimality-certificates-for-dc-economic-dispatch/dual-lower-bound.md"}], "id": "af_8eda6e77ceb8c859d07a308c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DCDispatchCertificate.dualLowerBound"}}]}

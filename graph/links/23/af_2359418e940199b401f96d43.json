@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/toeplitz-operators/toeplitz-operator-zero.md"}], "id": "af_2359418e940199b401f96d43", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ToeplitzOperator.toeplitzOperator_zero"}}]}

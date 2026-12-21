@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/sheaf-local-ext-scalars/scalar-end-apply.md"}], "id": "af_bf0eb4a113117cd30316e702", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.SheafLocalExtScalars.scalarEnd_apply"}}]}

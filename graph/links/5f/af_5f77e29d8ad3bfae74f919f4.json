@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/real-distributions-on-a-finite-type-from-weight/of-weights.md"}], "id": "af_5f77e29d8ad3bfae74f919f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Convexity.StdSimplex.ofWeights"}}]}

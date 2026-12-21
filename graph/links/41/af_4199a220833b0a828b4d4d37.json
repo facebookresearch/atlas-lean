@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-7-4-code/error-pos-syndrome-single.md"}], "id": "af_4199a220833b0a828b4d4d37", "object": [{"location": {"declaration": "Cslib.CodingTheory.Hamming74.errorPos_syndrome_single"}}]}

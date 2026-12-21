@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/analytical-calibration-and-inverse-prediction/expectation-ols-estimator-calibration.md"}], "id": "af_2f78b31bd4801c4bfd560113", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Calibration.expectation_olsEstimator_calibration"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/compact-riesz-representations/real-dual-jordan-2.md"}], "id": "af_5e6674227298dd2672b9577b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.realDualJordan"}}]}

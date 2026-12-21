@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/observed-move-information/matrix-game.md"}], "id": "af_6bb68cb134c153fbf99b5b8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ObservedMoveInformation.matrixGame"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/max-cut-the-random-cut-and-local-search/sum-cut-count.md"}], "id": "af_03a622d326e554f62d4f6e5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MaxCut.sum_cutCount"}}]}

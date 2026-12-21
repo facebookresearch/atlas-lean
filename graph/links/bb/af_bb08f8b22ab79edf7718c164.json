@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/perron-numbers/is-perron-number-2.md"}], "id": "af_bb08f8b22ab79edf7718c164", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsPisotNumber.isPerronNumber"}}]}

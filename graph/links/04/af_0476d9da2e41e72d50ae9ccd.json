@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/forward-prices-and-the-cost-of-carry/forward-cost-of-carry.md"}], "id": "af_0476d9da2e41e72d50ae9ccd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.ForwardCostOfCarry.forward_cost_of_carry"}}]}

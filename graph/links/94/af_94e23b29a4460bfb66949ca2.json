@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/feller-branching-diffusion/has-deriv-at-growth-zero.md"}], "id": "af_94e23b29a4460bfb66949ca2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FellerBranchingDiffusion.hasDerivAt_growth_zero"}}]}

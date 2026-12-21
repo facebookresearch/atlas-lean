@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-weakly-stable-of-is-linearly-stable.md"}], "id": "af_d6d459579f178737b8e2eb9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CoordinationReplicator.isWeaklyStable_of_isLinearlyStable"}}]}

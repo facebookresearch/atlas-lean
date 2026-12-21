@@ -1,0 +1,16 @@
+# Combinatorial link polynomials
+
+State-sum construction of the Kauffman bracket, writhe normalization, the Jones polynomial and its skein characterization, and the Kauffman-Murasugi-Thistlethwaite theorems on reduced alternating diagrams and crossing number. Builds directly on [Knot diagrams](../knot-diagrams/README.md) and [Knots, links and ambient isotopy](../knots-links-and-ambient-isotopy/README.md).
+
+- [Oriented link diagram, crossing sign, and writhe](oriented-link-diagram-and-crossing-sign.md)
+- [Reidemeister moves and Reidemeister's theorem](reidemeister-moves-and-theorem.md)
+- [Kauffman smoothing states of a link diagram](kauffman-smoothing-states.md)
+- [Kauffman bracket state-sum polynomial](kauffman-bracket-polynomial.md)
+- [Regular-isotopy invariance and framing behavior of the Kauffman bracket](kauffman-bracket-regular-isotopy-invariance.md)
+- [Ambient-isotopy invariance of the writhe-normalized Kauffman polynomial](writhe-normalized-kauffman-polynomial.md)
+- [Jones polynomial of an oriented link](jones-polynomial.md)
+- [Jones skein relation, uniqueness, and basic symmetries](jones-skein-relation-and-uniqueness.md)
+- [Reduced alternating diagrams and adequate link diagrams](reduced-alternating-diagram-and-adequate-states.md)
+- [Kauffman bracket span inequality and alternating equality](kauffman-bracket-span-bound.md)
+- [Kauffman-Murasugi-Thistlethwaite crossing-number theorem (First Tait Conjecture)](kauffman-murasugi-thistlethwaite-crossing-number-theorem.md)
+- [Writhe invariance of reduced alternating diagrams (Second Tait Conjecture)](murasugi-thistlethwaite-writhe-invariance-theorem.md)

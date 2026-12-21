@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/map-moduli-charts/source-functor.md"}], "id": "af_1cf67d6129b6aa2f37135975", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MapModuliCharts.VaryingData.sourceFunctor"}}]}

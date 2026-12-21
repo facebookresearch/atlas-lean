@@ -16,12 +16,16 @@ where $\sigma_{n+1}$ is the $(n+1)$-st singular value. If the left side exceeds 
 
 $$\Pr\big(\|C \circ Z\| \ge x\big) \le (m+n)\exp\Big(-\frac{x^2}{2\sigma^2}\Big), \qquad \sigma^2 = \max\Big(\max_i\|C_{i,:}\|^2,\ \max_j\|C_{:,j}\|^2\Big).$$
 
-With multiplicative measurement noise $\tilde x = (1 + \epsilon Z)\circ x$, to first order $\tilde A - A = \epsilon\,C_{\tilde A}\circ Z$ with $(C_{\tilde A})_{ij} = \|\nabla\phi_{ij}(\tilde x)\circ\tilde x\|$ (and likewise for $b$), which turns the singular value test into a computable $p$-value bound for $\tau = \sigma_{n+1}([\tilde A, \tilde b])$.
+In the noise model used by the test, $\tilde A-A=\epsilon C_A\circ Z_A$ and $\tilde b-b=\epsilon C_b\circ Z_b$, where $Z_A$ and $Z_b$ have the shapes of $A$ and $b$ and each array has independent standard normal entries. For fixed scales $C_A,C_b$, the Gaussian tail bound above applies to $\epsilon C_A$ and to $\epsilon C_b$.
 
 ## Proof sketch
 
-Solvability means $\mathrm{rank}[A, b] = \mathrm{rank}\,A \le n$, so $\sigma_{n+1}([A, b]) = 0$, and Weyl's inequality $|\sigma_k(X) - \sigma_k(Y)| \le \|X - Y\|$ transfers this to the observed matrix up to the perturbation size. The Hadamard-product bound is a matrix Bernstein-type inequality for Gaussian series, and combining the two noise terms by convolution yields $\Pr(\tau \ge x) \le P_1(x) + P_2(x)$ with explicit Gaussian-integral expressions. The test can only reject: it may fail to reject when $A$ is numerically rank-deficient, and is uninformative when $m \le n$. Applied to time courses, it discriminates between competing mechanisms (e.g., alternative kinetic or signalling schemes) using only the structure of their invariants.
+Solvability means $\mathrm{rank}[A, b] = \mathrm{rank}\,A \le n$, so $\sigma_{n+1}([A, b]) = 0$, and Weyl's inequality $|\sigma_k(X) - \sigma_k(Y)| \le \|X - Y\|$ transfers this to the observed matrix up to the perturbation size. The Hadamard-product bound is a matrix Bernstein-type inequality for Gaussian series. The test can only reject: it may fail to reject when $A$ is numerically rank-deficient, and is uninformative when $m \le n$. Applied to time courses, it discriminates between competing mechanisms (e.g., alternative kinetic or signalling schemes) using only the structure of their invariants.
+
+## Remarks
+
+The source's claims beyond the statement above. To choose the scales, the source considers multiplicative noise on the data: if $A_{ij}=\phi_{ij}(x)$, a first-order expansion of $\phi_{ij}$ motivates the plug-in scale $(C_A)_{ij}=\|\nabla\phi_{ij}(\tilde x)\circ\tilde x\|$, with the analogous choice for $b$ (arXiv:1603.09730v1, Section 4.1).
 
 ## Sources
 
-- Heather A. Harrington, Kenneth L. Ho and Nicolette Meshkat, "A Parameter-Free Model Comparison Test Using Differential Algebra", *Complexity* 2019 (2019), 6041981, <https://doi.org/10.1155/2019/6041981>. Preprint version: arXiv:1603.09730 (2016), Section 2.4 (model rejection using differential invariants), Section 3.2 (augmented matrix theorem) and Section 4 (noise model and Hadamard tail bounds), <https://doi.org/10.48550/arXiv.1603.09730>.
+- Heather A. Harrington, Kenneth L. Ho and Nicolette Meshkat, "A Parameter-Free Model Comparison Test Using Differential Algebra", *Complexity* 2019 (2019), 6041981, <https://doi.org/10.1155/2019/6041981>. Preprint version: arXiv:1603.09730v1 (2016), Section 2.4 (model rejection using differential invariants), Section 3.2 (augmented matrix theorem), Section 4.1 (noise model) and Theorem 4.1 (Hadamard tail bound), <https://doi.org/10.48550/arXiv.1603.09730>.

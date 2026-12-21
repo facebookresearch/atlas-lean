@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/irrationality-exponent/le-irrationality-exponent.md"}], "id": "af_88ba54b1a2c0c8d5080f7baf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LiouvilleWith.le_irrationalityExponent"}}]}

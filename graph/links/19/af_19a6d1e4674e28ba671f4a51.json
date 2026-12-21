@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/provability-logic-gl/lob-theorem.md"}], "id": "af_19a6d1e4674e28ba671f4a51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.HilbertBernaysLobStructure.lob_theorem"}}]}

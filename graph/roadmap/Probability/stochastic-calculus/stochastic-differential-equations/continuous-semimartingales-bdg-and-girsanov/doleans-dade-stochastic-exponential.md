@@ -22,7 +22,6 @@ By Itô's formula, $\mathcal{E}(M)$ is a continuous local martingale satisfying 
 - [Quadratic variation of continuous local martingales](../../../martingales/quadratic-variation-of-continuous-local-martingales/quadratic-variation-process-m-for-continuous-loc.md)
 - [Stochastic integral against a continuous local martingale](../../it-integral/stochastic-integral-against-continuous-local-mar.md)
 - [Itô's formula for continuous semimartingales with bounded derivatives](../../it-s-formula/ito-formula-for-continuous-semimartingales-bound.md)
-- [Exponential martingale for bounded integrands](../../it-s-formula/exponential-martingale-for-bounded-integrands.md)
 
 ## Sources
 

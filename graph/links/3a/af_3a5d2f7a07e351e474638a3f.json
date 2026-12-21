@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/directed-acyclic-graphs/directed-acyclic-graphs-and-topological-orders/exists-arcs-compatible-mem-gap-arcs.md"}], "id": "af_3a5d2f7a07e351e474638a3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.exists_arcsCompatible_mem_gapArcs"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/the-closed-straight-line-fragment-is-decidable/values-length.md"}], "id": "af_c7d04d73aa653bafe31788ad", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.values_length"}}]}

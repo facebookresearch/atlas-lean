@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/marking-coverage/has-lifting-property.md"}], "id": "af_847ddca704b95df95b39d202", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.MarkingSurjective.hasLiftingProperty"}}]}

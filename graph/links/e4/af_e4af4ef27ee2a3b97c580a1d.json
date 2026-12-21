@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/zhang-rot-symmetry/zrs-rot-preimage-is-increasing.md"}], "id": "af_e4af4ef27ee2a3b97c580a1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.zrs_rotPreimage_isIncreasing"}}]}

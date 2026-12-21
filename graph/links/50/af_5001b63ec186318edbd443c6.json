@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/electrical-dimensions/rc-time-constant-is-dimensionally-correc.md"}], "id": "af_5001b63ec186318edbd443c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.ElectricalDimensions.rcTimeConstant_isDimensionallyCorrect"}}]}

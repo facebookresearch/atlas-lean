@@ -1,6 +1,6 @@
 # The optimal Skorokhod embedding problem
 
-Let $\mu$ be a probability measure on $\mathbb R$ with $\int x\,d\mu = 0$ and $\int x^2\,d\mu < \infty$, and let $B$ be a [Brownian motion](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md) started at $0$ on a filtered probability space $(\Omega, \mathcal G, (\mathcal G_t)_{t \ge 0}, P)$ that also carries a uniformly distributed $\mathcal G_0$-measurable random variable independent of $B$.
+Let $\mu$ be a probability measure on $\mathbb R$ with $\int x\,d\mu = 0$ and $\int x^2\,d\mu < \infty$, and let $B$ be a [Brownian motion](../../../../Probability/stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md) started at $0$ on a filtered probability space $(\Omega, \mathcal G, (\mathcal G_t)_{t \ge 0}, P)$ that also carries a uniformly distributed $\mathcal G_0$-measurable random variable independent of $B$.
 
 - A stopping time $\tau$ *solves the Skorokhod embedding problem* (SEP) for $\mu$ if $B_\tau$ has law $\mu$ and $E[\tau] < \infty$.
 - The *stopped paths* are the pairs $(f, s)$ with $s \ge 0$ and $f : [0, s] \to \mathbb R$ continuous with $f(0) = 0$; their set $S$ carries the metric
@@ -32,7 +32,7 @@ Let $\mu$ be a probability measure on $\mathbb R$ with $\int x\,d\mu = 0$ and $\
 
 ## Depends on
 
-- [Brownian motion](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Brownian motion](../../../../Probability/stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 
 ## Sources
 
