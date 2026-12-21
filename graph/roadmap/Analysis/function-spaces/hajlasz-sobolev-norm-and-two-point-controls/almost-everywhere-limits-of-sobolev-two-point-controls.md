@@ -26,11 +26,8 @@ For fixed approximating sequences, $N$ may contain the exceptional sets of both 
 
 ## Proof depends on
 
+- [Comparison of the control norm with the Sobolev norm](comparison-of-the-control-norm-with-the-sobolev-norm.md), for both inclusions between the Sobolev and two-point-control spaces.
 - [Countable subadditivity of a measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md): the countable union of the exceptional sets is still null. At two fixed points outside this union, pass to the limit in the scalar inequality.
-
-## Expansion
-
-Attach the characterization of $W^{1,p}(\mathbb R^n)$ by an $L^p$ two-point control from Kinnunen, §5.4, Theorem 5.41.
 
 ## Sources
 
