@@ -67,8 +67,8 @@ theorem feasible_iff {X : Type*} [Finite X] (E : X → X → Prop) (u : X → �
       apply top i; apply Finset.mem_filter.mpr; exact ⟨Finset.mem_univ _,
         (Relation.ReflTransGen.single e).trans (Finset.mem_filter.mp (hit j)).2⟩
 
-/-- **Least repaired table is a reachable maximum.** Suppose the reachable-gap bound holds,
-and for each vertex $i$, $k_i$ is a reachable maximizer of the original payoff. The corrected
+/-- **Least repaired table is a reachable maximum minus $r$.** Suppose the reachable-gap bound
+holds, and for each vertex $i$, $k_i$ is a reachable maximizer of the original payoff. The corrected
 value $u_{k_i}-r$ is a repair and no other feasible repair is lower at any vertex.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
