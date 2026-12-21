@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-processes/stochastic-heat-equation-and-kpz/extended-scattering-kernel.md"}], "id": "af_f6555367584676af9d32b65f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.KPZFixedPointWanted.extendedScatteringKernel"}}]}

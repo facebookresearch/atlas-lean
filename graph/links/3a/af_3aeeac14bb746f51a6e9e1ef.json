@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/sum-flip-rate-self.md"}], "id": "af_3aeeac14bb746f51a6e9e1ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.BiasedVoterStackedLattice.sum_flipRate_self"}}]}

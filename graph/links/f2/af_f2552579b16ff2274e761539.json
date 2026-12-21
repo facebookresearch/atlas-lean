@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/hat.md"}], "id": "af_f2552579b16ff2274e761539", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.FiniteElement1D.hat"}}]}

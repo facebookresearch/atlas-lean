@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/generic-attacks-on-hash-functions/rainbow-suffix-counted.md"}], "id": "af_d2f998c2a867a7fdc2dbe1ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.RainbowTable.rainbowSuffixCounted"}}]}

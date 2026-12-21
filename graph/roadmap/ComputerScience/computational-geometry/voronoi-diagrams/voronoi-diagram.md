@@ -12,15 +12,11 @@ Mount defines, for points in $\mathbb{R}^d$:
 
 ## Remarks
 
-**The source's claims beyond the statement above.**
+**The source's claims beyond the statement above.** Mount explains why the cells of the Voronoi diagram are convex polyhedra, possibly unbounded (D. M. Mount, *CMSC 754: Computational Geometry*, Lecture 11, pp. 67–68). The points strictly nearer to a site $p_i$ than to another site $p_j$ form the open halfspace $h(p_i, p_j)$ bounded by the perpendicular bisector of $p_i$ and $p_j$, and a point $q$ lies in $V(p_i)$ exactly when it lies in $h(p_i, p_j)$ for every $j \neq i$, so
 
-> The cells of the Voronoi diagram are (possibly unbounded) convex polyhedra. To see this, observe that the set of points that are strictly closer to one site $p_i$ than to another site $p_j$ is equal to the open halfspace whose bounding hyperplane is the perpendicular bisector between $p_i$ and $p_j$. Denote this halfspace $h(p_i, p_j)$. It is easy to see that a point $q$ lies in $V(p_i)$ if and only if $q$ lies within the intersection of $h(p_i, p_j)$ for all $j \neq i$. In other words,
->
-> $$V(p_i) = \bigcap_{j \neq i} h(p_i, p_j)$$
->
-> […]. Since the intersection of convex objects is convex, $V(p_i)$ is a (possibly unbounded) convex polyhedron.
+$$V(p_i) = \bigcap_{j \neq i} h(p_i, p_j)$$
 
-— D. M. Mount, *CMSC 754: Computational Geometry*, Lecture 11, pp. 67–68.
+An intersection of convex sets is convex, hence $V(p_i)$ is a convex polyhedron, possibly unbounded.
 
 ## Related topics
 

@@ -16,7 +16,7 @@ The proof has two independent parts: [EMBEDDING BINARY TREES IN A DEFECTIVE GRID
 - [EMBEDDING BINARY TREES IN A DEFECTIVE GRID belongs to NP](binary-tree-defective-grid-embedding-mem.md)
 - [SAT reduces to EMBEDDING BINARY TREES IN A DEFECTIVE GRID](sat-dec-poly-many-one-red-binary-tree-de.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

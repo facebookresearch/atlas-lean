@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/aldous-s-tightness-criterion-and-the-functional/is-stopping-time-nat-cast-iff.md"}], "id": "af_ebd5e670b056f6b330ec00d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.isStoppingTime_natCast_iff"}}]}

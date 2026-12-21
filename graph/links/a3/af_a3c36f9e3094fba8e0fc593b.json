@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/nested-kingman-coalescent/jump-pmf-of-total-rate-eq-zero.md"}], "id": "af_a3c36f9e3094fba8e0fc593b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.NestedKingman.jumpPMF_of_totalRate_eq_zero"}}]}

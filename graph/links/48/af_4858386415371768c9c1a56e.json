@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/preservation-and-creation/parametrized-source-limits/source-pushout-hom-equiv.md"}], "id": "af_4858386415371768c9c1a56e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ParametrizedAdjunction.sourcePushoutHomEquiv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/numerical-differentiation/second-difference-quotient-error.md"}], "id": "af_387a61a309da277a04e81d67", "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.exists_centered_second_difference_eq"}}]}

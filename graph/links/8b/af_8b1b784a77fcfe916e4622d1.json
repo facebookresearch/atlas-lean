@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/local-degree/sphere-degree-eq-sum-local-degrees.md"}], "id": "af_8b1b784a77fcfe916e4622d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.sphereDegree_eq_sum_localDegrees"}}]}

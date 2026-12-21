@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/toeplitz-operators/toeplitz-slice-eq-shift-clm-pow-or-backw.md"}], "id": "af_4485cfc0f61c6413af0e70dc", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ToeplitzOperator.toeplitzSlice_eq_shiftCLM_pow_or_backwardCLM_pow"}}]}

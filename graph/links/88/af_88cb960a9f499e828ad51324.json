@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/is-stedge-cut.md"}], "id": "af_88cb960a9f499e828ad51324", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.MengerEdgeWanted.IsSTEdgeCut"}}]}

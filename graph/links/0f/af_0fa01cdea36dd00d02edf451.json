@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/truss-reduced-axial-force-eq.md"}], "id": "af_0fa01cdea36dd00d02edf451", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.truss_reduced_axialForce_eq"}}]}

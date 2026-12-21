@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/constant-sheaves/constant-of-connected-covers-iso.md"}], "id": "af_2f7e046cd91132ae43c88264", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Sheaf.constantOfConnectedCoversIso"}}]}

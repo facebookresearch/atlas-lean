@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/real-iio-eq-one-sub-accept-prob.md"}], "id": "af_b964b5b82511bbb7e96af100", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.real_Iio_eq_one_sub_acceptProb"}}]}

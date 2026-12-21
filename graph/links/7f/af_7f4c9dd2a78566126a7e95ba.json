@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/qr-factorization/diag-mul-of-is-upper-triangular.md"}], "id": "af_7f4c9dd2a78566126a7e95ba", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.QR.diag_mul_of_isUpperTriangular"}}]}

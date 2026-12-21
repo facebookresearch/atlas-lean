@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/toeplitz-generator-ensemble/card-seed-fiber.md"}], "id": "af_49713202b3ced268e87d1239", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ToeplitzEnsemble.card_seed_fiber"}}]}
