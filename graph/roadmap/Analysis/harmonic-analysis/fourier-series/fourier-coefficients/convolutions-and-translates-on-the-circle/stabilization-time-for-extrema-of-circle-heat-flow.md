@@ -16,6 +16,7 @@ then the profile has settled by $t$ and stays settled. Replacing all unknown $|a
 
 ## Depends on
 
+- [Heat kernel on the circle](heat-kernel-on-the-circle.md): convolution with this kernel gives the heat evolution of the measure.
 - [The circle $\mathbb{R}/2\pi\mathbb{Z}$](t.md)
 - [Fourier coefficients of a measure on the circle](../fourier-coefficients-of-measures-on-the-circle/fourier-coeff-measure.md): in that page's convention, $a_j=\hat\mu_{-j}$.
 
@@ -28,7 +29,7 @@ then the profile has settled by $t$ and stays settled. Replacing all unknown $|a
 
 A good expansion links:
 
-- Heat kernel of the circle: the periodized Gaussian, with Fourier coefficients $e^{-j^2t}$ relative to $dx/(2\pi)$, equal to its absolutely convergent Fourier series.
+- [Heat kernel on the circle](heat-kernel-on-the-circle.md): the periodized Gaussian, with Fourier coefficients $e^{-j^2t}$ relative to $dx/(2\pi)$, equal to its absolutely convergent Fourier series.
 - Heat evolution of a probability measure on the circle: the series $\sum_j a_je^{-j^2t}e^{ijx}$, smooth in $x$ for $t>0$ and differentiable term by term.
 - Level-crossing count: a $C^1$ function that crosses a level only downward crosses it at most once on an interval.
 - The certificate lemma: $\cos(my)$ plus a cosine tail with $\sum_{j>m}j^2c_j<m^2$ has exactly $m$ nondegenerate maxima and $m$ nondegenerate minima.
