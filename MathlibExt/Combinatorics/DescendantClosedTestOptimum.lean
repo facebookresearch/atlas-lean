@@ -42,11 +42,11 @@ noncomputable def values : BinaryTree ℝ → ℝ × ℝ
 
 /-- **Monotone-score feasibility.** For a finite tree and inherited acceptance
 floor $a$, every node chooses a real number between its floor and one. Each child inherits
-the probability at its parent. The reported real is the signed mass-weighted score.
+the value at its parent. The reported real is the signed mass-weighted score.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.1.1, Definition 7.1, p. 214; §6.1.1, Definition 6.2, p. 169. Vadhan distinguishes
-deterministic and randomized tests. The monotone probability constraint on this tree is specified
+deterministic and randomized tests. The monotone value constraint on this tree is specified
 here. -/
 inductive Feasible : ℝ → BinaryTree ℝ → ℝ → Prop where
   | nil (a) : Feasible a .nil 0
