@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/rectangles-in-the-boolean-cube/side-product.md"}], "id": "af_76731844630febce2ea0582c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CubeRectangle.sideProduct"}}]}

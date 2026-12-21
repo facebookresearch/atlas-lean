@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/thermal-runaway-and-combustion-acoustics/cj-temperature-ratio.md"}], "id": "af_55ff94b18e2bf08f1e6ed413", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionAcoustics.cjTemperatureRatio"}}]}

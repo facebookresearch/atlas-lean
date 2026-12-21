@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/low-ordered-of-ordered-valid.md"}], "id": "af_d960ca6318671bbe0f729de8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.lowOrdered_of_orderedValid"}}]}

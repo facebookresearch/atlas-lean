@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/score-icc-zero.md"}], "id": "af_e66e32d188c22906de32ddd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemOptimalAuction.scoreIcc_zero"}}]}

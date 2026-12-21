@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/bayesian-networks/ordered-markov-joint.md"}], "id": "af_1933be72e89b907ae6aad025", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.orderedMarkov_joint"}}]}

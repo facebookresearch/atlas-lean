@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/mem-of-refl-trans-gen-of-is-mixed-nash.md"}], "id": "af_7dd4e24acf2230dbcdb36c40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.mem_of_reflTransGen_of_isMixedNash"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/not-yet-classified/part-01/bacon-shor-schedule/list-prod-pauli-xz.md"}], "id": "af_83761fc0d42ae0856745255f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Quantum.PauliXZ.list_prod_pauliXZ"}}]}

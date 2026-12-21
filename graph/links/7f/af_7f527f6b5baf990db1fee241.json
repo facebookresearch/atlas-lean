@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/random-linear-list-witness/oversized.md"}], "id": "af_7f527f6b5baf990db1fee241", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.RandomLinearListWitness.Oversized"}}]}

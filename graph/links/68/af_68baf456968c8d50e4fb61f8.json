@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/pauli-estimate.md"}], "id": "af_68baf456968c8d50e4fb61f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quantum.VariationalQuantumEigensolver.pauliEstimate"}}]}

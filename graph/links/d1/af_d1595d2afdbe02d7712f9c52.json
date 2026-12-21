@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/lasserre-hierarchy/exists-mixed-derivation-of-sos-value-lt.md"}], "id": "af_d1595d2afdbe02d7712f9c52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LasserreHierarchy.exists_mixedDerivation_of_sosValue_lt"}}]}

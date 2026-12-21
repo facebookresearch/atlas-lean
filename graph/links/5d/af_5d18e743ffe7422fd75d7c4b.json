@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/cellular-automata/cellular-automaton.md"}], "id": "af_5d18e743ffe7422fd75d7c4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Computability.CellularAutomaton"}}]}

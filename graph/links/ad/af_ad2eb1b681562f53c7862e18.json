@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/merge-init-storage/merge-init-temp-inv.md"}], "id": "af_ad2eb1b681562f53c7862e18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mergeInitTemp_inv"}}]}

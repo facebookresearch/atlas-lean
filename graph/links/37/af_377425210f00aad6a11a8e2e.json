@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/conormal-modules-and-cotangent-complexes/framed-extension-derivations-and-algebra-pullbac/exalcomm-pullback.md"}], "id": "af_377425210f00aad6a11a8e2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.exalcommPullback"}}]}

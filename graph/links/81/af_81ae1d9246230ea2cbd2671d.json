@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comparing-monads-induced-by-adjunctions/right-adjoint-monad-iso-hom-app.md"}], "id": "af_81ae1d9246230ea2cbd2671d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.rightAdjointMonadIso_hom_app"}}]}

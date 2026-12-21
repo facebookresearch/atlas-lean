@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/the-derived-adjunction-of-the-original-separate/chosen-adjunction.md"}], "id": "af_e3bdbf468e2f3bec2ce451ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ChosenReplacementDerivedAdjunction.chosenAdjunction"}}]}

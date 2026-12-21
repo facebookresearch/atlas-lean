@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/functional-dependencies/is-candidate-key-iff.md"}], "id": "af_5a7556176fa6479493f3800e", "object": [{"location": {"declaration": "Cslib.Databases.isCandidateKey_iff"}}]}

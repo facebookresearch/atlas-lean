@@ -1,7 +1,7 @@
 # Monadic second-order formulas over the binary tree and tree automata
 
 For every formula $\varphi(X_1, \dots, X_n)$ of [monadic second-order logic of two successors](monadic-second-order-logic-of-two-successors.md)
-one can effectively construct a Muller tree automaton over $\{0, 1\}^n$, in the sense of [tree automata on infinite trees](tree-automata-on-infinite-trees.md),
+one can effectively construct a [Muller tree automaton](infinite-tree-automata-model/muller-tree-automata/muller-tree-automaton.md) over $\{0, 1\}^n$
 that accepts exactly the trees satisfying $\varphi$; conversely, the acceptance of a Muller tree automaton is expressible by such a formula,
 which existentially quantifies a run and universally quantifies the paths. Hence a set of infinite trees over $\{0, 1\}^n$ is recognizable if
 and only if it is definable in monadic second-order logic over the binary tree (Rabin).
@@ -9,7 +9,8 @@ and only if it is definable in monadic second-order logic over the binary tree (
 ## Depends on
 
 - [Monadic second-order logic of two successors](monadic-second-order-logic-of-two-successors.md)
-- [Tree automata on infinite trees](tree-automata-on-infinite-trees.md)
+- [Muller accepted language](infinite-tree-automata-model/muller-tree-automata/language.md)
+- [Recognizable sets of trees](infinite-tree-automata-model/is-recognizable.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/augmented-inverse-probability-weighting/hahn-variance/mem-lp-m-2.md"}], "id": "af_198ae0ec1ca5dc95c52c92fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.AugmentedIPW.HahnVariance.HahnSetup.memLp_m₁"}}]}

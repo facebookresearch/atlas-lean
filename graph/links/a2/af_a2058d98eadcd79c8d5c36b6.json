@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/balanced-tensor-products-of-monadic-modules/balance-snd.md"}], "id": "af_a2058d98eadcd79c8d5c36b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.balanceSnd"}}]}

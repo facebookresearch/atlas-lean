@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/optimal-of-feasible-of-objective-eq.md"}], "id": "af_3b38d47a359755ab8916d534", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ZeroSumLP.optimal_of_feasible_of_objective_eq"}}]}

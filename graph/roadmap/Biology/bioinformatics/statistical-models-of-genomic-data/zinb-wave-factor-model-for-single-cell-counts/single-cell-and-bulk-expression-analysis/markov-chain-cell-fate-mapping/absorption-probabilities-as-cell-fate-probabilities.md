@@ -4,7 +4,7 @@ Let a finite Markov chain on cells have its states split into a set $\mathcal{R}
 
 $$P = \begin{pmatrix} \tilde P & 0 \\ S & Q \end{pmatrix},$$
 
-where $Q$ is the restriction to $\mathcal{T}$ and $S$ holds transitions from $\mathcal{T}$ to $\mathcal{R}$. Assume every transient state reaches $\mathcal{R}$ with positive probability; the [geometric tail bound](../../../../../../Probability/markov-chains/finite-markov-chains/geometric-tail-of-the-absorption-time.md) then gives almost-sure absorption from every state.
+where $Q$ is the restriction to $\mathcal{T}$ and $S$ holds transitions from $\mathcal{T}$ to $\mathcal{R}$. Assume every transient state reaches $\mathcal{R}$ with positive probability; the [geometric tail bound](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/geometric-tail-of-the-absorption-time.md) then gives almost-sure absorption from every state.
 
 **Theorem.** $I - Q$ is invertible, and for the fundamental matrix $M = (I - Q)^{-1}$:
 
@@ -23,8 +23,8 @@ the probability that the chain started at $i$ is first absorbed in $R_t$. The co
 
 ## Proof depends on
 
-- [Geometric tail of the absorption time](../../../../../../Probability/markov-chains/finite-markov-chains/geometric-tail-of-the-absorption-time.md)
-- [Dirichlet equation for absorption probabilities](../../../../../../Probability/markov-chains/finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md)
+- [Geometric tail of the absorption time](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/geometric-tail-of-the-absorption-time.md)
+- [Dirichlet equation for absorption probabilities](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md)
 
 ## Proof sketch
 

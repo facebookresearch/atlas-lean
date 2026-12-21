@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-specification/asynchronous-extensions-of-hyperltl/positive-guarded.md"}], "id": "af_ee7efa468e997fd5762c6571", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.HMuWanted.Body.positiveGuarded"}}]}

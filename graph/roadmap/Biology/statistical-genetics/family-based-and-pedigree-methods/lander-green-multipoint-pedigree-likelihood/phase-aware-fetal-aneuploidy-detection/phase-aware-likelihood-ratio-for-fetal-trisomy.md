@@ -27,8 +27,8 @@ and when the two LLR distributions are normal with equal variances, the area und
 
 ## Proof depends on
 
-- [Concatenation of independent Gaussian random vectors](../../../../../Probability/distributions/continuous/gaussian-conditioning/map-sum-equiv-prod-symm-of-indep-fun.md): $(Z_3, Z_2)$ is jointly Gaussian
-- [Linear images of multivariate Gaussians](../../../../../Probability/distributions/continuous/gaussian-conditioning/map-to-euclidean-lin-multivariate-gaussi.md): $Z_3 - Z_2$ is Gaussian with variance $2\sigma^2$
+- [Concatenation of independent Gaussian random vectors](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/map-sum-equiv-prod-symm-of-indep-fun.md): $(Z_3, Z_2)$ is jointly Gaussian
+- [Linear images of multivariate Gaussians](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/map-to-euclidean-lin-multivariate-gaussi.md): $Z_3 - Z_2$ is Gaussian with variance $2\sigma^2$
 
 ## Expansion
 

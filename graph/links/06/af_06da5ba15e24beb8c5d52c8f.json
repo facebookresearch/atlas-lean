@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/probabilistic-analysis-tools/las-vegas-to-monte-carlo.md"}], "id": "af_06da5ba15e24beb8c5d52c8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RandomizedConversion.lasVegas_to_monteCarlo"}}]}

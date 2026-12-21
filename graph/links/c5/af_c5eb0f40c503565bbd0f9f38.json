@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/excess-mutation-tests-for-regulatory-elements/integral-simulated-cdf.md"}], "id": "af_c5eb0f40c503565bbd0f9f38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PoissonExcessMutation.integral_simulatedCDF"}}]}

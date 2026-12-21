@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/sheaves-of-modules-on-schemes/algebraic-bundle-geometry/pullback-unit.md"}], "id": "af_60fca00e9eee89a0a6eccfb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AlgebraicBundleGeometry.pullbackUnit"}}]}

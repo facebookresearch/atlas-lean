@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-09/water-hammer/head-wave.md"}], "id": "af_d0da578ec525e2c80a841813", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.WaterHammer.head_wave"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/tensor-criteria-for-a-derived-monoidal-structure/with-replacement.md"}], "id": "af_f438d4c46822b7d1cf6197d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.DerivedTensorSource.WeakUnitWitness.withReplacement"}}]}

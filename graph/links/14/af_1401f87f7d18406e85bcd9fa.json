@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/trajectory-generation-and-time-scaling/cubic.md"}], "id": "af_1401f87f7d18406e85bcd9fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CubicTimeScaling.cubic"}}]}

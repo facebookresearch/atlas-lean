@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pseudofunctors-and-their-coherence/iso-level-pseudofunctor-constraint-laws/right-unitor-rhs.md"}], "id": "af_1ed028dbbacb14278cb7c260", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Pseudofunctor.rightUnitorRHS"}}]}

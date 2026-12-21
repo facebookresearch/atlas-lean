@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/weighted-projective-space-simplices/mem-expand-support.md"}], "id": "af_36ddd76ea5253e61be7b49b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.mem_expandSupport"}}]}

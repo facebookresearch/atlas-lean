@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/integral-t-mul-t.md"}], "id": "af_ca0b1146e4380bb43c5f05b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.KingmanTimes.integral_T_mul_T"}}]}

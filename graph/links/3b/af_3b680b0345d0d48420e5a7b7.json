@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/compositions-into-odd-parts/cyclic-composition-count-mod-univ-one-ze.md"}], "id": "af_3b680b0345d0d48420e5a7b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.cyclicCompositionCountMod_univ_one_zero_four"}}]}

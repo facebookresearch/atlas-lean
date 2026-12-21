@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/embedding-imp-in-the-imperative-language-with-ar/eval-arith.md"}], "id": "af_0dc29b4a30975d740650ca3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Languages.MiniImp.IMPBridge.eval_arith"}}]}

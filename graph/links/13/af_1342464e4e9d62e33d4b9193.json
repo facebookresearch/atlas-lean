@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/alarm-run-length/bernoulli-alarm-time.md"}], "id": "af_1342464e4e9d62e33d4b9193", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.bernoulliAlarmTime"}}]}

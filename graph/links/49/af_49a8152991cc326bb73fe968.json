@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/resolution/resolution-derivable.md"}], "id": "af_49a8152991cc326bb73fe968", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.ResolutionDerivable"}}]}

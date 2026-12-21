@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/exact-binomial-tests-and-the-clopper-pearson-int/le-clopper-pearson-upper-iff.md"}], "id": "af_f26f8c2b2bfbf6b03e6b4e15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.ExactTests.le_clopperPearsonUpper_iff"}}]}

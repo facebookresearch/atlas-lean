@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/sheaf-local-generator-localization/localization-map.md"}], "id": "af_bce4659b972453ccff2bde57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.SheafLocalGeneratorLocalization.localizationMap"}}]}

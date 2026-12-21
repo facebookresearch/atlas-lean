@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/ext-and-tor/classes-of-short-exact-extensions/setoid.md"}], "id": "af_3f16c718d4dbe262dc485ae1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortExactSequence.WithEndpoints.setoid"}}]}

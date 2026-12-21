@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/equilibrium-cost-le-split-cost-of-le.md"}], "id": "af_a2f665f64a261e4ede24b5db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Pigou.equilibriumCost_le_splitCost_of_le"}}]}

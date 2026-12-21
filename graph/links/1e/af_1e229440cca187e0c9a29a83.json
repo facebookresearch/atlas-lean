@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-complex-mapping-cone/of-monic-complex-diagram-mapping-cone-is.md"}], "id": "af_1e229440cca187e0c9a29a83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.ofMonicComplexDiagramMappingConeIso"}}]}

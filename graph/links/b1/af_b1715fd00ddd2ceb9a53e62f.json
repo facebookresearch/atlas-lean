@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/contraction-principle/exists-eq-pushforward-rate.md"}], "id": "af_b1715fd00ddd2ceb9a53e62f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ContractionPrinciple.exists_eq_pushforwardRate"}}]}

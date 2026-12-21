@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/probabilistic-analysis-tools/measure-real-forall-cut-weight-le-le.md"}], "id": "af_661c9fafb0e3f7cf922c431b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MaxCut.measureReal_forall_cutWeight_le_le"}}]}

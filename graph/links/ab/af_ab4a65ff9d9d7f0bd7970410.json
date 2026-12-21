@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/hansen-jagannathan-bound.md"}], "id": "af_ab4a65ff9d9d7f0bd7970410", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.HansenJagannathanBound.hansenJagannathan_bound"}}]}

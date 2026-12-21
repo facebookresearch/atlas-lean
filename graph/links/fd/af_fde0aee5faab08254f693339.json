@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/left-decalage/shift-map.md"}], "id": "af_fde0aee5faab08254f693339", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.LeftDecalage.shiftMap"}}]}
