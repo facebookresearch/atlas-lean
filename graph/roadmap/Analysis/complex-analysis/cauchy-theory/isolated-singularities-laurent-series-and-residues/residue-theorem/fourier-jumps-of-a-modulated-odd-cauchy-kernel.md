@@ -12,13 +12,13 @@ The two separate one-sided improper integrals exist for the first transform prec
 
 ## Depends on
 
-- [Fourier integral at an inverse continuous character](../../../harmonic-analysis/continuous-character-fourier-integrals/fourier-integral.md): the negative phase uses the inverse of the character $x\mapsto e^{ikx}$. Here its integrals on finite intervals are taken before passing to an improper limit; the total Lebesgue integral convention is not used for that limit.
-- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../../../harmonic-analysis/fourier-transform/the-l2-fourier-transform-agrees-with-the-fourier-integral-on-l1-cap-l2.md): the operator $\mathcal F$ on $L^2(\mathbb R)$; the $L^2$ transform above is $(2\pi)^{-1}\mathcal F$.
+- [Fourier integral at an inverse continuous character](../../../../harmonic-analysis/continuous-character-fourier-integrals/fourier-integral.md): the negative phase uses the inverse of the character $x\mapsto e^{ikx}$. Here its integrals on finite intervals are taken before passing to an improper limit; the total Lebesgue integral convention is not used for that limit.
+- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../../../../harmonic-analysis/fourier-transform/the-l2-fourier-transform-agrees-with-the-fourier-integral-on-l1-cap-l2.md): the operator $\mathcal F$ on $L^2(\mathbb R)$; the $L^2$ transform above is $(2\pi)^{-1}\mathcal F$.
 
 ## Proof depends on
 
 - [Residue theorem for a simple closed curve](two-pi-i-inv-mul-curve-integral-eq-finsu-2.md)
-- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
 ## Expansion
 
