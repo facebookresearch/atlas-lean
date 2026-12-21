@@ -344,7 +344,7 @@ identification.
 
 Source: Derived here for the non-retraction posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.1,
-Exercise 16(e), printed p. 39. -/
+Exercise 16(e), printed p. 39 (not read; unverified). -/
 lemma extension_iff (f : C(m.Boundary, Y)) :
     m.Extends f ↔
       ((m.arc false).map f.continuous).Homotopic ((m.arc true).map f.continuous) := by
@@ -383,7 +383,7 @@ have the same orientation from the first original mark to the second.
 
 Source: Derived here for the non-retraction posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.1,
-Exercise 16(e), printed p. 39. -/
+Exercise 16(e), printed p. 39 (not read; unverified). -/
 lemma winding_criterion (f : C(m.Boundary, T)) :
     m.Extends f ↔
       AddCircle.windingNumber
@@ -523,7 +523,7 @@ from the quotient to the image of its boundary fixes every point of that image.
 
 Source: The non-retraction is posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.1,
-Exercise 16(e), printed p. 39. -/
+Exercise 16(e), printed p. 39 (not read; unverified). -/
 lemma no_retraction : ¬∃ r : C(m.Space, m.Boundary), ∀ x : m.Boundary, r x.val = x := by
   rintro ⟨r, hr⟩
   have ex : m.Extends m.witness := ⟨m.witness.comp r, fun x ↦ congrArg m.witness (hr x)⟩
@@ -637,7 +637,7 @@ $(1-t)u+tv$, where $u,v$ are the two original boundary marks.
 
 Source: Derived here for the non-retraction posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.1,
-Exercise 16(e), printed p. 39. -/
+Exercise 16(e), printed p. 39 (not read; unverified). -/
 lemma chord_segment (t : I) :
     ∃ z : Disk,
       m.chordCircle ((t.val : ℝ) : T) = m.proj z ∧
@@ -662,7 +662,7 @@ circle point throughout.
 
 Source: Derived here for the non-retraction posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.1,
-Exercise 16(e), printed p. 39. -/
+Exercise 16(e), printed p. 39 (not read; unverified). -/
 lemma strong_chord :
     (∃ H : (ContinuousMap.id m.Space).Homotopy (m.chordCircle.comp m.time),
         ∀ r z, H (r, m.chordCircle z) = m.chordCircle z) ∧
@@ -677,7 +677,7 @@ $(0,[t])$. Here $[t]$ is taken modulo one.
 
 Source: Derived here for the non-retraction posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.1,
-Exercise 16(e), printed p. 39. -/
+Exercise 16(e), printed p. 39 (not read; unverified). -/
 lemma boundary_coordinates (t : I) :
     (m.boundaryRose (m.arc false t)).val = ((t.val : T), 0) ∧
       (m.boundaryRose (m.arc true t)).val = (0, (t.val : T)) := by
