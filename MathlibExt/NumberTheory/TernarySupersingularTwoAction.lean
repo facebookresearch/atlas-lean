@@ -19,7 +19,7 @@ namespace MetaMathlibExt
 noncomputable section
 open WeierstrassCurve WeierstrassCurve.Affine WeierstrassCurve.Affine.Point
 
-/-- The ternary cubic with abscissas zero, one and minus one at its nonzero two-torsion. -/
+/-- The curve $y^2=x^3-x$, as a Weierstrass curve over the field `k`. -/
 @[expose] public def ternaryActionCubic (k : Type*) [Field k] : WeierstrassCurve k :=
   ⟨0,0,0,-1,0⟩
 private abbrev W (k : Type*) [Field k] := ternaryActionCubic k
