@@ -19,8 +19,6 @@ namespace SeedRelabel
 open Finset
 
 /-- **The relabelled successes are the tickets on which the second verdict becomes true.**
-A permutation of a finite uniform pool preserves that test's marginal success count.
-The first test's success set is unchanged.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, alternative deterministic random-tape model, p. 117,
