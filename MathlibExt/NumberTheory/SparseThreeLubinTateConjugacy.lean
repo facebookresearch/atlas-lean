@@ -216,10 +216,9 @@ private lemma lawFun {σ : Type*} (x y : B (σ := σ))
   rw [hcal, hcal, hcal, ps]; dsimp only [U]; ring
 
 /--
-**An integral square-root coordinate identifies the sparse ternary and multiplicative laws.**
+**An integral square-root coordinate conjugates $3T+T^3$ to the cube map.**
 The strict coordinate h(T)=T·(T/2+√(1+T²/4)) sends 3T+T³ to (1+U)³−1. Its inverse is
-U/√(1+U), and the formal group law $F$ over $\mathbb Z_3$ with $[3]_F(T)=3T+T^3$ is transported to
-$U+V+UV$.
+U/√(1+U), and $h\bigl(x\sqrt{1+y^2/4}+y\sqrt{1+x^2/4}\bigr)=h(x)+h(y)+h(x)h(y)$.
 
 Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), v4.03, I, Examples 2.10(a) and 2.13 and Corollary 2.16, pp. 32–34. Milne gives the normalized isomorphism; the square-root expressions and the addition law are derived here.
 -/
