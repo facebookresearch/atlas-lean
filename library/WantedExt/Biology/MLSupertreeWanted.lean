@@ -11,7 +11,12 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Phylogenetics.MLSupertree.Risk
 
-/-! # Consistency and rate of maximum-likelihood supertree reconstruction -/
+/-!
+# Consistency and rate of maximum-likelihood supertree reconstruction
+
+`Domains.Biology.Phylogenetics.MLSupertree.Attainment` proves `exists_mle`. The remaining targets
+below are `uniform_risk_tail`, `mle_rate`, and `mle_consistent`.
+-/
 
 open Filter Finset MeasureTheory
 open scoped Topology
@@ -23,17 +28,6 @@ namespace Domains.Biology.Phylogenetics.MLSupertree
 variable {S : Type} [Fintype S] [DecidableEq S]
 variable [∀ A : Finset S, MeasurableSpace (Tree A)]
 variable {g₀ : ℝ}
-
-/-- The maximum likelihood is attained on the bounded BHV tree space, which includes
-unresolved trees. This is a statement about maximizers, not about a particular tie-breaking
-rule.
-
-Source: Ho and Dinh, [arXiv:2105.01723v1, §2 and §3.2](https://arxiv.org/abs/2105.01723v1).
-
-Attainment is derived from the stated compact geometry and continuous log likelihood. -/
-theorem_wanted exists_mle (M : Model S g₀) (hg₀ : 0 < g₀)
-    (hLip : M.LocalLogLipschitz) {L : ℕ → Finset S} {k : ℕ} (y : Sample L k) :
-    ∃ T : BoundedTree (univ : Finset S) g₀, M.IsMLE y T
 
 /-- Uniform risk concentration on bounded BHV space: for every confidence level there is
 one constant valid for all `k ≥ 3`, and the bound holds simultaneously for all candidates.
