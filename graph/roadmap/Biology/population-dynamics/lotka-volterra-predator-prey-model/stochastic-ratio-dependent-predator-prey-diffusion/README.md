@@ -7,4 +7,6 @@ A ratio-dependent predator-prey reaction-diffusion system perturbed by multiplic
 - [Equilibrium](is-equilibrium.md)
 - [Interior equilibrium](is-interior-equilibrium.md)
 - [Coexistence equilibrium of the ratio-dependent predator-prey model](coexistence-equilibrium-of-the-ratio-dependent-predator-prey-model.md)
+- [Stochastic forward Euler multiplier](sfe-factor.md)
+- [Nonstandard stochastic multiplier](nsfd-factor.md)
 - [Mean-square stability of explicit and nonstandard finite-difference schemes](mean-square-stability-of-stochastic-nonstandard-finite-difference-schemes.md)

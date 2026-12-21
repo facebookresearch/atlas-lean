@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/stochastic-ratio-dependent-predator-prey-diffusion/nsfd-factor.md"}], "id": "af_02185402a81622f5fbf1e216", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Biology.RatioDependentPredatorPrey.nsfdFactor"}}]}
