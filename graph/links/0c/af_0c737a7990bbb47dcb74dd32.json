@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/singleton-dfa.md"}], "id": "af_0c737a7990bbb47dcb74dd32", "object": [{"location": {"declaration": "Cslib.Language.KleeneConverse.singletonDFA"}}]}

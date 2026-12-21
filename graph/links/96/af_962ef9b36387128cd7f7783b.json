@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/self-avoiding-walks/walk-count/word-walk.md"}], "id": "af_962ef9b36387128cd7f7783b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Combinatorics.HoneycombSAW.wordWalk"}}]}

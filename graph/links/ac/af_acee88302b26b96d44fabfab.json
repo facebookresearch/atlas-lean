@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/doubly-linked-list/list-search-sentinel-ret.md"}], "id": "af_acee88302b26b96d44fabfab", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DoublyLinkedList.listSearchSentinel_ret"}}]}

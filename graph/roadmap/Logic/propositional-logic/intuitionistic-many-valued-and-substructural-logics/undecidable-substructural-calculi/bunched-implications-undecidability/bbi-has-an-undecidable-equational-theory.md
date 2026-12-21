@@ -23,7 +23,7 @@ The statement is Theorem 13 of the source (p. 46:6), obtained in the same way be
 - [The algebra of sets of finite sets of natural numbers is a Boolean BI-algebra](finite-union-algebra-is-a-boolean-bi-algebra.md)
 - [The algebra of sets of finite sets of natural numbers is the complex algebra of the union frame](finite-union-algebra-is-the-complex-algebra-of-the-union-frame.md)
 - [In a BI-algebra, a formula with the two divisions takes the value of its translation with the multiplicative implication](bi-algebras-evaluate-formulas-with-divisions-as-their-translations.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

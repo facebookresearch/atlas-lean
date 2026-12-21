@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/lower-bound-for-quantum-search/card-le-of-forall-success.md"}], "id": "af_6726157ddd29f0d6d1ee4e88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QuantumSearchLowerBound.card_le_of_forall_success"}}]}

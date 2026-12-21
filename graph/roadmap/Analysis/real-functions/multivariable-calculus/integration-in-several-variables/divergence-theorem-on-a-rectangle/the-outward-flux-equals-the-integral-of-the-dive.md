@@ -1,0 +1,5 @@
+# The outward flux equals the integral of the divergence
+
+Let $a\le b$ and $c\le d$ be real, $Q=[a,b]\times[c,d]$, and $f,g:\mathbb R^2\to E$ for a real normed space $E$. Assume $f,g$ are continuous on $Q$. Let $A_z,B_z:\mathbb R^2\to E$ be specified continuous real-linear maps at every $z$, equal to the Fréchet derivatives of $f,g$ respectively at interior points. If $z\mapsto A_z(1,0)+B_z(0,1)$ is Lebesgue integrable on $Q$, its integral is $\int_a^b g(x,d)\,dx-\int_a^b g(x,c)\,dx+\int_c^d f(b,y)\,dy-\int_c^d f(a,y)\,dy$. These are Bochner integrals (zero by convention in an incomplete target).
+
+Source: Mathlib, [`MeasureTheory.integral_divergence_prod_Icc_of_hasFDerivAt_of_le`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/DivergenceTheorem.lean#L483 "MeasureTheory.integral_divergence_prod_Icc_of_hasFDerivAt_of_le").

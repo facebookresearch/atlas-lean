@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/ncard-tuple-rotation-orbit-eq-minimal-pe.md"}], "id": "af_fe5f88052512adcb51073026", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ncard_tupleRotationOrbit_eq_minimalPeriod"}}]}

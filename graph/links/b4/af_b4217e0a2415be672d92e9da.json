@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/scatter.md"}], "id": "af_b4217e0a2415be672d92e9da", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.GaussianMixture.scatter"}}]}

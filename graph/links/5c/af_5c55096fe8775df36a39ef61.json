@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/body-fixed-and-inertial-frames/deg-to-rad.md"}], "id": "af_5c55096fe8775df36a39ef61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.EngineeringFrames.degToRad"}}]}

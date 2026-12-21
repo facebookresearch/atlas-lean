@@ -2,6 +2,7 @@
 
 Hilbert's theorem 90 in multiplicative, additive and cocycle forms, for finite and infinite Galois extensions and in continuous cohomology, Artin–Schreier generators, and Galois descent of vector spaces with semilinear actions.
 
+- [Norm-one elements as quotients in a finite cyclic Galois extension](norm-one-elements-as-quotients-in-a-finite-cycli/README.md)
 - [Additive Hilbert's theorem 90](additive-hilbert-s-theorem-90/README.md)
 - [Galois descent](galois-descent/README.md)
 - [Hilbert's Theorem 90 for the multiplicative group](multiplicative-hilbert-s-theorem-90.md)

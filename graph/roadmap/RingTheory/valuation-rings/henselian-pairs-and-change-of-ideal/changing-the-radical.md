@@ -6,16 +6,16 @@ Let $I$ and $J$ be ideals in a commutative ring $A$ with identity. If $\sqrt I=\
 
 - [A ring Henselian at an ideal](henselian-at-an-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
-- [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Radical of an ideal](../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
+- [The radical of an ideal is the intersection of the prime ideals containing it](../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md)
 
 ## Proof depends on
 
 - [Testing a Henselian pair on idempotents in integral algebras](integral-algebra-idempotent-test.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md)
+- [The radical of an ideal is the intersection of the prime ideals containing it](../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md)
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../integral-extensions/integral-extension.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Product decompositions and idempotents](../../ideals-and-constructions/products-of-rings-and-fields/ring-product-iff-nontrivial-idempotent.md)
 
 ## Expansion
@@ -24,7 +24,7 @@ The proof needs preservation of the common vanishing set on extending the ideals
 
 ## Related results
 
-- [Extension and contraction of ideals along a ring homomorphism](../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 
 ## Sources
 

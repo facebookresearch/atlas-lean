@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/quantum-finite-automata/dynamics.md"}], "id": "af_90e6ea46fba8397ae3fe03a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.OneWayQuantumFiniteAutomataWanted.Dynamics"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/k-d-tree/mem-report-build-root-iff.md"}], "id": "af_37dcce79951f27b8bb1ff112", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KdTree.mem_report_buildRoot_iff"}}]}

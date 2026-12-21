@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/split-tori/flat-spec-mul-by-n.md"}], "id": "af_1d13cdc8c0e44a1355a178b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddMonoidAlgebra.flat_spec_mulByN"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/constant-source/constant-source-colimit-iso-hom.md"}], "id": "af_fac04711403855d46ad6fd99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.ConstantSource.constantSourceColimitIso_hom"}}]}

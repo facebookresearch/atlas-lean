@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/the-category-of-sets/pushout-complement/pushout-complement-equiv.md"}], "id": "af_42cf881915d1148d18103c95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.Types.pushoutComplementEquiv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/latching-evaluation/relative-latching-map-evaluation-iso-eq.md"}], "id": "af_e45f3a6be739d290463ead4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.relativeLatchingMapEvaluationIso_eq_coefficient"}}]}

@@ -48,13 +48,12 @@ with equal laws have equal estimand values. This is weaker than injectivity of `
 def IsIdentifiedBy {Θ X : Type*} [MeasurableSpace X] (P : Θ → Measure X) (τ : Θ → ℝ) : Prop :=
   ∀ θ θ', P θ = P θ' → τ θ = τ θ'
 
-set_option linter.unusedVariables false in
 /-- **Two-point indistinguishability.** If two parameters have the same observation law and
-estimand values more than `2ε` apart, with `0 ≤ ε`, the `ε`-success events of any fixed measurable
+estimand values more than `2ε` apart, the `ε`-success events of any fixed measurable
 estimator `δ` at the two parameters have total probability at most `1`. -/
 theorem two_point_lower_bound {Θ X : Type*} [MeasurableSpace X]
     (P : Θ → Measure X) (τ : Θ → ℝ) {θ θ' : Θ} (hP : P θ = P θ')
-    [IsProbabilityMeasure (P θ)] {δ : X → ℝ} (hδ : Measurable δ) {ε : ℝ} (hε : 0 ≤ ε)
+    [IsProbabilityMeasure (P θ)] {δ : X → ℝ} (hδ : Measurable δ) {ε : ℝ}
     (hsep : 2 * ε < |τ θ - τ θ'|) :
     (P θ).real {x | |δ x - τ θ| ≤ ε} + (P θ').real {x | |δ x - τ θ'| ≤ ε} ≤ 1 := by
   rw [← hP]
@@ -71,10 +70,10 @@ measurable estimator misses the estimand by more than `ε` with probability at l
 one of the two parameters. -/
 theorem exists_measureReal_failure_ge_half {Θ X : Type*} [MeasurableSpace X]
     (P : Θ → Measure X) (τ : Θ → ℝ) {θ θ' : Θ} (hP : P θ = P θ')
-    [IsProbabilityMeasure (P θ)] {δ : X → ℝ} (hδ : Measurable δ) {ε : ℝ} (hε : 0 ≤ ε)
+    [IsProbabilityMeasure (P θ)] {δ : X → ℝ} (hδ : Measurable δ) {ε : ℝ}
     (hsep : 2 * ε < |τ θ - τ θ'|) :
     1 / 2 ≤ (P θ).real {x | ε < |δ x - τ θ|} ∨ 1 / 2 ≤ (P θ').real {x | ε < |δ x - τ θ'|} := by
-  have h := two_point_lower_bound P τ hP hδ hε hsep
+  have h := two_point_lower_bound P τ hP hδ hsep
   have hc : ∀ c : ℝ, {x | ε < |δ x - c|} = {x | |δ x - c| ≤ ε}ᶜ := fun c => by
     ext x
     simp [not_le]
@@ -147,30 +146,30 @@ theorem IsIdentifiedBy.of_n_sample
   exact h θ θ' hP
 
 
-/-- **Two-point bound for randomized rules.** Equal observation laws induce equal output
-laws under a fixed Markov kernel, so the deterministic disjointness argument applies on
-the output space. -/
+/-- **Two-point bound for randomized rules.** For equal probability laws `P θ = P θ'` and any
+real `ε` with `2 * ε < |τ θ - τ θ'|`, every fixed Markov kernel `κ` incurs error strictly above
+`ε` with probability at least `1 / 2` at one of the two parameters. -/
 theorem exists_measureReal_failure_ge_half_kernel {Θ X : Type*} [MeasurableSpace X]
     (P : Θ → Measure X) (τ : Θ → ℝ) {θ θ' : Θ} (hP : P θ = P θ')
     [IsProbabilityMeasure (P θ)] {κ : Kernel X ℝ} [IsMarkovKernel κ]
-    {ε : ℝ} (hε : 0 ≤ ε) (hsep : 2 * ε < |τ θ - τ θ'|) :
+    {ε : ℝ} (hsep : 2 * ε < |τ θ - τ θ'|) :
     1 / 2 ≤ ((P θ).bind κ).real {y | ε < |y - τ θ|} ∨
       1 / 2 ≤ ((P θ').bind κ).real {y | ε < |y - τ θ'|} := by
   have hbind : (P θ).bind κ = (P θ').bind κ := by rw [hP]
-  exact exists_measureReal_failure_ge_half (fun t => (P t).bind κ) τ hbind measurable_id hε hsep
+  exact exists_measureReal_failure_ge_half (fun t => (P t).bind κ) τ hbind measurable_id hsep
 
 /-- **Deterministic estimators are the special case.** With `κ := Kernel.deterministic δ`,
-the kernel bound is the deterministic bound; the proof is one invocation, not a new
-disjointness argument. -/
+the randomized bound `exists_measureReal_failure_ge_half_kernel` yields the deterministic
+bound in one invocation. -/
 theorem exists_measureReal_failure_ge_half_of_deterministic {Θ X : Type*} [MeasurableSpace X]
     (P : Θ → Measure X) (τ : Θ → ℝ) {θ θ' : Θ} (hP : P θ = P θ')
     [IsProbabilityMeasure (P θ)] {δ : X → ℝ} (hδ : Measurable δ)
-    {ε : ℝ} (hε : 0 ≤ ε) (hsep : 2 * ε < |τ θ - τ θ'|) :
+    {ε : ℝ} (hsep : 2 * ε < |τ θ - τ θ'|) :
     1 / 2 ≤ ((P θ).bind (Kernel.deterministic δ hδ)).real {y | ε < |y - τ θ|} ∨
       1 / 2 ≤ ((P θ').bind (Kernel.deterministic δ hδ)).real {y | ε < |y - τ θ'|} := by
   haveI := Kernel.isMarkovKernel_deterministic hδ
   exact exists_measureReal_failure_ge_half_kernel (κ := Kernel.deterministic δ hδ)
-    P τ hP hε hsep
+    P τ hP hsep
 
 /-- Observed triple: covariate, treatment indicator (`1` on `T`), observed outcome. -/
 noncomputable def obsDatum {Ω : Type*} {𝒳 : Type*} (T : Set Ω) (X : Ω → 𝒳) (Y₀ Y₁ : Ω → ℝ) (ω : Ω) :

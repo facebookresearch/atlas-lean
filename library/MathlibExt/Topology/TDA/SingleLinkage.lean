@@ -133,18 +133,14 @@ theorem slDist_set_bddBelow (d : X → X → ℝ) (x y : X) :
 theorem slDist_nonneg (d : X → X → ℝ) (x y : X) : 0 ≤ slDist d x y :=
   le_csInf (slDist_set_nonempty d x y) fun _ h => h.1
 
-theorem slDist_le_of_slEquiv {d : X → X → ℝ} {r : ℝ} (hr : 0 ≤ r) {x y : X}
-    (h : SLEquiv d r x y) : slDist d x y ≤ r :=
-  csInf_le (slDist_set_bddBelow d x y) ⟨hr, h⟩
-
 /-- **The single-linkage ultrametric is below the dissimilarity.** `u*(x, y) ≤ d(x, y)`
 whenever `d(x, y) ≥ 0` (Carlsson and Mémoli, JMLR 11 (2010), Example 7, the remark after
 equation (4)). -/
 theorem slDist_le {d : X → X → ℝ} {x y : X} (hd : 0 ≤ d x y) : slDist d x y ≤ d x y :=
-  slDist_le_of_slEquiv hd (EqvGen.rel _ _ le_rfl)
+  csInf_le (slDist_set_bddBelow d x y) ⟨hd, EqvGen.rel _ _ le_rfl⟩
 
 theorem slDist_self (d : X → X → ℝ) (x : X) : slDist d x x = 0 :=
-  le_antisymm (slDist_le_of_slEquiv le_rfl (EqvGen.refl _)) (slDist_nonneg d x x)
+  le_antisymm (csInf_le (slDist_set_bddBelow d x x) ⟨le_rfl, EqvGen.refl _⟩) (slDist_nonneg d x x)
 
 theorem slDist_comm (d : X → X → ℝ) (x y : X) : slDist d x y = slDist d y x := by
   unfold slDist
@@ -166,7 +162,8 @@ theorem slDist_le_max (d : X → X → ℝ) (x y z : X) :
   refine le_of_forall_pos_lt_add fun ε hε => ?_
   obtain ⟨r, hr0, hr, hrlt⟩ := exists_slEquiv_lt_slDist_add d x y hε
   obtain ⟨s, -, hs, hslt⟩ := exists_slEquiv_lt_slDist_add d y z hε
-  calc slDist d x z ≤ max r s := slDist_le_of_slEquiv (le_max_of_le_left hr0) (hr.trans_max hs)
+  calc slDist d x z ≤ max r s :=
+      csInf_le (slDist_set_bddBelow d x z) ⟨le_max_of_le_left hr0, hr.trans_max hs⟩
     _ < max (slDist d x y) (slDist d y z) + ε := by
       rw [max_lt_iff]
       constructor
@@ -201,7 +198,8 @@ theorem abs_slDist_sub_le {d₁ d₂ : X → X → ℝ} {η : ℝ} (h : ∀ x y,
     have : slDist e₂ x y - η ≤ slDist e₁ x y := by
       refine le_csInf (slDist_set_nonempty e₁ x y) ?_
       rintro r ⟨hr, hxy⟩
-      have := slDist_le_of_slEquiv (add_nonneg hr hη) (hxy.of_le_add he)
+      have : slDist e₂ x y ≤ r + η :=
+        csInf_le (slDist_set_bddBelow e₂ x y) ⟨add_nonneg hr hη, hxy.of_le_add he⟩
       linarith
     linarith
   have h₁ := key (e₁ := d₂) (e₂ := d₁) fun a b => by
@@ -220,7 +218,7 @@ theorem abs_slDist_sub_le {d₁ d₂ : X → X → ℝ} {η : ℝ} (h : ∀ x y,
 (2010), Lemma 12 and Remark 13). Finiteness makes the infimum defining `u*` a minimum. -/
 theorem slEquiv_iff_slDist_le [Finite X] {d : X → X → ℝ} {r : ℝ} (hr : 0 ≤ r) {x y : X} :
     SLEquiv d r x y ↔ slDist d x y ≤ r := by
-  refine ⟨slDist_le_of_slEquiv hr, fun h => ?_⟩
+  refine ⟨fun h => csInf_le (slDist_set_bddBelow d x y) ⟨hr, h⟩, fun h => ?_⟩
   obtain ⟨δ, hδ, hgap⟩ : ∃ δ > 0, ∀ p q, d p q ≤ slDist d x y + δ → d p q ≤ slDist d x y := by
     classical
     have : Fintype X := Fintype.ofFinite X

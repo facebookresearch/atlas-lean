@@ -67,10 +67,6 @@ noncomputable def initialInverseProfile (ν : ℝ) (u : ℝ → ℝ → ℝ) (a 
 @[simp] theorem initialInverseNormalization_zero (ν : ℝ) (u : ℝ → ℝ → ℝ) (a : ℝ) :
     initialInverseNormalization ν u a 0 = 0 := by simp [initialInverseNormalization]
 
-/-- The profile is positive for all arguments. -/
-theorem initialInverseProfile_pos (ν : ℝ) (u : ℝ → ℝ → ℝ) (a t x : ℝ) :
-    0 < initialInverseProfile ν u a t x := Real.exp_pos _
-
 /-- The initial heat profile is exactly the prescribed anchored exponential. -/
 @[simp] theorem initialInverseProfile_zero (ν : ℝ) (u : ℝ → ℝ → ℝ) (a x : ℝ) :
     initialInverseProfile ν u a 0 x = initialHeatProfile ν (u 0) a x := by
@@ -253,7 +249,7 @@ theorem classicalTransform_initialInverseProfile {u : ℝ → ℝ → ℝ} {ν t
     classicalTransform ν (initialInverseProfile ν u a) t x = u t x := by
   unfold classicalTransform
   rw [(initialInverseProfile_hasDerivAt_x hc ν a x).deriv]
-  have hp := ne_of_gt (initialInverseProfile_pos ν u a t x)
+  have hp : initialInverseProfile ν u a t x ≠ 0 := ne_of_gt (Real.exp_pos _)
   field_simp
 
 /-- Actual time differentiation at positive times; no derivative at zero is used. -/
@@ -376,7 +372,7 @@ theorem initialInverseProfile_hasExpGrowthOnStrip {u : ℝ → ℝ → ℝ} {T :
         _ ≤ (M * |x - a|) / |2 * ν| := div_le_div_of_nonneg_right hP (abs_nonneg _)
         _ = c * |x - a| := by dsimp [c]; ring
         _ ≤ c * (|x| + |a|) := mul_le_mul_of_nonneg_left (abs_sub x a) hc0
-    rw [abs_of_pos (initialInverseProfile_pos ν u a t x)]
+    rw [abs_of_pos (show 0 < initialInverseProfile ν u a t x from Real.exp_pos _)]
     change Real.exp (_ - _) ≤ _
     rw [← Real.exp_add]
     apply Real.exp_le_exp.mpr

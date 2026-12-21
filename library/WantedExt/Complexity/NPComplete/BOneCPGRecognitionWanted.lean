@@ -77,11 +77,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **`B₁`-CPG GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted bOneCPGRecognition_mem_NP :
-    bOneCPGRecognitionDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to `B₁`-CPG GRAPH RECOGNITION.** The reduction is polynomial-time and preserves
 the decision on every bit string.
 

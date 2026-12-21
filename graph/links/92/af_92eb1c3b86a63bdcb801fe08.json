@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/polar-cone-eq-inner-dual-neg.md"}], "id": "af_92eb1c3b86a63bdcb801fe08", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.MoreauDecomposition.polarCone_eq_innerDual_neg"}}]}

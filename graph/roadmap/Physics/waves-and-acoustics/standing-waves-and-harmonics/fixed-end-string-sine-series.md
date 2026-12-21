@@ -14,7 +14,7 @@ $$u(x,t)=\sum_{n=1}^{\infty}\sin(q_nx)\left[c_n\cos(\omega_nt)+\frac{b_n}{\omega
 - [Wavenumber k = 2π/λ of a wavelength λ](../frequency-wavenumber-and-wavelength/wavenumber.md)
 - [Angular frequency ω = 2πν of a frequency ν](../frequency-wavenumber-and-wavelength/angular-frequency.md)
 - [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
-- [Convergence of a series in order](../../../Analysis/sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md): each series sums in increasing mode number.
+- [Convergence of a series in order](../../../Analysis/sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md): each series sums in increasing mode number.
 
 ## Proof depends on
 

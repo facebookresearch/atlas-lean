@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/planner-completeness-notions/resolution-complete.md"}], "id": "af_f7f9aec98d7f615ffa3b5499", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.Planner.ResolutionComplete"}}]}

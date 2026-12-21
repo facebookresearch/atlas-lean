@@ -76,7 +76,7 @@ private theorem pair_identity (n a b : ℕ) (ha : 0 < a) (hb : 0 < b) (hab : a +
   intro f T
   have flip (k : ℕ) (hk : k ≤ n) : f (n - k) = f k := by
     simp only [f, Nat.sub_sub_self hk, mul_comm]
-  have h := modifiedDegenerateBernoulli_three_term n (by omega) lam hlam hlam1
+  have h := modifiedDegenerateBernoulli_three_term n lam hlam hlam1
     (-1) a b 0 1 0 (by exact_mod_cast (show (-1 : ℤ) + a + b = n by omega)) (by norm_num)
   dsimp only at h
   simp only [Ring.choose_natCast, choose_neg_one] at h

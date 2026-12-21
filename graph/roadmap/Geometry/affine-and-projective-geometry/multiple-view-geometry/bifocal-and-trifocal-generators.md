@@ -19,7 +19,7 @@ Sources:
 - [Joint image map of a camera arrangement](joint-image-map.md)
 - [Multiview ideal of a camera arrangement](multiview-ideal.md)
 - [Focal ideals of a camera arrangement](focal-ideals.md)
-- [Ideal of a ring](../../../RingTheory/commutative-rings/ideal.md)
+- [Ideal of a ring](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

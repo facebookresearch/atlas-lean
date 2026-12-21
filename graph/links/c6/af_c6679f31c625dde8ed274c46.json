@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/ones-complement-sum/normalize-eq-of-ne-zero.md"}], "id": "af_c6679f31c625dde8ed274c46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.OnesComplement.normalize_eq_of_ne_zero"}}]}

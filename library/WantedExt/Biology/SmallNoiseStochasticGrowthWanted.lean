@@ -10,8 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Ecology.Leslie
-public import WantedExt.Biology.Ecology.EigenvalueSensitivityWanted
-import all WantedExt.Biology.Ecology.EigenvalueSensitivityWanted
+public import Domains.Biology.Ecology.EigenvalueSensitivity
 public import Mathlib.Probability.Moments.Variance
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -96,7 +95,7 @@ public theorem_wanted small_noise_growth_variance_penalty
     (w v : Fin n → ℝ) (hw : ∀ i, 0 < w i) (hv : ∀ i, 0 < v i)
     (hAw : mean *ᵥ w = lam • w) (hvA : v ᵥ* mean = lam • v) :
     let Λ := Classical.choose
-      (❰eigenvalue_sensitivity❱ mean lam hsimple w v
+      (eigenvalue_sensitivity mean lam hsimple w v
         (by intro h; exact (hw 0).ne' (congrFun h 0))
         (by intro h; exact (hv 0).ne' (congrFun h 0)) hAw hvA).2
     covarianceTensor μ A =

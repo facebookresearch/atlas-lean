@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/universal-approximation-and-barron-theory/discriminatory-function-and-cybenko-criterion.md"}], "id": "af_2b1aaca625d1b3822a210aa9", "object": [{"location": {"declaration": "Cslib.MachineLearning.Cybenko.discriminatorySigmoidalDefs"}}]}

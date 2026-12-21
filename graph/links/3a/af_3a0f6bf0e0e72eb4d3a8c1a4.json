@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/conflicts-iff-erase.md"}], "id": "af_3a0f6bf0e0e72eb4d3a8c1a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.Op.conflicts_iff_erase"}}]}

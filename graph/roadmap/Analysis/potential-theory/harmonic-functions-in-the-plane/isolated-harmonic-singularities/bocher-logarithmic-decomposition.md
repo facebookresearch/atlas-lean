@@ -8,16 +8,16 @@ It is the remainder $g$ that is harmonic at $p$; the singular term has the indic
 
 ## Depends on
 
-- [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
-- [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Is Harmonic On](../../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md)
 
 ## Proof depends on
 
 - [Harmonic functions on simply connected domains are real parts](../../exists-differentiable-on-re-eq-of-harmon.md): take local holomorphic functions with real part $f$; their differences on connected overlaps are constant, so their derivatives agree.
-- [Laurent expansion on an annulus](../../../complex-analysis/cauchy-theory/laurent-expansion.md): expand the resulting single-valued derivative on the punctured disc; the primitive of the residue term is a local logarithm.
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): use a rotated slit to take a local primitive of $1/z$; no global logarithm on the punctured disc is assumed.
-- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../../complex-analysis/cauchy-theory/isolated-singularities/riemann-removable-singularity.md): after multiplying the exponential of the negative holomorphic remainder by an integer power, nonnegativity gives a bounded holomorphic function to which removal applies.
+- [Laurent expansion on an annulus](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/laurent-expansion.md): expand the resulting single-valued derivative on the punctured disc; the primitive of the residue term is a local logarithm.
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md): use a rotated slit to take a local primitive of $1/z$; no global logarithm on the punctured disc is assumed.
+- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/riemann-removable-singularity.md): after multiplying the exponential of the negative holomorphic remainder by an integer power, nonnegativity gives a bounded holomorphic function to which removal applies.
 
 ## Expansion
 

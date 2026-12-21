@@ -16,7 +16,7 @@ and the action is $a^s = \arg\max_a u(a, x^s)$. For instance $\mathcal A_1(\sigm
 
 ## Proof depends on
 
-- [Convexity implies a positive semidefinite Hessian](../../../../Analysis/convex-analysis-and-variations/second-order-condition-for-convexity/hessian-nonneg-of-convex-on.md) (applied to $-u(\cdot, 0)$, which is convex in $a$)
+- [Convexity implies a positive semidefinite Hessian](../../../../Analysis/convex-analysis-and-variations/convex-functions/second-order-condition-for-convexity/hessian-nonneg-of-convex-on.md) (applied to $-u(\cdot, 0)$, which is convex in $a$)
 
 ## Sources
 

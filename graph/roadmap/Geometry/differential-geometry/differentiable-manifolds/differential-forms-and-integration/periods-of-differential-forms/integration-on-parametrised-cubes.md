@@ -16,9 +16,9 @@ For a square with parameters $(s,t)$ the signed sides are right minus left, minu
 
 ## Depends on
 
-- [Smooth global forms](../../../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/global-forms.md)
-- [Exterior differentiation on global forms](../../../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/d.md)
-- [The real de Rham complex](../../../../../AlgebraicGeometry/not-yet-classified/real-de-rham-singular-models/real-de-rham-complex.md)
+- [Smooth global forms](../manifold-differential-forms/global-forms.md)
+- [Exterior differentiation on global forms](../manifold-differential-forms/d.md)
+- [The real de Rham complex](../real-de-rham-singular-models/real-de-rham-complex.md)
 
 ## Proof depends on
 

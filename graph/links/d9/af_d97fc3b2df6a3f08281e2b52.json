@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/dpll-algorithm/correctness-of-the-dpll-solver/dpll-eq-true-iff.md"}], "id": "af_d97fc3b2df6a3f08281e2b52", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.DPLL.dpll_eq_true_iff"}}]}

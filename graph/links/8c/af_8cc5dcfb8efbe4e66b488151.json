@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/local-hamiltonian-problem/qmapromise.md"}], "id": "af_8cc5dcfb8efbe4e66b488151", "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QMA.QMAPromise"}}]}

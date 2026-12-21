@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-covering-and-domination/cliques-independent-sets-and-bicliques/clique-independent-set-and-vertex-cover/part-02/sat-dec-of-decode-cnf-eq-none.md"}], "id": "af_a14236eaf5e383d6d0d1f2f1", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.satDec_of_decodeCNF_eq_none"}}]}

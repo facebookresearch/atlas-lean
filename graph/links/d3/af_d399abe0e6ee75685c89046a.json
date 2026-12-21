@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/complex-geometry/almost-complex-structures-on-vector-spaces/finrank-eq-two-mul.md"}], "id": "af_d399abe0e6ee75685c89046a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlmostComplexStructure.finrank_eq_two_mul"}}]}

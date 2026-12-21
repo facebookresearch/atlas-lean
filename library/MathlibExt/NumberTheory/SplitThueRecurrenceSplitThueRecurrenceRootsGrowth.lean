@@ -31,7 +31,14 @@ distinct labels stay separated by `c * ‖δ d‖ ^ n` (critical pair) or
 
 namespace MetaMathlibExt
 
-private theorem pos_gamma_of_mem {d : ℕ} {γ : ℕ → ℝ}
+namespace SplitThueRecurrence
+
+/-- Let $d \ge 3$ and let $\gamma : \mathbb{N} \to \mathbb{R}$ be strictly increasing on
+$\{1, \dots, d - 1\}$ with $\gamma_1 > 0$ and $\gamma_{d-1} = \gamma_d$. Then $\gamma_i > 0$ for
+every $i \in \{1, \dots, d\}$.
+
+Source: derived here. -/
+public theorem pos_gamma_of_mem {d : ℕ} {γ : ℕ → ℝ}
     (hγ₁ : 0 < γ 1)
     (hmono : StrictMonoOn γ (Set.Icc 1 (d - 1)))
     (hγeq : γ (d - 1) = γ d)
@@ -65,25 +72,23 @@ private theorem abs_sub_le_of_offset {a u v : ℝ} (hu : |a - u| < 1 / 2) :
   rw [heq, abs_sub_comm u a] at h
   linarith
 
-private theorem order_of_pair_eq {d i j : ℕ} (hij : i ≠ j)
-    (heq : ({i, j} : Finset ℕ) = {d - 1, d}) :
-    (i = d - 1 ∧ j = d) ∨ (i = d ∧ j = d - 1) := by
-  have hi2 : i = d - 1 ∨ i = d := by
-    have hm : i ∈ ({i, j} : Finset ℕ) := Finset.mem_insert_self _ _
-    rw [heq] at hm
-    simpa using hm
-  have hj2 : j = d - 1 ∨ j = d := by
-    have hm : j ∈ ({i, j} : Finset ℕ) :=
-      Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
-    rw [heq] at hm
-    simpa using hm
-  rcases hi2 with h1 | h1 <;> rcases hj2 with h2 | h2
-  · exact absurd (h1.trans h2.symm) hij
-  · exact Or.inl ⟨h1, h2⟩
-  · exact Or.inr ⟨h1, h2⟩
-  · exact absurd (h1.trans h2.symm) hij
+/-- For natural numbers $d$, $i$ and $j$, if $\{i, j\} = \{d - 1, d\}$ as finite sets, then
+$i = d - 1$ and $j = d$, or $i = d$ and $j = d - 1$; here $d - 1$ is truncated subtraction. This is
+`Set.pair_eq_pair_iff` applied to the underlying sets.
 
-private theorem gamma_ne_of_pair_ne {d : ℕ} {γ : ℕ → ℝ}
+Source: derived here. -/
+public theorem order_of_pair_eq {d i j : ℕ} (heq : ({i, j} : Finset ℕ) = {d - 1, d}) :
+    (i = d - 1 ∧ j = d) ∨ (i = d ∧ j = d - 1) :=
+  Set.pair_eq_pair_iff.mp (by
+    simpa only [Finset.coe_insert, Finset.coe_singleton] using
+      congrArg (fun s : Finset ℕ => (s : Set ℕ)) heq)
+
+/-- Let $d \ge 3$ and let $\gamma : \mathbb{N} \to \mathbb{R}$ be strictly increasing on
+$\{1, \dots, d - 1\}$ with $\gamma_{d-1} = \gamma_d$. For distinct $i, j \in \{1, \dots, d\}$ with
+$\{i, j\} \ne \{d - 1, d\}$, $\gamma_i \ne \gamma_j$.
+
+Source: derived here. -/
+public theorem gamma_ne_of_pair_ne {d : ℕ} {γ : ℕ → ℝ}
     (hmono : StrictMonoOn γ (Set.Icc 1 (d - 1)))
     (hγeq : γ (d - 1) = γ d)
     (hd : 3 ≤ d)
@@ -149,7 +154,15 @@ private theorem skolemize_mem {ι : Type*} {e : Finset ι} {P : ι → ℝ → �
   obtain ⟨f, hf⟩ := Classical.skolem.mp hsk
   exact ⟨f, fun x hx => hf x hx⟩
 
-private theorem tendsto_G_div_pow {d : ℕ} {G : ℕ → ℕ → ℤ} {γ : ℕ → ℝ}
+/-- Let $d \in \mathbb{N}$ and, for each $i \in \{1, \dots, d\}$, let
+$G_i : \mathbb{N} \to \mathbb{Z}$ satisfy $G_i(n) = \sum_{r \in R_i} c_i(r) \, r^n$ for every $n$,
+where $R_i \subset \mathbb{C}$ is finite and $c_i(r) \ne 0$ for $r \in R_i$, and let
+$\gamma_i \in \mathbb{R}$ lie in $R_i$ with $|r| < \gamma_i$ for every
+$r \in R_i \setminus \{\gamma_i\}$. Then for every $i \in \{1, \dots, d\}$ with $\gamma_i > 0$,
+$G_i(n) / \gamma_i^n \to c_i(\gamma_i)$ in $\mathbb{C}$ as $n \to \infty$.
+
+Source: derived here. -/
+public theorem tendsto_G_div_pow {d : ℕ} {G : ℕ → ℕ → ℤ} {γ : ℕ → ℝ}
     {R : ℕ → Finset ℂ} {c : ℕ → ℂ → ℂ}
     (hG : ∀ i ∈ Finset.Icc 1 d, (∀ r ∈ R i, c i r ≠ 0) ∧
       ∀ n, (G i n : ℂ) = ∑ r ∈ R i, c i r * r ^ n)
@@ -255,7 +268,16 @@ private theorem tendsto_G_div_pow_zero {d : ℕ} {G : ℕ → ℕ → ℤ} {γ :
     Filter.Eventually.of_forall heq
   exact Filter.Tendsto.congr' hev.symm hlim
 
-private theorem tendsto_pair_div_pow {d : ℕ} {G : ℕ → ℕ → ℤ} {γ : ℕ → ℝ}
+/-- Let $d \in \mathbb{N}$ and, for each $i \in \{1, \dots, d\}$, let
+$G_i : \mathbb{N} \to \mathbb{Z}$ satisfy $G_i(n) = \sum_{r \in R_i} c_i(r) \, r^n$ for every $n$,
+where $R_i \subset \mathbb{C}$ is finite and $c_i(r) \ne 0$ for $r \in R_i$, and let
+$\gamma_i \in \mathbb{R}$ lie in $R_i$ with $|r| < \gamma_i$ for every
+$r \in R_i \setminus \{\gamma_i\}$. Then for all $i, j \in \{1, \dots, d\}$ with $\gamma_i > 0$,
+$\gamma_j > 0$ and $\gamma_i \ne \gamma_j$ there is $L \in \mathbb{C}$, $L \ne 0$, such that
+$(G_i(n) - G_j(n)) / \max(\gamma_i, \gamma_j)^n \to L$ as $n \to \infty$.
+
+Source: derived here. -/
+public theorem tendsto_pair_div_pow {d : ℕ} {G : ℕ → ℕ → ℤ} {γ : ℕ → ℝ}
     {R : ℕ → Finset ℂ} {c : ℕ → ℂ → ℂ}
     (hG : ∀ i ∈ Finset.Icc 1 d, (∀ r ∈ R i, c i r ≠ 0) ∧
       ∀ n, (G i n : ℂ) = ∑ r ∈ R i, c i r * r ^ n)
@@ -300,7 +322,19 @@ private theorem tendsto_pair_div_pow {d : ℕ} {G : ℕ → ℕ → ℤ} {γ : �
       Filter.Eventually.of_forall (fun n => (heq n).symm)
     exact Filter.Tendsto.congr' hev hsub
 
-private theorem tendsto_delta_div_pow {d : ℕ} {G : ℕ → ℕ → ℤ} {γ : ℕ → ℝ}
+/-- Let $d \in \mathbb{N}$ and, for each $i \in \{1, \dots, d\}$, let
+$G_i : \mathbb{N} \to \mathbb{Z}$ satisfy $G_i(n) = \sum_{r \in R_i} c_i(r) \, r^n$ for every $n$,
+where $R_i \subset \mathbb{C}$ is finite and $c_i(r) \ne 0$ for $r \in R_i$, and let
+$\gamma_i \in \mathbb{R}$ lie in $R_i$ with $|r| < \gamma_i$ for every
+$r \in R_i \setminus \{\gamma_i\}$. Suppose further that $d \ge 3$, $\gamma_{d-1} = \gamma_d$ and
+$c_{d-1}(\gamma_{d-1}) = c_d(\gamma_d)$, and that for $i \in \{d - 1, d\}$ the number
+$\delta_i \in R_i$ differs from $\gamma_i$ and satisfies $|r| < |\delta_i|$ for every
+$r \in R_i \setminus \{\gamma_i, \delta_i\}$, with $|\delta_{d-1}| < |\delta_d|$. Then there is
+$L \in \mathbb{C}$, $L \ne 0$, such that $(G_{d-1}(n) - G_d(n)) / \delta_d^n \to L$ as
+$n \to \infty$.
+
+Source: derived here. -/
+public theorem tendsto_delta_div_pow {d : ℕ} {G : ℕ → ℕ → ℤ} {γ : ℕ → ℝ}
     {δ : ℕ → ℂ} {R : ℕ → Finset ℂ} {c : ℕ → ℂ → ℂ}
     (hG : ∀ i ∈ Finset.Icc 1 d, (∀ r ∈ R i, c i r ≠ 0) ∧
       ∀ n, (G i n : ℂ) = ∑ r ∈ R i, c i r * r ^ n)
@@ -441,7 +475,12 @@ private theorem tendsto_delta_div_pow {d : ℕ} {G : ℕ → ℕ → ℤ} {γ : 
     Filter.Eventually.of_forall (fun n => (heq n).symm)
   exact Filter.Tendsto.congr' hev hlim
 
-private theorem exp_lower_of_tendsto {q : ℕ → ℤ} {u L : ℂ} (hu : u ≠ 0)
+/-- Let $q : \mathbb{N} \to \mathbb{Z}$ and let $u, L \in \mathbb{C}$ be nonzero with
+$q(n) / u^n \to L$ as $n \to \infty$. Then $|u| \ge 1$, and there is $N \in \mathbb{N}$ such that
+for every $n \ge N$, $|q(n)| \ge \tfrac{|L|}{2} |u|^n$, $q(n) \ne 0$ and $|q(n)| \ge 1$.
+
+Source: derived here. -/
+public theorem exp_lower_of_tendsto {q : ℕ → ℤ} {u L : ℂ} (hu : u ≠ 0)
     (hL : L ≠ 0)
     (h : Filter.Tendsto (fun n => (q n : ℂ) / u ^ n) Filter.atTop (nhds L)) :
     (∃ N : ℕ, ∀ n ≥ N, (‖L‖ / 2) * ‖u‖ ^ n ≤ |(q n : ℝ)| ∧ q n ≠ 0 ∧
@@ -657,6 +696,10 @@ private theorem tendsto_offset_of_pair_bounds {d : ℕ} {G : ℕ → ℕ → ℤ
     exact habs
   rw [Real.norm_eq_abs, hoff_eq]
   exact one_div_le_one_div_of_le hposC hProdLe
+
+end SplitThueRecurrence
+
+open SplitThueRecurrence
 
 @[expose] public section
 
@@ -886,8 +929,8 @@ public theorem splitThue_recurrence_roots_growth {d : ℕ} {G : ℕ → ℕ → 
     · exact ⟨1, by norm_num, 0, fun n _ hne => absurd hij hne⟩
     · by_cases hpair : ({p.1, p.2} : Finset ℕ) = {d - 1, d}
       · obtain ⟨c2a, hc2a, N2a, h2a⟩ := hB2a
-        refine ⟨c2a, hc2a, N2a, fun n hn hne => ⟨fun heq => ?_, fun hne2 => absurd hpair hne2⟩⟩
-        rcases order_of_pair_eq hne heq with ⟨h1, h2⟩ | ⟨h1, h2⟩
+        refine ⟨c2a, hc2a, N2a, fun n hn _ => ⟨fun heq => ?_, fun hne2 => absurd hpair hne2⟩⟩
+        rcases order_of_pair_eq heq with ⟨h1, h2⟩ | ⟨h1, h2⟩
         · rw [h1, h2]
           exact (h2a n hn).1
         · rw [h1, h2]
@@ -1030,7 +1073,7 @@ public theorem splitThue_recurrence_roots_growth {d : ℕ} {G : ℕ → ℕ → 
       le_trans hmulG hGbound
     have hmulB := mul_le_mul_of_nonneg_right hc2b_le hnnB
     have hN2ble : N2b ≤ n := le_trans hN2bN hn
-    rcases order_of_pair_eq hij' heq with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    rcases order_of_pair_eq heq with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rw [h1, h2] at hαG ⊢
       exact ⟨le_trans hmulB (h2b n hN2ble), hαG⟩
     · rw [h1, h2] at hαG ⊢
