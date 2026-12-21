@@ -12,6 +12,7 @@ The source's claims beyond the statement above. Ivrii’s Remark 13.2.1 (p. 364)
 
 ## Depends on
 
+- [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the operator equals its Hilbert adjoint on the same domain; the trial subspaces are taken in its form domain, not required to consist of eigenvectors.
 - [Spectrum and eigenvalues of a closed operator](spectrum-and-eigenvalues-of-a-closed-operator.md)
