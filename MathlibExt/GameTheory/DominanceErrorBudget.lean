@@ -25,9 +25,9 @@ and need not be nonnegative. Against every pure column the replacement's
 expected payoff is at least the old payoff minus $e_i$. The column set is common to the two
 games and need not be finite. This is a payoff guarantee, not a claim of strict dominance.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, equation (2.9) and Exercise 2.c, p. 41, compare a
-row to a convex mixture of others. The approximate replacement certificate is defined here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (§2.4.3, (2.9) and Exercise 2.c,
+p. 41)][karlin2016alive]. These compare a row to a convex mixture of others. The approximate
+replacement certificate is defined here. -/
 def Replaces {I J C : Type*} [Fintype J] (A : I → C → ℝ) (B : J → C → ℝ)
     (K : I → J → ℝ) (e : I → ℝ) :=
   ∀ i, (∀ j, 0 ≤ K i j) ∧ (∑ j, K i j) = 1 ∧ ∀ c, A i c ≤ (∑ j, K i j * B j c) + e i
@@ -39,9 +39,9 @@ over intermediate rows. The guaranteed deficit for an original row is its own fi
 the average of the second-stage errors under its replacement. The same lottery works against all
 columns; an intermediate row assigned probability zero contributes no error.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, equation (2.9), p. 41, is a single exact comparison.
-The row-dependent two-stage certificate and its propagated error are proved here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (§2.4.3, (2.9), p. 41)][karlin2016alive].
+Equation (2.9) is a single exact comparison. The row-dependent two-stage certificate and its
+propagated error are proved here. -/
 theorem compose {I J H C : Type*} [Fintype J] [Fintype H] (A : I → C → ℝ) (B : J → C → ℝ)
     (F : H → C → ℝ) (K : I → J → ℝ) (L : J → H → ℝ) (e : I → ℝ) (d : J → ℝ)
     (first : Replaces A B K e) (second : Replaces B F L d) :
@@ -64,9 +64,9 @@ errors attains exact equality. In the unit-mass case $\sum_ip_i=1$, $q$ is a non
 strategy with $\sum_jq_j=\sum_ip_i=1$, the error is the average of the row errors, and a
 security floor $v$ transfers to a floor $v-\sum_ip_ie_i$.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Exercise 2.c, p. 41, asks about ignoring an exactly
-dominated row. This mixed security guarantee and the equality example are proved here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (§2.4.3, Exercise 2.c,
+p. 41)][karlin2016alive]. The exercise asks about ignoring an exactly dominated row. This mixed
+security guarantee and the equality example are proved here. -/
 theorem transfer {I J C : Type*} [Fintype I] [Fintype J] (A : I → C → ℝ) (B : J → C → ℝ)
     (K : I → J → ℝ) (e p : I → ℝ) (rep : Replaces A B K e) (nn : ∀ i, 0 ≤ p i) :
     let q := fun j => ∑ i, p i * K i j; let err := ∑ i, p i * e i
