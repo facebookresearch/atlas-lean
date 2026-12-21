@@ -125,8 +125,8 @@ degree two and zero above degree two. In degree one it is free of rank $\max(m-1
 Degree zero is infinite cyclic for no marks and zero otherwise.
 
 Source: Posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.1, Exercise 17(a), p. 132 (sphere case). -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§2.1, Exercise 17(a), p. 132 (sphere case). -/
 public def sphere_groups (A : Set S) [Finite A] (k : ℕ) :
     (relativeSingularHomologyFunctor AddCommGrpCat (of ℤ) k).obj
       (TopPair.ofSubset (X := TopCat.of S) A) ≅
@@ -153,8 +153,8 @@ group is infinite cyclic, and all higher groups vanish. In degree zero the group
 infinite cyclic when the mark set is empty and zero when it is nonempty.
 
 Source: Posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.1, Exercise 17(a), p. 132 (torus case). -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§2.1, Exercise 17(a), p. 132 (torus case). -/
 public def torus_groups (A : Set 𝕋) [Finite A] (k : ℕ) :
     (relativeSingularHomologyFunctor AddCommGrpCat (of ℤ) k).obj
       (TopPair.ofSubset (X := TopCat.of 𝕋) A) ≅

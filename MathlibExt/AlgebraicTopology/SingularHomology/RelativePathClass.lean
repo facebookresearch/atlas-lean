@@ -87,8 +87,8 @@ marked subset along the given path. The path class is the image of the interval 
 whose boundary is the final endpoint minus the initial endpoint.
 
 Source: Derived for the finite-mark computations posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.1, Exercise 17(a), p. 132. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§2.1, Exercise 17(a), p. 132. -/
 public def connector {a b : A} (γ : Path a.val b.val) :
     (relativeSingularHomologyFunctor AddCommGrpCat (AddCommGrpCat.of ℤ) 1).obj
       (TopPair.ofSubset (X := TopCat.of X) A) := (R 1).map (pathPair γ) interval_class.exists.choose
@@ -98,8 +98,8 @@ The boundary homomorphism takes a connector to the difference of its two point c
 in the integral zeroth homology of the marked subset.
 
 Source: Derived for the computations posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.1, Exercise 17(a), p. 132. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§2.1, Exercise 17(a), p. 132. -/
 public theorem connector_boundary {a b : A} (γ : Path a.val b.val) :
     (relativeSingularBoundary AddCommGrpCat (AddCommGrpCat.of ℤ) 0).app
       (TopPair.ofSubset (X := TopCat.of X) A) (connector γ) =
@@ -122,8 +122,8 @@ endpoints to the specified target marks, the induced relative homology map sends
 connector to that target connector.
 
 Source: Derived for the path markings in the computations posed as an exercise in
-A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §2.1, Exercise 17(a), p. 132. -/
+A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§2.1, Exercise 17(a), p. 132. -/
 public theorem connector_map {Y : Type} [TopologicalSpace Y] {B : Set Y}
     (f : TopPair.ofSubset (X := TopCat.of X) A ⟶ TopPair.ofSubset (X := TopCat.of Y) B)
     {a b : A} (γ : Path a.val b.val) {c d : B} (η : Path c.val d.val)

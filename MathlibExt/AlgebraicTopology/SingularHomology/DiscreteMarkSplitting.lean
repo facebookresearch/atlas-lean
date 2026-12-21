@@ -49,8 +49,8 @@ In every degree at least two, the absolute-to-relative map for a totally disconn
 isomorphism. No connectedness of the ambient space is required.
 
 Source: Derived for the finite-subset calculations posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.1, Exercise 17(a), p. 132. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§2.1, Exercise 17(a), p. 132. -/
 public theorem absolute_high [TotallyDisconnectedSpace A] (n : ℕ) : IsIso
     (singularHomologyPairQuotientMap AddCommGrpCat (of ℤ) (TopPair.ofSubset (X := TopCat.of X) A)
       (n + 2)) := by
@@ -159,8 +159,8 @@ first homology and one free generator per other mark. The first summand maps by 
 absolute-to-relative map; each other generator maps to its chosen relative path class.
 
 Source: Derived for the computations posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.1, Exercise 17(a), p. 132. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§2.1, Exercise 17(a), p. 132. -/
 public theorem marked_split (paths : ∀ a : {a : A // a ≠ b}, Path b.val a.val.val) :
     ∃ e : (singularHomologyℤ 1 (TopCat.of X) × ({a : A // a ≠ b} →₀ ℤ)) ≃+
         (relativeSingularHomologyFunctor AddCommGrpCat (of ℤ) 1).obj
