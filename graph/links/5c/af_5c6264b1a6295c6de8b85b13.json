@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/special-integer-classes/pow-card-factors-le-of-le-prime-dvd.md"}], "id": "af_5c6264b1a6295c6de8b85b13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ArithmeticFunction.pow_cardFactors_le_of_le_prime_dvd"}}]}

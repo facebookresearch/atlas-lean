@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-01/cif-eq-one-sub-exp.md"}], "id": "af_6e54b21ad89243830adf32c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGray.cif_eq_one_sub_exp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/stochastic-domination-and-strassen-s-theorem/strassen-s-theorem-on-a-finite-poset-with-0-valu/is-coupling.md"}], "id": "af_4e08b85833f156593ed3d6c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Probability.IsCoupling"}}]}

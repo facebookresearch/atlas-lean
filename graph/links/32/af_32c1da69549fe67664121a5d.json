@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/global-constraint-propagation/grammar-and-sequence-constraints/grammar-constraint.md"}], "id": "af_32c1da69549fe67664121a5d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GrammarConstraint.grammar_regular_constraints"}}]}

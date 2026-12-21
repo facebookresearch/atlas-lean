@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/probing-data-soft-constraints-in-rna-folding/probing-distance.md"}], "id": "af_d50aa6591c02d8e2b281721e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.Probing.probingDistance"}}]}

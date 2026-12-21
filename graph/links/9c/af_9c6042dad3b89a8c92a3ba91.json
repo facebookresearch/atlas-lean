@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/karp-luby-algorithm-for-dnf-counting/dnf-sat.md"}], "id": "af_9c6042dad3b89a8c92a3ba91", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.KeyTheorems.KarpLuby.dnfSat"}}]}

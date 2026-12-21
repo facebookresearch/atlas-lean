@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/omnitigs-and-safe-walks-in-genome-assembly/is-circular-subwalk.md"}], "id": "af_b2585a4072806f5330b8b689", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.Omnitig.IsCircularSubwalk"}}]}

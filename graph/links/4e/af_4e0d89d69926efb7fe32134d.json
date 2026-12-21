@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/coverage-error-and-sampling-models-of-sequencing/lander-waterman-coverage-model/gap-at-least.md"}], "id": "af_4e0d89d69926efb7fe32134d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.LanderWaterman.GapAtLeast"}}]}

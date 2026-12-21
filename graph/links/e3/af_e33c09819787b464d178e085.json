@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/is-subgame-perfect-iff-one-shot-2.md"}], "id": "af_e33c09819787b464d178e085", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FiniteRepetition.isSubgamePerfect_iff_oneShot"}}]}

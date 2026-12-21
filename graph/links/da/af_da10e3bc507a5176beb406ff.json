@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/geometry/lifted-simplex-lin-map.md"}], "id": "af_da10e3bc507a5176beb406ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.liftedSimplexLinMap"}}]}

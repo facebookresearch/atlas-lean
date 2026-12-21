@@ -16,6 +16,10 @@ A square is nonnegative in every order compatible with field arithmetic. The thr
 - [Semireality as a condition on one plus a sum of squares](semireality.md)
 - [The minus-one test for semireality](minus-one-test.md)
 
+## Bounds on the number of squares
+
+- [Square bounds in mixed series fields](square-bounds-in-mixed-series-fields/README.md)
+
 ## Field orders
 
 - [Maximal proper preorderings of a field](maximal-preorderings.md)

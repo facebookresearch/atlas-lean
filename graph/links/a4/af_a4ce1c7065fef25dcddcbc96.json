@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/linear-bandits/stochastic-linear-bandit.md"}], "id": "af_a4ce1c7065fef25dcddcbc96", "object": [{"location": {"declaration": "Cslib.MachineLearning.LinearBandit.IsStochasticLinearBandit"}}]}

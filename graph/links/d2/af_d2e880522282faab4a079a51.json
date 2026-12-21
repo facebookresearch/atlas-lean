@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/jacobians-and-compactified-jacobians/generalized-jacobian.md"}], "id": "af_d2e880522282faab4a079a51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.AlgebraicGeometry.GeneralizedJacobian.generalizedJacobian"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/gps-model-of-chip-seq-binding-events/survivor-weight-nonneg.md"}], "id": "af_571545d896e1050334e15584", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Regulatory.GPS.survivorWeight_nonneg"}}]}

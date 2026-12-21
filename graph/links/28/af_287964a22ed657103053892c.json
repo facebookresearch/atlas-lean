@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/xyideal-eq-xyideal-iff.md"}], "id": "af_287964a22ed657103053892c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.CoordinateRing.XYIdeal_eq_XYIdeal_iff"}}]}

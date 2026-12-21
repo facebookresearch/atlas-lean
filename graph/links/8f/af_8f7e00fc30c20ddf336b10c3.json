@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/jukes-cantor-model/smul-jc-rate-matrix-eq.md"}], "id": "af_8f7e00fc30c20ddf336b10c3", "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.JukesCantor.smul_jcRateMatrix_eq"}}]}

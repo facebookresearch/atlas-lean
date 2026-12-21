@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/support/support-ideal-carrier-eq-topological-clo.md"}], "id": "af_50984e507492c6a5c4697a63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.supportIdeal_carrier_eq_topologicalClosure_span"}}]}

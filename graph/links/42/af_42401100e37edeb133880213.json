@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/hardy-weinberg-law/offspring-eq-iid-genotype.md"}], "id": "af_42401100e37edeb133880213", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.HardyWeinberg.offspring_eq_iidGenotype"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/hypergeometric-functions/regularized-hypergeometric-series/regularized-hgfun-coeff-singleton-eq.md"}], "id": "af_d93f39414c14aed2a9447897", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.regularizedHGFunCoeff_singleton_eq"}}]}

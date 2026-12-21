@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/prismatic-sites-and-comparisons/prismatic-base-change-maps/sheaf-reindex.md"}], "id": "af_d3387682bae88a7d0f14cab5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PrismaticBaseChangeMaps.Map.sheafReindex"}}]}

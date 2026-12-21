@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/competitive-paging/eligible-victims.md"}], "id": "af_ccaf1457272a104feffa77e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.RandomizedMarkingPaging.eligibleVictims"}}]}

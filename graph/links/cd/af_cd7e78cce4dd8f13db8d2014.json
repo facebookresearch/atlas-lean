@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/statics-of-force-systems/planar-load-balance-iff.md"}], "id": "af_cd7e78cce4dd8f13db8d2014", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.EngineeringLoads.planarLoad_balance_iff"}}]}

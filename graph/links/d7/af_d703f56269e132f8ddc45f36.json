@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-patterns/king-permutations/perm-ascent-count-rev.md"}], "id": "af_d703f56269e132f8ddc45f36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.permAscentCount_rev"}}]}

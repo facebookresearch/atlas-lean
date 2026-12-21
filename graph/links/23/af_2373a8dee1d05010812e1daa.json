@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/swap-serializable-map-erase-ops.md"}], "id": "af_2373a8dee1d05010812e1daa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.TwoPhase.swapSerializable_map_erase_ops"}}]}

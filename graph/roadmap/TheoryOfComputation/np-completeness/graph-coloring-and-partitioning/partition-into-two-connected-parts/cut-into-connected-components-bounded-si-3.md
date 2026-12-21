@@ -16,7 +16,7 @@ The proof has two independent parts: [CUT INTO CONNECTED COMPONENTS OF BOUNDED S
 - [CUT INTO CONNECTED COMPONENTS OF BOUNDED SIZE belongs to NP](cut-into-connected-components-bounded-si-3-2.md)
 - [SAT reduces to CUT INTO CONNECTED COMPONENTS OF BOUNDED SIZE](sat-dec-poly-many-one-red-cut-into-conne.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

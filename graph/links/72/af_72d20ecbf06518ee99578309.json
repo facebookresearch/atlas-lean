@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/black-scholes-formula/risk-neutral-law.md"}], "id": "af_72d20ecbf06518ee99578309", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.BlackScholes.riskNeutralLaw"}}]}
