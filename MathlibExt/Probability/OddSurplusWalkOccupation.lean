@@ -15,9 +15,7 @@ import Mathlib.Tactic
 /-!
 # Maximal occupation spread with an odd traversal surplus
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan studies observations on a walk through a graph. The fixed-range
-tour and its integer occupation optimum are local.
+Source: the fixed-range tour is defined here, and its integer occupation optimum is derived here.
 -/
 
 @[expose] public section
@@ -32,9 +30,7 @@ edge, weighted by its traversal count. This integer is $4N^2$ times the location
 the edge midpoint has doubled centered coordinate $2j-h$, and the endpoint choice adds one
 to the variance of the doubled coordinate. The mandatory midpoints have centered sum zero.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan studies visits along a graph walk. This finite occupation
-statistic is defined here. -/
+Source: this finite occupation statistic is defined here. -/
 def spread (h t : ℕ) (a : ℕ → ℕ) : ℤ :=
   let N : ℤ := h + 1 + t
   N * (N + (∑ j ∈ Finset.range (h+1), (2*(j:ℤ)-h)^2) +
@@ -83,9 +79,7 @@ between zero and $h$. The greatest scaled spatial variance is obtained by puttin
 extras on the extreme edges, with $k$ at one end and $k+1$ at the other. Precisely those
 inventories attain the displayed bound, including when $k=0$. Edge order is unrestricted.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan bounds the probability of missing a set on an expander. The
-fixed-range integer extremum is proved here. -/
+Source: the main result, the fixed-range integer extremum, is derived here. -/
 theorem extreme (h k : ℕ) (hh : 2 ≤ h) (a : ℕ → ℕ) (valid : ∀ i < 2 * k + 1, a i ≤ h) :
     let t := 2*k+1; let N : ℤ := h + 1 + t
     let V := N*(N + (∑ j ∈ Finset.range (h+1), (2*(j:ℤ)-h)^2) + (t:ℤ)*h^2) - (h:ℤ)^2

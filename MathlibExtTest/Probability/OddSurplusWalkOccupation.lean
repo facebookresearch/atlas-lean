@@ -13,7 +13,8 @@ import Mathlib.Tactic
 
 /-! # Maximal occupation spread with an odd traversal surplus
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.2, Theorem 4.17, p. 93. Vadhan studies observations on a walk through a graph. The fixed-range tour and its integer occupation optimum are local. -/
+Source: the fixed-range tour is defined here, and its integer occupation optimum is derived here.
+-/
 
 namespace OddSurplusWalkOccupationTest
 open MathlibExt.Probability.OddSurplusWalkOccupation
