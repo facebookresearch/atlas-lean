@@ -6,12 +6,12 @@ Splicing these profiles at time one gives a bounded integral weak solution with 
 
 ## Depends on
 
-- [Burgers flux](../../../../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/burgers-flux.md): the conserved flux is $F(u)=u^2/2$, while the characteristic speed is $F'(u)=u$.
+- [Burgers flux](../../../../../Physics/fluid-mechanics/compressible-flow-and-shock-waves/scalar-shocks-jump-relations-for-one-dimensional/burgers-flux.md): the conserved flux is $F(u)=u^2/2$, while the characteristic speed is $F'(u)=u$.
 - [Integral weak solution of a scalar conservation law](../weak-solution-of-scalar-conservation-law.md): the bounded piecewise constant profile is understood through its test integrals, independent of values assigned on the fronts.
 
 ## Proof depends on
 
-- [Rankine-Hugoniot speed for Burgers' equation](../../../../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/burgers-rankine-hugoniot-iff.md): the successive pairs $(2,0)$ and $(0,-2)$ give speeds $1,-1$. After they meet, $(2,-2)$ gives speed zero.
+- [Rankine-Hugoniot speed for Burgers' equation](../../../../../Physics/fluid-mechanics/compressible-flow-and-shock-waves/scalar-shocks-jump-relations-for-one-dimensional/burgers-rankine-hugoniot-iff.md): the successive pairs $(2,0)$ and $(0,-2)$ give speeds $1,-1$. After they meet, $(2,-2)$ gives speed zero.
 - [Rankine–Hugoniot jump condition across a smooth shock curve](../rankine-hugoniot-jump-condition.md): check the weak balance separately on each open front and split the test integral at $t=1$. The middle interval has length $2(1-t)$ before collision, so the two time slabs have the same local $L^1$ trace and their time-boundary terms cancel. The incoming fronts likewise give the prescribed trace at $t=0$. No smooth-front theorem is being applied at the junction itself.
 - [Lax entropy condition for scalar conservation laws](../lax-entropy-condition-for-scalar-shocks.md): each of the three jumps has strictly decreasing states, with speed strictly between them.
 

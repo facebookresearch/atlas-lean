@@ -10,7 +10,7 @@ $$
 
 ## Why it works
 
-Use the prefix invariant at $k=n$ in both records. Subtraction cancels the original mass-height products, leaving just mass times offset for each component. The third coordinate of the [centre of mass](../../../../Chemistry/quantum-chemistry-and-spectroscopy/molecular-symmetry-and-vibrational-modes/centre-of-mass.md) is the sum of these components' mass-height products divided by their total mass. Hence $Z=S/M$ for each record, with the same positive denominator. No gravitational or flotation law enters this identity.
+Use the prefix invariant at $k=n$ in both records. Subtraction cancels the original mass-height products, leaving just mass times offset for each component. The third coordinate of the [centre of mass](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/molecular-symmetry-and-vibrational-modes/centre-of-mass.md) is the sum of these components' mass-height products divided by their total mass. Hence $Z=S/M$ for each record, with the same positive denominator. No gravitational or flotation law enters this identity.
 
 ## One payload moves; the datum stays fixed
 
@@ -23,13 +23,13 @@ Measuring all heights from a parallel plane $c$ higher means **every** offset is
 ## Depends on
 
 - [Total mass and first vertical moment of a loading record](loading-record-mass-and-moment.md)
-- [Centre of mass](../../../../Chemistry/quantum-chemistry-and-spectroscopy/molecular-symmetry-and-vibrational-modes/centre-of-mass.md)
+- [Centre of mass](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/molecular-symmetry-and-vibrational-modes/centre-of-mass.md)
 
 ## Proof depends on
 
 - [Total mass and first vertical moment of a loading record](loading-record-mass-and-moment.md)
 - [What the loading fold has counted after each entry](loading-record-prefix-invariant.md)
-- [Centre of mass](../../../../Chemistry/quantum-chemistry-and-spectroscopy/molecular-symmetry-and-vibrational-modes/centre-of-mass.md)
+- [Centre of mass](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/molecular-symmetry-and-vibrational-modes/centre-of-mass.md)
 
 ## Sources
 

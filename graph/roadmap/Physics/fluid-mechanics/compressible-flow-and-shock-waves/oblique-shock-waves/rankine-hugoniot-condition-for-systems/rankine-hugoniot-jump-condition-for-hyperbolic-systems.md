@@ -29,11 +29,11 @@ $$
 
 Statement prerequisites:
 
-- [Weak form of a moving step and the Rankine-Hugoniot condition](../scalar-shocks-jump-relations-for-one-dimensional/weak-residual-moving-step-eq-zero-iff.md)
+- [Weak form of a moving step and the Rankine-Hugoniot condition](../../scalar-shocks-jump-relations-for-one-dimensional/weak-residual-moving-step-eq-zero-iff.md)
 
 Proof prerequisites:
 
-- [Weak form of a moving step and the Rankine-Hugoniot condition](../scalar-shocks-jump-relations-for-one-dimensional/weak-residual-moving-step-eq-zero-iff.md)
+- [Weak form of a moving step and the Rankine-Hugoniot condition](../../scalar-shocks-jump-relations-for-one-dimensional/weak-residual-moving-step-eq-zero-iff.md)
 
 ## Sources
 

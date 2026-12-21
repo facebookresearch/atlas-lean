@@ -21,7 +21,7 @@ Straughan (2004, §4.2.1, pp. 64-69) states that the energy method gives global 
 
 ## Depends on
 
-- [Darcy law with intrinsic permeability and hydraulic head](../../../../Physics/fluid-mechanics/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
+- [Darcy law with intrinsic permeability and hydraulic head](../../../../Physics/fluid-mechanics/porous-media/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
 - [Boussinesq nondimensionalization and the Rayleigh number](../../../solid-earth-geophysics/rayleigh-number-of-a-convecting-layer/boussinesq-nondimensionalization-and-the-rayleigh-number.md)
 
 ## Proof depends on

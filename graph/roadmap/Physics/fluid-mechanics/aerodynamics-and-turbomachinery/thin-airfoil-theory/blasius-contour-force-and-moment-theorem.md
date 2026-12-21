@@ -18,13 +18,13 @@ General two-dimensional aerodynamic force theorem valid for arbitrary smooth clo
 
 ## Depends on
 
-- [The Bernoulli head is constant along a streamline](../bernoulli-s-theorem-along-a-streamline/bernoulli-along-streamline.md)
-- [Complex velocity potential for steady two-dimensional irrotational incompressible flow](../rotational-fluid-motion/complex-velocity-potential-for-planar-irrotational-flow.md)
+- [The Bernoulli head is constant along a streamline](../../bernoulli-s-theorem-along-a-streamline/bernoulli-along-streamline.md)
+- [Complex velocity potential for steady two-dimensional irrotational incompressible flow](../../rotational-fluid-motion/complex-velocity-potential-for-planar-irrotational-flow.md)
 
 ## Proof depends on
 
-- [The Bernoulli head is constant along a streamline](../bernoulli-s-theorem-along-a-streamline/bernoulli-along-streamline.md)
-- [Complex velocity potential for steady two-dimensional irrotational incompressible flow](../rotational-fluid-motion/complex-velocity-potential-for-planar-irrotational-flow.md)
+- [The Bernoulli head is constant along a streamline](../../bernoulli-s-theorem-along-a-streamline/bernoulli-along-streamline.md)
+- [Complex velocity potential for steady two-dimensional irrotational incompressible flow](../../rotational-fluid-motion/complex-velocity-potential-for-planar-irrotational-flow.md)
 
 ## Expansion
 

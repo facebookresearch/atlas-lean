@@ -29,7 +29,7 @@ General circulation-lift theorem for arbitrary smooth two-dimensional bodies; co
 ## Depends on
 
 - [Blasius contour-integral force and pitching-moment theorem](blasius-contour-force-and-moment-theorem.md)
-- [D'Alembert's paradox for a sphere](../rotational-fluid-motion/d-alembert-s-paradox-for-a-sphere.md)
+- [D'Alembert's paradox for a sphere](../../rotational-fluid-motion/d-alembert-s-paradox-for-a-sphere.md)
 
 ## Proof depends on
 

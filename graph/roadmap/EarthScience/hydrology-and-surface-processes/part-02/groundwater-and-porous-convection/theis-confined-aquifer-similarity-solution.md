@@ -25,7 +25,7 @@ The theorem has two parts.
 ## Depends on
 
 - [The logarithmic head profile carries the prescribed discharge](../radial-flow-to-wells-well-sources-and-fractional/radial-darcy-head-solves.md)
-- [Darcy law with intrinsic permeability and hydraulic head](../../../../Physics/fluid-mechanics/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
+- [Darcy law with intrinsic permeability and hydraulic head](../../../../Physics/fluid-mechanics/porous-media/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
 
 ## Proof depends on
 

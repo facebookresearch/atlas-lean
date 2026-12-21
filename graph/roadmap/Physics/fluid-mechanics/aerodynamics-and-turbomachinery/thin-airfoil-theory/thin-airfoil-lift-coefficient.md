@@ -25,7 +25,7 @@ camber line. For a symmetric airfoil, $Z = 0$, the zero-lift angle is $0$ and $c
 
 For the flat plate given by the Joukowski map, with the Kutta circulation, the exact potential-flow lift coefficient
 is on the page
-[Kutta–Joukowski lift and thin-airfoil lift coefficient](../../not-yet-classified/part-04/ideal-airfoil-models/signed-lift-lift-coefficient-kutta.md).
+[Kutta–Joukowski lift and thin-airfoil lift coefficient](../../../not-yet-classified/part-04/ideal-airfoil-models/signed-lift-lift-coefficient-kutta.md).
 
 ## Depends on
 
@@ -34,13 +34,13 @@ is on the page
 
 ## Proof depends on
 
-- [Change of variables in the Lebesgue integral on the line](../../../Analysis/real-functions/integration/change-of-variables-on-an-interval.md):
+- [Change of variables in the Lebesgue integral on the line](../../../../Analysis/real-functions/integration/change-of-variables-on-an-interval.md):
   with $x = \tfrac c2 (1 - \cos\theta)$, $dx = \tfrac c2 \sin\theta\,d\theta$, the circulation is
   $cU\bigl(A_0 \int_0^\pi (1 + \cos\theta)\,d\theta + \sum_{n=1}^{N} A_n \int_0^\pi \sin n\theta \sin\theta\,d\theta\bigr)$.
-- [Orthonormality of the sine basis on the unit interval](../../../Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-product-integral.md):
+- [Orthonormality of the sine basis on the unit interval](../../../../Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-product-integral.md):
   after rescaling $\theta = \pi t$, $\int_0^\pi \sin n\theta \sin\theta\,d\theta$ is $\pi/2$ for $n = 1$ and $0$ for
   $n \ge 2$.
-- [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md):
+- [Integral of a derivative on an ordered interval](../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md):
   $\int_0^\pi (1 + \cos\theta)\,d\theta = \pi$, and, for $n \ge 1$, $\int_0^\pi \cos n\theta\,d\theta = 0$ and
   $\int_0^\pi \cos n\theta \cos\theta\,d\theta$ is $\pi/2$ for $n = 1$ and $0$ for $n \ge 2$ (from
   $\cos n\theta \cos\theta = \tfrac12[\cos(n - 1)\theta + \cos(n + 1)\theta]$). With the cosine sum of the camber
@@ -48,7 +48,7 @@ is on the page
 
 ## Informally uses
 
-- [The Bernoulli head is constant along a streamline](../bernoulli-s-theorem-along-a-streamline/bernoulli-along-streamline.md):
+- [The Bernoulli head is constant along a streamline](../../bernoulli-s-theorem-along-a-streamline/bernoulli-along-streamline.md):
   the lecture notes derive the load $\rho U \gamma$ from Bernoulli's equation and the jump of tangential velocity
   across the sheet.
 - [General Kutta–Joukowski circulation lift theorem](kutta-joukowski-lift-theorem.md): the lecture notes note that

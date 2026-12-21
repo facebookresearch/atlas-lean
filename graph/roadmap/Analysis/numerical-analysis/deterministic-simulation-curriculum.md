@@ -61,7 +61,7 @@ Each project states its model assumptions (linearity, smoothness, periodic or Di
 - Structural mechanics: [the stiffness method for beams and frames](../../Physics/elasticity-and-structures/stiffness-method-for-beams-and-frames/README.md).
 - Reaction–diffusion boundary value problems: [diffusion and reaction in catalyst pellets](../../Chemistry/chemical-kinetics/catalyst-pellet-diffusion-and-reaction/README.md).
 - Population and neural dynamics: the [Lotka–Volterra predator–prey model](../../Biology/population-dynamics/lotka-volterra-predator-prey-model/README.md) and the [Hodgkin–Huxley model](../../Biology/mathematical-neuroscience/hodgkin-huxley-model/README.md), typical stiff and oscillatory test problems.
-- Hyperbolic transport: [two-phase flow in porous media](../../Physics/fluid-mechanics/two-phase-flow-in-porous-media/README.md), whose Buckley–Leverett Riemann problem is a standard test for conservative schemes.
+- Hyperbolic transport: [two-phase flow in porous media](../../Physics/fluid-mechanics/porous-media/two-phase-flow-in-porous-media/README.md), whose Buckley–Leverett Riemann problem is a standard test for conservative schemes.
 
 ## Sources
 
