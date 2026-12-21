@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/correlated-equilibria/sum-product-dist-mul-switch-gain.md"}], "id": "af_8e010a59544ae8839b1c5345", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CorrelatedEquilibrium.sum_productDist_mul_switchGain"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/term-rewriting/terminating-relations-are-normalizing.md"}], "id": "af_62d59b1232bb71476458097c", "object": [{"location": {"declaration": "MathlibExt.Logic.TerminatingNormalizingWanted.terminating_implies_normalizing"}}]}

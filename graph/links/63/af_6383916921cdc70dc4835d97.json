@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/radix-trie/has-prefix-eq-true-iff.md"}], "id": "af_6383916921cdc70dc4835d97", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RadixTrie.hasPrefix_eq_true_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/sheaf-kernel-completion/completed-theta.md"}], "id": "af_f2385976faec28f171f1a498", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.SheafKernelCompletion.completedTheta"}}]}

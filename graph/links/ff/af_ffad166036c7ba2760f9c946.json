@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/generic-group-lower-bounds/dlog-success-card-le.md"}], "id": "af_ffad166036c7ba2760f9c946", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.GenericGroup.dlog_success_card_le"}}]}

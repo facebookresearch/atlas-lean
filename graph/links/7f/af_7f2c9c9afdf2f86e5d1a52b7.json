@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/ctl/ctl-state-and-path-formulas/toggle-valuation.md"}], "id": "af_7f2c9c9afdf2f86e5d1a52b7", "object": [{"location": {"declaration": "Cslib.CTLStar.toggleValuation"}}]}

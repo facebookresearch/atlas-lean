@@ -9,6 +9,7 @@ This node covers the following result. For the replicator equation $\dot x_i = x
 ## Proof depends on
 
 - [Invariance of the simplex](mem-simplex.md)
+- [LaSalle's invariance principle](../../../Dynamics/smooth-dynamics/lasalle-s-invariance-principle/lasalle.md)
 
 ## Expansion
 

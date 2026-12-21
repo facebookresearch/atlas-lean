@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/is-simple-weighted-game-iff.md"}], "id": "af_6efa142087ea57e23ad2adbc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.WeightedVoting.isSimple_weightedGame_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/log-normal-distribution/log-normal-measure-iic-zero.md"}], "id": "af_76ba1f5fc185f70a2a54f1df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.logNormalMeasure_Iic_zero"}}]}

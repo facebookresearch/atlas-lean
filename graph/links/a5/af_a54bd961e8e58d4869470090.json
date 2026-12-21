@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/fourier-computation-of-weighted-linkage-disequil/brute-weighted-ld.md"}], "id": "af_a54bd961e8e58d4869470090", "object": [{"location": {"declaration": "Cslib.Bioinformatics.PopulationStructure.WeightedLDFFT.bruteWeightedLD"}}]}

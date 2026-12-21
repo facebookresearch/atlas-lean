@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/mates-base-change-and-beck-chevalley/beck-chevalley-for-dependent-products/left-bcapp.md"}], "id": "af_a33cd9248bbcd04d23dadfb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.DependentBeckChevalley.leftBCApp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-05/chain-cost.md"}], "id": "af_7deec47621541197eed0c6d6", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitHam.chainCost"}}]}

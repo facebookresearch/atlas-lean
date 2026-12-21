@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/dilworth-s-theorem/min-chain-cover-size.md"}], "id": "af_825063180f8963812421ead3", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Order.DilworthWanted.minChainCoverSize"}}]}

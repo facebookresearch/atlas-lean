@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/homotopy-and-derived-categories/dg-categories-and-dg-functors/dgrepresentables/dg-map-dg-comp-v-apply.md"}], "id": "af_8b92ea8f122aa39f97e9a87b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.dgMap_dgComp_v_apply"}}]}

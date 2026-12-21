@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homology-zero/singular-homology-naturality-coefficient.md"}], "id": "af_a9c56118f55b643c6d4f90b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.singularHomology₀ε_naturality_coefficient"}}]}

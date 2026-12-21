@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/ld-score-regression-and-summary-statistics/ld-score-regression/coord-measure.md"}], "id": "af_ff22c0ca067b79b0a6ab504b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.LDScoreDesignSequence.coordMeasure"}}]}

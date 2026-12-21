@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-quarantine-and-vaccination-with-distributed-delay/uniform-kernel.md"}], "id": "af_dafe68b0fcb5ad0651cb12b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MemoryDrivenSVQI.uniformKernel"}}]}

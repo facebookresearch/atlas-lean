@@ -2,7 +2,7 @@
 
 Let $k$ be a number field and $A$ an
 [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
-$g \ge 1$ over $k$ with a principal [polarization](../../polarization.md) $L$, which has a
+$g \ge 1$ over $k$ with a principal [polarization](../../rigidity-line-bundles-and-duality/polarization.md) $L$, which has a
 [symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md) representative
 over $k$; fix one, an invertible sheaf also written $L$, and let $E$ be the effective divisor of $A$
 associated with it. For each embedding $\sigma \colon k \hookrightarrow \mathbb{C}$, let $\tau_\sigma$
@@ -26,7 +26,7 @@ $(H_\sigma, \chi_\sigma)$; this is the identification Gaudron and Rémond fix. L
 \frac{g}{2} \log (2\pi)\bigr) / 2$.
 
 Let $K$ be a finite extension of $k$ and $x \in A(K)$ a point not in the support of $E$, with
-[Néron–Tate height](../../../not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
+[Néron–Tate height](../../abelian-arithmetic-heights/neron-tate-height.md)
 $\hat h_L(x)$ relative to $L$. For each embedding $\sigma \colon K \hookrightarrow \mathbb{C}$ let
 $z_\sigma \in \mathbb{C}^g$ be a logarithm of $x$, $x = \exp_{A_\sigma}(z_\sigma)$, where
 $A_\sigma$, $F_\sigma$ and the identification are those of the restriction of $\sigma$ to $k$. Then
@@ -67,14 +67,14 @@ Gaudron and Rémond (p. 36) and their §6.1 (pp. 16–17):
 ## Depends on
 
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md), for $a$
-- [Polarization](../../polarization.md), for principal polarizations
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
 - [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for the
   symmetric representative of $L$
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
 - [A reduced period matrix of a principally polarized complex abelian variety](reduced-period-matrix-of-a-principal-polarization.md),
   for the period matrices $\tau_\sigma$ and the logarithms $z_\sigma$
-- [The Néron–Tate height of an abelian variety over a number field](../../../not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md),
+- [The Néron–Tate height of an abelian variety over a number field](../../abelian-arithmetic-heights/neron-tate-height.md),
   for $\hat h_L$
 
 ## Proof depends on

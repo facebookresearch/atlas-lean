@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/string-attractors-and-repetitiveness-measures/lz77-factorization-size.md"}], "id": "af_144c46f88ebb05381734f642", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LZ77.exists_greedyFactorization_size_minimal"}}]}

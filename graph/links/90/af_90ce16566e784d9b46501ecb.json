@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/tree-percolation/tree-mean-eq-deriv.md"}], "id": "af_90ce16566e784d9b46501ecb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.treeMean_eq_deriv"}}]}

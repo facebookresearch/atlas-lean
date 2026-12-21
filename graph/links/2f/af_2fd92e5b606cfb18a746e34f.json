@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/tensor-products-of-modules-in-independent-univer/tensor-right-functor-at.md"}], "id": "af_2fd92e5b606cfb18a746e34f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.tensorRightFunctorAt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/to-rep-functor.md"}], "id": "af_13dcda5965f6f3723c90beaf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopRep.toRepFunctor"}}]}

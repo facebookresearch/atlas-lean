@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/basic/simplicial-pointed-equivalence.md"}], "id": "af_8d428f3412dced96514e9167", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.simplicialPointedEquivalence"}}]}

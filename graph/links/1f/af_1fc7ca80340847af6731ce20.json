@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-weierstrass-parametrization-is-locally-bihol/has-deriv-at-weierstrass-p.md"}], "id": "af_1fc7ca80340847af6731ce20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.hasDerivAt_weierstrassP"}}]}

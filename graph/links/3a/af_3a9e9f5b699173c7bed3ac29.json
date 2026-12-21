@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/indexed-minimum-priority-queue/empty.md"}], "id": "af_3a9e9f5b699173c7bed3ac29", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IndexedMinQueue.empty"}}]}

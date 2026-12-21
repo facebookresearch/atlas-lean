@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/exp3-loss-estimator/loss-est-expectation.md"}], "id": "af_3337667e567763ff6dc8b64a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.EXP3.lossEst_expectation"}}]}

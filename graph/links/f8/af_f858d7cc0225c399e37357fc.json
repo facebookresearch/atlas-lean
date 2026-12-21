@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/information-flow/termination-sensitive-noninterference-2.md"}], "id": "af_f858d7cc0225c399e37357fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.TerminationSensitive.TerminationSensitiveNoninterference"}}]}

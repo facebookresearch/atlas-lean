@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/balance-of-signed-graphs/eq-or-eq-not-of-forall-adj.md"}], "id": "af_135641ac97aaf0cd7b537805", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.eq_or_eq_not_of_forall_adj"}}]}

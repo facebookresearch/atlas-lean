@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/optimistic-optimization/stochastic/cumulative-pseudo-regret.md"}], "id": "af_ca5ac58b7f1673b950436b11", "object": [{"location": {"declaration": "Cslib.MachineLearning.OptimisticOptimization.pseudoRegret"}}]}

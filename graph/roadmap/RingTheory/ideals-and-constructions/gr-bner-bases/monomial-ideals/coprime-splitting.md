@@ -12,7 +12,7 @@ $$
 
 - [Monomial ideals in a polynomial ring](monomial-ideal.md)
 - [The unique irredundant monomial generating set](minimal-generators.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 
 ## Proof depends on

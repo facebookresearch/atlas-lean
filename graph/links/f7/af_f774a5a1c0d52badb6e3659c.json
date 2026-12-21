@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-cone/mapping-cone-upper-set.md"}], "id": "af_f774a5a1c0d52badb6e3659c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.mappingConeUpperSet"}}]}

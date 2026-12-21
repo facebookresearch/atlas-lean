@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bit-blasting-word-equations-to-the-verified-dpll/encode-assignment.md"}], "id": "af_bf76343b5ebe35b9c81e8bb8", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.encodeAssignment"}}]}

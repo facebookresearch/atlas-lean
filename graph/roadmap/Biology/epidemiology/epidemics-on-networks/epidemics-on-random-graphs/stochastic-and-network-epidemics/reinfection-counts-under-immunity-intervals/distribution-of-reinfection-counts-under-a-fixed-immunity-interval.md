@@ -1,27 +1,23 @@
 # Distribution of reinfection counts under a fixed immunity interval
 
-**Model (discrete hardcore Poisson process).** An epidemic cycle lasts $N$ days. On each day an individual is exposed independently with probability $\beta$; an exposure on day $x$ produces an infection unless the individual is protected, and an infection on day $x$ confers immunity on days $x+1, \dots, x+L$ (exposures during immunity are ignored). This is a discrete, time-ordered Matérn type II process on $\{1,\dots,N\}$. Let $\pi_r = \pi_r(N,L)$ be the probability of exactly $r$ infections in the cycle, and $P(r,N,\beta) = \binom{N-Lr}{r}\beta^r(1-\beta)^{N-Lr-r}$ (zero if $r<0$ or $N < (L+1)r$).
+Let $N,L,r$ be nonnegative integers, allowing $N=0$ or $L=0$. A cycle consists of the days $1,\dots,N$, and an exposure pattern records on which of these days an exposure occurs. An exposure causes an [infection](infections.md) unless the individual is immune. An infection on day $x$ makes the individual immune on days $x+1,\dots,x+L$. For real $\beta$, let $\pi_r$ be the [weight](infection-weight.md) of the exposure patterns of the days $1,\dots,N$ with exactly $r$ infections: the sum, over these patterns, of the product of a factor $\beta$ for each exposure day and $1-\beta$ for each other day. For $0\le\beta\le1$, this is the probability of exactly $r$ infections under independent daily exposures with probability $\beta$.
 
-**Theorem (finite $N$).** For $r \ge 0$,
+**Finite cycle.** For integer arguments $a,b$, put $P(a,b,\beta)=0$ if $a<0$ or $b<(L+1)a$. Otherwise put $P(a,b,\beta)=\binom{b-La}{a}\beta^a(1-\beta)^{b-La-a}$. For $0\le\beta\le1$,
 
-$$\pi_r = P(r,N,\beta) + \beta\sum_{i=1}^{L} P(r-1, N-i, \beta),$$
+$$\pi_r=P(r,N,\beta)+\beta\sum_{i=1}^{L}P(r-1,N-i,\beta).$$
 
-equivalently, for $r > 0$ and $N - Lr > 0$, with $F_r(X) = \frac{d^{r-1}}{dX^{r-1}}\Big(X^{N-Lr}\frac{1-X^L}{1-X}\Big)$,
+Under the same condition on $\beta$, if $r>0$ and $Lr<N$, let $F_r$ be the $(r-1)$-fold derivative of $X\mapsto X^{N-Lr}(1-X^L)/(1-X)$. In this expression division by zero gives zero, and a derivative at a point where it does not exist is assigned zero. Then
 
-$$\pi_r = \binom{N-Lr}{r}\beta^r(1-\beta)^{N-Lr-r} + \frac{\beta^r}{(r-1)!}F_r(1-\beta).$$
+$$\pi_r=\binom{N-Lr}{r}\beta^r(1-\beta)^{\max\{N-Lr-r,0\}}+\frac{\beta^r}{(r-1)!}F_r(1-\beta).$$
 
-$\pi_r > 0$ exactly for $r \le (N+L)/(L+1)$, $\sum_r \pi_r = 1$, and $\pi_0 = (1-\beta)^N$ does not depend on $L$.
+For $0\le\beta\le1$, $\sum_{r\ge0}\pi_r=1$ and $\pi_0=(1-\beta)^N$ for every $L$. For $0<\beta<1$, $\pi_r>0$ if and only if $r\le(N+L)/(L+1)$, with a real quotient.
 
-**Theorem (continuous limit).** Let $N \to \infty$ with $\beta = \alpha/N$, $\alpha > 0$, and $L/N \to \nu \in [0,1]$. Write $\Pi(\lambda, r) = e^{-\lambda}\sum_{k=0}^{r}\lambda^k/k!$ for the Poisson$(\lambda)$ distribution function. Then for $0 \le r \le r_\flat = \lfloor 1/\nu \rfloor$,
+**Continuous limit.** Let $\alpha>0$, $0\le\nu\le1$ and $L_N/N\to\nu$, where each $L_N$ is a nonnegative integer. Set $L=L_N$ and $\beta=\alpha/N$. Write $\pi'_r=\lim_{N\to\infty}\pi_r$ and $\Pi(\lambda,r)=e^{-\lambda}\sum_{k=0}^r\lambda^k/k!$. Then $\pi'_0=e^{-\alpha}$. If $\nu=0$, $\pi'_r=e^{-\alpha}\alpha^r/r!$ for all $r$. For $\nu>0$, set $r_\flat=\lfloor1/\nu\rfloor$. For $1\le r\le r_\flat$,
 
-$$\pi'_r = \lim_{N\to\infty}\pi_r = \Pi\big(\alpha(1-r\nu),\, r\big) - \Pi\big(\alpha(1-(r-1)\nu),\, r-1\big),$$
+$$\pi'_r=\Pi\bigl(\alpha(1-r\nu),r\bigr)-\Pi\bigl(\alpha(1-(r-1)\nu),r-1\bigr).$$
 
-and if $1/\nu \notin \mathbb{Z}$ there is one more atom, $\pi'_{r_\flat+1} = 1 - \Pi\big(\alpha(1-r_\flat\nu), r_\flat\big)$. For $\nu = 0$ this reduces to the Poisson law $\pi'_r = e^{-\alpha}\alpha^r/r!$.
-
-## Proof sketch
-
-Infection days $x_1 < \dots < x_r$ satisfy $x_{i+1} > x_i + L$. Deleting each immunity window (exposures inside it are irrelevant) maps the configuration to $r$ distinct days among $N - Lr$; when the last window fits inside the cycle this gives $P(r,N,\beta)$, and when it overhangs the end by $i$ days it gives the boundary terms $\beta P(r-1, N-i, \beta)$. Summing the boundary terms as a geometric series and differentiating produces the $F_r$ form. In the limit each removed window shrinks the effective exposure time to $1 - r\nu$ of the cycle, and the boundary sum telescopes into the difference of two Poisson distribution functions, so the limiting law has at most $\lceil 1/\nu \rceil$ positive atoms. Several immunity lengths $L_1,\dots,L_s$ (several strains) give the analogous multi-index formulas.
+If $1/\nu$ is not an integer, $\pi'_{r_\flat+1}=1-\Pi(\alpha(1-r_\flat\nu),r_\flat)$. For $r>\lceil 1/\nu\rceil$, $\pi'_r=0$.
 
 ## Sources
 
-- Ivan Cherednik, "Discrete Poisson hardcore 1D model and applications", in *Contemporary Mathematics*, American Mathematical Society, 2025, 169–187, <https://doi.org/10.1090/conm/823/16496>. Preprint version: arXiv:2202.09176 (2022), Section 2 (formula for $\pi_r$, Theorem 2.1) and Section 3 (Theorem 3.1), <https://doi.org/10.48550/arXiv.2202.09176>.
+- Ivan Cherednik, "Discrete Poisson hardcore 1D model and applications", in *Contemporary Mathematics*, American Mathematical Society, 2025, 169–187, <https://doi.org/10.1090/conm/823/16496>. Preprint version: arXiv:2202.09176v3 (2022), Section 2 (formula for $\pi_r$, Theorem 2.1) and Section 3 (Theorem 3.1), <https://doi.org/10.48550/arXiv.2202.09176>.

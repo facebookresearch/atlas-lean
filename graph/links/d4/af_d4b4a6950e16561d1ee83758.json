@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/query-and-communication-measures/exists-tree-decision-tree-depth.md"}], "id": "af_d4b4a6950e16561d1ee83758", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryComplexity.exists_tree_decisionTreeDepth"}}]}

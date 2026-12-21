@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/wang-tiles/translational-tiling-problems/polyomino-shape.md"}], "id": "af_f74d4e7f922805eef9750c39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.TranslationalTilingsWanted.polyominoShape"}}]}

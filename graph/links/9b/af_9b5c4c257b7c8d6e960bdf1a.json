@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binomial-heap/length-eq-zero-of-card-eq-zero.md"}], "id": "af_9b5c4c257b7c8d6e960bdf1a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinomialForest.Valid.length_eq_zero_of_card_eq_zero"}}]}

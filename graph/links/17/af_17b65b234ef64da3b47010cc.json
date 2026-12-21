@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/neighbor-joining/is-binary-phylogenetic-tree-of-unrooted.md"}], "id": "af_17b65b234ef64da3b47010cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.TreeBridge.isBinaryPhylogeneticTree_of_unrooted"}}]}

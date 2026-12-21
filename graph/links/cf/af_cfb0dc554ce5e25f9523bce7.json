@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/normalization-of-gene-expression-covariances/shift-matrix.md"}], "id": "af_cfb0dc554ce5e25f9523bce7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.CovarianceShift.shiftMatrix"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/of-utility-eq.md"}], "id": "af_8bfb8d45f2a8796541ac9b66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.IsEisenbergGaleOptimal.of_utility_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/homothety-classes-of-period-pairs/j-invariant-eq-of-lattice-eq-smul.md"}], "id": "af_81e98beb561c5ef6991ea16c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.jInvariant_eq_of_lattice_eq_smul"}}]}

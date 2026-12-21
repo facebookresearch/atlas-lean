@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/realization-theory/ltv-homogeneous-transition-operator/transition-self.md"}], "id": "af_d56ded641a55511f2b54287b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.transition_self"}}]}
