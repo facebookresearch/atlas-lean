@@ -32,13 +32,13 @@ This is a one-sided probability bound for the chosen $\varepsilon$, with the coe
 - [Path Problem](../configuration-spaces-for-motion-planning/path-problem.md)
 - [Solution of a path problem](../configuration-spaces-for-motion-planning/is-solution.md)
 - [Robustly feasible path problem](../planner-completeness-notions/robustly-feasible.md)
-- [Is Robust Path](../../../not-yet-classified/robust-feasibility/is-robust-path.md)
-- [Path Length](../../../not-yet-classified/robust-feasibility/path-length.md)
-- [Robust Optimum](../../../not-yet-classified/robust-feasibility/robust-optimum.md)
-- [Free Law](../../../not-yet-classified/robust-feasibility/free-law.md)
+- [Is Robust Path](../robust-feasibility/is-robust-path.md)
+- [Path Length](../robust-feasibility/path-length.md)
+- [Robust Optimum](../robust-feasibility/robust-optimum.md)
+- [Free Law](../robust-feasibility/free-law.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Independence of σ-fields, random variables and events](../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
-- [Solovey Optimal In Prob](../../../not-yet-classified/optimality/solovey-optimal-in-prob.md)
+- [Independence of σ-fields, random variables and events](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Solovey Optimal In Prob](../optimality/solovey-optimal-in-prob.md)
 
 ## Proof depends on
 

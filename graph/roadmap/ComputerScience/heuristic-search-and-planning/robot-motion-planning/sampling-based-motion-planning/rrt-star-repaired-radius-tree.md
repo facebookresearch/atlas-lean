@@ -18,8 +18,8 @@ The output after $n$ iterations is the rooted tree. At zero radius (in particula
 ## Depends on
 
 - [Path Problem](../configuration-spaces-for-motion-planning/path-problem.md)
-- [Poly Length](../../../not-yet-classified/optimality/poly-length.md)
-- [Free Law](../../../not-yet-classified/robust-feasibility/free-law.md)
+- [Poly Length](../optimality/poly-length.md)
+- [Free Law](../robust-feasibility/free-law.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Law of a random element](../../../../Probability/foundations/probability-measures/probability-measure-map.md)
 

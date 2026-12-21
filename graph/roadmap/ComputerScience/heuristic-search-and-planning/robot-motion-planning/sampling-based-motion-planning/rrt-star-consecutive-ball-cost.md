@@ -28,10 +28,10 @@ $$
 - [Point-goal RRT* with the repaired radius](rrt-star-repaired-radius-tree.md)
 - [Path Problem](../configuration-spaces-for-motion-planning/path-problem.md)
 - [Solution of a path problem](../configuration-spaces-for-motion-planning/is-solution.md)
-- [Is Robust Path](../../../not-yet-classified/robust-feasibility/is-robust-path.md)
-- [Path Length](../../../not-yet-classified/robust-feasibility/path-length.md)
-- [Robust Optimum](../../../not-yet-classified/robust-feasibility/robust-optimum.md)
-- [Poly Length](../../../not-yet-classified/optimality/poly-length.md)
+- [Is Robust Path](../robust-feasibility/is-robust-path.md)
+- [Path Length](../robust-feasibility/path-length.md)
+- [Robust Optimum](../robust-feasibility/robust-optimum.md)
+- [Poly Length](../optimality/poly-length.md)
 
 ## Proof depends on
 
