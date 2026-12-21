@@ -15,17 +15,25 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace ZagierPhiTwo
+/-- The index type of the three primes. -/
 public abbrev I := Fin 3
+/-- The three primes $53$, $79$ and $101$. -/
 public def p : I → ℕ := ![53,79,101]
 public instance pf (i : I) : Fact (p i).Prime := ⟨(by decide +kernel : ∀ i:I,(p i).Prime) i⟩
+/-- The residues modulo the prime `p i`. -/
 public abbrev V (i : I) := ZMod (p i)
+/-- The second modular polynomial $\Phi_2(x,y)$, evaluated in a commutative ring:
+$x^3+y^3-x^2y^2+1488xy(x+y)-162000(x^2+y^2)+40773375xy+8748000000(x+y)-157464000000000$. -/
 public def phi {A : Type*} [CommRing A] (x y : A) :=
     x^3+y^3-x^2*y^2+1488*x*y*(x+y)-162000*(x^2+y^2)+40773375*x*y+8748000000*(x+y)-157464000000000
+/-- The partial derivative of `phi` with respect to $y$, evaluated in a commutative ring. -/
 public def dy {A : Type*} [CommRing A] (x y : A) :=
     3*y^2-2*x^2*y+1488*(2*x*y+x^2)-324000*y+40773375*x+8748000000
+/-- Residues $x,y$ modulo `p i` are joined when $\Phi_2(x,y)=0$ there. -/
 @[expose] public def edge (i : I) (x y : V i) := phi x y=0
 public instance edgeDec (i : I) (x y : V i) : Decidable (edge i x y) := by
   unfold edge; infer_instance
+/-- `Walk i x n y`: there is a walk of length $n$ from $x$ to $y$ along `edge i`. -/
 public inductive Walk (i : I) (x : V i) : ℕ → V i → Prop
   | start : Walk i x 0 x
   | extend {n:ℕ} {y z:V i} : Walk i x n y → edge i y z → Walk i x (n+1) z
@@ -575,16 +583,32 @@ private def size101 : Array ℕ := #[2,6,1,4,6,1,6,6,2,2,1,2,1,2,2,1,1,1,2,2,1,1
     12,12,2,12,1,1,1,1,1,1,6,6,
     12,6,10,6,6,1,12,2,1,1,10,2,6,10,6,6,2,1,4,1,4,12,2,12,1,4,12,2,1,12,6,10,6,2,2,12,1,
     1,6,2,6,2,10,1,10,2,10,2,1,10,1,1,1,1,1,6,1,1,2,12,1,6]
+/-- The tabulated neighbor list of $x$ modulo `p i`. The main theorem proves that $y$ is in it
+exactly when `edge i x y`. -/
 public def ns (i : I) (x : V i) : List (V i) := (((![neighbors53,neighbors79,neighbors101]:I →
     Array (List ℕ)) i).getD x.val []).map Nat.cast
+/-- The tabulated walk distance from $x$ to $y$ modulo `p i`. The main theorem proves that a value
+below $8$ is the length of a shortest walk from $x$ to $y$, and that a value of $8$ or more
+means that there is no walk. -/
 public def reachDist (i : I) (x y : V i) := ((((![dist53,dist79,dist101]:I →
     Array ℕ) i).getD x.val 0) >>> (4*y.val))%16
+/-- The tabulated least vertex, as a natural number, of the component of $x$ modulo `p i`. The main
+theorem proves that $x$ and $y$ are connected exactly when their values agree. -/
 public def least (i : I) (x : V i) := ((![rep53,rep79,rep101]:I → Array ℕ) i).getD x.val 0
+/-- The tabulated size of the component of $x$ modulo `p i`. The main theorem proves that it is the
+number of residues with the same value of `least`. -/
 public def size (i : I) (x : V i) := ((![size53,size79,size101]:I → Array ℕ) i).getD x.val 0
+/-- The tabulated diameter of the component of $x$ modulo `p i`. The main theorem proves that it is
+the largest value of `reachDist` between two vertices of that component. -/
 public def diameter (i : I) (x : V i) := ((![diam53,diam79,diam101]:I → Array ℕ) i).getD x.val 0
+/-- The tabulated pairs $(x,y)$ modulo `p i` with `edge i x y` and `dy x y = 0`, as the main
+theorem proves. -/
 public def repeated : I → List (ℕ×ℕ) := ![[(0,46),(17,17),(32,24)],[(0,43),(3,73),(22,22),(69,
     15),(73,3)],[(0,66),(3,64),(11,50),(59,59),(64,3)]]
+/-- The tabulated residues $x$ modulo `p i` with `edge i x x`, as the main theorem proves. -/
 public def loops : I → List ℕ := ![[17,32,50],[21,22,69],[11,21,59]]
+/-- `spectrum i j` is the tabulated number of components of size $j$ modulo `p i`, each counted at
+its least vertex, as the main theorem proves. -/
 public def spectrum : I → Fin 13 → ℕ := ![![0,19,7,0,1,0,1,0,0,0,1,0,0],![0,26,12,0,4,1,0,0,1,
     0,0,0,0],![0,35,11,0,1,0,3,0,0,0,1,0,1]]
 private def raw (i : I) (x y : V i) := (phi (x.val:ℤ) (y.val:ℤ))%(p i)=0
@@ -811,6 +835,7 @@ private lemma walk (i : I) (x y : V i) (h : reachDist i x y < 8) : Walk i x
       have ed :=  (adj i y z).mpr hz; have rev:edge i z y := by
         unfold edge phi at ed ⊢; linear_combination ed
       rw [←eq,←rr]; exact .extend path rev
+/-- There is a walk of some length from $x$ to $y$ along `edge i`. -/
 public def connected (i : I) (x y : V i) := ∃ n,Walk i x n y
 private lemma component (i : I) (x y : V i) : connected i x y ↔ least i x=least i y := by
   have e := (by decide +kernel : ∀ (i : I) (x y : V i),reachDist i x y<8 ↔ least i x=least i
@@ -818,8 +843,13 @@ private lemma component (i : I) (x y : V i) : connected i x y ↔ least i x=leas
   constructor
   · rintro ⟨n,w⟩; exact e.mp (bound _ _ _ _ w).1
   · intro l; exact ⟨_,walk _ _ _ (e.mpr l)⟩
+/-- `degreeCounts i j` is the tabulated number of residues modulo `p i` with exactly $j$ distinct
+neighbors, as the main theorem proves. -/
 public def degreeCounts : I → Fin 4 → ℕ := ![![18,26,2,7],![26,40,4,9],![34,47,4,16]]
+/-- The tabulated largest component diameter modulo `p i`: $4$, $4$ and $5$. -/
 public def maxDiam : I → ℕ := ![4,4,5]
+/-- The tabulated least vertex of the component of largest diameter modulo `p i`: $5$, $7$ and $22$.
+The main theorem proves that this component is the only one of that diameter. -/
 public def uniqueRoot : I → ℕ := ![5,7,22]
 private def ecc53 : Array ℕ := #[1,2,1,0,0,4,3,1,3,1,1,4,4,4,4,0,0,2,1,0,3,0,3,0,1,2,0,1,0,3,
     3,0,1,0,1,2,0,1,0,2,4,0,3,
