@@ -20,27 +20,35 @@ open Function Set Topology QuaternionGroup
 namespace QuaternionScrew
 local notation "G" => QuaternionGroup 2
 
+/-- Real 4-tuples, read as the coordinates of a real quaternion: real part first, then the
+$i$, $j$ and $k$ parts. -/
 abbrev Vec :=
   Fin 4 → ℝ
 
+/-- The closed interval $[-1,1]$, one side of the centered cube. -/
 abbrev Side :=
   Set.Icc (-1 : ℝ) 1
 
+/-- The centered cube $[-1,1]^3$, as triples of points of `Side`. -/
 abbrev Cube :=
   Fin 3 → Side
 
+/-- The unit sphere in the real quaternions. -/
 abbrev S3 :=
   Metric.sphere (0 : Quaternion ℝ) 1
 
+/-- The elements of the quaternion group of order eight acting by $1$, $i$, $j$ and $k$, one for
+each coordinate direction. -/
 def axis : Fin 4 → G :=
   ![1, a 1, xa 0, xa 3]
 
+/-- The central element of the quaternion group of order eight, acting by $-1$. -/
 def central : G :=
   a 2
 
 -- Encode the eight signed coordinate directions. The two quaternion normal forms are
 -- i^n and j*i^n; in particular j*i is minus k.
-def dimSign : G → Fin 4 × Bool
+private def dimSign : G → Fin 4 × Bool
   | a n => ![(0, false), (1, false), (0, true), (1, true)] n
   | xa n => ![(2, false), (3, true), (2, true), (3, false)] n
 
@@ -58,10 +66,10 @@ private lemma comm_z : ∀ g : G, central * g = g * central := by decide
 
 private lemma center_pow : ∀ g : G, g ≠ 1 → g = central ∨ g * g = central := by decide
 
-def read (v : Vec) (d : G) : ℝ :=
+private def read (v : Vec) (d : G) : ℝ :=
   if (dimSign d).2 then -v (dimSign d).1 else v (dimSign d).1
 
-lemma read_axis (v : Vec) (i : Fin 4) : read v (axis i) = v i := by
+private lemma read_axis (v : Vec) (i : Fin 4) : read v (axis i) = v i := by
   simp [read, axis_slot]
 
 private lemma neg_read (v : Vec) (d : G) : read v (central * d) = -read v d := by
@@ -88,6 +96,8 @@ private lemma readC (d : G) : Continuous (read · d) := by
   · exact (continuous_apply _).neg
   · exact continuous_apply _
 
+/-- The boundary of the four-dimensional cube $[-1,1]^4$: every coordinate has absolute value at
+most $1$, and some coordinate has absolute value exactly $1$. -/
 abbrev Skin :=
   { v : Vec // (∀ i, |v i| ≤ 1) ∧ ∃ i, |v i| = 1 }
 
@@ -112,6 +122,8 @@ private lemma peak (v : Skin) : ∃ d, read v.val d = 1 := by
   · exact ⟨axis i, (read_axis ..).trans e⟩
   · exact ⟨central * axis i, by rw [neg_read, read_axis, e, neg_neg]⟩
 
+/-- The action of an element of the quaternion group of order eight on `Skin`, by the signed
+permutation of coordinates that corresponds to left multiplication by its unit quaternion. -/
 def move (g : G) (v : Skin) : Skin := by
   refine ⟨perm g v.val, fun i ↦ read_bound v _, ?_⟩; obtain ⟨d, h⟩ := peak v
   have eq := read_perm g v.val (g * d); rw [inv_mul_cancel_left, h] at eq
@@ -130,7 +142,7 @@ instance skinAction : MulAction G Skin where
     change read v.val ((g * h)⁻¹ * axis i) = read (perm h v.val) (g⁻¹ * axis i)
     rw [read_perm, mul_inv_rev, mul_assoc]
 
-lemma read_move (g : G) (v : Skin) (d : G) : read (g • v).val d = read v.val (g⁻¹ * d) :=
+private lemma read_move (g : G) (v : Skin) (d : G) : read (g • v).val d = read v.val (g⁻¹ * d) :=
   read_perm ..
 
 instance skinCont : ContinuousConstSMul G Skin where
@@ -156,6 +168,8 @@ instance skinFree : IsCancelSMul G Skin :=
 private def bound (v : Cube) : Vec :=
   Fin.cons 1 (fun i ↦ (v i).val)
 
+/-- The cube as the face of `Skin` on which the real coordinate is $1$: $(x,y,z)$ goes to
+$(1,x,y,z)$. -/
 def chamber (v : Cube) : Skin :=
   ⟨bound v, by
     constructor
@@ -210,6 +224,7 @@ private lemma vpos (q : S3) : 0 < ‖E q.val‖ := by
   apply not_zero (show ‖q.val‖ = 1 by simp)
   exact E.injective (e.trans E.map_zero.symm)
 
+/-- Radial projection of a point of `Skin`, read as a quaternion, onto the unit sphere. -/
 def radial (v : Skin) : S3 :=
   ⟨‖quat v.val‖⁻¹ • quat v.val, by
     change dist _ 0 = 1
@@ -223,6 +238,7 @@ private def cubical (q : S3) : Skin :=
         rw [norm_smul_of_nonneg (inv_nonneg.mpr (norm_nonneg _)),
           inv_mul_cancel₀ (vpos q).ne'])⟩
 
+/-- Radial normalization $v\mapsto v/\lVert v\rVert$ as a homeomorphism from `Skin` onto `S3`. -/
 def radialHomeo : Skin ≃ₜ S3 where
   toFun := radial
   invFun := cubical
@@ -249,6 +265,7 @@ def radialHomeo : Skin ≃ₜ S3 where
       E.continuous.comp continuous_subtype_val
     exact ((c.norm.inv₀ (fun q ↦ (vpos q).ne')).smul c).subtype_mk _
 
+/-- The unit quaternion by which an element of the quaternion group of order eight acts. -/
 def unitQ : G → Quaternion ℝ
   | a n => ![⟨1, 0, 0, 0⟩, ⟨0, 1, 0, 0⟩, ⟨-1, 0, 0, 0⟩, ⟨0, -1, 0, 0⟩] n
   | xa n => ![⟨0, 0, 1, 0⟩, ⟨0, 0, 0, -1⟩, ⟨0, 0, -1, 0⟩, ⟨0, 0, 0, 1⟩] n
@@ -349,9 +366,12 @@ scoped instance sphereFree : IsCancelSMul G S3 :=
     apply IsCancelSMul.right_cancel g h (radialHomeo.symm v)
     exact radialHomeo.injective eq⟩
 
+/-- The orbit space of `S3` under left multiplication by the quaternion group of order eight,
+that is, $S^3/Q_8$. -/
 abbrev Spherical :=
   MulAction.orbitRel.Quotient G S3
 
+/-- The orbit map from `S3` onto `Spherical`. -/
 def sphereProjection : S3 → Spherical :=
   Quotient.mk _
 
@@ -382,12 +402,16 @@ private lemma out_eq (u v : Cube) : out u = out v ↔ ∃ g : G, g • chamber u
   rw [← radial_smul, radialHomeo.injective.eq_iff]
 
 -- The positive directions i,j,k in cyclic coordinate order.
+/-- The elements acting by $i$, $j$ and $k$, for `i = 0, 1, 2`. -/
 def generator (i : Fin 3) : G :=
   axis i.succ
 
 private def rev (s : Side) : Side :=
   ⟨-s.val, by constructor <;> linarith [s.property.1, s.property.2]⟩
 
+/-- The quarter-turn face map in coordinate direction `j`. It sends $(x,y,z)$ to $(-x,-z,y)$
+for `j = 0`, to $(z,-y,-x)$ for `j = 1` and to $(-y,x,-z)$ for `j = 2`. A point on the lower
+face $p_j=-1$ goes to the point it is glued to on the upper face. -/
 def turn (j : Fin 3) (p : Cube) : Cube :=
   ![![rev (p 0), rev (p 2), p 1], ![p 2, rev (p 1), rev (p 0)],
       ![rev (p 1), p 0, rev (p 2)]]
@@ -401,13 +425,18 @@ lemma face_formulas (p : Cube) :
             (turn 2 p 0).val = -(p 1).val ∧ (turn 2 p 1).val = (p 0).val :=
   by exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
+/-- One screw move: `p` lies on the lower face in some coordinate `i`, and `q` is its image
+under `turn i`. -/
 @[expose]
 def Screw (p q : Cube) : Prop :=
   ∃ i : Fin 3, (p i).val = -1 ∧ q = turn i p
 
+/-- The quarter-turn screw cube: the quotient of `Cube` by the relation generated by `Screw`,
+with the quotient topology. -/
 abbrev Space :=
   Quot Screw
 
+/-- The point of `Space` represented by a point of the cube. -/
 def point (p : Cube) : Space :=
   Quot.mk Screw p
 
@@ -486,6 +515,8 @@ lemma chamber_mk (p : Cube) :
 instance Hausdorff : T2Space Space :=
   chamberHomeo.isEmbedding.t2Space
 
+/-- The covering map from `S3` to `Space`: the orbit map to `Spherical` followed by the inverse
+of `chamberHomeo`. -/
 def projection :=
   chamberHomeo.symm ∘ sphereProjection
 

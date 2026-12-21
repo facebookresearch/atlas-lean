@@ -17,7 +17,7 @@ public noncomputable section
 open Function Set Topology Metric
 namespace QuaternionScrew
 namespace Cells
-abbrev Ptn :=
+private abbrev Ptn :=
   Fin 3 → Fin 3
 
 -- State 0 is the lower face, state 1 is a free coordinate and state 2 is the upper face.
@@ -131,6 +131,8 @@ private instance decRefines (p q : Ptn) : Decidable (refines p q) :=
 
 private lemma drop : ∀ p q : Ptn, refines p q → q ≠ p → dim q < dim p := by decide
 
+/-- Labels of the $n$-cells of `decomposition`: the representative face patterns of dimension $n$
+among the ten classes of open faces of the cube. -/
 def Index (n : ℕ) :=
   { c : Fin 10 // dim (code c) = n }
 
@@ -298,6 +300,9 @@ private lemma disjoint_cells :
 private instance finiteIndex (n : ℕ) : Fintype (Index n) :=
   inferInstanceAs (Fintype { c : Fin 10 // dim (code c) = n })
 
+/-- The CW structure on the whole of `Space`. Its open cells are the classes of the relatively
+open faces of the cube, in every dimension, under the face identifications; each
+characteristic map parametrizes a representative face and then projects to `Space`. -/
 @[implicit_reducible]
 def decomposition : CWComplex (univ : Set Space) where
   cell := Index
@@ -353,9 +358,11 @@ theorem cell_counts :
   exact ⟨fun c ↦ by have h := dims c.val; have e := c.property; omega⟩
 
 attribute [local instance] decomposition
+/-- The $n$-skeleton of `decomposition`. -/
 def skeleton (n : ℕ) : Set Space :=
   Topology.CWComplex.skeleton (univ : Set Space) n
 
+/-- The number of coordinates of a cube point that lie strictly between $-1$ and $1$. -/
 def dimension (u : Cube) :=
   Nat.card { j : Fin 3 // |(u j).val| < 1 }
 
