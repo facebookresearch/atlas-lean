@@ -84,11 +84,7 @@ theorem identity_geometric_bound :
   have hker : LinearMap.ker (1 : ℂ →ₗ[ℂ] ℂ) = ⊥ := by
     rw [Module.End.one_eq_id]
     exact LinearMap.ker_id
-  have hdisj : Disjoint (LinearMap.ker (1 : ℂ →ₗ[ℂ] ℂ))
-      (LinearMap.ker (1 : ℂ →ₗ[ℂ] ℂ)) := by
-    rw [hker]
-    exact disjoint_bot_left
-  have hmain := kitaev_geometric_lemma hA hB hv hgap1 hgap1 hdisj
+  have hmain := kitaev_geometric_lemma hA hB hv hgap1 hgap1
   have hcos0 : subspaceCos (LinearMap.ker (1 : ℂ →ₗ[ℂ] ℂ))
       (LinearMap.ker (1 : ℂ →ₗ[ℂ] ℂ)) = 0 := by
     rw [hker]

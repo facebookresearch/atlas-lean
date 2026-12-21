@@ -155,8 +155,7 @@ theorem hermPauli_one_one_entries :
 theorem pauliTest_acceptance_singleton_upper :
     ∑ l : Fin 1, |(fun _ => (1 : ℝ)) l| / (∑ l' : Fin 1, |(fun _ => (1 : ℝ)) l'|) * ((1 - signOne ((fun _ => (1 : ℝ)) l) * (fun _ => (1 : ℝ)) l) / 2) = 0 := by
   rw [pauliTest_acceptance_eq (c := fun _ => (1 : ℝ)) (e := fun _ => (1 : ℝ))
-    (hΛ := by simp only [Fin.sum_univ_one, abs_one, zero_lt_one])
-    (he := by simp only [Fin.forall_fin_one, abs_one, le_refl])]
+    (hΛ := by simp only [Fin.sum_univ_one, abs_one, zero_lt_one])]
   simp only [Fin.sum_univ_one]
   norm_num [abs_one]
 
@@ -164,8 +163,7 @@ theorem pauliTest_acceptance_singleton_upper :
 theorem pauliTest_acceptance_singleton_lower :
     ∑ l : Fin 1, |(fun _ => (1 : ℝ)) l| / (∑ l' : Fin 1, |(fun _ => (1 : ℝ)) l'|) * ((1 - signOne ((fun _ => (1 : ℝ)) l) * (fun _ => (-1 : ℝ)) l) / 2) = 1 := by
   rw [pauliTest_acceptance_eq (c := fun _ => (1 : ℝ)) (e := fun _ => (-1 : ℝ))
-    (hΛ := by simp only [Fin.sum_univ_one, abs_one, zero_lt_one])
-    (he := by simp only [Fin.forall_fin_one, abs_neg, abs_one, le_refl])]
+    (hΛ := by simp only [Fin.sum_univ_one, abs_one, zero_lt_one])]
   simp only [Fin.sum_univ_one]
   norm_num [abs_one]
 
