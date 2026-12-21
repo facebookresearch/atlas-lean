@@ -39,11 +39,11 @@ $$
 y_{n+1}=S_n+E,\qquad y_{2n+2}=S_0+F.
 $$
 
-Here $y_a$ also denotes the vector of species multiplicities of complex $a$ in the stated species order. The associated system uses the [mass-action vector field](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md) with these reactions and rates.
+Here $y_a$ also denotes the vector of species multiplicities of complex $a$ in the stated species order. The associated system uses the [mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md) with these reactions and rates.
 
 ## Depends on
 
-- [Mass-action vector field](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
+- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Proof depends on
 
