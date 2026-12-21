@@ -45,8 +45,7 @@ example :
     competitiveInhibition.massActionField (rateConstants 2 3 5 7 11) state .ES = 310 ∧
     competitiveInhibition.massActionField (rateConstants 2 3 5 7 11) state .EI = 1942 ∧
     competitiveInhibition.massActionField (rateConstants 2 3 5 7 11) state .P = 115 := by
-  have h := massActionField_eq_rates 2 3 5 7 11
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) state
+  have h := massActionField_eq_rates 2 3 5 7 11 state
   norm_num [state, substrateRate, complexRate] at h
   exact h
 
@@ -57,8 +56,7 @@ example :
     competitiveInhibition.massActionField (rateConstants 2 0 5 7 11) state .ES = 379 ∧
     competitiveInhibition.massActionField (rateConstants 2 0 5 7 11) state .EI = 1942 ∧
     competitiveInhibition.massActionField (rateConstants 2 0 5 7 11) state .P = 115 := by
-  have h := massActionField_eq_rates 2 0 5 7 11
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) state
+  have h := massActionField_eq_rates 2 0 5 7 11 state
   norm_num [state, substrateRate, complexRate] at h
   exact h
 

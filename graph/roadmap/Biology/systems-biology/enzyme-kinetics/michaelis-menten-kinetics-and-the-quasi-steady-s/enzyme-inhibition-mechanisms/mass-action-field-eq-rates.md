@@ -1,6 +1,6 @@
 # Mass-action system of the competitive-inhibition mechanism
 
-With `k₁, k₂, k₃, k₋₃ > 0` and `k₋₁ ≥ 0`, the mass-action vector field of the competitive-inhibition
+For any real rate constants `k₁, k₋₁, k₂, k₃, k₋₃` (no sign assumptions are needed for the polynomial rate identities), the mass-action vector field of the competitive-inhibition
 network at each species is the rate of the displayed system: `s' = -k₁ e s + k₋₁ c`,
 `i' = -k₃ e i + k₋₃ y`, `p' = k₂ c`, `c' = k₁ e s - (k₋₁ + k₂) c`, `y' = k₃ e i - k₋₃ y`,
 `e' = -c' - y'`. Eilertsen, Schnell and Walcher write it with the conservation laws

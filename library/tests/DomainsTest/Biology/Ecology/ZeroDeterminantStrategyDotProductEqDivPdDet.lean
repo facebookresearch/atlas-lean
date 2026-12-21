@@ -26,18 +26,18 @@ namespace DomainsTest.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDe
 open Matrix WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 open Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
 
-example {p q : Fin 4 → ℝ} (hp : IsStrategy p) (hq : IsStrategy q)
+example {p q : Fin 4 → ℝ}
     {v : Fin 4 → ℝ} (hv : IsStationary (markovMatrix p q) v)
     (hD : pdDet p q 1 ≠ 0) (i : Fin 4) :
     v i = pdDet p q (Pi.single i 1) / pdDet p q 1 := by
-  simpa using dotProduct_eq_div_pdDet hp hq hv hD (Pi.single i 1)
+  simpa using dotProduct_eq_div_pdDet hv hD (Pi.single i 1)
 
-example {p q : Fin 4 → ℝ} (hp : IsStrategy p) (hq : IsStrategy q)
+example {p q : Fin 4 → ℝ}
     {v w : Fin 4 → ℝ} (hv : IsStationary (markovMatrix p q) v)
     (hw : IsStationary (markovMatrix p q) w) (hD : pdDet p q 1 ≠ 0) : v = w := by
   ext i
-  have hv' := dotProduct_eq_div_pdDet hp hq hv hD (Pi.single i 1)
-  have hw' := dotProduct_eq_div_pdDet hp hq hw hD (Pi.single i 1)
+  have hv' := dotProduct_eq_div_pdDet hv hD (Pi.single i 1)
+  have hw' := dotProduct_eq_div_pdDet hw hD (Pi.single i 1)
   simpa using hv'.trans hw'.symm
 
 end DomainsTest.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet

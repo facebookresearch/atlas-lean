@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 
 The six species and five reactions define the competitive-inhibition network, and
 `rateConstants` assigns the rate constants of its mass-action system.
-For `k₁, k₂, k₃, k₋₃ > 0` and `k₋₁ ≥ 0`, its mass-action field agrees with the six
+For any real rate constants `k₁, k₋₁, k₂, k₃, k₋₃`, its mass-action field agrees with the six
 rate equations. The proof expands the finite reaction sum and species products and
 normalizes the resulting polynomial identities.
 
@@ -32,7 +32,8 @@ free inhibitor and `i + y` the total inhibitor. The five reactions are
   `E + S → ES` (`k₁`), `ES → E + S` (`k₋₁`), `ES → E + P` (`k₂`),
   `E + I → EI` (`k₃`), `EI → E + I` (`k₋₃`),
 
-with `k₁, k₂, k₃, k₋₃ > 0` and `k₋₁ ≥ 0` (`kb`, `kb₃` in Lean). Its mass-action vector field
+with real rate constants `k₁, k₋₁, k₂, k₃, k₋₃` (`kb`, `kb₃` in Lean; positive in the biological
+setting). Its mass-action vector field
 gives the system
 
   `s' = -k₁ e s + k₋₁ c`, `i' = -k₃ e i + k₋₃ y`, `p' = k₂ c`,
@@ -153,10 +154,12 @@ Eilertsen, Schnell and Walcher write it with the conservation laws `e = e₀ - c
 `c₂' = k₃ (e₀ - c₁ - c₂) (i₀ - c₂) - k₋₃ c₂`; the two forms agree on the states where those
 laws hold.
 
+No sign assumptions on the rate constants `k₁, kb, k₂, k₃, kb₃` are needed for these polynomial
+rate identities.
+
 Source: J. Eilertsen, S. Schnell and S. Walcher, Bull. Math. Biol. 85 (2023), article 48,
 the network (74) and the system (75) of arXiv:2211.10836v2, Section 6.3. -/
 public theorem massActionField_eq_rates (k₁ kb k₂ k₃ kb₃ : ℝ)
-    (hk₁ : 0 < k₁) (hk₂ : 0 < k₂) (hk₃ : 0 < k₃) (hkb₃ : 0 < kb₃) (hkb : 0 ≤ kb)
     (x : Species → ℝ) :
     competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.S =
       substrateRate k₁ kb (x Species.S) (x Species.ES) (x Species.E) ∧
@@ -172,11 +175,6 @@ public theorem massActionField_eq_rates (k₁ kb k₂ k₃ kb₃ : ℝ)
     competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.P =
       k₂ * x Species.ES
     := by
-  have _ := hk₁
-  have _ := hk₂
-  have _ := hk₃
-  have _ := hkb₃
-  have _ := hkb
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     simp [ReactionNetwork.massActionField, competitiveInhibition, rateConstants,
       Finset.univ, Fintype.elems, substrateRate, complexRate] <;> ring
