@@ -2923,22 +2923,29 @@ private lemma classify (i : I) : stepModel i := by
   · rintro rfl; have e : mRG 3 = mD 3 := by decide +kernel
     have c := smithExact _ _ _ _ _ _ _ _ _ _ f.1 fixedProfile; rw [e] at c; exact ⟨_, c⟩
 
-/-- **Descent defects of cyclotomic logarithmic differentials.**
-Take $n\to pn$ equal to $4\to8$, $8\to16$, $3\to9$, $9\to27$, $5\to25$ or
-$7\to49$. Write $O_m=\mathbf Z[\zeta_m]$, with $\zeta_n=\zeta_{pn}^p$, and
-$M_m=O_m/(\Phi'_m(\zeta_m))\,d\log\zeta_m$. For $m$ a power of $p$ the
-relations are $\zeta_m^m=1$ and $\Phi_m(X)=\sum_{j=0}^{p-1}X^{jm/p}$.
-Multiplication by $\Phi'_m(\zeta_m)$ therefore gives the relation lattice
-in the power basis $1,\zeta_m,\ldots,\zeta_m^{\varphi(m)-1}$.
+/-- **Descent defects of cyclotomic logarithmic differentials, as integer lattices.**
+Take $(p,n)$ to be $(2,4)$, $(2,8)$, $(3,3)$, $(3,9)$, $(5,5)$ or $(7,7)$ and $N=pn$, so the
+steps are $4\to8$, $8\to16$, $3\to9$, $9\to27$, $5\to25$ and $7\to49$. Let $e$ and $l$ be the
+sizes of the power bases for $N$ and $n$. The statement builds integer matrices from the
+reduction of $X^k$ modulo $X^m-1$ and $\Phi_m(X)=\sum_{j<p}X^{jm/p}$ in the basis
+$1,X,\ldots,X^{\varphi(m)-1}$: $A$ ($e\times e$) and $D$ ($l\times l$) multiply by $\Phi'_N$ and
+$\Phi'_n$; $P$ ($e\times l$) sends $f(X)$ to $pf(X^p)$; $S_a$ sends $X^c$ to
+$(1+n)^aX^{(1+n)^ac}$; $T=S_1-1$ and $H=\sum_{a<p}S_a$. Then:
+- $Px\in A\mathbf Z^e$ exactly when $x\in D\mathbf Z^l$;
+- there are injective additive maps $B,C:\mathbf Z^e\to\mathbf Z^e$ with images
+  $\{x : Tx\in A\mathbf Z^e\}$ and $\{x : Hx\in A\mathbf Z^e\}$, containing
+  $A\mathbf Z^e+P\mathbf Z^l$ and $A\mathbf Z^e+T\mathbf Z^e$ respectively;
+- the quotients of $\mathbf Z^e$ by the preimages of these two sums under $B$ and $C$ are both
+  isomorphic to $(\mathbf Z/p)^n$;
+- at $9\to27$, the quotient of $\mathbf Z^e$ by the preimage of $A\mathbf Z^e$ under $B$ is
+  isomorphic to $(\mathbf Z/3)^6\oplus(\mathbf Z/9)^6$.
 
-The generator $\sigma$ acts by $\zeta_{pn}\mapsto\zeta_{pn}^{1+n}$ and
-$d\log\zeta_{pn}\mapsto(1+n)d\log\zeta_{pn}$. Inclusion sends a coefficient
-$f(X)$ to $p f(X^p)$. At all six steps it injects $M_n$ into $M_{pn}^{\sigma}$.
-Both $M_{pn}^{\sigma}/M_n$ and
-$\ker(1+\sigma+\cdots+\sigma^{p-1})/(\sigma-1)M_{pn}$ are isomorphic
-as additive groups to $(\mathbf Z/p)^n$. At $9\to27$ the fixed subgroup itself
-is $(\mathbf Z/3)^6\oplus(\mathbf Z/9)^6$. Integral bases for the fixed and
-norm-kernel lattices give the two quotients separately.
+Reading, not proved here: with $O_m=\mathbf Z[\zeta_m]$ and
+$M_m=O_m/(\Phi'_m(\zeta_m))\,d\log\zeta_m$, the matrices are meant as multiplication by
+$\Phi'_m(\zeta_m)$, the inclusion and $\sigma-1$, for $\sigma:\zeta_{pn}\mapsto\zeta_{pn}^{1+n}$,
+in the power basis. Read that way, $M_n$ injects into $M_{pn}^{\sigma}$, and
+$M_{pn}^{\sigma}/M_n$ and $\ker(1+\sigma+\cdots+\sigma^{p-1})/(\sigma-1)M_{pn}$ are both
+$(\mathbf Z/p)^n$. The link from these matrices to $\mathbf Z[\zeta_m]$ is not formalized.
 
 Source: Bhargav Bhatt,
 [The Hodge–Tate decomposition via perfectoid spaces](https://swc-math.github.io/aws/2017/2017BhattNotes.pdf#page=11),
