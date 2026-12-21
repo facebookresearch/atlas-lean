@@ -3179,10 +3179,9 @@ $C_3^3$, $C_3^3\oplus C_6^2$ and $C_3^8\oplus C_6$, with $C_n=\mathbf Z/n$. The 
 $V$ with the integral span of the actual cyclotomic periods of a primitive complex $p$th root of
 unity is not proved here.
 
-Source: Daqing Wan,
-[Zeta Functions of Toric Calabi-Yau Hypersurfaces](https://swc-math.github.io/aws/2004/04WanNotes.pdf#page=8),
-§§1.8 and 2.1, printed pp. 7–9. The simplex Laurent polynomial and the
-prime-field additive character give the sums. The span defects are derived here. -/
+Source: [D. Wan, *Zeta Functions of Toric Calabi-Yau Hypersurfaces*
+(§§1.8 and 2.1, pp. 7–9)][wan2004toric]. The parameterised sums adapt the
+simplex polynomial and prime-field character; the span calculations are derived here. -/
 public theorem kloosterman_orbit_lattices_in_four_cyclotomic_fixed_orders (i : Fin 4) :
     let p := (![6, 12, 18, 30] : Fin 4 → ℕ) i + 1
     let d := (![1, 3, 5, 9] : Fin 4 → ℕ) i + 1
