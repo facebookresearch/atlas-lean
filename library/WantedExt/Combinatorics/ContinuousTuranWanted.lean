@@ -363,20 +363,6 @@ public theorem_wanted opxD_stack_two_isTheta {P : Set (ℝ × ℝ)} (hP : P.Nont
     (fun n : ℝ => opxD 3 n {v | (v 0, v 1) ∈ P ∧ ∃ i : ℕ, 1 ≤ i ∧ i ≤ 2 ∧ v 2 = i * c})
       =Θ[Filter.atTop] (fun n : ℝ => n ^ (5 / 2 : ℝ))
 
-/-- **Three-layer stacks of patterns with linear continuous Turán number.** Let
-$P \subseteq \mathbb{R}^2$ contain three points with pairwise distinct $x$-coordinates, and
-suppose that $\mathrm{opx}(n, P) = O(n)$ as the real number $n$ tends to infinity. Let $c > 0$
-and $Q_{P,3,c} = \{(x, y, z) : (x, y) \in P,\ z \in \{c, 2c, 3c\}\} \subseteq \mathbb{R}^3$. Then
-$\mathrm{opx}(n, Q_{P,3,c}, 3) = \Theta(n^{8/3})$ as the real number $n$ tends to infinity.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 5.17
-(`integers-2024-A1-cor-5-17`), second sentence. -/
-public theorem_wanted opxD_stack_three_isTheta {P : Set (ℝ × ℝ)}
-    (hP : ∃ p ∈ P, ∃ q ∈ P, ∃ r ∈ P, p.1 ≠ q.1 ∧ p.1 ≠ r.1 ∧ q.1 ≠ r.1)
-    (hlin : (fun n : ℝ => opx n P) =O[Filter.atTop] (fun n : ℝ => n)) {c : ℝ} (hc : 0 < c) :
-    (fun n : ℝ => opxD 3 n {v | (v 0, v 1) ∈ P ∧ ∃ i : ℕ, 1 ≤ i ∧ i ≤ 3 ∧ v 2 = i * c})
-      =Θ[Filter.atTop] (fun n : ℝ => n ^ (8 / 3 : ℝ))
-
 end
 
 end MetaMathlibExt
