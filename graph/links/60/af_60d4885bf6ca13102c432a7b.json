@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/bar-eilenberg-moore/em-hom-comp.md"}], "id": "af_60d4885bf6ca13102c432a7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.emHom_comp"}}]}

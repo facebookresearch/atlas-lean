@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/stabilizer-formalism/to-matrix-one.md"}], "id": "af_371e4817b0c044356ee9c961", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PauliGroup.toMatrix_one"}}]}

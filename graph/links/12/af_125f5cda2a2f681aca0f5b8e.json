@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/exact-binomial-tests-and-the-clopper-pearson-int/binom-alt-level.md"}], "id": "af_125f5cda2a2f681aca0f5b8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.ExactTests.binomAltLevel"}}]}

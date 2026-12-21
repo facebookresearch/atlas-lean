@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/curves-and-surfaces/plane-and-space-curves/plane-curves-tangent-angles-and-congruence/is-continuous-tangent-angle.md"}], "id": "af_898d5ae94955d879c1137ce8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PlaneCurve.IsContinuousTangentAngle"}}]}

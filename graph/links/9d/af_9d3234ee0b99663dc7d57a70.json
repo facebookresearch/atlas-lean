@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/topological-groups/open-subgroups-of-topological-groups/smul-eq-self-of-discrete-topology.md"}], "id": "af_9d3234ee0b99663dc7d57a70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulAction.smul_eq_self_of_discreteTopology"}}]}

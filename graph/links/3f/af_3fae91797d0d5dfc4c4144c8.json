@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/van-emde-boas-tree/predecessor-mem.md"}], "id": "af_3fae91797d0d5dfc4c4144c8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.VanEmdeBoas.predecessor_mem"}}]}

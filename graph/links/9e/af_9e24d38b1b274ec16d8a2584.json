@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/fixed-points-domain-theory/embedding-projection-pairs/proj-surjective.md"}], "id": "af_9e24d38b1b274ec16d8a2584", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OmegaCompletePartialOrder.EmbeddingProjectionPair.proj_surjective"}}]}

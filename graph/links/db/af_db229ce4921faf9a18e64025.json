@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/capped-run-mean-rate.md"}], "id": "af_db229ce4921faf9a18e64025", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.CappedRuns.capped_run_mean_rate"}}]}

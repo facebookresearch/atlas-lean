@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/mem-language.md"}], "id": "af_b386a67549cac8474894dde9", "object": [{"location": {"declaration": "Cslib.Automata.TwoWayDFA.mem_language"}}]}

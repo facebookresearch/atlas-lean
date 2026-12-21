@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/golden-ratio-base/lucas-odd-lt.md"}], "id": "af_f628aa0ed2849a1d0f02f568", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.BasePhiLucasPowers.lucas_odd_lt"}}]}

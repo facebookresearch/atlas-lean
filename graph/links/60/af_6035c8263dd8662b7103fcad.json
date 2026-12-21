@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/soft-mean.md"}], "id": "af_6035c8263dd8662b7103fcad", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.HardEM.softMean"}}]}

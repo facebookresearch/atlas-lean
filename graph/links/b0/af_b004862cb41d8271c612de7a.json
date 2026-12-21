@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/tensor-criteria-for-a-derived-monoidal-structure/of-pushout-product.md"}], "id": "af_b004862cb41d8271c612de7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.DerivedTensorSource.TensorCriteria.ofPushoutProduct"}}]}

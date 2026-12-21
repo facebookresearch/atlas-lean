@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/generic-attacks-on-hash-functions/rainbow-chain-counted.md"}], "id": "af_0b87490f4870200a8b4b2d7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.RainbowTable.rainbowChainCounted"}}]}

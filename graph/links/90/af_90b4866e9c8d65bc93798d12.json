@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/beta-laws-and-order-statistics/measurable-beta-pdf-uncurry.md"}], "id": "af_90b4866e9c8d65bc93798d12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.measurable_betaPDF_uncurry"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/majorization-bounds-for-sums-of-convex-functions/fract-int-cast-sub-mul-one-sub-fract.md"}], "id": "af_c3dabc521e387a4f2e6dbf19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Int.fract_intCast_sub_mul_one_sub_fract"}}]}

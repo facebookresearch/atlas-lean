@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/marking-coverage/marking-surjective-minimal.md"}], "id": "af_2bb6daee6a050d2e754dd5c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.markingSurjective_minimal"}}]}

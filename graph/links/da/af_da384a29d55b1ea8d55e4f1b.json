@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/partrec-to-urm.md"}], "id": "af_da384a29d55b1ea8d55e4f1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PartrecToURMWanted.partrec_to_urm"}}]}

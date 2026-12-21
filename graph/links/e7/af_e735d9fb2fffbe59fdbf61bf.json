@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/composition-of-binary-quadratic-forms/fst-pos-iff.md"}], "id": "af_e735d9fb2fffbe59fdbf61bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryQuadraticForm.ProperlyEquivalent.fst_pos_iff"}}]}

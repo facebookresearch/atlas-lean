@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/adsorption-equilibria-in-porous-solids/adsorption-selectivity-self.md"}], "id": "af_9c152974be496d1e6fd6dd13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Adsorption.AdsorptionSelectivity.adsorptionSelectivity_self"}}]}

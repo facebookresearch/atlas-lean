@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/bucket-sort/bucket-sort-time.md"}], "id": "af_975e17c16254c8aa5abc3433", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.bucketSort_time"}}]}

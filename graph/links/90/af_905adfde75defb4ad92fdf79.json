@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/paths-avoiding-closed-walks/off-walk-exterior-escape/oc-outside-reaches-top.md"}], "id": "af_905adfde75defb4ad92fdf79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.oc_OutsideReachesTop"}}]}

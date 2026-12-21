@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/child-before-parent-postorder.md"}], "id": "af_0a939e2104945cd7632e89c8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.child_before_parent_postorder"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/toeplitz-block-and-offset-diagonal-means-sample-correlation/toeplitz-matrices/is-symmetric-toeplitz-matrix-of-witness.md"}], "id": "af_0b286d957a842214ded72102", "object": [{"location": {"declaration": "MetaMathlibExt.isSymmetricToeplitzMatrix_of_witness"}}]}

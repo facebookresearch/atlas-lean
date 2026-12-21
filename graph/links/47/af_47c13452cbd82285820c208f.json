@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/flux-coupling-analysis/is-blocked.md"}], "id": "af_47c13452cbd82285820c208f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.FluxCouplingWanted.IsBlocked"}}]}

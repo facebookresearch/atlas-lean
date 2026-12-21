@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/weak-learnability/is-weak-paclearnable.md"}], "id": "af_9bbd5e278651dc88ae617c11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.IsWeakPACLearnable"}}]}

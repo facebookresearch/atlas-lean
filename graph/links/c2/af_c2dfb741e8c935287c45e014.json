@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/optimal-selection-indices/smith-hazel-index/regression-weights-eq-genetic-cov.md"}], "id": "af_c2dfb741e8c935287c45e014", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SmithHazel.regressionWeights_eq_geneticCov"}}]}

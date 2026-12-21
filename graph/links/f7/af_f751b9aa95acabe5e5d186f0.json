@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/supply-demand-and-partial-equilibrium/exists-unique-is-equilibrium.md"}], "id": "af_f751b9aa95acabe5e5d186f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Market.existsUnique_isEquilibrium"}}]}

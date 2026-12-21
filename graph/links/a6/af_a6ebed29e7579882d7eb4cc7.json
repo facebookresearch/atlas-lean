@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/annihilator-quotient/small-annihilator-quotient.md"}], "id": "af_a6ebed29e7579882d7eb4cc7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.small_annihilatorQuotient"}}]}

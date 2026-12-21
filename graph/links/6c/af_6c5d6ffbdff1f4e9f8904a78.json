@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/kitaev-s-geometric-lemma/subspace-cos-nonneg.md"}], "id": "af_6c5d6ffbdff1f4e9f8904a78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.KitaevGeometricLemma.subspaceCos_nonneg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/synchronous-generator-power-angle-relation/total-complex-power.md"}], "id": "af_a5c5abaa23efa8e8e016f236", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.SynchronousPowerAngle.totalComplexPower"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/is-truthful-in-expectation-pure-iff.md"}], "id": "af_4d2a4d4c696dcb01e530eada", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RandomizedMechanism.isTruthfulInExpectation_pure_iff"}}]}

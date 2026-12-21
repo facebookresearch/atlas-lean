@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/zero-sum-subset-sums/subset-sums-with-a-bounded-number-of-terms/repetition-sequence-append.md"}], "id": "af_286f4e43443d814d68b8f865", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.repetitionSequence_append"}}]}
