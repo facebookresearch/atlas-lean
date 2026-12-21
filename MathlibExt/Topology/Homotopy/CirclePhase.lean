@@ -86,8 +86,7 @@ theorem homotopic_iff (f g : C(X, AddCircle p)) :
 /-- **A relative circle homotopy tests equality of the real phase on the marked set.**
 Let $X$ be preconnected and $p$ a real number. Suppose $f,g:X\to\mathbb R/p\mathbb Z$
 agree on $A$ and $g-f$ has a specified continuous real lift $L$. Then $f$ and $g$ are homotopic
-relative to $A$ exactly when $L$ takes the same value at all points of $A$. Equality only modulo
-the period is not sufficient.
+relative to $A$ exactly when $L$ takes the same value at all points of $A$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §1.3, Proposition 1.34, p. 62, for uniqueness of lifts on a
