@@ -9,9 +9,192 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Tactic
 
 namespace InformationTheory
+
+section Model
+open MeasureTheory Set
+
+/-- **Rounding indicator of one offset.** At phase $\varphi$, the offset $o$ rounds the input
+fraction $p$ upward, with value one, when $\varphi-o$ taken modulo one lies in $[0,p)$, that is,
+when the phase falls in the arc of length $p$ starting at $o$; otherwise the value is zero. -/
+public noncomputable def roundUp (o p φ : ℝ) : ℝ := if Int.fract (φ - o) < p then 1 else 0
+
+/-- **Mean under the uniform phase.** The integral of $g$ over $[0,1)$, the expectation of
+$g(\varphi)$ for a phase $\varphi$ uniform on $[0,1)$. -/
+public noncomputable def phaseMean (g : ℝ → ℝ) : ℝ := ∫ φ in Ico (0 : ℝ) 1, g φ
+
+/-- **Covariance of two roundings under a shared phase.** For offsets $o_1,o_2$ and input
+fraction $p$, the covariance of `roundUp o₁ p` and `roundUp o₂ p` under the uniform phase. -/
+public noncomputable def pairCov (o₁ o₂ p : ℝ) : ℝ :=
+  phaseMean (fun φ => roundUp o₁ p φ * roundUp o₂ p φ) -
+    phaseMean (roundUp o₁ p) * phaseMean (roundUp o₂ p)
+
+private lemma phaseMean_eq (g : ℝ → ℝ) : phaseMean g = ∫ φ in (0 : ℝ)..1, g φ := by
+  rw [phaseMean, intervalIntegral.integral_of_le zero_le_one, integral_Ico_eq_integral_Ioc]
+
+private lemma phaseMean_shift (g : ℝ → ℝ) (hg : Function.Periodic g 1) (o : ℝ) :
+    phaseMean (fun φ => g (φ - o)) = phaseMean g := by
+  rw [phaseMean_eq, phaseMean_eq, intervalIntegral.integral_comp_sub_right,
+    show (1 : ℝ) - o = -o + 1 by ring, zero_sub, hg.intervalIntegral_add_eq (-o) 0, zero_add]
+
+private lemma roundUp_eq_indicator (o p : ℝ) :
+    roundUp o p = {φ | Int.fract (φ - o) < p}.indicator 1 := by
+  funext φ; simp [roundUp, Set.indicator_apply]
+
+private lemma measurableSet_arc (o p : ℝ) : MeasurableSet {φ : ℝ | Int.fract (φ - o) < p} :=
+  measurableSet_lt ((measurable_fract).comp (measurable_id.sub_const o)) measurable_const
+
+private lemma phaseMean_indicator {s : Set ℝ} (hs : MeasurableSet s) :
+    phaseMean (s.indicator 1) = (volume (s ∩ Ico (0 : ℝ) 1)).toReal := by
+  rw [phaseMean, integral_indicator_one hs, Measure.real, Measure.restrict_apply hs]
+
+private lemma roundUp_fract (d p φ : ℝ) : roundUp d p φ = roundUp (Int.fract d) p φ := by
+  simp only [roundUp]
+  rw [show φ - d = (φ - Int.fract d) - (⌊d⌋ : ℤ) by
+    have := Int.fract_add_floor d; linarith, Int.fract_sub_intCast]
+
+private lemma fract_of_mem {ψ : ℝ} (h : ψ ∈ Ico (0 : ℝ) 1) : Int.fract ψ = ψ :=
+  Int.fract_eq_self.mpr ⟨h.1, h.2⟩
+
+private lemma fract_sub_of_mem {ψ d : ℝ} (h : ψ ∈ Ico (0 : ℝ) 1) (hd : d ∈ Ico (0 : ℝ) 1) :
+    Int.fract (ψ - d) = if d ≤ ψ then ψ - d else ψ - d + 1 := by
+  split_ifs with hψ
+  · exact Int.fract_eq_self.mpr ⟨by linarith, by linarith [h.2, hd.1]⟩
+  · rw [Int.fract_eq_iff]
+    exact ⟨by linarith [h.1, hd.2], by linarith [h.1], -1, by push_cast; ring⟩
+
+/-- **Each rounding is unbiased.** For $0\le p\le1$, every offset rounds upward with
+probability $p$ under the uniform phase. -/
+public theorem phaseMean_roundUp (o p : ℝ) (hp : p ∈ Icc (0 : ℝ) 1) :
+    phaseMean (roundUp o p) = p := by
+  have per : Function.Periodic (roundUp 0 p) 1 := by
+    intro φ; simp only [roundUp, sub_zero, Int.fract_add_one]
+  have shift := phaseMean_shift (roundUp 0 p) per o
+  have e : (fun φ => roundUp 0 p (φ - o)) = roundUp o p := by
+    funext φ; simp [roundUp]
+  rw [e] at shift; rw [shift, roundUp_eq_indicator, phaseMean_indicator (measurableSet_arc 0 p)]
+  have : {φ : ℝ | Int.fract (φ - 0) < p} ∩ Ico 0 1 = Ico 0 p := by
+    ext ψ; simp only [mem_inter_iff, mem_ofPred_eq, sub_zero, mem_Ico]
+    constructor
+    · rintro ⟨a, b, c⟩; rw [fract_of_mem ⟨b, c⟩] at a; exact ⟨b, a⟩
+    · rintro ⟨b, a⟩
+      have c : ψ < 1 := lt_of_lt_of_le a hp.2
+      exact ⟨by rw [fract_of_mem ⟨b, c⟩]; exact a, b, c⟩
+  rw [this, Real.volume_Ico, ENNReal.toReal_ofReal (by linarith [hp.1]), sub_zero]
+
+private lemma joint_mass (d p : ℝ) (hd : d ∈ Ico (0 : ℝ) 1) (hp : p ∈ Icc (0 : ℝ) 1) :
+    phaseMean (fun ψ => roundUp 0 p ψ * roundUp d p ψ) = max 0 (p - d) + max 0 (p + d - 1) := by
+  have e : (fun ψ => roundUp 0 p ψ * roundUp d p ψ) =
+      ({φ : ℝ | Int.fract (φ - 0) < p} ∩ {φ | Int.fract (φ - d) < p}).indicator 1 := by
+    rw [inter_indicator_one, ← roundUp_eq_indicator, ← roundUp_eq_indicator]; rfl
+  rw [e, phaseMean_indicator ((measurableSet_arc 0 p).inter (measurableSet_arc d p))]
+  have set_eq : ({φ : ℝ | Int.fract (φ - 0) < p} ∩ {φ | Int.fract (φ - d) < p}) ∩ Ico 0 1 =
+      Ico d p ∪ Ico 0 (p + d - 1) := by
+    ext ψ; simp only [mem_inter_iff, mem_ofPred_eq, sub_zero, mem_Ico, mem_union]
+    constructor
+    · rintro ⟨⟨a, b⟩, c, c'⟩
+      rw [fract_of_mem ⟨c, c'⟩] at a; rw [fract_sub_of_mem ⟨c, c'⟩ hd] at b
+      split_ifs at b with h
+      · exact Or.inl ⟨h, a⟩
+      · exact Or.inr ⟨c, by linarith⟩
+    · rintro (⟨h, a⟩ | ⟨c, a⟩)
+      · have c' : ψ < 1 := lt_of_lt_of_le a hp.2
+        have c : 0 ≤ ψ := le_trans hd.1 h
+        refine ⟨⟨by rw [fract_of_mem ⟨c, c'⟩]; exact a, ?_⟩, c, c'⟩
+        rw [fract_sub_of_mem ⟨c, c'⟩ hd]; simp only [h, ↓reduceIte]; linarith [hd.1]
+      · have c' : ψ < 1 := by linarith [hp.2, hd.2]
+        refine ⟨⟨by rw [fract_of_mem ⟨c, c'⟩]; linarith [hd.2], ?_⟩, c, c'⟩
+        rw [fract_sub_of_mem ⟨c, c'⟩ hd]
+        split_ifs with h
+        · linarith [hp.2]
+        · linarith
+  have disj : Disjoint (Ico d p) (Ico 0 (p + d - 1)) := by
+    rw [Set.disjoint_left]; rintro ψ ⟨h, _⟩ ⟨_, a⟩; linarith [hp.2]
+  rw [set_eq, measure_union disj measurableSet_Ico, Real.volume_Ico, Real.volume_Ico,
+    ENNReal.toReal_add ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal',
+    ENNReal.toReal_ofReal', max_comm (p - d), max_comm (p + d - 1 - 0), sub_zero]
+
+/-- **The pair covariance of two roundings.** For $0\le p\le1$, let $t$ be $o_2-o_1$ modulo
+one and $q=\min(p,1-p)$. The covariance of the two roundings is
+$\max(0,q-\min(t,1-t))-q^2$: it depends only on the circular distance $\min(t,1-t)$ of the
+offsets, through the closed form used in `four_dither_covariance_frontier`. -/
+public theorem pairCov_eq (o₁ o₂ p : ℝ) (hp : p ∈ Icc (0 : ℝ) 1) :
+    pairCov o₁ o₂ p =
+      (let t := Int.fract (o₂ - o₁); let q := min p (1 - p)
+        max 0 (q - min t (1 - t)) - q ^ 2) := by
+  set d := Int.fract (o₂ - o₁) with hdef
+  have hd : d ∈ Ico (0 : ℝ) 1 := ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩
+  have per : Function.Periodic (fun ψ => roundUp 0 p ψ * roundUp d p ψ) 1 := by
+    intro φ; simp only [roundUp, sub_zero, Int.fract_add_one,
+      show φ + 1 - d = (φ - d) + 1 by ring]
+  have shift := phaseMean_shift _ per o₁
+  have e : (fun φ => roundUp 0 p (φ - o₁) * roundUp d p (φ - o₁)) =
+      fun φ => roundUp o₁ p φ * roundUp o₂ p φ := by
+    funext φ
+    rw [hdef, ← roundUp_fract]
+    simp only [roundUp, sub_zero, show φ - o₁ - (o₂ - o₁) = φ - o₂ by ring]
+  rw [e] at shift
+  rw [pairCov, shift, joint_mass d p hd hp, phaseMean_roundUp _ _ hp, phaseMean_roundUp _ _ hp]
+  obtain ⟨d0, d1⟩ := hd; obtain ⟨p0, p1⟩ := hp
+  simp only []
+  rcases le_total p (1 / 2) with hp2 | hp2 <;> rcases le_total d (1 / 2) with hd2 | hd2
+  · rw [min_eq_left (by linarith : p ≤ 1 - p), min_eq_left (by linarith : d ≤ 1 - d),
+      max_eq_left (by linarith : p + d - 1 ≤ 0)]; ring
+  · rw [min_eq_left (by linarith : p ≤ 1 - p), min_eq_right (by linarith : 1 - d ≤ d),
+      max_eq_left (by linarith : p - d ≤ 0)]
+    rw [show p - (1 - d) = p + d - 1 by ring]; ring
+  · rw [min_eq_right (by linarith : 1 - p ≤ p), min_eq_left (by linarith : d ≤ 1 - d),
+      max_eq_right (by linarith : 0 ≤ p - d)]
+    rcases le_total (p + d - 1) 0 with h | h
+    · rw [max_eq_left h, max_eq_right (by linarith : 0 ≤ 1 - p - d)]; ring
+    · rw [max_eq_right h, max_eq_left (by linarith : 1 - p - d ≤ 0)]; ring
+  · rw [min_eq_right (by linarith : 1 - p ≤ p), min_eq_right (by linarith : 1 - d ≤ d),
+      max_eq_right (by linarith : 0 ≤ p + d - 1)]
+    rcases le_total (p - d) 0 with h | h
+    · rw [max_eq_left h, max_eq_right (by linarith : 0 ≤ 1 - p - (1 - d))]; ring
+    · rw [max_eq_right h, max_eq_left (by linarith : 1 - p - (1 - d) ≤ 0)]; ring
+
+private lemma dist_fract {δ : ℝ} (h : δ ∈ Icc (0 : ℝ) 1) :
+    min (Int.fract δ) (1 - Int.fract δ) = min δ (1 - δ) := by
+  rcases h.2.lt_or_eq with h1 | h1
+  · rw [Int.fract_eq_self.mpr ⟨h.1, h1⟩]
+  · subst h1; simp
+
+private lemma pairCov_of_diff {o₁ o₂ δ p : ℝ} (h : o₂ - o₁ = δ) (hδ : δ ∈ Icc (0 : ℝ) 1)
+    (hp : p ∈ Icc (0 : ℝ) 1) :
+    pairCov o₁ o₂ p = (let q := min p (1 - p); max 0 (q - min δ (1 - δ)) - q ^ 2) := by
+  rw [pairCov_eq _ _ _ hp]; simp only [h, dist_fract hδ]
+
+/-- **The six pair covariances of four offsets.** Place offsets $0,x,x+y,x+y+z$ on the circle,
+with nonnegative gaps $x,y,z,w$ summing to one. For $0\le p\le1$, the covariances of the six
+pairs of roundings are the values of the closed form `cov d p` of
+`four_dither_covariance_frontier` at the six distances `dist x`, `dist y`, `dist z`,
+`dist w`, `dist (x + y)` and `dist (y + z)` listed there. -/
+public theorem four_offsets_pairCov (x y z w p : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z)
+    (hw : 0 ≤ w) (sum : x + y + z + w = 1) (hp : p ∈ Icc (0 : ℝ) 1) :
+    let dist := fun t : ℝ => min t (1 - t)
+    let cov := fun d p : ℝ => let q := min p (1 - p); max 0 (q - d) - q ^ 2
+    [pairCov 0 x p, pairCov x (x + y) p, pairCov (x + y) (x + y + z) p, pairCov 0 (x + y + z) p,
+        pairCov 0 (x + y) p, pairCov x (x + y + z) p] =
+      [dist x, dist y, dist z, dist w, dist (x + y), dist (y + z)].map (fun d => cov d p) := by
+  intro dist cov
+  have i (a : ℝ) (h0 : 0 ≤ a) (h1 : a ≤ 1) : a ∈ Icc (0 : ℝ) 1 := ⟨h0, h1⟩
+  simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true, dist, cov]
+  refine ⟨pairCov_of_diff (by ring) (i _ hx (by linarith)) hp,
+    pairCov_of_diff (by ring) (i _ hy (by linarith)) hp,
+    pairCov_of_diff (by ring) (i _ hz (by linarith)) hp, ?_,
+    pairCov_of_diff (by ring) (i _ (by linarith) (by linarith)) hp,
+    pairCov_of_diff (by ring) (i _ (by linarith) (by linarith)) hp⟩
+  rw [pairCov_of_diff (show x + y + z - 0 = 1 - w by linarith) (i _ (by linarith) (by linarith)) hp,
+    show 1 - (1 - w) = w by ring, min_comm (1 - w) w]
+
+end Model
+
 
 /-- **Four shifted roundings have three regimes of optimal positive covariance.**
 Place four offsets on a circle of circumference one, allowing coincidences. Each rounds a
@@ -23,7 +206,9 @@ the upper bound $1/4-a$ is simultaneously attainable exactly when $a\le A$. Thus
 largest usable spacing follows $b/3$ up to $b=3/8$, then $3b-1$ up to $b=2/5$, then $b/2$.
 In the middle interval an optimal design has successive gaps $1-2b,3b-1,1-2b,b$; it does
 not put the four offsets on one short arc. Only the shared phase is random; the offsets stay
-fixed across input fractions.
+fixed across input fractions. Here `cov d p` is the covariance of two roundings whose offsets
+are at circular distance $d$, and `ds` lists the six pair distances; `pairCov_eq` and
+`four_offsets_pairCov` prove this for the phase uniform on $[0,1)$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of 16 August 2024, §24.1, p. 477, discusses scalar quantization.
