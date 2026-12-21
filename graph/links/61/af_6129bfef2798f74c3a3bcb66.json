@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/dual-no-participation-rejected.md"}], "id": "af_6129bfef2798f74c3a3bcb66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerCertificate.dualNoParticipation_rejected"}}]}

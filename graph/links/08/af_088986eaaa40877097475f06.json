@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/tensors-and-cotensors/scalar-free-tensor/scalar-free-iso-scalar.md"}], "id": "af_088986eaaa40877097475f06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.Free.scalarFreeIso_scalar"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/compositions-of-integers/lower-part.md"}], "id": "af_7de10b0e04deb1713e574a40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.IntervalCuts.lowerPart"}}]}

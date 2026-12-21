@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/compositions-into-odd-parts/part-series.md"}], "id": "af_5fd3f414572398964df3e0b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.partSeries"}}]}

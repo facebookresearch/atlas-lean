@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/framing-coefficient-factory/normalize-target-of-not-is-iso.md"}], "id": "af_7c1c00e2f0eed0d5c92713af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MorphismProperty.FactorizationData.normalizeTarget_of_not_isIso"}}]}

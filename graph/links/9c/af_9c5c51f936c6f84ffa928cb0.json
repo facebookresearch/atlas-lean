@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/generators-and-relations-equivalence/exists-preimage.md"}], "id": "af_9c5c51f936c6f84ffa928cb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategoryGenRel.exists_preimage"}}]}

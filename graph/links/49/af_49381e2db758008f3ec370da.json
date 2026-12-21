@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/id-apply.md"}], "id": "af_49381e2db758008f3ec370da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SuperWeilAlgebra.Hom.id_apply"}}]}

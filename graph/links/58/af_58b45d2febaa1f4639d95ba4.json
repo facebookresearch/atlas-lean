@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/age-of-infection-mckendrick-von-foerster-models/dist-disease-free.md"}], "id": "af_58b45d2febaa1f4639d95ba4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ImmuneStatusSIRS.distDiseaseFree"}}]}

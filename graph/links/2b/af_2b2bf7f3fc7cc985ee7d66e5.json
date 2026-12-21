@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/eigenanalysis-of-population-structure/scaled-cov.md"}], "id": "af_2b2bf7f3fc7cc985ee7d66e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.GenotypeCovarianceEigenstructureWanted.scaledCov"}}]}

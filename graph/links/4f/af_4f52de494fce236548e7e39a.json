@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/smooth-and-formally-smooth-algebras/formally-smooth-localization-away-map.md"}], "id": "af_4f52de494fce236548e7e39a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.formallySmooth_localization_away_map"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/variances-and-covariances/finite-covariance-psd/dot-product-cov-matrix-mul-vec.md"}], "id": "af_08d100fce0088dc1574c4625", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProbability.dotProduct_covMatrix_mulVec"}}]}

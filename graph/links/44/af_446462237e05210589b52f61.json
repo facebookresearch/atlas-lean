@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/partition-valued-kingman-coalescent/jump-matrix-mem-row-stochastic.md"}], "id": "af_446462237e05210589b52f61", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.PartitionCoalescent.jumpMatrix_mem_rowStochastic"}}]}

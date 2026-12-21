@@ -12,7 +12,7 @@ and nonempty. For queries computable in polynomial time, $\mathrm{RES}(q)$ is in
 
 ## Depends on
 
-- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Answers of a conjunctive query](../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [The complexity class NP](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
 
 ## Sources

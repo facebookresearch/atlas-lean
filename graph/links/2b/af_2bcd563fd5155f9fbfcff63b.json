@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/moon-moser/is-greatest-max-indep-set-count.md"}], "id": "af_2bcd563fd5155f9fbfcff63b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.isGreatest_maxIndepSetCount"}}]}

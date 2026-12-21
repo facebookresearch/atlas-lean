@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/lines-avoiding-a-set-of-blockers/int-point-injective.md"}], "id": "af_9407d9b84effb84b73539768", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.LineAvoidingBlockersErdosProblem105Wanted.intPoint_injective"}}]}

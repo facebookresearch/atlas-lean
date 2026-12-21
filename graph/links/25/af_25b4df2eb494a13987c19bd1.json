@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/distribution-of-zeckendorf-expressions/max-lstar-block-of-le.md"}], "id": "af_25b4df2eb494a13987c19bd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.maxLStarBlock_of_le"}}]}

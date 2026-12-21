@@ -23,14 +23,14 @@ The proof uses the bundle isomorphism $TW|_M \cong TM \oplus \underline{\mathbb{
 - [Singular cohomology with coefficients](../../../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-coefficients.md)
 - [Cup product](../../../../../../Topology/algebraic-topology/homology-cohomology/cup-product.md)
 - [Fundamental class of a closed R-oriented manifold](../../../../../../Topology/algebraic-topology/orientation-duality/fundamental-class.md)
-- [Integral of a compactly supported top form](../../../stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
+- [Integral of a compactly supported top form](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
 
 ## Proof depends on
 
 - [Unoriented and oriented smooth cobordism rings](smooth-cobordism-rings.md)
 - [Pontryagin classes via Chern–Weil theory](../../../vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/pontryagin-classes-via-chern-weil.md)
-- [De Rham's theorem](../../compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-theorem.md)
-- [Stokes’ theorem for a smooth manifold with boundary](../../../stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
+- [De Rham's theorem](../../../differential-forms-and-integration/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-theorem.md)
+- [Stokes’ theorem for a smooth manifold with boundary](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 - [The relative fundamental class of an oriented compact manifold](../../../../../../Topology/algebraic-topology/orientation-duality/relative-fundamental-class.md)
 
 ## Sources

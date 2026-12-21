@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/thompson-s-construction/num-states.md"}], "id": "af_525eb938894088e3346e0015", "object": [{"location": {"declaration": "Cslib.Automata.Thompson.numStates"}}]}

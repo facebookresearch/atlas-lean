@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/optimistic-optimization/epsilon-optimal-points.md"}], "id": "af_0b211f280e216f50dbfac721", "object": [{"location": {"declaration": "Cslib.MachineLearning.OptimisticOptimization.epsilonOptimalSet"}}]}

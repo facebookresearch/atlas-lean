@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-01/mem-vars-of.md"}], "id": "af_32f046b045f7078bab292a49", "object": [{"location": {"declaration": "Cslib.CookLevin.mem_varsOf"}}]}

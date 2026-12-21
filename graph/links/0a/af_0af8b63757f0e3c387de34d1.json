@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/ranking-and-retrieval-evaluation/log-odds-eq.md"}], "id": "af_0af8b63757f0e3c387de34d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.BinaryIndependenceModel.log_odds_eq"}}]}

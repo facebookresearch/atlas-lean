@@ -12,7 +12,7 @@ $$ u_i = \frac{E_k\Bigl( \sum_{n=0}^{\tau_k - 1} 1_{\{X_n = i\}}\, \lambda^{-n} 
 
 ## Depends on
 
-- [Perron–Frobenius theorem for primitive nonnegative matrices](../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
+- [Perron–Frobenius theorem for primitive nonnegative matrices](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
 - [Normalized growth of supercritical multitype Galton–Watson processes](../../../../Probability/branching-processes/galton-watson-process/normalized-growth-of-multitype-galton-watson-pro.md)
 
 ## Expansion

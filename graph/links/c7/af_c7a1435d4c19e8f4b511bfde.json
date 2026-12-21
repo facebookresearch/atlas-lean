@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-syntax/free-var-finset-rename.md"}], "id": "af_c7a1435d4c19e8f4b511bfde", "object": [{"location": {"declaration": "Cslib.Logic.FOL.freeVarFinset_rename"}}]}

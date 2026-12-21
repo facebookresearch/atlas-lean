@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/logic-problems/parse-aux.md"}], "id": "af_d7a8c326a737c249633ad042", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.PredicateLogicWithoutNegationExistentialConstants.parseAux"}}]}

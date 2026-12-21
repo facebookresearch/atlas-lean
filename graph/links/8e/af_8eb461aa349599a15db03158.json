@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/sweep-line-segment-intersection-detection/exists-append-of-mem-of-mem.md"}], "id": "af_8eb461aa349599a15db03158", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.exists_append_of_mem_of_mem"}}]}

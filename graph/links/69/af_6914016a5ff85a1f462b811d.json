@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-jump-matrix-mem-row-stochastic.md"}], "id": "af_6914016a5ff85a1f462b811d", "object": [{"location": {"declaration": "ProbabilityTheory.IsRateMatrix.ctmcJumpMatrix_mem_rowStochastic"}}]}

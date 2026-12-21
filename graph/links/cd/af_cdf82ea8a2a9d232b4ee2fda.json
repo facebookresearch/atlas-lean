@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/bounded-cohomology-of-groups/foundations/singular-simplex.md"}], "id": "af_cdf82ea8a2a9d232b4ee2fda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.BoundedSingularCohomology.SingularSimplex"}}]}

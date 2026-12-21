@@ -18,7 +18,7 @@ $$\mathcal{I}_{\mathcal{X}} \simeq \mathcal{X} \times_{\Delta, \mathcal{X} \time
 
 - [Two-fiber products of algebraic stacks and lifting morphisms to presentations](two-fiber-products-of-algebraic-stacks.md)
 - [Characterizations of representable diagonals for categories fibered in groupoids](representable-diagonal-characterizations-for-stacks.md)
-- [Isom Presheaf](../../not-yet-classified/general-stack-geometry/isom-presheaf.md)
+- [Isom Presheaf](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/isom-presheaf.md)
 
 ## Proof depends on
 

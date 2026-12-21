@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/kinetic-crowd-evacuation-with-contagion/sum-interaction-eq-zero.md"}], "id": "af_fee50603a3a7b31aff73a562", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.KineticCrowdContagion.sum_interaction_eq_zero"}}]}

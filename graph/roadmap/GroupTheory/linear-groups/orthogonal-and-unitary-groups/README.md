@@ -7,7 +7,7 @@
 
 ## Matrix groups
 
-- [Is Closed unitary Group](is-closed-unitary-group.md)
+- [Unitary elements form a closed set](is-closed-unitary-group.md)
 - [Is Closed special Unitary Group](is-closed-special-unitary-group.md)
 - [The unitary group is compact](is-compact-unitary-group.md)
 - [The special unitary group is compact](is-compact-special-unitary-group.md)

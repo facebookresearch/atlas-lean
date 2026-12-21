@@ -49,7 +49,7 @@ $|f - \varphi_k| \le \sum_l (u_l - s_{l,k}) \le \varepsilon/2$ everywhere, so $\
 - [Monotonicity of the integral](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md)
 - [Approximation of nonnegative measurable functions by simple functions](../../integration/approximation-by-simple-functions/exists-monotone-tendsto.md)
 - [Continuous maps are Borel measurable](../../measurable-spaces/borel-algebras-and-continuous-maps/continuous-maps-are-borel-measurable/borel-measurable.md)
-- [Dominated convergence theorem for nonnegative functions](../../integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
+- [Dominated convergence theorem for nonnegative functions](../../integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
 
 ## Sources
 

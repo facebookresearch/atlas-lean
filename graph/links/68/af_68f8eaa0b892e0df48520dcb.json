@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/counting-temporal-logics/until-on-run.md"}], "id": "af_68f8eaa0b892e0df48520dcb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCTL.untilOnRun"}}]}

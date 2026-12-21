@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/shor-s-reduction-of-factoring-to-order-finding/exists-factor-of-order.md"}], "id": "af_230c0ad883987cdf05052c78", "object": [{"location": {"declaration": "Cslib.Shor.exists_factor_of_order"}}]}

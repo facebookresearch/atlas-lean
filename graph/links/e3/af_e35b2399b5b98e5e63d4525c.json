@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plastic-analysis-of-beams/hinge-rotation-transpose-mul-vec-eq-iff.md"}], "id": "af_e35b2399b5b98e5e63d4525c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.BeamPlasticCollapse.hingeRotation_transpose_mulVec_eq_iff"}}]}

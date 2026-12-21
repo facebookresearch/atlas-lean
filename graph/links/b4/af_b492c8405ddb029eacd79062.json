@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/hypercontractivity-moments-and-gaussian-analysis/two-function-cube-bound.md"}], "id": "af_b492c8405ddb029eacd79062", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.two_function_cube_bound"}}]}

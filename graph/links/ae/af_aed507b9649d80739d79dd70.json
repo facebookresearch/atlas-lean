@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/leftist-heap/leftist-heaps-and-tail-recursive-adjacent-mergin/make.md"}], "id": "af_aed507b9649d80739d79dd70", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LHeap.make"}}]}

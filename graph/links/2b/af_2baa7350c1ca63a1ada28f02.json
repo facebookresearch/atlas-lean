@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/finite-permutation-groups/bases-of-permutation-groups/is-minimum-base.md"}], "id": "af_2baa7350c1ca63a1ada28f02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.GeneralisedSaxlCommonNeighbourWanted.IsMinimumBase"}}]}

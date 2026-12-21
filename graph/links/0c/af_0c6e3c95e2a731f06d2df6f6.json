@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/constant-group-schemes/is-mon-hom-finite-etale-iso-constant.md"}], "id": "af_0c6e3c95e2a731f06d2df6f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.isMonHom_finiteEtaleIsoConstant"}}]}

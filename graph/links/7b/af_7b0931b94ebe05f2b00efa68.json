@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/cyclic-tuple-coordinates/tail-contract-nth-succ.md"}], "id": "af_7b0931b94ebe05f2b00efa68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Fin.tail_contractNth_succ"}}]}

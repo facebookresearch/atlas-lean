@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/power-opposite/cobar-epsilon-at-pos-op.md"}], "id": "af_0e9c917d60b9357c82a80273", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.cobarEpsilonAtPos_op"}}]}
