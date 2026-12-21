@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/mixing-time-bounds/weighted-pairing-eq-sum.md"}], "id": "af_e6aa2dcf5269123dee39f000", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.AbsoluteSpectralGap.weightedPairing_eq_sum"}}]}

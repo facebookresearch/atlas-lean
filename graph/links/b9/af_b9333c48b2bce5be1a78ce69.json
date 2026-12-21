@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md"}], "id": "af_b9333c48b2bce5be1a78ce69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.CylinderSobolev.IsWeakDerivOn"}}]}

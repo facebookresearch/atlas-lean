@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/balanced-extension-of-scalars/right-action-one.md"}], "id": "af_f6d1f7c9002284d38490a6b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.ExtensionOfScalars.rightAction_one"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/neron-models/is-mon-hom-map.md"}], "id": "af_e6cf015e7a8af6a3f0847caf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NeronModels.NeronModel.isMonHom_map"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/random-graphs-exponential-families-and-block-mod/sbm-graph-pmf-relabel.md"}], "id": "af_8bec84b1e3bcd5cfc9e2cb17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Networks.sbmGraphPMF_relabel"}}]}

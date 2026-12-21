@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/completion/compact-support-l2-seminorm.md"}], "id": "af_121fc30d357a69719cd75140", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.HaarL2.compactSupportL2Seminorm"}}]}

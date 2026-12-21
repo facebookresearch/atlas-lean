@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/seven-color-eq.md"}], "id": "af_d21c4d9d84c797362b7fa8b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.SevenColorTiling.sevenColor_eq"}}]}

@@ -30,6 +30,7 @@ Since the first welfare theorem holds for each fixed network and each shock, the
 ## Depends on
 
 - [Moments of log GDP under a fixed network](moments-of-log-gdp-under-a-fixed-network.md)
+- [Technique choice under uncertainty and equilibrium](technique-choice-under-uncertainty-and-equilibrium.md)
 
 ## Proof depends on
 

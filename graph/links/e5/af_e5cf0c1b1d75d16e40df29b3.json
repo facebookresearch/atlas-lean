@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/an-imperative-language-with-arrays/read-no-big-step.md"}], "id": "af_e5cf0c1b1d75d16e40df29b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Languages.MiniImp.read_no_bigStep"}}]}

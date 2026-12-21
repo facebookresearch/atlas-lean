@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/cyclic-tuple-coordinates/append-comp-swap-cast-add.md"}], "id": "af_c31b2526c4624e457c36fee6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Fin.append_comp_swap_castAdd"}}]}

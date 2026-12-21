@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/framing-coefficient-factory/normalize-source-z.md"}], "id": "af_1f6154a84964da58f7527bdd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MorphismProperty.FactorizationData.normalizeSource_Z"}}]}

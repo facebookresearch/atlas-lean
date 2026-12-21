@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/critical-path-scheduling-statements-sch-001-prov/slack.md"}], "id": "af_f9a64517920c8110f71e4c0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Scheduling.CriticalPath.slack"}}]}

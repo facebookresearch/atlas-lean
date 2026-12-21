@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/finite-matrix-star-projections/identity-size.md"}], "id": "af_01e820364919e7cd7f43878c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.MatrixProjection.identity_size"}}]}

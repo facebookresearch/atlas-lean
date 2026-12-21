@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/computable-reduction-of-context-free-grammars/terminal-not-mem.md"}], "id": "af_498dbef25078481eb4b19a04", "object": [{"location": {"declaration": "Cslib.Language.Yields.terminal_not_mem"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/enclosure-radiation/is-black-enclosure-parallel-plates.md"}], "id": "af_ed7236031bfdc95f7fb4c2db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.EnclosureRadiation.isBlackEnclosure_parallelPlates"}}]}

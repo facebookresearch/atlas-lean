@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/kernel-sequence/quasi-iso-iff-acyclic-kernel.md"}], "id": "af_8e80150e2d77a68f9a4a0d49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.quasiIso_iff_acyclic_kernel"}}]}

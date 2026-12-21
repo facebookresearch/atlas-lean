@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/quarter-revenue-at-le-of-certificate.md"}], "id": "af_a21c07d8239d931b789591da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerCertificate.quarter_revenueAt_le_of_certificate"}}]}

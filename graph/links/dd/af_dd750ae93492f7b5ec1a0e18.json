@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/minimal-weierstrass-equations/minimal-lattice-eq-span-singleton.md"}], "id": "af_dd750ae93492f7b5ec1a0e18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.minimalLattice_eq_spanSingleton"}}]}

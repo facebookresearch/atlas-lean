@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/weighted-closed-form-spaces/closed-form-space.md"}], "id": "af_6077a4b3d1af83cafbfae0e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.WeightedClosedFormSpaces.closedFormSpace"}}]}

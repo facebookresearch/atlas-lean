@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/checking-ldl-factorizations/ldl-entry.md"}], "id": "af_3c7626e6b218d7ab96b74bc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SOSCertificate.LDL.ldl_entry"}}]}

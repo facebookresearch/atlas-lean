@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/kinetic-proofreading/le-error-fraction-of-equilibrium.md"}], "id": "af_8fde4fd225d129d916271f16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.KineticProofreading.le_errorFraction_of_equilibrium"}}]}

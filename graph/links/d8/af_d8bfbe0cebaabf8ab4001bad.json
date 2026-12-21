@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-7-4-code/decode-mem-code.md"}], "id": "af_d8bfbe0cebaabf8ab4001bad", "object": [{"location": {"declaration": "Cslib.CodingTheory.Hamming74.decode_mem_code"}}]}

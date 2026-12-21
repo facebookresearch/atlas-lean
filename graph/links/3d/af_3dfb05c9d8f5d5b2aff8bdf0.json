@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/system-f-erasure-and-closing-environments/erase-with-lc-at.md"}], "id": "af_3dfb05c9d8f5d5b2aff8bdf0", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.Tm.eraseWith_lcAt"}}]}

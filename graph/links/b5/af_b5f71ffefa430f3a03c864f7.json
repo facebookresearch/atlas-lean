@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/generalized-reed-solomon/code-parameters.md"}], "id": "af_b5f71ffefa430f3a03c864f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.GeneralizedReedSolomon.code_parameters"}}]}

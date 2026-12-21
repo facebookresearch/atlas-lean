@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/emptiness-of-b-chi-automata/has-lasso-iff-lasso-states-nonempty.md"}], "id": "af_293810b76d8ea7e4ea6fd277", "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.hasLasso_iff_lassoStates_nonempty"}}]}

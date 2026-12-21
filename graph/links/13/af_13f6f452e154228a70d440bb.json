@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/pseudoconvex-domains/fatou-set.md"}], "id": "af_13f6f452e154228a70d440bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SeveralComplexVariablesShared.fatouSet"}}]}

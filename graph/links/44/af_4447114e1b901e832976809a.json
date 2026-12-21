@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/partial/finite-restriction-is-proper-map.md"}], "id": "af_4447114e1b901e832976809a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LocallyCompactHausPartialCat.finiteRestriction_isProperMap"}}]}

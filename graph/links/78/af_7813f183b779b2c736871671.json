@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/matroid-intersection-theorem/covering-criterion.md"}], "id": "af_7813f183b779b2c736871671", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.SeparatePackingCovering.CoveringCriterion"}}]}

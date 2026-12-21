@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-08/get-last-hf-row.md"}], "id": "af_baa466859a9de2b8cdce175f", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.getLast?_hfRow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/epidemic-inference-and-surveillance/genealogy-density.md"}], "id": "af_c2b6f64aa6108aceacab6bcb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.WithinHostCoalescentDensity.genealogyDensity"}}]}

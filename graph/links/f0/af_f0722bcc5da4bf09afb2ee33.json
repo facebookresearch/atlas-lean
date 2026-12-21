@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/facility-location-without-money/agent-cost-2.md"}], "id": "af_f0722bcc5da4bf09afb2ee33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MetricFacilityLocationWanted.agentCost"}}]}

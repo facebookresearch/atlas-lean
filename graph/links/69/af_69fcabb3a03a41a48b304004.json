@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/random-k-sat/proper-sat-prob-eq-zero-of-lt.md"}], "id": "af_69fcabb3a03a41a48b304004", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Combinatorics.RandomKSat.properSatProb_eq_zero_of_lt"}}]}

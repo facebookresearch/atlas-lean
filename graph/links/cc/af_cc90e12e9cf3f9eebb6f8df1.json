@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/polar-decomposition/polar-newton-schulz-scalar-mem-ioc.md"}], "id": "af_cc90e12e9cf3f9eebb6f8df1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.polarNewtonSchulzScalar_mem_Ioc"}}]}

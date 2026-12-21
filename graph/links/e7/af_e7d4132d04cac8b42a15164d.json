@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/bergman-space/bergman-eval-eq-tsum.md"}], "id": "af_e7d4132d04cac8b42a15164d", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BergmanSpace.bergmanEval_eq_tsum"}}]}

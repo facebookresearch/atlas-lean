@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/odd-perfect-numbers/hbc-admissible-range-bound.md"}], "id": "af_3139f050ab37acad5db4a883", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.hbcAdmissible_range_bound"}}]}

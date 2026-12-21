@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-separates/obs-orbit-edge-is-boundary-dart.md"}], "id": "af_31a1d4d1cc53ea836ac4b89a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.obs_orbitEdge_isBoundaryDart"}}]}

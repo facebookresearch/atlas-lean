@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/geometric-distribution/sum-neg-binomial-trials-pmf-mul-geometri.md"}], "id": "af_7c65aca80fa397c7c185ff51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.sum_negBinomialTrialsPMF_mul_geometricTrialsPMF"}}]}

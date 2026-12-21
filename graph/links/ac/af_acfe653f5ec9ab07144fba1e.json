@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/is-admissible-exact-of-is-admissible-mon.md"}], "id": "af_acfe653f5ec9ab07144fba1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ExactCategory.isAdmissibleExact_of_isAdmissibleMono_isColimit"}}]}

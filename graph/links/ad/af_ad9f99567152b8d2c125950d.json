@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/simple-and-semisimple-modules/subsingleton-of-surjective-base-change.md"}], "id": "af_ad9f99567152b8d2c125950d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsSimpleModule.subsingleton_of_surjective_baseChange"}}]}

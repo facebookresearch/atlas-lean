@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/character-detection/is-iso-relative-character-pullback-iff.md"}], "id": "af_14d23b777c25fd3cf02305b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.isIso_relativeCharacterPullback_iff"}}]}

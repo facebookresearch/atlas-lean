@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/weak-memory-models/the-axiomatic-x86-tso-model.md"}], "id": "af_4a88457211a0bd6e4507cda7", "object": [{"location": {"declaration": "Cslib.Distributed.X86TSO.ValidExecution"}}]}

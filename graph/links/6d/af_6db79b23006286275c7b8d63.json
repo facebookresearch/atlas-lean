@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/ltl-model-checking-wanted.md"}], "id": "af_6db79b23006286275c7b8d63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTLModelCheckingWanted.ltl_model_checking_wanted"}}]}

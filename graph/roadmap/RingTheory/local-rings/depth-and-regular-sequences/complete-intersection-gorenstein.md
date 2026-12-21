@@ -26,7 +26,7 @@ A good expansion of this node links, under Proof depends on, the results its pro
 ## Proof depends on
 
 - [A regular local ring is Gorenstein](../regular-local-rings/regular-local-gorenstein.md)
-- [Completion of a Noetherian local ring is faithfully flat](../adic-completion/kernels-of-evaluation-maps-out-of-adic-completio/faithfully-flat-adic-completion-maximal.md)
+- [Completion of a Noetherian local ring is faithfully flat](../adic-and-derived-completion/adic-completion/kernels-of-evaluation-maps-out-of-adic-completio/faithfully-flat-adic-completion-maximal.md)
 
 ## Sources
 

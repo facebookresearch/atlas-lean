@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/von-neumann-s-trace-inequality/exists-perm-sum-le-of-mem-doubly-stochas.md"}], "id": "af_69e81291b885b80eade5cd79", "object": [{"location": {"declaration": "MetaMathlibExt.exists_perm_sum_le_of_mem_doublyStochastic"}}]}

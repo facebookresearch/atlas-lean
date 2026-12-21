@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/bisulfite-aware-de-bruijn-hashing/length-bs-hash.md"}], "id": "af_8bc08a11c6a985c4fffd1124", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.BisulfiteDeBruijnHash.length_bsHash"}}]}

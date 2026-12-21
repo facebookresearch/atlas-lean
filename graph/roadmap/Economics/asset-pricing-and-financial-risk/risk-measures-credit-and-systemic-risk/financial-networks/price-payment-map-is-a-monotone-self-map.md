@@ -10,7 +10,7 @@ Consider the setting of [price-payment equilibria with bankruptcy costs, fire sa
 
 ## Remarks
 
-Weber and Weske (2017, Lemma 3.1) state, for $\lambda \in [0, 1]^n$: "The function $\Phi$ has the following properties: (a) $\Phi$ is bounded: For all $(p, q) \in [0, \bar p] \times [q_{\min}, q_0]$: $\Phi(p, q) \ge (0, q_{\min})$ and $\Phi(p, q) \le (\bar p, q_0)$, (b) $\Phi$ is monotone: For $(p_1, q_1) \le (p_2, q_2)$: $\Phi(p_1, q_1) \le \Phi(p_2, q_2)$."
+Weber and Weske (2017, Lemma 3.1) state, for $\lambda \in [0, 1]^n$, two properties of $\Phi$: (a) it is bounded, with $\Phi(p, q) \ge (0, q_{\min})$ and $\Phi(p, q) \le (\bar p, q_0)$ for every $(p, q) \in [0, \bar p] \times [q_{\min}, q_0]$; (b) it is monotone, $(p_1, q_1) \le (p_2, q_2)$ implying $\Phi(p_1, q_1) \le \Phi(p_2, q_2)$.
 
 ## Depends on
 

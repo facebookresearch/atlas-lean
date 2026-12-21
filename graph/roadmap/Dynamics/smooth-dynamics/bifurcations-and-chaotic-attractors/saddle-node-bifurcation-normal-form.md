@@ -16,7 +16,7 @@ $$
 \sigma = -\operatorname{sgn}\!\left(\frac{f_{xx}(0, 0)}{f_\mu(0, 0)}\right) \in \{-1, +1\}.
 $$
 
-Restricting $\delta$ and $\varepsilon$ if necessary:
+Restricting $\delta$ if necessary, there is $\varepsilon_1\in(0,\varepsilon]$ such that, for $|\mu|<\varepsilon_1$:
 
 1. For $\sigma \mu < 0$, the equation $f(x, \mu) = 0$ has no solution in $(-\delta, \delta)$.
 2. For $\mu = 0$, the unique equilibrium in $(-\delta, \delta)$ is $x = 0$, which is semistable (attracting on one side and repelling on the other).
@@ -41,7 +41,7 @@ Since $f(0, 0) = 0$ and $f_\mu(0, 0) \ne 0$, the implicit function theorem solve
 - [Lyapunov stability of an equilibrium of real solutions](../stability-of-equilibria/is-lyapunov-stable.md)
 - [Stability from the sign of `F` on both sides of a zero](../stability-of-equilibria/is-lyapunov-stable-of-pos-of-neg.md)
 - [Instability from the sign of `F` below a zero](../stability-of-equilibria/not-is-lyapunov-stable-of-neg.md)
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 

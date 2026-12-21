@@ -8,7 +8,7 @@ So the squared eigenvalues of $\mathscr{H}(B)$ are the squared singular values o
 
 ## Background
 
-- [Real singular value decomposition](../../../matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md): background, the singular values that the squared eigenvalues of the dilation reproduce.
+- [Real singular value decomposition](../../../matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md): background, the singular values that the squared eigenvalues of the dilation reproduce.
 
 ## Sources
 

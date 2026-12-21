@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/amenable-groups/analytic-tests/left-translate.md"}], "id": "af_2fe7f4a44273335ece330ed3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.ReiterConditionWanted.leftTranslate"}}]}

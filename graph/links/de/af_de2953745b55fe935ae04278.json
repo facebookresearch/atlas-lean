@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/non-trivial-circuit-analysis/is-nontrivial-gap-unsat-2.md"}], "id": "af_de2953745b55fe935ae04278", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.NontrivialCircuitAnalysis.IsNontrivialSAT.isNontrivialGapUNSAT"}}]}

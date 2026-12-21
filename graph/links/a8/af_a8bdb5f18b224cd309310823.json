@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/undecidability-of-overlap-and-ambiguity-for-bina/not-tm2-decidable-is-ambiguous-bool.md"}], "id": "af_a8bdb5f18b224cd309310823", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.not_tm2Decidable_isAmbiguous_bool"}}]}

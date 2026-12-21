@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/hybrid-systems/executions-with-half-open-domains/gluing-the-flow-segments-of-a-hybrid-execution.md"}], "id": "af_bb5c82309502cb281b82e897", "object": [{"location": {"declaration": "MathlibExt.Analysis.HybridExecutionGluingWanted.hybrid_execution_gluing"}}]}
