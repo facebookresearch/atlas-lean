@@ -27,8 +27,9 @@ additive objective used here on the textbook languages. -/
 def charge {A : Type*} (c : A → Nat) (w : List A) := (w.map c).sum
 
 /-- **Select a cheapest witness bottom-up, preferring the left union branch on a tie.**
-A missing witness denotes the empty language. Concatenation requires both witnesses;
-star needs no witness from its body because its empty iteration is always optimal.
+Concatenation requires both witnesses; a star returns the empty word without a witness from its
+body. `RegexToll.minimum` shows that `none` is returned exactly for the empty language, and that
+the empty word, returned for every star, has least toll.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 2,
 regular expressions and structural induction, pp. 3–8,
@@ -43,7 +44,7 @@ def best {A : Type*} (c : A → Nat) : RegularExpression A → Option (List A)
 /-- **The returned word belongs to the language and minimizes toll among all its words.**
 For a native regular expression, a missing answer occurs exactly when no word matches.
 A successful answer is an actual witness attaining the global least toll, not just a
-lower bound; the optimum word need not be unique.
+lower bound. The theorem does not claim that the least-toll word is unique.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 2,
 regular expressions and structural induction, pp. 3–8,
