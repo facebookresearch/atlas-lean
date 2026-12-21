@@ -15,7 +15,7 @@ import Mathlib.Tactic
 /-! # Pairwise Borda margins after other candidates withdraw -/
 
 @[expose] public noncomputable section
-namespace MathlibExt.GameTheory.BordaWithdrawal
+namespace MathlibExt.GameTheory.BordaWithdrawalMargin
 
 open Finset
 
@@ -87,4 +87,4 @@ theorem worst {V I : Type*} [Fintype V] [Fintype I] (w : V → ℝ) (a b : V →
     · intro h; rw [← att]; exact h _
     · intro h S; rw [form]; exact h.trans_le (add_le_add_right (lowest d S) _)
 
-end MathlibExt.GameTheory.BordaWithdrawal
+end MathlibExt.GameTheory.BordaWithdrawalMargin

@@ -8,10 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GameTheory.SocialChoice.BordaWithdrawal
+import MathlibExt.GameTheory.SocialChoice.BordaWithdrawalMargin
 import Mathlib.Tactic
 
-open MathlibExt.GameTheory.BordaWithdrawal
+open MathlibExt.GameTheory.BordaWithdrawalMargin
 
 -- In one ballot a third candidate sits between the finalists; removing it halves the margin.
 example : let w := fun _ : Fin 1 => (1 : ℝ); let a := fun _ : Fin 1 => 0
