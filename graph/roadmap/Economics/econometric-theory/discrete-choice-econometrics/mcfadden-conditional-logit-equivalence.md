@@ -54,7 +54,7 @@ For item 3, on the event that $j$ is chosen, $U^{\star} = V_j + \varepsilon_j$, 
 
 **Item 4.** This is the part a proof must still supply. Write $G$ for the common distribution function. Letting all but two or three systematic utilities tend to $-\infty$ reduces the logit form to statements about a few alternatives; a proof must show that the logit form forces $\max(\varepsilon_2 + a, \varepsilon_3 + b)$ and $\varepsilon_2 + \log(e^a + e^b)$ to have the same law for all $a, b \in \mathbb{R}$, by comparing the laws of $\varepsilon_1$ minus each of them, which requires removing the common noise $\varepsilon_1$ even when its characteristic function has zeros, as in Yellott's argument. This yields the functional equation $G(x - a)\,G(x - b) = G(x - \log(e^a + e^b))$, and a proof must show that its only solutions that are continuous distribution functions are $G(x) = \exp(-e^{-(x - \eta)})$. Two alternatives do not suffice: the logit form for $J = 2$ only fixes the logistic law of $\varepsilon_1 - \varepsilon_2$.
 
-**Intended sub-pages.** Item 1 is covered by the existing page on logit choice probabilities from Gumbel shocks. The remaining pages are "Maximum of independent Gumbel utilities" and "Mean of the standard Gumbel law" (item 2), "Independence of the chosen alternative and the maximum utility" (item 3), and "Yellott's converse for three or more alternatives" (item 4).
+**Intended sub-pages.** Item 1 is covered by the existing page on logit choice probabilities from Gumbel shocks. The remaining pages are *Maximum of independent Gumbel utilities* and *Mean of the standard Gumbel law* (item 2), *Independence of the chosen alternative and the maximum utility* (item 3), and *Yellott's converse for three or more alternatives* (item 4).
 
 ## Remarks
 
@@ -62,7 +62,7 @@ For item 3, on the event that $j$ is chosen, $U^{\star} = V_j + \varepsilon_j$, 
 
 ## Sources
 
-- Daniel McFadden, "Conditional logit analysis of qualitative choice behavior", in P. Zarembka (ed.), *Frontiers in Econometrics*, Academic Press, 1974, pp. 105–142.
-- Daniel McFadden, "Econometric analysis of qualitative response models", in Z. Griliches and M. D. Intriligator (eds.), *Handbook of Econometrics*, Vol. 2, Ch. 24, 1984, [doi:10.1016/s1573-4412(84)02016-x](https://doi.org/10.1016/s1573-4412(84)02016-x).
-- Daniel McFadden, "Economic Choices", *The American Economic Review* 91(3):351–378, 2001, [doi:10.1257/aer.91.3.351](https://doi.org/10.1257/aer.91.3.351).
-- John I. Yellott, Jr., "The relationship between Luce's Choice Axiom, Thurstone's Theory of Comparative Judgment, and the double exponential distribution", *Journal of Mathematical Psychology* 15(2):109–144, 1977, [doi:10.1016/0022-2496(77)90026-8](https://doi.org/10.1016/0022-2496(77)90026-8).
+- Daniel McFadden, *Conditional logit analysis of qualitative choice behavior*, in P. Zarembka (ed.), *Frontiers in Econometrics*, Academic Press, 1974, pp. 105–142.
+- Daniel McFadden, *Econometric analysis of qualitative response models*, in Z. Griliches and M. D. Intriligator (eds.), *Handbook of Econometrics*, Vol. 2, Ch. 24, 1984, [doi:10.1016/s1573-4412(84)02016-x](https://doi.org/10.1016/s1573-4412(84)02016-x).
+- Daniel McFadden, *Economic Choices*, *The American Economic Review* 91(3):351–378, 2001, [doi:10.1257/aer.91.3.351](https://doi.org/10.1257/aer.91.3.351).
+- John I. Yellott, Jr., *The relationship between Luce's Choice Axiom, Thurstone's Theory of Comparative Judgment, and the double exponential distribution*, *Journal of Mathematical Psychology* 15(2):109–144, 1977, [doi:10.1016/0022-2496(77)90026-8](https://doi.org/10.1016/0022-2496(77)90026-8).

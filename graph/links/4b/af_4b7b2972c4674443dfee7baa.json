@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/proof-certificates/extract.md"}], "id": "af_4b7b2972c4674443dfee7baa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.ResolutionInterpolation.extract"}}]}

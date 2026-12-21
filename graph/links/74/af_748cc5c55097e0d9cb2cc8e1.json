@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/talagrand-s-concentration-inequality/convex-distance-eq-zero-of-mem.md"}], "id": "af_748cc5c55097e0d9cb2cc8e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ConvexDistance.convexDistance_eq_zero_of_mem"}}]}

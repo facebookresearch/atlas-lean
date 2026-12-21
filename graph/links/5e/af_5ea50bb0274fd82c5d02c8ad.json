@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/gordon-growth-model/discounted-dividend-stream.md"}], "id": "af_5ea50bb0274fd82c5d02c8ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.DividendGordon.discountedDividendStream"}}]}

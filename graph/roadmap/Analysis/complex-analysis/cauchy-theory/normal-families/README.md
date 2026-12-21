@@ -7,6 +7,7 @@
 - [Vitali's convergence theorem](vitali.md)
 - [Hurwitz’s theorem on zeros in a disc](hurwitz-zero-count.md)
 - [Limits of injective holomorphic functions](limit-of-injective-holomorphic-functions.md)
+- [A double zero approached by nonreal roots](a-double-zero-approached-by-nonreal-roots.md)
 
 ## Local boundedness and equicontinuity
 

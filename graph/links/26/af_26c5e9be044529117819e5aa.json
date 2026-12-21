@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/conjugacy-by-eigenvalues-in-sl/exists-mem-cartan-not-scalar.md"}], "id": "af_26c5e9be044529117819e5aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.exists_mem_cartan_not_scalar"}}]}

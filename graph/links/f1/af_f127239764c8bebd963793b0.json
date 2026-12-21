@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/sell-quantile-curve-top.md"}], "id": "af_f127239764c8bebd963793b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.OddsCurve.OddsData.sellQuantile_curve_top"}}]}

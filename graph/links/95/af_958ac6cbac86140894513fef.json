@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-radiator-temperature-bounds-and-batte/radiator-rate.md"}], "id": "af_958ac6cbac86140894513fef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ThermalPowerPorts.radiatorRate"}}]}

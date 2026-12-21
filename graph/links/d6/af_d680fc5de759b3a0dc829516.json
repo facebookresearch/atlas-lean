@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/first-order-stochastic-dominance/first-order-dominates-iff-forall-monoton.md"}], "id": "af_d680fc5de759b3a0dc829516", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Risk.firstOrderDominates_iff_forall_monotone"}}]}

@@ -17,7 +17,7 @@ Then $u$ is smooth on $V$ and $\partial u/\partial\bar z=g$ there. No smoothness
 ## Proof depends on
 
 - [Locally Integrable cauchy Green Kernel](../../../cauchy-theory/cauchy-green-transform-and-the-d-bar-equation/locally-integrable-cauchy-green-kernel.md)
-- [Green's theorem](../../../../real-functions/multivariable-calculus/greens-theorem.md)
+- [Green's theorem](../../../../real-functions/multivariable-calculus/integration-in-several-variables/greens-theorem.md)
 
 ## Expansion
 

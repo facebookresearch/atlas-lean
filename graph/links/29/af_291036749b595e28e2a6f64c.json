@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/hypoexp-pdfreal-nonneg.md"}], "id": "af_291036749b595e28e2a6f64c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hypoexpPDFReal_nonneg"}}]}

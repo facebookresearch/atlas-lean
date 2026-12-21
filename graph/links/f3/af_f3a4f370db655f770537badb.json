@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/triangle-geometry/shape-parameters-of-triangles/shape-and-similarity/triangle-shape-prod.md"}], "id": "af_f3a4f370db655f770537badb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complex.triangleShape_prod"}}]}

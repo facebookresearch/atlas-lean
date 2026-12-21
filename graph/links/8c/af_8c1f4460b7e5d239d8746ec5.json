@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/weak-residual-moving-step.md"}], "id": "af_8c1f4460b7e5d239d8746ec5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarShock.weakResidual_movingStep"}}]}

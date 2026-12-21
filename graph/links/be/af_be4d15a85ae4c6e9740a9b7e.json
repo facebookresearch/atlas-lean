@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/self-avoiding-walks/umlauf/sweep-from-halfplane.md"}], "id": "af_be4d15a85ae4c6e9740a9b7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Combinatorics.HoneycombSAW.Umlauf.sweepFrom_halfplane"}}]}

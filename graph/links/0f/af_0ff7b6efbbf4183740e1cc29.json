@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/domain-theoretic-models/not-eval-pa-omega.md"}], "id": "af_0ff7b6efbbf4183740e1cc29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.PlotkinPCF.Tm.not_evalPA_omega"}}]}

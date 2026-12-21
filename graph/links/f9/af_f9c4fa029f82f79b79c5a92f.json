@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/generalized-trace/matrix-tensor-equiv-tmul.md"}], "id": "af_f9c4fa029f82f79b79c5a92f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.Matrix.matrixTensorEquiv_tmul"}}]}

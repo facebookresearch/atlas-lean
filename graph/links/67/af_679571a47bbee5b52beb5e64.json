@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/neyman-pearson-lemma/ae-min-one-eq-likelihood-ratio-rule.md"}], "id": "af_679571a47bbee5b52beb5e64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.LikelihoodRatioHingeRisk.ae_min_one_eq_likelihoodRatioRule"}}]}

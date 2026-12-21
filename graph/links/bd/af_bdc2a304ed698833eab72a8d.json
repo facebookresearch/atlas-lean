@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/jensen-shannon-divergence/one-hot-specificity.md"}], "id": "af_bdc2a304ed698833eab72a8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.oneHotSpecificity"}}]}

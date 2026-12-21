@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/deadlock-detection/detect-eq-nil-iff.md"}], "id": "af_0bf4d49e769d8818a988afe5", "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.DeadlockDetection.State.detect_eq_nil_iff"}}]}

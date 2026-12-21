@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/congestion-control/fairness-after-one-step-of-a-linear-control.md"}], "id": "af_b9f22e077ad7ea79efd0d324", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"atlas": "Cslib.Algorithms.Networking.Aimd.aimd_fairness_mono_step", "relation": "weaker"}]}}}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/maximum-cut-on-restricted-graph-classes/spin-at.md"}], "id": "af_6f77c32983560c6cf17f5ec9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.PlanarSpinGlassField.spinAt"}}]}

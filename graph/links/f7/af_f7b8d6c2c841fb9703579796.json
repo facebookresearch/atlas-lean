@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/matrix-multiplication-algorithms/rectangular-matrix-accumulate.md"}], "id": "af_f7b8d6c2c841fb9703579796", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.rectangularMatrixAccumulate"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/bounded-stone-cech/stone-cech-restrict-equiv-symm-apply.md"}], "id": "af_fdba53ca5d863b224dcb9c06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousMap.stoneCechRestrictEquiv_symm_apply"}}]}

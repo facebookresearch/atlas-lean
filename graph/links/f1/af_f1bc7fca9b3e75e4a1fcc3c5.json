@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/counting-stable-matchings/stable-matching-count.md"}], "id": "af_f1bc7fca9b3e75e4a1fcc3c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.StableMatchingSequences.stableMatchingCount"}}]}

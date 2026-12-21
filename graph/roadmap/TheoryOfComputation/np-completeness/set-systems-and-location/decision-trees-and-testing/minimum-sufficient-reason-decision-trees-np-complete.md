@@ -16,7 +16,7 @@ The proof has two independent parts: [MINIMUM SUFFICIENT REASON for decision tre
 - [MINIMUM SUFFICIENT REASON for decision trees belongs to NP](minimum-sufficient-reason-decision-trees-4.md)
 - [SAT reduces to MINIMUM SUFFICIENT REASON for decision trees](sat-dec-poly-many-one-red-minimum-suffic.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

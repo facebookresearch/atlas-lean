@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/far-dart-contour/fdc-far-exit-heads-same-component.md"}], "id": "af_2cb1cf71de18c3f8e17af01f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.fdc_farExitHeads_sameComponent"}}]}

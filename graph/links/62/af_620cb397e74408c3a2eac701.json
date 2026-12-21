@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/nerve-basic/hom-equiv.md"}], "id": "af_620cb397e74408c3a2eac701", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialNerve.homEquiv"}}]}

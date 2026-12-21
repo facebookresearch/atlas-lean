@@ -21,7 +21,7 @@ converges weakly to $W$ in the Skorokhod space $D[0,1]$.
 - [Strong and uniform mixing coefficients](strong-and-uniform-mixing-coefficients.md)
 - [Skorokhod space](../martingale-functional-clt-in-the-skorokhod-space/skorokhod-space.md)
 - [Long-run variance](../../../Economics/econometric-theory/hac-and-time-series-asymptotics/long-run-variance.md)
-- [Existence of Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 
 ## Proof depends on
 
@@ -31,7 +31,7 @@ None.
 
 - **Finite-dimensional distributions.** Show that the increments of $X_n$ over disjoint intervals are asymptotically independent Gaussian with variances equal to the interval lengths, using a central limit theorem for strong-mixing sequences under the stated moment and mixing conditions together with the covariance inequality for strong-mixing variables.
 - **Tightness.** Bound $\mathbb{E}\max_{k \le n}|S_{j+k} - S_j|^{2}$ uniformly by moment inequalities for partial sums of strong-mixing sequences, and conclude tightness in $D[0,1]$.
-- **Intended sub-pages.** "Central limit theorem for strong-mixing sequences", "Covariance inequality for strong-mixing variables", and "Tightness of partial-sum processes of strong-mixing sequences in the Skorokhod space".
+- **Intended sub-pages.** *Central limit theorem for strong-mixing sequences*, *Covariance inequality for strong-mixing variables*, and *Tightness of partial-sum processes of strong-mixing sequences in the Skorokhod space*.
 
 ## Remarks
 
@@ -40,5 +40,5 @@ None.
 
 ## Sources
 
-- Norbert Herrndorf, "A Functional Central Limit Theorem for Weakly Dependent Sequences of Random Variables", *The Annals of Probability* 12(1):141–153, 1984, [doi:10.1214/aop/1176993379](https://doi.org/10.1214/aop/1176993379).
-- P. C. B. Phillips, "Time Series Regression with a Unit Root", *Econometrica* 55(2):277–301, 1987, [doi:10.2307/1913237](https://doi.org/10.2307/1913237).
+- Norbert Herrndorf, *A Functional Central Limit Theorem for Weakly Dependent Sequences of Random Variables*, *The Annals of Probability* 12(1):141–153, 1984, [doi:10.1214/aop/1176993379](https://doi.org/10.1214/aop/1176993379).
+- P. C. B. Phillips, *Time Series Regression with a Unit Root*, *Econometrica* 55(2):277–301, 1987, [doi:10.2307/1913237](https://doi.org/10.2307/1913237).

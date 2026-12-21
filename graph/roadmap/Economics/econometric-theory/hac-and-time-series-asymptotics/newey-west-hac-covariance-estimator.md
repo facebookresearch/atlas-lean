@@ -37,7 +37,7 @@ None.
     which is a nonnegative combination of rank-one positive semidefinite matrices. Equivalently, the Bartlett weights are the Fourier coefficients of the nonnegative Fejér kernel.
 - **Infeasible estimator.** Let $\tilde S_m$ be the same estimator built from the true $h_t$. Decompose $\tilde S_m - S$ into a bias term $\sum_{|j| \le m} (1 - \frac{|j|}{m+1})\Gamma_j - S$, which tends to zero by absolute summability of the autocovariances and dominated convergence as $m \to \infty$, and a stochastic term whose variance is bounded by a constant times $m^2/n$, using moment and mixing inequalities for the products $h_t h_{t-j}^\top$.
 - **Estimation effect.** A mean-value expansion of $\hat h_t$ around $\theta_0$ bounds each $\lVert \hat\Omega_j - \tilde\Omega_j \rVert$ by $O_p(n^{-1/2})$ times averages of $\lVert h_t \rVert \lVert \partial h_s/\partial\theta^\top \rVert$ and $\lVert \partial h_t/\partial\theta^\top \rVert^2$ terms that are bounded in probability uniformly in $j$; summing over $m + 1$ lags gives a total error of order $O_p(m n^{-1/2})$, which vanishes under the bandwidth condition.
-- **Intended sub-pages.** "Sum-of-squares representation of the Bartlett estimator" (item 1), "Consistency of the infeasible Bartlett estimator under mixing", and "Estimation effect in the Bartlett estimator".
+- **Intended sub-pages.** *Sum-of-squares representation of the Bartlett estimator* (item 1), *Consistency of the infeasible Bartlett estimator under mixing*, and *Estimation effect in the Bartlett estimator*.
 
 ## Remarks
 
@@ -47,5 +47,5 @@ None.
 
 ## Sources
 
-- Whitney K. Newey and Kenneth D. West, "A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix", *Econometrica* 55(3):703–708, 1987, [doi:10.2307/1913610](https://doi.org/10.2307/1913610).
-- Donald W. K. Andrews, "Heteroskedasticity and Autocorrelation Consistent Covariance Matrix Estimation", *Econometrica* 59(3):817–858, 1991, [doi:10.2307/2938229](https://doi.org/10.2307/2938229).
+- Whitney K. Newey and Kenneth D. West, *A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix*, *Econometrica* 55(3):703–708, 1987, [doi:10.2307/1913610](https://doi.org/10.2307/1913610).
+- Donald W. K. Andrews, *Heteroskedasticity and Autocorrelation Consistent Covariance Matrix Estimation*, *Econometrica* 59(3):817–858, 1991, [doi:10.2307/2938229](https://doi.org/10.2307/2938229).

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-logics-on-data-words/is-tree-quasi-order-iff-no-fork.md"}], "id": "af_eada5069114e4f35eba01470", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Freeze.isTreeQuasiOrder_iff_no_fork"}}]}

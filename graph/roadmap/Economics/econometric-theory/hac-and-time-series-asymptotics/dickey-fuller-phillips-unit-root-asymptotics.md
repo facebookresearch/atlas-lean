@@ -50,7 +50,7 @@ Then, jointly as $n \to \infty$:
 - [Long-run variance](long-run-variance.md)
 - [Strong and uniform mixing coefficients](../../../Probability/central-limit-theorems/functional-clt-for-strong-mixing-sequences/strong-and-uniform-mixing-coefficients.md)
 - [Skorokhod space](../../../Probability/central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/skorokhod-space.md)
-- [Existence of Brownian motion](../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../../Probability/stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 
 ## Proof depends on
 
@@ -65,7 +65,7 @@ Then, jointly as $n \to \infty$:
 - **Cross term by summation identity.** Use $y_t^2 = y_{t-1}^2 + 2y_{t-1}u_t + u_t^2$ to get $n^{-1}\sum_{t=1}^n y_{t-1}u_t = \frac{1}{2}\big(n^{-1}y_n^2 - n^{-1}\sum_{t=1}^n u_t^2\big)$, then combine $n^{-1/2}y_n \xrightarrow{d} \sigma W(1)$ with a weak law of large numbers $n^{-1}\sum_{t=1}^n u_t^2 \xrightarrow{p} \sigma_u^2$ for strong-mixing sequences.
 - **Joint convergence and ratios.** Obtain both sample moments as continuous functionals of the same partial-sum process together with the in-probability limit, so the convergence is joint; since $\int_0^1 W^2 \gt 0$ almost surely, the continuous mapping theorem gives the limits of $n(\hat\rho - 1)$ and, with $s^2 \xrightarrow{p} \sigma_u^2$, of $t_{\hat\rho}$.
 - **Correction.** Substitute consistent estimators of $\sigma^2$ and $\sigma_u^2$ and apply Slutsky's theorem; the shift $\frac{1}{2}(\sigma^2 - \sigma_u^2)$ in the cross-term limit cancels exactly, leaving $\frac{1}{2}\sigma^2(W(1)^2 - 1)$ in the numerator.
-- **Intended sub-pages.** "Weak law of large numbers for squares of a strong-mixing sequence", "Limits of the unit-root sample moments", "Limits of the Dickey–Fuller coefficient and $t$-statistics", "Phillips $Z_\alpha$ correction", and "Consistency of the Bartlett-weighted variance estimator for unit-root residuals".
+- **Intended sub-pages.** *Weak law of large numbers for squares of a strong-mixing sequence*, *Limits of the unit-root sample moments*, *Limits of the Dickey–Fuller coefficient and $t$-statistics*, *Phillips $Z_\alpha$ correction*, and *Consistency of the Bartlett-weighted variance estimator for unit-root residuals*.
 
 ## Remarks
 
@@ -75,6 +75,6 @@ Then, jointly as $n \to \infty$:
 
 ## Sources
 
-- David A. Dickey and Wayne A. Fuller, "Distribution of the Estimators for Autoregressive Time Series with a Unit Root", *Journal of the American Statistical Association* 74(366a):427–431, 1979, [doi:10.1080/01621459.1979.10482531](https://doi.org/10.1080/01621459.1979.10482531).
-- P. C. B. Phillips, "Time Series Regression with a Unit Root", *Econometrica* 55(2):277–301, 1987, [doi:10.2307/1913237](https://doi.org/10.2307/1913237).
-- Norbert Herrndorf, "A Functional Central Limit Theorem for Weakly Dependent Sequences of Random Variables", *The Annals of Probability* 12(1):141–153, 1984, [doi:10.1214/aop/1176993379](https://doi.org/10.1214/aop/1176993379).
+- David A. Dickey and Wayne A. Fuller, *Distribution of the Estimators for Autoregressive Time Series with a Unit Root*, *Journal of the American Statistical Association* 74(366a):427–431, 1979, [doi:10.1080/01621459.1979.10482531](https://doi.org/10.1080/01621459.1979.10482531).
+- P. C. B. Phillips, *Time Series Regression with a Unit Root*, *Econometrica* 55(2):277–301, 1987, [doi:10.2307/1913237](https://doi.org/10.2307/1913237).
+- Norbert Herrndorf, *A Functional Central Limit Theorem for Weakly Dependent Sequences of Random Variables*, *The Annals of Probability* 12(1):141–153, 1984, [doi:10.1214/aop/1176993379](https://doi.org/10.1214/aop/1176993379).

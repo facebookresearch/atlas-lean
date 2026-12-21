@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/trajectory-generation-and-time-scaling/duration-bound.md"}], "id": "af_63b04a0b7f94b2901ec0c12d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CubicTimeScaling.durationBound"}}]}

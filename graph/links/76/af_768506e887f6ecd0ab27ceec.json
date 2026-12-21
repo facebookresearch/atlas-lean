@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/generic-security-games/query-bounded-4.md"}], "id": "af_768506e887f6ecd0ab27ceec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.PubOracleCPAAdversary.QueryBounded"}}]}

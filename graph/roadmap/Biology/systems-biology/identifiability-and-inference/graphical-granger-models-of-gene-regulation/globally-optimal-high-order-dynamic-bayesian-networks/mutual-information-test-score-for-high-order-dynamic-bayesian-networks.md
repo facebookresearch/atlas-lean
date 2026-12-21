@@ -24,7 +24,7 @@ $$l_{i\sigma_i(1)} = (r_i - 1)(r_{i\sigma_i(1)} - 1), \qquad l_{i\sigma_i(j)} = 
 
 ## Proof depends on
 
-- [Chi-square distribution](../../../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md)
+- [Chi-square distribution](../../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md)
 
 ## Expansion
 

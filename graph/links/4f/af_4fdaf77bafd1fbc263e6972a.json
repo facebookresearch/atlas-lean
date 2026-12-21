@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/critical-yaglom/critical-survival-asymptotic.md"}], "id": "af_4fdaf77bafd1fbc263e6972a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.critical_survival_asymptotic"}}]}

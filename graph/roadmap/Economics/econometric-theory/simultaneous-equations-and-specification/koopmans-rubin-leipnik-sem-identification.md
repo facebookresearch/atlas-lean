@@ -34,9 +34,9 @@ The equation is called exactly identified when the rank condition holds with $R 
 - **Rank condition.** Since $A$ has full row rank $G$, the map $f \mapsto f A$ is injective, so the admissible first rows are scalar multiples of $a_1$ exactly when the left null space is one-dimensional, that is, when $\operatorname{rank}(A\Phi) = G - 1$; the normalization then pins down the scalar. Any nonzero admissible $f$ can be completed to a nonsingular $F$ with first row $f$, which shows necessity.
 - **Order condition.** The matrix $A\Phi$ has $R$ columns, so its rank is at most $R$, giving $R \ge G - 1$ as a necessary condition; for exclusions $R = (G - G_1) + (K - K_1)$, which yields $K - K_1 \ge G_1 - 1$.
 - **Reduced-form form.** Using $\Gamma = -B\Pi$, rewrite the exclusion restrictions on $a_1$ as linear equations $\beta_1^\top \Pi_{12} = 0$ in the included endogenous coefficients $\beta_1 \in \mathbb{R}^{G_1}$, and show that this system has a one-dimensional solution space exactly when $\operatorname{rank}(\Pi_{12}) = G_1 - 1$; relate this to $\operatorname{rank}(A\Phi)$ through the block structure of $A \Phi$ after multiplying by $B^{-1}$.
-- **Intended sub-pages.** "Rank condition for identification by linear restrictions", "Order condition for identification", and "Reduced-form rank condition under exclusion restrictions".
+- **Intended sub-pages.** *Rank condition for identification by linear restrictions*, *Order condition for identification*, and *Reduced-form rank condition under exclusion restrictions*.
 
 ## Sources
 
-- Tjalling C. Koopmans, "Identification Problems in Economic Model Construction", *Econometrica* 17(2):125–144, 1949, [doi:10.2307/1905689](https://doi.org/10.2307/1905689).
-- Tjalling C. Koopmans, Herman Rubin and Roy B. Leipnik, "Measuring the Equation Systems of Dynamic Economics", in T. C. Koopmans (ed.), *Statistical Inference in Dynamic Economic Models*, Cowles Commission Monograph 10, Wiley, 1950, pp. 53–237.
+- Tjalling C. Koopmans, *Identification Problems in Economic Model Construction*, *Econometrica* 17(2):125–144, 1949, [doi:10.2307/1905689](https://doi.org/10.2307/1905689).
+- Tjalling C. Koopmans, Herman Rubin and Roy B. Leipnik, *Measuring the Equation Systems of Dynamic Economics*, in T. C. Koopmans (ed.), *Statistical Inference in Dynamic Economic Models*, Cowles Commission Monograph 10, Wiley, 1950, pp. 53–237.

@@ -27,7 +27,7 @@
 ## Depends on
 
 - [Standard auction econometric model](standard-auction-econometric-model.md)
-- [Distribution function of an order statistic](../../../Probability/distributions/continuous/measure-real-order-statistic-le.md)
+- [Distribution function of an order statistic](../../../Probability/distributions/continuous/beta-laws-and-order-statistics/measure-real-order-statistic-le.md)
 
 ## Proof depends on
 
@@ -44,7 +44,7 @@
 - **Test across $n$.** Under independence of $F_V$ from $n$, apply item 1 separately for each observed number of bidders; distinct recovered distributions reject the model.
 - **Asymmetric IPV.** The observables give $\Pr(V_{(n-1:n)} \le v,\ \text{winner} = i)$ for each $i$; a competing-risks argument for independent variables, identifying the marginals from the joint law of the second-highest value and the identity of the highest, recovers each $F_i$.
 - **Non-identification.** For affiliated private values, exhibit two distinct affiliated joint distributions of values that induce the same law of $V_{(n-1:n)}$; for common values, exhibit two distinct models whose equilibrium transaction prices have the same law.
-- **Intended sub-pages.** "Identification of symmetric IPV from one order statistic" (item 1), "Guerre–Perrigne–Vuong first-price identification" (item 2), "Test of symmetric IPV across numbers of bidders" (item 3), "Identification of asymmetric IPV from the price and the winner's identity" (item 4), and "Non-identification of affiliated and common-value models from the price" (item 5).
+- **Intended sub-pages.** *Identification of symmetric IPV from one order statistic* (item 1), *Guerre–Perrigne–Vuong first-price identification* (item 2), *Test of symmetric IPV across numbers of bidders* (item 3), *Identification of asymmetric IPV from the price and the winner's identity* (item 4), and *Non-identification of affiliated and common-value models from the price* (item 5).
 
 ## Remarks
 
@@ -52,5 +52,5 @@
 
 ## Sources
 
-- Susan Athey and Philip A. Haile, "Identification of Standard Auction Models", *Econometrica* 70(6):2107–2140, 2002, [doi:10.1111/1468-0262.00371](https://doi.org/10.1111/1468-0262.00371).
-- Emmanuel Guerre, Isabelle Perrigne and Quang Vuong, "Optimal Nonparametric Estimation of First-Price Auctions", *Econometrica* 68(3):525–574, 2000, [doi:10.1111/1468-0262.00123](https://doi.org/10.1111/1468-0262.00123).
+- Susan Athey and Philip A. Haile, *Identification of Standard Auction Models*, *Econometrica* 70(6):2107–2140, 2002, [doi:10.1111/1468-0262.00371](https://doi.org/10.1111/1468-0262.00371).
+- Emmanuel Guerre, Isabelle Perrigne and Quang Vuong, *Optimal Nonparametric Estimation of First-Price Auctions*, *Econometrica* 68(3):525–574, 2000, [doi:10.1111/1468-0262.00123](https://doi.org/10.1111/1468-0262.00123).

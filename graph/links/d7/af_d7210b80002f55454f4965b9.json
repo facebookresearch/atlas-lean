@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/lexicographic-order/inner-limit-of-flat-limit.md"}], "id": "af_d7210b80002f55454f4965b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CellularNormalization.inner_limit_of_flat_limit"}}]}

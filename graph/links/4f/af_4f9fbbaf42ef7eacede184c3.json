@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/proposer-optimal-stable-matching/proposal-matching-receiver-pessimal.md"}], "id": "af_4f9fbbaf42ef7eacede184c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RuralHospitals.proposalMatching_receiver_pessimal"}}]}

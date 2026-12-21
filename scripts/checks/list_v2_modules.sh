@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Write the module name of every tracked source file of LIBRARY... to OUTPUT, one
 # per line, after checking that each has been compiled. The libraries default to
-# MathlibExt, CSLibExt, PhyslibExt, Domains and WantedExt. Run it from the
-# repository root.
+# MathlibExt, CSLibExt, PhyslibExt, Domains and WantedExt. Each library's sources
+# are in library/<name>, or library/tests/<name> for a test library (lakefile.toml's
+# srcDir). Run it from the repository root.
 #
 #   scripts/checks/list_v2_modules.sh OUTPUT [LIBRARY...]
 #
@@ -17,6 +18,14 @@ fi
 output="$1"
 shift
 
+source_dir() {
+  if [[ "$1" == *Test ]]; then
+    printf 'library/tests/%s' "$1"
+  else
+    printf 'library/%s' "$1"
+  fi
+}
+
 # A failed run leaves no list behind, neither a partial one nor an older one.
 rm -f "$output"
 libraries=("$@")
@@ -24,21 +33,22 @@ if [[ ${#libraries[@]} -eq 0 ]]; then
   libraries=(MathlibExt CSLibExt PhyslibExt Domains WantedExt)
 else
   for library in "${libraries[@]}"; do
-    # A library is one top-level directory, named like a Lean identifier. A missing
-    # one would otherwise drop out of the list unnoticed.
-    if [[ ! "$library" =~ ^[A-Za-z][A-Za-z0-9_]*$ ]]; then
+    # A library is one directory under library/, named like a Lean identifier. A
+    # missing one would otherwise drop out of the list unnoticed. library/tests holds
+    # the test libraries' folders and is no library of its own.
+    if [[ ! "$library" =~ ^[A-Za-z][A-Za-z0-9_]*$ || "$library" == tests ]]; then
       printf 'Not a library name: %q\n' "$library" >&2
       exit 2
     fi
-    if [[ ! -d "$library" || -L "$library" ]]; then
-      echo "No library directory: $library" >&2
+    if [[ ! -d "$(source_dir "$library")" || -L "$(source_dir "$library")" ]]; then
+      echo "No library directory: $(source_dir "$library")" >&2
       exit 2
     fi
   done
 fi
 pathspecs=()
 for library in "${libraries[@]}"; do
-  pathspecs+=("$library/*.lean")
+  pathspecs+=("$(source_dir "$library")/*.lean")
 done
 olean_root=.lake/build/lib/lean
 [ -d "$olean_root" ] || olean_root=.lake/build/lib
@@ -56,6 +66,10 @@ env -u GIT_GLOB_PATHSPECS -u GIT_NOGLOB_PATHSPECS -u GIT_LITERAL_PATHSPECS \
 
 while IFS= read -r -d '' source; do
   module="${source%.lean}"
+  case "$module" in
+    library/tests/*) module="${module#library/tests/}" ;;
+    library/*) module="${module#library/}" ;;
+  esac
   # Lake turns each directory and file name into one component of the module name.
   # A dot or a line break inside one would change the name read back from this list.
   case "$module" in

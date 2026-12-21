@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/binomial-chains/fixation-prob-le-one-sub-pow-div.md"}], "id": "af_deb40178600dbf2472935adc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BinomialChain.fixationProb_le_one_sub_pow_div"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-strong-nash-equilibrium-iff-cost-eq.md"}], "id": "af_263d22ccb2ff0248dc2c5ae8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.isStrongNashEquilibrium_iff_cost_eq"}}]}
