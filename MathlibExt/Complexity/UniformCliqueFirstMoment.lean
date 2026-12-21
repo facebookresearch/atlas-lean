@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Finset.Interval
 import Mathlib.Tactic
 
 /-! # First-moment clique bounds by uniform labeled-graph enumeration -/
@@ -26,15 +27,6 @@ Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
 (8 January 2007 draft, Ch. 15 introduction, p. 269; Exercise 2 and hint,
 p. 279)][arora2007complexity]. -/
 def graphs {V : Type*} (s : Finset V) := (s.powersetCard 2).powerset
-
-private theorem upper {A : Type*} [DecidableEq A] (S T : Finset A) (sub : T ⊆ S) :
-    (S.powerset.filter (T ⊆ ·)).card = 2^(S.card-T.card) := by
-  have eq : (S.powerset.filter (T ⊆ ·)).card = (S\T).powerset.card := by
-    apply Finset.card_bij' (fun U _ => U\T) (fun U _ => U∪T)
-    all_goals intro U h
-    all_goals simp only [Finset.mem_filter,Finset.mem_powerset] at h ⊢
-    all_goals grind
-  rw [eq,Finset.card_powerset,Finset.card_sdiff_of_subset sub]
 
 /-- **The exact number of graph-clique incidences bounds the number of graphs with a clique.**
 For $n$ labeled vertices, every fixed $k$-set requires exactly
@@ -61,7 +53,8 @@ theorem incidence {V : Type*} [DecidableEq V] (s : Finset V) (k : Nat) :
     have inc : C.powersetCard 2 ⊆ s.powersetCard 2 := fun x hx =>
       Finset.mem_powersetCard.mpr
         ⟨(Finset.mem_powersetCard.mp hx).1.trans sub,(Finset.mem_powersetCard.mp hx).2⟩
-    simpa [graphs,Finset.card_powersetCard,sz] using upper (s.powersetCard 2) (C.powersetCard 2) inc
+    simpa only [graphs, Finset.Icc_eq_filter_powerset, Finset.card_powersetCard, sz] using
+      Finset.card_Icc_finset inc
   have double : (∑ E ∈ graphs s, (cl.filter (fun C => C.powersetCard 2 ⊆ E)).card) = B := by
     calc _ = ∑ C ∈ cl, ((graphs s).filter fun E => C.powersetCard 2 ⊆ E).card := by
                 simp only [Finset.card_filter]; rw [Finset.sum_comm]
