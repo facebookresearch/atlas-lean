@@ -26,7 +26,7 @@ variable {I : Type*}
 
 /-- **Gain in squared load after one bucket merger.** Replace two separate loads
 by their sum. The change in the sum of squared bucket loads is the merged square minus
-the two original squares. Only the allowed pairs are observed.
+the two original squares.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, dictionary hashing, pp. 66–67; §3.6, Problem 3.6, pp. 75–76. Vadhan discusses dictionary
