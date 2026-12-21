@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/contains-delete-iff.md"}], "id": "af_7a6ec5b7c7a58aea78979e4f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.contains_delete_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/shapley-formula-pos-iff-exists-coalition.md"}], "id": "af_9917eb205d4f975cd329b3df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SimpleGame.shapleyFormula_pos_iff_exists_coalition"}}]}

@@ -13,12 +13,12 @@ Equivalently, $\operatorname{Int}(M_n^p(D),M_n(D))=D[X]+pK[X]$. In particular, f
 
 - [Scalar polynomials taking integral matrix values](matrix-values.md)
 - [Matrices with prescribed characteristic polynomial](prescribed-polynomial.md)
-- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 
 - [The common null ideal for a fixed characteristic polynomial](common-null-ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Expansion
 

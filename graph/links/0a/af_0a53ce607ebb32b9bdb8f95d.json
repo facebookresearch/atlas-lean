@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/completion/continuous-completion-inner-sl.md"}], "id": "af_0a53ce607ebb32b9bdb8f95d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.continuous_completionInnerSL"}}]}

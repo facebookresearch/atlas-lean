@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/stabilizer-formalism/graph-zflip-vec.md"}], "id": "af_d9c95a1a3cbce9668951774b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.QuantumInformation.GraphStateWanted.graphZFlipVec"}}]}

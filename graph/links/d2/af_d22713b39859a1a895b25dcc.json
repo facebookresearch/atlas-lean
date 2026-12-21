@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/lz78-compression/length-parse-le-of-periodic.md"}], "id": "af_d22713b39859a1a895b25dcc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LZ78.length_parse_le_of_periodic"}}]}

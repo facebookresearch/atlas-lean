@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-conjugate-of-a-period-pair/mem-lattice-conj.md"}], "id": "af_b35831545f7924c1bfd35a7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.mem_lattice_conj"}}]}

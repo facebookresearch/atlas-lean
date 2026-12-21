@@ -36,6 +36,7 @@ import Mathlib.Order.Interval.Set.Defs
 import Mathlib.Tactic.Linarith
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Topology.Basic
+import MathlibExt.Analysis.SpecialFunctions.Gamma.Digamma
 
 @[expose] public section
 
@@ -499,45 +500,6 @@ private theorem chapter8_hasDerivAt_logGamma {y : ℝ} (hy : 0 < y) :
   have hne : Real.Gamma y ≠ 0 := (Real.Gamma_pos_of_pos hy).ne'
   exact hdiff.hasDerivAt.log hne
 
-/-- (Step 3b) Digamma recurrence `psi (y+1) = psi y + 1/y` for `y > 0`. -/
-private theorem chapter8_digamma_add_one {y : ℝ} (hy : 0 < y) :
-    chapter8RealDigamma (y + 1) = chapter8RealDigamma y + 1 / y := by
-  have hy_ne : y ≠ 0 := ne_of_gt hy
-  have hdiff_y : DifferentiableAt ℝ Real.Gamma y :=
-    Real.differentiableAt_Gamma (fun m => by
-      have hm0 : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
-      have hlt : -((m : ℝ)) < y := by linarith
-      exact ne_of_gt hlt)
-  have hy1_pos : (0 : ℝ) < y + 1 := by linarith
-  have hdiff_y1 : DifferentiableAt ℝ Real.Gamma (y + 1) :=
-    Real.differentiableAt_Gamma (fun m => by
-      have hm0 : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
-      have hlt : -((m : ℝ)) < y + 1 := by linarith
-      exact ne_of_gt hlt)
-  have h_left : HasDerivAt (fun s => Real.Gamma (s + 1)) (deriv Real.Gamma (y + 1)) y :=
-    HasDerivAt.comp_add_const y 1 hdiff_y1.hasDerivAt
-  have h_right : HasDerivAt (fun s => s * Real.Gamma s)
-      (1 * Real.Gamma y + y * deriv Real.Gamma y) y :=
-    (hasDerivAt_id' y).mul hdiff_y.hasDerivAt
-  have heq : (fun s => Real.Gamma (s + 1)) =ᶠ[𝓝 y] (fun s => s * Real.Gamma s) := by
-    filter_upwards [eventually_ne_nhds hy_ne] with s hs using Real.Gamma_add_one hs
-  have h_left' : HasDerivAt (fun s => s * Real.Gamma s) (deriv Real.Gamma (y + 1)) y :=
-    h_left.congr_of_eventuallyEq heq.symm
-  have hder_eq : deriv Real.Gamma (y + 1) =
-      1 * Real.Gamma y + y * deriv Real.Gamma y :=
-    HasDerivAt.unique h_left' h_right
-  have hG_y_pos : (0 : ℝ) < Real.Gamma y := Real.Gamma_pos_of_pos hy
-  have hG_y_ne : Real.Gamma y ≠ 0 := ne_of_gt hG_y_pos
-  have hG_y1_eq : Real.Gamma (y + 1) = y * Real.Gamma y :=
-    Real.Gamma_add_one hy_ne
-  have hG_y1_ne : Real.Gamma (y + 1) ≠ 0 := by
-    rw [hG_y1_eq]
-    exact mul_ne_zero hy_ne hG_y_ne
-  unfold chapter8RealDigamma
-  rw [hder_eq, hG_y1_eq]
-  field_simp
-  ring
-
 /-- For `t > 0`, the slope of `log ∘ Gamma` between `t` and `t + 1` is `log t`. -/
 private theorem chapter8_slope_logGamma {t : ℝ} (ht : 0 < t) :
     slope (Real.log ∘ Real.Gamma) t (t + 1) = Real.log t := by
@@ -585,7 +547,9 @@ private theorem chapter8_digamma_iter (x : ℝ) (hx : -1 < x) (M : ℕ) :
     have hy_pos : (0 : ℝ) < (x + 1) + (M : ℝ) := by
       have hM0 : (0 : ℝ) ≤ (M : ℝ) := Nat.cast_nonneg M
       linarith
-    have hrec := chapter8_digamma_add_one hy_pos
+    have hrec : chapter8RealDigamma ((x + 1) + (M : ℝ) + 1) =
+        chapter8RealDigamma ((x + 1) + (M : ℝ)) + 1 / ((x + 1) + (M : ℝ)) :=
+      Real.deriv_Gamma_div_Gamma_add_one _ hy_pos
     have heq_arg : (x + 1) + (((M + 1 : ℕ)) : ℝ) = ((x + 1) + (M : ℝ)) + 1 := by
       push_cast
       ring

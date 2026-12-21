@@ -185,14 +185,7 @@ private lemma chi_neg_mul_f2 :
     rw [order_neg, order_X_pow]
     norm_cast
     omega
-  have hm_even : Multipliable (fun m : ℕ ↦ (1 : ℤ⟦X⟧) - X ^ (2 * (m + 1))) := by
-    simp_rw [sub_eq_add_neg]
-    apply WithPiTopology.multipliable_one_add_of_tendsto_order_atTop_nhds_top
-    refine ENat.tendsto_nhds_top_iff_natCast_lt.mpr fun n ↦ Filter.eventually_atTop.mpr ⟨n, ?_⟩
-    intro m hm
-    rw [order_neg, order_X_pow]
-    norm_cast
-    omega
+  have hm_even := (hasProd_qEulerProduct 2 two_ne_zero).multipliable
   have hp := HasProd.even_mul_odd (f := fun m : ℕ ↦ (1 : ℤ⟦X⟧) - X ^ (1 * (m + 1)))
     (hm_odd.hasProd.congr_fun fun m ↦ by congr 2; omega)
     (hm_even.hasProd.congr_fun fun m ↦ by congr 2; omega)

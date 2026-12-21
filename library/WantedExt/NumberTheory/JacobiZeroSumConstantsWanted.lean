@@ -86,7 +86,6 @@ set_option quotPrecheck false in
 /-- `U(n)²`, the squares of units of `ℤ_n`. -/
 local notation "unitSqSet" n:max => {x : ZMod n | ∃ y : ZMod n, IsUnit y ∧ y ^ 2 = x}
 
-
 /-- **Product lower bound for the consecutive weighted zero-sum constant.** For a natural number
 $n$ and $A \subseteq \mathbb{Z}/n\mathbb{Z}$, let $C_A(n)$ denote the least positive integer $k$
 such that every sequence $(x_1, \dots, x_k)$ in $\mathbb{Z}/n\mathbb{Z}$ has a block of
@@ -130,40 +129,6 @@ public theorem_wanted davenport_constant_add_le (m q : ℕ) (A : Set (ZMod (m * 
     (hA : IsLeast (davenportSet (m * q) A) dA) (hBd : IsLeast (davenportSet m B) dB)
     (hCd : IsLeast (davenportSet q C) dC) :
     dB + dC - 1 ≤ dA
-
-/-- **The index of the Jacobi symbol kernel.** Let $n$ be an odd natural number, let $U(n)$
-be the group of units of $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$, and let
-$S(n) = \{u \in U(n) : (u/n) = 1\}$, where $(u/n)$ is the Jacobi symbol $(a/n)$ of the
-representative $0 \le a < n$ of $u$. If $n$ is not a perfect square, then $S(n)$ is a subgroup of
-$U(n)$ of index $2$. If $n$ is a perfect square, then $S(n) = U(n)$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7,
-Proposition 11 (`jis-2024-24.1.7-prop-11`). -/
-public theorem_wanted jacobi_kernel_index_two (n : ℕ) (hn : Odd n) :
-    (¬ IsSquare n → ∃ H : Subgroup (ZMod n)ˣ,
-      (∀ u : (ZMod n)ˣ, u ∈ H ↔ jacobiSym (((u : ZMod n).val : ℕ) : ℤ) n = 1) ∧
-        H.index = 2) ∧
-    (IsSquare n → ∀ u : (ZMod n)ˣ, jacobiSym (((u : ZMod n).val : ℕ) : ℤ) n = 1)
-
-
-
-/-- **Consecutive constant of the Jacobi–Legendre weights.** For a
-natural number $n$ and $A \subseteq \mathbb{Z}/n\mathbb{Z}$, let $C_A(n)$ denote the least positive
-integer $k$ such that every sequence $(x_1, \dots, x_k)$ in $\mathbb{Z}/n\mathbb{Z}$ has a block of
-consecutive terms $x_s, \dots, x_t$ with $s \le t$ and weights $a_s, \dots, a_t \in A$ such that
-$a_s x_s + \dots + a_t x_t = 0$. Let $n$ be a squarefree natural number all of whose prime
-divisors are at least $7$, with $\Omega(n) \ne 2$, where $\Omega(n)$ is the number of prime factors
-of $n$ counted with multiplicity. Let $p'$ be a prime divisor of $n$ and let $L(n;p')$ be the
-set of units $x$ of $\mathbb{Z}/n\mathbb{Z}$ whose Jacobi symbol $\left(\frac{x}{n}\right)$ equals
-the Legendre symbol $\left(\frac{x}{p'}\right)$. Then $C_{L(n;p')}(n) = 2^{\Omega(n)}$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Theorem 35
-(`jis-2024-24.1.7-thm-35`). -/
-public theorem_wanted jacobi_eq_legendre_consecutive_constant (n p' : ℕ) (hsf : Squarefree n)
-    (h7 : ∀ p ∈ n.primeFactors, 7 ≤ p) (hΩ : Ω n ≠ 2) (hp' : p' ∈ n.primeFactors) :
-    IsLeast (consecutiveSet n (jacobiEqSet n p')) (2 ^ Ω n)
 
 end
 

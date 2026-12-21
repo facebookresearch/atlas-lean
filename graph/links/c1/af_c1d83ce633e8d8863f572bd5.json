@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/topological-sorting/directed-cycle-in.md"}], "id": "af_c1d83ce633e8d8863f572bd5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TopologicalSort.DirectedCycleIn"}}]}

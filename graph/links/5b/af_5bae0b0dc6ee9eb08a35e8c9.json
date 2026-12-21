@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/compression-based-metabolic-network-alignment/no-leaf.md"}], "id": "af_5bae0b0dc6ee9eb08a35e8c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Combinatorics.MinimumDegree.History.noLeaf"}}]}

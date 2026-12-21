@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-05/junction-boundary-flow/turning-fraction-mul-link-outflow.md"}], "id": "af_57f2d0963bfaebb27431e259", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.JunctionBoundaryFlow.turningFraction_mul_linkOutflow"}}]}

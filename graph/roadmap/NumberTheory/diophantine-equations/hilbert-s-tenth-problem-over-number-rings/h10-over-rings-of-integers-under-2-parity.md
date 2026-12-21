@@ -27,8 +27,13 @@ The conclusion also holds unconditionally: Alpöge, Bhargava, Ho and Shnidman, a
 
 - [Hilbert's tenth problem over a ring of integers is undecidable given a rank-one elliptic curve](h10-undecidable-given-a-rank-one-elliptic-curve.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-- [The halting problem is recognizable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
-- [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [The halting problem is recognizable by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
+- [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Under the 2-parity conjecture the ring of integers of a number field is Diophantine in that of every cyclic extension](integers-diophantine-in-cyclic-extensions-under-2-parity.md)
+- [Diophantine subsets of a ring](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/is-diophantine-set.md)
+- [Four equivalent characterizations of finite Galois extensions](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-extension-characterization.md)
+- [Fixed subfield of a monoid action](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md)
+- [Intersections of Diophantine sets are Diophantine](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/inter.md)
 
 ## Expansion
 
@@ -38,6 +43,12 @@ By a theorem of Eisenträger, the same hypothesis gives a negative answer to Hil
 
 A good expansion adds and links pages for Mazur and Rubin's rank result for cyclic extensions of prime degree (Theorem 1.13 of arXiv:0904.3709v3), Poonen's criterion from a rank-one elliptic curve, the Denef–Lipshitz lemma passing Diophantine definitions from $\mathcal{O}_L$ to $\mathcal{O}_K$, and the Poonen–Shlapentokh reduction over the Galois closure.
 
+- Prove that for a finite [Galois extension](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-extension-characterization.md) $L/\mathbb{Q}$ and $g \in \operatorname{Gal}(L/\mathbb{Q})$, the extension $L/L^{\langle g \rangle}$ of $L$ over the [fixed field](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md) of $g$ is cyclic (stated without proof in Mazur and Rubin, 2010, proof of Theorem 8.1, p. 571).
+- Prove that for a finite Galois extension $L/\mathbb{Q}$, $\bigcap_{g \in \operatorname{Gal}(L/\mathbb{Q})} \mathcal{O}_{L^{\langle g \rangle}} = \mathbb{Z}$, where $L^{\langle g \rangle}$ is the [fixed field](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md) of $g$ (stated without proof in Mazur and Rubin, 2010, proof of Theorem 8.1, p. 571).
+- Prove that for a number field $K$ with Galois closure $L$ of $K/\mathbb{Q}$ and each $g \in \operatorname{Gal}(L/\mathbb{Q})$, the ring $\mathcal{O}_{L^{\langle g \rangle}}$ is [Diophantine](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/is-diophantine-set.md) over $\mathcal{O}_L$, by [the cyclic-extension page](integers-diophantine-in-cyclic-extensions-under-2-parity.md) applied to $L/L^{\langle g \rangle}$ (Mazur and Rubin, 2010, proof of Theorem 8.1, p. 571).
+- Prove that $\mathbb{Z}$ is Diophantine over $\mathcal{O}_L$, as the intersection of the finitely many Diophantine sets $\mathcal{O}_{L^{\langle g \rangle}}$ ([Intersections of Diophantine sets are Diophantine](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/inter.md)) (Mazur and Rubin, 2010, proof of Theorem 8.1, p. 571).
+- Find a source for the fact that if $K \subseteq L$ are number fields and $\mathbb{Z}$ is Diophantine over $\mathcal{O}_L$, then $\mathbb{Z}$ is Diophantine over $\mathcal{O}_K$.
+
 ## Sources
 
 - Barry Mazur and Karl Rubin, *Ranks of twists of elliptic curves and Hilbert's tenth problem*, Invent. Math. 181 (2010), no. 3, 541–575, https://doi.org/10.1007/s00222-010-0252-0. Theorem 1.2 of arXiv:0904.3709v3 is the main statement; Conjecture $\mathrm{ST}_2(K)$ is stated in Section 1 of that version.
@@ -45,3 +56,4 @@ A good expansion adds and links pages for Mazur and Rubin's rank result for cycl
 - Levent Alpöge, Manjul Bhargava, Wei Ho and Ari Shnidman, *Rank stability in quadratic extensions and Hilbert's tenth problem for the ring of integers of a number field*, Invent. Math. 243 (2026), no. 3, 1129–1139 (published online 2025), https://doi.org/10.1007/s00222-025-01392-3; the unconditional result over $\mathcal{O}_K$ is Corollary 1.2 of arXiv:2501.18774v1, the version read.
 - Peter Koymans and Carlo Pagano, *Hilbert's tenth problem via additive combinatorics*, J. Amer. Math. Soc. 40 (2026), no. 1, 195–234, https://doi.org/10.1090/jams/1081; the unconditional results are Theorems 1.1 and 1.2 of arXiv:2412.01768v3, the version read.
 - Anwesh Ray and Tom Weston, *Diophantine stability for elliptic curves on average*, European J. Math. 11 (2025), no. 4, article 78, https://doi.org/10.1007/s40879-025-00872-3; Section 1.3 of arXiv:2304.09742v3 records both unconditional proofs.
+- Version read: the published article, open access at SpringerLink, <https://link.springer.com/content/pdf/10.1007/s00222-010-0252-0.pdf> (PDF, SHA-256 85d7637378036e9353c6e9ab2bda0d7057340ed5c03cfb78931cd049a26fdcfa); its numbering matches arXiv:0904.3709v3.

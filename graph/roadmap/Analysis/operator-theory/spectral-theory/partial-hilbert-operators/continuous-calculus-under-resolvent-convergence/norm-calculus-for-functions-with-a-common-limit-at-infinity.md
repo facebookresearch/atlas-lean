@@ -8,16 +8,16 @@ Equivalently for the condition on $f$, it is continuous on the one-point compact
 
 ## Depends on
 
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
-- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
+- [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 
 ## Proof depends on
 
 - [Stone–Weierstrass theorem for star subalgebras](../../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md): the continuous coordinate $r(\lambda)=(\lambda-i)^{-1}$ is injective on $K$ and takes the additional value zero at infinity. Constants and polynomials in $r,\bar r$ therefore uniformly approximate functions continuous on this compactification.
-- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-submultiplicative.md): operator-norm convergence is preserved by taking adjoints and by multiplying norm-convergent factors, so it passes to every polynomial in the resolvent and its adjoint.
-- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../separable-unbounded-spectral-multiplication.md): in a spectral multiplication representation the norm of the operator error from a scalar approximation is bounded by the supremum error on $K$, uniformly over $n$ and for the limit operator.
+- [The operator norm is submultiplicative](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md): operator-norm convergence is preserved by taking adjoints and by multiplying norm-convergent factors, so it passes to every polynomial in the resolvent and its adjoint.
+- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../spectral-measures-and-integrals/separable-unbounded-spectral-multiplication.md): in a spectral multiplication representation the norm of the operator error from a scalar approximation is bounded by the supremum error on $K$, uniformly over $n$ and for the limit operator.
 
 ## Sources
 

@@ -76,11 +76,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **MPM PARALLEL MACHINES `PMPM2|chains; pᵢ = 1|ΣUᵢ` belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted multipurposeParallelTwoMachinesUnitChainsLateJobs_mem_NP :
-    multipurposeParallelTwoMachinesUnitChainsLateJobsDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to MPM PARALLEL MACHINES `PMPM2|chains; pᵢ = 1|ΣUᵢ`.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 

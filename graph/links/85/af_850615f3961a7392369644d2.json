@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/singular-transfer/cohomology-pullback-injective-range.md"}], "id": "af_850615f3961a7392369644d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "IsCoveringMap.Transfer.cohomologyPullback_injective_range"}}]}

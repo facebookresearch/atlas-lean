@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/list-colorings-and-choosability/list-coloring/le-lambda-min.md"}], "id": "af_f4916e560ca1dcd2f2d8bf12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.PartialListColoringWanted.le_lambdaMin"}}]}

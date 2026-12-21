@@ -62,10 +62,6 @@ def bitsBundle (b : α → Bool) : Finset α := Finset.univ.filter fun i => b i 
   ext i
   simp [bitsBundle, bundleBits]
 
-omit [Fintype α] in
-theorem bundleBits_injective : Function.Injective (bundleBits (α := α)) :=
-  fun S S' h => Finset.ext fun i => by simpa [bundleBits] using congrFun h i
-
 /-- For every award `A`, the table entry is `v` if `bitsBundle (bundleBits T) ⊆ A`, and
 `0` otherwise. This holds for every real scalar `v`. -/
 theorem value_eq_ofBits (T : Finset α) (v : ℝ) :

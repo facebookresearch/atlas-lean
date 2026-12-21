@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/diagonal-operators/single-clm-comp-eval-clm-apply.md"}], "id": "af_1f0ebf17e9effb7651d5673f", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpDiagonalOperator.singleCLM_comp_evalCLM_apply"}}]}

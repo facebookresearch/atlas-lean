@@ -98,18 +98,6 @@ noncomputable def nullableDeletions (g : ContextFreeGrammar T) :
     (nullableDeletions g u).image (Symbol.nonterminal A :: ·) ∪
       (if Nullable g A then nullableDeletions g u else ∅)
 
-theorem mem_nullableDeletions_cons_terminal {a : T}
-    {u α₀ : List (Symbol T g.NT)} (h : α₀ ∈ nullableDeletions g u) :
-    Symbol.terminal a :: α₀ ∈
-      nullableDeletions g (Symbol.terminal a :: u) :=
-  Finset.mem_image.mpr ⟨α₀, h, rfl⟩
-
-theorem mem_nullableDeletions_cons_nonterminal_keep {A : g.NT}
-    {u α₀ : List (Symbol T g.NT)} (h : α₀ ∈ nullableDeletions g u) :
-    Symbol.nonterminal A :: α₀ ∈
-      nullableDeletions g (Symbol.nonterminal A :: u) :=
-  Finset.mem_union_left _ (Finset.mem_image.mpr ⟨α₀, h, rfl⟩)
-
 theorem mem_nullableDeletions_cons_nonterminal_delete {A : g.NT}
     (hA : Nullable g A) {u α₀ : List (Symbol T g.NT)}
     (h : α₀ ∈ nullableDeletions g u) :
@@ -233,7 +221,7 @@ theorem yields_epsGrammar_of_yields :
   | terminal a _ ih =>
     obtain ⟨α', hα', hY, -⟩ := ih
     exact ⟨Symbol.terminal a :: α',
-      mem_nullableDeletions_cons_terminal hα', Yields.terminal a hY,
+      Finset.mem_image.mpr ⟨α', hα', rfl⟩, Yields.terminal a hY,
       fun hcon => (List.cons_ne_nil _ _ hcon).elim⟩
   | nonterminal hr hout hrest ihout ihrest =>
     rename_i r u w₁ w₂
@@ -250,7 +238,7 @@ theorem yields_epsGrammar_of_yields :
       rw [hw₁, List.nil_append]
       exact hYα
     · exact ⟨Symbol.nonterminal r.input :: α',
-        mem_nullableDeletions_cons_nonterminal_keep hα',
+        Finset.mem_union_left _ (Finset.mem_image.mpr ⟨α', hα', rfl⟩),
         Yields.nonterminal (mem_epsGrammar_rules hr hβ hβ0) hYβ hYα,
         fun hcon => (List.cons_ne_nil _ _ hcon).elim⟩
 
@@ -325,9 +313,6 @@ production of $g$. -/
 noncomputable def grammarNTs (g : ContextFreeGrammar T) : Finset g.NT :=
   insert g.initial
     (g.rules.biUnion fun r => insert r.input (formNTs r.output))
-
-theorem initial_mem_grammarNTs : g.initial ∈ grammarNTs g :=
-  Finset.mem_insert_self _ _
 
 theorem mem_grammarNTs_of_rule_input {r : ContextFreeRule T g.NT}
     (hr : r ∈ g.rules) : r.input ∈ grammarNTs g :=

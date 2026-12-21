@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/identification-of-a-mean-with-a-missing-outcome/complete-case-mean-congr.md"}], "id": "af_4ced1ba7ce477e16752fd3ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.completeCaseMean_congr"}}]}

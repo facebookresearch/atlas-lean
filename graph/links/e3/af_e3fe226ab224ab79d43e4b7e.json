@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/differential-topology/submersions/surjective-mfderiv-of-section.md"}], "id": "af_e3fe226ab224ab79d43e4b7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Manifold.surjective_mfderiv_of_section"}}]}

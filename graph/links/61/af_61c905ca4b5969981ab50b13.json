@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/closest-pair-of-points-problem/brute-min-time.md"}], "id": "af_61c905ca4b5969981ab50b13", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.bruteMin_time"}}]}

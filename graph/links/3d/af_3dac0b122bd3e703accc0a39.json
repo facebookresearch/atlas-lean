@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bit-blasting-word-equations-to-the-verified-dpll/equation-clauses-length.md"}], "id": "af_3dac0b122bd3e703accc0a39", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.equationClauses_length"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/stein-s-lemma-and-james-stein-estimation/integral-james-stein-grand-mean-risk-lt.md"}], "id": "af_942c0d49107f24a19e36fc9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.integral_jamesSteinGrandMean_risk_lt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/concurrency-logics/rely-guarantee-trace-semantics/program-step.md"}], "id": "af_bce81a8d99b830e60fb8789e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.RelyGuarantee.ProgramStep"}}]}

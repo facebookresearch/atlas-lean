@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/collision-resistant-and-target-collision-resista/tcr-advantage-eq-coll-advantage.md"}], "id": "af_58be76d5403757fd2a897663", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.tcrAdvantage_eq_collAdvantage"}}]}

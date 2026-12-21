@@ -161,12 +161,11 @@ private theorem sum_family {x : ℝ} (hx : 0 < x) (G : ℕ → ℝ) (C : ℝ)
 
 end tsum_jacobsthalPoly_sq_sub_family
 
-set_option linter.unusedVariables false in
-/-- **Reciprocal sums of shifted squares of Jacobsthal and Jacobsthal–Lucas polynomials
-(Koshy–Gao, Theorem 3.1).** Let $J_n(x)$ and $j_n(x)$ be the Jacobsthal and Jacobsthal–Lucas
-polynomials, given by $z_{n+2} = z_{n+1} + x z_n$ with initial values $J_0 = 0$, $J_1 = 1$ and
-$j_0 = 2$, $j_1 = 1$. Let $x > 0$ be real, let $k$, $p$, $r$, $t$ be positive integers with
-$t \le 2p$, let $w = (1 + \sqrt{4x + 1})/2$, and write $e_n = (2pn + t)k$. Then
+/-- **Reciprocal sums of shifted squares of Jacobsthal and Jacobsthal–Lucas polynomials**
+(extending Koshy–Gao, Theorem 3.1). Let $J_n(x)$ and $j_n(x)$ be the Jacobsthal and
+Jacobsthal–Lucas polynomials, given by $z_{n+2} = z_{n+1} + x z_n$ with initial values $J_0 = 0$,
+$J_1 = 1$ and $j_0 = 2$, $j_1 = 1$. Let $x > 0$ be real, let $k$, $p$, $t$ be positive integers
+and $r \in \mathbb{N}$, let $w = (1 + \sqrt{4x + 1})/2$, and write $e_n = (2pn + t)k$. Then
 $$
 \sum_{n=0}^{\infty} \frac{(-1)^{tk} x^{e_n} J_r(x) J_{2pk}(x)}
 {J_{(2pn+p+t)k}(x)^2 - (-1)^{tk} x^{e_n} J_{pk}(x)^2} =
@@ -185,9 +184,11 @@ at $n = 0$.
 
 Source: Thomas Koshy and Zhenguang Gao, *Sums Involving a Family of Jacobsthal Polynomial
 Squares*, The Fibonacci Quarterly 62 (2024), Article koshy12202023,
-Theorem 3.1 (`fq-2024-koshy12202023-thm-3.1`). -/
+Theorem 3.1 (`fq-2024-koshy12202023-thm-3.1`).
+The source assumes $r > 0$ and $0 < t \le 2p$; the extension to $r = 0$ and $t > 2p$ is derived
+here. -/
 public theorem tsum_jacobsthalPoly_sq_sub_family {x : ℝ} (hx : 0 < x) {k p r t : ℕ}
-    (hk : 0 < k) (hp : 0 < p) (hr : 0 < r) (ht₀ : 0 < t) (ht : t ≤ 2 * p) :
+    (hk : 0 < k) (hp : 0 < p) (ht₀ : 0 < t) :
     ∑' n : ℕ, (-1) ^ (t * k) * x ^ ((2 * p * n + t) * k) * aeval x (𝔍 r) *
           aeval x (𝔍 (2 * p * k)) /
         (aeval x (𝔍 ((2 * p * n + p + t) * k)) ^ 2 -
