@@ -60,7 +60,7 @@ example : ksDistance firstWeights secondWeights 0 =
       ksDistance firstWeights secondWeights 0 = ksDiff firstWeights secondWeights 0 t := by
   exact (kolmogorov_smirnov_betti_distance firstWeights secondWeights
     (fun e _ => first_positive e) (fun e _ => second_positive e)
-    first_distinct second_distinct 0 (by decide)).2
+    0).2
 
 example : ksDistance firstWeights secondWeights 1 =
       (ksValues firstWeights secondWeights 1).max'
@@ -69,7 +69,7 @@ example : ksDistance firstWeights secondWeights 1 =
       ksDistance firstWeights secondWeights 1 = ksDiff firstWeights secondWeights 1 t := by
   exact (kolmogorov_smirnov_betti_distance firstWeights secondWeights
     (fun e _ => first_positive e) (fun e _ => second_positive e)
-    first_distinct second_distinct 1 (by decide)).2
+    1).2
 
 example : (binaryNetwork firstWeights 0).Adj 0 1 ∧
     (binaryNetwork secondWeights 0).Adj 0 1 := by

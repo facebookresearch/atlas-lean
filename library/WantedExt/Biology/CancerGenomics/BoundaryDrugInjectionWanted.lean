@@ -26,15 +26,18 @@ switch, `0 < a₀ < 1 / b₁`, and (H1), (H3), (H4)).
 * With one input bound for all horizons, some global weak solution is bounded uniformly in time
   (Proposition 2.4).
 * For such inputs with `‖v(t)‖_{L^∞(S)} → 0` and a global weak solution bounded uniformly in
-  time, `‖U(t)‖_{L^p(Ω)} → 0` for `1 ≤ p < ∞` (Lemma 2.6). If moreover `s ≥ β > 0` and
-  `I₀ ≥ ι > 0`, the immune density is eventually at least some `γ > 0` (the bound (12)), and the
-  tumour density decays exponentially in `L^∞(Ω)` when `R₀ < c₂ γ` for an eventual lower bound
-  `γ` of the immune density (Theorem 2.7).
+  time, suppose also that `s ≥ β > 0` and `I₀ ≥ ι > 0`. Then the immune density is eventually
+  at least some `γ > 0`, and the tumour density decays exponentially in `L^∞(Ω)` when `R₀ < c₂ γ`
+  for an eventual lower bound `γ` of the immune density
+  (Theorem 2.7 and the bound (12)) (not read; unverified).
 * With Hölder continuous diffusivities, a horizon `t₀ > 0`, an immune source bounded by
   `A₁ < A₀`, a weight `η > 0`, levels `a₀ < ∫_Ω N₀` and `0 < b₀ < ∫_Ω I₀`, and (H6), the problem
   (P) has an optimal rate (Theorem 3.1). At an optimal rate, with growth and consumption rates
   `C¹` in the densities and a locally Lipschitz consumption rate, the linearized system
   (16)–(17) has a weak solution in every admissible direction (Theorem 3.3).
+
+The drug concentration decay theorem `tendsto_eLpNorm_drug` is proved in
+`Domains.Biology.CancerGenomics.BoundaryDrugInjectionDecay`.
 
 The classical regularity clause of Theorem 2.3 and the maximal attractor of Corollary 2.5 are
 not stated here.
@@ -43,8 +46,8 @@ not stated here.
 
 * J. Morgan, B. Q. Tang, H.-M. Yin, "Existence, Stability and Optimal Drug Dosage for a
   Reaction-Diffusion System Arising in a Cancer Treatment", arXiv:2408.02227v2 (2024):
-  Theorem 2.3, Proposition 2.4, Lemma 2.6, Theorem 2.7 with the bound (12), (H5), (H6), the
-  problem (P), Theorem 3.1, the linearized system (16)–(17) and Theorem 3.3.
+  Theorem 2.3, Proposition 2.4, Theorem 2.7 with the bound (12), (H5), (H6), the problem (P),
+  Theorem 3.1, the linearized system (16)–(17) and Theorem 3.3 (not read; unverified).
 -/
 
 open MeasureTheory Set Filter Topology
@@ -108,26 +111,6 @@ public theorem_wanted exists_globalWeakSolution_boundedBy {n : ℕ} (M : Model n
     {δ₀ r₀ R₀ k₀ A₁ : ℝ} (hM : M.Hypotheses δ₀ r₀ R₀ k₀) (v : ℝ → E n → ℝ)
     (hv : ∀ τ : ℝ, 0 < τ → M.InputBound v τ A₁) :
     ∃ (X : State n) (C : ℝ), M.IsGlobalWeakSolution v X ∧ X.BoundedBy M.Ω C
-
-/-- **Decay of the drug concentration** (Morgan, Tang and Yin, Lemma 2.6). Let the model `M`
-satisfy `Model.Hypotheses δ₀ r₀ R₀ k₀`, let the injection rate `v` and the immune source satisfy
-the input bound (H2) on every `(0, τ)`, `τ > 0`, with one constant `A₁`, and let
-`‖v(t)‖_{L^∞(S)} → 0` (`Model.InputVanishes`). Let `X` be a global weak solution for `v`
-(`Model.IsGlobalWeakSolution`) whose densities are at most a constant `C` at every time
-(`State.BoundedBy`), and let `1 ≤ p < ∞`. Then `‖U(t)‖_{L^p(Ω)} → 0` as `t → ∞`.
-
-Of (H5) the statement takes the decay of `v`, and it takes a solution bounded uniformly in time,
-as Proposition 2.4 provides.
-
-Source: J. Morgan, B. Q. Tang, H.-M. Yin, "Existence, Stability and Optimal Drug Dosage for a
-Reaction-Diffusion System Arising in a Cancer Treatment", arXiv:2408.02227v2 (2024), Lemma 2.6
-and (H5). -/
-public theorem_wanted tendsto_eLpNorm_drug {n : ℕ} (M : Model n) {δ₀ r₀ R₀ k₀ A₁ C : ℝ}
-    (hM : M.Hypotheses δ₀ r₀ R₀ k₀) (v : ℝ → E n → ℝ)
-    (hv : ∀ τ : ℝ, 0 < τ → M.InputBound v τ A₁) (hvan : M.InputVanishes v) (X : State n)
-    (hX : M.IsGlobalWeakSolution v X) (hC : X.BoundedBy M.Ω C) {p : ℝ≥0∞} (hp : 1 ≤ p)
-    (hpt : p ≠ ⊤) :
-    Tendsto (fun t => eLpNorm (X.U t) p (volume.restrict M.Ω)) atTop (𝓝 0)
 
 /-- **Eventual positive lower bound of the immune cells** (Morgan, Tang and Yin, the bound (12)
 in the proof of Theorem 2.7). Let the model `M` satisfy `Model.Hypotheses δ₀ r₀ R₀ k₀`, let the

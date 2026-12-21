@@ -59,8 +59,7 @@ private theorem hex : ∃ a b, N a ≠ N b := by
 -- Log-linear form on the pair (0, 1) with θ = 2, τf = 1, τt = 2, ρ = 1.
 example : Real.log (gravityFlow N d 2 1 2 1 0 1)
     = Real.log 2 + 1 * Real.log (N 0) + 2 * Real.log (N 1) - 1 * Real.log (d 0 1) := by
-  have h := (gravityCommutingFlow N d 2 1 2 1 hN hd (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num)).1 0 1 (by decide)
+  have h := (gravityCommutingFlow N d 2 1 2 1 hN hd (by norm_num) (by norm_num)).1 0 1 (by decide)
   exact h
 
 -- Destination-choice probability is θ- and τf-free on (0, 1).
@@ -68,8 +67,7 @@ example : destChoiceProb N d 2 1 2 1 0 1
     = ((N 1 ^ (2 : ℝ)) * ((d 0 1) ^ (-(1 : ℝ))))
       / (∑ l ∈ Finset.univ.filter (· ≠ (0 : Fin 3)),
         (N l ^ (2 : ℝ)) * ((d 0 l) ^ (-(1 : ℝ)))) := by
-  have h := (gravityCommutingFlow N d 2 1 2 1 hN hd (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num)).2.1 0 1 (by decide)
+  have h := (gravityCommutingFlow N d 2 1 2 1 hN hd (by norm_num) (by norm_num)).2.1 0 1 (by decide)
   exact h
 
 -- Total outflow from 0 factors as θ N₀^τf times the reduced sum.
@@ -77,15 +75,13 @@ example : (∑ l ∈ Finset.univ.filter (· ≠ (0 : Fin 3)), gravityFlow N d 2 
     = 2 * (N 0 ^ (1 : ℝ))
       * (∑ l ∈ Finset.univ.filter (· ≠ (0 : Fin 3)),
         (N l ^ (2 : ℝ)) * ((d 0 l) ^ (-(1 : ℝ)))) := by
-  have h := (gravityCommutingFlow N d 2 1 2 1 hN hd (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num)).2.2.1 0
+  have h := (gravityCommutingFlow N d 2 1 2 1 hN hd (by norm_num) (by norm_num)).2.2.1 0
   exact h
 
 -- With distinct exponents τf = 1 ≠ τt = 2, flows cannot be symmetric.
 example : ¬ (∀ i j, i ≠ j →
     gravityFlow N d 2 1 2 1 i j = gravityFlow N d 2 1 2 1 j i) := by
-  have hiff := (gravityCommutingFlow N d 2 1 2 1 hN hd (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num)).2.2.2 hdsymm hex
+  have hiff := (gravityCommutingFlow N d 2 1 2 1 hN hd (by norm_num) (by norm_num)).2.2.2 hdsymm hex
   intro hsymm
   have heq : (1 : ℝ) = 2 := hiff.mp hsymm
   norm_num at heq
@@ -93,14 +89,12 @@ example : ¬ (∀ i j, i ≠ j →
 -- With equal exponents τf = τt = 1, flows are symmetric.
 example : ∀ i j, i ≠ j →
     gravityFlow N d 2 1 1 1 i j = gravityFlow N d 2 1 1 1 j i := by
-  have hiff := (gravityCommutingFlow N d 2 1 1 1 hN hd (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num)).2.2.2 hdsymm hex
+  have hiff := (gravityCommutingFlow N d 2 1 1 1 hN hd (by norm_num) (by norm_num)).2.2.2 hdsymm hex
   exact hiff.mpr rfl
 
 -- Concrete symmetric pair (0, 1) with equal exponents.
 example : gravityFlow N d 2 1 1 1 0 1 = gravityFlow N d 2 1 1 1 1 0 := by
-  have hiff := (gravityCommutingFlow N d 2 1 1 1 hN hd (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num)).2.2.2 hdsymm hex
+  have hiff := (gravityCommutingFlow N d 2 1 1 1 hN hd (by norm_num) (by norm_num)).2.2.2 hdsymm hex
   exact hiff.mpr rfl 0 1 (by decide)
 
 end DomainsTest.Biology.GravityCommutingFlow

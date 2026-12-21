@@ -21,7 +21,8 @@ Use Thomason's translation to obtain frame consequence between two concepts over
 
 ## Expansion
 
-Link the invariance of frame consequence under a fresh renaming of the query concept names, and the frame-extension step that leaves both original concepts unchanged when the auxiliary role is added.
+- Prove that if $C$ and $D$ are $\mathcal{ALC}^{\{r\}}$-concepts and $D'$ is obtained from $D$ by replacing every concept name of $D$ by a fresh concept name, distinct names by distinct fresh names that do not occur in $C$, then $C$ entails $D$ over frames if and only if $C$ entails $D'$ over frames (stated without proof in Bonatti, Lutz and Wolter, 2009, Appendix C, proof of Theorem 22).
+- Prove that for $\mathcal{ALC}^{\{r\}}$-concepts $C$ and $D$, which do not contain the role name $s$, $C$ entails $D$ over $\{r\}$-frames if and only if, for every $\{r,s\}$-frame $F$ with $r^F\subseteq s^F$ and $s^F$ transitive, $F\models C$ implies $F\models D$ (stated without proof in Bonatti, Lutz and Wolter, 2009, Appendix C, proof of Theorem 22).
 
 ## Sources
 

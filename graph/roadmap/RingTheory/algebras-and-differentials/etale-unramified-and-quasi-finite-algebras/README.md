@@ -32,3 +32,11 @@ The classification uses the algebra structure, not just the underlying vector sp
 - [Galois descent for algebras](bijective-tensor-product-lift-of-forall.md)
 
 - [Étale fibres of finite algebras over a polynomial ring in one variable at separable irreducible polynomials](dedekind-fibre/README.md)
+- [Étaleness descends under faithfully flat scalar extension](taleness-descends-under-faithfully-flat-scalar-e/README.md)
+- [The category of finite étale algebras](the-category-of-finite-tale-algebras/README.md)
+- [A ring map is étale exactly when smooth and formally unramified](a-ring-map-is-tale-exactly-when-smooth-and-forma/README.md)
+- [Algebra local isomorphisms on principal neighbourhoods](algebra-local-isomorphisms-on-principal-neighbou/README.md)
+- [Quasi-finite ring maps by their fibres](quasi-finite-ring-maps-by-their-fibres/README.md)
+- [Formally unramified ring maps](formally-unramified-ring-maps/README.md)
+- [The unramified locus of a commutative algebra](the-unramified-locus-of-a-commutative-algebra/README.md)
+- [Finite totally split algebras](finite-totally-split-algebras/README.md)
