@@ -7,6 +7,13 @@ For every language $L$ in the exponential-time class of the [finite multitape mo
 - [The connected subcubic WL equivalence language](connected-subcubic-wl-equivalence-language.md)
 - [Finite multitape computations with full-tape binary output](../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md)
 
+## Proof depends on
+
+- [A one-sided stopping rule for the bijective pebble game](../../computational-complexity/descriptive-complexity/finite-model-theory/bijective-pebble-game-stopping-rule.md)
+- [Weisfeiler–Leman equivalence](equivalent.md)
+- [Input word of two graphs and a dimension](input-word-of-two-graphs-and-a-dimension.md)
+- [Length of the adjacency word](length-matrix-word.md)
+
 ## Expansion
 
 A good expansion gives pages to the stages of the manuscript's reduction, which rest on the manuscript alone; each page added for them needs a settling source of its own, such as a statement of the Lean development. The manuscript's Lemma 2.4 characterizes Weisfeiler–Leman equivalence in dimension $k\ge2$, for graphs of the same positive order, by a win of Duplicator in the bijective game with $k+1$ pair slots. Its Corollary 3.5 (Section 3) turns a decider for the complement of $L$ into a product circuit and a scalar-image constraint instance that is consistent exactly when $w$ is in $L$. Its Proposition 4.2 (Section 4) gives, when the instance is consistent, compatible offsets for the affine blocks of its compressed form on every set of at most $r+1$ blocks, with families that restrict exactly to one another. Its Proposition 7.1 (Section 7) realizes the blocks by two connected subcubic graphs of the same positive order, and its Proposition 6.1 (Section 6) shows that the instance is then consistent exactly when Duplicator wins on the two graphs with $r+1$ slots, that is, exactly when they are equivalent in dimension $r$. Its Proposition 8.2 (Section 8.2) compiles the graphs in polynomial time, and the proof of its Theorem 1.1 (Section 8.3) outputs them with the dimension $k=r=2(p(m)+2)$ in binary, where $m$ is the length of $w$ and $p$ is a polynomial fixed by the decider. The formal development proves this reduction as `subcubic_hard`.
