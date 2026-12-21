@@ -262,8 +262,11 @@ private lemma realEquiv : ∃ e : E ≃ₐ[ℚ] L, ∀ z, (e z : ℝ) = cReal z 
   intro z; obtain ⟨w, hw⟩ := h z.prop; exact ⟨w, Subtype.ext hw⟩
 
 /-- **A real quadratic tower over ℚ realizes the quaternion group of order eight.**
-For s=√2, t=√3 and u=√((2+s)(3+t)), the two sign changes on ℚ(s,t) lift to order-four
-automorphisms on ℚ(s,t,u), with common square fixing s,t and negating u.
+For s=√2, t=√3 and u=√((2+s)(3+t)), let M=ℚ(s,t) and K=M(u)=ℚ(s,t,u). Then M has degree 4 and
+K degree 8 over ℚ, K/ℚ is Galois, and there is an isomorphism from the quaternion group Q₈ to
+Gal(K/ℚ) taking the standard generators a and x respectively to the noncommuting lifts
+σ : (s,t,u) ↦ (−s,t,(s−1)u) and τ : (s,t,u) ↦ (s,−t,s(t−1)u/2). Both lifts have order four,
+with common square fixing s,t and negating u.
 
 Source: posed as an exercise in J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10, Exercise 3-3, p. 46, with Milne's solution on pp. 133–134. The explicit isomorphism with the quaternion group and its multiplication table are derived here.
 -/
