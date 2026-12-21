@@ -12,13 +12,14 @@ The Euler-product map on full Witt vectors induces an isomorphism of abelian gro
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [The big Witt ring determined by its ghost polynomials](../binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md), for the full and truncated rings, including the empty truncation set.
 - [Restriction of big Witt vectors to fewer indices](restriction.md)
-- [Big Witt addition as multiplication of formal power series](euler-product.md)
+- [The Euler-product map on big Witt vectors](euler-product-map.md)
 - [Abelian group](../../../../../GroupTheory/group-basics/abelian-group.md)
 - [Quotient group by a normal subgroup](../../../../../GroupTheory/group-basics/quotient-group.md)
 - [Isomorphism of groups](../../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
 ## Proof depends on
 
+- [The Euler product identifies Witt addition with series multiplication](euler-product-isomorphism.md)
 - [Euler products in the image of the restriction kernel](euler-image-of-the-restriction-kernel.md), to identify the specific subgroup $I_S(A)$ before applying the isomorphism theorem.
 - [Kernel of a homomorphism from a group](../../../../../GroupTheory/group-basics/group-homomorphism-kernel.md)
 - [The image of a group homomorphism is a subgroup](../../../../../GroupTheory/group-basics/homomorphism-image-subgroup.md), applied to the Euler-product map restricted to the kernel.

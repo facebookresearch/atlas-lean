@@ -17,7 +17,7 @@ Products are interpreted coefficientwise: through degree $d$ use just the factor
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [The big Witt ring determined by its ghost polynomials](../binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md)
 - [Restriction of big Witt vectors to fewer indices](restriction.md)
-- [Big Witt addition as multiplication of formal power series](euler-product.md)
+- [The Euler product identifies Witt addition with series multiplication](euler-product-isomorphism.md)
 - [Kernel of a homomorphism from a group](../../../../../GroupTheory/group-basics/group-homomorphism-kernel.md), applied to the additive groups.
 - [Units of the power series ring](../../../../formal-power-series/units-order-and-completion/unit-criterion.md)
 

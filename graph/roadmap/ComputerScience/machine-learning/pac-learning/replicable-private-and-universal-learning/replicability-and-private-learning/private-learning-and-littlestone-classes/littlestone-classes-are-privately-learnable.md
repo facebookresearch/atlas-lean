@@ -14,7 +14,7 @@ Run the Standard Optimal Algorithm on samples augmented with fictitious mistakes
 
 ## Depends on
 
-- [Global stability and list replicability of learning rules](../global-stability-and-list-replicability/global-stability-and-list-replicability.md)
+- [Global stability of a learning rule on realizable distributions](../global-stability-and-list-replicability/globally-stable-learning-rule.md)
 - [Private PAC learners and their sample complexity](private-pac-learner.md)
 - [Online classification protocol, mistakes and regret](../../../../online-learning-and-boosting/online-classification-protocol-mistakes-and-regret.md)
 - [The Littlestone dimension is the optimal mistake bound](../../../../online-learning-and-boosting/online-classification-mistake-bounds-littlestone-dimension/the-littlestone-dimension-is-the-optimal-mistake-bound.md)

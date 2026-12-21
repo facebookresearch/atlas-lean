@@ -35,7 +35,7 @@ $N = 37 \cdot 139^2$ and the common-prime construction of his §4.2. A good expa
 ## Proof depends on
 
 - [Gross–Zagier: a weight-two newform whose $L$-function vanishes to order three](../../../../arithmetic-geometry/gross-zagier-triple-zero-twist-37.md), for $f_1 = f_0 \otimes \chi_0$, $\operatorname{ord}_{s=1} L(f_1, s) = 3$ and $\varepsilon(f_1) = -1$
-- [Twists of weight-two newforms by quadratic characters](../../../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-of-newform.md), for $N_\chi$ and $\varepsilon(f_1 \otimes \chi)$ when $\gcd(N, d^2) = 37$ is squarefree
+- [Twists of weight-two newforms by quadratic characters](../../../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-level.md), for $N_\chi$ and [$\varepsilon(f_1 \otimes \chi)$](../../../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-sign.md) when $\gcd(N, d^2) = 37$ is squarefree
 - [Oesterlé's form of Goldfeld's class number criterion](../goldfeld-oesterle-class-number-criterion.md), applied to the datum $(M, \Psi)$ above
 
 ## Sources
