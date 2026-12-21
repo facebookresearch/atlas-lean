@@ -35,6 +35,8 @@ These are sufficient conditions on the two sequences; no converse is asserted.
 - [Normal modes of a string with fixed ends](normal-modes-of-a-string-with-fixed-ends.md): for the finite partial sums.
 - [Joint regularity of a series with summable derivative bounds](../../../Analysis/calculus-in-normed-spaces/smooth-maps/joint-regularity-of-a-series-with-summable-derivative-bounds.md): with $N=2$ and both time and position as input variables.
 - [Iterated derivatives of a series with summable derivative bounds](../../../Analysis/calculus-in-normed-spaces/smooth-maps/iterated-derivatives-of-a-series-with-summable-derivative-bounds.md): for the first and second derivatives in the equation and the initial velocity.
+- [Partial derivative as a Fréchet derivative](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-eq-fderiv-apply.md): for the time derivative in the initial velocity, of the sum and of each mode.
+- [Mixed partial derivatives via the second Fréchet derivative](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-partial-deriv-eq-fderiv-fd.md): for the two second derivatives in the equation, of the sum and of each mode.
 
 ## Informally uses
 
