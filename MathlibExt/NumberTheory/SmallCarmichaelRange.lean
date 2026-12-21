@@ -32,11 +32,11 @@ private theorem screened : ((List.range 2261).map (561 + ·)).filter sieve =
 set_option maxRecDepth 8192 in
 /-- **The Carmichael numbers through 2821 form an explicit five-element set.**
 The Carmichael numbers up to $2821$ are exactly $561$, $1105$, $1729$, $2465$ and $2821$.
+The complete list, including $2465$ omitted from the example, is derived here
+using Korselt's criterion.
 
-Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 12,
-example following Definition 12.3, p. 2,
-<https://math.mit.edu/classes/18.783/2019/LectureNotes12.pdf#page=2>.
-The exhaustive check, by Korselt's criterion, is derived here. -/
+Source: [A. V. Sutherland, *Elliptic Curves* (Lecture 12, Definition 12.3 and
+the following example, p. 2)][sutherland2019elliptic]. -/
 public theorem carmichael_numbers_through_2821 {n : ℕ} (hn : n ≤ 2821) :
     n.IsCarmichael ↔ n ∈ ({561, 1105, 1729, 2465, 2821} : Finset ℕ) := by
   constructor
