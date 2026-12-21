@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/the-capped-admissible-set-for-the-case-i-1-reduc/chop-capped.md"}], "id": "af_1b9f585ffaad28bef6880f5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQCompact.chopCapped"}}]}

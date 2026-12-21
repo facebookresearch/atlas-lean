@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/linear-lambda-calculus-typing/case-pair-fv-disjoint.md"}], "id": "af_e4c216a33fe348930b106366", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculus.LocallyNameless.Linear.Typing.casePair_fv_disjoint"}}]}

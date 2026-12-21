@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/rings-of-convergent-power-series/l1-norm-shrink-head-le.md"}], "id": "af_440773ecfbf3807ae0bdf54a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.l1Norm_shrink_head_le"}}]}

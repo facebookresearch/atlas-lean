@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/mono.md"}], "id": "af_082890f70ecd196fd50f9a20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ProjectionValuedMeasure.mono"}}]}

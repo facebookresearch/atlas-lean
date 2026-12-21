@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/electronics-and-instrumentation/ideal-diode-as-a-network-port/diode-current.md"}], "id": "af_70ce6030580fda9b81a0c281", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Electronics.CanonicalDiodePort.diodeCurrent"}}]}

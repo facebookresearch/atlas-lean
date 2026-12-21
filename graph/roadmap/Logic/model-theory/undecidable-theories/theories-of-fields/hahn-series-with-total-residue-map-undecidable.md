@@ -16,11 +16,19 @@ If $\Gamma$ has rank $1$, the same paper shows more: $(k((t^\Gamma)), \operatorn
 
 ## Proof depends on
 
+
 - [Polynomial rings over integral domains are existentially undecidable](../../../../NumberTheory/function-fields/undecidability-in-function-fields/polynomial-rings-are-existentially-undecidable.md)
+- [Total residue defines the Hahn coefficient field](hahn-coefficient-field-definable.md)
+- [Polynomial from the nonpositive integer-indexed Hahn coefficients](hahn-negative-coefficient-polynomial.md)
+- [Total residue evaluates the polynomial encoded by a Hahn series](hahn-residue-polynomial-evaluation.md)
 
 ## Expansion
 
-The subfield $k$ is defined without parameters as the set of $x$ with $\operatorname{res}(xy) = \operatorname{res}(x)\operatorname{res}(y)$ for all $y$. For $a = \sum c_q t^q$ let $p_a(X) = \sum_{n \ge 0} c_{-n} X^n \in k[X]$; then $\operatorname{res}\!\left(\frac{a}{1 - ty}\right) = p_a(y)$ for $y \in k$. Since $k$ is infinite, a polynomial vanishes identically exactly when it vanishes on all of $k$, so a system of polynomial equations with coefficients in $\mathbb{Z}[T]$ has a solution in $k[T]$ exactly when an $\exists\forall$ sentence of $L_{\mathrm{res},t}$ holds in $k((t^\Gamma))$. Denef's theorem that Hilbert's tenth problem over $k[T]$ with coefficients in $\mathbb{Z}[T]$ is undecidable for every field $k$ gives the theorem; the linked page states the existential theory of $k[T]$ with a constant for $T$, which the same reduction covers, since an inequation $g \neq 0$ holds in $k[T]$ iff $g(y) \neq 0$ for some $y \in k$ (Lemma 2.2.2 of the source), and that witness joins the existential block. For the rank-one strengthening the weak monadic second-order theory of $k$ is interpreted, and with it arithmetic. A complete expansion links a page for the interpretation of arithmetic in weak monadic second-order logic over an infinite field.
+The coefficient-field formula, the construction of $p_a$, and its evaluation by total residue are recorded separately. The remaining reduction step is the effective translation of solvability in $k[T]$ of a finite system of equations with coefficients in $\mathbb{Z}[T]$ into the truth of an $\exists\forall$ sentence of $L_{\mathrm{res},t}$, for both Hahn and Puiseux series. This includes representing every polynomial unknown by a series and expressing the universal evaluation test with no extra quantifier alternation. The test uses Lemma 2.2.2: over an infinite field $k$, a polynomial is identically zero exactly when it vanishes at every element of $k$, since a nonzero polynomial has only finitely many roots. This reduction does not cover finite $k$.
+
+Kartas uses Denef's undecidability of Hilbert's tenth problem over $k[T]$ with coefficients in $\mathbb{Z}[T]$. The existing polynomial-ring page states existential undecidability with $T$ named. The translation from that formulation also requires inequations: for infinite $k$, a polynomial $g$ is nonzero exactly when $g(y)\ne 0$ for some $y\in k$, so the evaluation witness belongs in the existential block.
+
+The rank-one argument has two remaining interpretation steps. The first is the parameter-free interpretation in $L_{\mathrm{res}}$ of the coefficient field with quantification over its finite subsets, also for Puiseux series. It uses the fact that the residue zero sets in Lemma 2.3.2 are finite or equal to the whole field and that every finite subset has a code, as shown in Lemma 2.3.3. The second is the interpretation of $(\mathbb{N},+,\cdot)$ in weak monadic second-order logic over an infinite field. Kartas states it as Lemma 2.3.4 and refers to Cherlin for its proof.
 
 ## Sources
 

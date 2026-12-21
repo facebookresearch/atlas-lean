@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/support-enumeration/matching-pennies-a.md"}], "id": "af_dbded485ec61687e5209f7d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SupportEnumeration.matchingPenniesA"}}]}

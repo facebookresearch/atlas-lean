@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/tropical-geometry/regular-newton-subdivision.md"}], "id": "af_ef5423771117ffd5911db92b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TropicalVarietyWanted.regularNewtonSubdivision"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/directed-paths-and-girth/thomasse-bound-for-girth.md"}], "id": "af_121a3c86954b586e4e45acf6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ThomassePathConjectureAIMCombinatoricsProblem204Wanted.ThomasseBoundForGirth"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/hecke-operators/exists-mem-hecke-coset-reps.md"}], "id": "af_00e224e761bc6addf0c6603b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CuspForm.exists_mem_heckeCosetReps"}}]}

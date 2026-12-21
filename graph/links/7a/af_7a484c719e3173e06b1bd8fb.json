@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/k-naples-parking-functions/dyck-step-height-cons-u.md"}], "id": "af_7a484c719e3173e06b1bd8fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.dyckStepHeight_cons_U"}}]}

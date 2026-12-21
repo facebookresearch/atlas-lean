@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/not-yet-classified/odd-digit-step.md"}], "id": "af_5e473ad666e2cacface84686", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.odd_digit_step"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/network-calculus/network-calculus-arrival-curves-service-curves-a/delay-le-hdev.md"}], "id": "af_a89bdeceb75174e47e5a0361", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.NetworkCalculus.delay_le_hdev"}}]}

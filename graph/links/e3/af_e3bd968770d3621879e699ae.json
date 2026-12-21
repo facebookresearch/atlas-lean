@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/inventory-transport-and-spatial-models/singly-constrained-spatial-interaction-models/normalized-demand.md"}], "id": "af_e3bd968770d3621879e699ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UrbanDemand.normalizedDemand"}}]}

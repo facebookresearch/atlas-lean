@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/products-coproducts-and-cofans/product-relation-mapping/left-map.md"}], "id": "af_591256d70d724b9fab892888", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Enriched.ProductRelationMapping.leftMap"}}]}

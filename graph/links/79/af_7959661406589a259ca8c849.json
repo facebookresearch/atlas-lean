@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/avl-tree/ordered-erase-min.md"}], "id": "af_7959661406589a259ca8c849", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AvlTree.ordered_eraseMin"}}]}

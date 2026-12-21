@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/equilibrium-residual-service-measures/equilibrium-residual-measure-exp-measure.md"}], "id": "af_1dd2356321367a86cbf2c113", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.equilibriumResidualMeasure_expMeasure"}}]}

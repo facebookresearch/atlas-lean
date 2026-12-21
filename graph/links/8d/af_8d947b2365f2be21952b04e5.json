@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/type-soundness/structural-typing-references.md"}], "id": "af_8d947b2365f2be21952b04e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.TypeSafety.structuralTyping_references"}}]}

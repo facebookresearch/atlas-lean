@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/mixing-time-bounds/lazy-transition-eq.md"}], "id": "af_0ba5f0be1dd58569197e042b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.AbsoluteSpectralGap.lazyTransition_eq"}}]}

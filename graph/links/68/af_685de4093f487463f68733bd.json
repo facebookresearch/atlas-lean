@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/aho-corasick-semantic-specification-of-the-state/state-spec-is-prefix.md"}], "id": "af_685de4093f487463f68733bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.AhoCorasick.stateSpec_isPrefix"}}]}

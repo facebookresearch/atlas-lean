@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/inertia-and-places-above-a-prime/henselian-local-ring-inf-fixed-field-of.md"}], "id": "af_75176b925df97bef05b86b84", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ValuationSubring.henselianLocalRing_inf_fixedField_of_le_inertiaSubgroupIn"}}]}

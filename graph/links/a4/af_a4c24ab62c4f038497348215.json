@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-in-semigroups/mk-eq-mk-iff-rewrites.md"}], "id": "af_a4c24ab62c4f038497348215", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresentedSemigroup.mk_eq_mk_iff_rewrites"}}]}

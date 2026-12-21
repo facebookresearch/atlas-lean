@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/min-root-eq-none-iff.md"}], "id": "af_c61f0367574589a6f58ab6d9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciForest.minRoot_eq_none_iff"}}]}

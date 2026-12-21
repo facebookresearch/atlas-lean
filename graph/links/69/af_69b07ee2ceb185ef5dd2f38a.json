@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hypothesis-testing-characterization-of-different/kovpair-iff-event-bounds.md"}], "id": "af_69b07ee2ceb185ef5dd2f38a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.HypothesisTesting.kovpair_iff_event_bounds"}}]}

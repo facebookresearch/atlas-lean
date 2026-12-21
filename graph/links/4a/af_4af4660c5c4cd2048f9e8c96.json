@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/tendsto-pso-uptake.md"}], "id": "af_4af4660c5c4cd2048f9e8c96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.PseudoSecondOrderSorption.tendsto_psoUptake"}}]}

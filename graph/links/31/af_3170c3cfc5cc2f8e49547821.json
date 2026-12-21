@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/units-of-a-lattice-in-square-and-hexagonal-latti/i-smul-square-lattice.md"}], "id": "af_3170c3cfc5cc2f8e49547821", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.I_smul_square_lattice"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/kummer-classes-in-first-galois-cohomology/kummer-cocycle.md"}], "id": "af_a360c677e3e24cb3ab190f92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "groupCohomology.Kummer.kummerCocycle"}}]}

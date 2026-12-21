@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/universal-hashing-bounds-for-actual-chain-scans/build-table-append-singleton.md"}], "id": "af_950a8b9828991ef7dc2be890", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HashTable.buildTable_append_singleton"}}]}

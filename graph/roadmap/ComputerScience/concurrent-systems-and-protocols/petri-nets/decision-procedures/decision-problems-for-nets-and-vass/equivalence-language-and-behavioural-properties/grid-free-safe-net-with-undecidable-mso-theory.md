@@ -10,17 +10,26 @@ Thiagarajan and Yang had shown that the MSO theory of a net system that is not g
 
 ## Depends on
 
+
 - [Boundedness and safeness of Petri nets](../../../boundedness-and-safeness.md)
 - [Place/transition Petri nets](../../../place-transition-petri-nets.md)
 - [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Event structure](event-structure.md)
+- [Configuration domain of an event structure](event-structure-domain.md)
+- [Hairing of an event structure](event-structure-hairing.md)
 
 ## Proof depends on
 
-None.
+
+- [Treewidth of a graph](graph-treewidth.md)
 
 ## Expansion
 
-The domain of an event structure, its set of configurations ordered by inclusion, has a median graph. The authors build a square complex $Z$ from three squares with one vertex and four colored edges, show that it is virtually special, and use their correspondence between virtually special square complexes and trace-regular event structures to obtain $\mathcal{E}_Z$. The median graph of the domain of $\dot{\mathcal{E}}_Z$ has bounded hyperbolicity, which forces grid-freeness, and unbounded treewidth. MSO sentences over the event structure can express MSO properties of this graph, and graphs of unbounded treewidth from such a family have an undecidable MSO theory by results of Seese, Courcelle, and Muller and Schupp. A good expansion links pages for Seese's theorem and for the correspondence between virtually special square complexes and trace-regular event structures.
+Prove that the covering graph of an event-structure domain is median. Specify the attaching maps of the three squares of $Z$ along its four directed, colored edges at a single vertex, verify nonpositive curvature, and exhibit the finite special cover from Lemma 10.2. Record the correspondence between virtually special cube complexes and trace-regular event structures, in particular the principal-filter implication of Proposition 8.5 used to obtain $\mathcal E_Z$, and establish that hairing preserves trace-regularity.
+
+Establish bounded hyperbolicity for the domain graph of $\mathcal E_Z$, its preservation after attaching the pendant edges of the hairing, and the implication from hyperbolicity to grid-freeness for these event structures. Separately, prove that the original and haired domain graphs have unbounded treewidth by exhibiting arbitrarily large square-grid minors.
+
+Give the effective translation of MSO sentences on the directed domain graph into MSO sentences on the haired event structure, with hair events representing configurations. State Seese's theorem and the results of Courcelle and Müller–Schupp used in the graph-MSO argument, with their hypotheses, and show how unbounded treewidth yields undecidability for this domain graph and hence for the haired event structure.
 
 ## Sources
 

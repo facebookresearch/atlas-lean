@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/declassification/tr-terminated-iff.md"}], "id": "af_ba29eba94f900897b5e660cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.ObservationConfig.tr_terminated_iff"}}]}

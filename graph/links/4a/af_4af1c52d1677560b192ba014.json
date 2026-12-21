@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/next-fit-bin-packing/next-fit-le-two-mul-of-feasible.md"}], "id": "af_4af1c52d1677560b192ba014", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.BinPacking.nextFit_le_two_mul_of_feasible"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/distribution-shift-and-robustness/calibration-under-site-mixtures.md"}], "id": "af_92e60f9d421cbc13330e8427", "object": [{"location": {"declaration": "MathlibExt.ComputerScience.ScoreBinMixture.event_probability_eq_sum_site_weight_mul_rate"}}]}

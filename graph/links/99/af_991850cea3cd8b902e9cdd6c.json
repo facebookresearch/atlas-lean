@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/numerical-range-and-numerical-radius/numerical-radius-le-norm.md"}], "id": "af_991850cea3cd8b902e9cdd6c", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.NumericalRadius.numericalRadius_le_norm"}}]}

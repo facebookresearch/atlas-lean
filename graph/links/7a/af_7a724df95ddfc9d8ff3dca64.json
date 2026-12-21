@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-up-to-protocol-equivalence/part-01/head-match-is-bisimulation.md"}], "id": "af_7a724df95ddfc9d8ff3dca64", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.headMatch_isBisimulation"}}]}

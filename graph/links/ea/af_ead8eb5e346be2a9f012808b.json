@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/differential-maps/diagonal-boundary-map-positive-right-bou.md"}], "id": "af_ead8eb5e346be2a9f012808b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.BisimplicialEilenbergZilber.diagonalBoundaryMapPositive_rightBoundary"}}]}

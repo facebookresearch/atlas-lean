@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sidon-sets-difference-sets/difference-set-multiplier-conjecture/diff-count.md"}], "id": "af_cb90bdbee2783c2f636ecc02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.DifferenceSetMultiplierConjecture.diffCount"}}]}

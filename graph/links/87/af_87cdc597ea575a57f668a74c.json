@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-and-induced-cycles-and-tours/traveling-salesperson-problem/hamiltonian-cycle-to-tsp-reverse.md"}], "id": "af_87cdc597ea575a57f668a74c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Graph.hamiltonianCycleToTsp_reverse"}}]}
