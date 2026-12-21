@@ -20,10 +20,14 @@ $$
 ## Proof depends on
 
 - [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md): for the finite average over coordinate sign changes.
+- [Sign averaging preserves the spherical outer-product mean](sign-averaging-preserves-the-spherical-outer-product-mean.md)
+- [Coordinate sign average of an outer product](coordinate-sign-average-of-an-outer-product.md)
+- [Normalized cylindrical integral for a coordinate square](normalized-cylindrical-integral-for-a-coordinate-square.md)
 
 ## Expansion
 
-Attach the invariance under coordinate sign changes and the cylindrical-coordinate calculation of the diagonal moment used in the proofs of Propositions 15 and 9, respectively (pp. 15 and 8).
+
+Use sign-average invariance and the finite outer-product average to cancel the mixed entries (§4.4, proof of Proposition 15, p. 15). For the diagonal entries, derive the cylindrical surface-measure factor that reduces the spherical mean to the recorded one-variable integral, and justify the displayed evaluation (§3, proof of Proposition 9, p. 8).
 
 ## Sources
 
