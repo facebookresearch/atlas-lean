@@ -14,13 +14,9 @@ The celestial sphere $S^{+}$ is the set of future-pointing null vectors modulo m
 2. For $A \in SL(2, \mathbb{C})$ the map $X \mapsto A X A^\dagger$ defines $\Lambda(A) \in SO^{+}(1,3)$, and $\Lambda : SL(2, \mathbb{C}) \to SO^{+}(1,3)$ is surjective with kernel $\{\pm I\}$.
 3. For $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$, $\Lambda(A)$ acts on $S^{+}$ by $\zeta \mapsto (a\zeta + b)/(c\zeta + d)$. Matrices in $SU(2)$ act by rigid rotations of the sphere of directions, and positive Hermitian matrices other than $I$ (pure boosts) act by conformal maps that are not isometries. Every restricted Lorentz transformation acts on the sphere of directions as an orientation-preserving conformal map, and the induced homomorphism $SO^{+}(1,3) \to PSL(2, \mathbb{C})$ is an isomorphism.
 
-## Depends on
+For the formal statement, represent each ray by $(1,p)$ with $p\cdot p=1$, so $k=t(1,p)$ with $t>0$. The north pole $t=z$ corresponds to $\xi^1=0$, the point at infinity. The Möbius formula uses homogeneous coordinates $[u:v]\mapsto[au+bv:cu+dv]$, also when the affine denominator vanishes.
 
-None.
-
-## Proof depends on
-
-None.
+For a restricted Lorentz transformation $L$, let $f(p)$ be the spatial part of $L(1,p)$ divided by its positive time component. Orientation-preserving conformality means that at each $p$ there are a scale $s>0$ and a rotation $R\in SO(3)$ with $Rp=f(p)$ and $Df_p(v)=sRv$ for every tangent vector $v$ satisfying $p\cdot v=0$. A non-isometry changes the dot product of some pair of unit directions, equivalently their angular distance.
 
 ## Expansion
 

@@ -16,14 +16,6 @@ $$
 
 When $R$ is a domain and $\sigma$ is injective, $R[\partial; \sigma, \delta]$ is a domain and $\deg(P Q) = \deg P + \deg Q$ for all nonzero $P, Q$. Specializing $(\sigma, \delta)$ recovers differential operators ($\sigma = \mathrm{id}$, $\delta = D_x$), shift operators ($\sigma(x) = x + 1$, $\delta = 0$), forward-difference operators ($\sigma(x) = x + 1$, $\delta(f) = f(x + 1) - f(x)$), and $q$-dilation operators ($\sigma(x) = q x$, $\delta = 0$).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Ø. Ore, "Theory of non-commutative polynomials," *Ann. of Math.* (2) 34 (1933), 480–508 (§1), <https://doi.org/10.2307/1968173>.
