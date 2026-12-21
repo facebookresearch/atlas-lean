@@ -169,13 +169,13 @@ designer-inclusive surplus. Reports are real-valued and ties may be broken arbit
 Sources: Anna R. Karlin and Yuval Peres,
 [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016,
+Definition 15.3.1, p. 269 (social surplus; payments cancel in it),
 Definitions 16.2.1–16.2.3 and (16.1), pp. 289–290, and Exercise 16.1, p. 297
 (truthfulness question with known designer value).
 N. Nisan, *Introduction to mechanism design (for computer scientists)*,
 Chapter 9 of *Algorithmic Game Theory*, Cambridge University Press, 2007, §9.5.3,
 Definition 9.30 and Proposition 9.31, p. 228 (not read; unverified),
-covers the truthfulness conjunct (unit weights, the designer's value as outcome offset).
-The transfer cancellation and attained-surplus formulation are proved here. -/
+covers the truthfulness conjunct (unit weights, the designer's value as outcome offset). -/
 theorem designer_pivot_spec [Fintype S] [Nonempty S]
     (H : ∀ (v : I → A → ℝ) (a : S), c a + welfare v a ≤ c (f v) + welfare v (f v)) :
     let p := weightedGrovesPayment (fun _ : I => 1) c (designerPivot c) f
