@@ -23,7 +23,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 degree and variable count n. Lemma 7.47 gives multilinear extension for Boolean outputs over finite
 fields. The adaptive transcript argument follows the proof of Theorem 7.1 in D. Lewin and S. Vadhan,
 *Checking polynomial identities over any field: towards a derandomization?*, STOC 1998, §7, which
-Vadhan's chapter notes (§2.6, p. 47) cite for Problem 2.8. The $2^n$-point test on the field-valued
+Vadhan's chapter notes (§2.6, p. 46) cite for Problem 2.8. The $2^n$-point test on the field-valued
 extension family is proved here; this is not an ordinary complexity-class separation.
 -/
 
@@ -80,7 +80,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §2.5, Problem 2.8, p. 43, asks for an exponential polynomial-query bound. The proof is the
 linear-algebra argument in the proof of Theorem 7.1 of D. Lewin and S. Vadhan, *Checking polynomial
 identities over any field: towards a derandomization?*, STOC 1998, §7, which Vadhan's chapter notes
-(§2.6, p. 47) cite for Problem 2.8, here for a linear map from an arbitrary parameter space. -/
+(§2.6, p. 46) cite for Problem 2.8, here for a linear map from an arbitrary parameter space. -/
 theorem transcript_rank [Field F] [AddCommGroup W] [Module F W]
     [DecidableEq X] (E : W →ₗ[F] (X → F)) (t : Test X F)
     (correct : ∀ a, verdict (E a) t = true ↔ a = 0) :
