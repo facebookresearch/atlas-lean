@@ -350,7 +350,12 @@ there, and at $x=49,y=12$ the curve equation, left side minus right side divided
 ten modulo 73. All the other points lift smoothly. Consequently both branches have exactly
 $71\cdot73^{n-1}$ affine points for every $2\le n\le12$, despite the different first counts.
 
-Source: Dinakar Ramakrishnan, [Modular forms over CM fields](https://swc-math.github.io/aws/2001/01RamakrishnanPD.pdf#page=2), §2, p. 2, explicit curve over $\mathbf Q(\sqrt{-3})$. The two lifting problems and their coincidence from the second level onward are derived here.
+Source: Dinakar Ramakrishnan,
+[Modular forms over CM fields](https://swc-math.github.io/aws/2001/01RamakrishnanPD.pdf#page=2),
+§2, p. 2, explicit curve over $\mathbf Q(\sqrt{-3})$, which it introduces as an example from
+R. Taylor, "$\ell$-adic representations associated to modular forms over imaginary quadratic
+fields. II", Invent. Math. 116 (1994) (not read; unverified). The two lifting problems and their
+coincidence from the second level onward are derived here.
 -/
 public theorem coincident_lift_counts_at_the_two_primes_above_seventy_three :
     (∀ (R : Type) [CommRing R] (w : R),
