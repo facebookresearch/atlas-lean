@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/pipe-flow-networks/square-law-for-mine-ventilation-networks.md"}], "id": "af_49740f2670e02f6872abc3d6", "object": [{"location": {"declaration": "FluidDynamics.Hydraulics.PipeNetwork.pipe_network_square_law"}}]}

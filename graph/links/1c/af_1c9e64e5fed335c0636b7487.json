@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/is-hurwitz.md"}], "id": "af_1c9e64e5fed335c0636b7487", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.IsHurwitz"}}]}

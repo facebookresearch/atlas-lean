@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/dimension-independent-klsbound/covariance-operator-norm.md"}], "id": "af_fcb8f7ce0ab28a89e8a76c75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OpenProblem30004948.covarianceOperatorNorm"}}]}

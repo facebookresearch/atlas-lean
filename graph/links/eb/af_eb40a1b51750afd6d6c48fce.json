@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/parity-product/optimal-iff-zero-mean.md"}], "id": "af_eb40a1b51750afd6d6c48fce", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ParityProduct.optimal_iff_zero_mean"}}]}

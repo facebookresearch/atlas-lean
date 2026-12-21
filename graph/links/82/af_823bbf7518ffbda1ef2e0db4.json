@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/monadic-adversaries-sampling-as-an-operation/m-pub-cca-exp.md"}], "id": "af_823bbf7518ffbda1ef2e0db4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.mPubCcaExp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/sub-to-linear-map.md"}], "id": "af_9d1e76d948546a8955fbd5d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FilteredPhiNModule.WeaklyAdmissibleCat.sub_toLinearMap"}}]}

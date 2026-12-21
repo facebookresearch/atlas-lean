@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/parity-coin/sender-bound.md"}], "id": "af_6620a08a307223cfed9ce358", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.ParityCoin.sender_bound"}}]}

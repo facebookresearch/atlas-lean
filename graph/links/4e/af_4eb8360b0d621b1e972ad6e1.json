@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/idempotent-range/range-trivialization-apply-self.md"}], "id": "af_4eb8360b0d621b1e972ad6e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.rangeTrivialization_apply_self"}}]}

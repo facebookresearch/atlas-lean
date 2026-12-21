@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/factorization/next-prefix-map-old-heq.md"}], "id": "af_8ee14ca4eaa8e8dd9e46b250", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.StageFactory.nextPrefix_map_old_heq"}}]}

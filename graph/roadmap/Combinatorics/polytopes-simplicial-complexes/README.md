@@ -2,6 +2,7 @@
 
 Face numbers and h-vectors of simplicial spheres and polytopes (Dehn–Sommerville, upper bound theorem), Cohen–Macaulay, partitionable and interval-decomposable complexes, simplicial homology, Sperner's lemma on coloured triangulations, Ehrhart polynomials, h*-vectors and the integer decomposition property, lattice parallelograms, and hyperplane arrangements.
 
+- [Abstract simplicial complexes](abstract-simplicial-complexes/README.md)
 - [Ordinary Ehrhart count](ordinary-ehrhart-count.md)
 - [Faces of convex polytopes](faces-of-convex-polytopes/README.md)
 - [Lift-and-project hierarchies, iterative rounding, and SDP paradigms](lift-and-project-and-rounding-paradigms/README.md)
@@ -24,3 +25,4 @@ Face numbers and h-vectors of simplicial spheres and polytopes (Dehn–Sommervil
 - [Local Spectral High-Dimensional Expanders](local-spectral-high-dimensional-expanders/README.md)
 - [Convex and good-cover neural codes](convex-and-good-cover-neural-codes/README.md)
 - [Polyhedral combinatorics and linear programming](polyhedral-combinatorics-and-linear-programming/README.md)
+- [Sperner labellings and fully labelled cells](sperner-parity/README.md)

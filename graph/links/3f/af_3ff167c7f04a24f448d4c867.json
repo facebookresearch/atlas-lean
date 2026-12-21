@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/age-of-infection-mckendrick-von-foerster-models/rising-profile-zero.md"}], "id": "af_3ff167c7f04a24f448d4c867", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.TimeSinceImmunizationSIR.risingProfile_zero"}}]}

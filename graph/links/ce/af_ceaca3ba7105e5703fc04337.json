@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/b-chi-automata-for-a-fragment-of-linear-temporal/satisfies-to-ltl.md"}], "id": "af_ceaca3ba7105e5703fc04337", "object": [{"location": {"declaration": "Cslib.LTL.satisfies_toLTL"}}]}

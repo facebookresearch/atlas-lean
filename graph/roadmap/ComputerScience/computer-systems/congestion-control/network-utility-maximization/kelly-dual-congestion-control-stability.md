@@ -35,12 +35,12 @@ with equality if and only if $\nabla \mathcal{V}(\mu(t)) = 0$, i.e., $\mu(t) = \
 ## Depends on
 
 - [Kelly network utility maximization primal and dual decomposition](network-utility-maximization-primal-and-dual.md)
-- [Lyapunov's direct method and Lyapunov's instability theorem](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md)
+- [Lyapunov's direct method and Lyapunov's instability theorem](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md)
 
 ## Proof depends on
 
 - [Kelly network utility maximization primal and dual decomposition](network-utility-maximization-primal-and-dual.md)
-- [Lyapunov's direct method and Lyapunov's instability theorem](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md)
+- [Lyapunov's direct method and Lyapunov's instability theorem](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md)
 
 ## Sources
 

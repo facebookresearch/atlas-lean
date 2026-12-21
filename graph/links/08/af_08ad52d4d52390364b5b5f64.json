@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/post-quantum-cryptography/groebner-basis-complexity/degree-of-regularity.md"}], "id": "af_08ad52d4d52390364b5b5f64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.SemiRegularPolynomialSequence.degreeOfRegularity"}}]}

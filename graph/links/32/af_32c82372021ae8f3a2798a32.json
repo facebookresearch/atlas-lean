@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/variances-and-covariances/finite-covariance-psd/cov-matrix-pos-semidef.md"}], "id": "af_32c82372021ae8f3a2798a32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProbability.covMatrix_posSemidef"}}]}

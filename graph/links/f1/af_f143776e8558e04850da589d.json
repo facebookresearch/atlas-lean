@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/kronecker-coefficients-of-the-symmetric-group/kronecker-coefficient-swap-right.md"}], "id": "af_f143776e8558e04850da589d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CharacterTheory.kroneckerCoefficient_swap_right"}}]}

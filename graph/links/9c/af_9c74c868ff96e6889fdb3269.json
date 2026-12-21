@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/vertex-connectivity/two-le-degree.md"}], "id": "af_9c74c868ff96e6889fdb3269", "object": [{"location": {"declaration": "SimpleGraph.IsVertexConnected.two_le_degree"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/probabilistic-oracle-programs/run-probabilistic-oracle-sample-then.md"}], "id": "af_cffd4b1e9f92c34c2d5ee7f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.runProbabilisticOracle_sampleThen"}}]}

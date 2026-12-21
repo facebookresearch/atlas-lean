@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplex-parameter-minimum/minimum-coordinates-graph.md"}], "id": "af_de4e1b52a16d1aa4e965c1e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategory.ParameterComparison.minimumCoordinates_graph"}}]}

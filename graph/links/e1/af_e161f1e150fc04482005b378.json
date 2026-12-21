@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pairing-core-transport/op-ancestral-rel-iff.md"}], "id": "af_e161f1e150fc04482005b378", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Subcomplex.PairingCore.op_ancestralRel_iff"}}]}

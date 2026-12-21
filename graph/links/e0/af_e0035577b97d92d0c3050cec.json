@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/tree-shape-and-random-phylogenies/ford-s-alpha-model/ford-tree.md"}], "id": "af_e0035577b97d92d0c3050cec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.FordAlphaModel.fordTree"}}]}

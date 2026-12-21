@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/ground-is-answer-set-iff-minimal-reduct.md"}], "id": "af_c1669bb4ef8c95c01676d1e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.groundIsAnswerSet_iff_minimal_reduct"}}]}

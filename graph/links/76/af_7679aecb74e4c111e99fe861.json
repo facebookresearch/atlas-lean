@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/unitary-between/is-unitary-between-iff-mem-unitary-group.md"}], "id": "af_7679aecb74e4c111e99fe861", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.isUnitaryBetween_iff_mem_unitaryGroup"}}]}
