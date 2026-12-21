@@ -6,7 +6,7 @@ For every nonempty word $w=a_1\cdots a_n$, this marking is realized on the chain
 
 ## Depends on
 
-- [ALC with visibly pushdown path expressions](alc-with-visibly-pushdown-path-expressions.md)
+- [ALC with visibly pushdown path expressions](../alc-with-visibly-pushdown-path-expressions.md)
 - [The acceptance concept for a one-counter language](one-counter-acceptance-concept.md)
 
 ## Proof depends on
