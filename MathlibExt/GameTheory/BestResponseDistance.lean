@@ -41,12 +41,12 @@ private theorem supported {u q : I → ℝ} {M : ℝ} (hu : ∀ i, u i ≤ M) (h
 /-- **Exact total variation distance to best replies.** Let $p$ be a probability vector on
 a finite set, with real pure payoffs $u_i$ bounded above by an attained maximum $M$. The
 smallest half-$ℓ^1$ distance from $p$ to any mixed action of expected payoff $M$ equals the
-total probability assigned to actions of payoff strictly below $M$. Sending that mass to a
-single attaining action is enough; ties at the maximum are allowed.
+total probability assigned to actions of payoff strictly below $M$. Ties at the maximum are
+allowed.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Lemma 4.3.7, p. 84, identifies the support of
-equilibrium strategies. The distance formula and the attaining projection are proved here. -/
+equilibrium strategies. The distance formula is proved here. -/
 theorem projection (u p : I → ℝ) (M : ℝ) (top : I) (ht : u top = M) (hu : ∀ i, u i ≤ M)
     (hp : ∀ i, 0 ≤ p i) (sum_p : (∑ i, p i) = 1) :
     IsLeast {v : ℝ | ∃ q, Face u M q ∧ v = (∑ i, |p i - q i|) / 2}
