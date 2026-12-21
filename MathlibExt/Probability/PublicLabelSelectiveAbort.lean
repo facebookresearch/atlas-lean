@@ -45,9 +45,10 @@ surviving label, not the initial label distribution. The positive normalization 
 the total return probability.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.2.1, Definition 6.16, p. 178. The source gives the
-half-absolute-sum definition of distance. Here the reference label marginal is also changed by
-survival, and is not replaced with its preselection law. -/
+§6.1.1, Definition 6.2 and Lemma 6.3(7), p. 169; §6.2.1, Definition 6.16, p. 178. Definition 6.2
+defines statistical difference as a maximum over events, and Lemma 6.3(7) gives it as half the
+absolute sum used here. Here the reference label marginal is also changed by survival, and is
+not replaced with its preselection law. -/
 noncomputable def distance (w s a b : Y → ℝ) (Z : ℝ) := ∑ y,
   (|w y*a y/(2*Z)-w y*s y/(2*Z)|+|w y*b y/(2*Z)-w y*s y/(2*Z)|)/2
 
