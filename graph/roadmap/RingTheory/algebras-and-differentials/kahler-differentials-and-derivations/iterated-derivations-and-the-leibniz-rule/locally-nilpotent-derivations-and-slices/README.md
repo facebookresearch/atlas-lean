@@ -8,6 +8,11 @@ Local nilpotence means that repeated differentiation stops on each individual el
 - [Testing local nilpotence on finitely many algebra generators](generators.md)
 - [The degree measured by a locally nilpotent derivation](degree.md)
 - [Factors of nonzero constants of a locally nilpotent derivation](kernel-factors.md)
+
+## Localizing at constants
+
+- [A localized linear map acts on numerators](localized-linear-map-on-fractions.md)
+- [When a fraction vanishes in a localization](zero-fraction-criterion.md)
 - [Localization at constants of a locally nilpotent derivation](localizing-constants.md)
 
 ## Finding a slice
