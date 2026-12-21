@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 namespace InformationTheory
 open Finset
 
-/-- **Threshold weights for least worst-case squared error under bounded local bias.**
+/-- **Threshold weights for least worst-case quadratic risk.**
 For real $d_i \ge 0$ indexed by a finite type, $v > 0$, and $t$ with $\sum_i d_i (t-d_i)_+ = v$ and
 $\sum_i (t-d_i)_+ > 0$, let $u_i = (t-d_i)_+ / \sum_j (t-d_j)_+$ and
 $R(w) = (\sum_i w_i d_i)^2 + v \sum_i w_i^2$. Then $u$ is nonnegative and sums to one, and
