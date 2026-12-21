@@ -16,6 +16,14 @@ public import Mathlib.RingTheory.PowerSeries.Trunc
 public import Mathlib.Algebra.Polynomial.Inductions
 import Mathlib.Tactic
 
+/-!
+# Four square classes of the fifth eta power
+
+Finite checks on the coefficients of $\eta(24z)^5$: a Hecke-type identity at four primes, and a
+divisor-sum lift from four square classes whose quotients agree at the integers up to 25 prime
+to 6. The main theorem is stated at the end; the definitions it uses come first.
+-/
+
 namespace MetaMathlibExt
 namespace BuzzardEta
 open PowerSeries
@@ -373,6 +381,9 @@ private lemma powerCoeff (n : ℕ) (hn : n ≤ 2005) : PowerSeries.coeff n ((pen
   have z := h.trans (sub_dvd_pow_sub_pow (pentagonalSeries ℤ) (approx:PowerSeries ℤ) 5)
   have atN := PowerSeries.X_pow_dvd_iff.mp z n (by omega)
   rw [map_sub,←Polynomial.coe_pow,Polynomial.coeff_coe,raw] at atN; exact sub_eq_zero.mp atN
+/-- **Coefficients of the fifth eta power.** The coefficient of $q^n$ in
+$q^5\prod_{j\ge1}(1-q^{24j})^5$: zero unless $n\equiv5\pmod{24}$, and otherwise the coefficient of
+$q^{(n-5)/24}$ in the fifth power of Euler's pentagonal series. -/
 public def coefficient (n : ℕ) : ℤ := if n%24=5 then coeff ((n-5)/24) ((pentagonalSeries
     ℤ)^5) else 0
 private def a (n : ℕ) : ℤ := if n%24=5 then digit5 ((n-5)/24) else 0
@@ -380,16 +391,29 @@ private lemma eqA (n : ℕ) (h : n ≤ 48125) : coefficient n=a n := by
   unfold coefficient a; split
   · exact powerCoeff _ (by omega)
   · rfl
+/-- **The character $\chi(n)=(12/n)$**, as a Jacobi symbol. -/
 public def chi (n : ℕ) : ℤ := jacobiSym 12 n
+/-- **Hecke-type combination at $p^2$.** For a coefficient function $f$, an integer $p$ and an
+index $n$, the value $f(p^2n)+\chi(p)(n/p)\,p\,f(n)+p^3f(n/p^2)$; the last term is present only
+when $p^2\mid n$. -/
 public def hecke (f : ℕ → ℤ) (p n : ℕ) := f (p^2*n)+chi p*jacobiSym n p*p*f n+
     (if p^2∣n then (p:ℤ)^3*f (n/p^2) else 0)
+/-- **Divisor-sum lift.** For a coefficient function $f$, a square class $t$ and an index $n$, the
+sum $\sum_{d\mid n}\chi(d)(t/d)\,d\,f(t(n/d)^2)$ over the positive divisors $d$ of $n$. -/
 public def liftC (f : ℕ → ℤ) (t n : ℕ) := ∑ d ∈ (Finset.range (n+1)).filter (fun d => 0<d ∧ d∣n),
     chi d*jacobiSym t d*d*f (t*(n/d)^2)
+/-- The four primes $5,7,11,13$ used in the main theorem. -/
 public def primes : Fin 4 → ℕ := ![5,7,11,13]
+/-- The four values $-6,16,12,38$ paired with `primes` in the main theorem. -/
 public def eigen : Fin 4 → ℤ := ![-6,16,12,38]
+/-- The four square classes $t=5,29,53,77$. -/
 public def classes : Fin 4 → ℕ := ![5,29,53,77]
+/-- The four values $1,-5,5,10$ paired with `classes` in the main theorem. -/
 public def seeds : Fin 4 → ℤ := ![1,-5,5,10]
+/-- The nine integers $1,5,7,11,13,17,19,23,25$: those $1\le n\le25$ prime to $6$. -/
 public def indices : Fin 9 → ℕ := ![1,5,7,11,13,17,19,23,25]
+/-- The nine values $1,-6,16,12,38,126,-20,168,-89$ paired with `indices` in the main
+theorem. -/
 public def values : Fin 9 → ℤ := ![1,-6,16,12,38,126,-20,168,-89]
 private lemma heckeEq (i : Fin 4) (n : Fin 122) : hecke coefficient (primes i) n=eigen
     i*coefficient n := by
