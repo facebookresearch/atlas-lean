@@ -15,11 +15,19 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace BuzzardCycles
+/-- **The residue ring.** $\mathbb Z/4096$. -/
 public abbrev R := ZMod 4096
+/-- **The map.** $F(w)=w(4w+1)^2(4w-1)^{-4}$ in $\mathbb Z/4096$, with `⁻¹` the inverse in
+`ZMod`; the main theorem shows that $4w-1$ is always a unit. -/
 public def F (w : R) := w*(4*w+1)^2*((4*w-1)⁻¹)^4
+/-- **The coordinate $i_4$.** $i_4(w)=w(4w-1)^{-2}$ in $\mathbb Z/4096$. -/
 public def iFour (w : R) := w*((4*w-1)⁻¹)^2
+/-- **Orbit exponent.** $m=\min(12,3+2v)$, where $v=\log_2\gcd(w,4096)$ is the 2-adic valuation
+of $w$ capped at 12. -/
 public def exponent (w : R) := min 12 (3+2*(w.val.gcd 4096).log2)
+/-- **Orbit modulus.** $2^m$ for $m$ = `exponent w`. -/
 public def stride (w : R) := 2^(exponent w)
+/-- **Orbit length.** $2^{12-m}$ for $m$ = `exponent w`. -/
 public def length (w : R) := 2^(12-exponent w)
 private def addrPart0 : Array ℕ := #[0,1,2,3,4,5,6,7,8,1,9,3,10,5,11,7,12,1,13,3,14,5,15,7,16,
     1,17,3,18,5,19,7,20,1,2,3,21,
@@ -880,8 +888,14 @@ private def lengthsPart3 : Array ℕ := #[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
     1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
 private def lengths (n : ℕ) : ℕ := ((#[lengthsPart0,lengthsPart1,lengthsPart2,lengthsPart3] :
     Array (Array ℕ))[n/64]!).getD (n%64) 0
+/-- **Cycle representatives.** For each of the 252 cycle indices, a residue in that cycle, read
+from a table. -/
 public def root (i : Fin 252) := roots i.val
+/-- **Cycle lengths.** For each of the 252 cycle indices, a length read from a table; the main
+theorem shows `length w = size (cls w)`. -/
 public def size (i : Fin 252) := lengths i.val
+/-- **Cycle index.** The index of the cycle containing $w$, read from a table; the main theorem
+shows that two residues have the same index exactly when they lie in the same orbit. -/
 public def cls (w : R) := Fin.ofNat 252 (addr w.val)
 private def pt (i : Fin 252) (j : ℕ) : R := (points (start i.val+j%size i):ℕ)
 private lemma forR (P : R → Prop)
@@ -941,7 +955,9 @@ private lemma sameResidue (w y : R) : cls w=cls y ↔ w.val%stride w=y.val%strid
       i)*k.val:ℕ):R)=i) i ⟨_,bound⟩
     have a : root i+s*(y.val/s)=y.val := by rw [←hs,Nat.mod_add_div]
     change cls ((root i+s*(y.val/s):ℕ):R)=i at r; rw [a,ZMod.natCast_zmod_val] at r; exact r.symm
+/-- **Cycle lengths in the census.** $1,2,8,32,128,512$. -/
 public def periods : Fin 6 → ℕ := ![1,2,8,32,128,512]
+/-- **Cycle counts in the census.** $128,64,32,16,8,4$. -/
 public def counts : Fin 6 → ℕ := ![128,64,32,16,8,4]
 private lemma perm : Function.Bijective F := by
   apply (Finite.surjective_iff_bijective).mp; intro w; let i:=cls w; let k:=phase w.val
