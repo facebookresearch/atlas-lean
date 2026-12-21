@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/card-to-finset-queries-le.md"}], "id": "af_dbdfa3c0eecfcfc367aa1a92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Query.BundleQuery.card_toFinset_queries_le"}}]}

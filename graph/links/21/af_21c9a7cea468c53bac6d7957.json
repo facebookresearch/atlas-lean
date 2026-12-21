@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/fault-tolerance-and-threshold/symm.md"}], "id": "af_21c9a7cea468c53bac6d7957", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Quantum.CircuitLocations.Consecutive.symm"}}]}

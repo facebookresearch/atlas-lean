@@ -3,7 +3,8 @@
 **Reciprocal sums of shifted squares of the Fibonacci or Lucas polynomials, with the Catalan
 constant.** Let `x > 0`, let `g` be the Fibonacci polynomials `f_n` or the Lucas polynomials
 `l_n`, and let `C = g_1(x)^2 - g_0(x) g_2(x)` (`C = 1` for `f` and `C = -(x^2 + 4)` for `l`).
-For positive integers `k`, `p`, `r`, `t` with `t ≤ 2p` and `α = (x + √(x^2 + 4))/2`, the series
+For positive integers `k`, `p`, `t` with `t ≤ 2p`, any nonnegative integer `r`, and
+`α = (x + √(x^2 + 4))/2`, the series
 `∑_{n ≥ 0} (-1)^{tk} C f_r(x) f_{2pk}(x) / (g_{(2pn+p+t)k}(x)^2 - (-1)^{tk} C f_{pk}(x)^2)`
 converges to `g_{tk+r}(x)/g_{tk}(x) - α^r` (`HasSum`: the series is summable with this sum).
 The proof shows that `g_n(x) > 0` for `n ≥ 1`, factors each denominator as

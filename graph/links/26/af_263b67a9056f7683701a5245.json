@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/curve-similarity/solve.md"}], "id": "af_263b67a9056f7683701a5245", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.DiscreteFrechetDP.solve"}}]}

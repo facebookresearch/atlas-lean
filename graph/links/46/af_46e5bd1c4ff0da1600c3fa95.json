@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/presheaf-tensor-formulae/tensor-bifunctor.md"}], "id": "af_46e5bd1c4ff0da1600c3fa95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.tensorBifunctor"}}]}

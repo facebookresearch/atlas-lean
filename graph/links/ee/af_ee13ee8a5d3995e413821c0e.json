@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/pos-def-ridge.md"}], "id": "af_ee13ee8a5d3995e413821c0e", "object": [{"location": {"declaration": "Cslib.MachineLearning.LeastSquares.posDef_ridge"}}]}

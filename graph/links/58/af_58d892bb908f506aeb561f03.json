@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/odd-moment-bit-sampler/even-fibers.md"}], "id": "af_58d892bb908f506aeb561f03", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.OddMomentSampler.even_fibers"}}]}

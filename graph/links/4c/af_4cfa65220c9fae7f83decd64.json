@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/polynomials-over-finite-fields/permutation-polynomials/bijective-sum-pow-mul-pow-zmod.md"}], "id": "af_4cfa65220c9fae7f83decd64", "object": [{"location": {"declaration": "MathlibExt.Algebra.PermutationPolynomialsWanted.bijective_sum_pow_mul_pow_zmod"}}]}

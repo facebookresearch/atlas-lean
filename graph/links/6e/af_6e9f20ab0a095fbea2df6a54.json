@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/hilbert-90-and-galois-descent/galois-descent/finrank-invariants.md"}], "id": "af_6e9f20ab0a095fbea2df6a54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsGaloisGroup.finrank_invariants"}}]}

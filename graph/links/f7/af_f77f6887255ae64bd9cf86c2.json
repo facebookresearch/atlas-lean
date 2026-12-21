@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/free-bar-constructions-from-an-adjunction/free-right-module.md"}], "id": "af_f77f6887255ae64bd9cf86c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.freeRightModule"}}]}

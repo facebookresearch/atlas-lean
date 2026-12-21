@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homology-zero/zeroth-homotopy-coproduct-functor.md"}], "id": "af_f0dd4d4056ed2a3da2a9d72f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.zerothHomotopyCoproductFunctor"}}]}

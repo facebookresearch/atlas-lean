@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-in-semigroups/inverse-word-mul.md"}], "id": "af_1fa9018c5906cb12d679c842", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.InverseSemigroupPresentation.inverseWord_mul"}}]}

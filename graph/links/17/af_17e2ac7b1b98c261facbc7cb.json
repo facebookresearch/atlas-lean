@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/utility-increasing-differences.md"}], "id": "af_17e2ac7b1b98c261facbc7cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Screening.utility_increasingDifferences"}}]}

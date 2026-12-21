@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/metric-tensors-miller-indices-and-interplanar-sp/to-miller-bravais-dir-q-of-miller-bravai.md"}], "id": "af_60f678a5a74ba1e5697f08c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.toMillerBravaisDirQ_ofMillerBravaisDir"}}]}

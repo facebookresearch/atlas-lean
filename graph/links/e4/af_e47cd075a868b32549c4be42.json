@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/parent-before-child-decreasing-finish.md"}], "id": "af_e47cd075a868b32549c4be42", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.parent_before_child_decreasingFinish"}}]}

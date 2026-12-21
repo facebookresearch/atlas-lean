@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/verification-of-nash-equilibria/is-approx-nash-eq-true-iff.md"}], "id": "af_e5611ade454e7991da9a7822", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExplicitGame.isApproxNash_eq_true_iff"}}]}

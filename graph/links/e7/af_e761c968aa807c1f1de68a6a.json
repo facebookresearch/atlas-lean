@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/equalizers-kernels-and-images/iterated-coequalizer/fubini-iso.md"}], "id": "af_e761c968aa807c1f1de68a6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.IteratedCoequalizer.fubiniIso"}}]}

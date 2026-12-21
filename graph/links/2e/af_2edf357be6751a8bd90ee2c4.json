@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/blum-shub-smale-machine-execution/halting-domain.md"}], "id": "af_2edf357be6751a8bd90ee2c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BSS.Machine.haltingDomain"}}]}

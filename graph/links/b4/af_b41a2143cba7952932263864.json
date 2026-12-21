@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/map-points-functor-naturality-apply.md"}], "id": "af_b41a2143cba7952932263864", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommHopfAlgCat.Hom.mapPointsFunctor_naturality_apply"}}]}

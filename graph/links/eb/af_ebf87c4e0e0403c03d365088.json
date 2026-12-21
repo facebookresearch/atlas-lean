@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/lower-bound-spec.md"}], "id": "af_ebf87c4e0e0403c03d365088", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.SuffixArraySearch.lowerBound_spec"}}]}

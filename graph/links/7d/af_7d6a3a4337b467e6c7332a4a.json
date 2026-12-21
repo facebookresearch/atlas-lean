@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/choi-rank/choi-rank-kraus-fin-zero.md"}], "id": "af_7d6a3a4337b467e6c7332a4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.choiRank_kraus_fin_zero"}}]}

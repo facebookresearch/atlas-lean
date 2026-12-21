@@ -24,7 +24,7 @@ Validity $K_I \subseteq \mathrm{SA}_t(K)$ holds because every $x \in K \cap \{0,
 ## Proof depends on
 
 - [Sherali–Adams polyhedral lift-and-project hierarchy](sherali-adams-polyhedral-hierarchy.md)
-- [Sherali-Adams proof system](../../../Logic/proof-theory/algebraic-and-semialgebraic-proof-systems/semialgebraic-proof-systems/sherali-adams-proof-system.md)
+- [Sherali-Adams proof system](../../../Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/semialgebraic-proof-systems/sherali-adams-proof-system.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/three-sum-reductions/chan-he-modulus-choice.md"}], "id": "af_e2559af0c1bb92a341fa9e7d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ThreeSum.exists_hashing_modulus_two_stage"}}]}

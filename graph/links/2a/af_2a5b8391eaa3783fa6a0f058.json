@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/vertical-transmission-and-leaky-vaccination/r0-eq-ngm.md"}], "id": "af_2a5b8391eaa3783fa6a0f058", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.VerticalTransmissionLeakyVaccination.R0_eq_ngm"}}]}

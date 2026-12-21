@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/euler-method/exists-explicit-euler-local-truncation-e.md"}], "id": "af_800878120dba4ada9d5d83e2", "object": [{"location": {"declaration": "ODE.exists_explicitEuler_localTruncationError_le"}}]}

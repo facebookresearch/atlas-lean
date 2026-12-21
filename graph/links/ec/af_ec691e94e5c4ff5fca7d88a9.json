@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/process-streams-amount-flow-rates-and-compositio/balance-rescale-iff.md"}], "id": "af_ec691e94e5c4ff5fca7d88a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.Streams.StreamFlow.balance_rescale_iff"}}]}

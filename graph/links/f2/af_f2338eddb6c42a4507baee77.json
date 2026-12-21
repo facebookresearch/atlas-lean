@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/circle-product/is-closed-of-forall-top.md"}], "id": "af_f2338eddb6c42a4507baee77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Topology.CWComplex.isClosed_of_forall_top"}}]}

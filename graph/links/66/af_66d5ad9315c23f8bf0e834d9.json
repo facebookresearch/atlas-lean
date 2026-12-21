@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/bit-flip-and-shor-codes/shor-codeword-distance-three.md"}], "id": "af_66d5ad9315c23f8bf0e834d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ShorCodeWanted.shorCodeword_distance_three"}}]}

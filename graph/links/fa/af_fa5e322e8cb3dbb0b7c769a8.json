@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/strict-convex-on-saturating-iff.md"}], "id": "af_fa5e322e8cb3dbb0b7c769a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.strictConvexOn_saturating_iff"}}]}

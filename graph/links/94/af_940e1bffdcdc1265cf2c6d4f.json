@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/kolmogorov-sinai-entropy/ks-entropy-bernoulli-shift.md"}], "id": "af_940e1bffdcdc1265cf2c6d4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.KolmogorovSinaiWanted.ksEntropy_bernoulliShift"}}]}

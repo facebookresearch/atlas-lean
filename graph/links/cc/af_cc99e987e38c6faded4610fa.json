@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/zhang-rot-symmetry/zrs-rot-config-apply.md"}], "id": "af_cc99e987e38c6faded4610fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.zrs_rotConfig_apply"}}]}

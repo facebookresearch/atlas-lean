@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/function-space-mcmc/is-reversible-pcn-mh-kernel.md"}], "id": "af_0d97aa79b2e46e14fb902fa9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BayesianInverse.isReversible_pcn_mhKernel"}}]}

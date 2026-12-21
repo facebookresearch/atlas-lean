@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/bilinear-groups-and-pairing-based-assumptions/ddh2-advantage.md"}], "id": "af_390a9d89744fddbcc9bab3d5", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BilinearGroupData.ddh2Advantage"}}]}

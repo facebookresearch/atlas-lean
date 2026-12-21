@@ -20,8 +20,8 @@ where $J_1(z) := \int_{\sqrt{2}}^{z} \sqrt{t^2 - 2}\, dt = \frac{1}{2} z \sqrt{z
 
 ## Depends on
 
-- [Joint eigenvalue density of the Gaussian orthogonal and unitary ensembles](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/gaussian-ensembles-joint-eigenvalue-density.md): joint eigenvalue density of $\mathrm{GOE}^N$ with Vandermonde factor $\prod_{i<j}|\lambda_i - \lambda_j|$
-- [Semicircle distribution](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/semicircle-law.md): Wigner semicircle distribution
+- [Joint eigenvalue density of the Gaussian orthogonal and unitary ensembles](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/gaussian-ensembles-joint-eigenvalue-density.md): joint eigenvalue density of $\mathrm{GOE}^N$ with Vandermonde factor $\prod_{i<j}|\lambda_i - \lambda_j|$
+- [Semicircle distribution](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/semicircle-law.md): Wigner semicircle distribution
 - [Ben Arous–Guionnet large deviation principle](../../../Probability/large-deviations/ben-arous-guionnet-large-deviations/ben-arous-guionnet-ldp.md): Ben Arous–Guionnet large deviation principle for the empirical spectral measure
 - [The Ben Arous–Guionnet rate function](../../../Probability/large-deviations/ben-arous-guionnet-large-deviations/ben-arous-guionnet-rate.md): logarithmic-energy rate function of the Gaussian $\beta$-ensemble
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/two-to-two-games-and-grassmann-tests/label-cover-game.md"}], "id": "af_e156d1d305e45055f39a197b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.KeyTheorems.DToDGames.LabelCoverGame"}}]}

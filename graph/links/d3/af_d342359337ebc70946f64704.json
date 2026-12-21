@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/network-control-and-stability/contraction-and-entrainment/tendsto-matrix-measure.md"}], "id": "af_d342359337ebc70946f64704", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.Contraction.tendsto_matrixMeasure"}}]}

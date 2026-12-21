@@ -7,7 +7,7 @@ Kummer theory for the function field, as in Milne's proof, where the classes of 
 the connected coverings through Kummer extensions of degree $n$ and the classes of smaller order give
 coverings that are not connected, and through the Kummer sequence, as in Grothendieck's SGA 1, XI,
 §6, and Milne's *Lectures on Étale Cohomology*. Kummer theory for the function field is
-[Kummer theory for abelian extensions of exponent dividing n](../../../FieldTheory/galois-theory/kummer-theory.md).
+[Kummer theory for abelian extensions of exponent dividing n](../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/kummer-theory.md).
 
 - [Cyclic étale coverings and torsion line bundles](cyclic-etale-coverings-and-torsion-line-bundles.md)
 - [The Kummer sequence is exact on the étale site](kummer-sequence-is-exact.md)
