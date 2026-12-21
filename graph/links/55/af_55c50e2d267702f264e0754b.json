@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/algebraic/raw-inner-tmul-tmul.md"}], "id": "af_55c50e2d267702f264e0754b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.rawInner_tmul_tmul"}}]}

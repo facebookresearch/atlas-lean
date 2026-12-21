@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/detection-power-for-somatic-mutations/read-pair.md"}], "id": "af_7996be0ae50194d60a519d16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SomaticVariantLikelihood.ReadPair"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-of-equilibria/is-locally-asymptotically-stable-on-of-h.md"}], "id": "af_7dc1485d2fa9ca558ce86536", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.FixedPointStability.isLocallyAsymptoticallyStableOn_of_hasDerivAt"}}]}

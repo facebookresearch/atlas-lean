@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/marginal-vector-eq-table-marginal-vector.md"}], "id": "af_422726cd3580250832d39851", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.marginalVector_eq_tableMarginalVector"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/measurable-spaces/measurable-spaces-of-matrices/measurable-set-pos-def.md"}], "id": "af_f72043e51ba370a309f807c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Matrix.Measurable.measurableSet_posDef"}}]}

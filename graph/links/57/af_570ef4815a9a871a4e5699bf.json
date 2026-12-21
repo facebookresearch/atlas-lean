@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pasting-and-interchange/two-factor-naturality-pasting/two-factor-comparison-hom-vcomp.md"}], "id": "af_570ef4815a9a871a4e5699bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.twoFactorComparisonHom_vcomp"}}]}

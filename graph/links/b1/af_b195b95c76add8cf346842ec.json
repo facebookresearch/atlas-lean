@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/saddle-node-zeros.md"}], "id": "af_b195b95c76add8cf346842ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Calculus.FoldZeros.saddle_node_zeros"}}]}

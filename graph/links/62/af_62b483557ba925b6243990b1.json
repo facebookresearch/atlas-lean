@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/min-key.md"}], "id": "af_62b483557ba925b6243990b1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.DeleteBalanced.minKey"}}]}

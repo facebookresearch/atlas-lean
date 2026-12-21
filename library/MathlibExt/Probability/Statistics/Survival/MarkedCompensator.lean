@@ -33,9 +33,10 @@ random measure `A(t, ·)` on `E`, with `t ↦ A(t, B)` the compensator of `N(·,
 
 ## Hypotheses
 
-The filtration hypotheses are those of `ae_forall_eq_of_isCompensator_cadlag`: `hX`
-(`{X > s} ∈ ℱ s`), `hpast` (nothing is learned before exit) and `hfut` (nothing is learned after
-exit). Learning the mark at exit is allowed: `hpast` only constrains `{X > s}`. For each mark set
+The filtration hypotheses are those of `ae_forall_eq_of_isCompensator_cadlag`: `hpast` (nothing
+is learned before exit) and `hfut` (nothing is learned after exit); its third hypothesis `hX`
+(`{X > s} ∈ ℱ s`) follows from `hfut` with `B = Ω` and `t = s`, so the marked results here do not
+take it. Learning the mark at exit is allowed: `hpast` only constrains `{X > s}`. For each mark set
 the compensator is predictable, every path is right-continuous, almost every path is of finite
 variation and tends to `0` at `-∞`.
 
@@ -127,14 +128,13 @@ section Marked
 
 variable {ℱ : Filtration ℝ m0} {X : Ω → ℝ} {P : Measure Ω} [IsFiniteMeasure P]
 
-/-- **Marked compensators, countably many mark sets.** Under the single-jump hypotheses of
-`ae_forall_eq_of_isCompensator_cadlag`, let `A i` and `A' i` be predictable, càdlàg,
-finite-variation, normalized compensators of the same process `N i` for every index `i` of a
-countable type (for instance `N i t = 1{X ≤ t, J ∈ Bᵢ}` for countably many mark sets `Bᵢ`). Then
-almost surely `A i t = A' i t` for all `i` and all `t`. -/
+/-- **Marked compensators, countably many mark sets.** Under the single-jump hypotheses `hpast`
+and `hfut` of `ae_forall_eq_of_isCompensator_cadlag` (its `hX` follows from `hfut`), let `A i`
+and `A' i` be predictable, càdlàg, finite-variation, normalized compensators of the same process
+`N i` for every index `i` of a countable type (for instance `N i t = 1{X ≤ t, J ∈ Bᵢ}` for
+countably many mark sets `Bᵢ`). Then almost surely `A i t = A' i t` for all `i` and all `t`. -/
 theorem ae_forall_eq_of_isMarkedCompensator_cadlag {ι : Type*} [Countable ι]
     {N A A' : ι → ℝ → Ω → ℝ}
-    (hX : ∀ s, MeasurableSet[ℱ s] {ω | s < X ω})
     (hpast : ∀ s (B : Set Ω), MeasurableSet[ℱ s] B →
       B ∩ {ω | s < X ω} = ∅ ∨ {ω | s < X ω} ⊆ B)
     (hfut : ∀ s t (B : Set Ω), s ≤ t → MeasurableSet[ℱ t] B →
@@ -150,6 +150,10 @@ theorem ae_forall_eq_of_isMarkedCompensator_cadlag {ι : Type*} [Countable ι]
     (hAlim : ∀ i, ∀ᵐ ω ∂P, Tendsto (fun t => A i t ω) atBot (𝓝 0))
     (hA'lim : ∀ i, ∀ᵐ ω ∂P, Tendsto (fun t => A' i t ω) atBot (𝓝 0)) :
     ∀ᵐ ω ∂P, ∀ i t, A i t ω = A' i t ω := by
+  -- `{X > s} ∈ ℱ s`: take `B = Ω` and `t = s` in `hfut`, then complement.
+  have hX : ∀ s, MeasurableSet[ℱ s] {ω | s < X ω} := fun s => by
+    have h := (hfut s s Set.univ le_rfl MeasurableSet.univ).compl
+    simpa only [Set.univ_inter, compl_ofPred, not_le] using h
   rw [ae_all_iff]
   intro i
   exact ae_forall_eq_of_isCompensator_cadlag hX hpast hfut (hA i) (hA' i) (hApred i)
@@ -163,7 +167,6 @@ almost surely `A t ω = A' t ω` as measures, for every `t`. -/
 theorem ae_forall_eq_of_isMarkedCompensator_measure_cadlag {E : Type*} [mE : MeasurableSpace E]
     [MeasurableSpace.CountablyGenerated E] {N : Set E → ℝ → Ω → ℝ} {A A' : ℝ → Ω → Measure E}
     (hAfin : ∀ t ω, IsFiniteMeasure (A t ω)) (hA'fin : ∀ t ω, IsFiniteMeasure (A' t ω))
-    (hX : ∀ s, MeasurableSet[ℱ s] {ω | s < X ω})
     (hpast : ∀ s (B : Set Ω), MeasurableSet[ℱ s] B →
       B ∩ {ω | s < X ω} = ∅ ∨ {ω | s < X ω} ⊆ B)
     (hfut : ∀ s t (B : Set Ω), s ≤ t → MeasurableSet[ℱ t] B →
@@ -192,7 +195,7 @@ theorem ae_forall_eq_of_isMarkedCompensator_measure_cadlag {E : Type*} [mE : Mea
   have := hCc.to_subtype
   have h : ∀ᵐ ω ∂P, ∀ (B : C) t, (A t ω B).toReal = (A' t ω B).toReal :=
     ae_forall_eq_of_isMarkedCompensator_cadlag (N := fun B : C => N B)
-      (A := fun B t ω => (A t ω B).toReal) (A' := fun B t ω => (A' t ω B).toReal) hX hpast hfut
+      (A := fun B t ω => (A t ω B).toReal) (A' := fun B t ω => (A' t ω B).toReal) hpast hfut
       (fun B => hA B (hCm B B.2)) (fun B => hA' B (hCm B B.2))
       (fun B => hApred B (hCm B B.2)) (fun B => hA'pred B (hCm B B.2))
       (fun B => hAcont B (hCm B B.2)) (fun B => hA'cont B (hCm B B.2))
@@ -328,7 +331,7 @@ theorem ae_forall_eq_of_isMarkedCompensator_singleJump [MeasurableSingletonClass
   have hXle : ∀ s, MeasurableSet[singleJumpHistory hZ s] {ω | X ω ≤ s} := fun s => by
     have h := (hX s).compl
     simpa only [compl_ofPred, not_lt] using h
-  exact ae_forall_eq_of_isMarkedCompensator_measure_cadlag hAfin hA'fin hX
+  exact ae_forall_eq_of_isMarkedCompensator_measure_cadlag hAfin hA'fin
     (fun _ _ hB => singleJumpHistory_inter_or_subset hZ (fun u ω => (hZ0 u ω).2) hB)
     (fun _ _ _ _ hB => measurableSet_inter_le_singleJumpHistory hZ hfreeze hXle hB)
     hA hA' hApred hA'pred hAcont hA'cont hAfv hA'fv hAlim hA'lim

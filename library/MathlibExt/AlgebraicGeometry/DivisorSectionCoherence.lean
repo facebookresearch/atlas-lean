@@ -618,7 +618,7 @@ open MathlibExt.AlgebraicGeometry.DivisorNativeOperations
 
 /-- **Tensor products and pullbacks of line bundles with sections.** For a scheme $X$, let
 `DivisorObject X` be the groupoid of line bundles on $X$ with a section, with section-preserving
-isomorphisms (Borne–Vistoli, Definition 3.1). The data consist of: the facts that tensor products
+isomorphisms (Borne–Vistoli, Examples 2.5(a)). The data consist of: the facts that tensor products
 of such line bundles, and their pullbacks along morphisms of schemes, are line bundles, and that
 the canonical map from the pullback of the structure sheaf to the structure sheaf is an
 isomorphism (`Landing`); the facts that the unitors, symmetry and associator of tensor products of

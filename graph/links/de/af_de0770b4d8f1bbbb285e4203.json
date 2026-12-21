@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/delay-differential-equations/exists-is-delay-solution.md"}], "id": "af_de0770b4d8f1bbbb285e4203", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.DiscreteDelay.exists_isDelaySolution"}}]}

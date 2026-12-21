@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/phylogenetic-diversity/pd-game.md"}], "id": "af_2288ba68f6b942d291f57e5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.FairProportionShapley.pdGame"}}]}

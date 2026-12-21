@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/game-of-euclid/calkin-wilf-row-sub-mul.md"}], "id": "af_12939ee0b68323283bee9b3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.calkinWilfRow_sub_mul"}}]}

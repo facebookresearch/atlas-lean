@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/eqv-gen-ctl-step.md"}], "id": "af_b265e2b6f2dedfa897126768", "object": [{"location": {"declaration": "Cslib.Decidability.TMRewriting.eqvGen_ctlStep"}}]}

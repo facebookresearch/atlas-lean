@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/stable-matching-structure-and-polytopes/is-matching.md"}], "id": "af_52491ab86e2e4f0576f7aa07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.GraphTheory.HospitalsResidents.IsMatching"}}]}

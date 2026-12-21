@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/spectrum-of-rank-one-operators/spectrum-smul-right.md"}], "id": "af_9e25565618a92a95ff964fd1", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.RankOneSpectrum.spectrum_smulRight"}}]}

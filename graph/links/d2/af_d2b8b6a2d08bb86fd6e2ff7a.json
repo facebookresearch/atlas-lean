@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/positive-definiteness-of-schur-complements/schur-complement.md"}], "id": "af_d2b8b6a2d08bb86fd6e2ff7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.SchurStrictPositivity.schurComplement"}}]}

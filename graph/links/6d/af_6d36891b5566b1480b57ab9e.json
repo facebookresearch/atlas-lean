@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/linear-temporal-logic/satisfies-at-drop.md"}], "id": "af_6d36891b5566b1480b57ab9e", "object": [{"location": {"declaration": "Cslib.LTL.Word.satisfiesAt_drop"}}]}

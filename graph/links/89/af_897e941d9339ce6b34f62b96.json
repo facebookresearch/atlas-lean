@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/containments-between-time-and-space-classes/halt-time-lt-core-bound.md"}], "id": "af_897e941d9339ce6b34f62b96", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.haltTime_lt_coreBound"}}]}

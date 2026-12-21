@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/comparing-genome-segmentations/allocate-eq-none-iff.md"}], "id": "af_e97f8470d7d4a66d60fc22a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.HiCMultiReadAllocation.allocate_eq_none_iff"}}]}

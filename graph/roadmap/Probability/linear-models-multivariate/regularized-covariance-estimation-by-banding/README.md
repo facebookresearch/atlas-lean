@@ -16,5 +16,5 @@ When the dimension $p$ is comparable to or larger than the sample size $n$, the 
 - [Gaussian graphical models](../gaussian-graphical-models/README.md): structure in the inverse covariance, the other natural target of regularization.
 - [Matrix concentration inequalities](../../concentration-inequalities/matrix-concentration-inequalities/README.md): operator-norm deviation bounds for sums of random matrices.
 - [Sub-exponential variables and Bernstein's inequality](../../concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/README.md): the entrywise tail bounds used in the union bound.
-- [Operator norm of random matrices](../../high-dimensional-probability/operator-norm-of-random-matrices/README.md): the spectral norm of unstructured random matrices, the regime where the sample covariance fails.
+- [Operator norm of random matrices](../../high-dimensional-probability/random-matrices/operator-norm-of-random-matrices/README.md): the spectral norm of unstructured random matrices, the regime where the sample covariance fails.
 - [Schur test](../../../Analysis/operator-theory/integral-and-multiplication/schur-test/README.md): the operator-norm bound by row and column sums.

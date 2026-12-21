@@ -48,6 +48,8 @@ example :
   decide
 
 #print axioms measureReal_signedRankStatistic_eq
+open WantedExt.Probability.Statistics.WilcoxonSignedRankWanted in
+#print axioms measureReal_signedRankStatistic_eq_of_gaussian
 #print axioms map_coordinateSignFlip_eq
 #print axioms ae_nonzero_abs_injective
 #print axioms card_signedRankStatistic_signFlips

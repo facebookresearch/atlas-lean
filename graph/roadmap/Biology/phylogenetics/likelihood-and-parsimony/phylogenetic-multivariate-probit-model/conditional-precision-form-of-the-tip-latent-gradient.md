@@ -24,7 +24,7 @@ The identity is the coordinate form of the Gaussian conditional: with $\boldsymb
 
 Proof prerequisites:
 
-- [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
+- [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
 
 ## Sources
 

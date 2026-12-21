@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/search-problems-and-uninformed-search/best-first-eq-run.md"}], "id": "af_35c64c3d6c57f9e57cc70bfe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.DeterministicSearch.bestFirst_eq_run"}}]}

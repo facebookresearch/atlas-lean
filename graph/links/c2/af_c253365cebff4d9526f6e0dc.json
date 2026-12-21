@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/zhang-lower-bound/kzh-theta-real.md"}], "id": "af_c253365cebff4d9526f6e0dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.kzh_theta_real"}}]}

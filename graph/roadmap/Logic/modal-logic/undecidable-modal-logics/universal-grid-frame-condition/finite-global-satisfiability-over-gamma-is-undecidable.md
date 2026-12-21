@@ -23,7 +23,7 @@ The source's claims beyond the statement above. Theorem 5 of Michaliszyn, Otop a
 
 - [A domino system tiles some square torus exactly when τ and its domino formula are finitely globally satisfiable over Γ](torus-tilings-and-finite-global-models-over-gamma.md)
 - [The square-torus domino problem is undecidable](../elementary-modal-logics/square-torus-domino-problem-is-undecidable.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/cyclic-head-fixing/head-fixing-hom-injective.md"}], "id": "af_6078d613b17ce233b45a50e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.headFixingHom_injective"}}]}

@@ -24,8 +24,8 @@ that halts exactly on the yes instances of that question.
 
 - [Two one-way heads recognize valid accepting computations](two-head-automaton-for-valid-computations.md)
 - [When the language of valid accepting computations is context-free](context-free-valid-computations.md)
-- [The halting problem is not co-recognizable by multi-stack machines](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-co-recognizable-halting.md)
-- [Recognizability transfers along mapping reductions](../../../computability/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
+- [The halting problem is not co-recognizable by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-co-recognizable-halting.md)
+- [Recognizability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
 - [Finite languages are regular](../../../automata-and-formal-languages/regular-languages-and-finite-automata/finite-languages/of-finite.md)
 - [Regular languages over a finite alphabet are context-free](../../../automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/is-context-free.md)
 

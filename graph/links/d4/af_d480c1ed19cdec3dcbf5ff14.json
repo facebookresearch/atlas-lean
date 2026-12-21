@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/refinement/machine-behavior-image.md"}], "id": "af_d480c1ed19cdec3dcbf5ff14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.ForwardRefinement.machineBehavior_image"}}]}

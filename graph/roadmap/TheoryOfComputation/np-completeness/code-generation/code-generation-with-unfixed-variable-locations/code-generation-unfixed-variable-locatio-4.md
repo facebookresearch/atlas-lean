@@ -15,8 +15,8 @@ The proof has two independent parts: [CODE GENERATION WITH UNFIXED VARIABLE LOCA
 
 - [CODE GENERATION WITH UNFIXED VARIABLE LOCATIONS belongs to NP](code-generation-unfixed-variable-locatio-8.md)
 - [3SAT reduces to CODE GENERATION WITH UNFIXED VARIABLE LOCATIONS](sat3-dec-poly-many-one-red-code-generati.md)
-- [3SAT is NP-complete](../../satisfiability/3-satisfiability/sat3-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [3SAT is NP-complete](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

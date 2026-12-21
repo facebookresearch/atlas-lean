@@ -14,7 +14,7 @@ $[0,1]_{\mathrm{NM}}$ is the chain on $[0,1]$ with $n(x) = 1 - x$; its subalgebr
 
 ## Depends on
 
-- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 
 ## Proof depends on
 

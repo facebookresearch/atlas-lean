@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binomial-heap/singleton-2.md"}], "id": "af_7f9fde3a99f5eefc8bb4aaea", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinomialHeap.singleton"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/parallel-machine-scheduling/release-date.md"}], "id": "af_1e1b0bbcf5024e06c27b9acb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ParallelFixedMachinesReleaseDatesMakespan.releaseDate"}}]}

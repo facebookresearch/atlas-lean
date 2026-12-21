@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/relative/chain-functor.md"}], "id": "af_ce901f4c8288e0467c1f66a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "LocalCoefficientSystem.Relative.chainFunctor"}}]}

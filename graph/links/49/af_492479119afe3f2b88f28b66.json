@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/laws-of-large-numbers/russian-roulette-path-weights-and-masses/step-kernel.md"}], "id": "af_492479119afe3f2b88f28b66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RussianRoulette.stepKernel"}}]}

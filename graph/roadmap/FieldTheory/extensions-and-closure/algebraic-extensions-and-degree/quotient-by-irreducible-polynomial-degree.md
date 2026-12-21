@@ -6,7 +6,7 @@ $m$: $[F[X]/(f) : F] = m$.
 
 ## Depends on
 
-- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Degree of a field extension](degree-of-a-field-extension.md)
 

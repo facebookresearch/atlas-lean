@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/hilbert-s-inequality/integrable-on-ioi-hilbert-kernel-row.md"}], "id": "af_039cb762f2c11701efabe300", "object": [{"location": {"declaration": "MathlibExt.Analysis.Series.HilbertInequality.integrableOn_Ioi_hilbertKernelRow"}}]}

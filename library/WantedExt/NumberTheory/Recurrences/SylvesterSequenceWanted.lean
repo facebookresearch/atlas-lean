@@ -50,17 +50,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.Recurrences.SylvesterSequenceWanted
 
-/-- **Sylvester numbers next to perfect powers.** Let $(S_n)_{n \ge 0}$ be the Sylvester
-sequence, $S_0 = 2$ and $S_{n+1} = S_n^2 - S_n + 1$. For every $n$ other than $1$ and $2$ there
-are no natural numbers $a \ge 2$ and $m \ge 2$ with $S_n = a^m + 1$ or $S_n = a^m - 1$.
-
-Source: Abderrahim Makki Naciri, "A Note on Sylvester's Sequence", Proposition 3(b). -/
-theorem_wanted sylvester_ne_pow_add_or_sub_one
-    (n : ℕ) (hn1 : n ≠ 1) (hn2 : n ≠ 2) :
-    ¬ ∃ a m : ℕ, 2 ≤ a ∧ 2 ≤ m ∧
-      ((sylvesterNumber n : ℤ) = (a : ℤ) ^ m + 1 ∨
-        (sylvesterNumber n : ℤ) = (a : ℤ) ^ m - 1)
-
 /-- **Coprime solutions of $x^2 + 3 = 4y^n$.** For natural numbers $n$, $x$ and $y$, the
 conditions $n \ge 3$, $x \ge 1$, $y \ge 1$, $\gcd(x, y) = 1$ and $x^2 + 3 = 4y^n$ hold if and only
 if $n \ge 3$ and either $x = y = 1$ or $(n, x, y) = (3, 37, 7)$ (Luca–Tengely–Togbé).

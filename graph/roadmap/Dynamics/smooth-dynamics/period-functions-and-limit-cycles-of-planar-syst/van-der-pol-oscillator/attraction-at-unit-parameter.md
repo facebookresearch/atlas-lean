@@ -9,8 +9,8 @@ The initial state $(0,0)$ instead gives the stationary solution.
 ## Depends on
 
 - [Van der Pol equation in the phase plane](equation-in-the-phase-plane.md)
-- [Forward solution of an autonomous ODE](../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/is-forward-solution.md): the statement concerns the trajectory for increasing time from the prescribed state.
-- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md): $C$ is the image of a nonconstant periodic solution, not an equilibrium.
+- [Forward solution of an autonomous ODE](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/is-forward-solution.md): the statement concerns the trajectory for increasing time from the prescribed state.
+- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md): $C$ is the image of a nonconstant periodic solution, not an equilibrium.
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/round-cake/of-cut-interval.md"}], "id": "af_dcfba3ebb044d2a99f3eac34", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.RoundCake.Value.ofCutInterval"}}]}

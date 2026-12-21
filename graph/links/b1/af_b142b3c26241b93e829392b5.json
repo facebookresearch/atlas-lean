@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/counted-bottom-up-construction-of-a-binary-heap/timed-max-child.md"}], "id": "af_b142b3c26241b93e829392b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.timedMaxChild"}}]}

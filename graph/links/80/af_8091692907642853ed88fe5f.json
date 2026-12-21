@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/group-zero-cotangent-models/ideal-compatible.md"}], "id": "af_8091692907642853ed88fe5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GroupZeroCotangentModels.AugmentedMap.ideal_compatible"}}]}

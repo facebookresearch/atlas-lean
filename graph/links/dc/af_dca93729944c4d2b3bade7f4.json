@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/maximum-matchings-blossoms-and-gallai-edmonds/gallai-edmonds-structure-and-blossoms/odd-components-bound-matching-number.md"}], "id": "af_dca93729944c4d2b3bade7f4", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matching.GallaiEdmonds.tutteBerge_odd_le"}}]}

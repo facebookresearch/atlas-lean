@@ -270,9 +270,6 @@ theorem walkMax_append (u v : List ℝ) :
       rw [List.cons_append, walkMax_cons, ih, walkMax_cons, List.sum_cons, ← max_add_add_left,
         max_assoc, add_assoc]
 
-theorem lindley_concat (l : List ℝ) (a : ℝ) : lindley (l ++ [a]) = max 0 (lindley l + a) :=
-  ProbabilityTheory.ReflectedWalk.endpoint_concat l a
-
 /-- **Lindley duality**: the reflected walk after `n` steps, `Wₙ = max_{i ≤ n} (Sₙ - S_i)`, is the
 walk maximum of the time-reversed scores. -/
 theorem lindley_eq_walkMax_reverse (l : List ℝ) : lindley l = walkMax l.reverse :=

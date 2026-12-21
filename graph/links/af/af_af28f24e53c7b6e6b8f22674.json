@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/tannery-s-theorem/tendsto-sum-range-of-dominated-convergen.md"}], "id": "af_af28f24e53c7b6e6b8f22674", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Series.tendsto_sum_range_of_dominated_convergence"}}]}

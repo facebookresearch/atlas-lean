@@ -4,7 +4,7 @@ Let $\alpha$ be real, $(\mathcal{F}_t)_{t \ge 0}$ a filtration, $\mu$ a probabil
 
 $$b^{\mathrm{fix}}_\alpha(x) = \alpha x(1 - x) + x(1 - x)\,\frac{u_\alpha'(x)}{u_\alpha(x)} \quad (0 < x \le 1), \qquad b^{\mathrm{fix}}_\alpha(0) = 1,$$
 
-where $u_\alpha$ is [Kimura's fixation probability](../wright-fisher-diffusion/kimura-fixation.md) as a function; $b^{\mathrm{fix}}_\alpha$ is continuous on $[0, 1]$, since $u_\alpha(0) = 0 < u_\alpha'(0)$. Then for every twice continuously differentiable $f : \mathbb{R} \to \mathbb{R}$, the process
+where $u_\alpha$ is [Kimura's fixation probability](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md) as a function; $b^{\mathrm{fix}}_\alpha$ is continuous on $[0, 1]$, since $u_\alpha(0) = 0 < u_\alpha'(0)$. Then for every twice continuously differentiable $f : \mathbb{R} \to \mathbb{R}$, the process
 
 $$f(X_t) - f(X_0) - \int_0^t L^{\mathrm{fix}}_\alpha f(X_s)\, ds, \qquad L^{\mathrm{fix}}_\alpha f(x) = \tfrac12 x(1 - x) f''(x) + b^{\mathrm{fix}}_\alpha(x) f'(x),$$
 
@@ -14,18 +14,18 @@ is an $(\mathcal{F}_t)$-martingale under $\mathbb{Q}$: under the law conditioned
 
 - [Martingale problem for the Wright–Fisher diffusion](is-wright-fisher-solution.md)
 - [Kimura's fixation probability, process form](measure-real-fixation.md)
-- [Kimura's fixation probability](../wright-fisher-diffusion/kimura-fixation.md)
+- [Kimura's fixation probability](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md)
 
 ## Proof depends on
 
 - [Kimura's fixation probability is twice continuously differentiable](cont-diff-kimura-fixation.md)
-- [Kimura's fixation probability solves the backward equation](../wright-fisher-diffusion/generator-kimura-fixation.md)
-- [Derivative of Kimura's fixation probability at a point](../wright-fisher-diffusion/has-deriv-at-kimura-fixation.md)
+- [Kimura's fixation probability solves the backward equation](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator-kimura-fixation.md)
+- [Derivative of Kimura's fixation probability at a point](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/has-deriv-at-kimura-fixation.md)
 - [Positivity of Kimura's slope constant](kimura-slope-pos.md)
 - [Strict monotonicity of Kimura's fixation probability](strict-mono-kimura-fixation.md)
-- [Kimura's fixation probability vanishes at frequency zero](../wright-fisher-diffusion/kimura-fixation-zero-right.md)
-- [Kimura's fixation probability equals one at frequency one](../wright-fisher-diffusion/kimura-fixation-one-right.md)
-- [Neutral fixation probability equals the initial frequency](../wright-fisher-diffusion/kimura-fixation-neutral.md)
+- [Kimura's fixation probability vanishes at frequency zero](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-zero-right.md)
+- [Kimura's fixation probability equals one at frequency one](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-one-right.md)
+- [Neutral fixation probability equals the initial frequency](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-neutral.md)
 - [Absorption in finite time](ae-exists-absorbed.md)
 
 ## Proof sketch
@@ -34,7 +34,7 @@ Write $u = u_\alpha$. Since $u'(x) = K_\alpha e^{-2\alpha x}$ with $K_\alpha > 0
 
 ## Remarks
 
-This is the generator $\tfrac12 a f'' + (b + a h'/h) f'$ of the process conditioned to hit $1$ before $0$, with $a(x) = x(1 - x)$, $b(x) = \alpha x(1 - x)$ and $h = u_\alpha$, which Durrett obtains from the conditioned transition density $p_t(x, y) h(y)/h(x)$. The [localized h-transform](localized-h-transform-for-nonnegative-harmonic-h.md) reaches the conditioned law through tilts by positive extensions of $u_\alpha$, stopped before $X$ comes close to $0$, and adds that the conditioned process does not hit $0$. For $\alpha \ne 0$, $u_\alpha'(x)/u_\alpha(x) = 2\alpha e^{-2\alpha x}/(1 - e^{-2\alpha x})$, so $b^{\mathrm{fix}}_\alpha(x) = \alpha x(1 - x) \coth(\alpha x)$ on $(0, 1]$, which is even in $\alpha$; this is the drift used for the [conditional sojourn-time symmetry](../wright-fisher-diffusion/substitutions-and-frequency-spectrum-dynamics/deleterious-substitutions-and-sweeps/conditional-sojourn-symmetry-of-beneficial-and-deleterious-fixations.md) of semidominant fixations. The occupation times of $X$ under $\mathbb{Q}$ are given by [occupation times conditioned on fixation](occupation-times-conditioned-on-fixation.md).
+This is the generator $\tfrac12 a f'' + (b + a h'/h) f'$ of the process conditioned to hit $1$ before $0$, with $a(x) = x(1 - x)$, $b(x) = \alpha x(1 - x)$ and $h = u_\alpha$, which Durrett obtains from the conditioned transition density $p_t(x, y) h(y)/h(x)$. The [localized h-transform](localized-h-transform-for-nonnegative-harmonic-h.md) reaches the conditioned law through tilts by positive extensions of $u_\alpha$, stopped before $X$ comes close to $0$, and adds that the conditioned process does not hit $0$. For $\alpha \ne 0$, $u_\alpha'(x)/u_\alpha(x) = 2\alpha e^{-2\alpha x}/(1 - e^{-2\alpha x})$, so $b^{\mathrm{fix}}_\alpha(x) = \alpha x(1 - x) \coth(\alpha x)$ on $(0, 1]$, which is even in $\alpha$; this is the drift used for the [conditional sojourn-time symmetry](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/substitutions-and-frequency-spectrum-dynamics/deleterious-substitutions-and-sweeps/conditional-sojourn-symmetry-of-beneficial-and-deleterious-fixations.md) of semidominant fixations. The occupation times of $X$ under $\mathbb{Q}$ are given by [occupation times conditioned on fixation](occupation-times-conditioned-on-fixation.md).
 
 ## Sources
 

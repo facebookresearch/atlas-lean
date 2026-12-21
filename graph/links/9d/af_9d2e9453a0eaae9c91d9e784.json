@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/satisfiability/encode-system.md"}], "id": "af_9d2e9453a0eaae9c91d9e784", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.WordSystemToSingleEquationWanted.encodeSystem"}}]}

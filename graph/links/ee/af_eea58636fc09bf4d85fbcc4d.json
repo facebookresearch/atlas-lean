@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/closest-pair-of-points-problem/same-side-far.md"}], "id": "af_eea58636fc09bf4d85fbcc4d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.SameSideFar"}}]}

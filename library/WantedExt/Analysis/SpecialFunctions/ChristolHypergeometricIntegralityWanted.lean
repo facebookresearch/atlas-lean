@@ -77,22 +77,6 @@ public theorem_wanted christol_criterion (α β : Multiset ℚ)
         Nat.Coprime a (paramDenLcm α β) →
         ∀ x : ℝ, 0 ≤ christolXi α β a x
 
-/-- **Least rescaling, general form** (Delaygue–Rivoal–Roques,
-Theorem 4, first part).  If the parameters `α` and `β` are admissible
-and the series is `N`-integral, then for some positive integer `K`,
-the product `K * baseConstant α β` is the least positive good scaling: it makes every coefficient
-integral, and no smaller positive rational does.  In general `K`
-is not specified further; see `least_scaling_eq_baseConstant` for
-the case `K = 1`.
-
-Source: E. Delaygue, T. Rivoal, J. Roques, *On Dwork's `p`-adic
-formal congruences theorem and hypergeometric mirror maps*, Mem.
-Amer. Math. Soc. **246** (2017), no. 1163, Theorem 4. -/
-public theorem_wanted least_scaling_nat_mul_baseConstant (α β : Multiset ℚ)
-    (hα : AdmissibleParams α) (hβ : AdmissibleParams β) (hN : NIntegral α β) :
-    ∃ K : ℕ, 0 < K ∧ GoodScaling α β ((K : ℚ) * baseConstant α β) ∧
-      ∀ C : ℚ, 0 < C → GoodScaling α β C → (K : ℚ) * baseConstant α β ≤ C
-
 /-- **Least rescaling, exact form** (Delaygue–Rivoal–Roques,
 Theorem 4, second part).  If the admissible parameters `α` and `β`
 give an `N`-integral series, have the same cardinality and every

@@ -116,16 +116,19 @@ private lemma fibGapScale_separated {d : ℕ} (hd : d ∈ positiveFibonacciSet) 
     have hdist := one_sub_abs_goldenConj_pow_le_five_mul_abs_sub n z
     linarith only [hp, hdist]
 
-/-- **Two-colorings avoiding long $D$-progressions.** Let $D$ be a set of positive integers,
+/-- **Two-colorings avoiding long $D$-progressions.** Let $D$ be a set of natural numbers,
 let $\alpha$ be a real number and let $\varepsilon > 0$ be such that
 $\lVert \alpha d \rVert \ge \varepsilon$ for every $d \in D$, where $\lVert t \rVert$ denotes the
 distance from $t$ to the nearest integer. Then there is a $2$-coloring of the positive integers
 with no monochromatic $D$-arithmetic progression of length $\lceil 1/(2\varepsilon) \rceil + 1$.
 
+At $d = 0$ the separation condition would read $\varepsilon \le 0$, so it forces every element of
+$D$ to be positive, which the source assumes; this is derived here.
+
 Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
         Theorem 7. -/
 public theorem two_coloring_avoids_long_DAP (D : Set ℕ)
-    (hD : D ⊆ Set.Ioi 0) (α ε : ℝ) (hε : 0 < ε)
+    (α ε : ℝ) (hε : 0 < ε)
     (hsep : ∀ d ∈ D, ε ≤ |α * (d : ℝ) - round (α * (d : ℝ))|) :
     ∃ c : ℕ+ → Fin 2,
       ¬ ∃ x : Fin (Nat.ceil ((2 * ε)⁻¹) + 1) → ℕ+,
@@ -137,7 +140,10 @@ public theorem two_coloring_avoids_long_DAP (D : Set ℕ)
   rintro ⟨x, hmono, hap⟩
   obtain ⟨a, d, hd, hx⟩ := (isDAP_iff _ _ _).mp hap
   by_cases hd₀ : d = 0
-  · exact (Nat.ne_of_gt (hD hd)) hd₀
+  · subst hd₀
+    have h0 := hsep 0 hd
+    norm_num at h0
+    linarith only [hε, h0]
   have near (i j : Fin (m + 1)) : phase (x i) - phase (x j) < 1 / 2 := by
     have hc := hmono.color_eq i j
     dsimp only [color] at hc
@@ -205,13 +211,9 @@ public theorem fibonacci_two_coloring_avoids_six_term_AP :
     ∃ c : ℕ+ → Fin 2,
       ¬ ∃ x : Fin 6 → ℕ+,
         IsMonochromatic c x ∧ IsDAP positiveFibonacciSet 6 x := by
-  have hD : positiveFibonacciSet ⊆ Set.Ioi 0 := by
-    intro d hd
-    obtain ⟨j, hj, rfl⟩ := (mem_positiveFibonacciSet_iff d).mp hd
-    exact Nat.fib_pos.2 (by omega)
   have hceil : Nat.ceil ((2 * (1 / 10 : ℝ))⁻¹) = 5 := by
     rw [show (2 * (1 / 10 : ℝ))⁻¹ = ((5 : ℕ) : ℝ) by norm_num, Nat.ceil_natCast]
-  have h := two_coloring_avoids_long_DAP positiveFibonacciSet hD fibGapScale
+  have h := two_coloring_avoids_long_DAP positiveFibonacciSet fibGapScale
     (1 / 10) (by norm_num) (fun d hd => (fibGapScale_separated hd _).le)
   rwa [hceil] at h
 
@@ -293,7 +295,7 @@ public theorem fibonacci_gap_progressions_not_two_regular :
     exact (by norm_num : (1 / 8 : ℝ) ≤ 7 / 50).trans hlo.le
   have hceil : Nat.ceil ((2 * (1 / 8 : ℝ))⁻¹) = 4 := by
     rw [show (2 * (1 / 8 : ℝ))⁻¹ = ((4 : ℕ) : ℝ) by norm_num, Nat.ceil_natCast]
-  have h := two_coloring_avoids_long_DAP positiveFibonacciSet hD fibGapScale
+  have h := two_coloring_avoids_long_DAP positiveFibonacciSet fibGapScale
     (1 / 8) (by norm_num) hsep
   rw [hceil] at h
   obtain ⟨color, avoids⟩ := h
