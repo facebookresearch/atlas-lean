@@ -49,12 +49,8 @@ empirical frequency of degrees or the maximum degree.
 
 Source: the sequential LCD model, including its initial loop, is the base module
 `MathlibExt.GraphTheory.PreferentialAttachment`. We use `paDegree`, `paNextTarget_weights`
-and `paTargetHistory_transition` from that module. For contrast only, A. Frieze and
-M. Karoński, *Introduction to Random Graphs*,
-[§23.1, printed p. 517](https://www.math.cmu.edu/~af1p/Book.pdf#page=527), attach only to old
-vertices; their
-rule is not the one used here. The chord identification, finite laws and limits are
-derived here for the base model.
+and `paTargetHistory_transition` from that module. The chord identification, finite laws and
+limits are derived here for the base model.
 -/
 
 noncomputable section
