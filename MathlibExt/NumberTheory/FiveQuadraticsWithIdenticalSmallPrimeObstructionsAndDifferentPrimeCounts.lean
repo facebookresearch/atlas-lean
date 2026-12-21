@@ -264,9 +264,12 @@ Their first nonprime inputs are $16,40,0,1,1$. The polynomial with $A=41$ wins a
 heights among these five. The counts for 587 and 941 reverse order between 200 and 400.
 No asymptotic prime density is asserted.
 
-Source: Andrew Granville, [On the research contributions of Hugh C. Williams](https://dms.umontreal.ca/~andrew/PDF/HCWilliams.pdf#page=10),
-author manuscript p. 10, “Prime Producing Polynomials”. The five-way classification and
-finite counts are derived here. -/
+Source: Andrew Granville, *On the research contributions of Hugh C. Williams*, in *High Primes
+and Misdemeanours: Lectures in Honour of the 60th Birthday of Hugh Cowie Williams*, Fields Inst.
+Commun. 41, AMS, 2004, pp. 197–216, [DOI](https://doi.org/10.1090/fic/041/16), section “Prime
+Producing Polynomials”, p. 10 of the author's manuscript (not read; unverified). The section and
+page locator is not verified against this edition. The five-way classification and finite counts
+are derived here. -/
 public theorem
   five_quadratics_with_identical_small_prime_obstructions_and_different_prime_counts :
     let primes : Finset ℕ := { 3, 5, 7, 11, 13 }
