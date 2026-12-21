@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/shannon-capacity-of-a-graph/le-lovasz-theta-of-tendsto.md"}], "id": "af_06d15b13566c3f27c4b52b24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.LovaszTheta.le_lovaszTheta_of_tendsto"}}]}

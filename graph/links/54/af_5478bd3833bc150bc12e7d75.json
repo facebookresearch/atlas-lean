@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/global-constraint-propagation/grammar-and-sequence-constraints/complete.md"}], "id": "af_5478bd3833bc150bc12e7d75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GrammarConstraint.PartialDFA.complete"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/collisions-and-coupon-collection/coupon-first-repeat-last-missing/joint-moment.md"}], "id": "af_b11b53ed2d70e500ce047ca0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CouponFirstRepeatLastMissing.joint_moment"}}]}

@@ -31,7 +31,7 @@ g^3.$$
 - [Bost's lower bound for the Faltings height](../../../abelian-varieties/stable-faltings-height/bost-lower-bound.md),
   applied to the Jacobian: $h_{\mathrm{Fal}}(X) \ge -\frac{g}{2} \log(2\pi^2) \ge -g \log(2\pi)$
   (Lemma 2.4.4)
-- [The Jacobian has dimension equal to the genus](../../jacobians-of-curves/smooth-of-relative-dimension-genus.md),
+- [The Jacobian has dimension equal to the genus](../../jacobians-and-compactified-jacobians/jacobians-of-curves/smooth-of-relative-dimension-genus.md),
   so that Bost's bound applies with dimension $g$
 
 The other inputs are listed under Expansion.

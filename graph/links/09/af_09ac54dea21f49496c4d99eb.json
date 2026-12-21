@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/empirical-joint-laws-of-repeated-play/is-distribution-marginal.md"}], "id": "af_09ac54dea21f49496c4d99eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalJointLaw.isDistribution_marginal"}}]}

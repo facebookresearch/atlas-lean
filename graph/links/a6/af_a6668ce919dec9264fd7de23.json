@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/unique.md"}], "id": "af_a6668ce919dec9264fd7de23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.RealAlgebraicCode.Denotes.unique"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/control-flow-integrity/machine-semantics.md"}], "id": "af_5571ee128269e95b79cacdcc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ControlFlowIntegrity.MachineSemantics"}}]}

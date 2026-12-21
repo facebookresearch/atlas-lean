@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/adic-rational-ring-models/is-annular.md"}], "id": "af_bc0d7f7c8dde96dca6a8611a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.AdicRationalRingModels.IsAnnular"}}]}

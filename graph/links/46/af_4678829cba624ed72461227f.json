@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/colinear-matchings-and-ordered-jaccard-index/match-pairs.md"}], "id": "af_4678829cba624ed72461227f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.OrderedJaccard.matchPairs"}}]}

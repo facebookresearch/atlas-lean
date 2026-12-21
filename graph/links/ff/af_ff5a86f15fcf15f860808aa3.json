@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/virtual-classes/algebraic-moving-euler-models/weighted-euler.md"}], "id": "af_ff5a86f15fcf15f860808aa3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AlgebraicMovingEulerModels.weightedEuler"}}]}

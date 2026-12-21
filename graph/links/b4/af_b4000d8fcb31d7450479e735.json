@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/strategic-game/is-nash-iff-not-lt-update.md"}], "id": "af_b4000d8fcb31d7450479e735", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.isNash_iff_not_lt_update"}}]}

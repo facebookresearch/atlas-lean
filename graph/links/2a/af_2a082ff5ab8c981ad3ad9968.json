@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/quasi-coherent-sheaves/derived-coefficient-cech-models/limit-unit.md"}], "id": "af_2a082ff5ab8c981ad3ad9968", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedCoefficientCechModels.limitUnit"}}]}

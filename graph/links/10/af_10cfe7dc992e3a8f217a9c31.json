@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/bin-packing-heuristics-and-online-lower-bounds/packings-and-volume-bound.md"}], "id": "af_10cfe7dc992e3a8f217a9c31", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.BinPacking.packings_volume_bound"}}]}

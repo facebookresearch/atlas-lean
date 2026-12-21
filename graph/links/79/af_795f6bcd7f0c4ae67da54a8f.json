@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/computational-indistinguishability-of-ensembles/predicting-a-bit-from-a-distinguishing-test.md"}], "id": "af_795f6bcd7f0c4ae67da54a8f", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.hidden_bit_signed_gap_eq_prediction_bias"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/algorithm-analysis-models/gaussian-expected-cost.md"}], "id": "af_3342a3106e48b30d20e4e48f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SmoothedComplexity.gaussianExpectedCost"}}]}

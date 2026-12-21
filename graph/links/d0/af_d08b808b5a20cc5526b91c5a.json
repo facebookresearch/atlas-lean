@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/fixed-points-domain-theory/bounded-reachability-in-finite-relations/mem-reach-within-fin-succ.md"}], "id": "af_d08b808b5a20cc5526b91c5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Relation.mem_reachWithinFin_succ"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/crossover-law.md"}], "id": "af_9bd16067eb6b9ef08c312563", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.SingleCrossoverDiscrete.crossoverLaw"}}]}

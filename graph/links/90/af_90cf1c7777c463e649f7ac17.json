@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torsors-and-quotients/finite-invariant-quotients/spec-comap-mul.md"}], "id": "af_90cf1c7777c463e649f7ac17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.AffineInvariantQuotient.specComap_mul"}}]}

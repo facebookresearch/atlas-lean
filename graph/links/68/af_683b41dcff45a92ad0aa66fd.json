@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/differential-forms/normalized-relative-de-rham/raw-of-affine.md"}], "id": "af_683b41dcff45a92ad0aa66fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NormalizedRelativeDeRham.rawOfAffine"}}]}

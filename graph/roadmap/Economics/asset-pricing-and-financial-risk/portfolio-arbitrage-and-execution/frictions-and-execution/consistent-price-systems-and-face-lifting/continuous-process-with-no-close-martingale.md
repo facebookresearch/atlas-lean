@@ -1,6 +1,6 @@
 # A continuous process with no uniformly close martingale
 
-Let $W$ be a real [Brownian motion](../../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/ae-unbounded-at-top.md) with $W_0 = 0$, let $\tau = \inf\{u \ge 0 : W_u = 1\}$, and let $T = \pi/2$. Then $\tau < \infty$ almost surely, so the process
+Let $W$ be a real [Brownian motion](../../../../../Probability/stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/ae-unbounded-at-top.md) with $W_0 = 0$, let $\tau = \inf\{u \ge 0 : W_u = 1\}$, and let $T = \pi/2$. Then $\tau < \infty$ almost surely, so the process
 
 $$S_t = W_{(\tan t) \wedge \tau}, \quad t \in [0, \pi/2), \qquad S_{\pi/2} = 1,$$
 
@@ -8,13 +8,13 @@ has continuous paths almost surely. For any filtration to which $S$ is adapted, 
 
 ## Depends on
 
-- [Brownian motion is unbounded above and below at infinity](../../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/ae-unbounded-at-top.md)
+- [Brownian motion is unbounded above and below at infinity](../../../../../Probability/stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/ae-unbounded-at-top.md)
 - [Martingales, submartingales and supermartingales](../../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale.md)
 
 ## Proof depends on
 
-- [Brownian motion is unbounded above and below at infinity](../../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/ae-unbounded-at-top.md)
-- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Brownian motion is unbounded above and below at infinity](../../../../../Probability/stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/ae-unbounded-at-top.md)
+- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/find-subtree.md"}], "id": "af_7fe2b06dfe2919149c7c9ddb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.findSubtree"}}]}

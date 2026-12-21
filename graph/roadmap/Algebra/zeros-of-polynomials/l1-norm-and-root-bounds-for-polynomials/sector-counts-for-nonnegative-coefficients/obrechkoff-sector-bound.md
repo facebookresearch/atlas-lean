@@ -13,7 +13,7 @@ The sector is centered on the positive real axis and includes both boundary rays
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here with real coefficients and roots taken over $\mathbb C$.
-- [Principal argument](../../../../Analysis/special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-argument.md) defines the angle used to select nonzero roots.
+- [Principal argument](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/principal-argument.md) defines the angle used to select nonzero roots.
 - [Nonconstant complex polynomials have a root](../../real-rooted-polynomials/roots-ne-zero-of-nat-degree-pos.md) gives splitting into linear factors by iteration, and [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md) identifies the total multiplicity with $d$.
 
 ## Proof depends on

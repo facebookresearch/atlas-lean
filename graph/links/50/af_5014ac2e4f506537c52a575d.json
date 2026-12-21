@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/information-retrieval/idf-eq-zero-of-forall-mem.md"}], "id": "af_5014ac2e4f506537c52a575d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.Corpus.idf_eq_zero_of_forall_mem"}}]}

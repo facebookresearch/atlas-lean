@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/hoare-style-program-logics-and-verification-conditions/kleene-algebra-with-tests/test-mul-le-mul-test-iff.md"}], "id": "af_b1f0270d6c366d4b649884bc", "object": [{"location": {"declaration": "Cslib.RelationAlgebra.test_mul_le_mul_test_iff"}}]}

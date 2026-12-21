@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/meta-analysis/cochran-q-eq-sum-sq-sub.md"}], "id": "af_9111c38d4013ff24253774c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MetaAnalysis.cochranQ_eq_sum_sq_sub"}}]}

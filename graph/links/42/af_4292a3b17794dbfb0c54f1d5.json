@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/k-hler-differentials/kaehler-differential-plane-curve.md"}], "id": "af_4292a3b17794dbfb0c54f1d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.kaehlerDifferential_planeCurve"}}]}

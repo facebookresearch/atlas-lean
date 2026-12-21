@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/sum-range-drop/apply-eq-sub-mul-sum-range.md"}], "id": "af_48994385be094195ac32b56f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.apply_eq_sub_mul_sum_range"}}]}

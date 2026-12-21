@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/higher-order-sequences/k-generalized-fibonacci-numbers/fib-step-gf-quadruple-consecutive.md"}], "id": "af_4ed772e968485c6de229a176", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted.fibStepGF_quadruple_consecutive"}}]}

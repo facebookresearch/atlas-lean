@@ -10,7 +10,7 @@ Related reading: [Minimal polynomial of an algebraic element](../../algebraic-ex
 
 ## Statements
 
-- [Roots of the minimal polynomials suffice for a field embedding](roots-give-an-embedding.md)
+- [Roots of the minimal polynomials suffice for a field embedding](roots-give-an-embedding.md) — `Field.nonempty_algHom_of_exists_root`.
 - [Inclusion of minimal-polynomial sets gives an embedding](inclusion-of-minimal-polynomial-sets.md) — rewrites root existence in terms of minimal polynomials.
 - [Transferring polynomials with a root gives an embedding](inclusion-of-root-data.md) — expresses the embedding criterion using vanishing polynomials.
 - [An algebraic extension is determined by its set of minimal polynomials](equality-of-minimal-polynomial-sets.md) — turns the comparison into an isomorphism test.

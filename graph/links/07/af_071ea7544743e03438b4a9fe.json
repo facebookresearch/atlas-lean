@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/map-left/balanced-left-map-balanced-right-smul.md"}], "id": "af_071ea7544743e03438b4a9fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.balancedLeftMap_balancedRightSMul"}}]}

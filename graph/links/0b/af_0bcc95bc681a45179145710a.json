@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lp-spaces/dense-subspaces-of-lp-spaces/cutoff-approx-eq-zero-right.md"}], "id": "af_0bcc95bc681a45179145710a", "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.Function.VanishingEndpointsDenseLp.cutoffApprox_eq_zero_right"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/dpll-algorithm/a-deterministic-dpll-solver/search-depth.md"}], "id": "af_dcbf0cf7b4194bef9803d477", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.DPLL.FuelSufficesWanted.fuel_suffices"}}]}

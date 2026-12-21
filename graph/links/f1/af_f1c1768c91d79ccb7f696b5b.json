@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/traces-of-irreducible-quadratic-polynomials/sums-of-traces-of-irreducible-quadratics/is-homogeneous-quadrics-odd.md"}], "id": "af_f1c1768c91d79ccb7f696b5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PoonenCurve.isHomogeneous_quadricsOdd"}}]}

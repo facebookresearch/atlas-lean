@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/infinite-sum/first-projection-mul-infinity.md"}], "id": "af_b11bc7c927290ab2dc3fa60f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.firstProjection_mul_infinity"}}]}

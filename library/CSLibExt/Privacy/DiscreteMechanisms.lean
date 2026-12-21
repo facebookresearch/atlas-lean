@@ -164,9 +164,9 @@ theorem expZReal_pos {R : Type*} [Fintype R] [Nonempty R] (u : R → ℝ)
 noncomputable def expMech {R D : Type*} [Fintype R] [Nonempty R]
     (u : D → R → ℝ) (ε Δ : ℝ) (d : D) : PMF R :=
   PMF.ofFintype (fun r => ENNReal.ofReal (expMechProb ε Δ u d r)) (by
-    rw [← ENNReal.ofReal_sum_of_nonneg
-      (fun r _ => expMechProb_nonneg ε Δ u d r), sum_expMechProb,
-      ENNReal.ofReal_one])
+    rw [← ENNReal.ofReal_sum_of_nonneg (f := expMechProb ε Δ u d)
+      (fun _ _ => div_nonneg (Real.exp_pos _).le (sum_expMechWeight_pos ε Δ u d).le),
+      sum_expMechProb, ENNReal.ofReal_one])
 
 theorem expMech_apply {R D : Type*} [Fintype R] [Nonempty R] (u : D → R → ℝ)
     (ε Δ : ℝ) (d : D) (r : R) :

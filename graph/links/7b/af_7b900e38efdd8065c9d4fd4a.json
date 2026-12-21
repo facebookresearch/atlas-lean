@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/automata-on-infinite-trees/muller-rabin-streett-tree-equivalence.md"}], "id": "af_7b900e38efdd8065c9d4fd4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.TreeAutomataWanted.muller_rabin_streett_tree_wanted"}}]}
