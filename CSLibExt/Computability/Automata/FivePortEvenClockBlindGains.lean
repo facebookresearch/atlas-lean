@@ -15,12 +15,13 @@ import Mathlib.Tactic
 @[expose] public section
 namespace PortClock
 
-/-- **A pair readout combines the two complementary sign transports.**
-The two directed arcs have independent sign products with means $x,y$.
-Condition on their product being positive, so the signs agree. Each port
-then has an independent read gain, $g$ or $h$. Their off-diagonal readout
-is $gh(x+y)/(1+xy)$. Physical arc means in this model are strictly between
-zero and one. A zero-length arc has product one.
+/-- **Pair readout formula.** For real $g,h,x,y$ the readout is $gh(x+y)/(1+xy)$.
+
+Read probabilistically: if the two directed arcs have independent sign products with means
+$x,y$, one conditions on their product being positive, and each port has an independent read
+gain $g$ or $h$, then the off-diagonal readout is this value; the module proves statements about
+the formula, not this model. In that reading, arc means lie strictly between zero and one, and
+a zero-length arc has product one.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic transitions, pp. 3–4,
