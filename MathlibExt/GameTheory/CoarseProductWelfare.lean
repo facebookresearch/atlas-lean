@@ -82,12 +82,12 @@ theorem allowance {I J : Type*} [Fintype I] [Fintype J] (μ π w : I → J → �
       dsimp [m]; constructor <;> linarith [(box i j).1, (box i j).2]
     _ = _ := by simp_rw [← sum_mul]; ring
 
-/-- **The variation coefficient cannot be decreased.** Put equal probability on the two
-agreements of a binary coordination game. One player's sole rewarding outcome is first-first
-and the other's is second-second, each worth one. Switching permanently to the respective
-favorite is neutral for both under the joint law. Under the uniform product of its marginals,
-the same deviations each gain one quarter. The welfare span is one and total variation is one
-half, so the transfer bound is attained by a coarse equilibrium.
+/-- **A binary coordination example for the transfer bound.** Put equal probability $\mu$ on
+the two agreements of a binary coordination game. One player's sole rewarding outcome is
+first-first and the other's is second-second, each worth one. Under $\mu$, no fixed deviation
+gains for either player. Under the uniform law $\pi$, switching permanently to the respective
+favorite gains one quarter for each player. Half the total variation between $\mu$ and $\pi$
+is one half.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 7.2.1, p. 142, motivates coordination with
