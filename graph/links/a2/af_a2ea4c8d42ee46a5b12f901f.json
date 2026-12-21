@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/cross-monotonic-cost-sharing/order-prefix-zero.md"}], "id": "af_a2ea4c8d42ee46a5b12f901f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.orderPrefix_zero"}}]}

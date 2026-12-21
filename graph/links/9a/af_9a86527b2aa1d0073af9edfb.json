@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/functor-presentability/component-lift-unique.md"}], "id": "af_9a86527b2aa1d0073af9edfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.FunctorPresentability.componentLift_unique"}}]}

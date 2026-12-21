@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/eilenberg-moore-adjoint-triple/emadjoint-triple.md"}], "id": "af_598e44421a2f0c863de8589c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.EMAdjointTriple"}}]}

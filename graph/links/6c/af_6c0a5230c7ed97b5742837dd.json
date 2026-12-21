@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/perfect-torsion-determinants/torsion-presentation.md"}], "id": "af_6c0a5230c7ed97b5742837dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.PerfectTorsionDeterminants.TorsionPresentation"}}]}

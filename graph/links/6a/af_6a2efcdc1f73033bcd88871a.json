@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regret-and-empirical-equilibria/expect-product-dist-dirac-play.md"}], "id": "af_6a2efcdc1f73033bcd88871a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalDeviations.expect_productDist_diracPlay"}}]}

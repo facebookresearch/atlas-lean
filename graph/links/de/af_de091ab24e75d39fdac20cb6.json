@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/kinetic-proofreading/two-stage-error-fraction.md"}], "id": "af_de091ab24e75d39fdac20cb6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.Biophysics.KineticProofreadingWanted.twoStage_errorFraction"}}]}

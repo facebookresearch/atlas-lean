@@ -16,7 +16,7 @@ Equivalently, the mod-$\ell$ Galois cohomology ring $H^*(G_F, \mu_\ell^{\otimes 
 
 - [Galois symbol (norm-residue homomorphism) $K_n^M(F)/m \to H^n(G_F, \mu_m^{\otimes n})$](galois-symbol-and-norm-residue-homomorphism.md)
 - [Merkurjev–Suslin theorem ($n = 2$ norm-residue isomorphism)](merkurjev-suslin-theorem.md)
-- [Cohomological dimension of a field and the multiplicative group](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/cohomological-dimension-of-fields.md)
+- [Cohomological dimension of a field and the multiplicative group](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/cohomological-dimension-of-fields.md)
 
 ## Proof depends on
 

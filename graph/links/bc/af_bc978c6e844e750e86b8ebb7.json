@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/hilbert-schmidt-operators/is-compact-operator-rank-one.md"}], "id": "af_bc978c6e844e750e86b8ebb7", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HilbertSchmidt.isCompactOperator_rankOne"}}]}

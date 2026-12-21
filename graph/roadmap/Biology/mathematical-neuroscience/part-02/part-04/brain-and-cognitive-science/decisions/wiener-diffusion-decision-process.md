@@ -38,7 +38,7 @@ variance $s^2 h$; $s$ is the within-trial noise standard deviation per square ro
 
 ## Remarks
 
-The source's claims beyond the statement above. Ratcliff and Tuerlinckx (2002), “The Diffusion Model”: “We fixed *s* at 0.1”. Ratcliff and McKoon (2008), §2, on the scale *s*: “if it were doubled, other parameters could be multiplied or divided by two to produce exactly the same fits of the model to data”.
+The source's claims beyond the statement above. Ratcliff and Tuerlinckx (2002), “The Diffusion Model”: they set *s* to 0.1. Ratcliff and McKoon (2008), §2, on the scale *s*: were *s* doubled, rescaling the other parameters by a factor of two, up or down, would let the model fit the data exactly as before.
 
 ## Sources
 

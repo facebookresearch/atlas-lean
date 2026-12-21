@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/anytime-online-gradient-descent/ogd-telescope-le.md"}], "id": "af_4df86062ff7a9f9813273267", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.OnlineGradientDescentAnytime.ogd_telescope_le"}}]}

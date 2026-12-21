@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/sseno-inst.md"}], "id": "af_e6b8be54e41a38d6213ed8c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SmallSetExpansionWanted.SSENoInst"}}]}

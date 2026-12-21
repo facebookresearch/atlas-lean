@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/bochner-riesz-critical-exponent3-d/valid-order.md"}], "id": "af_b00196db57db5c94362718cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.BochnerRieszCriticalExponent3DWanted.ValidOrder"}}]}

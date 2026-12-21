@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/string-matching-problem/exists-match-at-iff-is-infix.md"}], "id": "af_9a5dd792e7b35680d0c6b4ab", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.exists_matchAt_iff_isInfix"}}]}

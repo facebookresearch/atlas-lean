@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/boyer-moore-string-search-algorithm/preprocess-full-match.md"}], "id": "af_0421396e6bc2adf9867f790c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.BoyerMoore.preprocess_fullMatch"}}]}

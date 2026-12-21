@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/radix-trie/append-drop-common-prefix-left.md"}], "id": "af_0e4de08f023c4a81bc325b49", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RadixTrie.append_drop_commonPrefix_left"}}]}

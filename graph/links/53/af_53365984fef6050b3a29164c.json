@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-best-response-to-belief-of-refl-trans.md"}], "id": "af_53365984fef6050b3a29164c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.isBestResponseToBelief_of_reflTransGen"}}]}

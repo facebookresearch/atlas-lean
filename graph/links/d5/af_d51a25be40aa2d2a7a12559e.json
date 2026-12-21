@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/lp-based-approximation/rounding-step-ret.md"}], "id": "af_d51a25be40aa2d2a7a12559e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Approximation.SetCoverDeterministicRounding.roundingStep_ret"}}]}

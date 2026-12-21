@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/numerical-range-and-numerical-radius/norm-normalize.md"}], "id": "af_a58e39280342eef6117276b1", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.NumericalRadius.norm_normalize"}}]}

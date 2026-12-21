@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/critical-point-of-the-random-cluster-model/zhang-s-argument-with-harris-inequality/zih-right-arm-approx.md"}], "id": "af_c49161cff0464151d4c5f212", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.zih_RightArmApprox"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/triangle-geometry/extremal-points-and-inequalities/vertex-distance-sum.md"}], "id": "af_d0057abbd53f7c0d72f4e600", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Affine.Simplex.vertexDistanceSum"}}]}

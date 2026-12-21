@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/depth-separation-and-multivariate-expressivity/deep-relu-linear-region-upper-bound.md"}], "id": "af_6eee0cee55c945d54cb71120", "object": [{"location": {"declaration": "Cslib.MachineLearning.DepthSeparationPieces.relu_linear_regions_le"}}]}

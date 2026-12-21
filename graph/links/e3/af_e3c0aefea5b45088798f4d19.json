@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-09/if-e.md"}], "id": "af_e3c0aefea5b45088798f4d19", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.HamVerify.ifE"}}]}

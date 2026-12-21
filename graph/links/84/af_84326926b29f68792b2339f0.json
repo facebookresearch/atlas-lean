@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/terrain-guarding/terrain-guarding-dec.md"}], "id": "af_84326926b29f68792b2339f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TerrainGuarding.terrainGuardingDec"}}]}

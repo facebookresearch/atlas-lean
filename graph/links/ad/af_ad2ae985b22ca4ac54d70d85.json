@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/canonical-optimal-rule-of-dual-at-q.md"}], "id": "af_ad2ae985b22ca4ac54d70d85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerDuals.canonical_optimalRule_of_dualAtQ"}}]}

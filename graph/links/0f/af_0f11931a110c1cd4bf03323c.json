@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/inner-gram-schmidt-eq-norm-sq.md"}], "id": "af_0f11931a110c1cd4bf03323c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.QR.inner_gramSchmidt_eq_norm_sq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/sheaf-kernel-completion-maps/ideal-sheaf-power.md"}], "id": "af_1fcb015a5b11aeffb321e206", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.SheafKernelCompletionMaps.idealSheafPower"}}]}

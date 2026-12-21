@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/adaboost/margin-err-le.md"}], "id": "af_bcc29fbe1e6e5f7519c74d40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.AdaBoost.marginErr_le"}}]}

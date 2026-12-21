@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/ideal-class-group/coprime-class-eq-of-sub-mem.md"}], "id": "af_c6987aa589a491fd2ddf7b00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.coprimeClass_eq_of_sub_mem"}}]}

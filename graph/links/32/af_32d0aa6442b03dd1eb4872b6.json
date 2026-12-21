@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/exposure-mappings-and-the-horvitz-thompson-expos/exposure-sufficiency.md"}], "id": "af_32d0aa6442b03dd1eb4872b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.ExposureSufficiency"}}]}

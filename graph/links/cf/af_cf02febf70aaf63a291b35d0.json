@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/viterbi.md"}], "id": "af_cf02febf70aaf63a291b35d0", "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.PairHMM.viterbi"}}]}

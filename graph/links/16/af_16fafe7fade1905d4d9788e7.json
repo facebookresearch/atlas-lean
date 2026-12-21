@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/selkov-glycolytic-oscillator/is-forward-solution.md"}], "id": "af_16fafe7fade1905d4d9788e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SelkovUnboundedOscillationsWanted.IsForwardSolution"}}]}

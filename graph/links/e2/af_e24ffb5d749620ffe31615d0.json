@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/lifting-kernels-from-the-essential-image-of-an-a/is-colimit.md"}], "id": "af_e24ffb5d749620ffe31615d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.KernelLift.isColimit"}}]}

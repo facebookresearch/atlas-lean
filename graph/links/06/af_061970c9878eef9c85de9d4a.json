@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/sw-cell-score-eq.md"}], "id": "af_061970c9878eef9c85de9d4a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.swCellScore_eq"}}]}

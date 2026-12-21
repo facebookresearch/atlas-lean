@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/covering-systems/minimum-modulus-of-covering-systems/test-bit-periodic-mask.md"}], "id": "af_a30b7ffddda3aa5259c5adae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.TrifonovCovering.testBit_periodicMask"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/mean-waiting-times/mean-waiting-time-zero-hazard.md"}], "id": "af_41e713e38fba8b14d8b50ec1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.meanWaitingTime_zero_hazard"}}]}

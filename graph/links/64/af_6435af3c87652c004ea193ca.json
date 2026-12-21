@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-subdivision/eval-mem-icc-of-bernstein-expansion-box.md"}], "id": "af_6435af3c87652c004ea193ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.eval_mem_Icc_of_bernsteinExpansion_box"}}]}

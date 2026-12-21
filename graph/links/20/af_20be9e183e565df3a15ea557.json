@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/insertion-sort/insertion-sort-eq-insertion-sort-m.md"}], "id": "af_20be9e183e565df3a15ea557", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.insertionSort_eq_insertionSortM"}}]}

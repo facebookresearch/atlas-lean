@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/compactness-of-forbidden-families/le-edge-count-star-graph.md"}], "id": "af_f2a875aee1d59e3bfc77b980", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem180Wanted.le_edgeCount_starGraph"}}]}

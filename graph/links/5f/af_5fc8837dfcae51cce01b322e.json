@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/switching-cost-policy-regret/path-external-regret.md"}], "id": "af_5fc8837dfcae51cce01b322e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.pathExternalRegret"}}]}

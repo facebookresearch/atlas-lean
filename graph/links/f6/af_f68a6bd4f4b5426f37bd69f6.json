@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/origin-relabeling-through-policy-and-scan-evalua/mirror-merge-at-result.md"}], "id": "af_f68a6bd4f4b5426f37bd69f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mirrorMergeAtResult"}}]}

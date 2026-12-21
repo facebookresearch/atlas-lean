@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/hypothesis-testing-hashing-and-typicality/pairwise-error-le.md"}], "id": "af_a7a6d33e25faffe099c89c44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.pairwise_error_le"}}]}

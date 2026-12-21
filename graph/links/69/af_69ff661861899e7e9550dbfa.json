@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/branching-process-approximation-of-early-epidemi/contact-tracing-with-delay/event.md"}], "id": "af_69ff661861899e7e9550dbfa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TracingDelayWanted.Event"}}]}

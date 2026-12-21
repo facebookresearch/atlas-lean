@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/karatsuba-algorithm/karatsuba-time-le.md"}], "id": "af_888ddea521e659694bc91293", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.karatsuba_time_le"}}]}

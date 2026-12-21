@@ -22,11 +22,11 @@ where $x^R$ is the reversal of $x$ and $\diamond, \diamond', @, \#$ are new lett
 
 Statement prerequisites:
 
-- [Deterministic pushdown automaton](../../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/deterministic-context-free-languages/is-deterministic.md)
-- [Pushdown automaton](../../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/pushdown-automata/pda.md)
-- [Finitely supported pushdown automata](../../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/pushdown-automata/finitely-supported.md)
-- [Initial configuration of a pushdown automaton](../../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/pushdown-automata/init-config.md)
-- [Multi-step computation of a pushdown automaton](../../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/pushdown-automata/derives.md)
+- [Deterministic pushdown automaton](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/deterministic-context-free-languages/is-deterministic.md)
+- [Pushdown automaton](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/pda.md)
+- [Finitely supported pushdown automata](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/finitely-supported.md)
+- [Initial configuration of a pushdown automaton](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/init-config.md)
+- [Multi-step computation of a pushdown automaton](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/derives.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 Proof prerequisites:

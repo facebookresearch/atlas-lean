@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/intuitionistic-many-valued-and-substructural-logics/propositional-calculi-with-modus-ponens-and-subs/subst-imp.md"}], "id": "af_41e99dba600efafb38b247da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PropositionalCalculus.subst_imp"}}]}

@@ -36,13 +36,13 @@ Since $\gcd(1681, 144) = \gcd(41^2, 12^2) = 1$, $x(2P)$ is not an integer. By Na
 
 - [Mordell–Weil rank of an elliptic curve](../../mordell-weil-rank-of-an-elliptic-curve.md), for $\operatorname{rk} E_5(\mathbb{Q}) \ge 1$
 - [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for the root number $w(E_5) = -1$ and vanishing of $L(E_5, 1)$
-- [Congruent number: a positive integer that is the area of a right triangle with rational sides](../../../../AlgebraicGeometry/elliptic-curves/congruent-number.md), for the notion of a congruent number
+- [Congruent number: a positive integer that is the area of a right triangle with rational sides](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/congruent-number.md), for the notion of a congruent number
 
 ## Proof depends on
 
 - [Nagell–Lutz: y^2 divides 4A^3 + 27B^2](../mordell-weil-and-descent/nagell-lutz-discriminant-divisibility.md), for the Nagell–Lutz criterion excluding non-integral torsion points
 - [Nagell–Lutz integrality](../../../diophantine-equations/higher-degree-equations/generalized-fruit-equation/short-weierstrass-torsion-integral.md), for the integrality clause applied to $2P$
-- [A positive integer n is congruent iff the curve y^2 = x^3 − n^2 x has a rational point with y ≠ 0](../../../../AlgebraicGeometry/elliptic-curves/congruent-number-elliptic-curve.md), converting $P = (-4, 6)$ to the right triangle $(3/2, 20/3, 41/6)$
+- [A positive integer n is congruent iff the curve y^2 = x^3 − n^2 x has a rational point with y ≠ 0](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/congruent-number-elliptic-curve.md), converting $P = (-4, 6)$ to the right triangle $(3/2, 20/3, 41/6)$
 - [Gross–Zagier–Kolyvagin, rank-one implication](../../rank-eq-one-of-simple-zero-l-series.md), linking $L(E_5, 1) = 0, L'(E_5, 1) \ne 0$ to $\operatorname{rk} E_5(\mathbb{Q}) = 1$
 
 ## Sources

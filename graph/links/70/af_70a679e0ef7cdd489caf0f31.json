@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/optimal-robust-and-adaptive-control/dissipation-matrix.md"}], "id": "af_70a679e0ef7cdd489caf0f31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.StateSpaceCoeffs.dissipationMatrix"}}]}
