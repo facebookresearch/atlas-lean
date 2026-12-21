@@ -36,3 +36,8 @@ Block-correlation indel distances, taxon-deletion heredity, concatenated maximum
 - [Three Three](three-three.md)
 - [Informative probabilities](informative-probabilities.md)
 - [Expected Gap sub linear is Big O](expected-gap-sub-linear-is-big-o.md)
+- [Is Sparse](is-sparse.md)
+- [Profile](profile.md)
+- [Profile separation](profile-separation.md)
+- [Statistic](statistic.md)
+- [Cond Exp statistic](cond-exp-statistic.md)
