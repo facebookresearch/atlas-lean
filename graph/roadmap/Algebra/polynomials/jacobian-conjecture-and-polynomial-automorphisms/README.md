@@ -1,5 +1,6 @@
 # Jacobian conjecture and polynomial automorphisms
 
+- [Jacobian minors and square-free elements](jacobian-minors-and-square-free-elements/README.md)
 - [Jacobian determinant of a polynomial endomorphism](jacobian-det.md)
 - [Polynomial quasi-translations](polynomial-quasi-translations/README.md)
 - [Stabilizers of Shamsuddin derivations](stabilizers-of-shamsuddin-derivations/README.md)
