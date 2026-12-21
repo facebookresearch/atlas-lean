@@ -37,13 +37,10 @@ draft, §7.4.3, Lemma 7.14, pp. 124–125, <https://theory.cs.princeton.edu/comp
 The source treats biased-coin simulation. Defined here. -/
 def mixed (B : Nat) (xs : List Nat) := xs.countP (fun x => decide (0<x ∧ x<B))
 
-/-- **The same initial-interval ticket assignment minimizes the frontier at every depth.**
-For any positive block capacity and sufficient space, its block occupancies sum to the
-required success mass and have at most one mixed block, exactly when that mass is not a
-multiple of the capacity. Every competing list of valid occupancies with that mass has
-at least as many mixed blocks. Entry $i$ is determined by the initial interval alone.
-For $2^d$ prefix blocks of capacity $2^r$ this gives the minimum unresolved probability
-as the minimum count divided by $2^d$, simultaneously for all splits of the bit budget.
+/-- **The initial-interval occupancies minimize the number of mixed blocks.**
+For $0 < B$ and $m \le nB$, `fill B n m` has length $n$, sum $m$ and entry $i$ equal to
+$\min(B, m - iB)$; it has no mixed entry when $B \mid m$ and exactly one otherwise; and every
+list of $n$ entries, each at most $B$, with sum $m$ has at least as many mixed entries.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.4.3, Lemma 7.14, pp. 124–125, <https://theory.cs.princeton.edu/complexity/book.pdf>.
