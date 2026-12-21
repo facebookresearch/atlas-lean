@@ -24,9 +24,7 @@ positions zero and $n+1$. A revision either keeps the queue or transposes two
 neighboring positions. Only the two distinguished positions need recording. The
 exchange budget applies to each realized queue, not just on average across a lottery.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares alternative
-actions. The queue restrictions are defined here. -/
+Source: The queue restrictions are defined here. -/
 inductive reachable (n : ℕ) : ℕ → ℕ → ℕ → Prop
   | initial : reachable n 0 0 (n + 1)
   | keep {t i j} : reachable n t i j → reachable n (t + 1) i j
@@ -45,9 +43,7 @@ At $n$ exchanges its least worst expected regret is $ns+3$; at $n+1$ it is $ns+3
 The first is attained without reversing the two distinguished jobs. The second is
 attained by a fair lottery on two queues differing by their adjacent transposition.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, concerns comparisons
-of alternatives. The robust queue frontier at the two budgets is derived here. -/
+Source: The model and the robust queue frontier at the two budgets are derived here. -/
 theorem critical (n : ℕ) (s : ℝ) (size : 0 < s) :
     let old := fun i j : ℕ =>
       s * ((i + (n + 1 - j) - (if j < i then 2 else 0) : ℕ) : ℝ) + (if j < i then 3 else 0)
