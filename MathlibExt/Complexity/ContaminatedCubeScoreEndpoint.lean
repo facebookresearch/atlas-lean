@@ -20,8 +20,10 @@ open scoped BigOperators
 Let $p$ be observed masses on a finite cube, of total one, and let $0<h\le1$ be the retained
 mass. A clean submass $q$ satisfies $0\le q\le p$ and sums to $h$. For any real score $s$
 the largest retained score sum is the minimum over $t$ of $ht+\sum_x p_x(s_x-t)_+$.
-A maximizing submass retains everything strictly above a suitable cutoff and nothing strictly
-below; mass at the cutoff fills the remaining budget. Divide by $h$ for the clean mean.
+There is a minimizing threshold $t$ such that a feasible $q$ maximizes the score sum if and
+only if $q_x=p_x$ whenever $s_x>t$ and $q_x=0$ whenever $s_x<t$. On the ties $s_x=t$, any
+allocation respecting the bounds and the remaining mass is optimal. Divide by $h$ for the
+clean mean.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 1.20 and Fact 1.21, p. 29, explain cube densities and
