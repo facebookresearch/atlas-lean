@@ -6,7 +6,7 @@ Let $R$ be a commutative ring with identity and $r\in R$. If $S$ is a localizati
 
 Imposing $rU=1$ forces $U$ to serve as the inverse. So a ring map out of $R$ that sends $r$ to a unit extends in exactly one way to the quotient. The isomorphism sends the class of a polynomial to its value at the inverse of $r$, with coefficients mapped to $S$.
 
-Related reading: [Induced map on localizations away from an element](../exists-ring-hom-away-comp-eq.md), [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md).
+Related reading: [Induced map on localizations away from an element](../exists-ring-hom-away-comp-eq.md), [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md).
 
 ## Statements
 
