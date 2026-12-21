@@ -2,7 +2,7 @@
 
 Let $X_0, \dots, X_{m-1}$ be independent random variables with values in $\{0, 1\}$ (Bernoulli
 trials), each with success probability $P(X_i = 1) \ge 1/h$, where $h > 1$ is real, and let
-$S \ge 1$ be an integer. If $m \ge 2h(S + \ln h)$, then
+$S \ge 0$ be a natural number. If $m \ge 2h(S + \ln h)$, then
 
 $$P\Big(\sum_{i<m} X_i < S\Big) < \frac{1}{h}.$$
 

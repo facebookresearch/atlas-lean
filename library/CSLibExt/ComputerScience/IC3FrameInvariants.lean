@@ -219,8 +219,8 @@ private theorem ic3FramesInv_newFrame {State Label : Type*}
       rw [hnew]
       exact hkstep s a t hs hst
 
-/-- **Frame invariants of IC3.** Let `lts` be a labelled transition system with finitely many
-states, initial states `initial` and safe states `safe` (transition images are over all labels).
+/-- **Frame invariants of IC3.** Let `lts` be a labelled transition system with initial states
+`initial` and safe states `safe` (transition images are over all labels).
 Either some `initial` state lies outside `safe` (counterexample of length `0`), or some one-step
 successor of `initial` lies outside `safe` (counterexample of length `1`), or both length-`0` and
 length-`1` checks succeed. When both succeed and frames `F 0, …, F k` satisfy the frame
@@ -241,7 +241,7 @@ Springer, 2011, §4 and §6 (Listing 1.1, assertion A), for finite propositional
 systems whose rules add clauses and which test clause-set equality of adjacent frames; the
 statement here allows any set of states `c` and equality of frames as sets. -/
 public theorem ic3_frameInvariants_preservation_convergence
-    {State Label : Type*} (lts : Cslib.LTS State Label) [Finite State]
+    {State Label : Type*} (lts : Cslib.LTS State Label)
     (initial safe : Set State) (k : ℕ) (F : ℕ → Set State) :
     (∃ s, s ∈ initial ∧ s ∉ safe) ∨
     (∃ s a t, s ∈ initial ∧ lts.Tr s a t ∧ t ∉ safe) ∨
