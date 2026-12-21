@@ -442,8 +442,8 @@ $T^3+T^2+1$ for 28. In either case the three roots in $\mathbb F_8$ give precise
 singular parameters there. Projective representatives have first nonzero coordinate one.
 
 Source: Bjorn Poonen, [Sieve methods for varieties over finite fields and arithmetic schemes](https://math.mit.edu/~poonen/papers/sieve.pdf#page=6),
-§6 p. 4 and §9 p. 6, on singularities, pencils, and their axes. The finite discriminants,
-base points, and pencil counts are derived here. -/
+author's preprint of 7 January 2006, §6 p. 4 and §9 p. 6, on singularities, pencils, and their
+axes. The finite discriminants, base points, and pencil counts are derived here. -/
 public theorem cubic_discriminants_and_base_points_of_conic_pencils_over_two :
     let add8 : Fin 8 → Fin 8 → Fin 8 := fun x y ↦
       Fin.ofNat 8
