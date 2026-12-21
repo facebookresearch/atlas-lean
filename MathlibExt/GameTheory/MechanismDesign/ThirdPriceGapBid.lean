@@ -27,15 +27,14 @@ authors' 13 December 2016 edition, Exercise 14.1, p. 264, asks about failure of
 truthfulness for third price. This bounded-gap regret benchmark is defined here. -/
 def risk (v b G : ℝ) := max (max 0 (b - v)) (max 0 (v - max 0 (b - G)))
 
-/-- **Exact worst loss for each bid.** Let $h,l$ be the larger and smaller rival reports.
-At $b≥h$ a winning bidder's hindsight loss is $(l-v)_+$, whereas at $b≤h$ a losing
-bidder's loss is $(v-l)_+$. When $0≤l≤h≤l+G$, the maximum is attained: the worst winning
-case uses $h=l=b$, and the worst losing case uses $h=b$ and $l=\max(0,b-G)$. This includes
-both outcomes at the boundary; it need not be an attained maximum under a fixed tie priority.
+/-- **Exact worst loss for each bid $b\ge0$, with spread bound $G\ge0$.** Let $h,l$ be the
+larger and smaller rival reports. At $b≥h$ a winning bidder's hindsight loss is $(l-v)_+$,
+whereas at $b≤h$ a losing bidder's loss is $(v-l)_+$. Over all $0≤l≤h≤l+G$, with both
+outcomes allowed at the boundary, the largest loss is attained and equals `risk v b G`.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 14.1, p. 264, specifies the three-bidder
-third-price rule. The exact worst regret and the two rival profiles are proved here. -/
+third-price rule. The exact worst regret is proved here. -/
 theorem worst (v b G : ℝ) (hb : 0 ≤ b) (hG : 0 ≤ G) :
     IsGreatest {r : ℝ | ∃ l h : ℝ, 0 ≤ l ∧ l ≤ h ∧ h ≤ l + G ∧
       ((h ≤ b ∧ r=max 0 (l - v)) ∨ (b ≤ h ∧ r=max 0 (v - l)))} (risk v b G) := by
