@@ -73,8 +73,8 @@ decreasing_by
 /-- **The ternary grammar generates precisely the words with equally many charged letters.**
 There is no restriction on the placement or number of zeros. After a charged first symbol,
 take the first opposite symbol reached after an interior of balance zero; the suffix must
-also have balance zero. Thus no equal-count counterexample to generation exists. Divisibility
-of the digit sum by three alone is weaker, as witnessed by three copies of digit one.
+also have balance zero. Thus no equal-count counterexample to generation exists. The word 111 is
+not generated.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 23, p. 14, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
