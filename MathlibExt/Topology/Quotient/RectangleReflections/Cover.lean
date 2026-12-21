@@ -73,10 +73,7 @@ Every noncorner point of the pillowcase has an evenly covered neighborhood for t
 projection. At each of the four corner classes no neighborhood of its torus lift is even mapped
 injectively. Thus no corner has an evenly covered neighborhood.
 
-Source: Derived here for the orientation-preserving orbit space posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov, [*Elementary Topology: Problem
-Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf), the
-authors' undated copy (the copy prints no edition or year), §29, Problem 29.7x, printed p. 158. -/
+Source: derived here. -/
 theorem evenly_covered_iff (y : pillow) :
     IsEvenlyCovered marks y (marks ⁻¹' {y}) ↔ y ∉ marks '' corners := by
   refine ⟨?_,fun h => free_locus y h⟩

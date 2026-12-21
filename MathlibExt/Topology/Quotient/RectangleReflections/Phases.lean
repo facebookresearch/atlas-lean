@@ -95,11 +95,7 @@ For a rectangle with side lengths $a,b>0$, the two phase coordinates are an open
 from the plane to the two-torus. Two points have the same phases exactly when they differ by
 integer multiples of $2a$ and $2b$ in the respective coordinates.
 
-Source: Derived here for the group and orbit spaces posed as exercises in O. Viro, O. Ivanov, N.
-Netsvetaev and V. Kharlamov, [*Elementary Topology: Problem
-Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf), the
-authors' undated copy (the copy prints no edition or year), §29, Problems 29.6x and 29.7x,
-printed p. 158. -/
+Source: derived here. -/
 theorem translation_torus {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     IsOpenQuotientMap (torus a b) ∧ ∀ p q, torus a b q = torus a b p ↔
     ∃ i j : ℤ, q = (p.1+2*a*i,p.2+2*b*j) := by

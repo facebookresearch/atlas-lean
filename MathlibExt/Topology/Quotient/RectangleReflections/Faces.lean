@@ -68,11 +68,7 @@ The positive and negative faces cover the invariant surface. Points from opposit
 exactly at the same square coordinate of maximum norm one. Each face parametrization is
 continuous and injective, and the projection onto the square forgets only the choice of face.
 
-Source: Derived here for the orbit spaces posed as exercises in O. Viro, O. Ivanov, N.
-Netsvetaev and V. Kharlamov, [*Elementary Topology: Problem
-Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf), the
-authors' undated copy (the copy prints no edition or year), §29, Problems 29.6x and 29.7x,
-printed p. 158. -/
+Source: derived here. -/
 theorem face_seam : (∀ s, Continuous (face s) ∧ Injective (face s)) ∧
     (∀ q, q ∈ range (face true) ∪ range (face false)) ∧ ∀ u v : board,
       face true u = face false v ↔ u = v ∧ ‖u.val‖ = 1 := by

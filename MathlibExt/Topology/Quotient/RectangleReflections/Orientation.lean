@@ -105,11 +105,7 @@ The subgroup of pairs of infinite dihedral motions whose two linear signs agree 
 and is isomorphic to $\mathbb Z^2\rtimes C_2$, with the nonidentity element negating both
 translation coordinates. Thus its motions are translations and half-turns.
 
-Source: Identifying the subgroup is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev
-and V. Kharlamov, [*Elementary Topology: Problem
-Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf), the
-authors' undated copy (the copy prints no edition or year), §29, Problem 29.7x, printed p. 158.
-The marked semidirect-product coordinates are derived here. -/
+Source: derived here. -/
 def even_group : (L ⋊[inversion] C₂) ≃* even := by
   let f : (L ⋊[inversion] C₂) → even := fun g => encode g.left.toAdd (decide (g.right.toAdd ≠ 0))
   have mul (g h : L ⋊[inversion] C₂) : f (g*h) = f g * f h := by

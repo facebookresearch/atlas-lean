@@ -59,10 +59,7 @@ For side lengths $a,b>0$, the map $(x,y)\mapsto(\cos(\pi x/a),\cos(\pi y/b))$ re
 a homeomorphism from $[0,a]\times[0,b]$ to the closed square $[-1,1]^2$. Its two inverse
 coordinates are the principal arccosines scaled by the corresponding side length divided by π.
 
-Source: Derived here for the rectangle orbit space posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov, [*Elementary Topology: Problem
-Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf), the
-authors' undated copy (the copy prints no edition or year), §29, Problem 29.6x, printed p. 158. -/
+Source: derived here. -/
 def chamber_chart {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : chamber a b ≃ₜ board where
   toFun p := basepoint (torus a b p.val)
   invFun u := ⟨(unfoldAngle a u.val.1,unfoldAngle b u.val.2),⟨angle_range ha _,angle_range hb _⟩⟩

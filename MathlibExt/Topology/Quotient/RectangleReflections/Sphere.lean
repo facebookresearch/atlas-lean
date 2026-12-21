@@ -93,10 +93,7 @@ The invariant surface obtained by simultaneous conjugation on the two-torus is h
 the Euclidean unit sphere in three dimensions. Its two square faces correspond, before radial
 change of norm, to the positive and negative faces of $\|u\|_\infty+|t|=1$.
 
-Source: Derived here for the orientation-preserving orbit space posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov, [*Elementary Topology: Problem
-Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf), the
-authors' undated copy (the copy prints no edition or year), §29, Problem 29.7x, printed p. 158. -/
+Source: derived here. -/
 def sphere_chart : pillow ≃ₜ sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 := by
   let e := prodContinuousLinearEquiv 1 ℝ (ℝ × ℝ) ℝ
   let d : ((ℝ × ℝ) × ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin 3) :=

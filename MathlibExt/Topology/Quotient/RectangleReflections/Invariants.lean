@@ -65,11 +65,7 @@ lemma self_inv (z : Circle) : z = z⁻¹ ↔ z.val.im = 0 := by
 For unit complex numbers $z,w$, the triple $(\Re z,\Re w,\Im z\,\Im w)$ has the same value
 for two ordered pairs exactly when they coincide or are simultaneous complex conjugates.
 
-Source: Derived here for the orbit spaces posed as exercises in O. Viro, O. Ivanov, N.
-Netsvetaev and V. Kharlamov, [*Elementary Topology: Problem
-Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf), the
-authors' undated copy (the copy prints no edition or year), §29, Problems 29.6x and 29.7x,
-printed p. 158. -/
+Source: derived here. -/
 theorem marks_eq (p q : Circle × Circle) : marks p = marks q ↔ q = p ∨ q = (p.1⁻¹,p.2⁻¹) := by
   rcases p with ⟨z,w⟩; rcases q with ⟨v,u⟩; constructor
   · intro h; have a := congrArg (fun t : pillow => t.val.1.1) h

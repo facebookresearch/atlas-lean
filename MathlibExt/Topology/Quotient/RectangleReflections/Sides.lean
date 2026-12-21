@@ -109,11 +109,7 @@ For a rectangle with side lengths $a,b>0$, let its four side reflections act on 
 The subgroup of plane permutations they generate is isomorphic to $D_\infty\times D_\infty$:
 translation in each factor is by twice its side length, and the two factors act independently.
 
-Source: Identifying the group is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and
-V. Kharlamov, [*Elementary Topology: Problem
-Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf), the
-authors' undated copy (the copy prints no edition or year), §29, Problem 29.6x, printed p. 158.
-The marked permutation representation is derived here. -/
+Source: derived here. -/
 theorem side_group {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     Injective (representation a b) ∧ (representation a b).range =
       Subgroup.closure (representation a b '' generators) := by

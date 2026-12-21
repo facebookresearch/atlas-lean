@@ -43,10 +43,7 @@ lemma fiber_pair (p : Circle × Circle) : marks ⁻¹' {marks p} = {p,(p.1⁻¹,
 The only singleton fibers are at the four pairs of real circle signs $(\pm1,\pm1)$. At every
 other ordered pair the fiber consists of that pair and its distinct simultaneous conjugate.
 
-Source: Derived here for the orientation-preserving orbit space posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov, [*Elementary Topology: Problem
-Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf), the
-authors' undated copy (the copy prints no edition or year), §29, Problem 29.7x, printed p. 158. -/
+Source: derived here. -/
 theorem torus_fibers : corners.ncard = 4 ∧ ∀ p : Circle × Circle,
     (p ∈ corners → (marks ⁻¹' {marks p}).ncard = 1) ∧
     (p ∉ corners → (marks ⁻¹' {marks p}).ncard = 2) := by
@@ -98,11 +95,7 @@ The natural map from the oriented orbit surface to the full reflection square ha
 above every boundary point and two points above each interior point. Its two preimages are
 read directly from the positive and negative faces.
 
-Source: Derived here for the two orbit spaces posed as exercises in O. Viro, O. Ivanov, N.
-Netsvetaev and V. Kharlamov, [*Elementary Topology: Problem
-Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf), the
-authors' undated copy (the copy prints no edition or year), §29, Problems 29.6x and 29.7x,
-printed p. 158. -/
+Source: derived here. -/
 theorem folded_fibers (u : board) : (forgetFace ⁻¹' {u}).ncard = if ‖u.val‖ = 1 then 1 else 2 := by
   classical
   rw [sheet_pair]; split_ifs with h

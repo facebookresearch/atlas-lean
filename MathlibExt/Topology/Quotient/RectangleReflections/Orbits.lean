@@ -44,11 +44,7 @@ private lemma realize_read {X Y : Type*} [TopologicalSpace X] [TopologicalSpace 
 For $a,b>0$ the quotient of the plane by the reflections in $x=0,a$ and $y=0,b$ is homeomorphic
 to $[0,a]\times[0,b]$. The map returns each orbit to its unique representative in that rectangle.
 
-Source: Identifying the orbit space is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev
-and V. Kharlamov, [*Elementary Topology: Problem
-Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf), the
-authors' undated copy (the copy prints no edition or year), §29, Problem 29.6x, printed p. 158.
-The marked representative is derived here. -/
+Source: derived here. -/
 def full_quotient {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     Quotient (orbits a b ⊤) ≃ₜ chamber a b := by
   let f : C(ℝ × ℝ,board) := ⟨_,continuous_basepoint.comp (torus_open ha hb).continuous⟩
@@ -74,11 +70,7 @@ The quotient is homeomorphic to the two-faced pillowcase surface: the two scaled
 supply the first two real parts and the product of the imaginary parts. In particular the
 quotient is a two-sphere, not the closed fundamental rectangle of the full group.
 
-Source: Identifying this orbit space is posed as an exercise in O. Viro, O. Ivanov, N.
-Netsvetaev and V. Kharlamov, [*Elementary Topology: Problem
-Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf), the
-authors' undated copy (the copy prints no edition or year), §29, Problem 29.7x, printed p. 158.
-The marked coordinates are derived here. -/
+Source: derived here. -/
 def even_quotient {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : Quotient (orbits a b even) ≃ₜ pillow :=
   realize _ ⟨_,marks_continuous.comp (torus_open ha hb).continuous⟩
     (marks_quotient.comp (torus_open ha hb).isQuotientMap) fun x y =>
