@@ -107,16 +107,15 @@ private theorem choose_letters (w : List Bool) (j : Fin 6) (n : ℕ) (h : n ≤ 
 
 /-- **An excess of oriented four-bit windows forces an ordered six-bit core.**
 Let a finite bit tape close its three-bit history. Write $d$ for its number of 0010
-windows minus its number of 0100 windows. Suppose $d≥2$ and the length strictly exceeds
-$6d$. By deleting sites without reordering, one can leave $6d$ letters of periodic
-001011, beginning at a single phase. The kept letters need not be consecutive.
-The proof does not use the length bound; it records the intended regime.
+windows minus its number of 0100 windows. Suppose $d≥2$. By deleting sites without
+reordering, one can leave $6d$ letters of periodic 001011, beginning at a single phase. The
+kept letters need not be consecutive.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.2, Theorem 4.17, p. 93. Vadhan analyzes observations along walks. This subsequence implication
 from a directional count is proved here. -/
 theorem extract (w : List Bool) (s : Fin 8) (closed : (scan s w).1 = s)
-    (twice : 2 ≤ (scan s w).2) (_interior : 6 * (scan s w).2.toNat < w.length) :
+    (twice : 2 ≤ (scan s w).2) :
     ∃ j : Fin 6, (pattern j (6 * (scan s w).2.toNat)).Sublist w := by
   let j := startPhase s
   have h := bound w s j; rw [closed] at h
