@@ -41,4 +41,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=162), AMS Graduate Studies in Mathematics 157 (2014), §5.2, (5.11)–(5.12), printed p. 150, for transition probabilities; §3.1, (3.26), pp. 103–104, for the domain in terms of the spectral measure. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=162), AMS Graduate Studies in Mathematics 157 (2014), §5.2, (5.11)–(5.12), printed p. 150, for transition probabilities; §3.1, (3.26), pp. 103–104, for the domain in terms of the spectral measure.
+
+- P. Facchi and S. Pascazio, *Quantum Zeno dynamics: mathematical and physical aspects*, J. Phys. A 41 (2008), 493001, arXiv:0903.3297, §2.1, (3) and (8), pp. 9–10 of the arXiv version: the finite-moment quadratic survival law and the limit under repeated projections. In §7, (92)–(104), pp. 27–28, they justify the rank-one limit for a nonnegative Hamiltonian and a vector in its form domain. Their §§1 and 10 attribute the Zeno effect to Misra and Sudarshan.
+
+Derived here are the rigorous two-branch variance limit for arbitrary self-adjoint generators (including infinite variance outside the operator domain), the tail criterion for sublinear loss, the projection limit under that criterion without semiboundedness, and the example with infinite first absolute moment.
