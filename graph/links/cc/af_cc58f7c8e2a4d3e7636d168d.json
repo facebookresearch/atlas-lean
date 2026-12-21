@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/equiv-owner.md"}], "id": "af_cc58f7c8e2a4d3e7636d168d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.Allocation.equivOwner"}}]}

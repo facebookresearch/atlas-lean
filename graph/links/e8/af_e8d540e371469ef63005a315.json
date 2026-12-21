@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/gmres/gmres-residual-bound-for-diagonalizable-matrices.md"}], "id": "af_e8d540e371469ef63005a315", "object": [{"location": {"declaration": "Cslib.Algorithms.NumericalLinearAlgebra.GMRES.gmres_residual_bound_diagonalizable"}}]}

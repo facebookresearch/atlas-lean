@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/angular-synchronization/is-sdpfeasible.md"}], "id": "af_bd58b217e4ce170f1f431efa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.AngularSynchronizationSDPTightnessAMR27Problem1002Wanted.IsSDPFeasible"}}]}

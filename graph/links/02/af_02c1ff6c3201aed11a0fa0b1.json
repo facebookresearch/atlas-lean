@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/conjunctive-queries/mem-answers.md"}], "id": "af_02c1ff6c3201aed11a0fa0b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.ConjunctiveQueries.mem_answers"}}]}

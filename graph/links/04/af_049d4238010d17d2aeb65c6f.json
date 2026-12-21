@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/is-solution-const-iff.md"}], "id": "af_049d4238010d17d2aeb65c6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.NetworkBehavioralFeedbackSIR.isSolution_const_iff"}}]}

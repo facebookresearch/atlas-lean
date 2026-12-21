@@ -32,11 +32,11 @@ where $s_i = a_i \oplus b_i \oplus c_i$ is the $i$-th sum bit and $c_{i+1} = \op
 
 ## Depends on
 
-- [Reversible modular adder](../../../ComputerScience/quantum-algorithms/reversible-modular-adder.md)
+- [Reversible modular adder](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/reversible-modular-adder.md)
 
 ## Proof depends on
 
-- [Reversible modular adder](../../../ComputerScience/quantum-algorithms/reversible-modular-adder.md)
+- [Reversible modular adder](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/reversible-modular-adder.md)
 
 ## Sources
 

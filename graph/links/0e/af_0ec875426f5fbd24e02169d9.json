@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/log-iso-gauss-pdf.md"}], "id": "af_0ec875426f5fbd24e02169d9", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.GaussianMixture.log_isoGaussPDF"}}]}

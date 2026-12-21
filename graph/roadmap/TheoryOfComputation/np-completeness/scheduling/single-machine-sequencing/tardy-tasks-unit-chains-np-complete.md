@@ -16,7 +16,7 @@ The proof has two independent parts: [SEQUENCING TO MINIMIZE TARDY TASKS belongs
 - [SEQUENCING TO MINIMIZE TARDY TASKS belongs to NP for unit lengths and chains](part-02/tardy-tasks-unit-chains-mem-np.md)
 - [SAT reduces to SEQUENCING TO MINIMIZE TARDY TASKS for unit lengths and chains](part-02/sat-dec-poly-many-one-red-tardy-tasks-un.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

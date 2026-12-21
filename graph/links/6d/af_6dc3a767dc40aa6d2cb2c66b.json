@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/decremental-sssp-and-dynamic-vertex-sparsifiers/laplacian-schur-complement-onto-terminals.md"}], "id": "af_6dc3a767dc40aa6d2cb2c66b", "object": [{"location": {"declaration": "EndpointMapMultigraph.schurComplement_spectralVertexSparsifier"}}]}

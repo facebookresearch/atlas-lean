@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/signed-binary-representations/is-sperfect-neg-one-one-two-pow-mul-iff.md"}], "id": "af_c1b1e98bb01eb095c5dc1cf3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isSPerfect_neg_one_one_two_pow_mul_iff"}}]}

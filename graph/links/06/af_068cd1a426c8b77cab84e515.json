@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/geometry-of-banach-spaces/forest-segment-spaces/norm-eq-s-sup-nonempty.md"}], "id": "af_068cd1a426c8b77cab84e515", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ForestSegmentSpace.SegmentVector.norm_eq_sSup_nonempty"}}]}

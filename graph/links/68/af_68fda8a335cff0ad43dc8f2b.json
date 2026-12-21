@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/deletion-potential/unique-extension-iff.md"}], "id": "af_68fda8a335cff0ad43dc8f2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DeletionPotential.unique_extension_iff"}}]}

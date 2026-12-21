@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/static-analysis/sound-optimal-and-complete-abstractions/real-dbmpath-weight.md"}], "id": "af_85d2a79f79a0866b592c50ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.StaticAnalysis.realDBMPathWeight"}}]}

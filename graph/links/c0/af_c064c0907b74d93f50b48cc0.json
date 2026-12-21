@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/sum-card-interedges-compl-powerset-card.md"}], "id": "af_c064c0907b74d93f50b48cc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.sum_card_interedges_compl_powersetCard"}}]}

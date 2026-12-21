@@ -6,7 +6,11 @@ $$
 (Az)\circ(Bz)=Cz,
 $$
 
-where $\circ$ is the entrywise (Hadamard) product. Every arithmetic circuit with $m$ multiplication gates and $n$ wires is expressed by an R1CS with $m$ constraints and $n$ variables, so R1CS satisfiability is NP-complete.
+where $\circ$ is the entrywise (Hadamard) product.
+
+## Remarks
+
+The source's claims beyond the statement above. Kothapalli, Setty and Tzialla (*Nova*, CRYPTO 2022, Section 1.1, p. 361) identify R1CS satisfiability as NP-complete. Setty (*Spartan*, CRYPTO 2020, Section 2.1, after Definition 2.2) explains how R1CS matrices can represent both kinds of gates in an arithmetic circuit: additions and multiplications.
 
 ## Sources
 

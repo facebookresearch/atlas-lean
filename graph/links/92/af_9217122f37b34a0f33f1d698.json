@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/haplotype-assembly-and-phasing/read-based-single-individual-haplotyping/probabilistic-haplotyping-by-max-sum-message-passing.md"}], "id": "af_9217122f37b34a0f33f1d698", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Haplotyping.ReadData.maxSum_haplotyping"}}]}

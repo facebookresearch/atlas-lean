@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/connected-subtraction-tail/follower-iso.md"}], "id": "af_403a7c036f3c729c38cc05d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ConnectedSubtractionTail.follower_iso"}}]}

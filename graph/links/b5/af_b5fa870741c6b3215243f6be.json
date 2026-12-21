@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/viscous-dispersive-and-kinetic-evolution/normalized-inverse-classical-cole-hopf-transform/inverse-profile-base.md"}], "id": "af_b5fa870741c6b3215243f6be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ColeHopf.inverseProfile_base"}}]}
