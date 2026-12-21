@@ -47,11 +47,11 @@ necessarily genuine multipartite entanglement.
 
 ## iv. References
 
-D. A. Meyer and N. R. Wallach, *Global entanglement in multiparticle systems*, J. Math. Phys.
-43 (2002), no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700), read in
-[arXiv:quant-ph/0108104v1](https://arxiv.org/pdf/quant-ph/0108104v1): deletion maps, p. 2;
+D. A. Meyer and N. R. Wallach, *Global entanglement in multiparticle systems*,
+[arXiv:quant-ph/0108104v1](https://arxiv.org/pdf/quant-ph/0108104v1) (2001): deletion maps, p. 2;
 wedge sum, definition of $Q$ and Propositions 1–2, p. 3; Proposition 3 and GHZ values, p. 4;
-one-excitation plane waves, p. 5. The one-site purity identity is proved here.
+one-excitation plane waves, p. 5. Published in J. Math. Phys. 43 (2002), no. 9, 4273–4278,
+[DOI](https://doi.org/10.1063/1.1497700). The one-site purity identity is proved here.
 -/
 
 @[expose] public section
@@ -83,9 +83,10 @@ first position and trace out the other $N-1$ sites. The two-by-two Gram matrix o
 rows is the density matrix of the remaining qubit.
 
 Source: D. A. Meyer and N. R. Wallach, *Global entanglement in multiparticle systems*,
-J. Math. Phys. 43 (2002), no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700), read in
-[arXiv:quant-ph/0108104v1, deletion map, p. 2](https://arxiv.org/pdf/quant-ph/0108104v1#page=2).
-This computational-basis reduction is defined here. -/
+[arXiv:quant-ph/0108104v1 (2001), deletion map,
+p. 2](https://arxiv.org/pdf/quant-ph/0108104v1#page=2); published in J. Math. Phys. 43 (2002),
+no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700). This computational-basis reduction is
+defined here. -/
 def oneSiteState {n : ℕ} (ψ : Ket (Fin (n + 1) → Fin 2)) (k : Fin (n + 1)) : MState (Fin 2) :=
   (MState.pure (ψ.relabel (k.insertNthEquiv (fun _ ↦ Fin 2)))).traceRight
 
@@ -105,10 +106,10 @@ $|u_x v_y-u_y v_x|^2$ over distinct column pairs. The ordered double sum is divi
 each unordered pair contributes twice and equal columns give zero.
 
 Source: D. A. Meyer and N. R. Wallach, *Global entanglement in multiparticle systems*,
-J. Math. Phys. 43 (2002), no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700), read in
-[arXiv:quant-ph/0108104v1, definitions and Propositions 1–2,
-p. 3](https://arxiv.org/pdf/quant-ph/0108104v1#page=3).
-This order-independent form of $D$ is defined here. -/
+[arXiv:quant-ph/0108104v1 (2001), definitions and Propositions 1–2,
+p. 3](https://arxiv.org/pdf/quant-ph/0108104v1#page=3); published in J. Math. Phys. 43 (2002),
+no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700). This order-independent form of $D$ is
+defined here. -/
 def wedgeMass {J : Type*} [Fintype J] (A : Matrix (Fin 2) J ℂ) : ℝ :=
   (∑ x, ∑ y, Complex.normSq (A 0 x * A 1 y - A 0 y * A 1 x)) / 2
 
@@ -185,9 +186,9 @@ is $4/N$ times the sum of their squared wedge masses. The definition also covers
 for which each deletion matrix has only one column.
 
 Source: D. A. Meyer and N. R. Wallach, *Global entanglement in multiparticle systems*,
-J. Math. Phys. 43 (2002), no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700), read in
-[arXiv:quant-ph/0108104v1, definitions and Propositions 1–2,
-p. 3](https://arxiv.org/pdf/quant-ph/0108104v1#page=3). -/
+[arXiv:quant-ph/0108104v1 (2001), definitions and Propositions 1–2,
+p. 3](https://arxiv.org/pdf/quant-ph/0108104v1#page=3); published in J. Math. Phys. 43 (2002),
+no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700). -/
 def globalQ {n : ℕ} (ψ : Ket (Fin (n + 1) → Fin 2)) : ℝ :=
   (4 / (n + 1 : ℝ)) * ∑ k : Fin (n + 1), wedgeMass
     (Matrix.of fun (a : Fin 2) (x : Fin n → Fin 2) ↦ ψ (k.insertNth a x))
@@ -251,10 +252,10 @@ mass $D$ equals $\det(AA^*)$. In any linear order on the column labels, it is pr
 sum of the squared absolute minors over $x<y$, counting each pair once.
 
 Source: D. A. Meyer and N. R. Wallach, *Global entanglement in multiparticle systems*,
-J. Math. Phys. 43 (2002), no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700), read in
-[arXiv:quant-ph/0108104v1, definitions and Propositions 1–2,
-p. 3](https://arxiv.org/pdf/quant-ph/0108104v1#page=3).
-The order-free form and the Gram determinant identity are proved here. -/
+[arXiv:quant-ph/0108104v1 (2001), definitions and Propositions 1–2,
+p. 3](https://arxiv.org/pdf/quant-ph/0108104v1#page=3); published in J. Math. Phys. 43 (2002),
+no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700). The order-free form and the Gram
+determinant identity are proved here. -/
 lemma minors_and_gram {J : Type*} [Fintype J] [LinearOrder J] (A : Matrix (Fin 2) J ℂ) :
     (wedgeMass A : ℂ) = (A * Aᴴ).det ∧
     wedgeMass A = ∑ x, ∑ y with x < y, Complex.normSq (A 0 x * A 1 y - A 0 y * A 1 x) :=
@@ -266,10 +267,11 @@ its one-qubit reduced state $\rho_k$. Thus $4D_k=2(1-\operatorname{tr}(\rho_k^2)
 $Q$ is twice the mean of $1-\operatorname{tr}(\rho_k^2)$ over the qubits.
 
 Source: D. A. Meyer and N. R. Wallach, *Global entanglement in multiparticle systems*,
-J. Math. Phys. 43 (2002), no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700), read in
-[arXiv:quant-ph/0108104v1, definitions and Propositions 1–2,
-p. 3](https://arxiv.org/pdf/quant-ph/0108104v1#page=3).
-The reduced-density formula is proved here. -/
+[arXiv:quant-ph/0108104v1 (2001), definitions and Propositions 1–2,
+p. 3](https://arxiv.org/pdf/quant-ph/0108104v1#page=3); published in J. Math. Phys. 43 (2002),
+no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700). The reduced-density formula is proved
+here.
+-/
 lemma purity_formula {n : ℕ} (ψ : Ket (Fin (n + 1) → Fin 2)) :
     (∀ k, let A := Matrix.of fun (a : Fin 2) (x : Fin n → Fin 2) ↦ ψ (k.insertNth a x)
       (wedgeMass A : ℂ) = (oneSiteState ψ k).m.det ∧
@@ -290,11 +292,10 @@ normalized one-qubit kets, or equivalently when each one-site reduced density st
 This criterion concerns full product structure; it does not test only a specified bipartition.
 
 Source: D. A. Meyer and N. R. Wallach, *Global entanglement in multiparticle systems*,
-J. Math. Phys. 43 (2002), no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700), read in
-[arXiv:quant-ph/0108104v1, Propositions 2–3 and GHZ examples,
-pp. 3–4](https://arxiv.org/pdf/quant-ph/0108104v1#page=4).
-Proposition 2 gives the full-product criterion. The one-site purity formulation and
-one-qubit boundary case are proved here. -/
+[arXiv:quant-ph/0108104v1 (2001), Propositions 2–3 and GHZ examples,
+pp. 3–4](https://arxiv.org/pdf/quant-ph/0108104v1#page=4); published in J. Math. Phys. 43 (2002),
+no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700). Proposition 2 gives the full-product
+criterion. The one-site purity formulation and one-qubit boundary case are proved here. -/
 theorem bounds_and_zeros {n : ℕ} (ψ : Ket (Fin (n + 1) → Fin 2)) :
     0 ≤ globalQ ψ ∧ globalQ ψ ≤ 1 ∧ (globalQ ψ = 0 ↔ ψ.IsPiProd) ∧
       (globalQ ψ = 0 ↔ ∀ k, ∃ v, oneSiteState ψ k = MState.pure v) :=
@@ -382,9 +383,9 @@ gives a normalized ket, and its Meyer–Wallach global entanglement equals $Q(\p
 No determinant-one restriction is imposed on the local transformations.
 
 Source: D. A. Meyer and N. R. Wallach, *Global entanglement in multiparticle systems*,
-J. Math. Phys. 43 (2002), no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700), read in
-[arXiv:quant-ph/0108104v1, definitions and Propositions 1–2,
-p. 3](https://arxiv.org/pdf/quant-ph/0108104v1#page=3). -/
+[arXiv:quant-ph/0108104v1 (2001), definitions and Propositions 1–2,
+p. 3](https://arxiv.org/pdf/quant-ph/0108104v1#page=3); published in J. Math. Phys. 43 (2002),
+no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700). -/
 theorem local_unitaries {n : ℕ} (U : Fin (n + 1) → Matrix.unitaryGroup (Fin 2) ℂ)
     (ψ : Ket (Fin (n + 1) → Fin 2)) :
     let w := Matrix.piProd (fun i ↦ (U i).val) *ᵥ ψ.vec
@@ -488,9 +489,9 @@ private def wket (n : ℕ) :=
 the all-zero and all-one words and zero on every other word.
 
 Source: D. A. Meyer and N. R. Wallach, *Global entanglement in multiparticle systems*,
-J. Math. Phys. 43 (2002), no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700), read in
-[arXiv:quant-ph/0108104v1, Propositions 2–3 and GHZ examples,
-pp. 3–4](https://arxiv.org/pdf/quant-ph/0108104v1#page=4). -/
+[arXiv:quant-ph/0108104v1 (2001), Propositions 2–3 and GHZ examples,
+pp. 3–4](https://arxiv.org/pdf/quant-ph/0108104v1#page=4); published in J. Math. Phys. 43 (2002),
+no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700). -/
 def ghzKet (n : ℕ) : Ket (Fin (n + 1) → Fin 2) where
   vec w := if w ∈ univ.image (fun a : Fin 2 ↦ fun _ : Fin (n + 1) ↦ a) then
     (((Real.sqrt (Fintype.card (Fin 2)))⁻¹ : ℝ) : ℂ) else 0
@@ -501,9 +502,9 @@ word with exactly one bit equal to $1$, and zero elsewhere. This is the W state,
 phases zero.
 
 Source: D. A. Meyer and N. R. Wallach, *Global entanglement in multiparticle systems*,
-J. Math. Phys. 43 (2002), no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700), read in
-[arXiv:quant-ph/0108104v1, GHZ examples and one-excitation plane waves,
-pp. 4–5](https://arxiv.org/pdf/quant-ph/0108104v1#page=5). -/
+[arXiv:quant-ph/0108104v1 (2001), GHZ examples and one-excitation plane waves,
+pp. 4–5](https://arxiv.org/pdf/quant-ph/0108104v1#page=5); published in J. Math. Phys. 43 (2002),
+no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700). -/
 def wKet (n : ℕ) : Ket (Fin (n + 1) → Fin 2) where
   vec w := if w ∈ univ.image (fun i : Fin (n + 1) ↦ fun j ↦ if i = j then (1 : Fin 2) else 0)
     then (((Real.sqrt (Fintype.card (Fin (n + 1))))⁻¹ : ℝ) : ℂ) else 0
@@ -570,11 +571,11 @@ words has $Q=4(N-1)/N^2$, including $8/9$ on three qubits. Its one-qubit density
 with probabilities $(N-1)/N$ and $1/N$; the GHZ reductions are maximally mixed.
 
 Source: D. A. Meyer and N. R. Wallach, *Global entanglement in multiparticle systems*,
-J. Math. Phys. 43 (2002), no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700), read in
-[arXiv:quant-ph/0108104v1, GHZ examples and one-excitation plane waves,
-pp. 4–5](https://arxiv.org/pdf/quant-ph/0108104v1#page=5).
-The W state is the zero-momentum member of the one-excitation plane-wave family.
-The reduced density matrices in this form are derived here. -/
+[arXiv:quant-ph/0108104v1 (2001), GHZ examples and one-excitation plane waves,
+pp. 4–5](https://arxiv.org/pdf/quant-ph/0108104v1#page=5); published in J. Math. Phys. 43 (2002),
+no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700). The W state is the zero-momentum member
+of the one-excitation plane-wave family. The reduced density matrices in this form are derived here.
+-/
 theorem ghz_and_w (n : ℕ) :
     (∀ k, (oneSiteState (ghzKet (n + 1)) k).m = (1 / 2 : ℂ) • 1) ∧
     globalQ (ghzKet (n + 1)) = 1 ∧
