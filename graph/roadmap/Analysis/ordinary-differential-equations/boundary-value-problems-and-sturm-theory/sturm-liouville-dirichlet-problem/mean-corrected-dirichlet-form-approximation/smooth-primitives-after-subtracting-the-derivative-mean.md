@@ -1,6 +1,6 @@
 # Smooth primitives after subtracting the derivative mean
 
-Let $\mathbb K$ be $\mathbb R$ or $\mathbb C$, and let $f:\mathbb R\to\mathbb K$ represent an element of $H^1_0(0,\pi)$: $f$ is absolutely continuous on $[0,\pi]$, $f,f'\in$ [$L^2(0,\pi)$](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md), and $f(0)=f(\pi)=0$.
+Let $\mathbb K$ be $\mathbb R$ or $\mathbb C$, and let $f:\mathbb R\to\mathbb K$ represent an element of $H^1_0(0,\pi)$: $f$ is absolutely continuous on $[0,\pi]$, $f,f'\in$ [$L^2(0,\pi)$](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md), and $f(0)=f(\pi)=0$.
 
 If $g_n:\mathbb R\to\mathbb K$, indexed by $n\in\mathbb N$, are smooth functions on $[0,\pi]$ tending to $f'$ in $L^2(0,\pi)$, put
 
