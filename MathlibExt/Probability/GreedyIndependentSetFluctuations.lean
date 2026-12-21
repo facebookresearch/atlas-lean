@@ -175,7 +175,8 @@ public def accepted {n} (w : Pair n → Bool) (t : ℕ) := @scan n (pairGraph w)
 
 private def ok {n} (w : W n) (S : Finset (Fin n)) (v : Fin n) := ∀ u ∈ S, ¬(pairGraph w).Adj u v
 
-private instance {n} (w : W n) (S : Finset (Fin n)) (v : Fin n) : Decidable (ok w S v) := by
+private instance okDecidable {n} (w : W n) (S : Finset (Fin n)) (v : Fin n) :
+    Decidable (ok w S v) := by
   letI := graphDec w
   unfold ok
   infer_instance
@@ -229,7 +230,7 @@ private lemma agree {n} (w b : W n) (t) (h : ∀ e ∈ past n t, w e = b e) :
 
 private def μ (n : ℕ) (p : I) := randomSubsetLaw (fun _ : Pair n ↦ p)
 
-private instance {n} (p : I) : IsProbabilityMeasure (μ n p) := by
+private instance isProbabilityMeasure_μ {n} (p : I) : IsProbabilityMeasure (μ n p) := by
   unfold μ
   infer_instance
 -- Restrict to disjoint blocks of coordinates before invoking product independence.
