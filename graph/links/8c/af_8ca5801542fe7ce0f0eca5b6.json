@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/composite-certificate/not-prime-iff-short-factor-certificate.md"}], "id": "af_8ca5801542fe7ce0f0eca5b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.not_prime_iff_short_factor_certificate"}}]}

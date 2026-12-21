@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/wald-stat-swap.md"}], "id": "af_b6588ab7f38b3ffcb24962e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.LogNormalDispersionShrinkage.waldStat_swap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/zinb-wave-factor-model-for-single-cell-counts/dropout-prob-eq.md"}], "id": "af_e9bf2478b72ec2dfcec9a6a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.BUSseq.dropoutProb_eq"}}]}

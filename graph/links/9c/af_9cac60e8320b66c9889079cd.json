@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/sum-prod-weights-eq-sum-update.md"}], "id": "af_9cac60e8320b66c9889079cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MixedNashExistence.sum_prod_weights_eq_sum_update"}}]}

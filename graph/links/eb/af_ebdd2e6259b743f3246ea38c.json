@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/gamma-poisson-counts-and-empirical-bayes-shrinka/posterior-mean-zero.md"}], "id": "af_ebdd2e6259b743f3246ea38c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.HierarchicalCount.posteriorMean_zero"}}]}

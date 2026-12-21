@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/bayesian-alphabet-marker-effect-priors/inverse-chi-square-density.md"}], "id": "af_586cee392e1d4c1b0ec9f363", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.BayesABPriors.inverseChiSquareDensity"}}]}

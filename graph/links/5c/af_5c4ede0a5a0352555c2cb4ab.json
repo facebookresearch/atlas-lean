@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/centred-log-ratio-transform-of-compositional-dat/clr-subcomp-closure-op.md"}], "id": "af_5c4ede0a5a0352555c2cb4ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.CompositionalCoherence.clr_subcomp_closureOp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/two-sequence-karlin-altschul-statistics/word-expect.md"}], "id": "af_028d261ed7c11a50c9577a79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.TwoSequence.wordExpect"}}]}

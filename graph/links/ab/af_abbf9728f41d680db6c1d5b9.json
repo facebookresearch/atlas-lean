@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/profile-hidden-markov-models/start-end-hmm.md"}], "id": "af_abbf9728f41d680db6c1d5b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.HiddenMarkovForwardCounts.StartEndHMM"}}]}

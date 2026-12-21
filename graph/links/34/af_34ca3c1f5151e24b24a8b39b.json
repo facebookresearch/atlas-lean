@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/capability-and-limits-of-feedback/nearest-neighbor-estimate.md"}], "id": "af_34ca3c1f5151e24b24a8b39b", "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.nearestNeighborEstimate"}}]}

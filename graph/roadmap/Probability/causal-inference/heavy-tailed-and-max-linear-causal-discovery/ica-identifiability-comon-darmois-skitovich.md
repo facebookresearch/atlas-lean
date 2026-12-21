@@ -14,12 +14,12 @@ Equivalently, any unmixing matrix $\tilde{W} = \tilde{A}^{-1}$ rendering the com
 
 ## Depends on
 
-- [Independence of sigma-fields](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of sigma-fields](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 - [Darmois–Skitovich theorem for independent linear forms](darmois-skitovich-theorem.md)
 
 ## Proof depends on
 
-- [Independence of sigma-fields](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of sigma-fields](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 - [Darmois–Skitovich theorem for independent linear forms](darmois-skitovich-theorem.md)
 
 ## Sources

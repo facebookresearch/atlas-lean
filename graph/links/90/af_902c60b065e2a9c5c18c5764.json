@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/mutational-signatures-and-bayesian-nmf/x-mode.md"}], "id": "af_902c60b065e2a9c5c18c5764", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorGSVD.xMode"}}]}

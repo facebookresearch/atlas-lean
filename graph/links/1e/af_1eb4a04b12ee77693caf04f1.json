@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/weight-balanced-tree/balanced-node-iff-weight.md"}], "id": "af_1eb4a04b12ee77693caf04f1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.WeightBalancedTree.balanced_node_iff_weight"}}]}

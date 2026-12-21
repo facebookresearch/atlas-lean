@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/indian-buffet-process/history-factorial.md"}], "id": "af_d252f230dfd3a364ed60a422", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.IndianBuffet.historyFactorial"}}]}

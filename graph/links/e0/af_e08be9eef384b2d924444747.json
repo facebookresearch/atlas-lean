@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/mordell-weil-rank/mordell-weil-rank-eq-zero-iff.md"}], "id": "af_e08be9eef384b2d924444747", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.mordellWeilRank_eq_zero_iff"}}]}

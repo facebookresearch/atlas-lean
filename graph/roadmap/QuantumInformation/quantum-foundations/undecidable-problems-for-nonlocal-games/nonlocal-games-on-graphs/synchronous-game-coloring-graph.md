@@ -10,7 +10,7 @@ For each $(a,b,x,y)\in D_{\rm end}\cup D_{\rm mid}$, take a fresh grid with vert
 
 ## Depends on
 
-- [Synchronous two-prover games](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/synchronous-two-prover-games.md)
+- [Synchronous two-prover games](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-provers-and-the-halting-problem/synchronous-two-prover-games.md)
 
 ## Proof depends on
 

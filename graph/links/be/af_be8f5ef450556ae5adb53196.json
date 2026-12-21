@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/perron-numbers/not-is-anti-pisot-number.md"}], "id": "af_be8f5ef450556ae5adb53196", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsPisotNumber.not_isAntiPisotNumber"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/find-min-mem.md"}], "id": "af_d697190027d7643d3ffedbdd", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciHeap.findMin_mem"}}]}

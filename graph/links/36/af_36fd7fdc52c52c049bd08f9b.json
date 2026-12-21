@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/join-list-catenable-heap/size-union.md"}], "id": "af_36fd7fdc52c52c049bd08f9b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CatenableHeap.size_union"}}]}

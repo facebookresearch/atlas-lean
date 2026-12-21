@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/corner-balance-unprobed-site/bpc-dart-next-agree.md"}], "id": "af_aa900033fd4e08494b7c65b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.bpc_dartNext_agree"}}]}

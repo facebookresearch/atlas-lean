@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/mixing-times-of-markov-chains/glauber-dynamics-for-proper-colorings/glauber-hamming-contract.md"}], "id": "af_68473b9ae1dce3df3f86ab2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "glauber_hamming_contract"}}]}

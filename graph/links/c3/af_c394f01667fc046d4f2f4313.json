@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/not-yet-classified/large-pinned-distance-fibers/large-fiber-pair-density.md"}], "id": "af_c394f01667fc046d4f2f4313", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.LargePinnedDistanceFibers.largeFiberPairDensity"}}]}

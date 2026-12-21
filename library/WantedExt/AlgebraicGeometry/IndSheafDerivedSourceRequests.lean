@@ -16,6 +16,7 @@ public import MathlibExt.AlgebraicGeometry.IndSheafInverseImageModels
 public import MathlibExt.AlgebraicGeometry.IndSheafSourceRequestsActualIndProperImageAdditive
 public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualCompactTensorSource
 public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualBoundedTensorSource
+public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualOrdinaryIndSource
 
 /-!
 # Source constructions for actual derived and enhanced Ind primitives
@@ -47,10 +48,6 @@ open MathlibExt.AlgebraicGeometry.BorderedIndDerivedModels
 attribute [local instance] sourceAbelianPreadditive
 
 attribute [local instance] HasDerivedCategory.standard
-
-/-- Restricted ordinary Yoneda has the actual Ind-object property on a locally compact Hausdorff space. -/
-theorem_wanted actual_ordinary_ind_source (k : Type) [Field k] (X : TopCat.{0})
-    [LocallyCompactSpace X] [T2Space X] : OrdinaryIndSource k X
 
 /-- The prescribed Ind tensor is additive and has its native signed cochain totals. -/
 theorem_wanted actual_tensor_cochain_source (k : Type) [Field k] (X : TopCat.{0})

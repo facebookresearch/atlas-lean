@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/trie/is-empty-node.md"}], "id": "af_2fc114c836a33b09f17a4759", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Trie.isEmptyNode"}}]}

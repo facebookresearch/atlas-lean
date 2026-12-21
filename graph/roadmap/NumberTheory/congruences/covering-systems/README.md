@@ -17,3 +17,5 @@ Covering and exact covering systems of residue classes, minimum moduli, Erdős�
 - [Exact covering system digraphs](exact-covering-system-digraphs/README.md)
 - [Exact covering systems](exact-covering-systems/README.md)
 - [Minimum modulus of covering systems](minimum-modulus-of-covering-systems/README.md)
+- [Reciprocal sums of disjoint congruence families (Erdős Problem 1190)](erdos-problem1190/README.md)
+- [Fixed-divisor alternative](exists-fixed-divisor-of-cover.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/divisor-totient-functions/divisor-counts-and-divisors-in-sets/parity-of-divisor-counts/even-card-divisors-of-not-is-square.md"}], "id": "af_7d398ebb568e849640026c5b", "object": [{"location": {"declaration": "Nat.even_card_divisors_of_not_isSquare"}}]}

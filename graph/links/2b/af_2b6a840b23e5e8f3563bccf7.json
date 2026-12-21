@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/genealogy-based-inference-of-selection/read-count-law.md"}], "id": "af_2b6a840b23e5e8f3563bccf7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.ReadGenotypeLikelihood.readCountLaw"}}]}

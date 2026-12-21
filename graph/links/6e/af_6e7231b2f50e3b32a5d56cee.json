@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/compositional-and-microbiome-data/zero-inflated-poisson-factor-model/em-step.md"}], "id": "af_6e7231b2f50e3b32a5d56cee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.Omics.ZIPFAWanted.emStep"}}]}

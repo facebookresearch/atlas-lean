@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/support-characterization-of-mixed-best-responses.md"}], "id": "af_5d6a360ff2194f3cb99f301f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MixedNashExistence.forall_expectedPayoff_update_le_iff"}}]}

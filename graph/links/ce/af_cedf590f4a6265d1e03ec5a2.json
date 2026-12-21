@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/qr-factorization/exists-qr.md"}], "id": "af_cedf590f4a6265d1e03ec5a2", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.QR.exists_qr"}}]}

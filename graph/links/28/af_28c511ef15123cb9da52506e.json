@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rabin-cryptosystem/gcd-mul-mem-iff.md"}], "id": "af_28c511ef15123cb9da52506e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Rabin.gcd_mul_mem_iff"}}]}

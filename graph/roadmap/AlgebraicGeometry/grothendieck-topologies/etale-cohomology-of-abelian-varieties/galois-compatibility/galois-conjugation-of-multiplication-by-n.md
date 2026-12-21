@@ -6,7 +6,7 @@ $k$, and $n = \ell^m$ for an integer $m \ge 1$. An automorphism $\sigma$ of $K$ 
 $P \mapsto \sigma P = P \circ \operatorname{Spec} \sigma$, which applies $\sigma$ to coordinates,
 and so on $A_n(K)$; write $s \colon A_n(K) \to A_n(K)$ for this action and
 $\alpha = \mathrm{id}_A \times \operatorname{Spec} \sigma$, an
-[automorphism](../../../not-yet-classified/geometric-adic-galois-operators/galois-scheme-operator.md)
+[automorphism](../../l-adic-cohomology/geometric-adic-galois-operators/galois-scheme-operator.md)
 of the scheme $A_K$. Write
 $t_b$ for the translation by $b \in A(K)$ and $n_{A_K}$ for multiplication by $n$ on $A_K$.
 
@@ -37,30 +37,30 @@ for $a \in A_n(K)$; so $\theta$ carries the action of $a$ by $t_{\sigma a}$ to t
 the inverse image. The class of a torsor whose action is twisted by the automorphism $s$ is
 $(s^{-1})_*$ of the original class, and inverse image sends the class of a torsor to that of its
 fibre product
-([The class of a torsor](../../etale-fundamental-group/torsors-and-first-etale-cohomology/class-of-a-torsor.md),
-item 2, and [Inverse image of torsor classes](../../etale-fundamental-group/torsors-and-first-etale-cohomology/inverse-image-of-torsor-classes.md)).
+([The class of a torsor](../../etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/class-of-a-torsor.md),
+item 2, and [Inverse image of torsor classes](../../etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/inverse-image-of-torsor-classes.md)).
 
 ## Depends on
 
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
-- [Galois Scheme Operator](../../../not-yet-classified/geometric-adic-galois-operators/galois-scheme-operator.md),
+- [Galois Scheme Operator](../../l-adic-cohomology/geometric-adic-galois-operators/galois-scheme-operator.md),
   for the automorphism $\alpha = \mathrm{id}_A \times \operatorname{Spec} \sigma$ of $A_K$
 - [Multiplication by n as a Galois covering](../multiplication-by-n-as-a-galois-covering.md), for
   the torsor given by $n_{A_K}$
-- [Inverse image of torsor classes](../../etale-fundamental-group/torsors-and-first-etale-cohomology/inverse-image-of-torsor-classes.md),
+- [Inverse image of torsor classes](../../etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/inverse-image-of-torsor-classes.md),
   for the classes of torsors and their inverse images
-- [The class of a torsor](../../etale-fundamental-group/torsors-and-first-etale-cohomology/class-of-a-torsor.md),
+- [The class of a torsor](../../etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/class-of-a-torsor.md),
   for the maps $(s^{-1})_*$ and the class of a twisted torsor (its item 2)
-- [Torsors and first cohomology](../../etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md),
+- [Torsors and first cohomology](../../etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md),
   for $c_n$ as an element of $H^1(A_{K, \mathrm{et}}, A_n(K))$
 
 ## Proof depends on
 
 - [Multiplication by n as a Galois covering](../multiplication-by-n-as-a-galois-covering.md), for
   the torsor structure of $n_{A_K}$ (its item 1)
-- [Inverse image of torsor classes](../../etale-fundamental-group/torsors-and-first-etale-cohomology/inverse-image-of-torsor-classes.md),
+- [Inverse image of torsor classes](../../etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/inverse-image-of-torsor-classes.md),
   for inverse images of classes
-- [The class of a torsor](../../etale-fundamental-group/torsors-and-first-etale-cohomology/class-of-a-torsor.md),
+- [The class of a torsor](../../etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/class-of-a-torsor.md),
   for the twisting of the action (its item 2)
 
 ## Sources

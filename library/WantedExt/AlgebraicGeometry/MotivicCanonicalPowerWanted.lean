@@ -122,9 +122,6 @@ by localization to the motivic homotopy category inverts motivic weak equivalenc
 theorem_wanted nativeSmashLocalization [PerfectField k] (W : PointedSpaces (k := k)) :
     SmashLocalizationSource A W
 
-/-- The actual circle orientation has its original ordered edge, not an arbitrary sign. -/
-def_wanted nativeCircleOrientation : CircleCycleOrientation (S₀ := S₀) T F
-
 /-- The suspension isomorphisms of mod-$ℓ$ motivic cohomology (Voevodsky, Theorem 2.4): over a
 perfect field $k$, for a prime $ℓ$ invertible in $k$, the given motivic interface data and an
 orientation `Ls` of the simplicial circle, for every pointed space $X$ and all $p, q ∈ ℤ$, the

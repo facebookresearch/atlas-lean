@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/totality-problem-for-programs/many-one-reducible-halting-total.md"}], "id": "af_3cdb030478455f23765f4242", "object": [{"location": {"declaration": "Cslib.Decidability.manyOneReducible_halting_total"}}]}
