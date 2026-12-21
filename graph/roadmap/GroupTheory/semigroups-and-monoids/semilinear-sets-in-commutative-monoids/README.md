@@ -16,3 +16,5 @@ Sources:
 - [Finite unions of translated additive submonoids](finite-unions-of-translated-additive-submonoids.md)
 - [A linear set in an additive monoid](a-linear-set-in-an-additive-monoid.md)
 - [Union of two semilinear sets](union-of-two-semilinear-sets.md)
+- [Images of semilinear sets under additive homomorphisms](images-of-semilinear-sets-under-additive-homomorphisms.md)
+- [Preimages of semilinear sets under additive homomorphisms](preimages-of-semilinear-sets-from-finitely-generated-monoids.md)
