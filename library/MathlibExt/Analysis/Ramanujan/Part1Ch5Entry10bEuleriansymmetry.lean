@@ -565,7 +565,7 @@ private theorem coeff_E_sq (m : ℕ) :
     field_simp
   rw [Finset.sum_congr rfl hterm, ← Finset.sum_div]
 
-private theorem coeff_XT_bernoulli (n : ℕ) (_hn : 1 ≤ n) :
+private theorem coeff_XT_bernoulli (n : ℕ) :
     PowerSeries.coeff (2 * n) (PowerSeries.X * tanhPS) =
       (((4 : ℚ) ^ (2 * n) - (2 : ℚ) ^ (2 * n)) * bernoulli (2 * n)) /
         (((2 * n).factorial : ℕ) : ℚ) := by
@@ -616,7 +616,7 @@ theorem ramanujan_part1_ch5_entry10b_euleriansymmetry (n : ℕ) :
     have cA : PowerSeries.coeff (2 * (m + 1)) (PowerSeries.X * tanhPS) =
         ((((4 : ℚ) ^ (2 * (m + 1)) - (2 : ℚ) ^ (2 * (m + 1)))) *
           bernoulli (2 * (m + 1))) / (((2 * (m + 1)).factorial : ℕ) : ℚ) :=
-      coeff_XT_bernoulli (m + 1) (by omega)
+      coeff_XT_bernoulli (m + 1)
     -- derivative equation at level 2(m+1)-1
     have hA' := derivative_XT
     have e_deriv : PowerSeries.coeff (2 * (m + 1) - 1)
