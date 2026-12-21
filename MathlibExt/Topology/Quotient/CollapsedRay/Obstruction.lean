@@ -42,8 +42,9 @@ There is no homeomorphism from the quotient of the complex plane by its nonnegat
 to the open unit disk together with the point $i$, given the Euclidean subspace topology.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§22, Problem 22.7, printed p. 120, asks whether these spaces are homeomorphic. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §22, Problem 22.7, printed p. 120,
+asks whether these spaces are homeomorphic. -/
 theorem not_homeomorphic : IsEmpty (Quotient (identify ray) ≃ₜ candidate) := by
   constructor; intro e
   have cnt : (𝓝 (e tip)).IsCountablyGenerated := inferInstance
