@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/additive-number-theory/primitive-sets-and-multiplicative-conditions/erdos-problem888/required-condition.md"}], "id": "af_0a06662648d8ebf30e82c4c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem888Wanted.RequiredCondition"}}]}

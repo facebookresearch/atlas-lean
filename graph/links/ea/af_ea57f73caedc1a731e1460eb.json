@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/prefix/full-left-arrow-iso.md"}], "id": "af_ea57f73caedc1a731e1460eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.PrefixGluing.fullLeftArrowIso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/automatability-of-proof-systems/uniform-moment-matrix.md"}], "id": "af_0b82da3ebea828ec16ae5aa8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.FiniteSolutionSetRichnessWanted.uniformMomentMatrix"}}]}

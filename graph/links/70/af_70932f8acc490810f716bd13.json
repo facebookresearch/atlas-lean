@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/euler-method/explicit-euler-first-order-convergence.md"}], "id": "af_70932f8acc490810f716bd13", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.ExplicitEulerWanted.explicit_euler_first_order_convergence"}}]}

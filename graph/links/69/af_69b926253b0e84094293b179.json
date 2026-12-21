@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/exists-support-of-is-split-on.md"}], "id": "af_69b926253b0e84094293b179", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.exists_support_of_isSplitOn"}}]}

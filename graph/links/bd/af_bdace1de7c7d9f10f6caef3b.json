@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-and-observation-congruence-in/choice-nil-left-observation-congruent.md"}], "id": "af_bdace1de7c7d9f10f6caef3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.choice_nil_left_observationCongruent"}}]}

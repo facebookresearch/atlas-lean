@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/total-progeny-and-the-hitting-time-theorem/mean-total-progeny.md"}], "id": "af_ec0dcb7357cd16323eea7630", "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.meanTotalProgeny"}}]}

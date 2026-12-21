@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/special-primes/sierpi-ski-and-riesel-numbers/is-sierpinski-number-of-proper-divisors.md"}], "id": "af_864ad22b60d5b911d2f74c2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isSierpinskiNumber_of_proper_divisors"}}]}

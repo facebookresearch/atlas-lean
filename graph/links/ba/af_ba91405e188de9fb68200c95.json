@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coherent-cone-after-inclusion/cone-after-lift-functor.md"}], "id": "af_ba91405e188de9fb68200c95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.CoherentWeight.coneAfterLiftFunctor"}}]}

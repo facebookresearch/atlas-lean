@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/databases-and-concurrency/k-anonymity/kanonymity-feasible.md"}], "id": "af_848ea40b863a95dc50b9cf10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KAnonymity.KAnonymityFeasible"}}]}

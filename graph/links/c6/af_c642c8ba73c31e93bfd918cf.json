@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/dense-cnf-encoding-of-sat/conv.md"}], "id": "af_c642c8ba73c31e93bfd918cf", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.ToBinary.conv"}}]}

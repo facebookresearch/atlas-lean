@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/degree-link-of-eq.md"}], "id": "af_d42f06910551fe6e1e57fe48", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciTree.degree_link_of_eq"}}]}

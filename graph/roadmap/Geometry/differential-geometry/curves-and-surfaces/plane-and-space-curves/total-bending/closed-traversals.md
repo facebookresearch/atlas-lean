@@ -14,7 +14,7 @@ A round circle spends exactly one revolution of unsigned turn in returning to it
 ## Depends on
 
 - [Turn as a supremum over ordered samples](polygonal-samples.md)
-- [A convex body in its ambient Euclidean plane](../../../../convex-geometry/convex-bodies/hyperplane-slicing-problem/is-convex-body.md)
+- [A convex body in its ambient Euclidean plane](../../../../convex-geometry/convex-bodies/hyperplane-sections/hyperplane-slicing-problem/is-convex-body.md)
 - [Four collinear visits in the knot setting](../../../../../Topology/knot-theory/quadrisecant-theorem/has-quadrisecant.md)
 
 ## Sources

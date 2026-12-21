@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/public-functional-correctness-of-listsort/sorted-of-size-lt-two.md"}], "id": "af_c117335f582829c1aeaac446", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.sorted_of_size_lt_two"}}]}

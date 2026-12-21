@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/continuous-and-tendsto-cocompact-convolu.md"}], "id": "af_665340b788e4f3ce19c688e4", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.L2ConvolutionContinuousVanishingWanted.continuous_and_tendsto_cocompact_convolution_of_memLp_two"}}]}
