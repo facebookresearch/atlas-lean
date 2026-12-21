@@ -9,11 +9,11 @@ Then there exists an $\mathcal{L}$-embedding of $\mathcal{A}'$ into $\mathcal{B}
 
 ## Depends on
 
-- [Complete theory of a first-order structure](../../first-order-logic/theory-of-structure.md)
+- [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
 
 ## Proof depends on
 
-- [Kőnig's lemma for inverse systems](../../../ComputerScience/process-calculi/csp-semantic-models/konig-s-lemma-for-inverse-systems.md): yields an infinite coherent sequence $(b_0, b_1, \dots)$ from the nonempty finite sets $T_n \subseteq B^{n+1}$ of tuples satisfying the first $n + 1$ existential constraints under coordinate projection (Krapp 2024 uses the finite-branching tree form of Kőnig's lemma, p. 909)
+- [Kőnig's lemma for inverse systems](../../../../ComputerScience/process-calculi/csp-semantic-models/konig-s-lemma-for-inverse-systems.md): yields an infinite coherent sequence $(b_0, b_1, \dots)$ from the nonempty finite sets $T_n \subseteq B^{n+1}$ of tuples satisfying the first $n + 1$ existential constraints under coordinate projection (Krapp 2024 uses the finite-branching tree form of Kőnig's lemma, p. 909)
 
 ## Sources
 

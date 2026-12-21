@@ -21,7 +21,7 @@
 
 ## Proof depends on
 
-- [Compactness theorem for first-order logic](../compactness-theorem-for-first-order-logic.md): applied to $\operatorname{Th}(K_2, \exp_2) \cup \operatorname{Diag}(K_1, \exp_1)$ (the complete theory of $(K_2, \exp_2)$ together with the quantifier-free atomic diagram of $(K_1, \exp_1)$; Krapp 2019, Doctoral Thesis, Lemma A.2.16, p. 223, and Definition A.2.19–Lemma A.2.20, p. 224) to embed $(K_1, \exp_1) \models \operatorname{Th}_\forall(K_2, \exp_2)$ into a model of $\operatorname{Th}(K_2, \exp_2)$
+- [Compactness theorem for first-order logic](../../compactness-theorem-for-first-order-logic.md): applied to $\operatorname{Th}(K_2, \exp_2) \cup \operatorname{Diag}(K_1, \exp_1)$ (the complete theory of $(K_2, \exp_2)$ together with the quantifier-free atomic diagram of $(K_1, \exp_1)$; Krapp 2019, Doctoral Thesis, Lemma A.2.16, p. 223, and Definition A.2.19–Lemma A.2.20, p. 224) to embed $(K_1, \exp_1) \models \operatorname{Th}_\forall(K_2, \exp_2)$ into a model of $\operatorname{Th}(K_2, \exp_2)$
 - [Exponential algebraic closure as a pregeometry and essential counterexamples to the Schanuel property](exponential-algebraicity-pregeometry-and-schanuel-counterexamples.md): places any essential counterexample to the Schanuel property in a model $(K_0, \exp_0) \models \operatorname{Th}(K_2, \exp_2)$ inside the exponential algebraic closure of $\emptyset$
 - [Embedding exponential algebraic closures and the prime model of real exponentiation](embedding-prime-model-of-real-exponentiation.md): embeds the exponential algebraic closure of $\emptyset$ in $(K_0, \exp_0)$ into $(K_2, \exp_2)$, establishing invariance of the Schanuel property across models of $\operatorname{Th}(K_2, \exp_2)$
 

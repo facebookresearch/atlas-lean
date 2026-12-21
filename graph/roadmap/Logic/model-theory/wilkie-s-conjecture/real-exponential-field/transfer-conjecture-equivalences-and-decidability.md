@@ -26,7 +26,7 @@ Let $(K, \exp)$ be an o-minimal $\mathrm{EXP}$-field, let $T = \operatorname{Th}
 - [Recursive axiomatization of o-minimal EXP-fields](recursive-axiomatization-of-o-minimal-exp-fields.md): shows that the computable axiom set $T_{\mathrm{dc}}$ axiomatizes the class of o-minimal $\mathrm{EXP}$-fields
 - [Definable closure as an elementary substructure and prime model in o-minimal structures](definable-closure-elementary-substructure-and-prime-model.md): identifies $(\operatorname{dcl}(\emptyset; (K, \exp)), \exp)$ as the unique prime model of $(K, \exp)$
 - [Residue exponential field of an o-minimal EXP-field](residue-exponential-field-of-o-minimal-exp-field.md): shows $(\overline{K}, \overline{\exp}) \preceq \mathbb{R}_{\exp}$ and that every o-minimal archimedean $\mathrm{EXP}$-field embeds elementarily into $\mathbb{R}_{\exp}$
-- [Decidable Consequences of re](../undecidable-theories/decidable-consequences-of-re.md): a complete recursively axiomatized first-order theory is decidable
+- [Decidable Consequences of re](../../undecidable-theories/decidable-consequences-of-re.md): a complete recursively axiomatized first-order theory is decidable
 
 ## Remarks
 

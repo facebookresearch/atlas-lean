@@ -4,7 +4,7 @@
 
 **Ordered exponential fields.** Let $(K, +, -, \cdot, 0, 1, <)$ be an ordered field. An *exponential* on $K$ is an order-preserving group isomorphism $\exp : (K, +, 0, <) \to (K^{>0}, \cdot, 1, <)$ from the ordered additive group of $K$ onto the ordered multiplicative group of positive elements of $K$; its inverse is denoted $\log$. The $\mathcal{L}_{\exp}$-structure $(K, +, -, \cdot, 0, 1, <, \exp)$ is an *ordered exponential field*, abbreviated $(K, \exp)$, and the first-order $\mathcal{L}_{\exp}$-theory of ordered exponential fields is denoted $T_{\mathrm{oef}}$. A subfield $F \subseteq K$ is *exponentially closed* in $(K, \exp)$ if the restriction $\exp|_F$ is an exponential on $F$ (that is, $\exp(F) = F^{>0}$).
 
-**Real exponential field and its theories.** The *real exponential field* is $\mathbb{R}_{\exp} = (\mathbb{R}, +, -, \cdot, 0, 1, <, \exp_{\mathbb{R}})$, where $\exp_{\mathbb{R}}(x) = e^x$ is the standard real exponential function. Its [complete theory](../../first-order-logic/theory-of-structure.md) in $\mathcal{L}_{\exp}$ is $T_{\exp} = \operatorname{Th}(\mathbb{R}_{\exp})$; models of $T_{\exp}$ are called *models of real exponentiation*. For any $\mathcal{L}$-structure $\mathcal{M}$, its *existential theory* $\operatorname{Th}_\exists(\mathcal{M})$ is the set of all existential $\mathcal{L}$-sentences true in $\mathcal{M}$, and its *universal theory* $\operatorname{Th}_\forall(\mathcal{M})$ is the set of all universal $\mathcal{L}$-sentences true in $\mathcal{M}$. In particular, $T_{\exp}^\exists = \operatorname{Th}_\exists(\mathbb{R}_{\exp})$ and $T_{\exp}^\forall = \operatorname{Th}_\forall(\mathbb{R}_{\exp})$.
+**Real exponential field and its theories.** The *real exponential field* is $\mathbb{R}_{\exp} = (\mathbb{R}, +, -, \cdot, 0, 1, <, \exp_{\mathbb{R}})$, where $\exp_{\mathbb{R}}(x) = e^x$ is the standard real exponential function. Its [complete theory](../../../first-order-logic/theory-of-structure.md) in $\mathcal{L}_{\exp}$ is $T_{\exp} = \operatorname{Th}(\mathbb{R}_{\exp})$; models of $T_{\exp}$ are called *models of real exponentiation*. For any $\mathcal{L}$-structure $\mathcal{M}$, its *existential theory* $\operatorname{Th}_\exists(\mathcal{M})$ is the set of all existential $\mathcal{L}$-sentences true in $\mathcal{M}$, and its *universal theory* $\operatorname{Th}_\forall(\mathcal{M})$ is the set of all universal $\mathcal{L}$-sentences true in $\mathcal{M}$. In particular, $T_{\exp}^\exists = \operatorname{Th}_\exists(\mathbb{R}_{\exp})$ and $T_{\exp}^\forall = \operatorname{Th}_\forall(\mathbb{R}_{\exp})$.
 
 **First-order differentiability and $\mathrm{EXP}$-fields.** On an ordered field $K$, a function $f : K \to K$ is *continuous* at $a \in K$ if for every $\varepsilon \in K^{>0}$ there exists $\delta \in K^{>0}$ such that for all $x \in K$, $|x - a| < \delta \to |f(x) - f(a)| < \varepsilon$, and is *differentiable* at $a \in K$ with derivative $f'(a) = b \in K$ if for every $\varepsilon \in K^{>0}$ there exists $\delta \in K^{>0}$ such that for all $h \in K$,
 
@@ -26,8 +26,8 @@ $$
 
 ## Depends on
 
-- [Complete theory of a first-order structure](../../first-order-logic/theory-of-structure.md)
-- [Language of rings with exponentiation](../wilkie-s-conjecture/exp-ring.md): orderless reduct $\mathcal{L}_{\mathrm{ring}} \cup \{\exp\}$; here $\mathcal{L}_{\exp}$ additionally includes the binary order symbol $<$
+- [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
+- [Language of rings with exponentiation](../exp-ring.md): orderless reduct $\mathcal{L}_{\mathrm{ring}} \cup \{\exp\}$; here $\mathcal{L}_{\exp}$ additionally includes the binary order symbol $<$
 
 ## Proof depends on
 

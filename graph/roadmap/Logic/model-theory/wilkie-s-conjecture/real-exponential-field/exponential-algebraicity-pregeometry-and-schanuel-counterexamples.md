@@ -24,7 +24,7 @@ Let $F$ be any (total) exponential field of characteristic $0$, with free $E$-ri
 
 ## Proof depends on
 
-- [Compactness theorem for first-order logic](../compactness-theorem-for-first-order-logic.md): used in Kirby (`arXiv:0810.4285v2`, §4, Proposition 4.5, p. 6) to prove finite character of the derivation closure $\operatorname{cl}^R$
+- [Compactness theorem for first-order logic](../../compactness-theorem-for-first-order-logic.md): used in Kirby (`arXiv:0810.4285v2`, §4, Proposition 4.5, p. 6) to prove finite character of the derivation closure $\operatorname{cl}^R$
 - Ax's differential Schanuel theorem (stated in Kirby, `arXiv:0810.4285v2`, §5, Theorem 5.1, p. 7, citing Ax 1971, Theorem 3 (not read; unverified)) and the differential independence step from Ax's proof (Fact 6.4, p. 10, citing Kirby 2007, Proposition 3.7 (not read; unverified)): yield the relative predimension inequality for $\operatorname{cl}^F$ (Corollary 5.2, p. 7) and extend $E$-derivations along strong extensions of exponential-graph-generated partial $E$-fields (Theorem 6.3, pp. 9–10)
 
 ## Remarks
