@@ -23,7 +23,6 @@ open Finset
 /-- **Nonnegative envy tolerance for a pair of signed gaps.** Paying $t$ to the first agent
 and charging $t$ to the second changes their respective rival-minus-own gaps to $a-2t$ and
 $b+2t$. A transfer is unrestricted in sign and agents value money linearly in the same units.
-The least nonnegative tolerance permitting both inequalities is $\max(0,(a+b)/2)$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 11.1.6, p. 195, compares the values
