@@ -12,14 +12,14 @@ $$\nu=\sum_j p_jN(b_j,C_j-S).$$
 
 ## Depends on
 
-- [Char Fun eq of is Gaussian](../../../../Probability/distributions/continuous/multivariate-normal-distribution/char-fun-eq-of-is-gaussian.md)
-- [Convolution of probability measures](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/conv.md)
+- [Char Fun eq of is Gaussian](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/char-fun-eq-of-is-gaussian.md)
+- [Convolution of probability measures](../../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/conv.md)
 
 ## Proof depends on
 
-- [Sums of independent multivariate Gaussian vectors](../../../../Probability/distributions/continuous/multivariate-normal-distribution/map-sum-multivariate-gaussian-of-i-indep.md)
-- [Characteristic function of a measure](../../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md)
-- [Characteristic function of a sum of independent random vectors](../../../../Probability/characteristic-functions/independence-and-characteristic-functions/char-fun-map-add-eq-mul.md)
+- [Sums of independent multivariate Gaussian vectors](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/map-sum-multivariate-gaussian-of-i-indep.md)
+- [Characteristic function of a measure](../../../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md)
+- [Characteristic function of a sum of independent random vectors](../../../../../Probability/characteristic-functions/independence-and-characteristic-functions/char-fun-map-add-eq-mul.md)
 
 ## Expansion
 
