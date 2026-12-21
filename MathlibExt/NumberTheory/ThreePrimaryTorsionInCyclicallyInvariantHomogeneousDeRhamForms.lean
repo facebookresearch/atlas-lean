@@ -33,6 +33,320 @@ private def total (i : I) : ℕ :=
 private abbrev O (i : I) :=
   Fin ((![4, 19, 136, 1135] : I → ℕ) i)
 
+/-
+Certificate tables, part 1: the orbit data.
+
+For the weight index `i` (total weight `total i` = 3, 9, 27, 81) the orbits of the cyclic
+rotation on the multidegrees `(a, b, c)` with `a + b + c = total i` are numbered
+`0, ..., O i - 1` in increasing lexicographic order of their lexicographically least
+rotation, which is the orbit's weight vector `w i o`.  Each orbit has an array of ten
+natural numbers, `table i o j` for `j < 10`.  These arrays are grouped sixteen to a
+`parts<i>x<r>` array (orbit `o` is entry `o % 16` of `parts<i>x<o / 16>`), and
+`family<i>` lists those groups.  The ten numbers are:
+* word 0: the weights, `w i o j = (word 0 >>> 7 j) % 128`;
+* word 1: the slots, `slot i o k j = (word 1 >>> 2 (3 k + j)) % 4`: in degree one the
+  positions with positive weight, in degree two the positions `j` with `w (j + 1)` and
+  `w (j + 2)` positive, both in increasing order (all zero for the diagonal orbit);
+* words `2 + 2 k` and `3 + 2 k`: the change-of-basis matrix `basis i o k false` and its
+  inverse `basis i o k true`, entry `(r, c)` stored as entry plus 1024 in bits
+  `11 (3 r + c)` to `11 (3 r + c) + 10` (entries outside the `dim i o k` square are zero).
+The kernel checks each orbit with `visit` (weights, slots, and that the matrices are
+mutually inverse and carry each differential to the normal form `normal`), so correctness
+does not depend on how the tables were made.
+
+The Python 3 program below, saved to a file, regenerates every table of this module
+(`parts`, `family` and `cyc`); run with `--check <this file>` it compares each entry with
+the file and prints `OK`.  It reproduces all of them exactly, entry for entry.
+
+#!/usr/bin/env python3
+"""Regenerate the certificate tables of
+ThreePrimaryTorsionInCyclicallyInvariantHomogeneousDeRhamForms.lean.
+
+For the four weights N = 3, 9, 27, 81 (index i = 0, 1, 2, 3) the orbits of the cyclic
+rotation on the multidegrees (a, b, c) with a + b + c = N are listed by their
+lexicographically least rotation, in increasing lexicographic order; that rotation is the
+orbit's weight vector `w`.  For each orbit the program computes
+
+  * the slots: in degree one the positions j with w_j > 0, in degree two the positions j
+    with w_{j+1} > 0 and w_{j+2} > 0, both in increasing order (all zero for the diagonal
+    orbit a = b = c);
+  * the change-of-basis matrices B_0, ..., B_3 and their inverses, built degree by degree
+    so that d_k B_k = B_{k+1} D_k, where D_k is the `normal` matrix of the module:
+    B_0 = (1); the first columns of B_{k+1} are d_k (last columns of B_k) divided by the
+    order g = gcd(w); the remaining columns complete them to a unimodular matrix.  In
+    degree one the completion of the primitive vector v = w/g (on its support) uses the
+    extended Euclidean algorithm `egcd` below (`comp2` for a pair, then one more Bezout
+    step for the third entry, reduced against the second column by rounding); in degree
+    two the free column is the first row of B_1^{-1}, with the sign + when the second
+    column of B_1 starts (0, 1) or (1, 1) and - otherwise (the sign convention of the
+    tables; any sign gives a valid certificate).
+
+Packing.  `table i o` is the array of ten natural numbers of orbit o (orbits grouped 16
+to a `parts<i>x<r>` array, and the groups listed in `family<i>`):
+  word 0: w_0 + 128 w_1 + 128^2 w_2 (7 bits each);
+  word 1: slot (k, j) in bits 2(3k + j), 2(3k + j) + 1;
+  words 2 + 2k and 3 + 2k: B_k and B_k^{-1}, entry (r, c) of the 3 x 3 padding (zero
+    outside the dim x dim block) stored as entry + 1024 in bits 11(3r + c) .. 11(3r + c) + 10.
+`cyc<i>x<a>` lists, for b = 0, ..., N - a, the number 3 o + t where orbit o and rotation t
+satisfy w_t = a, w_{t+1} = b (indices mod 3), with t = 0 for the diagonal orbit.
+
+Run `python3 <this program> --check FILE` to compare every table entry of FILE with the
+generated values; it prints OK when all agree.
+"""
+import json
+import re
+import sys
+from fractions import Fraction
+from math import floor, gcd
+
+TOTALS = [3, 9, 27, 81]
+
+
+def egcd(a, b):
+    """(g, s, t) with s a + t b = g = gcd(a, b), by the recursive Euclidean algorithm."""
+    if b == 0:
+        return (a, 1, 0)
+    g, x, y = egcd(b, a % b)
+    return (g, y, x - (a // b) * y)
+
+
+def comp2(a, b):
+    """Second column completing the primitive column (a, b) to a unimodular matrix."""
+    if a == 1:
+        return (0, 1)
+    _, s, t = egcd(a, b)
+    return (t, -s)
+
+
+def rnd(q):
+    return floor(q + Fraction(1, 2))
+
+
+def orbits(n):
+    reps = set()
+    for a in range(n + 1):
+        for b in range(n + 1 - a):
+            v = (a, b, n - a - b)
+            reps.add(min(v, v[1:] + v[:1], v[2:] + v[:2]))
+    return sorted(reps)
+
+
+def degree_one(w):
+    """B_1 for the weight vector w (on its support)."""
+    nz = [j for j in range(3) if w[j] > 0]
+    g = gcd(gcd(w[0], w[1]), w[2])
+    v = [w[j] // g for j in nz]
+    if len(v) == 1:
+        return [[1]]
+    if len(v) == 2:
+        c = comp2(v[0], v[1])
+        return [[v[0], c[0]], [v[1], c[1]]]
+    g1 = gcd(v[0], v[1])
+    a, b = v[0] // g1, v[1] // g1
+    c2 = comp2(a, b)
+    if g1 == 1:
+        c3 = (0, 0, 1)
+    else:
+        _, s, t = egcd(g1, v[2])
+        m = rnd(Fraction(a * c2[0] + b * c2[1], c2[0] ** 2 + c2[1] ** 2))
+        c3 = (t * (a - m * c2[0]), t * (b - m * c2[1]), -s)
+    return [[v[0], c2[0], c3[0]], [v[1], c2[1], c3[1]], [v[2], 0, c3[2]]]
+
+
+def det(M):
+    n = len(M)
+    if n == 0:
+        return 1
+    if n == 1:
+        return M[0][0]
+    if n == 2:
+        return M[0][0] * M[1][1] - M[0][1] * M[1][0]
+    return sum((-1) ** c * M[0][c] * det([r[:c] + r[c + 1:] for r in M[1:]]) for c in range(3))
+
+
+def inverse(M):
+    """Inverse of a unimodular integer matrix of size at most 3."""
+    n = len(M)
+    d = det(M)
+    assert d in (1, -1)
+    if n == 0:
+        return []
+    if n == 1:
+        return [[d]]
+    cof = [[(-1) ** (r + c) * det([row[:c] + row[c + 1:] for k, row in enumerate(M) if k != r])
+            for c in range(n)] for r in range(n)]
+    return [[cof[c][r] * d for c in range(n)] for r in range(n)]
+
+
+def mul(A, B):
+    return [[sum(A[r][k] * B[k][c] for k in range(len(B))) for c in range(len(B[0]))]
+            for r in range(len(A))]
+
+
+def nxt(j):
+    return (j + 1) % 3
+
+
+def sign(u, v, t):
+    if u == v or v == t or u == t:
+        return 0
+    return 1 if nxt(u) == v else -1
+
+
+def orbit_data(n, w):
+    fixed = w[0] == w[1] == w[2]
+    support = sum(1 for x in w if x > 0)
+    rank = [0, 1, 0 if fixed else support - 1, 1 if support == 3 else 0, 0]
+    dim = [rank[k] + rank[k + 1] for k in range(4)]
+    if fixed:
+        slots = [[0, 0, 0] for _ in range(4)]
+    else:
+        s1 = [j for j in range(3) if w[j] > 0]
+        s2 = [j for j in range(3) if w[nxt(j)] > 0 and w[nxt(nxt(j))] > 0]
+        slots = [[0, 0, 0], s1 + [0] * (3 - len(s1)), s2 + [0] * (3 - len(s2)), [0, 0, 0]]
+    g = gcd(gcd(w[0], w[1]), w[2])
+
+    def deriv(k):
+        M = [[0] * dim[k] for _ in range(dim[k + 1])]
+        for r in range(dim[k + 1]):
+            for c in range(dim[k]):
+                if k == 0:
+                    M[r][c] = w[slots[1][r]]
+                elif k == 1:
+                    M[r][c] = 0 if fixed else sum(
+                        w[u] * sign(u, slots[1][c], slots[2][r]) for u in range(3))
+                elif k == 2:
+                    M[r][c] = n if fixed else w[slots[2][c]]
+        return M
+
+    B = [[[1]]]
+    B.append([[1]] if fixed else degree_one(w))
+    B1inv = inverse(B[1])
+    # degree two: forced columns, then the first row of B_1^{-1} for support three
+    forced = []
+    if dim[2] > 0 and rank[2] > 0:
+        D1 = deriv(1)
+        tail = [row[rank[1]:] for row in B[1]]
+        forced = [[e // g for e in row] for row in mul(D1, tail)]
+    if dim[2] == 0:
+        B.append([])
+    elif fixed:
+        B.append([[1]])
+    elif rank[3] == 0:
+        B.append(forced)
+    else:
+        sigma = 1 if (B[1][0][1], B[1][1][1]) in ((0, 1), (1, 1)) else -1
+        B.append([forced[r] + [sigma * B1inv[0][r]] for r in range(3)])
+    # degree three: forced
+    if dim[3] == 0:
+        B.append([])
+    else:
+        D2 = deriv(2)
+        o3 = n if fixed else g
+        col = [[row[rank[2]]] for row in B[2]]
+        B.append([[e // o3 for e in row] for row in mul(D2, col)])
+    # consistency: d_k B_k = B_{k+1} normal_k and unimodularity
+    for k in range(3):
+        if dim[k] and dim[k + 1]:
+            order = n if (k + 1 == 3 and fixed) else g
+            normal = [[order if c == rank[k] + r else 0 for c in range(dim[k])]
+                      for r in range(dim[k + 1])]
+            assert mul(deriv(k), B[k]) == mul(B[k + 1], normal), (w, k)
+    return slots, B
+
+
+def pack_matrix(M):
+    x = 0
+    for r in range(3):
+        for c in range(3):
+            e = M[r][c] if r < len(M) and c < len(M) else 0
+            assert -1024 <= e < 1024
+            x |= (e + 1024) << (11 * (3 * r + c))
+    return x
+
+
+def orbit_words(n, w):
+    slots, B = orbit_data(n, w)
+    words = [w[0] + 128 * w[1] + 128 * 128 * w[2]]
+    words.append(sum(slots[k][j] << (2 * (3 * k + j)) for k in range(4) for j in range(3)))
+    for k in range(4):
+        words.append(pack_matrix(B[k]))
+        words.append(pack_matrix(inverse(B[k])))
+    return words
+
+
+def generate():
+    tables = {}
+    for i, n in enumerate(TOTALS):
+        reps = orbits(n)
+        words = [orbit_words(n, w) for w in reps]
+        groups = [words[r:r + 16] for r in range(0, len(words), 16)]
+        for r, grp in enumerate(groups):
+            tables[f"parts{i}x{r}"] = grp
+        tables[f"family{i}"] = groups
+        for a in range(n + 1):
+            row = []
+            for b in range(n + 1 - a):
+                v = (a, b, n - a - b)
+                for o, w in enumerate(reps):
+                    ts = [t for t in range(3) if (w[t], w[(t + 1) % 3], w[(t + 2) % 3]) == v]
+                    if ts:
+                        row.append(3 * o + ts[0])
+                        break
+            tables[f"cyc{i}x{a}"] = row
+        tables[f"cyc{i}"] = [tables[f"cyc{i}x{a}"] for a in range(n + 1)]
+    return tables
+
+
+def parse(path):
+    """Values of every `private def NAME : Array ... := #[...]` of the Lean file."""
+    text = re.sub(r"/[-].*?[-]/", "", open(path).read(), flags=re.S)  # drop comments
+    raw = {}
+    for m in re.finditer(r"private def (\w+) : Array[^\n]*? :=\s*(#\[)", text):
+        i = m.start(2)
+        depth = 0
+        j = i
+        while True:
+            if text[j] == "[":
+                depth += 1
+            elif text[j] == "]":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        raw[m.group(1)] = text[i:j + 1]
+    env = {}
+
+    def value(name):
+        if name not in env:
+            s = raw[name].replace("#[", "[")
+            s = re.sub(r"\b0x[0-9a-fA-F]+\b", lambda t: str(int(t.group(0), 16)), s)
+            s = re.sub(r"[A-Za-z_]\w*", lambda t: json.dumps(value(t.group(0))), s)
+            env[name] = json.loads(s)
+        return env[name]
+
+    return {name: value(name) for name in raw}
+
+
+def main():
+    tables = generate()
+    if len(sys.argv) == 3 and sys.argv[1] == "--check":
+        got = parse(sys.argv[2])
+        bad = [k for k in tables if got.get(k) != tables[k]]
+        extra = [k for k in got if k not in tables]
+        for k in bad[:20]:
+            print("mismatch", k)
+        for k in extra[:20]:
+            print("not generated", k)
+        print("OK" if not bad and not extra else f"{len(bad)} mismatches, {len(extra)} extra")
+        sys.exit(1 if bad or extra else 0)
+    print(json.dumps(tables))
+
+
+if __name__ == "__main__":
+    main()
+-/
+
 private def parts0x0 : Array (Array ℕ) :=
   #[#[0xc000, 0x80, 0x4008010020040080100200401, 0x4008010020040080100200401,
       0x4008010020040080100200401, 0x4008010020040080100200401,
@@ -7671,6 +7985,15 @@ private lemma exactAt (i : I) (k : Fin 3) (v : ↥(closed i k.succ.val)) :
           ZMod (order i o (k.val + 1))) =
         0
     rw [hh, normLeft, Int.cast_mul, Int.cast_natCast, ZMod.natCast_self, zero_mul]
+
+/-
+Certificate tables, part 2: the orbit index.  For the weight index `i` and `a <= total i`,
+`cyc<i>x<a>` lists, for `b = 0, ..., total i - a`, the number `3 o + t` of the orbit `o` and
+the rotation `t` with `w i o t = a` and `w i o (t + 1) = b` (and so
+`w i o (t + 2) = total i - a - b`), taking `t = 0` for the diagonal orbit; `cyc<i>` lists
+these arrays and `index`, `orbit` and `turn` read them.  The kernel checks them with
+`covers` and `repOK`.  They are generated by the program in the comment before `parts0x0`.
+-/
 
 private def cyc0x0 : Array ℕ :=
   #[0, 3, 6, 1]
