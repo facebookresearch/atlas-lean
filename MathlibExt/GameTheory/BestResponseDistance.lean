@@ -89,8 +89,8 @@ theorem projection (u p : I → ℝ) (M : ℝ) (top : I) (ht : u top = M) (hu : 
 /-- **Gap-weighted regret bounds.** Suppose the pure-action maximum is $M$ and every smaller
 payoff lies between $M-H$ and $M-h$. For a finite mixed action, the loss in expected payoff
 from not best responding is between $h$ and $H$ times its suboptimal mass. The exact loss is
-the probability-weighted sum of all individual gaps, so a pure action attaining a gap attains
-its corresponding bound. The comparison remains valid when there are no inferior actions.
+the probability-weighted sum of all individual gaps. The comparison remains valid when there
+are no inferior actions.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Lemma 4.3.7, p. 84, distinguishes supporting
