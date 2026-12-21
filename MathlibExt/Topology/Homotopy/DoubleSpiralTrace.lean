@@ -125,8 +125,8 @@ and all higher groups vanish. These are ordinary integral singular homology grou
 the planar subspace, not homology of a replacement by a finite complex.
 
 Source: Follows the component calculation in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.C, p. 179,
-and the splitting over path components in Proposition 2.6, p. 109. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.C,
+and the splitting over path components in Proposition 2.6; the results are derived here. -/
 public theorem groups : Nonempty (singularHomologyℤ 0 (TopCat.of locus) ≃+ (Option Bool → ℤ)) ∧
     Nonempty (singularHomologyℤ 1 (TopCat.of locus) ≃+ (Bool → ℤ)) ∧
     ∀ k ≥ 2, IsZero (singularHomologyℤ k (TopCat.of locus)) := ⟨⟨zeroth⟩, ⟨first⟩, high⟩
@@ -166,7 +166,7 @@ without fixed points. Its integral singular-homology traces are three in degree 
 two in degree one and zero thereafter; their alternating sum is one.
 
 Source: Follows the example after Theorem 2C.3 in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.C, p. 179.
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.C; the results are derived here.
 The displayed coordinates specify a realization of that example. -/
 public theorem lefschetz_one :
     let F := TopCat.ofHom (shift 1 : C(locus, locus))

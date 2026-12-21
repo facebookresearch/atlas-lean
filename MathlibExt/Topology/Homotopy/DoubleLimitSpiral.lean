@@ -27,7 +27,7 @@ At real parameter $u$ the planar spiral has radius $2+\tanh u$ and angle $u$ in 
 Source: F. Paulin, [*Topologie algébrique élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_topoalg.pdf#page=178), ENS 2009–10,
 E.85(3), p. 178, and [solution, p. 193](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_topoalg.pdf#page=193), poses this parametrised space. It
 follows the example after Theorem 2C.3 in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.C, p. 179. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.C; the results are derived here. -/
 public def spiral (u : ℝ) : ℂ := (2 + Real.tanh u) • (Circle.exp u : ℂ)
 
 /-- **The double-limit spiral space in the complex plane.**
@@ -37,7 +37,7 @@ and the radius-three circle, with the topology induced from the complex plane.
 Source: F. Paulin, [*Topologie algébrique élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_topoalg.pdf#page=178), ENS 2009–10,
 E.85(3), p. 178, and [solution, p. 193](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_topoalg.pdf#page=193), poses this space. It follows the
 example after Theorem 2C.3 in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.C, p. 179. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.C; the results are derived here. -/
 @[expose]
 public def locus : Set ℂ := {z | ‖z‖ = 1 ∨ z ∈ range spiral ∨ ‖z‖ = 3}
 
@@ -95,7 +95,7 @@ private lemma closed_locus : IsClosed locus := by
 The spiral space, with its planar subspace topology, is compact.
 
 Source: Follows A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified),
-§2.C, example after Theorem 2C.3, p. 179. -/
+§2.C, example after Theorem 2C.3; the results are derived here. -/
 public theorem compact : IsCompact locus :=
   (isCompact_closedBall (0 : ℂ) 3).of_isClosed_subset closed_locus
   (fun z hz ↦ mem_closedBall_zero_iff.mpr (bounds ⟨z, hz⟩).2)
@@ -152,7 +152,7 @@ The inner parametrization is the unit circle itself; the outer one multiplies ea
 direction by three. The outer-circle flag distinguishes the two parametrizations.
 
 Source: Follows A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified),
-§2.C, example after Theorem 2C.3, p. 179. -/
+§2.C, example after Theorem 2C.3; the results are derived here. -/
 public def rim (outer : Bool) (c : Circle) : locus := if outer then
   ⟨(3 : ℝ) • (c : ℂ), Or.inr (Or.inr (by simp))⟩ else ⟨c, Or.inl c.norm_coe⟩
 
@@ -251,8 +251,8 @@ For each real time $t$, translation of the spiral parameter by $t$ and rotation 
 limit circle by $t$ radians form a self-homeomorphism of the planar subspace.
 
 Source: Follows the time-one map in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.C, p. 179;
-the full real-time family for this parametrization is derived here. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.C;
+the results, including the full real-time family for this parametrization, are derived here. -/
 public def shift (t : ℝ) : locus ≃ₜ locus where
   toFun := motion t
   invFun := motion (-t)

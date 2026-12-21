@@ -101,7 +101,7 @@ homeomorphic to a circle. These three embedded images are entire path components
 the lower and upper circles represent different components.
 
 Source: Follows A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified),
-§2.C, p. 179, example following Theorem 2C.3. -/
+§2.C, example following Theorem 2C.3; the results are derived here. -/
 public theorem components : ∃ labels : ZerothHomotopy locus ≃ Option Bool,
     (∀ u, labels (.mk (thread u)) = none) ∧ (∀ b c, labels (.mk (rim b c)) = some b) ∧
     (∀ b, Nonempty (Circle ≃ₜ (range (rim b)))) ∧ Nonempty (ℝ ≃ₜ (range thread)) := by
