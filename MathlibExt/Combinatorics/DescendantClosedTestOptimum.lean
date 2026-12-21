@@ -41,7 +41,7 @@ noncomputable def values : BinaryTree ℝ → ℝ × ℝ
     (w+x.1+y.1,max (w+x.1+y.1) (x.2+y.2))
 
 /-- **Monotone-score feasibility.** For a finite tree and inherited acceptance
-floor $a$, every node chooses a probability from its floor to one. Each child inherits
+floor $a$, every node chooses a real number between its floor and one. Each child inherits
 the probability at its parent. The reported real is the signed mass-weighted score.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
