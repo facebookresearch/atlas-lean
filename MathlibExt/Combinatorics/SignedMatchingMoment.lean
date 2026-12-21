@@ -24,7 +24,11 @@ of perfect matchings for a zero-one matrix, is credited to C. Godsil and I. Gutm
 family and its moments $2^m$ and $8^m$ are in Chien, Rasmussen and Sinclair,
 *Clifford algebras and approximating the permanent*, J. Comput. System Sci. 67 (2003), §3.2,
 real case (not read; unverified).
-The real-weighted second moment and the even-edge rule for higher moments are derived here. No
+The cancellation argument (a term in which some entry occurs an odd number of times contains an
+independent fair sign, so its mean is zero) is given by Chien, Rasmussen and Sinclair (authors'
+version of July 29, 2005) for zero-one matrices: for the second moment of the determinant in their
+Introduction, and for the fourth moment in §3.3 (observation (iii) and equations (4)–(5) in the
+proof of Theorem 3.7). The declarations here state it for real weights and every $r$. No
 approximation-scheme runtime is claimed.
 -/
 
@@ -121,8 +125,10 @@ in which every edge occurs evenly many times. In particular $r=4$ gives the exac
 moment, not a bound in terms of the number of terms.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Algorithm 2.7, p. 16, uses determinant terms to decide existence. The cancellation
-criterion for powers under fair signs is proved here. -/
+§2.1, Algorithm 2.7, p. 16, uses determinant terms to decide existence. The cancellation argument is
+given by Chien, Rasmussen and Sinclair (authors' version of July 29, 2005) for zero-one matrices, in
+their Introduction for $r=2$ and in §3.3 (observation (iii) and equations (4)–(5) in the proof of
+Theorem 3.7) for $r=4$; this declaration states it for real weights and every $r$. -/
 public theorem moments (A : Matrix I I ℝ) (r : ℕ) :
     mean (fun s ↦ (signed A s).det ^ r) =
       ∑ π : Fin r → Perm I with ∀ e, Even (useCount π e), ∏ k, weight A (π k) := by
@@ -146,7 +152,9 @@ empty matrix; the unique empty permutation contributes one.
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Algorithm 2.7, p. 16, notes that permutation terms encode matchings. For zero-one matrices
 this is the unbiasedness credited to C. Godsil and I. Gutman, *On the matching polynomial of a
-graph* (1981) (not read; unverified); the real-weighted form is derived here. -/
+graph* (1981) (not read; unverified); the cancellation argument is in the Introduction of Chien,
+Rasmussen and Sinclair (authors' version of July 29, 2005) for zero-one matrices, and this
+declaration states it for real weights. -/
 public theorem second (A : Matrix I I ℝ) : mean (fun s ↦ (signed A s).det ^ 2) =
     (Matrix.of fun i j ↦ A i j ^ 2).permanent := by
   rw [moments, sum_filter]; simp only [double, Fin.prod_univ_two]
@@ -194,7 +202,9 @@ Leibniz signs; they are not independent copies of the signed matrix.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Algorithm 2.7, p. 16, is a decision test, not an estimator variance claim. This identity
-follows here by centering the exact second and fourth moments. -/
+follows here by centering the exact second and fourth moments. The quadruple sum is equation (5) of
+Chien, Rasmussen and Sinclair (authors' version of July 29, 2005), §3.3, in the proof of Theorem
+3.7, for zero-one matrices. -/
 public theorem variance (A : Matrix I I ℝ) :
     let μ := (Matrix.of fun i j ↦ A i j ^ 2).permanent
     mean (fun s ↦ ((signed A s).det ^ 2 - μ) ^ 2) =
