@@ -24,9 +24,11 @@ with positive state payoffs. The regret splits into positive logarithmic slack f
 mismatch and a linear penalty for spending on inactive states. Another portfolio ties
 exactly if its state payoffs agree everywhere; the portfolio representation need not be unique.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §2.2, pp. 24–25 (logarithm inequality for divergence).
-Proved here: the positive-reserve allocation and its exact regret.
+Source: J. L. Kelly Jr., *A New Interpretation of Information Rate*, Bell System Technical
+Journal 35(4) (1956), 917–926, pp. 923–925 (odds with a house cut), for the allocation and its
+optimality. Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author
+edition of August 16, 2024, §2.2, pp. 24–25 (logarithm inequality for divergence).
+Proved here: the exact regret.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem log_growth_cash_reserve {I : Type*} [Fintype I] (p o : I → ℝ) (c : ℝ)
     (hc : 0 < c) (hp : ∀ i, 0 < p i) (ho : ∀ i, 0 < o i) (pm : ∑ i, p i = 1)
