@@ -504,7 +504,9 @@ $d=3^j$ for $1\le j<e$, and one of that size at $j=e$. In the inert case all
 $4\cdot3^{e-1}$ lines form one orbit. In the ramified case there is one orbit of each
 size $3^{e-1}$ and $3^e$, with $d$ equal to the orbit size.
 
-Source: Benedict H. Gross, *Heegner Points and Representation Theory*,
+Source: B. H. Gross, *Heegner points and representation theory*, in *Heegner Points and Rankin
+L-Series*, ed. H. Darmon and S.-W. Zhang, MSRI Publications 49, Cambridge University Press,
+2004, pp. 37–65, DOI 10.1017/CBO9780511756375.005. In the author's preprint:
 [§4, p. 7; §11, “Local test vectors”, pp. 15–17](https://people.math.harvard.edu/~gross/preprints/heegner.pdf#page=16). -/
 public theorem three_quadratic_torus_actions_on_projective_lines_through_level_243 :
     (∀ (k:K) (e:E) (x:L e),labelOf k e x.val<(representatives k e).length ∧
