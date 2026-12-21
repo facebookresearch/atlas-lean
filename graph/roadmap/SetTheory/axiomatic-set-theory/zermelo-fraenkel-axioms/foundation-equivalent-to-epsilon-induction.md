@@ -12,15 +12,17 @@ replacing Foundation with the $\in$-induction schema derive the same sentences: 
 
 ## Depends on
 
-- [Zermelo–Fraenkel set theory ZF as a first-order theory](zf-axioms.md)
+- [Zermelo–Fraenkel set theory ZF as a first-order theory](zf-axioms.md) — the common axioms and Foundation.
+- [Membership induction sentence](../zermelo/induction-sentence.md) — a schema instance with parameters.
+- [Provability from a set of formulas](../../../Logic/first-order-logic/first-order-natural-deduction/provable.md) — derivability in either theory.
 
 ## Proof depends on
 
-For the implication from Foundation to induction, specify the set of possible counterexamples in a transitive closure before applying Foundation. The exercise itself gives no proof.
-
-## Expansion
-
-For the implication from Foundation to induction, specify the set of possible counterexamples in a transitive closure before applying Foundation. State the missing prerequisites in the same foundational theory before using this node as a proof task.
+- [Pairing](../zermelo/pairing-sentence.md)
+- [Transitive closure in ZF without Foundation](transitive-closure-without-foundation.md)
+- [Separation](../zermelo/separation-sentence.md)
+- [Weakening](../../../Logic/first-order-logic/first-order-natural-deduction/mono.md)
+- [Cut](../../../Logic/first-order-logic/first-order-natural-deduction/cut.md)
 
 ## Sources
 
