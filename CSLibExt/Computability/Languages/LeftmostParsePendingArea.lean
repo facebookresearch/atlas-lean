@@ -34,9 +34,11 @@ def events : CGTree → List Bool
   | .leaf => [false] | .node l r => true::(events l++events r)
 
 /-- **Record the stack size just before each event and return its final size.**
-Each event counts once regardless of its arity. A forest below the current subtree
-contributes its whole size at every such inspection. Natural subtraction is harmless on
-the well-formed event words used in the theorem.
+For a starting height `k` and an arbitrary Boolean list, `scan k` lists the height before each
+step, starting at `k`: a `true` step adds one and a `false` step subtracts one, with a floor of
+zero (natural subtraction). It also returns the final height. For example
+`scan 0 [false] = ([0], 0)`. A pending subtree contributes one slot, for its root, to each such
+height.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §3.7, Theorem 3.7.1, CFG simulation by a pushdown automaton, pp. 120–122,
@@ -46,8 +48,10 @@ def scan (k : Nat) : List Bool → List Nat × Nat
   | [] => ([],k) | b::w => let (sizes,stop) := scan (if b then k+1 else k-1) w; (k::sizes,stop)
 
 /-- **Assign each node its number of ancestors at which its path turns left.**
-At a left turn the right sibling remains pending; at a right turn it has no pending
-sibling from that parent. The initial offset accommodates enclosing left turns.
+`turns t k` lists, in preorder, `k` plus the number of left edges on the path from the root of
+`t` to each node; for example `turns leaf 3 = [3]`. At a left turn the right sibling remains
+pending; at a right turn it has no pending sibling from that parent. The offset `k`
+accommodates enclosing left turns.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §3.7, Theorem 3.7.1, CFG simulation by a pushdown automaton, pp. 120–122,
