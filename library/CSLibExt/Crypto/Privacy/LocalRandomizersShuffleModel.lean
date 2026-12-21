@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Privacy.Basic
 public import Cslib.Probability.PMF
 public import Mathlib.Data.Fintype.Perm
@@ -72,12 +71,16 @@ Sources: A. Cheu, A. Smith, J. Ullman, D. Zeber, M. Zhilyaev,
 U. Erlingsson, V. Feldman, I. Mironov, A. Raghunathan, K. Talwar, A. Thakurta,
 *Amplification by Shuffling: From Local to Central Differential Privacy via Anonymity*,
 SODA 2019, arXiv:1811.12469. -/
-def_wanted shuffleModel {X Y : Type*} [MeasurableSpace (List Y)]
+noncomputable def shuffleModel {X Y : Type*} [MeasurableSpace (List Y)]
     (R : X → PMF {messages : List Y // messages ≠ []}) (n : ℕ) :
     {model : ((Fin n → X) → PMF (List Y)) × (ℝ → ℝ≥0∞ → Prop) //
       (∀ x, model.1 x = (localModel R x).bind (fun batches =>
         shuffleMessages (batches.map Subtype.val).flatten)) ∧
       ∀ ε δ, model.2 ε δ ↔ DifferentiallyPrivate hammingAdj
-        (fun x => (model.1 x).toMeasure) ε δ}
+        (fun x => (model.1 x).toMeasure) ε δ} :=
+  let outputLaw (x : Fin n → X) := (localModel R x).bind (fun batches =>
+    shuffleMessages (batches.map Subtype.val).flatten)
+  ⟨(outputLaw, DifferentiallyPrivate hammingAdj (fun x => (outputLaw x).toMeasure)),
+    fun _ => rfl, fun _ _ => Iff.rfl⟩
 
 end Cslib.Crypto.Privacy
