@@ -14,6 +14,7 @@ $$\frac{1}{2\pi}\int_{\mathbb R}H_k(c+it)\left(-\frac{\zeta'(c+it)}{\zeta(c+it)}
 
 - [Fourier inversion formula](../../../../../Analysis/harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 - [Quadratic decay of the Weil transform away from zero](quadratic-decay-of-the-weil-transform.md)
+- [Dirichlet series of the twisted von Mangoldt function as a logarithmic derivative](../../../dirichlet-l-functions/dirichlet-series-of-arithmetic-functions/l-series-twist-von-mangoldt.md), for $N=1$.
 
 ## Sources
 

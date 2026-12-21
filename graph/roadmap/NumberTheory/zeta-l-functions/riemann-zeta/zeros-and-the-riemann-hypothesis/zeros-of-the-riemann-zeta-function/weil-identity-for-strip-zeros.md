@@ -25,6 +25,7 @@ $$\begin{aligned}
 - [Prime sum from the logarithmic derivative of zeta](prime-side-of-the-weil-transform.md)
 - [Shift to the critical line for the real gamma factor](gamma-factor-line-shift.md)
 - [Paired logarithmic derivatives of the real gamma factor](paired-gamma-logarithmic-derivatives.md)
+- [Logarithmic derivative of a product](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/logarithmic-derivative-of-a-product.md)
 
 ## Sources
 

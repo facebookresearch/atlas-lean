@@ -16,6 +16,11 @@ $$\int_{\mathbb R}\bigl(H_k(s_t)+H_k(1-s_t)\bigr)D(s_t)\,dt
 - [Cauchy–Goursat theorem for rectangles](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-over-rectangles/boundary-integral-eq-zero.md)
 - [Entireness of the Fourier–Laplace transform for compact support](../../../../../Analysis/harmonic-analysis/fourier-transform/fourier-laplace-transform/differentiable-fourier-laplace.md)
 - [Uniform bound for the Weil transform in a strip](uniform-weil-transform-bound-in-a-strip.md)
+- [The complex gamma function has no zeros away from its poles](../../../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
+
+## Expansion
+
+The uniform digamma bound $|\psi(s)|\le C\log(2+|\operatorname{Im}s|)$ for $1/4\le\operatorname{Re}s\le 1$, where $\psi=\Gamma'/\Gamma$.
 
 ## Sources
 
