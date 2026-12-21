@@ -39,10 +39,10 @@ also applies when $X$ is infinite. The syntactic read set is empty for skip, com
 right-hand side for assignment, unions the read sets for a sequence, and includes the guard's
 variables and the read sets of the subcommands for a conditional or loop.
 
-Source: T. Nipkow and G. Klein, *Concrete Semantics with Isabelle/HOL*, Springer, 2014,
-[January 21, 2026 revision](https://concrete-semantics.org/concrete-semantics.pdf), §10.4,
-pp. 174–177: the five equations, Lemma 10.30, Lemma 10.32, the finite bound on p. 176, and
-Lemma 10.34. The read sets use `rvars` from Appendix A. -/
+Source: [T. Nipkow and G. Klein, *Concrete Semantics with Isabelle/HOL*, Springer, 2014,
+revised January 21, 2026 (§10.4, pp. 174–177: the five equations, Lemma 10.30 on monotonicity,
+Lemma 10.32 on stable iterates, the finite bound on p. 176 and Lemma 10.34 on iteration;
+Appendix A, p. 281: the read sets rvars)][nipkowKlein2026concrete]. -/
 public def_wanted Cmd.trueLiveBefore :
     let aVars (a : AExp) : Set Nat := {v | AExp.Occurs v a}
     let bVars (b : BExp) : Set Nat := {v | BExp.Occurs v b}
