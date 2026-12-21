@@ -18,8 +18,7 @@ namespace MathlibExt.GameTheory.EntryDependencePremium
 
 /-- **Clearing price after an insertion.** Suppose the incumbent high bid $H$ clears the
 reserve and $L≤H$ is the incumbent second price including the reserve floor. With one extra
-bid $x$ the new price is the larger of $L$ and the smaller of $H,x$. The updated high bid is
-$\max(H,x)$. Exact bid ties do not affect receipts in a market that already clears.
+bid $x$ the new price is the larger of $L$ and the smaller of $H,x$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 14.5.1, p. 242, specifies the price and
@@ -31,7 +30,8 @@ let $L≤H$ be the incumbent clearing price and highest bid. The receipts with b
 minus the two single-entry receipts, plus $L$, equal
 $\max(0,y-H)-\max(0,\min(y,H)-L)$. The effect is positive exactly for $y>2H-L$ and negative
 exactly for $L<y<2H-L$. The higher new bid matters only through its ordering relative to
-$y$. With $H=L$ the negative region is empty.
+$y$. With $H=L$ the negative region is empty. With both bids present, the second insertion is
+priced with the updated high bid $\max(H,x)$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 14.5.1, p. 242, gives the auction price.
