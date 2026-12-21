@@ -603,12 +603,14 @@ theorem le_liminf_log_empiricalMeanMeasureVec (hXmeas : ∀ i, Measurable (X i))
   le_liminf_log_empiricalMeanMeasureVec_of_differentiable hXmeas hXindep hXident hInt
     (differentiable_logMGFVec (X 0) (hXmeas 0) hInt) hU
 
+omit [IsProbabilityMeasure μ] in
 /-- **Cramér's theorem in `ℝᵈ`.** Let `X₀, X₁, …` be measurable, independent, identically
-distributed random vectors in `ℝᵈ` on a probability space, with `E[exp ⟪t, X₀⟫] < ∞` for every
-`t ∈ ℝᵈ`. Then the laws `μₙ` of the empirical means `(1/n) ∑_{i<n} Xᵢ` satisfy the large
-deviation principle with the Cramér rate function `Λ*(x) = sup_t (⟪t, x⟫ - log E[exp ⟪t, X₀⟫])`,
-and `Λ*` is a good rate function. Sources: S. R. S. Varadhan, *Large Deviations*, lecture notes,
-New York University, Spring 2010, Section 3, Corollary 1.3 in the notes' numbering
+distributed random vectors in `ℝᵈ` on a measure space (their independence makes it a probability
+space), with `E[exp ⟪t, X₀⟫] < ∞` for every `t ∈ ℝᵈ`. Then the laws `μₙ` of the empirical means
+`(1/n) ∑_{i<n} Xᵢ` satisfy the large deviation principle with the Cramér rate function
+`Λ*(x) = sup_t (⟪t, x⟫ - log E[exp ⟪t, X₀⟫])`, and `Λ*` is a good rate function. Sources:
+S. R. S. Varadhan, *Large Deviations*, lecture notes, New York University, Spring 2010, Section 3,
+Corollary 1.3 in the notes' numbering
 (https://math.nyu.edu/~varadhan/LDP/Spring2010.3.pdf; separable Banach spaces with
 `E[exp (θ ‖X₀‖)] < ∞` for every `θ > 0`, which in `ℝᵈ` is the finite-moment hypothesis here), and
 Section 1 for the Chebyshev upper bound and tilting lower bound followed here
@@ -618,8 +620,9 @@ theorem satisfiesLDP_empiricalMeanMeasureVec (hXmeas : ∀ i, Measurable (X i))
     (hXindep : iIndepFun X μ) (hXident : ∀ i, IdentDistrib (X i) (X 0) μ μ)
     (hInt : ∀ t : EuclideanSpace ℝ (Fin d), Integrable (fun ω => Real.exp ⟪t, X 0 ω⟫_ℝ) μ) :
     SatisfiesLDP (empiricalMeanMeasureVec X μ) (cramerRateFunction (X 0) μ) ∧
-      IsGoodRateFunction (cramerRateFunction (X 0) μ) :=
-  satisfiesLDP_empiricalMeanMeasureVec_of_differentiable hXmeas hXindep hXident hInt
+      IsGoodRateFunction (cramerRateFunction (X 0) μ) := by
+  have : IsProbabilityMeasure μ := hXindep.isProbabilityMeasure
+  exact satisfiesLDP_empiricalMeanMeasureVec_of_differentiable hXmeas hXindep hXident hInt
     (differentiable_logMGFVec (X 0) (hXmeas 0) hInt)
 
 end MathlibExt.Probability.CramerLDPLowerBound
