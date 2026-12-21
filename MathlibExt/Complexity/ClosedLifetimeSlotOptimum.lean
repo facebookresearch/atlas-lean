@@ -18,12 +18,7 @@ namespace LiveSlots
 
 /-- **List the values simultaneously live at an integer time in the given schedule.**
 Both endpoints belong to a lifetime. A value read for the last time at $t$ therefore
-conflicts with one born at $t$. Empty lifetimes are excluded by the allocation theorem.
-
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §6.1, Definition 6.1 and evaluation of acyclic gates, p. 102,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. These intervals describe storage in one
-fixed evaluation order of a circuit. -/
+conflicts with one born at $t$. -/
 def live {I : Type*} (S : Finset I) (lo hi : I → Nat) (t : Nat) :=
   S.filter (fun i => lo i≤t ∧ t≤hi i)
 
