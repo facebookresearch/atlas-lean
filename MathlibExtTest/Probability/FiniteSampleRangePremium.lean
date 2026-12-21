@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Span gain from sampling distinct observations
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. Vadhan samples independent uniform oracle inputs. The comparison with sampling distinct positions and its gap formula are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. Vadhan samples independent uniform oracle inputs. The comparison of the two explicit gap sums is proved here; reading them as expected spans under two sampling schemes is not formalized. -/
 
 open MathlibExt.Probability.FiniteSampleRangePremium
 namespace FiniteSampleRangePremiumTest

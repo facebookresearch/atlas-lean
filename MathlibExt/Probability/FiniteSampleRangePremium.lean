@@ -18,38 +18,33 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. Vadhan samples independent uniform
-oracle inputs. The comparison with sampling distinct positions and its gap formula are proved
-here.
+oracle inputs. The comparison of the two explicit gap sums below is proved here; reading them as
+expected spans under two sampling schemes is not formalized.
 -/
 
 @[expose] public section
 namespace MathlibExt.Probability.FiniteSampleRangePremium
 open Finset
 
-/-- **One-side probability for sampling distinct positions.** A sample avoids a gap
-on the specified side if every draw lies among its $a$ positions out of $N$. After $k$
-successes on distinct positions the continuation factor uses the remaining counts; all
-natural subtractions here are truncated at zero.
+/-- **Falling-factorial ratio.** `side N a k` is $\prod_{j<k}(a-j)/(N-j)$, where the natural
+subtractions are truncated at zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. Vadhan draws independent uniform
-oracle inputs. The distinct-position scheme is the alternative considered here. -/
+oracle inputs. This product is defined here. -/
 noncomputable def side (N a : ℕ) : ℕ → ℝ
   | 0 => 1
   | k+1 => side N a k*(((a-k:ℕ):ℝ)/(N-k:ℕ))
 
-/-- **Exact span premium for distinct draws.** Take a positive sample of at most
-$N$ positions in an ordered population. For a gap with $a$ positions on its left and
-$N-a$ on its right, crossing means the sample is not confined to either side. Sum gap
-crossing probabilities with nonnegative gap weights. Uniform sampling without replacement
-gives at least the independent-draw expected span. For at least two draws and interior
-gaps only, equality holds exactly when every weight is zero. Single-side probabilities
-are the indicated ratios of binomial counts. Repeated population values can be represented
-by gaps of weight zero.
+/-- **Comparison of two weighted gap sums.** Let $0<k\le N$, and for each index $i$ let
+$0<a_i<N$ and $g_i\ge0$. Then `side N b k` equals $\binom bk/\binom Nk$ for every $b$, and
+$\sum_i g_i\bigl(1-(a_i/N)^k-((N-a_i)/N)^k\bigr)$ is at most
+$\sum_i g_i\bigl(1-\mathrm{side}(N,a_i,k)-\mathrm{side}(N,N-a_i,k)\bigr)$. For $k\ge2$ the two
+sums are equal exactly when every $g_i$ is zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. Vadhan uses independent uniform
-samples for oracle averaging. The span comparison and its equality criterion are proved here. -/
+samples for oracle averaging. The comparison and its equality criterion are proved here. -/
 theorem premium {I : Type*} [Fintype I] (N k : ℕ) (positive : 0 < k) (cap : k ≤ N)
     (a : I → ℕ) (g : I → ℝ) (interior : ∀ i, 0 < a i ∧ a i < N) (nn : ∀ i, 0 ≤ g i) :
     let iid := fun b : ℕ ↦ ((b:ℝ)/N)^k; let cross := fun (f : ℕ → ℝ) i ↦ 1-f (a i)-f (N-a i)
