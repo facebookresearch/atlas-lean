@@ -16,6 +16,8 @@ Follow two threads. Curvature and matter are related by the field equation; its 
 - [The Einstein tensor has zero divergence](divergence-of-the-einstein-tensor.md)
 - [Divergence of a constant cosmological term](constant-cosmological-term.md)
 - [Local stress-energy conservation from the Einstein equation](local-conservation-of-stress-energy.md)
+- [Perfect-fluid stress tensor](perfect-fluid-stress-energy.md)
+- [Energy and Euler equations for a relativistic perfect fluid](perfect-fluid-conservation-projections.md)
 - [Proper time and freely falling test particles](geodesic-motion-proper-time.md)
 - [Geodesic deviation as tidal acceleration](geodesic-deviation-tidal-acceleration.md)
 
