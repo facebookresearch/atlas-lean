@@ -9,7 +9,8 @@ reducible: it is isomorphic to a direct sum of irreducible representations of $G
 ## Depends on
 
 - [Unitary finite-dimensional representation](unitary-finite-dimensional-representation.md), for unitary representations
-- [Semisimple representation](semisimple-representation.md), for completely reducible representations
+- [Equivalence with modules over the group algebra](../representations-as-modules-over-monoid-algebras/equivalence-with-the-module-category.md), to view the representation as a module
+- [Decomposition into simple modules](../../../Algebra/modules/simple-and-semisimple-modules/decomposition.md), for complete reducibility
 
 ## Remarks
 
