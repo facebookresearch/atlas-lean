@@ -58,15 +58,13 @@ theorem transfer {I J : Type*} [Fintype I] [Fintype J] (μ A B : I → J → ℝ
     dsimp [pay, W]; simp_rw [mul_sub, mul_add, sum_sub_distrib, sum_add_distrib]
   change _ = pay μ W - pay π W; rw [expand, expand, left, right]; ring
 
-/-- **Sharp oscillation bound for the transfer term.** For two probability laws of equal
-mass on finite outcomes, if a residual welfare function lies in $[l,h]$, its expected change
-in absolute value is at most $(h-l)$ times total variation. Applied after removing the
-one-action terms in the preceding identity, this bounds the total independent deviation gain
-by the joint gain plus the displayed allowance. In a zero-sum game that allowance is zero.
+/-- **Oscillation bound for a change of weights.** For two real weight functions `μ` and `π` of
+equal total mass on finite outcomes, and a function `w` with values in $[l,h]$,
+$|\mathrm{pay}\,\mu\,w-\mathrm{pay}\,\pi\,w|\le(h-l)\cdot\frac12\sum_{i,j}|\mu_{ij}-\pi_{ij}|$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Remark 7.2.4, pp. 143–144, uses linear expected
-gains. The oscillation-sensitive correction for the independence comparison is proved here. -/
+gains. This general bound for two weight functions of equal total mass is proved here. -/
 theorem allowance {I J : Type*} [Fintype I] [Fintype J] (μ π w : I → J → ℝ) (l h : ℝ)
     (mass : (∑ i, ∑ j, μ i j) = ∑ i, ∑ j, π i j) (box : ∀ i j, w i j ∈ Set.Icc l h) :
     |pay μ w - pay π w| ≤ (h - l) * ((∑ i, ∑ j,|μ i j - π i j|) / 2) := by
