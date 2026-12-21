@@ -1025,6 +1025,7 @@ open MeasureTheory ProbabilityTheory Matrix MetaMathlibExt
 open Domains.Biology.StatisticalGenetics.BayesABPriors
 open scoped BigOperators ENNReal NNReal
 
+set_option linter.unusedVariables false in
 /-- **Distributional identities of the BayesA and BayesB priors.** There are finitely many nonempty
 segments, real degrees of freedom `ν > 0`, variance scale `s2 > 0`, and `π ∈ [0,1]`.
 BayesA is the `π = 0` instance of the independently generated segment hierarchy.
