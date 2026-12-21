@@ -188,7 +188,9 @@ symmetric matrix, sum the squares of the marked vector's coordinates over all ba
 vectors belonging to the specified eigenvalue. For the all-ones vector, dividing by
 the number of vertices gives the squared main angle on a nonempty graph.
 
-Source: Wang, Wen and Guo, [*A characterization of generalized cospectrality of rooted graphs*, §2, Lemma 1, p. 3](https://arxiv.org/pdf/2408.02488v1#page=3). -/
+Source: Wang, Wen and Guo, *A characterization of generalized cospectrality of rooted graphs with
+applications in graph reconstruction*, arXiv:2408.02488v1 (2024), [§2, Lemma 1, p.
+3](https://arxiv.org/pdf/2408.02488v1#page=3). -/
 public noncomputable def spectralMass {A : Matrix V V ℝ} (h : A.IsHermitian) (u : V → ℝ) (a :
     ℝ) : ℝ := ∑ i ∈ univ.filter (fun i => h.eigenvalues i =
       a), ((h.eigenvectorUnitary.valᵀ *ᵥ u) i) ^ 2
@@ -241,8 +243,10 @@ the original matrices and their marked complements have the same respective char
 polynomials. The marked complement is `uuᵀ−I−A`, allowing an arbitrary vector `u`.
 
 Source: C. R. Johnson and M. Newman, *A note on cospectral graphs*, J. Combin. Theory Ser. B 28
-(1980), 96–103 (not read; unverified); Wang–Wen–Guo, [Thm. 2, p. 2 and §2, Lemma 1, p.
-3](https://arxiv.org/pdf/2408.02488v1#page=3); one-vector matrix extension proved here. -/
+(1980), 96–103 (not read; unverified); Wang, Wen and Guo, *A characterization of generalized
+cospectrality of rooted graphs with applications in graph reconstruction*, arXiv:2408.02488v1
+(2024), [Thm. 2, p. 2 and §2, Lemma 1, p. 3](https://arxiv.org/pdf/2408.02488v1#page=3); one-vector
+matrix extension proved here. -/
 public theorem pointed_iff {A B : Matrix V V ℝ} (h : A.IsHermitian) (g : B.IsHermitian) (u v :
     V → ℝ) :
     (A.charpoly = B.charpoly ∧ (vecMulVec u u - 1 - A).charpoly =
@@ -264,7 +268,9 @@ public theorem pointed_iff {A B : Matrix V V ℝ} (h : A.IsHermitian) (g : B.IsH
 matrices of the graph complements must have equal real characteristic polynomials, so
 all eigenvalue multiplicities are included. Ordinary cospectrality alone is insufficient.
 
-Source: Wang, Wen and Guo, [Thm. 2 and preceding definition, p. 2](https://arxiv.org/pdf/2408.02488v1#page=2). -/
+Source: Wang, Wen and Guo, *A characterization of generalized cospectrality of rooted graphs with
+applications in graph reconstruction*, arXiv:2408.02488v1 (2024), [Thm. 2 and preceding definition,
+p. 2](https://arxiv.org/pdf/2408.02488v1#page=2). -/
 @[expose] public def GeneralizedCospectral {W : Type*} [Fintype W] [DecidableEq W] (G :
     SimpleGraph V) (H : SimpleGraph W) [DecidableRel G.Adj] [DecidableRel H.Adj] : Prop :=
       (G.adjMatrix ℝ).charpoly = (H.adjMatrix ℝ).charpoly ∧ (Gᶜ.adjMatrix ℝ).charpoly =
@@ -288,8 +294,9 @@ The vertex labels may be identified arbitrarily; `Q` need not be a permutation, 
 does not assert that the graphs are isomorphic or that `Q` is rational.
 
 Source: C. R. Johnson and M. Newman, *A note on cospectral graphs*, J. Combin. Theory Ser. B 28
-(1980), 96–103 (not read; unverified); Wang, Wen and Guo, [Theorem 2, p.
-2](https://arxiv.org/pdf/2408.02488v1#page=2). -/
+(1980), 96–103 (not read; unverified); Wang, Wen and Guo, *A characterization of generalized
+cospectrality of rooted graphs with applications in graph reconstruction*, arXiv:2408.02488v1
+(2024), [Theorem 2, p. 2](https://arxiv.org/pdf/2408.02488v1#page=2). -/
 public theorem generalized_iff_regular (G H :
     SimpleGraph V) [DecidableRel G.Adj] [DecidableRel H.Adj] :
     GeneralizedCospectral G H ↔ ∃ Q : Matrix V V ℝ, Qᵀ * Q = 1 ∧ Q *ᵥ (fun _ => 1) =
@@ -302,7 +309,9 @@ cospectrality is equivalent to equality, eigenvalue by eigenvalue, of the square
 of the all-ones vector. A repeated eigenvalue contributes one whole eigenspace, and a
 non-main eigenspace has mass zero.
 
-Source: Wang–Wen–Guo, [§2, Lemma 1(ii), p. 3; spectral decomposition, pp. 3–4](https://arxiv.org/pdf/2408.02488v1#page=3). -/
+Source: Wang, Wen and Guo, *A characterization of generalized cospectrality of rooted graphs with
+applications in graph reconstruction*, arXiv:2408.02488v1 (2024), [§2, Lemma 1(ii), p. 3; spectral
+decomposition, pp. 3–4](https://arxiv.org/pdf/2408.02488v1#page=3). -/
 public theorem generalized_iff_masses (G H :
     SimpleGraph V) [DecidableRel G.Adj] [DecidableRel H.Adj] (same : (G.adjMatrix ℝ).charpoly =
       (H.adjMatrix ℝ).charpoly) :
@@ -336,8 +345,10 @@ equivalent to cospectrality after adding `tJ` for every real scalar `t`, where `
 the all-ones matrix. The reverse implication uses only the two parameters `0` and `−1`.
 
 Source: C. R. Johnson and M. Newman, *A note on cospectral graphs*, J. Combin. Theory Ser. B 28
-(1980), 96–103 (not read; unverified); Wang–Wen–Guo, [Thm. 2, p. 2 and Lemma 1(ii), p.
-3](https://arxiv.org/pdf/2408.02488v1#page=2); pencil form deduced from the regular conjugacy. -/
+(1980), 96–103 (not read; unverified); Wang, Wen and Guo, *A characterization of generalized
+cospectrality of rooted graphs with applications in graph reconstruction*, arXiv:2408.02488v1
+(2024), [Thm. 2, p. 2 and Lemma 1(ii), p. 3](https://arxiv.org/pdf/2408.02488v1#page=2); pencil form
+deduced from the regular conjugacy. -/
 public theorem generalized_iff_pencil (G H :
     SimpleGraph V) [DecidableRel G.Adj] [DecidableRel H.Adj] :
     GeneralizedCospectral G H ↔ ∀ t : ℝ, (G.adjMatrix ℝ + t • vecMulVec (fun _ : V => (1:ℝ))
@@ -419,14 +430,20 @@ private lemma finite_moments (d w : V → ℝ) (h : ∀ k : ℕ, k < (univ.image
 the `k`th natural adjacency power, counting walks separately by their initial and terminal
 vertices. Vertices and edges may repeat. At length zero there is one walk per vertex.
 
-Source: Wang–Wen–Guo, [§3, p. 7, adjacency powers applied to the all-ones vector](https://arxiv.org/pdf/2408.02488v1#page=7); the total sums over the starting vertex. -/
+Source: Wang, Wen and Guo, *A characterization of generalized cospectrality of rooted graphs with
+applications in graph reconstruction*, arXiv:2408.02488v1 (2024), [§3, p. 7, adjacency powers
+applied to the all-ones vector](https://arxiv.org/pdf/2408.02488v1#page=7); the total sums over the
+starting vertex. -/
 @[expose] public def walkTotal (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) : ℕ :=
     ∑ i, ∑ j, (G.adjMatrix ℕ ^ k) i j
 
 /-- **Walk-total specification.** The matrix calculation counts actual Mathlib walks,
 including the choice of both endpoints, not just closed walks as in the adjacency trace.
 
-Source: Wang–Wen–Guo, [§3, p. 7](https://arxiv.org/pdf/2408.02488v1#page=7), adjacency powers; exact walk interpretation via Mathlib. -/
+Source: Wang, Wen and Guo, *A characterization of generalized cospectrality of rooted graphs with
+applications in graph reconstruction*, arXiv:2408.02488v1 (2024), [§3, p.
+7](https://arxiv.org/pdf/2408.02488v1#page=7), adjacency powers; exact walk interpretation via
+Mathlib. -/
 public theorem walkTotal_eq_card (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) :
     walkTotal G k = ∑ i, ∑ j, Fintype.card {p : G.Walk i j // p.length = k} := by
   simp only [walkTotal, adjMatrix_pow_apply_eq_card_walk]; rfl
@@ -439,7 +456,9 @@ private lemma as_moment (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) : (wa
 conjugacy carries every adjacency power to its counterpart and fixes the marking vector on
 both sides. This counts all walks, not just the closed walks fixed by ordinary cospectrality.
 
-Source: Wang–Wen–Guo, [Thm. 2, p. 2 and the walk matrix, §3, p. 7](https://arxiv.org/pdf/2408.02488v1#page=2); consequence for total counts. -/
+Source: Wang, Wen and Guo, *A characterization of generalized cospectrality of rooted graphs with
+applications in graph reconstruction*, arXiv:2408.02488v1 (2024), [Thm. 2, p. 2 and the walk matrix,
+§3, p. 7](https://arxiv.org/pdf/2408.02488v1#page=2); consequence for total counts. -/
 public theorem walks_equal {G H : SimpleGraph V} [DecidableRel G.Adj] [DecidableRel H.Adj] (m :
     GeneralizedCospectral G H) (k : ℕ) : walkTotal G k = walkTotal H k := by
   obtain ⟨Q, o, fix, con⟩ := (generalized_iff_regular G H).mp m
@@ -452,7 +471,10 @@ adjacency eigenvalues it suffices to compare total walk counts of lengths `0` th
 `r−1`. Multiplying by the factors for all other eigenvalues isolates one eigenspace's mass.
 This does not assume a simple spectrum or full rank of a walk matrix.
 
-Source: Wang–Wen–Guo, [§2, Lemma 1 and spectral decomposition, pp. 3–4](https://arxiv.org/pdf/2408.02488v1#page=3); finite moment criterion derived here. -/
+Source: Wang, Wen and Guo, *A characterization of generalized cospectrality of rooted graphs with
+applications in graph reconstruction*, arXiv:2408.02488v1 (2024), [§2, Lemma 1 and spectral
+decomposition, pp. 3–4](https://arxiv.org/pdf/2408.02488v1#page=3); finite moment criterion derived
+here. -/
 public theorem generalized_iff_finite_walks (G H :
     SimpleGraph V) [DecidableRel G.Adj] [DecidableRel H.Adj] (same : (G.adjMatrix ℝ).charpoly =
       (H.adjMatrix ℝ).charpoly) :
@@ -511,8 +533,10 @@ of coordinates carrying ones to ones and intertwining adjacency. Equal orders fo
 either side and are not a separate hypothesis.
 
 Source: C. R. Johnson and M. Newman, *A note on cospectral graphs*, J. Combin. Theory Ser. B 28
-(1980), 96–103 (not read; unverified); Wang, Wen and Guo, [Theorem 2, p.
-2](https://arxiv.org/pdf/2408.02488v1#page=2), label-independent formulation. -/
+(1980), 96–103 (not read; unverified); Wang, Wen and Guo, *A characterization of generalized
+cospectrality of rooted graphs with applications in graph reconstruction*, arXiv:2408.02488v1
+(2024), [Theorem 2, p. 2](https://arxiv.org/pdf/2408.02488v1#page=2), label-independent formulation.
+-/
 public theorem generalized_iff_two_sided {W : Type*} [Fintype W] [DecidableEq W] (G :
     SimpleGraph V) (H : SimpleGraph W) [DecidableRel G.Adj] [DecidableRel H.Adj] :
     GeneralizedCospectral G H ↔ ∃ Q : Matrix V W ℝ, Qᵀ * Q = 1 ∧ Q * Qᵀ = 1 ∧ Q *ᵥ (fun _ => 1) =
@@ -531,7 +555,9 @@ eigenbasis, evaluating at `−t−1` gives the spectral product times the rank-o
 The restriction on `t` matters: at an eigenvalue the divided expression itself must not be
 used to evaluate the polynomial.
 
-Source: Wang, Wen and Guo, [Lemma 1(ii), p. 3](https://arxiv.org/pdf/2408.02488v1#page=3), with the spectral parameter changed to `−t−1`. -/
+Source: Wang, Wen and Guo, *A characterization of generalized cospectrality of rooted graphs with
+applications in graph reconstruction*, arXiv:2408.02488v1 (2024), [Lemma 1(ii), p.
+3](https://arxiv.org/pdf/2408.02488v1#page=3), with the spectral parameter changed to `−t−1`. -/
 public theorem complement_charpoly_eval (G : SimpleGraph V) [DecidableRel G.Adj] (t : ℝ) (h :
     (G.adjMatrix ℝ).IsHermitian) (off : ∀ i, t ≠ h.eigenvalues i) :
     (Gᶜ.adjMatrix ℝ).charpoly.eval (-t - 1) = (-1:ℝ) ^ Fintype.card V * (∏ i,
@@ -549,7 +575,10 @@ polynomials in generalized cospectrality are the images of the rational adjacenc
 characteristic polynomials, via an injective coefficient map. This does not say that an
 orthogonal conjugating matrix has rational entries.
 
-Source: Wang–Wen–Guo, [definition of generalized cospectrality, p. 2](https://arxiv.org/pdf/2408.02488v1#page=2); change of coefficient field for adjacency matrices. -/
+Source: Wang, Wen and Guo, *A characterization of generalized cospectrality of rooted graphs with
+applications in graph reconstruction*, arXiv:2408.02488v1 (2024), [definition of generalized
+cospectrality, p. 2](https://arxiv.org/pdf/2408.02488v1#page=2); change of coefficient field for
+adjacency matrices. -/
 public theorem generalized_iff_rational_charpoly {W : Type*} [Fintype W] [DecidableEq W] (G :
     SimpleGraph V) (H : SimpleGraph W) [DecidableRel G.Adj] [DecidableRel H.Adj] :
       GeneralizedCospectral G H ↔
@@ -564,7 +593,9 @@ public theorem generalized_iff_rational_charpoly {W : Type*} [Fintype W] [Decida
 rationals can be used to certify generalized cospectrality. Only this sufficient direction
 is claimed over the rationals; Johnson–Newman's equivalence is over the reals.
 
-Source: Wang–Wen–Guo, [Thm. 2, p. 2](https://arxiv.org/pdf/2408.02488v1#page=2); exact witness verification. -/
+Source: Wang, Wen and Guo, *A characterization of generalized cospectrality of rooted graphs with
+applications in graph reconstruction*, arXiv:2408.02488v1 (2024), [Thm. 2, p.
+2](https://arxiv.org/pdf/2408.02488v1#page=2); exact witness verification. -/
 public theorem of_rational_regular (G H :
     SimpleGraph V) [DecidableRel G.Adj] [DecidableRel H.Adj] (Q : Matrix V V ℚ) (o : Qᵀ * Q =
       1) (fix : Q *ᵥ (fun _ => 1) = (fun _ => 1)) (c : Qᵀ * G.adjMatrix ℚ * Q =
