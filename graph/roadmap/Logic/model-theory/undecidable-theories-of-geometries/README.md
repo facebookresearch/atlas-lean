@@ -24,3 +24,7 @@ Ziegler's theorem on finite subtheories of the theory of the real field and its 
 - [Unary Expansion Theory](unary-expansion-theory.md)
 - [Finite Unary Expansion Theory](finite-unary-expansion-theory.md)
 - [Unary Expansion Theory subset finite](unary-expansion-theory-subset-finite.md)
+- [An interpretation onto the target models transfers undecidability](onto-interpretation-undecidability.md)
+- [Adjoining one sentence preserves decidability](single-sentence-decidability.md)
+- [Projection through a diagonal defines a bijection between affine axes](affine-axis-projection-bijection.md)
+- [Segment arithmetic recovers an ordered Pythagorean coordinate field](segment-arithmetic-field-round-trip.md)
