@@ -284,7 +284,7 @@ coefficient counts ordered integral pairs of triangular summands and equals
 $4\sum_{d\mid4n+1}\chi_{-4}(d)$. The outer coefficients agree exactly at
 $10,13,22,37,43,58,67,88$. At 96 the three coefficients are $136,0,-136$.
 
-Source: Ken Ono, *The Last Words of a Genius*,
+Source: Ken Ono, *The Last Words of a Genius*, Notices of the AMS 57 (2010), no. 11, 1410–1419,
 [Moonshine, eq. (2.12), p. 1416](https://uva.theopenscholar.com/files/ken-ono/files/127_7.pdf#page=7). -/
 public theorem three_normalized_trace_series_and_a_two_triangular_number_census :
     (∀ d:ℕ,0<d → (1+X^d)*geometric d=1) ∧
