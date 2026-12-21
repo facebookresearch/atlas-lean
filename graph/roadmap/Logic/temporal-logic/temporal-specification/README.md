@@ -8,7 +8,6 @@
 - [Common knowledge cannot be attained without guaranteed communication](common-knowledge-cannot-be-attained-without.md)
 - [Every hyperproperty is the intersection of a hypersafety and a hyperliveness property](every-hyperproperty-is-the-intersection-of-a.md)
 - [LTL translates into first-order logic of order](ltl-translates-into-first-order-logic-of-order.md)
-- [Hyperproperties, hypersafety and k-safety](hyperproperties-hypersafety-and-k-safety.md)
 - [HyperLTL](hyperltl.md)
 - [HyperCTL*](hyperctl-star.md)
 - [Büchi automata for HyperCTL* formulas](buchi-automata-for-hyperctl-star-formulas.md)
@@ -42,3 +41,10 @@
 - [Hyperliveness via initial segments](is-hyperliveness-iff.md)
 - [First-order translation of LTL](to-fo.md)
 - [LTL formulas hold where their first-order translations hold](satisfies-at-iff-realize-to-fo.md)
+
+## Remarks
+
+Let $\Psi_{\mathrm{inf}}$ be the set of infinite traces over a set of states.
+The witness $M$ in [hypersafety](is-hypersafety.md) is called a "bad thing".
+
+- M. R. Clarkson and F. B. Schneider, "Hyperproperties", *Journal of Computer Security* 18(6):1157–1210, 2010
