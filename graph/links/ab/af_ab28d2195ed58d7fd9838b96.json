@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/heat-exchangers/cold-lt-hot.md"}], "id": "af_ab28d2195ed58d7fd9838b96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.HeatExchangers.IsCounterflowSolution.cold_lt_hot"}}]}

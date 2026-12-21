@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/synchronous-transducer-state-actions/reversible-iff.md"}], "id": "af_785aaf41aa61967577c87227", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.SynchronousTransition.reversible_iff"}}]}

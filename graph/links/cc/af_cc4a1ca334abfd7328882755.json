@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fractional-cascading/pairwise-augment-one.md"}], "id": "af_cc4a1ca334abfd7328882755", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FractionalCascading.pairwise_augmentOne"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/attains-initial-value.md"}], "id": "af_44a5a19f54b8bc4ba65fb739", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CahnHilliardDarcySolute.AttainsInitialValue"}}]}

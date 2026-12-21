@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/fuelled-interpreter-for-imp/exec-ite-true.md"}], "id": "af_d0256e6a4e1d57a3b56e9380", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.exec_ite_true"}}]}

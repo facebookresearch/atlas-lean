@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/boyer-moore-string-search-algorithm/preprocess-bad-character.md"}], "id": "af_3a1179ba81d64e09fc3ad827", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.BoyerMoore.preprocess_badCharacter"}}]}

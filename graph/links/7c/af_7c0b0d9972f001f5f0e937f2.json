@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/deutsch-jozsa-and-bernstein-vazirani-algorithms/norm-sq-fourier-sample-zero-of-const.md"}], "id": "af_7c0b0d9972f001f5f0e937f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BernsteinVazirani.normSq_fourierSample_zero_of_const"}}]}

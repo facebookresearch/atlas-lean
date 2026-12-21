@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/hash-table-erasure-and-scan-event-bounds/erase-chain-with-cost-time-eq.md"}], "id": "af_6a9592418c05ed9b033991bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HashTable.eraseChainWithCost_time_eq"}}]}

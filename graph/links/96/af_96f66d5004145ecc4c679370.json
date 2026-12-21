@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/limiting-hodge-structures/restrict-cover.md"}], "id": "af_96f66d5004145ecc4c679370", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.LimitingHodgeStructures.restrictCover"}}]}

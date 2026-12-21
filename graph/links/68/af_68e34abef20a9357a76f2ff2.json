@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/crystalline-semistable-and-potentially-semistabl/galois-bcris-hom.md"}], "id": "af_68e34abef20a9357a76f2ff2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicComplexInt.galoisBCrisHom"}}]}

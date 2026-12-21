@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/not-yet-classified/adelic-level/ideal-bound.md"}], "id": "af_e4624097b8fb36f8d4808ef0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicLevel.idealBound"}}]}

@@ -29,7 +29,7 @@ where the covariant Lorentz force $4$-density is $f_{\mathrm{Lorentz}} = F \llco
 
 ## Depends on
 
-- [Hestenes electromagnetic bivector and Lorentz invariants](electromagnetic-bivector-and-lorentz-invariants.md)
+- [Observer split, tensor components and Lorentz invariants of the Faraday bivector](faraday-bivector-split-and-invariants.md)
 - [Hestenes unified Maxwell equation in Spacetime Algebra](hestenes-unified-maxwell-equation.md)
 
 ## Proof depends on

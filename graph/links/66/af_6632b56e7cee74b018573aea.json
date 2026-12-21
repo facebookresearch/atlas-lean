@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/g-bel-sequences/gobel-residue-with-seed-eq-of-mod-eq.md"}], "id": "af_6632b56e7cee74b018573aea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.gobelResidueWithSeed_eq_of_modEq"}}]}

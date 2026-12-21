@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/symmetric-normalization-by-row-sums/symmetric-normalization.md"}], "id": "af_3a8a46bdcc0101807748042a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.symmetricNormalization"}}]}
