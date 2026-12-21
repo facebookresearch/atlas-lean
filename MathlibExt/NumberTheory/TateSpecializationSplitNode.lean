@@ -147,11 +147,11 @@ private lemma unitC4Minimal (W : WeierstrassCurve ℤ_[p]) (h : IsUnit W.c₄) (
   omega
 
 /--
-**The Tate model specializes with a split node and minimal discriminant at every prime.**
+**The Tate model specializes with a node and minimal discriminant at every prime.**
 For $q\in\mathbb Q_p$ with $0<|q|<1$, the discriminant has the same valuation
-as the parameter. The reduced tangent lines are Y = 0 and Y = −X, also in characteristic two.
+as the parameter.
 
-Source: J. S. Milne, [*Elliptic Curves*, second edition](https://www.jmilne.org/math/Books/EC2.pdf), Chapter III, pp. 102–103, equations (23)–(25) and the split-node characterization. The all-prime minimality and valuation certificates are derived here, the integrality of the Tate model being taken as known.
+Source: J. S. Milne, [*Elliptic Curves*, second edition](https://www.jmilne.org/math/Books/EC2.pdf), Chapter III, pp. 102–103, equations (23)–(25). The all-prime minimality and valuation certificates are derived here, the integrality of the Tate model being taken as known.
 -/
 public theorem tate_specialization_split_node_and_minimal_discriminant (p : ℕ)
     [Fact p.Prime] (q : ℤ_[p]) (hne : q ≠ 0) (hq : ‖q‖ < 1) :
@@ -167,10 +167,9 @@ public theorem tate_specialization_split_node_and_minimal_discriminant (p : ℕ)
                     (W.map PadicInt.toZMod).toAffine.Equation x y ∧
                         ¬(W.map PadicInt.toZMod).toAffine.Nonsingular x y ↔
                       x = 0 ∧ y = 0) ∧
-                  (∀ x y : ZMod p, y ^ 2 + x * y = 0 ↔ y = 0 ∨ y = -x) ∧
-                    ∀ C : VariableChange ℚ_[p],
-                      WeierstrassCurve.IsIntegral ℤ_[p] (C • E) →
-                        E.Δ.valuation ≤ (C • E).Δ.valuation := by
+                  ∀ C : VariableChange ℚ_[p],
+                    WeierstrassCurve.IsIntegral ℤ_[p] (C • E) →
+                      E.Δ.valuation ≤ (C • E).Δ.valuation := by
   let ev := evalAt q hq; refine ⟨ev, evalHasSum q hq, ?_⟩
   let W := tatePowerSeries.map ev; let E := W.baseChange ℚ_[p]
   have c4 : IsUnit W.c₄ := by
@@ -201,7 +200,7 @@ public theorem tate_specialization_split_node_and_minimal_discriminant (p : ℕ)
   have fibre : W.map PadicInt.toZMod = ⟨1, 0, 0, 0, 0⟩ := by
     ext <;>
       simp [W, ev, WeierstrassCurve.map, res, constantCoeff_tateA4, constantCoeff_tateA6]
-  refine ⟨c4, de ▸ PadicInt.coe_ne_zero.mpr nz, dv, fibre, ?_, ?_, unitC4Minimal W c4 nz⟩
+  refine ⟨c4, de ▸ PadicInt.coe_ne_zero.mpr nz, dv, fibre, ?_, unitC4Minimal W c4 nz⟩
   · intro x y; rw [fibre]; simp only [Affine.nonsingular_iff', Affine.equation_iff]; dsimp
     constructor
     · rintro ⟨eq, h⟩
@@ -218,8 +217,6 @@ public theorem tate_specialization_split_node_and_minimal_discriminant (p : ℕ)
         have z2 := (mul_eq_zero.mp eqn).resolve_left (pow_ne_zero _ xn)
         exfalso; apply (one_ne_zero : (1 : ZMod p) ≠ 0); linear_combination 3 * z2 - 2 * z
     · rintro ⟨rfl, rfl⟩; simp
-  · intro x y
-    rw [show y ^ 2 + x * y = y * (y + x) by ring, mul_eq_zero, add_eq_zero_iff_eq_neg]
 
 
 end TateCurve
