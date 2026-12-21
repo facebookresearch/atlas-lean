@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/incidence-algebras-and-the-m-bius-function/mu-prod-apply.md"}], "id": "af_1fee3a30c70168d11cac0b4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Order.IncidenceAlgebra.MoebiusInversion.mu_prod_apply"}}]}

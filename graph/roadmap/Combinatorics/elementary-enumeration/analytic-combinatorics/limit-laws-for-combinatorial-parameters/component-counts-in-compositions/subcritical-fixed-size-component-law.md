@@ -21,12 +21,12 @@ The $r_k$ are nonnegative with sum $1$. For the three outer functions below, wit
 ## Depends on
 
 - [Criticality of a composition schema](composition-criticality.md)
-- [Delta domains](../../singularity-analysis/transfer-theorems/delta-domain.md)
+- [Delta domains](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/delta-domain.md)
 - [Probability generating function](../../../../../Probability/characteristic-functions/probability-generating-functions/pgf.md)
 
 ## Proof depends on
 
-- [Transfer of an expansion at one singularity](../../singularity-analysis/transfer-theorems/single-singularity-transfer.md)
+- [Transfer of an expansion at one singularity](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/single-singularity-transfer.md)
 - [Coefficient expansion of an algebraic power](../../singularity-analysis/transfer-theorems/algebraic-power-coefficients.md)
 - [Convergence from probability generating functions](../gaussian-and-discrete-schemas/pgf-continuity.md)
 

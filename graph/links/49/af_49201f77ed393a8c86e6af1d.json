@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bessel-kernel/integrable-on-exp-neg-mul-add-inv-mul-cp.md"}], "id": "af_49201f77ed393a8c86e6af1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ArchBessel.integrableOn_exp_neg_mul_add_inv_mul_cpow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multilinearization-of-multivariate-polynomials/total-degree-multilinearize-le.md"}], "id": "af_c6ddbee1596c56043ec5e59b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.totalDegree_multilinearize_le"}}]}

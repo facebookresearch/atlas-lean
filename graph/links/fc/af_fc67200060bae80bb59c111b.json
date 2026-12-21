@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lattice-based-folding-schemes/ajtai-monic.md"}], "id": "af_fc67200060bae80bb59c111b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.LatticeFolding.ajtaiMonic"}}]}

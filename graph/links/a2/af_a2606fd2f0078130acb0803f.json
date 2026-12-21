@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/optimality-certificates-for-dc-economic-dispatch/rat-encode.md"}], "id": "af_a2606fd2f0078130acb0803f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DCDispatchCertificate.ratEncode"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/hybrid-systems/is-on-true-of-forall-lt.md"}], "id": "af_b903c3b70517703fe3182cae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.NonIdealRelay.isOn_true_of_forall_lt"}}]}

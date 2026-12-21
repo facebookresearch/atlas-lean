@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/synchronizing-automata/bound-of-card.md"}], "id": "af_dff9aab89f5a03b1839ea339", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.FLTS.CernyMaximum.bound_of_card"}}]}

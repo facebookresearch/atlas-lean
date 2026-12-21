@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/compatible-dmc-histories/map-slot.md"}], "id": "af_3c10e0149c5c1769d210c56d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.DMC.Run.map_slot"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/universal-inference/e-values-and-e-processes/measure-exists-ge-le.md"}], "id": "af_736f89d850bab19b4b0b1c77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.IsEProcess.measure_exists_ge_le"}}]}

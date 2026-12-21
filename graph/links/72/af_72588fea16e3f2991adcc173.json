@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/kaluza-s-theorem-on-reciprocal-power-series/sq-coeff-succ-le.md"}], "id": "af_72588fea16e3f2991adcc173", "object": [{"location": {"declaration": "MathlibExt.Algebra.PowerSeries.KaluzaCoefficientBoundsWanted.HasPositiveLogConvexCoefficients.sq_coeff_succ_le"}}]}

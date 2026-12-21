@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/comma-sequences/is-comma-succ-two-iff.md"}], "id": "af_f9fdb3a67eb669a7fd9d0175", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isCommaSucc_two_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/nuclear-magnetic-resonance/ab-hamiltonian-has-eigenvalue-minus.md"}], "id": "af_8ee29d291d88f5a920af79a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.QuantitativeNMR.abHamiltonian_hasEigenvalue_minus"}}]}

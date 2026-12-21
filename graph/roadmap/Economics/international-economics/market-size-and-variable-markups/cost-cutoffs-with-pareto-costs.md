@@ -20,7 +20,7 @@ So larger markets have lower cutoffs (tougher competition, higher average produc
 
 - [Firm outcomes are determined by the cost cutoff in the Melitz–Ottaviano model](firm-outcomes-given-the-cost-cutoff.md)
 - [Change of variables in the Lebesgue integral on the line](../../../Analysis/real-functions/integration/change-of-variables-on-an-interval.md)
-- [The Beta integral](../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/lintegral-ioo-rpow-mul-rpow.md)
+- [The Beta integral](../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/lintegral-ioo-rpow-mul-rpow.md)
 
 ## Sources
 

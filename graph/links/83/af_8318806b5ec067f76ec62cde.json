@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/sturm-liouville-uniqueness.md"}], "id": "af_8318806b5ec067f76ec62cde", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.SturmLiouvilleUniqueness.sturm_liouville_uniqueness"}}]}

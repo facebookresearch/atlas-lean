@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-space-bounds/delsarte-linear-programming-bounds/degree-binary-krawtchouk.md"}], "id": "af_ec3fb80775e64975270ae1b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.degree_binaryKrawtchouk"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/mordell-weil-rank/lift-mordell-weil-rank-le-base-change.md"}], "id": "af_18bfd7b40ee620996c0e525e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.lift_mordellWeilRank_le_baseChange"}}]}

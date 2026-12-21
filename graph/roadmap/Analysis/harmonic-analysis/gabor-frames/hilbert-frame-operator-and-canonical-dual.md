@@ -27,7 +27,7 @@ $$
 - [Bessel sequences and analysis–synthesis operators](bessel-sequence-and-analysis-synthesis-operators.md)
 - [Frame reconstruction formula](../../hilbert-spaces/frames-in-hilbert-spaces/frame-reconstruction.md)
 - [The canonical dual frame is a frame](../../hilbert-spaces/frames-in-hilbert-spaces/is-frame-dual-frame.md)
-- [Bounded inverse theorem](../../operator-theory/bounded-operators/bounded-inverse-theorem.md)
+- [Bounded inverse theorem](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-inverse-theorem.md)
 - [Positive bounded operator on a Hilbert space](../../operator-theory/bounded-operators/positive-operator-hilbert.md)
 
 ## Sources

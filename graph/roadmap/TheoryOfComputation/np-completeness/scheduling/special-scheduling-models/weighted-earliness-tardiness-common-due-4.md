@@ -16,7 +16,7 @@ The proof has two independent parts: [WEIGHTED EARLINESS-TARDINESS ABOUT A COMMO
 - [WEIGHTED EARLINESS-TARDINESS ABOUT A COMMON DUE DATE belongs to NP](weighted-earliness-tardiness-common-due-4-2.md)
 - [SAT reduces to WEIGHTED EARLINESS-TARDINESS ABOUT A COMMON DUE DATE](sat-dec-poly-many-one-red-weighted-earli.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

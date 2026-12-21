@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pairing-cell-reader/rank-cell-map.md"}], "id": "af_bbb5e42e215b1a94114f241a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Subcomplex.PairingCore.rankCell_map"}}]}

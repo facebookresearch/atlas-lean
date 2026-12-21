@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/far-dart-contour/fdc-left-exit-idx-is-greatest.md"}], "id": "af_7298a8e6e66c890e4d15c4a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.fdc_leftExitIdx_is_greatest"}}]}

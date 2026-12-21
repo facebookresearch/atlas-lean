@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/election-control/condorcet-rule.md"}], "id": "af_29e02ef6414462b3f05f6514", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.ElectionControl.condorcetRule"}}]}

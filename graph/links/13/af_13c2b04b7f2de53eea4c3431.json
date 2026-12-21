@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/size-bounds-for-the-canonical-framed-codecs/decoded-fst-list-length-le.md"}], "id": "af_13c2b04b7f2de53eea4c3431", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.decoded_fst_list_length_le"}}]}

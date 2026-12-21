@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/norm-eq-sqrt-norm-inner-op-self.md"}], "id": "af_e9554c72a1e7918fbd0a0b68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.norm_eq_sqrt_norm_innerOp_self"}}]}

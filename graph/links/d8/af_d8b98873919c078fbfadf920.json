@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/ext-and-tor/ext-groups-and-their-computation-by-resolutions/sc-g-apply.md"}], "id": "af_d8b98873919c078fbfadf920", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.DerivedCoyoneda.sc_g_apply"}}]}

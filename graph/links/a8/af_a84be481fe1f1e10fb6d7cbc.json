@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/transcendence-irrationality/erdos-problem1051/rapid-growth-case.md"}], "id": "af_a84be481fe1f1e10fb6d7cbc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem1051Wanted.rapidGrowthCase"}}]}
