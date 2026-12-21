@@ -77,6 +77,12 @@ noncomputable def gibbs [Nonempty S] (T : ℝ) : PMF S :=
     · intro i _
       exact le_of_lt (Real.softmax_pos _ _))
 
+omit [DecidableEq S] in
+-- Every point has positive probability under the Gibbs law.
+theorem gibbs_ne_zero [Nonempty S] (T : ℝ) (x : S) : gibbs V T x ≠ 0 := by
+  simp only [gibbs, PMF.ofFintype_apply, ne_eq, ENNReal.ofReal_eq_zero, not_le]
+  exact Real.softmax_pos _ _
+
 /-- Acceptance probability of a move `x → y` at temperature `T`. -/
 noncomputable def accept (T : ℝ) (x y : S) : ℝ≥0∞ :=
   min 1 (ENNReal.ofReal (Real.exp (-(max (V y - V x) 0) / T)))
