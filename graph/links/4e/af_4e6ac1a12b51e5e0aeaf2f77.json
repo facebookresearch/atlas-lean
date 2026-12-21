@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/multi-target-rna-sequence-design/children.md"}], "id": "af_4e6ac1a12b51e5e0aeaf2f77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.MultiTargetDesign.ClusterTree.children"}}]}

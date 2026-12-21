@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/fixed-vectors-of-orthogonal-transformations/det-add-one-of-transpose-mul-self-eq-one.md"}], "id": "af_8efbdd5b3169098dcefe03bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.det_add_one_of_transpose_mul_self_eq_one"}}]}

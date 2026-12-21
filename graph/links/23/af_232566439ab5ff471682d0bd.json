@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/solitary-prime-powers/abundancy-lt-of-proper-dvd.md"}], "id": "af_232566439ab5ff471682d0bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.abundancy_lt_of_proper_dvd"}}]}

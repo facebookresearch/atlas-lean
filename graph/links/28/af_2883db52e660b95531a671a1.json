@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/hopf-spec/module-finite-iff-is-finite-hopf-spec.md"}], "id": "af_2883db52e660b95531a671a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.moduleFinite_iff_isFinite_hopfSpec"}}]}

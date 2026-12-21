@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/lipschitz-on-with-field.md"}], "id": "af_17b60fce1dda036d2f582771", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.ReplicatorExpStep.ExpStepCounterexample.lipschitzOnWith_field"}}]}

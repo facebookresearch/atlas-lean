@@ -16,11 +16,11 @@ Forces have finite range on the torus, $F(x-x',T(x))=0$ for $|x-x'|\ge 1/2$. The
 
 ## Remarks
 
-**The source's version.** B. Düring, C. Gottschlich, S. Huckemann, L. M. Kreusser and C.-B. Schönlieb, arXiv:1711.07417v1, Proposition 3.1: "Given $d \in (0, 1]$ such that $n := \frac{1}{d} \in \mathbb{N}$ and let $N \in \mathbb{N}$ be given such that $\frac{N}{n} \in \mathbb{N}$. Then $n$ parallel equidistant vertical lines of distance $d$ of uniformly distributed particles along each line are a steady state to the particle model (1.1) for forces of the form (1.2) or (1.3) where the repulsion and attraction forces are of the form (1.5) and (1.6), respectively."
+**The source's version.** B. Düring, C. Gottschlich, S. Huckemann, L. M. Kreusser and C.-B. Schönlieb, arXiv:1711.07417v1, Proposition 3.1: for $d \in (0, 1]$ with $n := \frac{1}{d} \in \mathbb{N}$, and $N \in \mathbb{N}$ with $\frac{N}{n} \in \mathbb{N}$, $n$ vertical lines, parallel and equally spaced at distance $d$, each with particles spread uniformly along it, form a steady state of (1.1), the particle model, under forces of type (1.2) or (1.3), with forces of repulsion and of attraction taking the forms (1.5) and (1.6).
 
-The source leaves implicit that the particles sit at the same heights on every line: in the proof of Proposition 3.1 it writes "Without loss of generality we assume that the positions of the particles are given by" the positions $\bar x_j$ of the proposition above.
+The source leaves implicit that the particles sit at the same heights on every line: the proof of Proposition 3.1 simply places the particles, which it says loses no generality, at the positions $\bar x_j$ of the proposition above.
 
-**The source's claims beyond the statement above.** Section 3.1: "For spatially homogeneous tensor fields $T$ it is sufficient to restrict ourselves to the tensor field given by $s = (0, 1)$ and $l = (1, 0)$ since stationary solutions to the Kücken-Champod model for any other tensor field can be obtained by coordinate transform [11]." and "Further note that steady states are translation invariant, i.e. if $x_1, \dots, x_N$ is a steady state, so is $x_1 + z, \dots, x_N + z$ for any $z \in \mathbb{R}^2$."
+**The source's claims beyond the statement above.** Section 3.1: when the tensor field $T$ is homogeneous in space, the tensor field with $s = (0, 1)$ and $l = (1, 0)$ is the only one that needs treating, since a change of coordinates carries the Kücken-Champod model's stationary solutions for it to those for every other tensor field [11]; and steady states are invariant under translation: for every steady state $x_1, \dots, x_N$ and every $z \in \mathbb{R}^2$, $x_1 + z, \dots, x_N + z$ is again a steady state.
 
 ## Sources
 

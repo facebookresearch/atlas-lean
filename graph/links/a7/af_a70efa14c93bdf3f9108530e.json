@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/bifunctor-at.md"}], "id": "af_a70efa14c93bdf3f9108530e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.ModuleTensor.bifunctorAt"}}]}

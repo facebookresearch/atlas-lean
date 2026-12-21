@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/is-unit-coe-ideal-comap.md"}], "id": "af_6c533bc831c0c25482dda8e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.orderOfConductor.isUnit_coeIdeal_comap"}}]}

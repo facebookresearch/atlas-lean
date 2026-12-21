@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/finite-laws-from-real-point-masses/integral-weight-law.md"}], "id": "af_a88f6e2899a987aa9e9edf53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.integral_weightLaw"}}]}

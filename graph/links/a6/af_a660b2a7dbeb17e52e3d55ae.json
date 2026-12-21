@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/clausen-functions/lobachevsky-nonneg.md"}], "id": "af_a660b2a7dbeb17e52e3d55ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.lobachevsky_nonneg"}}]}

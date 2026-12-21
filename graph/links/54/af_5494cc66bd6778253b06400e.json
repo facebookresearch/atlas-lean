@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/explicit-number-fields/cubic-nine-six-class-number.md"}], "id": "af_5494cc66bd6778253b06400e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.cubic_nine_six_class_number"}}]}

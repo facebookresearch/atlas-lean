@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/gns-construction/gns-null-submodule-to-submodule.md"}], "id": "af_282d2f7ee15cc6aa781da099", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.gnsNullSubmodule_toSubmodule"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/mendelian-randomization/penalty-factor.md"}], "id": "af_6129d15d3c9805895ad1d311", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.StatisticalGenetics.PenalizedWeightedMedianMendelianRandomizationWanted.penaltyFactor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/preservation-and-creation/discrete-source-mapping/fan-iso.md"}], "id": "af_839a6d7354121cb56601e543", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.OriginalDiscreteSourceMapping.fanIso"}}]}

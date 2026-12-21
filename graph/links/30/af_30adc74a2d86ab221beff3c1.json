@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-list/to-digraph.md"}], "id": "af_30adc74a2d86ab221beff3c1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.toDigraph"}}]}

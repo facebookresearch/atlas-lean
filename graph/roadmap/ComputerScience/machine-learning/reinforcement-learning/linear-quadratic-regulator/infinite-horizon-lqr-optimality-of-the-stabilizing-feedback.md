@@ -34,7 +34,7 @@ $$J(x_0, u) = \sum_{k = 0}^{\infty} \big( x_k^\top Q x_k + u_k^\top R u_k \big) 
 - [Completion of squares in the control](bellman-cost-eq-add.md): the per-step completion of squares
 - [The Bellman cost of the linear control](bellman-cost-neg-gain.md): the Bellman cost at $u = -Kx$ is $x^\top \mathcal{R}(P) x = x^\top P x$
 - [Vanishing forcing of a stable system, and finite cost under detectability](../../../../Analysis/control-theory/observability-of-linear-systems/finite-cost-implies-state-convergence-under-detectability.md): finite cost and detectability give $x_k \to 0$
-- [The Stein equation: series solution and uniqueness](../../../../Analysis/ordinary-differential-equations/stability-of-linear-systems/stein-equation-series-solution-and-uniqueness.md): the cost of a stabilizing feedback as the Stein series
+- [The Stein equation: series solution and uniqueness](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/stein-equation-series-solution-and-uniqueness.md): the cost of a stabilizing feedback as the Stein series
 - [Every control sequence costs at least the Riccati value](lqr-cost-ge.md): the Riccati value is a lower bound on every $N$-step cost
 
 ## Sources

@@ -9,3 +9,4 @@
 - [Centered lift from the modular quotient](centered-lift.md)
 - [Centering a polynomial class](centered-lift-mk.md)
 - [Reduction of a centered lift](map-centered-lift.md)
+- [Optimal digit alphabets for rational bases](optimal-digit-alphabets-for-rational-bases/README.md)

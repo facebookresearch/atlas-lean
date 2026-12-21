@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/i-projections/pythagorean-identity-for-linear-families.md"}], "id": "af_88c4c63c623df7c2c0f90d99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.IProjection.pythagorean_eq_linearFamily"}}]}

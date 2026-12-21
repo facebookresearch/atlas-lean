@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/wilson-quotients/wilson-mod-prime-cube-digits.md"}], "id": "af_3d274b59c89a4a0772e7066e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.WilsonFaulhaberWanted.wilson_mod_prime_cube_digits"}}]}

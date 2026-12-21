@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/quotient-pushout/pushout-cocone-is-colimit-of-is-quotient.md"}], "id": "af_ae4bc734896c5b54d3c0eca3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.pushoutCoconeIsColimitOfIsQuotientMap"}}]}

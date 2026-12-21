@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/hinted-galloping-searches/gallop-left-binary.md"}], "id": "af_9311d2401b6fb4faf25a4516", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.gallopLeftBinary?"}}]}
