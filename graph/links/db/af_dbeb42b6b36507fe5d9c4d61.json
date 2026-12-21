@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/generic-security-games/cca-oracle.md"}], "id": "af_dbeb42b6b36507fe5d9c4d61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.ccaOracle"}}]}

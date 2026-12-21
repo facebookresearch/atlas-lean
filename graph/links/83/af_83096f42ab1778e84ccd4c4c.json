@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/elliptic-curves-in-projective-coordinates/away-yring-equiv-z-over-y.md"}], "id": "af_83096f42ab1778e84ccd4c4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.awayYRingEquiv_zOverY"}}]}

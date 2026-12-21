@@ -46,7 +46,7 @@ open Set MeasureTheory Filter
 open MathlibExt.GameTheory.MechanismDesign.SingleParameter
 open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw (rightSlope)
 open MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation (envelopeAlloc envelopePay
-  isIncentiveCompatibleOn_envelope envelopeAlloc_mem truthfulUtility_envelope menuUtility_nonneg
+  isIncentiveCompatibleOn_envelope envelopeAlloc_mem truthfulUtility_envelope bddAbove_menu
   envelopeAlloc_of_mem envelopePay_of_mem)
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
@@ -115,7 +115,9 @@ theorem integral_payment_le_virtualRevenue_support (h0 : μ (Iio 0) = 0) (hreg :
   have h := integral_payment_le_virtualRevenue h0 hreg
     (fun b => isIncentiveCompatibleOn_envelope hIC hQ hIR 0 b)
     (fun t _ => envelopeAlloc_mem hIC hQ t)
-    (by rw [truthfulUtility_envelope]; exact menuUtility_nonneg hIC hQ 0)
+    (by
+      rw [truthfulUtility_envelope]
+      exact le_csSup (bddAbove_menu hIC hQ 0) (Set.mem_insert _ _))
     (hP.congr hPe.symm)
   rwa [integral_congr_ae hPe, topAlloc_congr_ae h0 hQe, quantileAlloc_congr_ae h0 hQe] at h
 

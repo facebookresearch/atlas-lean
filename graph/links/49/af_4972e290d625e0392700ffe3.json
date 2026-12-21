@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/neutral-drift-of-population-genetic-values/is-neutral-drift.md"}], "id": "af_4972e290d625e0392700ffe3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.GeneticValueDrift.IsNeutralDrift"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/wasserstein-distances/to-measure-bind.md"}], "id": "af_6c6ff9ae360ab07964abd7db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.ProbabilityMeasure.toMeasure_bind"}}]}

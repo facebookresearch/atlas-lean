@@ -31,7 +31,7 @@ Its statement uses only the notions recalled above.
 
 ## Proof depends on
 
-- [Variance of a finite sum](../../../../Probability/moments/variance-of-a-finite-sum/variance-sum.md), the covariance expansion of $\operatorname{Var}[\sum_\ell Y_\ell]$, whose cross terms vanish for the independent levels, giving $\operatorname{Var}[Y] = \sum_\ell \operatorname{Var}[Y_\ell]$; with the decomposition of the mean square error into variance plus squared bias.
+- [Variance of a finite sum](../../../../Probability/moments/variances-and-covariances/variance-of-a-finite-sum/variance-sum.md), the covariance expansion of $\operatorname{Var}[\sum_\ell Y_\ell]$, whose cross terms vanish for the independent levels, giving $\operatorname{Var}[Y] = \sum_\ell \operatorname{Var}[Y_\ell]$; with the decomposition of the mean square error into variance plus squared bias.
 
 ## Sources
 

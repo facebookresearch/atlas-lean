@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/discrete-fiber/initial-iff-forall-is-connected-fiber-of.md"}], "id": "af_137ed441684f48d61dbc1e83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.initial_iff_forall_isConnected_fiber_of_isDiscrete"}}]}

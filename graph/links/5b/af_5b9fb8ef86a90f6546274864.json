@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/volumes-of-hyperbolic-tetrahedra/ideal-polygon-cones/ideal-polygon-cone.md"}], "id": "af_5b9fb8ef86a90f6546274864", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.UpperHalfSpace.idealPolygonCone"}}]}

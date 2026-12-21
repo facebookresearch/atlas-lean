@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/key-encapsulation-and-hybrid-encryption/pub-cpa-advantage-hybrid-le.md"}], "id": "af_809fe6ab7b3a2d1aa9fb1ed6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.KEM.pubCpaAdvantage_hybrid_le"}}]}

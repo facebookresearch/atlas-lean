@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/categorical-topology/compact-open-homotopy-pullbacks/homotopy-pullback.md"}], "id": "af_67b8d5f7dcb706e91af9afc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.homotopyPullback"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/stable-matrix-modules/of-finite-injective.md"}], "id": "af_c2902be0576ff510ae47c92a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.StableModule.ofFinite_injective"}}]}

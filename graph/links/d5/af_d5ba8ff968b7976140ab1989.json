@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/the-tate-shafarevich-group-of-a-weierstrass-curv/tate-shafarevich.md"}], "id": "af_d5ba8ff968b7976140ab1989", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.tateShafarevich"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/computing-clarke-payments-with-two-outcomes/welfare-fin-two.md"}], "id": "af_efda836cbc034654db3cbf55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.VCG.welfare_fin_two"}}]}

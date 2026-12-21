@@ -332,11 +332,21 @@ equality if and only if $z_i = y_i$ for all $i$.
 Source: Andrew Stone, *Improved Upper Bounds for Odd Perfect Numbers -- Part I*, INTEGERS 24
 (2024), Article A114, Lemma 2 (`integers-2024-A114-lem-2`), citing its reference [4]. -/
 public theorem prod_one_sub_inv_le_of_prefix_prod_le (k : ℕ) (z y : Fin k → ℝ)
-    (hz : Monotone z) (hy : Monotone y) (hz1 : ∀ i, 1 < z i) (hy1 : ∀ i, 1 < y i)
+    (hz : Monotone z) (hy : Monotone y) (hz1 : ∀ i, 1 < z i)
     (hprefix : ∀ l ≤ k, ∏ i ∈ Finset.univ.filter (fun i : Fin k => (i : ℕ) < l), z i ≤
       ∏ i ∈ Finset.univ.filter (fun i : Fin k => (i : ℕ) < l), y i) :
     ∏ i, (1 - 1 / z i) ≤ ∏ i, (1 - 1 / y i) ∧
       (∏ i, (1 - 1 / z i) = ∏ i, (1 - 1 / y i) ↔ z = y) := by
+  -- The prefix of length one gives `1 < z₁ ≤ y₁`, and `y` is monotone.
+  have hy1 : ∀ i, 1 < y i := by
+    intro i
+    have hk : 0 < k := i.pos
+    have h1 := hprefix 1 hk
+    have hs : Finset.univ.filter (fun j : Fin k => (j : ℕ) < 1) = {⟨0, hk⟩} := by
+      ext j
+      simp [Fin.ext_iff]
+    rw [hs, Finset.prod_singleton, Finset.prod_singleton] at h1
+    exact (hz1 _).trans_le (h1.trans (hy (show (⟨0, hk⟩ : Fin k) ≤ i from Nat.zero_le _)))
   obtain ⟨Z, hZ, _, h1Z, hmainZ⟩ := exists_range_extension z hz hz1
   obtain ⟨Y, hY, hmonoY, h1Y, hmainY⟩ := exists_range_extension y hy hy1
   have hpre : ∀ l ≤ k, ∏ i ∈ Finset.range l, Z i ≤ ∏ i ∈ Finset.range l, Y i := by

@@ -89,7 +89,12 @@ private lemma log_remainder (R : ℕ) {x : ℝ} (hx : 0 ≤ x) :
     (right_mem_Icc.mpr hx)
   simpa [f, Real.norm_of_nonneg hx, pow_succ] using h
 
-private noncomputable def moment (k j : ℕ) : ℝ :=
+/-- **Weighted power sums of the Göbel expansion.** For natural numbers $k$ and $j$, `moment k j` is
+the real number $S_j(k) = \sum_{m=0}^{\infty} (m+1)^j / k^{m+1} = \sum_{i \ge 1} i^j / k^i$, taken
+as a Lean `tsum`, which is $0$ when the series is not summable. For $k \ge 2$ the series converges.
+
+Source: derived here. -/
+@[expose] public noncomputable def moment (k j : ℕ) : ℝ :=
   ∑' m : ℕ, (m + 1 : ℝ) ^ j / (k : ℝ) ^ (m + 1)
 
 private lemma summable_moment {k : ℕ} (hk : 2 ≤ k) (j : ℕ) :
@@ -121,7 +126,12 @@ private lemma sum_monomial_coeff (a : ℕ → ℝ) (N s d : ℕ) :
   simp_rw [finsetSum_coeff, coeff_monomial_apply, add_left_inj, Finset.sum_ite_eq',
     Finset.mem_range]
 
-private noncomputable def logPoly (k R : ℕ) : ℝ[X] :=
+/-- For natural numbers $k$ and $R$, `logPoly k R` is the real polynomial
+$L_{k,R} = \sum_{j=0}^{R-1} \frac{(-1)^j}{j+1} S_{j+1}(k) X^{j+1}$, where $S_i(k)$ is `moment k i`;
+for $R = 0$ it is the zero polynomial.
+
+Source: derived here. -/
+@[expose] public noncomputable def logPoly (k R : ℕ) : ℝ[X] :=
   ∑ j ∈ range R, monomial (j + 1) ((-1 : ℝ) ^ j / (j + 1) * moment k (j + 1))
 
 private lemma summable_logSeries {k : ℕ} (hk : 2 ≤ k) {x : ℝ} (hx : 0 ≤ x) :
@@ -174,7 +184,12 @@ private lemma logPoly_coeff (k R j : ℕ) : (logPoly k R).coeff (j + 1) =
 private lemma logPoly_coeff_zero (k R : ℕ) : (logPoly k R).coeff 0 = 0 := by
   simp [logPoly]
 
-private noncomputable def expPoly (k R : ℕ) : ℝ[X] :=
+/-- For natural numbers $k$ and $R$, `expPoly k R` is the real polynomial
+$E_{k,R} = \sum_{h=0}^{R} L_{k,R}^h / h!$, the degree-$R$ Taylor polynomial of $\exp$ evaluated at
+the polynomial $L_{k,R}$ = `logPoly k R`.
+
+Source: derived here. -/
+@[expose] public noncomputable def expPoly (k R : ℕ) : ℝ[X] :=
   ∑ h ∈ range (R + 1), C (1 / (h.factorial : ℝ)) * logPoly k R ^ h
 
 private lemma expPoly_coeff (k : ℕ) {r R : ℕ} (hr : r ≤ R) :
@@ -210,7 +225,12 @@ private lemma eval_isBigO_of_X_pow_dvd {p : ℝ[X]} {N : ℕ} (hp : (X : ℝ[X])
   simpa only [eval_mul, eval_pow, eval_X, mul_one] using
     ((isBigO_refl (fun x : ℝ => x ^ N) (𝓝 0)).mul hq)
 
-private noncomputable def coeff (k r : ℕ) : ℝ := (expPoly k r).coeff r
+/-- **Coefficients of the Göbel expansion.** For natural numbers $k$ and $r$, `coeff k r` is the
+real number $a_r$, the coefficient of $X^r$ in the polynomial $E_{k,r}$ = `expPoly k r`. These are
+the coefficients of the expansion in `exp_log_sum_isBigO`.
+
+Source: derived here. -/
+@[expose] public noncomputable def coeff (k r : ℕ) : ℝ := (expPoly k r).coeff r
 
 private lemma coeff_zero (k : ℕ) : coeff k 0 = 1 := by
   simp [coeff, expPoly]
@@ -294,7 +314,14 @@ private lemma invNat_tendsto : Tendsto (fun n : ℕ => (n : ℝ)⁻¹) atTop (�
   refine tendsto_nhdsWithin_iff.mpr ⟨tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop
     (R := ℝ)), Eventually.of_forall (fun n => mem_Ici.mpr (by positivity))⟩
 
-private lemma exp_log_sum_isBigO {k : ℕ} (hk : 2 ≤ k) (R : ℕ) :
+/-- **Expansion of $\exp(\sum_{m \ge 0} \log(m + 1 + n) / k^{m+1})$.** Let $k \ge 2$ and $R$ be
+natural numbers and let $a_r$ be `coeff k r`. Then, as $n \to \infty$ through the natural numbers,
+$\exp\bigl(\sum_{m \ge 0} \log(m + 1 + n) / k^{m+1}\bigr) - n^{1/(k-1)}
+\bigl(1 + \sum_{r=1}^{R} a_r / n^r\bigr) = O\bigl(n^{1/(k-1)} / n^{R+1}\bigr)$,
+where the sum over $m$ is a Lean `tsum` and $n^{1/(k-1)}$ is a real power.
+
+Source: derived here. -/
+public lemma exp_log_sum_isBigO {k : ℕ} (hk : 2 ≤ k) (R : ℕ) :
     (fun n : ℕ => Real.exp (∑' m : ℕ, Real.log ((m + 1 : ℝ) + n) / (k : ℝ) ^ (m + 1)) -
       (n : ℝ) ^ ((1 : ℝ) / (k - 1)) * (1 + ∑ r ∈ Icc 1 R, coeff k r / (n : ℝ) ^ r))
       =O[atTop] (fun n : ℕ => (n : ℝ) ^ ((1 : ℝ) / (k - 1)) / (n : ℝ) ^ (R + 1)) := by

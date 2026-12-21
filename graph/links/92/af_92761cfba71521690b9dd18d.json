@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/algebraic-perfect-matching-tests/edmonds-singular-fraction.md"}], "id": "af_92761cfba71521690b9dd18d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.edmondsSingularFraction"}}]}

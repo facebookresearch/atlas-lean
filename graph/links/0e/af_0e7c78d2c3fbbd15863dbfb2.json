@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multiple-merger-coalescents/merger-rates-and-beta-coalescents/beta-lambda.md"}], "id": "af_0e7c78d2c3fbbd15863dbfb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.BetaCoalescent.betaLambda"}}]}

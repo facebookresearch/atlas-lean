@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/gaussian-rate-distortion-converse/measurable-gaussian-test.md"}], "id": "af_fdbd07f1a7da104a541b1beb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.GaussianDistortionConverse.measurable_gaussianTest"}}]}

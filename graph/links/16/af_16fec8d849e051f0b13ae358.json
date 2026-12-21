@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/additive-number-theory/complete-sequences/complete-sequences-of-smooth-numbers/antichain.md"}], "id": "af_16fec8d849e051f0b13ae358", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosSmoothAntichainSumsWanted.Antichain"}}]}

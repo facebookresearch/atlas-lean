@@ -18,10 +18,10 @@ with the model-preservation, coefficient and indexing hypotheses stated explicit
 
 ## Depends on
 
-- [The derived category](../../homological-algebra/homotopy-and-derived-categories/derived-category.md)
+- [The derived category](../../homological-algebra/homotopy-and-derived-categories/derived-category-of-an-abelian-category/derived-category.md)
 - [Grothendieck topologies](../grothendieck-topologies-and-coverages/grothendieck-topology.md)
 - [Cochain complexes](../../homological-algebra/complexes-and-homology/cochain-complex.md)
-- [Unbounded resolution methods](../../homological-algebra/homotopy-and-derived-categories/unbounded-resolution-methods.md)
+- [Unbounded resolution methods](../../homological-algebra/homotopy-and-derived-categories/derived-category-of-an-abelian-category/unbounded-resolution-methods.md)
 - [Coherent derived comparisons](../../homological-algebra/homotopy-and-derived-categories/coherent-derived-comparisons.md)
 
 ## Proof depends on

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/extensions-of-ltl-with-counting-and-data/finitary-satisfiable-in-iff-not-finitary.md"}], "id": "af_4ad5d14e1d8209cc410f7f10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.TSL.Formula.finitarySatisfiableIn_iff_not_finitaryValidIn_not"}}]}

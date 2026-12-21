@@ -1082,12 +1082,6 @@ section Series
 
 variable {Z : V → V}
 
-omit [Fintype V] [DecidableEq V] in
-theorem kBreakDist_le {k : ℕ} {X Y : V → V} {l : List (V → V)}
-    (hc : (X :: l).IsChain (IsKBreak k)) (hl : (X :: l).getLast? = some Y) :
-    kBreakDist k X Y ≤ l.length :=
-  Nat.sInf_le ⟨l, hc, hl, rfl⟩
-
 -- Along a series of `k`-breaks, each step making `β` breaks adds at most `β - 1` cycles.
 theorem numCycles_add_length_le (hZ : Function.Involutive Z) {k : ℕ} :
     ∀ (l : List (V → V)) (X W : V → V), Function.Involutive X → (∀ v, X v ≠ v) →
@@ -1341,7 +1335,7 @@ theorem kBreakDist_three_eq (hP : Function.Involutive P) (hPf : ∀ v, P v ≠ v
   obtain ⟨l, hc1, hl, hlen, -, -⟩ :=
     exists_series hP hPf hQ hQf (Fintype.card V / 2 - numCycles P Q)
   apply le_antisymm
-  · calc kBreakDist 3 P Q ≤ l.length := kBreakDist_le hc1 hl
+  · calc kBreakDist 3 P Q ≤ l.length := Nat.sInf_le ⟨l, hc1, hl, rfl⟩
       _ = _ := by rw [hlen]; omega
   · refine le_csInf ⟨_, l, hc1, hl, rfl⟩ ?_
     rintro m ⟨l', hc', hl', rfl⟩
@@ -1451,7 +1445,7 @@ theorem kBreak_distances_breakpoint_reuse {P Q : V → V} (hP : Function.Involut
     intro l hl1 hl2
     have := numCycles_le_add_numComplete hQ l P Q hP hPf hl1 hl2
     rw [numCycles_self hQ hQf] at this
-    have h3 := kBreakDist_le hl1 hl2
+    have h3 : kBreakDist 3 P Q ≤ l.length := Nat.sInf_le ⟨l, hl1, hl2, rfl⟩
     omega
   have hb : ∀ l : List (V → V), (P :: l).IsChain (IsKBreak 3) → (P :: l).getLast? = some Q →
       kBreakDist 2 P Q + max (kBreakDist 2 P Q - numCompleteAlong 3 P l) (kBreakDist 3 P Q) ≤
@@ -1483,14 +1477,14 @@ theorem kBreak_distances_breakpoint_reuse {P Q : V → V} (hP : Function.Involut
   · intro hn hd2 hd3 l hl1 hl2
     have hbr : 385 ≤ numBreaksAlong P l := by
       have := length_add_kBreakDist_two_le hP hPf hQ hQf hl1 hl2
-      have := kBreakDist_le hl1 hl2
+      have : kBreakDist _ P Q ≤ l.length := Nat.sInf_le ⟨l, hl1, hl2, rfl⟩
       omega
     -- `0 < b ≤ n = 281`: `P ≠ Q` as `d_2 ≠ 0`, and `2 b` vertices change
     have hb2 := two_mul_numBreaks hP hPf hQ
     have hcard : (changed P Q).card ≤ Fintype.card V := Finset.card_le_univ _
     have hne : Q ≠ P := by
       rintro rfl
-      have h0 : kBreakDist 2 Q Q ≤ 0 := kBreakDist_le (l := []) (List.isChain_singleton Q) rfl
+      have h0 : kBreakDist 2 Q Q ≤ 0 := Nat.sInf_le ⟨[], List.isChain_singleton Q, rfl, rfl⟩
       omega
     have hpos : 0 < numBreaks P Q := by
       have := Finset.card_pos.2 (changed_nonempty hne)

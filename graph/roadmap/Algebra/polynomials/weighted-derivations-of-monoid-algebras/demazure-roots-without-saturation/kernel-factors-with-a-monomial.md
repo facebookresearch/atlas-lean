@@ -9,7 +9,7 @@ Let $k$ be an algebraically closed field of characteristic zero and $S$ a finite
 
 ## Proof depends on
 
-- [Leibniz rule for iterated derivations](../../../../RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md)
+- [Leibniz rule for iterated derivations](../../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md)
 
 ## Sources
 

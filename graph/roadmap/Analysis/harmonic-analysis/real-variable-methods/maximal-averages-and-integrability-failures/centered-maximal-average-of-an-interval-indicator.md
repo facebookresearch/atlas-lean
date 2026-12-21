@@ -16,7 +16,7 @@ At either endpoint the value is $1/2$, so the function jumps there.
 
 - [Indicator function of a set](../../../../Algebra/algebraic-identities/indicator-one.md)
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md): interval length is Lebesgue measure on the line.
-- [Least upper bound of a subset](../../../../Order/ordered-sets/supremum.md): the maximal value is a supremum of interval averages.
+- [Least upper bound of a subset](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md): the maximal value is a supremum of interval averages.
 
 ## Proof depends on
 

@@ -1,6 +1,6 @@
 # A real direction for the logarithmic gradient
 
-Let $H$ be a real polynomial in $n\ge 1$ variables, and let $w\in(\mathbb C\setminus\{0\})^n$ satisfy $H(w)=0$ and $\nabla H(w)\ne 0$. Let $K\subseteq\mathbb C^n$ be the [tangent space](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/tangent-spaces-of-algebraic-sets/tangent-space-poly.md) at $w$ of the hypersurface $H=0$, with $H$ viewed as a polynomial over $\mathbb C$: the complex subspace of vectors $\xi$ with $\sum_{j=1}^n\partial_jH(w)\,\xi_j=0$. Let $L=\{(it_1w_1,\dots,it_nw_n):t\in\mathbb R^n\}$. If $K$ and $L$, viewed as real subspaces of $\mathbb C^n\cong\mathbb R^{2n}$, do not together span $\mathbb C^n$, then the logarithmic gradient
+Let $H$ be a real polynomial in $n\ge 1$ variables, and let $w\in(\mathbb C\setminus\{0\})^n$ satisfy $H(w)=0$ and $\nabla H(w)\ne 0$. Let $K\subseteq\mathbb C^n$ be the [tangent space](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/tangent-spaces-multiplicities-and-jets/tangent-spaces-of-algebraic-sets/tangent-space-poly.md) at $w$ of the hypersurface $H=0$, with $H$ viewed as a polynomial over $\mathbb C$: the complex subspace of vectors $\xi$ with $\sum_{j=1}^n\partial_jH(w)\,\xi_j=0$. Let $L=\{(it_1w_1,\dots,it_nw_n):t\in\mathbb R^n\}$. If $K$ and $L$, viewed as real subspaces of $\mathbb C^n\cong\mathbb R^{2n}$, do not together span $\mathbb C^n$, then the logarithmic gradient
 
 $$G=(w_j\,\partial_j H(w))_{j=1}^n$$
 
@@ -8,7 +8,7 @@ can be written as $G=\gamma v$ with $\gamma\in\mathbb C\setminus\{0\}$ and $v\in
 
 ## Depends on
 
-- [Tangent space of a hypersurface](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/tangent-spaces-of-algebraic-sets/tangent-space-poly.md)
+- [Tangent space of a hypersurface](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/tangent-spaces-multiplicities-and-jets/tangent-spaces-of-algebraic-sets/tangent-space-poly.md)
 
 ## Proof depends on
 

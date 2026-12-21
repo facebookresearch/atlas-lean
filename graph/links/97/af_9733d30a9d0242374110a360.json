@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/graph-partitioning-and-balanced-cuts/uniform-sparsest-cut-goemans-linial-gap.md"}], "id": "af_9733d30a9d0242374110a360", "object": [{"location": {"declaration": "Cslib.GoemansLinialGapWanted.goemansLinialGap_wanted"}}]}

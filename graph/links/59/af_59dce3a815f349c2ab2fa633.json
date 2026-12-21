@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/f-statistics/negative-f3-as-a-test-of-admixture/f3-admix-weight.md"}], "id": "af_59dce3a815f349c2ab2fa633", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.FStatisticsCovariance.f3_admixWeight"}}]}
