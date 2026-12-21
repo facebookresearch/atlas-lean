@@ -561,7 +561,10 @@ public theorem bounded_script {T U : Fin n → Fin n → Bool} (h : IsTournament
 same finite labeled players are linked by directed-triangle reversals if and only if their
 outdegree functions agree at each label. Intermediate tournaments preserve these scores.
 
-Source: Kolesnik–Mitchell–Przybyłowski, [§1.2, pp. 2–3](https://arxiv.org/pdf/2312.04532v3#page=3), connectivity of the interchange graph. -/
+Source: R. A. Brualdi and Q. Li, *The interchange graph of tournaments with the same score
+vector*, in *Progress in graph theory* (Waterloo, Ont., 1982), Academic Press, Toronto, 1984,
+pp. 129–151 (not read; unverified); Kolesnik–Mitchell–Przybyłowski,
+[§1.2, pp. 2–3](https://arxiv.org/pdf/2312.04532v3#page=3), connectivity of the interchange graph. -/
 public theorem score_iff_script {T U : Fin n → Fin n → Bool} (h : IsTournament T) (g :
     IsTournament U) :
     (∀ v, score T v = score U v) ↔ ∃ p, replay T p = some U := by
@@ -628,7 +631,10 @@ Source: Kolesnik–Mitchell–Przybyłowski, [§1.2, pp. 2–3](https://arxiv.or
 /-- **The tournament interchange graph.** Its undirected edges are exactly the changes of
 one cyclic triple. Reversing the same triangle in the opposite order undoes a move.
 
-Source: Brualdi and Li (not read; unverified); Kolesnik–Mitchell–Przybyłowski, [§1.2, p. 3](https://arxiv.org/pdf/2312.04532v3#page=3). -/
+Source: R. A. Brualdi and Q. Li, *The interchange graph of tournaments with the same score
+vector*, in *Progress in graph theory* (Waterloo, Ont., 1982), Academic Press, Toronto, 1984,
+pp. 129–151 (not read; unverified); Kolesnik–Mitchell–Przybyłowski,
+[§1.2, p. 3](https://arxiv.org/pdf/2312.04532v3#page=3). -/
 public def graph (s : Fin n → ℕ) : SimpleGraph (Fiber s) where
   Adj T U := ∃ t, cyclic T.val t = true ∧ flip T.val t = U.val
   symm := ⟨by
@@ -649,7 +655,10 @@ public theorem graph_adj_iff {s : Fin n → ℕ} (T U : Fiber s) :
 score function lie in the same component. This pairwise formulation is vacuous for
 unrealizable vectors and does not postulate their realizability.
 
-Source: Kolesnik–Mitchell–Przybyłowski, [§1.2, p. 3](https://arxiv.org/pdf/2312.04532v3#page=3). -/
+Source: R. A. Brualdi and Q. Li, *The interchange graph of tournaments with the same score
+vector*, in *Progress in graph theory* (Waterloo, Ont., 1982), Academic Press, Toronto, 1984,
+pp. 129–151 (not read; unverified); Kolesnik–Mitchell–Przybyłowski,
+[§1.2, p. 3](https://arxiv.org/pdf/2312.04532v3#page=3). -/
 public theorem fiber_preconnected (s : Fin n → ℕ) : (graph s).Preconnected := by
   intro T U
   obtain ⟨p, ok⟩ := (score_iff_script T.prop.1 U.prop.1).mp (fun v => (T.prop.2 v).trans
@@ -680,7 +689,10 @@ the number of cyclic three-element subsets: all triples except those with a uniq
 against the other two. In particular the interchange graph is regular, with a degree given
 by the labeled scores alone.
 
-Source: Kolesnik–Mitchell–Przybyłowski, [§1.2, p. 3](https://arxiv.org/pdf/2312.04532v3#page=3), regularity and the count of non-cyclic triples. -/
+Source: J. W. Moon, *Topics on tournaments*, Holt, Rinehart and Winston, New York, 1968 (not read;
+unverified), for the regularity; Kolesnik–Mitchell–Przybyłowski,
+[§1.2, p. 3](https://arxiv.org/pdf/2312.04532v3#page=3), regularity and the count of non-cyclic
+triples. -/
 public theorem fiber_degree (s : Fin n → ℕ) (T : Fiber s) :
     ((graph s).neighborSet T).ncard = n.choose 3 - ∑ v, (s v).choose 2 := by
   classical
