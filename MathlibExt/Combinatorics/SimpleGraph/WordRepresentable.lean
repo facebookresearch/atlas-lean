@@ -25,6 +25,10 @@ Words are literal finite lists. Edges are exactly the pairs whose two-letter pro
 alternate. The forward implication uses the counts seen in each prefix, including for nonuniform
 words. The converse constructs two copies of every vertex in a block for a chosen center;
 concatenating blocks preserves all oriented edges and destroys all unwanted alternations.
+
+Source: M. M. Halldórsson, S. Kitaev and A. Pyatkin, *Semi-Transitive Orientations and
+Word-Representable Graphs*, [arXiv:1501.07108v1](https://arxiv.org/pdf/1501.07108v1) (2015). The
+declarations below cite its locators.
 -/
 namespace SimpleGraph.WordRepresentable
 open Relation Finset
