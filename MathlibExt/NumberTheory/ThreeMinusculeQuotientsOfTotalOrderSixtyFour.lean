@@ -15,15 +15,24 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace GrossFlags
+/-- The nine types of abelian groups of order 64, indexed by `Fin 9`. -/
 public abbrev K := Fin 9
+/-- The elements $0,\dots,63$ of a group of order 64. -/
 public abbrev G := Fin 64
+/-- The elementary-divisor exponents $(e_1,\dots,e_r)$ of each type, in increasing order; the group
+of type `k` is $\mathbb Z/2^{e_1}\times\dots\times\mathbb Z/2^{e_r}$. -/
 public def exponents : K → List ℕ := ![[1,1,1,3],[1,1,2,2],[1,1,4],[1,2,3],[1,5],[2,2,2],[2,
     4],[3,3],[6]]
 private def plusAt : List ℕ → ℕ → ℕ → ℕ
   | [],_,_ => 0
   | e::l,a,b => let q:=2^e; (a%q+b%q)%q+q*plusAt l (a/q) (b/q)
+/-- Addition in the group of type `k`: an element is read as mixed-radix digits, the lowest
+digit first and digit $j$ modulo $2^{e_j}$, and digits are added separately. -/
 public def add (k : K) (a b : G) : G := Fin.ofNat 64 (plusAt (exponents k) a.val b.val)
+/-- The double $a+a$ in the group of type `k`. -/
 public def twice (k : K) (a : G) := add k a a
+/-- `S` contains $0$ and is closed under `add k`, so it is a subgroup of the finite group of type
+`k`. -/
 public abbrev subgroup (k : K) (S : Finset G) := 0∈S ∧ ∀ a∈S,∀ b∈S,add k a b∈S
 private def elt (m : ℕ) (a : G) := m.testBit a.val
 private def members (m : ℕ) := Finset.univ.filter (elt m · = true)
@@ -2148,13 +2157,16 @@ private def next8Part3 : Array ℕ := #[1407374883880960,1407374883880960,140737
 private def next8Part4 : Array ℕ := #[0,0,0,0,0,0,0,0]
 private def next8 (n : ℕ) : ℕ := ((#[next8Part0,next8Part1,next8Part2,next8Part3,
     next8Part4] : Array (Array ℕ))[n/12]!).getD (n%12) 0
+/-- The number of subgroups of the group of each type. -/
 public def num : K → ℕ := ![169,249,49,81,17,129,29,37,7]
+/-- Indices of the subgroups of the group of type `k`. -/
 public abbrev I (k : K) := Fin (num k)
 private def mask (k : K) (i : I k) := (![m0,m1,m2,m3,m4,m5,m6,m7,m8]:K → ℕ → ℕ) k i.val
 private def next (k : K) (i : I k) (x : G) : I k :=
   let data : K → ℕ → ℕ := ![next0,next1,next2,next3,next4,next5,next6,next7,next8]
   let t:=data k (8*i.val+x.val/8)
   ⟨t/256^(x.val%8)%256%num k,Nat.mod_lt _ ((by decide : ∀ k,0<num k) k)⟩
+/-- The `i`-th subgroup of the group of type `k`, read from the certificate table. -/
 public def S (k : K) (i : I k) := members (mask k i)
 private def okay (k : K) (i : I k) := let m:=mask k i; let a:=inds m
   elt m 0 && a.all (fun x => a.all (fun y => elt m (add k x y)))
@@ -2849,16 +2861,21 @@ private lemma allSub (k : K) (H : Finset G) (h : subgroup k H) : ∃ i,S k i=H :
   have e : mask k i0=1 := (by decide +kernel : ∀ k,mask k ⟨0,(by decide : ∀ k,0<num k) k⟩=1) k
   have data:=member.mp ha; rw [e] at data; have eq:=(by decide : ∀ a:G,elt 1 a=true → a=0) a data
   exact eq ▸ h.1
+/-- The six orders of the dimensions $1,2,3$. -/
 public def dims : Fin 6 → Fin 3 → ℕ := ![![1,2,3],
     ![1,3,2],
     ![2,1,3],
     ![2,3,1],
     ![3,1,2],
     ![3,2,1]]
+/-- `isFlag k j l h` says that $l\subseteq h$ are subgroups with $|l|=2^{d_0}$ and
+$|h|=2^{d_0+d_1}$ for $d=$ `dims j`, and that $l$, $h/l$ and $G/h$ are killed by $2$. -/
 public abbrev isFlag (k : K) (j : Fin 6) (l h : Finset G) :=
     subgroup k l ∧ subgroup k h ∧ l ⊆ h ∧
     l.card = 2 ^ (dims j 0) ∧ h.card = 2 ^ (dims j 0 + dims j 1) ∧
     (∀ a ∈ l, twice k a = 0) ∧ (∀ a ∈ h, twice k a ∈ l) ∧ ∀ a : G, twice k a ∈ h
+/-- A table of flag counts by type; the main theorem shows that it gives the number of flags
+for each of the six orders. -/
 public def wanted : K → ℕ := ![7,33,0,1,0,7,0,0,0]
 private def keys (k : K) (j : Fin 6) := ((List.finRange (num k)).filter fun i =>
   (inds (mask k i)).length==2^(dims j 0) && (inds (mask k i)).all (fun a => twice k
