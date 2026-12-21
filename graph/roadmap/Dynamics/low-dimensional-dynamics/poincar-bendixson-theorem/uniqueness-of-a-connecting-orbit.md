@@ -20,10 +20,11 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 - [Approximating a limit point on a transversal arc by crossings](approximating-limit-points-by-crossings.md)
 - [Monotonicity of successive crossings of a transversal arc](monotonicity-of-successive-crossings.md)
 - [Maximality of the curve](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/integral-curve-of-a-vector-field/eq-on-maximal-mintegral-curve.md)
+- [Convergence of a confined half-orbit to its limit set](convergence-of-a-confined-half-orbit-to-its-limit-set.md), for the two singleton end sets
 
 ## Expansion
 
-Attach convergence to the limit set for a half-orbit in a compact set (§6.3, Lemma 6.7, p. 194), used with singleton end sets in the proof on p. 223.
+Remaining results: continuous extension of a connecting trajectory to its two endpoints and the Jordan curve formed by two distinct connections with those endpoints.
 
 ## Sources
 
