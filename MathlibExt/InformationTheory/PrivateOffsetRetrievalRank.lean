@@ -18,7 +18,10 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.8, Problem 7.6, pp. 272–273. Vadhan formulates replicated private retrieval with
-request-independent single-server query laws. The translated-query rank criterion is proved here.
+request-independent single-server query laws. The sufficiency direction with linear tables and the
+uniform query laws follow the Hadamard-code local corrector of §7.5.1 (proof of Proposition 7.40,
+Algorithm 7.41, p. 244), which Problem 7.6 turns into replicated retrieval; the necessity direction,
+for linearly dependent offsets and possibly nonlinear tables, was not found in this book.
 -/
 
 @[expose] public section
@@ -46,7 +49,10 @@ No lower bound for protocols outside this two-query model is asserted.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.8, Problem 7.6, pp. 272–273. Vadhan asks about retrieval from replicated databases with
-individually private queries. The rank criterion for the translated-address model is proved here.
+individually private queries. The sufficiency direction with linear tables and the uniform query
+laws follow the Hadamard-code local corrector of §7.5.1 (proof of Proposition 7.40, Algorithm 7.41,
+p. 244), which Problem 7.6 turns into replicated retrieval; the necessity direction, for linearly
+dependent offsets and possibly nonlinear tables, was not found in this book.
 -/
 theorem criterion [Fintype Q] [DecidableEq Q] (v : I → Q) :
     (∀ i (A : Finset Q),#{q | q+v i ∈ A}=A.card) ∧
