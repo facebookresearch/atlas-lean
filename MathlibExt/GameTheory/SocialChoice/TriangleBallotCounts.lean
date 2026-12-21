@@ -39,7 +39,7 @@ private def fits (n a b c : ℕ) := a ≤ n ∧ b ≤ n ∧ c ≤ n ∧ n ≤ a 
 /-- **Exact integer criterion at a prescribed electorate size.** Nonnegative integer
 supports $a,b,c$ around the directed triangle are realized by exactly $n$ strict ballots
 if and only if no coordinate exceeds $n$ and $n≤a+b+c≤2n$. There is no parity restriction
-on the support counts themselves. The test covers zero voters and every boundary face.
+on the support counts themselves.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Figure 13.1, p. 216, illustrates a strict cycle.
@@ -69,8 +69,7 @@ theorem counts_iff (n a b c : ℕ) : Profile n a b c ↔
 /-- **Simultaneous lower quotas on three comparisons.** Given $n$ voters, there is a strict
 profile meeting lower targets $u,v,w$ on the three cyclic orientations precisely when each
 target is at most $n$ and their sum is at most $2n$. The inequality permits ties at the
-targets. Strict majorities can be requested by setting the corresponding quota to one more
-than half of $n$ rounded down.
+targets.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Figure 13.1, p. 216, illustrates the three
