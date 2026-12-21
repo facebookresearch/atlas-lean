@@ -4,6 +4,7 @@
 - [Independence from π-systems](pi-systems-and-independence/README.md)
 - [Joint distribution of independent random variables](joint-distribution-of-independent-variables/README.md)
 - [Measurable functions of independent random variables are independent](i-indep-fun-comp.md)
+- [Independent tuples on disjoint index sets](independent-tuples-on-disjoint-index-sets.md)
 - [Two members of an independent family of random variables are independent](i-indep-fun-indep-fun.md)
 - [Prescribed adjacency patterns](card-adj-pattern.md)
 - [Independent events and random variables](integral-comp-eq-integral-integral-of-in.md)
