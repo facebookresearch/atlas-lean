@@ -49,8 +49,10 @@ relative to foresight multiplied by four times the number of hints; the theorem 
 statements about $D$ above, not this model.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent uniform choices of hint and
-endpoint ticket. The hidden half-tick bound and the all-integer pairing aliases are proved here. -/
+May 2021 arXiv edition, Definition 8.1 and the chapter opening, p. 207, set up products of
+finite probability spaces, possibly with different factors. The uniform laws on the hints and on
+the two endpoints are chosen here. The hidden half-tick bound and the all-integer pairing aliases
+are proved here. -/
 theorem half_tick_hint_regret :
     let T := fun (a b : ℕ) (x : ℤ) => max 0 (min (x-2*a) (2*b-x))
     let D := fun (s : Finset ℕ) (b : ℕ → ℕ) x => ∑ a∈s,T a (b a) x
