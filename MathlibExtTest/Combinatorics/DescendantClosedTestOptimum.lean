@@ -18,6 +18,6 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 open MathlibExt.Combinatorics.DescendantClosedTestOptimum
 namespace DescendantClosedTestOptimumTest
 -- Accept the positive child but not its negative parent.
-example : (values (.branch (-7) (.branch 3 .nil .nil) (.branch (-2) .nil .nil))).2=3 := by
+example : (values (.node (-7) (.node 3 .nil .nil) (.node (-2) .nil .nil))).2=3 := by
   norm_num [values]
 end DescendantClosedTestOptimumTest
