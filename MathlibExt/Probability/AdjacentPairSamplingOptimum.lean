@@ -28,9 +28,8 @@ namespace MathlibExt.Probability.AdjacentPairSamplingOptimum
 open Finset
 variable {E : Type*} [Fintype E]
 
-/-- **Span of a pair in a sorted population.** Encode consecutive differences of the
-sorted scores by nonnegative gaps indexed by their left rank. An ordered pair of ranks
-spans precisely the intervening gaps. Translating every score changes none of these spans.
+/-- **Span of a pair of ranks.** For $g:\mathbb N\to\mathbb R$ and ranks $a,b$, the span is
+$\sum_{a\le i<b} g(i)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, variance expansion, pp.
@@ -38,12 +37,11 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 sampling stratum determines its quadratic risk. -/
 noncomputable def span (g : ℕ → ℝ) (a b : ℕ) := ∑ i ∈ Ico a b,g i
 
-/-- **Odd prefix cuts force the cost of adjacent pairs.** Pair up the $2n$ ranks,
-listing each pair with its lower endpoint first. The sum of the squared spans is bounded
-below by the sum of squares of gaps at ranks $0,2,\ldots,2n-2$. Consecutive pairs attain
-this bound. Indeed each even-index gap ends a prefix of odd size, which no perfect pairing
-can match entirely internally. Gap nonnegativity lets the square of each span pay for all
-such crossed gaps without double charging a squared span.
+/-- **Odd prefix cuts force the cost of adjacent pairs.** Pair up the $2n$ ranks, listing each pair
+with its lower endpoint first. The sum of the squared spans is bounded below by the sum of squares
+of gaps at ranks $0,2,\ldots,2n-2$, for nonnegative gaps. Indeed each even-index gap ends a prefix
+of odd size, which no perfect pairing can match entirely internally. Gap nonnegativity lets the
+square of each span pay for all such crossed gaps without double charging a squared span.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, variance expansion, pp.
@@ -91,11 +89,16 @@ theorem optimum (n : ℕ) (l r : E → Fin (2 * n)) (ord : ∀ e, l e < r e) (g 
              sum_le_sum_of_subset_of_nonneg sub (fun i _ _ ↦ sq_nonneg _)
            _ ≤ _ := sum_sq_le_sq_sum_of_nonneg (fun i _ ↦ pos i)
 
-/-- **Variance under independent fair choices within the pairs.** For a finite random
-choice table with normalized nonnegative weights, represent its centered total-estimation
-error as a sum of signed pair spans. Mean-zero, unit-second-moment and orthogonal signs
-suffice for unbiasedness and variance equal to the sum of squared spans. Independent fair
-signs meet these hypotheses; estimating the population mean instead divides by its size.
+/-- **Consecutive pairs attain the bound of `optimum`.** For the pairs $(2j,2j+1)$ with $j<n$,
+the sum of the squared spans equals $\sum_{j<n} g(2j)^2$. -/
+theorem consecutive_attains (n : ℕ) (g : ℕ → ℝ) :
+    ∑ j ∈ range n, (span g (2 * j) (2 * j + 1)) ^ 2 = ∑ j ∈ range n, (g (2 * j)) ^ 2 := by
+  simp [span]
+
+/-- **Weighted first and second moments of a signed sum.** Let $p:S\to\mathbb R$ and
+$z:S\to E\to\mathbb R$ satisfy $\sum_s p(s)z(s,e)=0$ and
+$\sum_s p(s)z(s,e)z(s,j)=[e=j]$ for all $e,j$. Then for every $d:E\to\mathbb R$, the weighted sum
+of $\sum_e z(s,e)d(e)$ is $0$, and the weighted sum of its square is $\sum_e d(e)^2$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, variance expansion, pp.
