@@ -80,8 +80,6 @@ theorem realizes {V : Type*} (G : SimpleGraph V) : ∃ R : V → (V × V) → Op
   · intro e; have ne := e.ne; exact ⟨(u,v),true,by simp [R,e],by simp [R,e,Ne.symm ne]⟩
 
 /-- **With total promises the minimum advice size is the number of distinct full rows.**
-Partial tables need graph coloring, but with total rows two worlds can share a message
-precisely when all their verdicts agree.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §6.1.1, Definition 6.9, machines taking advice, p. 105,
