@@ -34,8 +34,7 @@ last-starting interval and reuses a color not seen at its start. Values outside 
 are unconstrained. No reordering of gates or recomputation of discarded values is allowed.
 
 Source: J. Kleinberg and É. Tardos, *Algorithm Design*, Addison-Wesley, 2006, §4.1, interval
-partitioning (not read; unverified). This is the interval-partitioning theorem (the number of
-resources needed equals the depth) for closed integer intervals. -/
+partitioning (not read; unverified). -/
 theorem allocate {I : Type*} (S : Finset I) (lo hi : I → Nat) (k : Nat)
     (valid : ∀ i ∈ S, lo i ≤ hi i) :
     (∃ c : I → Nat, (∀ i ∈ S, c i<k) ∧ ∀ t, Set.InjOn c (live S lo hi t : Set I)) ↔
