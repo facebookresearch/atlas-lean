@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/banded-sequence-alignment/alignment-score-le-neg-gap-columns.md"}], "id": "af_e38f473a0ec6bf661ec2f825", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.alignmentScore_le_neg_gapColumns"}}]}

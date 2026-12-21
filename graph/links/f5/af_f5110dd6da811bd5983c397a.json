@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-informatics-and-molecular-design/molecular-descriptors-and-similarity/coulomb-matrix-diag.md"}], "id": "af_f5110dd6da811bd5983c397a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Cheminformatics.CoulombMatrix.coulombMatrix_diag"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/finite-parity-games-are-positionally-determined.md"}], "id": "af_dfbaf8e1d24863d104890679", "object": [{"location": {"declaration": "Cslib.Games.ParityGame.mem_winningRegion_or_mem_winningRegion_opponent"}}]}

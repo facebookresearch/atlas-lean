@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/vertical-decomposition-walls/up-ext.md"}], "id": "af_447d29d7795d2b7c0486b7f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.VerticalDecomposition.upExt"}}]}

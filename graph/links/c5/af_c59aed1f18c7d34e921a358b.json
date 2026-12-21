@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/centring-and-covariance-before-pca/transpose-center-mul-center.md"}], "id": "af_c59aed1f18c7d34e921a358b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.CovarianceBridge.transpose_center_mul_center"}}]}

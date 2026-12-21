@@ -8,7 +8,7 @@ A good expansion of this node links each result it uses: Chain complex of module
 
 ## Depends on
 
-- [Homology modules of a chain complex of $R$-modules: $H_n(C) = \ker \partial_n / \operatorname{im} \partial_{n+1}$, the $n$-cycles modulo the $n$-boundaries](../../../../CategoryTheory/homological-algebra/classes-of-concrete-module-cycles/homology-of-chain-complex.md)
+- [Homology modules of a chain complex of $R$-modules: $H_n(C) = \ker \partial_n / \operatorname{im} \partial_{n+1}$, the $n$-cycles modulo the $n$-boundaries](../../../../CategoryTheory/homological-algebra/split-and-zero-differential-complexes/classes-of-concrete-module-cycles/homology-of-chain-complex.md)
 - [Singular chain complex functor](../singular-chain-complex-functor.md)
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/elementary-derivatives-and-integrals/log-log-slope-log-kernel-smooth-const-mu.md"}], "id": "af_46a11127fd38f7bbb93ef97a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.logLogSlope_logKernelSmooth_const_mul"}}]}

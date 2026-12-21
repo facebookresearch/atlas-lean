@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/likelihood-and-parsimony/maximum-likelihood-ancestral-reconstruction/weight-traceback.md"}], "id": "af_c6676e3cf4f07c6d3cc9be9a", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.AncestralReconstruction.weight_traceback"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-multi-tape-turing-machines/computable-in-time-and-space.md"}], "id": "af_74290120b85b0fc2ccf01b68", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.Code.computableInTimeAndSpace"}}]}

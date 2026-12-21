@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/basic/subsingleton-tensor-of-l-tensor-eq-zero.md"}], "id": "af_5685d8a6b3b6c5c312f7eb97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.subsingleton_tensor_of_lTensor_eq_zero"}}]}

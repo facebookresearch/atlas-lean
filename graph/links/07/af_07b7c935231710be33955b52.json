@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/string-constraints-syntax-and-semantics/sat-b-iff.md"}], "id": "af_07b7c935231710be33955b52", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.satB_iff"}}]}

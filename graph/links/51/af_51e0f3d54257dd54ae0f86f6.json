@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/gene-dropping-and-identity-by-descent/ibd-model-inbreeding.md"}], "id": "af_51e0f3d54257dd54ae0f86f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.Kinship.Pedigree.ibdModel_inbreeding"}}]}

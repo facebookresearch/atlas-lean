@@ -11,3 +11,8 @@ the supremum running over bounded intervals (A. K. Lerner, *A "local mean oscill
 
 - [John–Nirenberg inequality](exists-volume-abs-sub-average-gt-le.md)
 - [Fefferman's $H^1$–$\mathrm{BMO}$ inequality](exists-enorm-integral-mul-le-poisson-max.md)
+
+## Critical Sobolev functions
+
+- [Critical Sobolev bound on cube mean oscillation](critical-sobolev-bound-on-cube-mean-oscillation.md)
+- [Exponential oscillation of critical Sobolev data](exponential-oscillation-of-critical-sobolev-data.md)

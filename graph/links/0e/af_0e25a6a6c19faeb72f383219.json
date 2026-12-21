@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/semilocal-coinduced/uniform-continuous-congr-of-smul-eq.md"}], "id": "af_0e25a6a6c19faeb72f383219", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.PlaceTransport.uniformContinuous_congr_of_smul_eq"}}]}

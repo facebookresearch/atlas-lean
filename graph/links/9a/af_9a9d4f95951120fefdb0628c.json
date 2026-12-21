@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/successor/successor-diagram-functor.md"}], "id": "af_9a9d4f95951120fefdb0628c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.Successor.successorDiagramFunctor"}}]}

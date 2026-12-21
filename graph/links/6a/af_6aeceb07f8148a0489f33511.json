@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/extended-description-logics/transported-extension.md"}], "id": "af_6aeceb07f8148a0489f33511", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALC.Circumscription.transportedExtension"}}]}

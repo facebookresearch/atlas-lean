@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/periodic-range-sampling/periodic-image-eq-range-iff.md"}], "id": "af_83a47a168a45ff3c411b2f62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.periodic_image_eq_range_iff"}}]}

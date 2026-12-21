@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/delta-functors/changing-degree-functors-of-a-functor/transport-a.md"}], "id": "af_b11835a7f5284423c992685e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.DeltaFunctor.System.transport_A"}}]}

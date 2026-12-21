@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/angular-synchronization/noise-matrix.md"}], "id": "af_299e565a64142ee7b12de6a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.AngularSynchronizationShared.noiseMatrix"}}]}

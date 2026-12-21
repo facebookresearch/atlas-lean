@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/congruence-closure/subterm-set.md"}], "id": "af_28651e16a4043be6b574d235", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.GroundCongruence.subtermSet"}}]}

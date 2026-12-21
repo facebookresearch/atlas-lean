@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/emitting-a-canonical-frame-in-reverse/emit-frame.md"}], "id": "af_12dedfb25beee15cf018a38f", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.emitFrame"}}]}

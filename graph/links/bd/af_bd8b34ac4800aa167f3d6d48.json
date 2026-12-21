@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/normal-modal-logics/consequence.md"}], "id": "af_bd8b34ac4800aa167f3d6d48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.InputOutput.consequence"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/quantum-statistics-and-fluctuations/particle-term.md"}], "id": "af_bc3a52119c4ad2e4ec1c51d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Thermodynamics.BlackBodyEnergyFluctuations.particleTerm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/is-path.md"}], "id": "af_65931517d5b93c33c05ede91", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EdmondsKarp.IsPath"}}]}

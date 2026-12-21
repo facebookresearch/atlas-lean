@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/deterministic-transmission-models/two-dose-vaccination-measles-model/endemic-state.md"}], "id": "af_9022aab877836403ed76a7ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TwoDoseMeaslesEndemicWanted.endemicState"}}]}

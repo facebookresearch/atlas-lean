@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/lower-bound-for-online-convex-optimization/play-at-flip.md"}], "id": "af_a922d89aaf7677945c77863b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.OnlineConvexLowerBound.playAt_flip"}}]}

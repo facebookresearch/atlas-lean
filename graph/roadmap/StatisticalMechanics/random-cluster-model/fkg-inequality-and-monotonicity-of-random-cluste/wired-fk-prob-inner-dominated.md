@@ -4,4 +4,4 @@ Let $G = (V, E)$ be a finite simple graph and $\partial \subseteq V$ a set of bo
 
 $$\sum_{\omega \in A} \phi^w_{G,\partial,p,q}(\omega) \le \sum_{\omega \in A} \phi^{C'}_{G,p,q}(\omega),$$
 
-where $\phi^w_{G,\partial,p,q}$ is the [wired random-cluster probability](../infinite-volume-random-cluster-measures/finite-and-infinite-volume-fk-measures-on-d/wired-fk-prob.md) and $\phi^{C'}_{G,p,q}$ the [random-cluster probability with boundary wiring $C'$](bc-prob.md).
+where $\phi^w_{G,\partial,p,q}$ is the [wired random-cluster probability](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/wired-fk-prob.md) and $\phi^{C'}_{G,p,q}$ the [random-cluster probability with boundary wiring $C'$](bc-prob.md).

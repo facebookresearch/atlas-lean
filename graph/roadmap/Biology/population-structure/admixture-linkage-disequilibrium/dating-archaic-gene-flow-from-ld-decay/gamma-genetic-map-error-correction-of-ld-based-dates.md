@@ -20,9 +20,9 @@ with $t \to \lambda$ as $\alpha \to \infty$. Map error therefore biases the naiv
 
 ## Proof depends on
 
-- [Moment generating function of the gamma distribution](../../../../Probability/distributions/continuous/gamma-distribution/gamma-mgf/mgf-gamma-measure-of-lt.md)
-- [Mean of the gamma law](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/integral-id-gamma-measure.md)
-- [Variance of the gamma law](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/variance-id-gamma-measure.md)
+- [Moment generating function of the gamma distribution](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-mgf/mgf-gamma-measure-of-lt.md)
+- [Mean of the gamma law](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/integral-id-gamma-measure.md)
+- [Variance of the gamma law](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/variance-id-gamma-measure.md)
 
 ## Expansion
 

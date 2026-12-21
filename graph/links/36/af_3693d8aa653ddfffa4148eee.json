@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/postcomp/continuous-postcomp.md"}], "id": "af_3693d8aa653ddfffa4148eee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZeroAtInftyContinuousMap.continuous_postcomp"}}]}

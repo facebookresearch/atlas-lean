@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/analytical-calibration-and-inverse-prediction/has-deriv-at-inverse-prediction-intercep.md"}], "id": "af_6ceb69bad9692629b13f5b57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Calibration.hasDerivAt_inversePrediction_intercept"}}]}

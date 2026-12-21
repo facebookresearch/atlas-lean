@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/counting-h-free-graphs/free-graph-count.md"}], "id": "af_ec4410330a96b83cf84661ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ForbiddenSubgraphCountErdosProblem59Wanted.freeGraphCount"}}]}

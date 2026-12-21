@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/packings-and-coverings/ball-packings-and-covered-fractions/covered-ball-fraction.md"}], "id": "af_6bf972c2761108f50ac53aab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.coveredBallFraction"}}]}

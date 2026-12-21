@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/two-phase-commit/coord-aborted-part-not-committed.md"}], "id": "af_15bf3b4b5737fe8a552f475a", "object": [{"location": {"declaration": "Cslib.Distributed.TwoPhaseCommit.coord_aborted_part_not_committed"}}]}
