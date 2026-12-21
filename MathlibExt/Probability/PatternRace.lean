@@ -313,8 +313,8 @@ probabilities. Here the finite-horizon definition allows any finite set of equal
 @[expose] public def firstChance (μ : Measure α) (L : ℕ) (R : Finset (List α)) (w : List α) : ℝ :=
   ⨆ n : ℕ, windowProb μ L R n {w}
 
-/-- **Mean duration of a pattern race.** The mean number of draws until a target occurs is the
-sum of the no-hit probabilities after $n$ draws, starting at $n=0$.
+/-- **Mean duration of a pattern race.** Sum of the no-hit probabilities after $n$ draws, starting
+at $n=0$.
 
 Source: J. B. Miller, *Penney's Game Odds From No-Arbitrage*,
 [§4.1, (8)–(10), pp. 12–13](https://arxiv.org/pdf/1904.09888v3#page=14), for the mean duration
