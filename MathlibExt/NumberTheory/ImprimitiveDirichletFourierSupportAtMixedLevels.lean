@@ -265,11 +265,8 @@ private lemma rates : ∀ j : Fin 720, amp 8 720 j.val=rate j.val := by decide +
 /-- **Fourier support of an imprimitive Dirichlet character at mixed levels.**
 For a primitive character of conductor $f$, the coefficient at level $N=fL$ is a divisor
 sum times the primitive Gauss sum. Writing $m=N/\gcd(k,N)$, it is nonzero precisely when
-$f\mid m$ and $m/f$ is squarefree and coprime to $f$. At level 720 the even primitive
-quadratic character of conductor eight has exactly sixty nonzero frequencies. Equivalently, for
-$p\mid f$ one needs $v_p(k)=v_p(L)$; for $p\mid L$ with $p\nmid f$ one needs
-$v_p(k)\ge v_p(L)-1$, with $v_p(0)=\infty$. In the divisor sum, nonsquarefree terms
-and terms sharing a prime with $f$ vanish.
+$f\mid m$ and $m/f$ is squarefree and coprime to $f$. At level 720, a primitive character
+modulo 8 with $\chi(-1)=1$ and $\chi(5)=-1$ has exactly sixty nonzero frequencies.
 
 Source: K. Conrad, [*Gauss and Jacobi sums on finite fields and Z/mZ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Gauss-Jacobi-sums.pdf),
 Examples 3.4, 3.7, 3.11 and Remark 3.13, pp. 5–7. The mixed-level formulas, support
