@@ -42,4 +42,8 @@ A good expansion links:
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=247), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.6.2, (6.6.12)–(6.6.19), printed pp. 237–238, for the setting: separation of variables for the Laplace equation in a box with data on two opposite faces, with double-sine modes and wavenumbers $\pi(m^2/a^2+n^2/b^2)^{1/2}$. The main result is derived here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=247), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.6.2, (6.6.12)–(6.6.19), printed pp. 237–238, for the setting: separation of variables for the Laplace equation in a box with data on two opposite faces, with double-sine modes and wavenumbers $\pi(m^2/a^2+n^2/b^2)^{1/2}$.
+
+- N. R. Franco, *Measurability and continuity of parametric low-rank approximation in Hilbert spaces: linear operators and random variables*, Revista Matemática Complutense 39, 555–596, §2.1.1, Lemma 2.1, (4). For a compact Hilbert-space operator, the truncated singular expansion attains the least rank-$N$ operator-norm error, namely the next singular value.
+
+The compact positive extension of this particular trace map, its singular values with multiplicities, and the logarithmic asymptotic rate are derived here.
