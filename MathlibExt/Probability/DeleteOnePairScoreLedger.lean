@@ -41,7 +41,7 @@ indices, let $T$ average the scores over distinct ordered pairs. The leave-one-o
 averages themselves average to $T$. The pseudo-value at $i$ is $nT-(n-1)T_{-i}$.
 Its excess over $T$ equals twice the centered row total divided by $n-2$. The jackknife
 variance is the sum of squared pseudo-value deviations divided by $n(n-1)$, and is zero
-exactly when every row has the same total. Individual pair scores need not be equal.
+exactly when every row has the same total.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, second moments, pp. 68–69.
