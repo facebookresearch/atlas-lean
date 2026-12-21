@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-mechanism-synthesis/row-coeff-bic-of-zero-marginal.md"}], "id": "af_98781ed3f8b83362990b2787", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteSynthesisLP.rowCoeff_bic_of_zero_marginal"}}]}

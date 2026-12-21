@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/graph-item-pricing/price.md"}], "id": "af_58df32f2184c8113e20193ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.GraphVertexPricing.Demand.price"}}]}

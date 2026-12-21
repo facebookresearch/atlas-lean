@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/quantitative-games/mean-payoff-sup-shift.md"}], "id": "af_aa42271b5bc52fdd8349ce79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.meanPayoffSup_shift"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/chosen-ciphertext-security/fujisaki-okamoto-kem-transforms/kem-dem-hybrid-with-public-key.md"}], "id": "af_88603c71d6a257b88b3370af", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.KEM.hybrid_cpa_needs_public_key"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/localized-lattices/lower.md"}], "id": "af_8b2ef815b9d68d71b8df34d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.LocalizedLattices.lower"}}]}

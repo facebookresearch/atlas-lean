@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/is-centred.md"}], "id": "af_c64ff11b91ec5c0486c9179d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.GenusOnePlaceGate.IsCentred"}}]}

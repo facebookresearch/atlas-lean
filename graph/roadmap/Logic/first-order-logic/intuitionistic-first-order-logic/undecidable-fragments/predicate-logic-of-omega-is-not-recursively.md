@@ -22,12 +22,19 @@ is both $\Sigma^0_1$-hard and $\Pi^0_1$-hard (Theorem 7.3), and so is its positi
 
 ## Proof depends on
 
-- [The two-variable fragment of the predicate logic of linear frames is Σ⁰₁-complete](two-variable-fragment-of-qlc-is-sigma-1.md)
+- [Superintuitionistic predicate logics between QLC and the logic of ⟨ℕ, ≤⟩ with constant domain ℕ are Σ⁰₁-hard with two variables, one binary letter and unary letters](two-variable-qlc/logics-between-qlc-and-omega-are-sigma-1-hard.md)
+- [Positive fragments of superintuitionistic predicate logics between QLC and the logic of ⟨ℕ, ≤⟩ with constant domain ℕ are Σ⁰₁-hard with two variables, one binary letter and unary letters](two-variable-qlc/positive-logics-between-qlc-and-omega-are-hard.md)
+- [Tiling with an eventually constant left column is $\Sigma^0_1$-hard](tiling-with-an-eventually-constant-left-column-is-sigma-0-1-hard.md)
+- [Tiling with a fixed origin and an eventually constant left column](tiling-with-a-fixed-origin-and-an-eventually-constant-left-column.md)
+- [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
 
 ## Expansion
 
-$\Sigma^0_1$-hardness follows from the construction for $\mathbf{QLC}$ (Theorem 6.2), since every such $L$ lies between $\mathbf{QLC}$ and $\mathbf{QSIL}(\mathfrak{G} \odot \mathbb{N})$. For $\Pi^0_1$-hardness one uses a different tiling problem, shown $\Sigma^0_1$-hard in the appendix: whether a set $T = \{t_0, \dots, t_n\}$ admits a tiling of $\mathbb{N} \times \mathbb{N}$ with $f(0,0) = t_0$ and with $f(0, j) = t_1$ for all $j$ beyond some $j^\ast$. Formulas of the same fragment, built with the abbreviation $x \preccurlyeq y = Q(y) \to Q(x)$, are refuted in a model over $\mathfrak{G}$ iff such a tiling exists, which uses that every infinite subset of $\omega$ is cofinal (proof of Lemma 7.2; for frames $\langle\alpha, \subseteq\rangle$ the source obtains only $\Sigma^0_1$-hardness, Corollary 6.4); so this $\Sigma^0_1$-hard problem reduces to the complement of $L$.
+- Prove that there is an algorithm assigning to each [finite set](../../../../SetTheory/finite-sets/finite-set.md) $T = \{t_0, t_1, \dots, t_n\}$ of tile types, $n \ge 1$, a formula $\psi_T$ with two individual variables, a single binary predicate letter and unary predicate letters such that, for every logic $L$ with $\mathbf{QSIL}^{e}\mathfrak{G} \subseteq L \subseteq \mathbf{QSIL}(\mathfrak{G} \odot \mathbb{N})$, $\psi_T \notin L$ if and only if there is a $T$-tiling satisfying (T1) to (T4) in the sense of [Tiling with a fixed origin and an eventually constant left column](tiling-with-a-fixed-origin-and-an-eventually-constant-left-column.md) (Rybakov, 2025, arXiv:2505.00531v2, Section 7).
+- Prove that there is an algorithm assigning to each finite set $T = \{t_0, t_1, \dots, t_n\}$ of tile types, $n \ge 1$, a positive formula $\psi^+_T$ with two individual variables, a single binary predicate letter and unary predicate letters such that, for every logic $L$ with $\mathbf{QSIL}^{e}\mathfrak{G} \subseteq L \subseteq \mathbf{QSIL}(\mathfrak{G} \odot \mathbb{N})$, $\psi^+_T \notin L$ if and only if there is a $T$-tiling satisfying (T1) to (T4) (Rybakov, 2025, arXiv:2505.00531v2, Section 8).
+- Prove that every infinite subset of $\mathbb{N}$ is cofinal in $\langle \mathbb{N}, \leq \rangle$, that is, has elements above every natural number (used without proof in Rybakov, 2025, arXiv:2505.00531v2, proof of Lemma 7.2).
 
 ## Sources
 
 - M. Rybakov, "Superintuitionistic predicate logics of linear Kripke frames: undecidability with two individual variables", *Annals of Pure and Applied Logic* 177(10), 2026, article 103811, doi:10.1016/j.apal.2026.103811; read as arXiv:2505.00531v2, <https://arxiv.org/abs/2505.00531v2>: Section 2, Theorems 6.2, 7.3 and 8.8, Section 7 and the appendix (Section 10) of arXiv:2505.00531v2.
+- arXiv:2505.00531v2 (2025), read; published as M. Rybakov, *Annals of Pure and Applied Logic* 177(10), 2026, article 103811.

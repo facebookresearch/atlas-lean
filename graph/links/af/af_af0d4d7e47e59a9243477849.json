@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/the-coordinate-ring-of-the-drinfeld-curve/drinfeld-ideal.md"}], "id": "af_af0d4d7e47e59a9243477849", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DrinfeldCurve.drinfeldIdeal"}}]}

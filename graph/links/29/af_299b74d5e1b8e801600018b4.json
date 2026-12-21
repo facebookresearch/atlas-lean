@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/nilpotent/is-nilpotent.md"}], "id": "af_299b74d5e1b8e801600018b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DividedPowers.IsPDNilpotent.isNilpotent"}}]}

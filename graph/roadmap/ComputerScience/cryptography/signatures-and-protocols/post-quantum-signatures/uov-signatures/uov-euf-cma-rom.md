@@ -15,11 +15,11 @@ Take the uniform distribution on $\mathbb{F}_q^n$ as the domain sampler and appl
 ## Depends on
 
 - [Oil-and-vinegar quadratic maps and the UOV trapdoor](oil-and-vinegar-maps.md)
-- [Signature schemes and (strong) unforgeability in the random oracle model](../../sigma-protocols-and-fiat-shamir/random-oracle-signatures/rom-signature-unforgeability.md)
+- [Signature schemes and (strong) unforgeability in the random oracle model](../../zero-knowledge-and-sigma-protocols/sigma-protocols-and-fiat-shamir/random-oracle-signatures/rom-signature-unforgeability.md)
 
 ## Proof depends on
 
-- [EUF-CMA security of deterministic and salted hash-and-sign signatures in the random oracle model](../../sigma-protocols-and-fiat-shamir/random-oracle-signatures/hash-and-sign-trapdoor-signatures-rom.md)
+- [EUF-CMA security of deterministic and salted hash-and-sign signatures in the random oracle model](../../zero-knowledge-and-sigma-protocols/sigma-protocols-and-fiat-shamir/random-oracle-signatures/hash-and-sign-trapdoor-signatures-rom.md)
 - [UOV signing reduces to solving a linear system](uov-signing-linearization.md)
 
 ## Sources

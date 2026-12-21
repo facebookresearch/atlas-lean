@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/topological-codes/mem-plaquette-iff.md"}], "id": "af_aef9ce38ddd9820f1b923dde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ToricCode.mem_plaquette_iff"}}]}

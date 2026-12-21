@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/minimax-property-of-the-chebyshev-polynomials/nat-degree-chebyshev-monic.md"}], "id": "af_ed720a7a421f96f970463317", "object": [{"location": {"declaration": "MathlibExt.Analysis.Approximation.ChebyshevMinimax.natDegree_chebyshevMonic"}}]}

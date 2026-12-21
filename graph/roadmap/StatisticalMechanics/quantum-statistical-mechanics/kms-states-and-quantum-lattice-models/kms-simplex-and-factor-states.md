@@ -13,12 +13,12 @@ Let $(\mathcal{A}, \tau)$ be a unital $C^*$-dynamical system and fix $\beta \in 
 ## Depends on
 
 - [Kubo–Martin–Schwinger (KMS) state on a C*-dynamical system](kms-state-condition.md): $(\tau, \beta)$-KMS condition
-- [Existence of a unit cyclic vector in the GNS space](../../../Analysis/operator-algebras/gns-construction/exists-gns-cyclic-vector.md): GNS Hilbert space and representation $\pi_\omega$ of a $C^*$-algebra state
+- [Existence of a unit cyclic vector in the GNS space](../../../Analysis/operator-algebras/representations-and-states/gns-construction/exists-gns-cyclic-vector.md): GNS Hilbert space and representation $\pi_\omega$ of a $C^*$-algebra state
 
 ## Proof depends on
 
 - [Stationarity of KMS states](kms-stationarity.md): every KMS state is $\tau$-invariant
-- [Existence of a unit cyclic vector in the GNS space](../../../Analysis/operator-algebras/gns-construction/exists-gns-cyclic-vector.md): GNS cyclic representation $\pi_\omega$ and its bicommutant $\pi_\omega(\mathcal{A})''$
+- [Existence of a unit cyclic vector in the GNS space](../../../Analysis/operator-algebras/representations-and-states/gns-construction/exists-gns-cyclic-vector.md): GNS cyclic representation $\pi_\omega$ and its bicommutant $\pi_\omega(\mathcal{A})''$
 
 ## Expansion
 

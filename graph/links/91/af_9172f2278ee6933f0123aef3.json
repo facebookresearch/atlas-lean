@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/intersecting-families/exists-strict-mono-eq-sum-choose.md"}], "id": "af_9172f2278ee6933f0123aef3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.exists_strictMono_eq_sum_choose"}}]}

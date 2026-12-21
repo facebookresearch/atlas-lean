@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/free-spanning-forests/finite-subgraph.md"}], "id": "af_f0d12e7652b761d8c6676964", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.FreeSpanningForest.FiniteSubgraph"}}]}

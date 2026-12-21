@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/bioreactor-balances/le-of-uptake-add-dilution-le-transfer.md"}], "id": "af_1cb6c19fa4138300c09554f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Bioreactors.DissolvedOxygen.le_of_uptake_add_dilution_le_transfer"}}]}

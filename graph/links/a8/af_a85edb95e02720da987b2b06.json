@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-finite-automata/mem-reach-n-iff.md"}], "id": "af_a85edb95e02720da987b2b06", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.mem_reachN_iff"}}]}

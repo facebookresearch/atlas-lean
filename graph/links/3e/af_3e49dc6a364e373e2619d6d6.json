@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/linear-multistep-methods/nonlinear-stability/g-stability.md"}], "id": "af_3e49dc6a364e373e2619d6d6", "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.gStable"}}]}

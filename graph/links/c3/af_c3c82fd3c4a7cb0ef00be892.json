@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/idempotent-monads-and-modalities/left-exact-reflective-modalities/factor.md"}], "id": "af_c3c82fd3c4a7cb0ef00be892", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.LeftExactModality.factor"}}]}

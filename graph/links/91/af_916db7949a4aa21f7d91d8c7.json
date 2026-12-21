@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/finite-automata/with-bound.md"}], "id": "af_916db7949a4aa21f7d91d8c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ReductionOfIncompletelySpecifiedAutomataFixedK.withBound"}}]}

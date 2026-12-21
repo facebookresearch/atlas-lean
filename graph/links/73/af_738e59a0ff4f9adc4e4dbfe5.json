@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-szero-fold-models/zero-fold-evaluation-component.md"}], "id": "af_738e59a0ff4f9adc4e4dbfe5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSZeroFoldModels.zeroFoldEvaluationComponent"}}]}

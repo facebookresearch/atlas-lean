@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/inner-gradient-sub-ge.md"}], "id": "af_296045785096359c8e9c199e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.Cocoercivity.inner_gradient_sub_ge"}}]}

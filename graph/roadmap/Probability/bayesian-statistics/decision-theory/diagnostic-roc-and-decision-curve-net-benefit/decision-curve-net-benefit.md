@@ -8,7 +8,7 @@ $$\mathrm{NB}(\hat{D}; p_t) = \mathbb{P}(\hat{D} = 1, D = 1) - \mathbb{P}(\hat{D
 
 ## Remarks
 
-The source's claims beyond the statement above. “Repeat all steps for each marker, model, or test in the study, as well as the “default” strategies of treating all men or no men as if the result is positive.” — Vickers, Van Calster and Steyerberg, BMJ 2016;352:i6, “Net benefit and decision curves”, final algorithm step.
+The source's claims beyond the statement above. Vickers, Van Calster and Steyerberg, BMJ 2016;352:i6, “Net benefit and decision curves”, final algorithm step: every step is repeated for every marker, model or test the study considers, and also for the two default strategies, which treat all men, or none, as though the result were positive.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-motive-generators/additive-generator.md"}], "id": "af_d14554d89a2dd573a0b52857", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeMotiveGenerators.additiveGenerator"}}]}

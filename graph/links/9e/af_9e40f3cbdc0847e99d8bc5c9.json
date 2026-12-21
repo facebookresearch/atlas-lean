@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/top-level-cut-elimination/top-cuts.md"}], "id": "af_9e40f3cbdc0847e99d8bc5c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ClassicalProcesses.Proc.topCuts"}}]}

@@ -1,6 +1,6 @@
 # Quotient combiner of an independent p-value and e-value
 
-For a null hypothesis $H$, a p-value is a random variable $P$ with values in $[0, 1]$ that is [valid](../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md) under $H$, $\Pr(P \le t) \le t$ for all $t \in [0, 1]$, and an e-value is a random variable $E$ with values in $[0, \infty]$ and $\mathbb{E}[E] \le 1$ under $H$. Define the quotient combiner $Q : [0, 1] \times [0, \infty] \to [0, 1]$,
+For a null hypothesis $H$, a p-value is a random variable $P$ with values in $[0, 1]$ that is [valid](../../../../Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md) under $H$, $\Pr(P \le t) \le t$ for all $t \in [0, 1]$, and an e-value is a random variable $E$ with values in $[0, \infty]$ and $\mathbb{E}[E] \le 1$ under $H$. Define the quotient combiner $Q : [0, 1] \times [0, \infty] \to [0, 1]$,
 
 $$Q(p, e) = \frac{p}{e} \wedge 1$$
 
@@ -12,7 +12,7 @@ Fix $0 < t < 1$. Conditional on $E = e \in (0, \infty)$, $\Pr(P/e \le t \mid E =
 
 Statement prerequisites:
 
-- [Valid p-value](../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
+- [Valid p-value](../../../../Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-foundations/generalized-probabilistic-theories/generated-state-space-empty.md"}], "id": "af_809e77773c8b75d7ded35a6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.Foundations.generatedStateSpace_empty"}}]}

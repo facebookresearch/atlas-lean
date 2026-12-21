@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/vertical-transmission-and-leaky-vaccination/ngm-f-nonneg.md"}], "id": "af_59465badababcd8e884faee1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.VerticalTransmissionLeakyVaccination.ngmF_nonneg"}}]}

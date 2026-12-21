@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/simulating-component-machines-in-a-host-machine/mem-clean-ks.md"}], "id": "af_1b5b96a22864ce1125c9ea58", "object": [{"location": {"declaration": "Cslib.Complexity.Host.mem_cleanKs"}}]}

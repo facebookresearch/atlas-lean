@@ -23,7 +23,7 @@ Let $X=\mathbb R^2/\mathbb Z^2$ with Haar probability $m$. For a sequence $M_n\i
 ## Proof depends on
 
 - [Stone–Weierstrass](../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md): the character polynomials approximate continuous functions uniformly and hence span a dense subspace of $L^2(m)$.
-- [Cayley–Hamilton](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md): a two-dimensional unipotent matrix satisfies $(U-I)^2=0$. For a primitive column $(a,b)^{\mathsf T}$, integers $r,s$ with $ar+bs=1$ give the complementary column $(-s,r)^{\mathsf T}$.
+- [Cayley–Hamilton](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md): a two-dimensional unipotent matrix satisfies $(U-I)^2=0$. For a primitive column $(a,b)^{\mathsf T}$, integers $r,s$ with $ar+bs=1$ give the complementary column $(-s,r)^{\mathsf T}$.
 
 ## Sources
 

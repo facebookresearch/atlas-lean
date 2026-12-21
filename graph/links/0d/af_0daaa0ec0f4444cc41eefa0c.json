@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/modules-over-product-rings/decomp-to-prod-iso.md"}], "id": "af_0daaa0ec0f4444cc41eefa0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProdIdempotent.decompToProdIso"}}]}

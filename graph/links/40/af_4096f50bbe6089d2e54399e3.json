@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/polynomial-time-problems/graph-reachability/walk-run.md"}], "id": "af_4096f50bbe6089d2e54399e3", "object": [{"location": {"declaration": "Cslib.Complexity.Path.Machine.walk_run"}}]}
