@@ -159,4 +159,74 @@ theorem rowPrefixShortComplex_shortExact (Q : ChainComplex D ℕ) (N : ℕ) :
   intro q
   exact (rowPrefixShortComplexSplitting Q N q).shortExact
 
+/-- The explicit single-row coordinates are the native single complex on Q.X k. -/
+noncomputable def rowLayerSingleIso (Q : ChainComplex D ℕ) (k : ℕ) :
+    rowLayer Q k ≅ (HomologicalComplex.single D (ComplexShape.down ℕ) k).obj (Q.X k) :=
+  HomologicalComplex.Hom.isoOfComponents
+    (fun q => eqToIso (by change (if q = k then Q.X k else 0) =
+      (if q = k then Q.X k else 0); rfl))
+    (by
+      intro q r hqr
+      obtain rfl : r + 1 = q := hqr
+      simp only [rowLayer, ChainComplex.of_d, HomologicalComplex.single_obj_d,
+        Limits.comp_zero, Limits.zero_comp])
+
+@[simp]
+lemma rowLayerSingleIso_hom_f (Q : ChainComplex D ℕ) (k q : ℕ) :
+    (rowLayerSingleIso Q k).hom.f q = 𝟙 _ := rfl
+
+/-- The native stupid-truncation prefix projects to its last native single row. -/
+noncomputable def rowPrefixStupidTruncProjection (Q : ChainComplex D ℕ) (N : ℕ) :
+    Q.stupidTrunc (ComplexShape.embeddingDownNatInitialSegment (N + 1)) ⟶
+      (HomologicalComplex.single D (ComplexShape.down ℕ) (N + 1)).obj (Q.X (N + 1)) :=
+  HomologicalComplex.mkHomToSingle
+    (Q.stupidTruncXIso (ComplexShape.embeddingDownNatInitialSegment (N + 1))
+      (i := ⟨N + 1, Nat.lt_succ_self (N + 1)⟩) (i' := N + 1) rfl).hom
+    (by
+      intro i hi
+      have hout : ¬ i ≤ N + 1 := by
+        simp only [ComplexShape.down_Rel] at hi
+        omega
+      have hz : IsZero ((Q.stupidTrunc
+          (ComplexShape.embeddingDownNatInitialSegment (N + 1))).X i) := by
+        apply Q.isZero_stupidTrunc_X
+        intro k hk
+        apply hout
+        have h : (k : ℕ) = i := hk
+        rw [← h]
+        exact Nat.le_of_lt_succ k.isLt
+      exact hz.eq_of_src _ _)
+
+/-- The prefix chart followed by the truncation-to-single projection equals the coordinate
+projection followed by the identity-on-terms single-row chart. -/
+lemma rowPrefixNativeIso_projection (Q : ChainComplex D ℕ) (N : ℕ) :
+    (rowPrefixNativeIso Q (N + 1)).hom ≫ rowPrefixStupidTruncProjection Q N =
+      rowPrefixProjection Q N ≫ (rowLayerSingleIso Q (N + 1)).hom := by
+  apply HomologicalComplex.to_single_hom_ext
+  change (rowPrefixNativeIso Q (N + 1)).hom.f (N + 1) ≫
+      (rowPrefixStupidTruncProjection Q N).f (N + 1) =
+    (rowPrefixProjection Q N).f (N + 1) ≫ (rowLayerSingleIso Q (N + 1)).hom.f (N + 1)
+  let e := Q.stupidTruncXIso (ComplexShape.embeddingDownNatInitialSegment (N + 1))
+    (i := ⟨N + 1, Nat.lt_succ_self (N + 1)⟩) (i' := N + 1) rfl
+  have hp : (rowPrefixStupidTruncProjection Q N).f (N + 1) =
+      e.hom ≫ (HomologicalComplex.singleObjXSelf (ComplexShape.down ℕ)
+        (N + 1) (Q.X (N + 1))).inv := by
+    dsimp only [rowPrefixStupidTruncProjection]
+    exact HomologicalComplex.mkHomToSingle_f _ _
+  rw [rowPrefixNativeIso_hom_f, hp, rowPrefixProjection_f_of_eq Q N (N + 1) rfl,
+    rowLayerSingleIso_hom_f]
+  dsimp only [rowPrefixNativeTermIso]
+  rw [dite_eq_left (Nat.le_refl (N + 1))]
+  change (eqToHom (rowPrefixX_of_le Q (N + 1) (N + 1) (Nat.le_refl (N + 1))) ≫
+      e.inv) ≫ (e.hom ≫
+        (HomologicalComplex.singleObjXSelf (ComplexShape.down ℕ)
+          (N + 1) (Q.X (N + 1))).inv) =
+    (eqToHom (rowPrefixX_of_eq Q (N + 1) (N + 1) rfl) ≫
+      eqToHom (rowLayerX_of_eq Q (N + 1) (N + 1) rfl).symm) ≫
+        𝟙 (rowLayerX Q (N + 1) (N + 1))
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, Category.comp_id, eqToHom_trans]
+  dsimp only [HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq,
+    CategoryTheory.eqToIso]
+  exact eqToHom_trans (C := D) _ _
+
 end ChainComplex
