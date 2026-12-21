@@ -11,9 +11,7 @@ module
 import MathlibExt.Combinatorics.DiscretePriorityNeighborMinima
 import Mathlib.Tactic
 
-/-! # Joint strict minima of neighboring priority tests
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.5, Problem 4.2(1), p. 122. Vadhan asks for a spectral upper bound on independence number. The random-priority construction, including ties and overlapping neighborhoods, and its pair counts are proved here. -/
+/-! # Joint strict minima of neighboring priority tests -/
 
 open MathlibExt.Combinatorics.DiscretePriorityNeighborMinima
 namespace DiscretePriorityNeighborMinimaTest
