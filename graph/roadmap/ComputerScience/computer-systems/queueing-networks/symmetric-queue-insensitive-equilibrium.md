@@ -26,7 +26,7 @@ which is *insensitive* to the shapes of the service-requirement distributions $G
 
 ## Proof sketch
 
-The product-form stationary measure over queue length, class vector and service stage vector found for [quasireversibility](symmetric-queue-insensitivity.md) has a queue-length marginal that depends only on $\rho$, and conditioning on $n$ gives the class and attained-service laws. Weak approximation by mixtures of Erlang distributions extends the law to general finite-mean service distributions.
+For service distributions that are mixtures of gamma distributions with integer shape parameters, the product-form stationary measure over queue length, class vector and service stage vector found for [quasireversibility](symmetric-queue-insensitivity.md) has a queue-length marginal that depends only on $\rho$, and conditioning on $n$ gives the class law and makes the stage reached by each customer, given its class, uniform over its stages (Kelly, Theorem 3.8 and (3.14)–(3.18)). For arbitrary $G_c$ the source gives an outline only: the equilibrium density (3.19) of the process that records, for each customer, the service requirement and the service received so far, established directly or by a limiting argument over symmetric queues with such mixtures, which Lemma 3.9 supplies, is integrated to give the three laws (Theorem 3.10, outline of proof, pp. 78–79).
 
 ## Depends on
 
@@ -38,4 +38,4 @@ The product-form stationary measure over queue length, class vector and service 
 
 ## Sources
 
-- F. P. Kelly, *Reversibility and Stochastic Networks*, Wiley, 1979 (reprinted Cambridge University Press, 2011, ISBN 978-1-107-40115-0), [http://www.statslab.cam.ac.uk/~frank/BOOKS/kelly_book.html](http://www.statslab.cam.ac.uk/~frank/BOOKS/kelly_book.html), Section 3.3, Theorem 3.10.
+- F. P. Kelly, *Reversibility and Stochastic Networks*, Wiley, 1979 (reprinted Cambridge University Press, 2011, ISBN 978-1-107-40115-0), [http://www.statslab.cam.ac.uk/~frank/BOOKS/kelly_book.html](http://www.statslab.cam.ac.uk/~frank/BOOKS/kelly_book.html), Section 3.3, pp. 72–79: the symmetric queue (pp. 72–74), Theorem 3.8 (service requirements that are mixtures of gamma distributions, derived on pp. 74–76 and stated on pp. 76–77), Lemma 3.9, and Theorem 3.10 (arbitrary distributions, with the law of the service received as its property (iv), p. 78). For Theorem 3.10 the source gives an outline of proof only, and says before it (p. 77) that it cannot prove the general case there.
