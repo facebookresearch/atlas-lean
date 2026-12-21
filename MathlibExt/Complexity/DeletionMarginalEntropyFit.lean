@@ -26,9 +26,8 @@ entropy gain is the KL divergence from that completion, using natural logs and z
 for cells of mass zero.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 3.29, p. 88, asks about marginal densities; Definition 10.49,
-p. 320, gives finite entropy. The entropy maximizer with prescribed deletion marginals is proved
-here. -/
+May 2021 arXiv edition, Exercise 3.29, p. 88, asks about marginal densities. The entropy
+maximizer with prescribed deletion marginals is proved here. -/
 theorem deletion_marginal_entropy_fit {n : ℕ} (hn : 0 < n) (p : BoolCube n → ℝ)
     (pos : ∀ x, 0 < p x) (mass : ∑ x, p x = 1) :
     let h := cubeChi n univ
