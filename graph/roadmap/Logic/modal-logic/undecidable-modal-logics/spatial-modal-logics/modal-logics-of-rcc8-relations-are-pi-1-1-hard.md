@@ -9,10 +9,15 @@ By contrast, the logics of substructures of these concrete region structures are
 ## Depends on
 
 - [Modal logics of topological relations](modal-logics-of-topological-relations.md)
+- [Analytical hierarchy](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md) — the classes $\Sigma^1_1$ and $\Pi^1_1$ of sets of natural numbers.
+- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md) — the many-one convention for hardness in the $\Sigma^1_1$ case.
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) — the computability condition on a many-one reduction.
 - [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 
+- [Recurrent tiling problem](../../quantified-modal-logics/recurrent-tiling-problem.md) — the requirement that the designated tile occur infinitely often in the first column.
+- [The recurring tiling problem for the quadrant is Σ¹₁-complete](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/recurring-quadrant-tiling-is-sigma-1-1-complete.md) — $\Sigma^1_1$-hardness of this problem under many-one reductions.
 - [The reduction formula of a domino system](undecidability-of-rcc8-modal-logics/domino-reduction-formula.md)
 - [A satisfiable reduction formula gives a tiling of the quadrant](undecidability-of-rcc8-modal-logics/satisfiable-reduction-formula-gives-tiling.md)
 - [A tiling of the quadrant makes the reduction formula satisfiable on a domino-ready structure](undecidability-of-rcc8-modal-logics/domino-ready-structures-satisfy-reduction-formula.md)
@@ -20,7 +25,8 @@ By contrast, the logics of substructures of these concrete region structures are
 
 ## Expansion
 
-The undecidability reduction is extended to the recurrent domino problem, in which a distinguished tile $t_0$ must occur infinitely often in the first column; Harel showed this variant $\Sigma^1_1$-hard. An extra conjunct forces an infinite sequence of regions $r_1, r_2, \dots$ with $r_i \mathrel{\mathrm{ntpp}} r_{i+1}$, all on the wall and carrying $t_0$; for the full structures listed, a model of the extended formula exists whenever the recurrent domino system has a solution. Satisfiability is thus $\Sigma^1_1$-hard and validity $\Pi^1_1$-hard. A good expansion links Harel's $\Sigma^1_1$-hardness of the recurrent domino problem. A good expansion also needs, as a statement prerequisite, the analytical hierarchy ($\Sigma^1_1$ and $\Pi^1_1$ sets) and hardness under many-one reductions, which the statement uses.
+- The definition of $\Pi^1_1$-hardness under many-one reductions, without the injectivity requirement of the analytical hierarchy page.
+- A computable extension of the domino reduction that assigns an RCC8 formula to each recurrent tiling instance. For each logic in the theorem, the formula must be satisfiable over the corresponding class of full region structures exactly when the instance admits a recurrent tiling.
 
 ## Sources
 
