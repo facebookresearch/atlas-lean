@@ -42,6 +42,27 @@ open NumberField
 
 namespace MetaMathlibExt
 
+/-- The principal ideal norm is multiplicative on the ring of integers. -/
+theorem absNorm_span_mul {K : Type*} [Field K] [NumberField K] (x y : 𝓞 K) :
+    Ideal.absNorm (Ideal.span {x * y}) =
+      Ideal.absNorm (Ideal.span {x}) * Ideal.absNorm (Ideal.span {y}) := by
+  rw [← Ideal.span_singleton_mul_span_singleton, map_mul]
+
+/-- If one algebraic integer divides another of equal principal ideal norm, they are associates. -/
+theorem associated_of_dvd_of_absNorm_eq {K : Type*} [Field K] [NumberField K] {x y : 𝓞 K}
+    (h : x ∣ y) (hn : Ideal.absNorm (Ideal.span {x}) = Ideal.absNorm (Ideal.span {y})) :
+    Associated x y := by
+  obtain ⟨z, rfl⟩ := h
+  by_cases hx : x = 0
+  · simp [hx]
+  have hpos : 0 < Ideal.absNorm (Ideal.span {x}) := by
+    rwa [Nat.pos_iff_ne_zero, ne_eq, Ideal.absNorm_eq_zero_iff, Ideal.span_singleton_eq_bot]
+  rw [absNorm_span_mul] at hn
+  apply associated_mul_unit_right
+  rw [← Ideal.span_singleton_eq_top, ← Ideal.absNorm_eq_one_iff]
+  apply Nat.eq_of_mul_eq_mul_left hpos
+  simpa only [mul_one] using hn.symm
+
 /-- **Norm of the $n$-th prime.** Let $K$ be a number field with ring of integers $\mathcal{O}_K$.
 For $n \ge 1$, $N(\pi_n)$ is the $n$-th smallest natural number that is the absolute norm of some
 nonzero prime ideal of $\mathcal{O}_K$, each such norm counted once however many prime ideals

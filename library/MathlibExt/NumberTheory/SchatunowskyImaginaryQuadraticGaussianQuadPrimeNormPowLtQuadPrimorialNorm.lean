@@ -19,6 +19,7 @@ public import MathlibExt.NumberTheory.Schatunowsky
 public import MathlibExt.NumberTheory.SchatunowskyGaussian
 public import MathlibExt.NumberTheory.SchatunowskyImaginaryQuadratic
 public import MathlibExt.NumberTheory.SchatunowskyImaginaryQuadraticExistsQuadPrimeNormPowLtQuadPrimorialNorm
+public import Mathlib.Algebra.QuadraticAlgebra.Defs
 import Mathlib.Algebra.QuadraticAlgebra.IsQuadraticExtension
 import Mathlib.Algebra.QuadraticAlgebra.NormDeterminant
 import Mathlib.FieldTheory.Finite.Basic
@@ -95,7 +96,7 @@ private lemma qa_norm_eq {a b : ℤ} (z : QuadraticAlgebra ℤ a b) :
   rfl
 
 /-- A number field of discriminant `-4` has ring of integers `ℤ[i]`. -/
-private lemma exists_gaussEquiv {K : Type*} [Field K] [NumberField K] (hK : discr K = -4) :
+lemma nonempty_gaussianAlgEquiv_of_discr {K : Type*} [Field K] [NumberField K] (hK : discr K = -4) :
     Nonempty (QuadraticAlgebra ℤ (-1) 0 ≃ₐ[ℤ] 𝓞 K) := by
   have hdeg := degree_eq_two_of_discr_neg_four hK
   have : Algebra.IsQuadraticExtension ℤ (𝓞 K) :=
@@ -138,7 +139,8 @@ private lemma absNorm_span_gauss {K : Type*} [Field K] [NumberField K] (ψ : �
     (z : 𝔾) : Ideal.absNorm (Ideal.span {ψ z}) = z.norm.natAbs := by
   rw [Ideal.absNorm_span_singleton, Algebra.norm_eq_of_algEquiv, qa_norm_eq]
 
-private lemma absNorm_span_gauss_mk {K : Type*} [Field K] [NumberField K] (ψ : 𝔾 ≃ₐ[ℤ] 𝓞 K)
+/-- In Gaussian coordinates, the principal ideal norm is the sum of two squares. -/
+lemma absNorm_span_gauss_mk {K : Type*} [Field K] [NumberField K] (ψ : 𝔾 ≃ₐ[ℤ] 𝓞 K)
     (x y : ℤ) : Ideal.absNorm (Ideal.span {ψ ⟨x, y⟩}) = (x ^ 2 + y ^ 2).natAbs := by
   rw [absNorm_span_gauss, gauss_norm_mk]
 
@@ -478,11 +480,15 @@ private lemma prod_gWeight_le {K : Type*} [Field K] [NumberField K] (ψ : 𝔾 �
 /-- The norms of nonzero prime ideals of `ℤ[i]`, as a decidable predicate. -/
 private def IsGNorm (x : ℕ) : Prop := ∃ p < x + 1, gSigma p = x ∧ p.Prime
 
-private instance : DecidablePred IsGNorm :=
+private instance instDecidablePredIsGNorm : DecidablePred IsGNorm :=
   inferInstanceAs (DecidablePred fun x => ∃ p < x + 1, gSigma p = x ∧ p.Prime)
 
-private lemma normPred_eq {K : Type*} [Field K] [NumberField K] (ψ : 𝔾 ≃ₐ[ℤ] 𝓞 K) :
-    (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧ Ideal.absNorm P = x) = IsGNorm := by
+/-- The nonzero Gaussian prime ideal norms are the split or ramified primes and the squares
+of the inert primes. -/
+lemma gaussian_primeNorm_predicate {K : Type*} [Field K] [NumberField K] (ψ : 𝔾 ≃ₐ[ℤ] 𝓞 K) :
+    (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧ Ideal.absNorm P = x) =
+      (fun x => ∃ p < x + 1, (if p % 4 = 3 then p ^ 2 else p) = x ∧ p.Prime) := by
+  change _ = IsGNorm
   funext x
   apply propext
   constructor
@@ -502,12 +508,13 @@ private lemma normPred_eq {K : Type*} [Field K] [NumberField K] (ψ : 𝔾 ≃�
 
 private lemma quadPrimeNorm_succ_eq {K : Type*} [Field K] [NumberField K] (ψ : 𝔾 ≃ₐ[ℤ] 𝓞 K)
     (k : ℕ) : quadPrimeNorm K (k + 1) = Nat.nth IsGNorm k := by
-  rw [quadPrimeNorm_succ_eq_nth, normPred_eq ψ]
+  rw [quadPrimeNorm_succ_eq_nth, gaussian_primeNorm_predicate ψ]
+  rfl
 
 private lemma isGNorm_infinite {K : Type*} [Field K] [NumberField K] (ψ : 𝔾 ≃ₐ[ℤ] 𝓞 K) :
     (Set.ofPred IsGNorm).Infinite := by
   have h := infinite_setOfPred_exists_isPrime_ne_bot_absNorm_eq (K := K)
-  rwa [normPred_eq ψ] at h
+  rwa [gaussian_primeNorm_predicate ψ] at h
 
 private lemma two_le_of_isGNorm {x : ℕ} (hx : IsGNorm x) : 2 ≤ x := by
   obtain ⟨p, -, rfl, hp⟩ := hx
@@ -814,7 +821,7 @@ public theorem gaussian_quadPrimeNorm_pow_lt_quadPrimorialNorm {K : Type*} [Fiel
     ∀ p ∈ [(1, 3), (2, 4), (3, 5), (4, 5), (5, 6), (6, 7), (7, 7)], ∀ n ≥ p.2,
       quadPrimeNorm K (n + 1) ^ (p.1 + 1) < quadPrimorialNorm K n
     := by
-  obtain ⟨ψ⟩ := exists_gaussEquiv hK
+  obtain ⟨ψ⟩ := nonempty_gaussianAlgEquiv_of_discr hK
   intro p hp n hn
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> dsimp only at hn ⊢ <;>
