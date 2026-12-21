@@ -4,7 +4,7 @@ Let $\mathcal C$ be a class of simple undirected graphs. The class need not be c
 
 ## Remarks
 
-The source's claims beyond the statement above. Dreier, Mählmann and Toruńczyk (full version, Theorem 13.2, p. 78; STOC 2024 edition, Theorem 2.3, p. 1553) also give an algorithm for fixed $\mathcal C,r$. For a finite $G\in\mathcal C$ and $W\subseteq V(G)$ it returns a $k_r$-flip of $G$ and two subsets of $W$ at distance greater than $r$ in that flip. Each has size at least $f_r(|W|)$ for an unbounded function $f_r:\mathbb N\to\mathbb N$. The bound $k_r$ and function depend only on $\mathcal C,r$. The time is $O_{\mathcal C,r}(|V(G)|^2)$.
+The source's claims beyond the statement above. Dreier, Mählmann and Toruńczyk (full version, Theorem 13.2, p. 78; STOC 2024 edition, Theorem 2.3, p. 1553) (not read; unverified) also give an algorithm for fixed $\mathcal C,r$. For a finite $G\in\mathcal C$ and $W\subseteq V(G)$ it returns a $k_r$-flip of $G$ and two subsets of $W$ at distance greater than $r$ in that flip. Each has size at least $f_r(|W|)$ for an unbounded function $f_r:\mathbb N\to\mathbb N$. The bound $k_r$ and function depend only on $\mathcal C,r$. The time is $O_{\mathcal C,r}(|V(G)|^2)$.
 
 ## Depends on
 
@@ -21,4 +21,4 @@ The source's claims beyond the statement above. Dreier, Mählmann and Toruńczyk
 
 ## Sources
 
-- J. Dreier, N. Mählmann and S. Toruńczyk, [*Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*](https://arxiv.org/pdf/2403.15201v2), full version, arXiv:2403.15201v2 (2024), §1, Theorem 1.3, p. 5, §2, pp. 10–11 (overview), §4, pp. 15–16 (conventions), §13, Theorem 13.1(i)–(v), p. 77 and Theorem 13.2, p. 78, and §19.1, Definition 19.3, p. 106. Conference edition: [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560, read in the open copy in the [TU Wien repository](https://repositum.tuwien.at/handle/20.500.12708/208531): Definition 2.1 and Theorems 2.2–2.3, p. 1553.
+- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, full version, arXiv:2403.15201v2 (2024), §1, Theorem 1.3, p. 5, §2, pp. 10–11 (overview), §4, pp. 15–16 (conventions), §13, Theorem 13.1(i)–(v), p. 77 and Theorem 13.2, p. 78, and §19.1, Definition 19.3, p. 106. Conference edition: [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560: Definition 2.1 and Theorems 2.2–2.3, p. 1553 (not read; unverified).

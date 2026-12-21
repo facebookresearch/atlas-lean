@@ -12,4 +12,4 @@ Recover the precise definition from a settled source before stating it. The full
 
 ## Sources
 
-- J. Dreier, N. Mählmann and S. Toruńczyk, [*Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*](https://arxiv.org/pdf/2403.15201v2), full version for the expansion notes, arXiv:2403.15201v2 (2024), §4, p. 15 (graphs and flips), and §5, Definitions 5.1–5.2, pp. 18–20. Conference edition: [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560, read in the open copy in the [TU Wien repository](https://repositum.tuwien.at/handle/20.500.12708/208531): §3, p. 1556, which describes insulators informally and defers their definition to the full version.
+- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, full version for the expansion notes, arXiv:2403.15201v2 (2024), §4, p. 15 (graphs and flips), and §5, Definitions 5.1–5.2, pp. 18–20. Conference edition: [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560: §3, p. 1556, which describes insulators informally and defers their definition to the full version (not read; unverified).
