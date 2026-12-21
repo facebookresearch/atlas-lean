@@ -43,8 +43,7 @@ def extremes (w : List Bool) (i : Fin (w.length + 1)) : Fin (w.length+1) × Fin 
   (S.min' nonempty,S.max' nonempty)
 
 /-- **Every longest equal-count interval begins and ends at the extreme visits to one level.**
-The maximum includes zero-length intervals. For ordered legal boundaries the letters in
-between have equal counts precisely at equal prefix levels. A candidate has maximum
+The maximum includes zero-length intervals. A candidate has maximum
 length exactly when it uses both extremes and their separation equals the largest such
 separation. Thus maximum zero means no nonempty equal-count interval exists.
 
