@@ -53,8 +53,8 @@ label laws at their shared input.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, independent-bit sources and Definitions 6.1–6.2, pp. 168–169; §6.1.2, Definition 6.7, p.
-171. The source defines collision probability as a measure of randomness. The shared-input
-diagnostic here certifies independence of outputs, not that their common marginal is uniform. -/
+171. The shared-input diagnostic here certifies independence of outputs, not that their common
+marginal is uniform. -/
 theorem diagnostic (p : X → ℝ) (pn : ∀ x, 0 ≤ p x) (norm : ∑ x, p x = 1)
     (T : X → X → A) (sym : ∀ x y, T x y = T y x) :
     let row := fun x a ↦ ∑ y,if T x y=a then p y else 0
