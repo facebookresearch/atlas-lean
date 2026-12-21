@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/block-ciphers-and-strong-prps/uniform-evaluator.md"}], "id": "af_db7a491634829f6c7217f214", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.BlockCipher.UniformEvaluator"}}]}

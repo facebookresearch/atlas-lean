@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/basis-digit-zeckendorf-collection/zeckendorf-eval-single.md"}], "id": "af_9ae0a838c1ffc84ac4ef72bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.zeckendorfEval_single"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/riemann-stieltjes-and-gauge-integrals/stieltjes-product-integrals/is-control-zero.md"}], "id": "af_fadf182d10ef3c85db86e9c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.StieltjesProductIntegral.isControl_zero"}}]}

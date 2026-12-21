@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/frobenius-monads/algebra-section.md"}], "id": "af_4e8f7d0bc6f14ee9d8dbaeee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.Separable.algebraSection"}}]}

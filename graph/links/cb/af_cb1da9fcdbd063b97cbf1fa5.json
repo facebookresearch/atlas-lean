@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/block-cipher-constructions/correlation-matrix-composition.md"}], "id": "af_cb1da9fcdbd063b97cbf1fa5", "object": [{"location": {"declaration": "Cslib.Crypto.SymmetricKey.MaskCorrelation.signedMaskCorrelationMatrix_comp"}}]}

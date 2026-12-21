@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/polynomial-time-on-single-tape-machines/computable.md"}], "id": "af_969b94c17c27f969c6f2baa9", "object": [{"location": {"declaration": "Cslib.Turing.RevTail.computable"}}]}

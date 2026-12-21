@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/contraction-on-exterior-powers/contract-left-smul.md"}], "id": "af_7f0655d95ff9beb5e556f902", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "exteriorPower.contractLeft_smul"}}]}

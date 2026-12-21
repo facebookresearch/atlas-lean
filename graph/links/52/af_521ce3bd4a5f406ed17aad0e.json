@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/aberrant-splicing-detection/intron-jaccard-nonneg.md"}], "id": "af_521ce3bd4a5f406ed17aad0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.IntronJaccard.AlignedReads.intronJaccard_nonneg"}}]}

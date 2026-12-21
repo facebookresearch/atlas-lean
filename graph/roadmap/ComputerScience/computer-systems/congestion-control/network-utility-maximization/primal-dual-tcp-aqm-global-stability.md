@@ -26,7 +26,7 @@ $$
 \dot{V}(x, p) \le \sum_{r \in R} (x_r - x_r^*)\bigl(U_r'(x_r) - U_r'(x_r^*)\bigr) + \sum_{j \in J} p_j (y_j^* - C_j) \le 0,
 $$
 
-because $U_r'$ is strictly decreasing and $p_j \ge 0, y_j^* \le C_j$. [LaSalle's invariance principle](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/lasalle-s-invariance-principle/lasalle-invariant.md) yields global convergence of $x(t)$ to the unique primal optimum $x^*$.
+because $U_r'$ is strictly decreasing and $p_j \ge 0, y_j^* \le C_j$. [LaSalle's invariance principle](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/lasalle-s-invariance-principle/lasalle-invariant.md) yields global convergence of $x(t)$ to the unique primal optimum $x^*$.
 
 ## Depends on
 
@@ -35,7 +35,7 @@ because $U_r'$ is strictly decreasing and $p_j \ge 0, y_j^* \le C_j$. [LaSalle's
 ## Proof depends on
 
 - [Kelly network utility maximization primal and dual decomposition](network-utility-maximization-primal-and-dual.md)
-- [LaSalle's invariance principle](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/lasalle-s-invariance-principle/lasalle-invariant.md)
+- [LaSalle's invariance principle](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/lasalle-s-invariance-principle/lasalle-invariant.md)
 
 ## Sources
 

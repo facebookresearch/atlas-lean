@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/descent-compatible-cut-multisets/card-compatible-eulerian-cuts.md"}], "id": "af_67b97ea3607f042113e2a263", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.card_compatibleEulerianCuts"}}]}

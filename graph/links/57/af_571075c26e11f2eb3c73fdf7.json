@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/sound-item.md"}], "id": "af_571075c26e11f2eb3c73fdf7", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.SoundItem"}}]}

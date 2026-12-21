@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/coverage-error-and-sampling-models-of-sequencing/lander-waterman-coverage-model/isolated-read.md"}], "id": "af_e5bc14c6d94a6f7796e2eb47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.LanderWaterman.IsolatedRead"}}]}

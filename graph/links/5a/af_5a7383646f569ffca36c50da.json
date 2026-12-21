@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/pole-placement/exists-charpoly-add-smul-right-eq.md"}], "id": "af_5a7383646f569ffca36c50da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.exists_charpoly_add_smulRight_eq"}}]}

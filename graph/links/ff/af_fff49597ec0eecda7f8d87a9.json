@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/jordan-separation-conditional/jsc-cycle-separation.md"}], "id": "af_fff49597ec0eecda7f8d87a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.jsc_cycle_separation"}}]}

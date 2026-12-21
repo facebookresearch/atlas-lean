@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/completely-positive-maps/nonneg-of-lp-coordinate-nonneg.md"}], "id": "af_1558c8c38a833f76b1fb21c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.nonneg_of_lpCoordinate_nonneg"}}]}

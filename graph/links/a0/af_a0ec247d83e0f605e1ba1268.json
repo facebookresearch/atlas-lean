@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/undecidable-outcome-problems/of-length-decreasing.md"}], "id": "af_a0ec247d83e0f605e1ba1268", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.Rewriting.RewriteGame.ofLengthDecreasing"}}]}

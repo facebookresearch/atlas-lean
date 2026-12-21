@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/mul-accept-prob-le-revenue-curve.md"}], "id": "af_a195f9a786b4f554cc3eaaf0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.mul_acceptProb_le_revenueCurve"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/affine-evaluator-obstruction/xor-with-constants.md"}], "id": "af_770a60c04f524653f0e53377", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.XorEvaluator.xorWithConstants"}}]}

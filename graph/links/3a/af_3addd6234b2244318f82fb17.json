@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/strict-mono-on-rate-ratio.md"}], "id": "af_3addd6234b2244318f82fb17", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.GoldbeterKoshland.strictMonoOn_rateRatio"}}]}

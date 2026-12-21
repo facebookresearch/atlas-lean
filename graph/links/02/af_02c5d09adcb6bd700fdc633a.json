@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/observation-law-apply.md"}], "id": "af_02c5d09adcb6bd700fdc633a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.NoiselessGaussianDensity.observationLaw_apply"}}]}

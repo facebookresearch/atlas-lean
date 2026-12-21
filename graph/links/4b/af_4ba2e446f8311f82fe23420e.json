@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/genus-of-a-set-partition/boundary-count-eq-cycle-quotient-count.md"}], "id": "af_4ba2e446f8311f82fe23420e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.PartialChordDiagram.boundaryCount_eq_cycleQuotientCount"}}]}
