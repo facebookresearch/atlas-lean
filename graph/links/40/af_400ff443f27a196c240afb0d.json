@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/stereographic-snapping-to-rational-points-of-s-1/dist-snap-le-circle.md"}], "id": "af_400ff443f27a196c240afb0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Quantum.RationalSnapping.dist_snap_le_circle"}}]}

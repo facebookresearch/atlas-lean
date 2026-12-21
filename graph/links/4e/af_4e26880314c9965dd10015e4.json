@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/antipode-of-a-hopf-algebra/antipode-finite-part-idempotent.md"}], "id": "af_4e26880314c9965dd10015e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HopfAlgebra.antipode_finitePartIdempotent"}}]}

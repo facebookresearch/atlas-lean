@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/arrhenius-law/arrhenius-conductance-strict-anti-on.md"}], "id": "af_97663eb05c0f0ce5e6b7d337", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.ArrheniusConductance.arrheniusConductance_strictAntiOn"}}]}

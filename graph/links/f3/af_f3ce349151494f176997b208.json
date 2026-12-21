@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/non-explosion-of-stochastic-reaction-networks/state-at-eq-path.md"}], "id": "af_f3ce349151494f176997b208", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNNonExplosion.JumpHold.stateAt_eq_path"}}]}

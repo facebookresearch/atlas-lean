@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/secret-sharing-schemes/coalition-recognition-test.md"}], "id": "af_67ef904b9e6c2a9de08d22f4", "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.SecretSharing.Scheme.coalition_recognition"}}]}

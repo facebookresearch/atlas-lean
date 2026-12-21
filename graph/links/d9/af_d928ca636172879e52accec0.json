@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/fixed-key-cpa-tests/pub-cpa-game-eq-bind-public-key.md"}], "id": "af_d928ca636172879e52accec0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.pubCpaGame_eq_bind_publicKey"}}]}

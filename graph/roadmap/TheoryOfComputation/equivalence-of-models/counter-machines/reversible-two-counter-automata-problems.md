@@ -22,15 +22,15 @@ Being real-time is a condition on accepted inputs, so the inputs are promised to
 
 ## Depends on
 
-- [Context-free languages](../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
+- [Context-free languages](../../automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
 - [Recognizability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Emptiness is not recognizable](../../computability/emptiness-and-equivalence-problems-for-programs/not-tm2-recognizable-empty.md)
-- [Finiteness is not recognizable](../../computability/finiteness-problem-for-programs/not-tm2-recognizable-finite.md)
-- [Finiteness is not co-recognizable](../../computability/finiteness-problem-for-programs/not-tm2-co-recognizable-finite.md)
+- [Emptiness is not recognizable](../../computability/undecidable-properties-of-programs/emptiness-and-equivalence-problems-for-programs/not-tm2-recognizable-empty.md)
+- [Finiteness is not recognizable](../../computability/undecidable-properties-of-programs/finiteness-problem-for-programs/not-tm2-recognizable-finite.md)
+- [Finiteness is not co-recognizable](../../computability/undecidable-properties-of-programs/finiteness-problem-for-programs/not-tm2-co-recognizable-finite.md)
 
 ## Expansion
 

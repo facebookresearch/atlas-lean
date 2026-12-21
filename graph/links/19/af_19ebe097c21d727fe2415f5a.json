@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/frobenius-monads/algebra-projector-nat-trans.md"}], "id": "af_19ebe097c21d727fe2415f5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.Separable.algebraProjectorNatTrans"}}]}

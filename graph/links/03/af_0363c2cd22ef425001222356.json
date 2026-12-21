@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/spectral-polynomial-factor.md"}], "id": "af_0363c2cd22ef425001222356", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.NumericalLinearAlgebra.GMRES.spectralPolynomialFactor"}}]}

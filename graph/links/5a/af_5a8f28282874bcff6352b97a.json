@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/bondareva-shapley-theorem/set-of-is-core-allocation-eq.md"}], "id": "af_5a8f28282874bcff6352b97a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BondarevaShapleyWanted.setOf_isCoreAllocation_eq"}}]}

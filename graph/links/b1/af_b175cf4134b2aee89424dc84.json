@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-glasses/sherrington-kirkpatrick-model/tendsto-free-energy-parisi.md"}], "id": "af_b175cf4134b2aee89424dc84", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ParisiFormulaWanted.tendsto_freeEnergy_parisi"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/atomic-pigou-routing/total-latency.md"}], "id": "af_bdd4a84b8ceff1de33ad95c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.AtomicPigou.total_latency"}}]}

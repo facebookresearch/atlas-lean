@@ -10,7 +10,7 @@ A theory is essentially undecidable exactly when every consistent theory that in
 2. If $U$ is essentially undecidable and $V \rhd U$, then $V$ is essentially undecidable (Theorem 2.2(i)).
 3. If $U$ and $V$ are essentially undecidable, then so is $U \curlyvee V$ (Theorem 2.2(ii)).
 
-In particular every consistent theory that interprets [Robinson arithmetic Q](robinson-arithmetic-q-is-essentially-undecidable.md) or [Robinson's theory R](robinson-s-theory-r-is-essentially-undecidable.md) is undecidable.
+In particular every consistent theory that interprets [Robinson arithmetic Q](robinson-arithmetic-q-is-essentially-undecidable.md) or [Robinson's theory R](robinson-s-theory-r/robinson-s-theory-r-is-essentially-undecidable.md) is undecidable.
 
 ## Depends on
 

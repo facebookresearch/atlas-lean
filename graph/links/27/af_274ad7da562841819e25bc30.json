@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/x-fast-trie/successor-eq-none-iff.md"}], "id": "af_274ad7da562841819e25bc30", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.XFastTrie.successor_eq_none_iff"}}]}

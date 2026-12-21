@@ -13,7 +13,7 @@ Lifting elements of $\mathcal{G}_F^a$ to $\mathcal{G}_F^c$ and taking commutator
 
 ## Depends on
 
-- [Kummer theory for abelian extensions of exponent dividing n](../../../FieldTheory/galois-theory/kummer-theory.md)
+- [Kummer theory for abelian extensions of exponent dividing n](../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/kummer-theory.md)
 
 ## Proof depends on
 

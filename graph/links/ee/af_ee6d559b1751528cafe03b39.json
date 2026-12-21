@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/subset-sum/exact-subset-sum-time-le-of-target-le-po.md"}], "id": "af_ee6d559b1751528cafe03b39", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ExactSubsetSum.exactSubsetSum_time_le_of_target_le_pow"}}]}
