@@ -16,7 +16,7 @@ At $\alpha L=-1$ the odd mode is at zero rather than below it.
 
 - [Threshold for a zero Robin eigenvalue](threshold-for-a-zero-robin-eigenvalue.md)
 - [Reflection reduction for equal Robin parameters](reflection-reduction-for-equal-robin-parameters.md)
-- [Hyperbolic equations for negative Robin modes](hyperbolic-equations-for-negative-robin-modes.md)
+- [Negative Robin modes by parity](negative-robin-modes-by-parity.md)
 - [Ranges of the two Robin root functions](ranges-of-the-two-robin-root-functions.md)
 
 ## Sources
