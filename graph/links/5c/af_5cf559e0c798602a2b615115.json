@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/pram-and-work-stealing/read-run-heads-pairwise.md"}], "id": "af_5cf559e0c798602a2b615115", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Parallel.PRAM.readRunHeads_pairwise"}}]}

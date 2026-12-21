@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/dilworth-s-theorem/exists-is-antichain-card-eq-max-antichai.md"}], "id": "af_3a802bda9ecb15aad076a7f2", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Order.DilworthWanted.exists_isAntichain_card_eq_maxAntichainSize"}}]}

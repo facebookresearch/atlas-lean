@@ -10,7 +10,8 @@ Let $X$ and $Y$ be finite sets acted on by a finite group $G$, with complex perm
 
 ## Expansion
 
-Prerequisite to attach: the fixed points of an element on a product of two sets with diagonal action (Chua, §7, lemma on p. 33).
+- Prove that for any finite $G$-set $Z$ and any $g \in G$, $\pi_Z(g) = |\{z \in Z : g \cdot z = z\}|$ ([A permutation character counts fixed points](permutation-character-counts-fixed-points.md)).
+- Prove that for every $g \in G$, the number of pairs $(x, y) \in X \times Y$ fixed by $g$ under the diagonal action equals $|\{x \in X : g \cdot x = x\}| \cdot |\{y \in Y : g \cdot y = y\}|$ (Chua, 2016, Section 7, proof of lemma on p. 33).
 
 ## Sources
 

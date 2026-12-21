@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/de-bruijn-graph-genome-assembly/kmer-row.md"}], "id": "af_1122a74a0d56d45a6122841c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.VariableOrderBOSS.kmerRow"}}]}

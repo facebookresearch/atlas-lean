@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/gluing/signed-read.md"}], "id": "af_3a938bb8e4fc5ce088bbefbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MobiusSeam.signed_read"}}]}

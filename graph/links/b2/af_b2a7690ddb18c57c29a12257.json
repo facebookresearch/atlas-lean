@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-fields/tail-specification/ts-smul-state.md"}], "id": "af_b2a7690ddb18c57c29a12257", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.ts_smul_state"}}]}

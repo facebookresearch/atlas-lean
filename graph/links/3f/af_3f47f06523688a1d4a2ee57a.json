@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/legal-relabel-iff.md"}], "id": "af_3f47f06523688a1d4a2ee57a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.legal_relabel_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/common-prior-peer-prediction/state-kl-sub-peer-kl-eq.md"}], "id": "af_6c893ebef3c2acfaaa7beedb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PeerPrediction.SignalModel.stateKL_sub_peerKL_eq"}}]}

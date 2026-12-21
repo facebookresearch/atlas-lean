@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/split-conformal-prediction/rank-count.md"}], "id": "af_cefe93113dd6628dae9e6955", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.SplitConformalExactCoverage.rankCount"}}]}

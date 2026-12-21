@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/interval-arithmetic-and-certified-computation/interval-expressions/width-sub.md"}], "id": "af_9f96c47e113c9a86d6765ec2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.Certified.RatInterval.width_sub"}}]}

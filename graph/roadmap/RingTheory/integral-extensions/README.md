@@ -2,6 +2,9 @@
 
 Integral and algebraic elements over commutative rings, integral closure and integrally closed domains, primes lying over and the going-up and going-down theorems, and Noether normalization. Dedekind domains have their own field; algebraic field extensions are under field theory.
 
+- [A power criterion for a homeomorphism of spectra](a-power-criterion-for-a-homeomorphism-of-spectra/README.md)
+- [Normal closures of extensions of domains](normal-closures-of-extensions-of-domains/README.md)
+- [The annihilating ideal of an algebra element](the-annihilating-ideal-of-an-algebra-element/README.md)
 - [Going down for flat maps and lifting prime chains](going-down-for-flat-maps/README.md)
 - [A finite-type integral commutative algebra over a commutative ring is module-finite](integral-algebra-finite.md)
 - [Noether normalization for nonzero finite-type commutative algebras over a field](noether-normalization.md)
@@ -14,9 +17,12 @@ Integral and algebraic elements over commutative rings, integral closure and int
 - [Transitivity of integrality](integrality-transitive.md)
 - [Integral closure and reductions of ideals](integral-closure-and-reductions-of-ideals/README.md)
 - [Primes of the generic fibre of an integral extension](minimal-primes-tensor-product-fraction-r.md)
+- [Monic normalization of a polynomial](monic-normalization-of-a-polynomial/README.md)
 - [Span descent after adjoining a transcendental constant](mem-span-of-adjoin-simple-constants-tran.md)
 - [Strongly transcendental elements](strongly-transcendental-elements/README.md)
 - [Polynomials with nonzero residue avoid height-one primes](aeval-not-mem-of-height-eq-one-of-map-re.md)
 - [Integral closure and integrally closed rings](integral-closure-and-integrally-closed-rings/README.md)
 - [Krull–Cohen–Seidenberg theory](krull-cohen-seidenberg-theory/README.md)
 - [Normality of a flat algebra from a reduced special fibre](is-domain-and-is-integrally-closed-of-is.md)
+- [Adjoining an `n`-th root is surjective on spectra](comap-surjective-x-pow-sub-c.md)
+- [Adjoin Singleton](finite-integral-closure-adjoin-singleton.md)

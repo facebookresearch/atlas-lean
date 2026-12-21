@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/regular-and-extensive-categories/is-kernel-pair-coequalizer.md"}], "id": "af_fb253e355f4fde7780ee1587", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Sheaf.isKernelPair_coequalizer_π"}}]}

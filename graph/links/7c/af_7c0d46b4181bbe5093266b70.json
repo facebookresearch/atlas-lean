@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/amount-of-substance-and-molar-mass/sum-mass-fraction.md"}], "id": "af_7c0d46b4181bbe5093266b70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Amounts.sum_massFraction"}}]}

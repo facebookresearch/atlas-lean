@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/saturating-argmin.md"}], "id": "af_746f800d804eb15bb2c2dfe1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.saturatingArgmin"}}]}

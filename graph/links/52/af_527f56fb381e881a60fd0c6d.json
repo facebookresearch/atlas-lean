@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/fluctuations-and-first-passage/simple-walk-maximum/step-pattern-probability.md"}], "id": "af_527f56fb381e881a60fd0c6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SimpleRandomWalkMaximum.step_pattern_probability"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/it-integral/is-pre-brownian-real-on.md"}], "id": "af_04bd87576b2ea3e4b5c73fcf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.WienerIntegralGaussianWanted.IsPreBrownianRealOn"}}]}

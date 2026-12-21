@@ -12,6 +12,17 @@
 // plugins/redirects writes plain redirect pages for the old entry points, and the home page sends the map's old
 // #part= and #result= addresses on to the Graph page.
 const MATHLIB_DOCS = 'https://leanprover-community.github.io/mathlib4_docs/';
+// The old site's sources/ followed the repository's layout of the time, with the Lean libraries at its root. Each now
+// lives under library/, and each test library under library/tests/.
+const LIBRARIES = ['CSLibExt', 'Domains', 'MathlibExt', 'PhyslibExt', 'WantedExt'];
+const TEST_LIBRARIES = ['CSLibExtTest', 'DomainsTest', 'MathlibExtTest', 'PhyslibExtTest'];
+
+function repositoryPath(file) {
+  const root = file.split('/')[0];
+  if (LIBRARIES.includes(root)) return `library/${file}`;
+  if (TEST_LIBRARIES.includes(root)) return `library/tests/${file}`;
+  return file;
+}
 
 export function oldSiteTarget(path, hash, repo, sections) {
   const page = path.replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '').replace(/\/$/, '');
@@ -20,7 +31,7 @@ export function oldSiteTarget(path, hash, repo, sections) {
   if (first === 'roadmap') return tail ? { page: tail, hash } : { to: '/wiki' };
   if (page === 'dependencies/map' || first === 'coverage') return { to: `/explorer${hash}` };
   if (first === 'mathlib') return tail ? { href: `${MATHLIB_DOCS}${tail}.html${hash}` } : sections.build ? { to: '/build' } : { href: MATHLIB_DOCS };
-  if (first === 'sources') return { href: tail ? `${repo}/blob/main/${/\.\w+$/.test(tail) ? tail : `${tail}.lean`}` : repo };
+  if (first === 'sources') return { href: tail ? `${repo}/blob/main/${repositoryPath(/\.\w+$/.test(tail) ? tail : `${tail}.lean`)}` : repo };
   return null;
 }
 

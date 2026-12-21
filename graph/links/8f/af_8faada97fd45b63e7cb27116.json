@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/poonen-s-universal-existential-definition/neg-mem-reduced-trace-set-iff.md"}], "id": "af_8faada97fd45b63e7cb27116", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionAlgebra.neg_mem_reducedTraceSet_iff"}}]}

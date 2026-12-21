@@ -13,7 +13,7 @@ It is $u(t)=e^{-itA}x$.
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
@@ -24,6 +24,7 @@ It is $u(t)=e^{-itA}x$.
 
 Attach the derivative bound for the increment of a Hilbert-space-valued curve from Teschl, §5.1, Problem 5.2, p. 148, used for a curve with zero derivative.
 
+- Prove that if $\psi : \mathbb R \to H$ is differentiable in norm, then for $s \le t$, $\|\psi(t) - \psi(s)\| \le M|t - s|$ with $M = \sup_{\tau \in [s, t]} \|\psi'(\tau)\|$ (stated without proof in Teschl, 2014, §5.1, Problem 5.2, p. 148).
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, §5.1, (5.4)–(5.5) and Lemma 5.2, p. 146; §1.2, p. 48 (separability convention).

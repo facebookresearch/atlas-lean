@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/observed-move-information/security-pooling.md"}], "id": "af_8ac3fc20c6b3890a1162bef2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ObservedMoveInformation.security_pooling"}}]}

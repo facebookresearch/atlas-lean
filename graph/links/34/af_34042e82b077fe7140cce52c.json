@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/randomized-rounding-for-max-sat/satisfied-weight.md"}], "id": "af_34042e82b077fe7140cce52c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Approximation.MaxSat.satisfiedWeight"}}]}

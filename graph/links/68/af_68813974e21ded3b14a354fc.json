@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/three-term-hofstadter-like-sequences/three-term-hofstadter-next-eq.md"}], "id": "af_68813974e21ded3b14a354fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.threeTermHofstadterNext_eq"}}]}

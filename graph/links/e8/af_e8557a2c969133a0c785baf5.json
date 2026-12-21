@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/key-ordered-erase-key-with-cost.md"}], "id": "af_e8557a2c969133a0c785baf5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.keyOrdered_eraseKeyWithCost"}}]}

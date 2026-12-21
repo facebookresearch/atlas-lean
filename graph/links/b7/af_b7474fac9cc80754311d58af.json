@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/birthday-bound/collision-prob-ge-of-le-sqrt.md"}], "id": "af_b7474fac9cc80754311d58af", "object": [{"location": {"declaration": "Cslib.Crypto.Birthday.collisionProb_ge_of_le_sqrt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/regular-element-resolution/left-multiplication-mono-iff.md"}], "id": "af_29e4dd423296b35302a34b73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RegularElement.leftMultiplication_mono_iff"}}]}

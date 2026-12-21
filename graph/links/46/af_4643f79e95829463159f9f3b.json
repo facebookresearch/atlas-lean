@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/alexandrov-curvature-bounds/four-point-comparison/angle-formulas-bounds-and-symmetries/model-angle-of-ne-zero.md"}], "id": "af_4643f79e95829463159f9f3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlexandrovGeometry.modelAngle_of_ne_zero"}}]}

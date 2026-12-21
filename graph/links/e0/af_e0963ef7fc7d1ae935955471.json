@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/up-time-eq-volume.md"}], "id": "af_e0963ef7fc7d1ae935955471", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Reliability.AlternatingRenewal.upTime_eq_volume"}}]}

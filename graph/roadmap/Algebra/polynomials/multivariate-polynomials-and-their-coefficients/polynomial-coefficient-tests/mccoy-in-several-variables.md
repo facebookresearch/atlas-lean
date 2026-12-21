@@ -14,7 +14,8 @@ Let $R$ be a commutative ring with identity and $P=R[X_1,\ldots,X_r]$. Suppose $
 
 ## Expansion
 
-The proof uses a substitution $X_i\mapsto Y^{d^{i-1}}$ with $d$ larger than all exponents appearing in the two polynomials, so distinct monomials of each retain distinct exponents (Altman–Kleiman, solution of (3.37)(3′), p. 172).
+- Prove that if $d$ is larger than every exponent of every $X_i$ occurring in $f$ or $g$, the $R$-algebra map $\varphi:P\to R[Y]$ with $\varphi(X_i)=Y^{d^{i-1}}$ sends distinct monomials of $f$ to distinct monomials of $\varphi(f)$, and likewise for $g$ (Altman and Kleiman, 2013, solution of Exercise (3.37)(3′), p. 172).
+- Prove that, for such $d$, $\varphi(f)$ has the same coefficients as $f$ and $\varphi(g)$ the same coefficients as $g$ (Altman and Kleiman, 2013, solution of Exercise (3.37)(3′), p. 172).
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/sum-sum-sq-div-sqrt-cumsum-le.md"}], "id": "af_3ff445c4723421f276cfa03a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.sum_sum_sq_div_sqrt_cumsum_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/survivor-count-lt-survivor-count.md"}], "id": "af_058959ffd06397a0d4b0c65d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FiniteRationalizability.survivorCount_lt_survivorCount"}}]}

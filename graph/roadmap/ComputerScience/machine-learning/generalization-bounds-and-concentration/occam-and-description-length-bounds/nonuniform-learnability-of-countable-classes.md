@@ -8,7 +8,7 @@ The weighted union bound makes the sample $\epsilon_i(m, w_i\delta)$-representat
 
 ## Depends on
 
-- [Nonuniform learnability and structural risk minimization](../../pac-learning/nonuniform-learnability-and-structural-risk-minimization.md)
+- [Nonuniform learnability and structural risk minimization](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/nonuniform-learnability-and-structural-risk-minimization.md)
 - [Uniform convergence property and eps-representative samples](../../pac-learning/agnostic-pac-learning-and-uniform-convergence/uniform-convergence-property-and-eps-representative-samples.md)
 
 ## Proof depends on

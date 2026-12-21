@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/rolewicz-backward-shifts/norm-periodic-approx-sub-trunc.md"}], "id": "af_418458b5f8d7b64ce46121e9", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.RolewiczPeriodic.norm_periodicApprox_sub_trunc"}}]}

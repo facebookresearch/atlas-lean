@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/atomic-congestion-games-with-affine-delays/price-of-anarchy-in-singleton-congestion-games/load-of.md"}], "id": "af_6a2d615d98d56ccfc01c6e49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CongestionGame.loadOf"}}]}

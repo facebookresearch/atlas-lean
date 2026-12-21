@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/king-separation-cycle/pcy-thick-point-of-wes.md"}], "id": "af_06546c6676eefc1d4f3c03fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.pcy_thickPoint_of_WES"}}]}
