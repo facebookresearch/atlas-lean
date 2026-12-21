@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/sell-quantile-scale.md"}], "id": "af_a08dbd1cf484e960768d746d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.sellQuantile_scale"}}]}

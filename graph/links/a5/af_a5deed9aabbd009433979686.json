@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-function-constructions/ram-model-for-several-independent-prf-keys/single-tree.md"}], "id": "af_a5deed9aabbd009433979686", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.SeveralIndependentKeys.singleTree"}}]}

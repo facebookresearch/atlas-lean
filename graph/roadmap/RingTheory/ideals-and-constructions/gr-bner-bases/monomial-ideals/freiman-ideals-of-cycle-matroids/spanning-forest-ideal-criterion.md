@@ -33,7 +33,7 @@ A monomial ideal is *quasi-equigenerated* if there are positive integer weights 
 - In the direction used in the proof of Theorem 2.5, Lemma 2.6 passes the Freiman property **from a Freiman cycle matroid** to the one obtained by restricting its edge set.
 - Lemma 2.7 rules out a Freiman cycle matroid for the union of two cycles that share at most one vertex.
 - Lemma 2.8 rules out the obstruction consisting of a cycle and a path joining nonconsecutive vertices of that cycle with its interior off the cycle.
-- Using a [Spanning tree](../../../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md) in each component, the acyclic case gives a single forest monomial and the one-cycle case gives one generator per omitted cycle edge; in the latter case the omissions distinguish all products of a fixed number of generators, giving the polynomial base ring used on p. 13.
+- Using a [Spanning tree](../../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md) in each component, the acyclic case gives a single forest monomial and the one-cycle case gives one generator per omitted cycle edge; in the latter case the omissions distinguish all products of a fixed number of generators, giving the polynomial base ring used on p. 13.
 
 ## Expansion
 

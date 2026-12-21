@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/exposed-and-extreme-faces/straszewicz-s-theorem/dir-deriv-sublevel-open.md"}], "id": "af_b545fb14cebac09c6c93b025", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.Straszewicz.dirDeriv_sublevel_open"}}]}

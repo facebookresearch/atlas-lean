@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/zinb-wave-factor-model-for-single-cell-counts/log-mean.md"}], "id": "af_1d6a01005d154dfdfac0c833", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.BUSseq.Params.logMean"}}]}

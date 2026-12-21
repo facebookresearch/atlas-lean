@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/quadratic-packing-polynomials/is-quadratic-packing-polynomial-image-sh.md"}], "id": "af_c6ce9e396acf13cecefc6904", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isQuadraticPackingPolynomial_image_shear_iff"}}]}

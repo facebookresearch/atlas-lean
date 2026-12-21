@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/ulift-direct-limit-cocone-is-colimit.md"}], "id": "af_f63a7430c93626b70faeb47c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.uliftDirectLimitCoconeIsColimit"}}]}

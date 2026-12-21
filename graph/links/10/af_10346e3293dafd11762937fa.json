@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/products-coproducts-and-cofans/finite-products/fin-succ-product-iso-legs.md"}], "id": "af_10346e3293dafd11762937fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.Pi.finSuccProductIso_legs"}}]}

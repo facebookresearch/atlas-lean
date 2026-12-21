@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/finite-adelic-tensor-factors/factor-length.md"}], "id": "af_df7464e33cf791dcb1b01600", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FiniteAdelicTensorFactors.factorLength"}}]}

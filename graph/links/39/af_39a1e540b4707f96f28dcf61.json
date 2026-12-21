@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/minimal-weierstrass-equations/count-minimal-lattice.md"}], "id": "af_39a1e540b4707f96f28dcf61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.count_minimalLattice"}}]}

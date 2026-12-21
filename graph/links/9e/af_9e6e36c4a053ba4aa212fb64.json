@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/clausen-functions/strict-mono-on-lobachevsky.md"}], "id": "af_9e6e36c4a053ba4aa212fb64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.strictMonoOn_lobachevsky"}}]}

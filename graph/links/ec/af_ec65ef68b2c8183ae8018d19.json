@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/card-pivotal-orders-large-party-game.md"}], "id": "af_ec65ef68b2c8183ae8018d19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LargePartyVoting.card_pivotalOrders_largePartyGame"}}]}

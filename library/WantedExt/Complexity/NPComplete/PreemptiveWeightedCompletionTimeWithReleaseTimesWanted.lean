@@ -61,11 +61,9 @@ processing, at every moment, the released unfinished task that completes first i
 preemptive schedule completes no task later, and switches tasks only at release times and
 completions, which are then integers.
 
-Membership in NP: the slot sets can be exponentially large, but by the same argument some
-schedule of minimum cost is the one that, at every moment, processes the released unfinished
-task that comes first in a fixed order of the tasks; that order is a certificate of polynomial
-size, and its schedule (at most `2 |T|` pieces, changing tasks only at release times and
-completions) and cost are computed in polynomial time.
+`PreemptiveWeightedCompletionTimeWithReleaseTimesMemNP` proves membership in NP. Its certificate
+lists one deadline per task, rather than enumerating the potentially exponential slot sets.
+The verifier checks weighted cost and the processing demand in each release-to-deadline interval.
 
 The tasks are `Fin n`, one per listed triple. Binary encoding of all numbers (the problem is
 NP-complete in the strong sense).
@@ -74,15 +72,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
+This module states the remaining NP-hardness target: a polynomial-time many-one reduction from
+PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
 -/
-
-/-- **PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES belongs to
-NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted preemptiveWeightedCompletionTimeWithReleaseTimes_mem_NP :
-    preemptiveWeightedCompletionTimeWithReleaseTimesDec ∈ Cslib.Complexity.NP
 
 /-- **PARTITION reduces to PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE
 TIMES.** The reduction is polynomial-time and preserves the decision on every bit string.

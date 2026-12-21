@@ -12,17 +12,18 @@ for some $r>0$. For each initial point in $\mathbb R^2$, the solution exists for
 
 - [Planar Liénard system with linear restoring term](planar-lienard-system.md)
 - [The Euclidean plane](../../../low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
-- [Forward solution of an autonomous ODE](../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/is-forward-solution.md)
+- [Forward solution of an autonomous ODE](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/is-forward-solution.md)
 
 ## Proof depends on
 
 - [Quadratic energy balance in the Liénard plane](quadratic-energy-balance.md)
-- [Forward invariance of compact sublevel sets and LaSalle's principle for differential equations](../../../../Analysis/ordinary-differential-equations/forward-invariance-of-compact-sublevel-sets-and-lasalle-s-principle.md): the sublevel disc through the initial point confines the solution and gives existence for all forward times.
+- [Forward invariance of compact sublevel sets and LaSalle's principle for differential equations](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/forward-invariance-of-compact-sublevel-sets-and-lasalle-s-principle.md): the sublevel disc through the initial point confines the solution and gives existence for all forward times.
 - [LaSalle's invariance principle](../lasalle.md)
 
 ## Expansion
 
-Attach the exclusion of nonzero constant-energy orbits under the sign assumptions in Teschl, §7.2, Theorem 7.5, p. 216.
+- Prove that an orbit on which $W(x,y) = (x^2+y^2)/2$ is constant, say $W = R^2/2$, is the circle of radius $R$ about the origin (Teschl, 2012, §7.2, proof of Theorem 7.5).
+- Prove that if the circle of radius $R > 0$ about the origin is an orbit on which $W$ is constant, then $x f(x) = 0$ for $0 \le |x| \le R$ (Teschl, 2012, §7.2, proof of Theorem 7.5).
 
 ## Sources
 

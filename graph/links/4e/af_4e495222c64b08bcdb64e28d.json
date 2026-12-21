@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/norm-embedding-eq.md"}], "id": "af_4e495222c64b08bcdb64e28d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.FractionalIdeal.norm_embedding_eq"}}]}

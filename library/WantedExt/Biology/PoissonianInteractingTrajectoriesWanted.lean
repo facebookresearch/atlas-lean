@@ -18,12 +18,10 @@ public import Mathlib.Probability.Independence.Basic
 /-!
 # Wanted: Poissonian interacting trajectories, and slopes at declared cost `O(kn)`
 
-This module states, without proofs, three results of Friedl, Nemkin and Tóbiás: for Poissonian
-interacting trajectories, that the expected number of kinks up to `t` is `O(t)` (Proposition 3.5)
-and that the number of kinks per unit time converges almost surely (Corollary 3.7); and that the
-slope walk introduced here computes all slope functions at declared cost `O(kn)` for initial slopes
-in `{1, …, k}`, for Corollary 3.4. The definitions are in
-`Domains.Biology.PopulationGenetics.InteractingTrajectories`.
+This module states two targets: almost sure convergence of the number of kinks per unit time
+for Poissonian interacting trajectories, and the correctness and declared cost `O(kn)` of the
+slope walk for initial slopes in `{1, …, k}`. The expected kink bound `pit_lintegral_kinks_le`
+is proved in `Domains.Biology.PopulationGenetics.InteractingTrajectories.ExpectedKinks`.
 
 ## References
 
@@ -39,25 +37,6 @@ namespace WantedExt.Biology.PoissonianInteractingTrajectoriesWanted
 open MeasureTheory ProbabilityTheory Filter Topology
 open Domains.Biology.PopulationGenetics.InteractingTrajectories
 open scoped NNReal ENNReal
-
-/-- **Expected kinks of Poissonian interacting trajectories grow at most linearly.** Let
-$G_0, G_1, \ldots$ be independent exponential random variables of rate $r > 0$, let
-$A_0, A_1, \ldots$ be independent random variables with the law $\gamma$, a probability measure on
-$\mathbb{R}$ with $\gamma((-\infty, 0]) = 0$, and let $G$ and $A$ be independent. For the system
-with the birth times $T_i = G_0 + \cdots + G_{i-1}$ and the initial slopes $A_i$, the number $K_T$
-of kinks up to the time $T$ is almost everywhere measurable for every $T$, and there is a constant
-$C \ge 0$ such that $\mathbb{E}\, K_T \le C (T + 1)$ for every $T \ge 0$.
-
-Source: Friedl, Nemkin and Tóbiás, Random Structures & Algorithms 69 (2026) e70087,
-https://doi.org/10.1002/rsa.70087, Proposition 3.5 and its proof (Section 4.4); numbering of
-arXiv:2502.11561v4 (the version read). -/
-public theorem_wanted pit_lintegral_kinks_le {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] {r : ℝ≥0} (hr : 0 < r) (γ : Measure ℝ) [IsProbabilityMeasure γ]
-    (hγ : γ (Set.Iic 0) = 0) (G A : ℕ → Ω → ℝ) (hG : ∀ i, HasLaw (G i) (expMeasure r) P)
-    (hGind : iIndepFun G P) (hA : ∀ i, HasLaw (A i) γ P) (hAind : iIndepFun A P)
-    (hGA : IndepFun (fun ω i => G i ω) (fun ω i => A i ω) P) :
-    (∀ T : ℝ, AEMeasurable (fun ω => (pitKinks G A T ω : ℝ≥0∞)) P) ∧ ∃ C : ℝ≥0, ∀ T : ℝ, 0 ≤ T →
-      ∫⁻ ω, (pitKinks G A T ω : ℝ≥0∞) ∂P ≤ C * (ENNReal.ofReal T + 1)
 
 /-- **Kinks of Poissonian interacting trajectories per unit time.** Let $G_0, G_1, \ldots$ be
 independent exponential random variables of rate $r > 0$, let $A_0, A_1, \ldots$ be independent

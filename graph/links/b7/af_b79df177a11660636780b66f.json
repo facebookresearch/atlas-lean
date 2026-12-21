@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/local-power-of-the-likelihood-ratio-test/tendsto-in-distribution-two-mul-log-like-2.md"}], "id": "af_b79df177a11660636780b66f", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.LikelihoodRatioLocalPower.tendstoInDistribution_two_mul_logLikelihood_sub_local"}}]}

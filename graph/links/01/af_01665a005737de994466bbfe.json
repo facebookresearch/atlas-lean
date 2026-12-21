@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/missing-outcomes-the-observed-data-map-mcar-and/observed-data-snd-is-left.md"}], "id": "af_01665a005737de994466bbfe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.observedData_snd_isLeft"}}]}

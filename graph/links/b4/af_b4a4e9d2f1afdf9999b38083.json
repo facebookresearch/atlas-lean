@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-bundle-revenue/item-mechanism-feasible.md"}], "id": "af_b4a4e9d2f1afdf9999b38083", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteBundleRevenue.itemMechanism_feasible"}}]}

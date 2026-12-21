@@ -1625,30 +1625,14 @@ theorem abs_mainB_sub_le {r : ℝ} (hr : 1 < r) {a b m : ℕ} (ha : 0 < a) (hab 
   have h7' : (N : ℝ) / (1 - q) * (7 * E) = 7 * N * E / (1 - q) := by ring
   linarith
 
--- Asymptotics of `t^N_{N x}` for `r > 1`, `x = a / b`, `N = m b`.
-theorem isBigO_meanFixationTimeA_fixed {r : ℝ} (hr : 1 < r) {a b : ℕ} (ha : 0 < a)
-    (hab : a < b) :
-    (fun m : ℕ => meanFixationTimeA (m * b) (zero_lt_one.trans hr) (m * a) -
-      (r / (r - 1) * ((m * b : ℕ) : ℝ) * log ((m * b : ℕ) : ℝ) +
-        r / (r - 1) * ((m * b : ℕ) : ℝ) * (eulerMascheroniConstant + log (1 - 1 / r) +
-          log (1 - (a : ℝ) / b) - 1 / r * log ((a : ℝ) / b)) +
-        (r + 1) / (2 * (r - 1) ^ 2) * (r / (1 - (a : ℝ) / b) + 1 / ((a : ℝ) / b) - 1)))
-      =O[atTop] (fun m : ℕ => (m : ℝ)⁻¹) := by
-  have hr0 : 0 < r := zero_lt_one.trans hr
-  have hq0 : 0 < r⁻¹ := inv_pos.2 hr0
-  have hq1 : r⁻¹ < 1 := inv_lt_one_of_one_lt₀ hr
-  have hρ0 : 0 ≤ r⁻¹ ^ min a (b - a) := by positivity
-  have hρ1 : r⁻¹ ^ min a (b - a) < 1 := pow_lt_one₀ hq0.le hq1 (by omega)
-  have hK0 := Real.sqGeomSum_nonneg hq0.le
-  refine Real.isBigO_inv_of_abs_le hρ0 hρ1 2 (7 * b * (2 * Real.sqGeomSum r⁻¹ + 1) / (1 - r⁻¹))
-    (14 * (b : ℝ) ^ 2 / (1 - r⁻¹) ^ 3 + 7 * b / (1 - r⁻¹) ^ 2) ?_
-  filter_upwards [eventually_ge_atTop 1] with m hm
-  obtain ⟨hi0, hiN, -, -, hN0, -⟩ := fixed_setup ha hab hm
-  obtain ⟨hqi, hqNi, hqN⟩ := pow_le_rho hq0.le hq1.le (m := m) hab
-  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have h1q : 0 < 1 - r⁻¹ := by linarith
-  have hmain := abs_mainA_sub_le hr ha hab hm
-  rw [meanFixationTimeA_eq hr0 hr.ne' hi0 hiN]
+set_option hygiene false in
+/-- `fixed_sum_bounds` runs the common middle of the three `isBigO_*_fixed` proofs below. With
+`r`, `m`, `a`, `b`, `hq0 : 0 < r⁻¹`, `hq1 : r⁻¹ < 1` and the facts from `fixed_setup` in context,
+it sets `q := r⁻¹`, `ρm := (q ^ min a (b - a)) ^ m`, `N := m * b` and `i := m * a`, proves the
+bounds `sum_mul_w_bounds` gives for the six weighted sums (`hP0`, `hP2`, `hW10`, `hW12`, `hV0`,
+`hV2` up to `i`; `hU0`, `hU2`, `hW20`, `hW22`, `hQ0`, `hQ2` after `i`), and proves `hqiq`, `hqNiq`
+and `hqNq`, the bounds `q ^ i ≤ q`, `q ^ (N - i) ≤ q` and `q ^ N ≤ q`. -/
+local macro "fixed_sum_bounds" : tactic => `(tactic| (
   set q := r⁻¹ with hq
   set ρm := (q ^ min a (b - a)) ^ m with hρm
   set N := m * b with hN
@@ -1678,7 +1662,33 @@ theorem isBigO_meanFixationTimeA_fixed {r : ℝ} (hr : 1 < r) {a b : ℕ} (ha : 
       _ = q := pow_one q
   have hqNq : q ^ N ≤ q := by
     calc q ^ N ≤ q ^ 1 := pow_le_pow_of_le_one hq0.le hq1.le (by omega)
-      _ = q := pow_one q
+      _ = q := pow_one q))
+
+-- Asymptotics of `t^N_{N x}` for `r > 1`, `x = a / b`, `N = m b`.
+theorem isBigO_meanFixationTimeA_fixed {r : ℝ} (hr : 1 < r) {a b : ℕ} (ha : 0 < a)
+    (hab : a < b) :
+    (fun m : ℕ => meanFixationTimeA (m * b) (zero_lt_one.trans hr) (m * a) -
+      (r / (r - 1) * ((m * b : ℕ) : ℝ) * log ((m * b : ℕ) : ℝ) +
+        r / (r - 1) * ((m * b : ℕ) : ℝ) * (eulerMascheroniConstant + log (1 - 1 / r) +
+          log (1 - (a : ℝ) / b) - 1 / r * log ((a : ℝ) / b)) +
+        (r + 1) / (2 * (r - 1) ^ 2) * (r / (1 - (a : ℝ) / b) + 1 / ((a : ℝ) / b) - 1)))
+      =O[atTop] (fun m : ℕ => (m : ℝ)⁻¹) := by
+  have hr0 : 0 < r := zero_lt_one.trans hr
+  have hq0 : 0 < r⁻¹ := inv_pos.2 hr0
+  have hq1 : r⁻¹ < 1 := inv_lt_one_of_one_lt₀ hr
+  have hρ0 : 0 ≤ r⁻¹ ^ min a (b - a) := by positivity
+  have hρ1 : r⁻¹ ^ min a (b - a) < 1 := pow_lt_one₀ hq0.le hq1 (by omega)
+  have hK0 := Real.sqGeomSum_nonneg hq0.le
+  refine Real.isBigO_inv_of_abs_le hρ0 hρ1 2 (7 * b * (2 * Real.sqGeomSum r⁻¹ + 1) / (1 - r⁻¹))
+    (14 * (b : ℝ) ^ 2 / (1 - r⁻¹) ^ 3 + 7 * b / (1 - r⁻¹) ^ 2) ?_
+  filter_upwards [eventually_ge_atTop 1] with m hm
+  obtain ⟨hi0, hiN, -, -, hN0, -⟩ := fixed_setup ha hab hm
+  obtain ⟨hqi, hqNi, hqN⟩ := pow_le_rho hq0.le hq1.le (m := m) hab
+  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have h1q : 0 < 1 - r⁻¹ := by linarith
+  have hmain := abs_mainA_sub_le hr ha hab hm
+  rw [meanFixationTimeA_eq hr0 hr.ne' hi0 hiN]
+  fixed_sum_bounds
   have e2 := sum_expand2 q i (fun j => 1 / ((N : ℝ) - j) + q / j)
   have e4 := sum_expand4 q i N (fun j => 1 / ((N : ℝ) - j) + q / j)
   rw [e2, e4]
@@ -1714,36 +1724,7 @@ theorem isBigO_meanAbsorptionTime_fixed {r : ℝ} (hr : 1 < r) {a b : ℕ} (ha :
   have h1q : 0 < 1 - r⁻¹ := by linarith
   have hmain := abs_mainA_sub_le hr ha hab hm
   rw [meanAbsorptionTime_eq hr0 hr.ne' hi0 hiN]
-  set q := r⁻¹ with hq
-  set ρm := (q ^ min a (b - a)) ^ m with hρm
-  set N := m * b with hN
-  set i := m * a with hi
-  have hsub_low : Ico 1 (i + 1) ⊆ Ico 1 N := fun j hj => by simp at hj ⊢; omega
-  have hsub_high : Ico (i + 1) N ⊆ Ico 1 N := fun j hj => by simp at hj ⊢; omega
-  have hpow01 : ∀ k : ℕ, 0 ≤ q ^ k ∧ q ^ k ≤ 1 := fun k =>
-    ⟨pow_nonneg hq0.le k, pow_le_one₀ hq0.le hq1.le⟩
-  obtain ⟨hP0, hP2⟩ := sum_mul_w_bounds hsub_low hq0.le hq1.le (g := fun j => q ^ (i - j))
-    (fun j _ => (hpow01 _).1) (fun j _ => (hpow01 _).2)
-  obtain ⟨hW10, hW12⟩ := sum_mul_w_bounds hsub_low hq0.le hq1.le (g := fun _ => 1)
-    (fun _ _ => zero_le_one) (fun _ _ => le_rfl)
-  obtain ⟨hV0, hV2⟩ := sum_mul_w_bounds hsub_low hq0.le hq1.le (g := fun j => q ^ j)
-    (fun j _ => (hpow01 _).1) (fun j _ => (hpow01 _).2)
-  obtain ⟨hU0, hU2⟩ := sum_mul_w_bounds hsub_high hq0.le hq1.le (g := fun j => q ^ (j - i))
-    (fun j _ => (hpow01 _).1) (fun j _ => (hpow01 _).2)
-  obtain ⟨hW20, hW22⟩ := sum_mul_w_bounds hsub_high hq0.le hq1.le (g := fun _ => 1)
-    (fun _ _ => zero_le_one) (fun _ _ => le_rfl)
-  obtain ⟨hQ0, hQ2⟩ := sum_mul_w_bounds hsub_high hq0.le hq1.le (g := fun j => q ^ (N - j))
-    (fun j _ => (hpow01 _).1) (fun j _ => (hpow01 _).2)
-  simp only [one_mul] at hW10 hW12 hW20 hW22
-  have hqiq : q ^ i ≤ q := by
-    calc q ^ i ≤ q ^ 1 := pow_le_pow_of_le_one hq0.le hq1.le (by omega)
-      _ = q := pow_one q
-  have hqNiq : q ^ (N - i) ≤ q := by
-    calc q ^ (N - i) ≤ q ^ 1 := pow_le_pow_of_le_one hq0.le hq1.le (by omega)
-      _ = q := pow_one q
-  have hqNq : q ^ N ≤ q := by
-    calc q ^ N ≤ q ^ 1 := pow_le_pow_of_le_one hq0.le hq1.le (by omega)
-      _ = q := pow_one q
+  fixed_sum_bounds
   have e1 := sum_expand1 q i (fun j => 1 / ((N : ℝ) - j) + q / j)
   have e3 := sum_expand3 q i N (fun j => 1 / ((N : ℝ) - j) + q / j)
   rw [e1, e3]
@@ -1784,36 +1765,7 @@ theorem isBigO_meanFixationTimeB_fixed {r : ℝ} (hr : 1 < r) {a b : ℕ} (ha : 
   have h1q : 0 < 1 - r⁻¹ := by linarith
   have hmain := abs_mainB_sub_le hr ha hab hm
   rw [meanFixationTimeB_eq hr0 hr.ne' hi0 hiN]
-  set q := r⁻¹ with hq
-  set ρm := (q ^ min a (b - a)) ^ m with hρm
-  set N := m * b with hN
-  set i := m * a with hi
-  have hsub_low : Ico 1 (i + 1) ⊆ Ico 1 N := fun j hj => by simp at hj ⊢; omega
-  have hsub_high : Ico (i + 1) N ⊆ Ico 1 N := fun j hj => by simp at hj ⊢; omega
-  have hpow01 : ∀ k : ℕ, 0 ≤ q ^ k ∧ q ^ k ≤ 1 := fun k =>
-    ⟨pow_nonneg hq0.le k, pow_le_one₀ hq0.le hq1.le⟩
-  obtain ⟨hP0, hP2⟩ := sum_mul_w_bounds hsub_low hq0.le hq1.le (g := fun j => q ^ (i - j))
-    (fun j _ => (hpow01 _).1) (fun j _ => (hpow01 _).2)
-  obtain ⟨hW10, hW12⟩ := sum_mul_w_bounds hsub_low hq0.le hq1.le (g := fun _ => 1)
-    (fun _ _ => zero_le_one) (fun _ _ => le_rfl)
-  obtain ⟨hV0, hV2⟩ := sum_mul_w_bounds hsub_low hq0.le hq1.le (g := fun j => q ^ j)
-    (fun j _ => (hpow01 _).1) (fun j _ => (hpow01 _).2)
-  obtain ⟨hU0, hU2⟩ := sum_mul_w_bounds hsub_high hq0.le hq1.le (g := fun j => q ^ (j - i))
-    (fun j _ => (hpow01 _).1) (fun j _ => (hpow01 _).2)
-  obtain ⟨hW20, hW22⟩ := sum_mul_w_bounds hsub_high hq0.le hq1.le (g := fun _ => 1)
-    (fun _ _ => zero_le_one) (fun _ _ => le_rfl)
-  obtain ⟨hQ0, hQ2⟩ := sum_mul_w_bounds hsub_high hq0.le hq1.le (g := fun j => q ^ (N - j))
-    (fun j _ => (hpow01 _).1) (fun j _ => (hpow01 _).2)
-  simp only [one_mul] at hW10 hW12 hW20 hW22
-  have hqiq : q ^ i ≤ q := by
-    calc q ^ i ≤ q ^ 1 := pow_le_pow_of_le_one hq0.le hq1.le (by omega)
-      _ = q := pow_one q
-  have hqNiq : q ^ (N - i) ≤ q := by
-    calc q ^ (N - i) ≤ q ^ 1 := pow_le_pow_of_le_one hq0.le hq1.le (by omega)
-      _ = q := pow_one q
-  have hqNq : q ^ N ≤ q := by
-    calc q ^ N ≤ q ^ 1 := pow_le_pow_of_le_one hq0.le hq1.le (by omega)
-      _ = q := pow_one q
+  fixed_sum_bounds
   have e5 := sum_expand5 q hiN.le (fun j => 1 / ((N : ℝ) - j) + q / j)
   have e6 := sum_expand6 q hiN.le (fun j => 1 / ((N : ℝ) - j) + q / j)
   rw [e5, e6]

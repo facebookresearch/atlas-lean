@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/interval-temporal-logics/holds.md"}], "id": "af_2b9307ef5c8ab87f29bde1a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.HalpernShohamHorn.Relation.Holds"}}]}

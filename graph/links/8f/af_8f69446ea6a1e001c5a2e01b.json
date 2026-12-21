@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/backward-stochastic-differential-equations/bsde-feynman-kac-of-classical.md"}], "id": "af_8f69446ea6a1e001c5a2e01b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BSDEWanted.bsde_feynmanKac_of_classical"}}]}

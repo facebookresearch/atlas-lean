@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/resolution-size-and-width/resolution-proof-size-and-width/ex-dag-formula.md"}], "id": "af_ce44647ae36f7fc8df35512e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.exDagFormula"}}]}

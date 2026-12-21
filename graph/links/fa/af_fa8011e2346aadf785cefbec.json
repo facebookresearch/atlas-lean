@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/cut-capacity.md"}], "id": "af_fa8011e2346aadf785cefbec", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.cutCapacity"}}]}

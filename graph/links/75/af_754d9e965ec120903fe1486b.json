@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/generic-security-games/cpa-exp-eq-bind-map-of-run-eq-pure.md"}], "id": "af_754d9e965ec120903fe1486b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.cpaExp_eq_bind_map_of_run_eq_pure"}}]}

@@ -1,7 +1,7 @@
 # Local embeddings of smooth morphisms
 
 Let $k$ be an infinite field and let $X$, $Y$ and $A_X$ be schemes of finite type over $k$, together
-with a [smooth morphism](../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md)
+with a [smooth morphism](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md)
 $h \colon Y \to X$, a closed immersion $i \colon X \hookrightarrow A_X$ and a point $y \in Y$. Then $y$
 has an open neighbourhood $Y^0$ in $Y$ and $h(y)$ has an open neighbourhood $A_X^0$ in $A_X$, with
 $h(Y^0) \subseteq X^0 = X \cap A_X^0$, for which there exist a closed immersion $j$ of $Y^0$ into a
@@ -14,7 +14,7 @@ other case.
 
 ## Depends on
 
-- [Smooth morphisms of schemes](../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
+- [Smooth morphisms of schemes](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
   for the smooth morphisms $h$ and $h_A$
 
 ## Sources

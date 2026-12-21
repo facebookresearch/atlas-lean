@@ -8,13 +8,14 @@ so no right limit is taken at the terminal time. Then:
 
 1. Every $(\mathcal F_t)$-martingale $(M_t)_{t\in[0,T]}$ with right-continuous paths is an $(\mathcal F^{\mathrm{aug}}_t)$-martingale. Completion changes no conditional expectation, and for $s<t\le T$, $\mathbb E[M_t\mid\mathcal F^{\mathrm{aug}}_s]=\lim_n\mathbb E[M_t\mid\mathcal F^P_{s+1/n}]=\lim_nM_{s+1/n}=M_s$ by backward martingale convergence in $L^1$ and right-continuity.
 2. Consequently, if a process $X$ with continuous paths solves the [martingale problem](../../markov-chains/martingale-problems/martingale-problems-generic-definition.md) for $(A,\mu)$ with respect to $(\mathcal F_t)$ on $[0,T]$, and every pair $(f,Af)$ used is bounded and continuous, then $X$ solves the same martingale problem with respect to $(\mathcal F^{\mathrm{aug}}_t)$.
-3. For a continuous $(\mathcal F_t)$-adapted process with values in a metric space, hitting times of closed sets are $(\mathcal F_t)$-stopping times and hence $(\mathcal F^{\mathrm{aug}}_t)$-stopping times, and hitting times of open sets are $(\mathcal F^{\mathrm{aug}}_t)$-stopping times, by [usual conditions and continuous-time hitting times](../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/usual-conditions-and-continuous-time-hitting-tim.md), since $(\mathcal F^{\mathrm{aug}}_t)$ is complete and right-continuous.
+3. For a continuous $(\mathcal F_t)$-adapted process with values in a metric space, hitting times of closed sets are $(\mathcal F_t)$-stopping times and hence $(\mathcal F^{\mathrm{aug}}_t)$-stopping times, and hitting times of open sets are $(\mathcal F^{\mathrm{aug}}_t)$-stopping times, by [hitting times of closed sets by continuous adapted processes](../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md) and [hitting times of open sets by right-continuous processes in a metric space](../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/open-set-hitting-times-in-metric-spaces.md), since $(\mathcal F^{\mathrm{aug}}_t)$ is complete and right-continuous.
 
 ## Depends on
 
 - [Filtrations and stopping times](filtrations-and-stopping-times.md)
 - [Martingale problems (generic definition)](../../markov-chains/martingale-problems/martingale-problems-generic-definition.md)
-- [Usual conditions and continuous-time hitting times](../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/usual-conditions-and-continuous-time-hitting-tim.md)
+- [Hitting times of closed sets by continuous adapted processes are stopping times](../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md)
+- [Hitting times of open sets by right-continuous processes in a metric space](../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/open-set-hitting-times-in-metric-spaces.md)
 
 ## Proof depends on
 

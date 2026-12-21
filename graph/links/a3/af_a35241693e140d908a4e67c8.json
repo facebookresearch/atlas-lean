@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/q-gram-filtering-and-approximate-matching/approximate-string-matching/dp.md"}], "id": "af_a35241693e140d908a4e67c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.MyersBitVector.dp"}}]}

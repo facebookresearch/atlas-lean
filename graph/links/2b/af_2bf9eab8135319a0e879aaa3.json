@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/poincare-ball-model/dist-eq-2.md"}], "id": "af_2bf9eab8135319a0e879aaa3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.PoincareBall.dist_eq"}}]}

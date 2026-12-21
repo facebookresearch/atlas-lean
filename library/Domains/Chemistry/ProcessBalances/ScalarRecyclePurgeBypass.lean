@@ -117,7 +117,7 @@ public theorem scalar_recycle_purge_bypass :
       funext s
       simp [Fin.sum_univ_two, inlet, mixed]
     obtain ⟨htotal, hcomp, _, _⟩ :=
-      MixerSplitter.mixer_splitter_balances inlet feed fraction hi hfeed hfractions hshares
+      MixerSplitter.mixer_splitter_balances inlet feed fraction hi hfractions hshares
     rw [hmix] at htotal hcomp
     exact ⟨htotal, hcomp⟩
 

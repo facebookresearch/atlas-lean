@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/product-form-laws-on-stoichiometric-compatibilit/poisson-weight-eq-exp.md"}], "id": "af_80198db0ed2843342eb095b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNConditioned.poissonWeight_eq_exp"}}]}

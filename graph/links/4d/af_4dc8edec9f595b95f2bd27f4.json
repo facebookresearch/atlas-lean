@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/structural-and-system-reliability/expected-consequence/expected-consequence-fintype.md"}], "id": "af_4dc8edec9f595b95f2bd27f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Reliability.expectedConsequence_fintype"}}]}

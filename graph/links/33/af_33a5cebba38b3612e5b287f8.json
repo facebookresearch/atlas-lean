@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/functorial-resolution/eval-complex-subobject-injective.md"}], "id": "af_33a5cebba38b3612e5b287f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.evalComplexSubobject_injective"}}]}

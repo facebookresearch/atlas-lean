@@ -32,10 +32,10 @@ $K_v^\times / \mathrm{Nm}_{L_w/K_v}(L_w^\times) \cong \mathrm{Gal}(L_w/K_v)$ is 
 $\mathbb{R}^{\times 2} = \mathbb{R}_{>0} = \mathrm{Nm}_{\mathbb{C}/\mathbb{R}}(\mathbb{C}^\times)$); at $v \in T$ because $L_w = K_v$;
 elsewhere because $L_w/K_v$ is unramified. It remains to show $(\mathbb{I}_K : K^\times E) = p^r$, which
 Milne computes as $p^{2s} / p^{s+t}$: the factor $p^{2s} = \prod_{v \in S} (K_v^\times : K_v^{\times p})$
-comes from the [local index of $p$-th powers](../../../p-adic-numbers/index-of-n-th-powers.md) and the
+comes from the [local index of $p$-th powers](../../../p-adic-numbers/local-fields-units-and-extensions/index-of-n-th-powers.md) and the
 [product formula](../adeles-and-ideles/adelic-norm-principal-embedding.md) applied to $p$, and the factor
 $p^{s+t} = (U(S \cup T) : U(S \cup T)^p)$ from
-[Dirichlet's S-unit theorem](../../discriminants-ramification/s-unit-theorem.md), after showing that
+[Dirichlet's S-unit theorem](../../discriminants-ramification/units-of-number-fields/s-unit-theorem.md), after showing that
 $K^\times \cap E = U(S \cup T)^p$: Lemma VII.6.9 shows that $U(S)$ maps onto
 $\prod_{v \in T} \mathcal{O}_v^\times / \mathcal{O}_v^{\times p}$, and then
 [S-units that are local p-th powers are global p-th powers](local-powers-are-global-powers.md)
@@ -53,9 +53,9 @@ $\prod_{v \in T} \mathcal{O}_v^\times / \mathcal{O}_v^{\times p}$, and then
 - [S-units that are local n-th powers are global n-th powers](local-powers-are-global-powers.md), for $n = p$ and the sets $S$ and $T$
 - [Local class field theory: the local Artin map](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), for $K_v^\times / \mathrm{Nm}_{L_w/K_v}(L_w^\times) \cong \mathrm{Gal}(L_w/K_v)$
 - [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the norm of units in unramified extensions (its item 1)
-- [Index of the n-th powers in a local field of characteristic zero](../../../p-adic-numbers/index-of-n-th-powers.md), for $(K_v^\times : K_v^{\times p})$ at the places of $S$ and $(\mathcal{O}_v^\times : \mathcal{O}_v^{\times p})$ at the places of $T$
+- [Index of the n-th powers in a local field of characteristic zero](../../../p-adic-numbers/local-fields-units-and-extensions/index-of-n-th-powers.md), for $(K_v^\times : K_v^{\times p})$ at the places of $S$ and $(\mathcal{O}_v^\times : \mathcal{O}_v^{\times p})$ at the places of $T$
 - [Product formula for principal ideles](../adeles-and-ideles/adelic-norm-principal-embedding.md), for $\prod_v |p|_v = 1$
-- [Dirichlet's S-unit theorem](../../discriminants-ramification/s-unit-theorem.md), for $U(S \cup T)$
+- [Dirichlet's S-unit theorem](../../discriminants-ramification/units-of-number-fields/s-unit-theorem.md), for $U(S \cup T)$
 - [Minkowski's bound: every ideal class of a number field contains an integral ideal of small norm](../../number-fields-embeddings/minkowski-bound.md), for the finiteness of the class group of $K$, in the choice of $S$
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-spectrum-of-path-graphs/path-cosine-mode.md"}], "id": "af_c8a9a943df16c284e246531d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.PathGraphLaplacianSpectrum.pathCosineMode"}}]}

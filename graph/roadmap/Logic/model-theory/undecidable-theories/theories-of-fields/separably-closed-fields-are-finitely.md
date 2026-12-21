@@ -18,11 +18,16 @@ The case $e = 0$, algebraically closed fields of characteristic $p$, is Ziegler'
 
 ## Proof depends on
 
-None.
+- [Definable integers or polynomial rings make the theory of a field hereditarily undecidable](definable-integers-give-hereditary-undecidability.md)
+- [Ziegler's subfields of a separably closed field of finite imperfection degree](ziegler-fields-in-a-separably-closed-field.md)
+- [Compactness theorem for first-order logic](../../compactness-theorem-for-first-order-logic.md)
 
 ## Expansion
 
-Following Ziegler, for each prime $q \neq p$ one builds a field $K_q$ inside the separable closure of $\widetilde{\mathbb{F}_p(t)}(u_1, \dots, u_e)$ in which an undecidable structure is uniformly interpretable (Proposition 3.1); this construction does not depend on any theory. In the proof of Corollary 3.7, a nonprincipal ultraproduct $K$ of the $K_q$ is relatively separably closed in the corresponding ultrapower and has degree of imperfection exactly $e$ by Łoś's theorem, so $K$ satisfies $\mathsf{SCF}_{p,e}$ and hence any given finite subtheory $\Sigma$; as $\Sigma$ is finitely axiomatized, some $K_q$ satisfies $\Sigma$, and the hereditary undecidability of the theory of $K_q$ makes $\Sigma$ undecidable. For $e = \infty$, compactness reduces a finite subtheory to finitely many axioms on the imperfection degree, and the finite case applies.
+- Prove that for each prime $q \neq p$ the field $K_q$ of Ziegler's subfields can be chosen to contain $\widetilde{\mathbb F_p(t)}(u_1, \ldots, u_e)$ and to be separable and algebraic over it (Tyrrell, 2025, Section 3, the construction and the proof of Proposition 3.1).
+- Prove that for a family of structures $(M_i)_{i \in I}$ and an ultrafilter $\mathcal U$ on $I$, a first-order sentence $\varphi$ holds in the ultraproduct $\prod_i M_i / \mathcal U$ if and only if the set of $i$ with $M_i \models \varphi$ belongs to $\mathcal U$ (used without proof in Tyrrell, 2025, proof of Corollary 3.7).
+- Prove that $u_1, \ldots, u_e$ form a $p$-basis of the separable closure of $\widetilde{\mathbb F_p(t)}(u_1, \ldots, u_e)$ (used without proof in Tyrrell, 2025, proof of Corollary 3.7).
+- Prove that an algebraic extension of a field of characteristic $p$ does not have a larger degree of imperfection (used without proof in Tyrrell, 2025, proof of Corollary 3.7).
 
 ## Sources
 

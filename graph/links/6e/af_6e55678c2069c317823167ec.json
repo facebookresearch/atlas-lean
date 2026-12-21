@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/waldhausen-categories-and-cofibration-sequences/comp-eq-zero.md"}], "id": "af_6e55678c2069c317823167ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IsCofibrationSequence.comp_eq_zero"}}]}

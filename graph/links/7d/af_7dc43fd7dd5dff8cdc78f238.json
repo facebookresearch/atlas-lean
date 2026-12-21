@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/map-at.md"}], "id": "af_7dc43fd7dd5dff8cdc78f238", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.ModuleTensor.mapAt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/gross-substitutes-and-price-adjustment/is-gross-substitutes-sum.md"}], "id": "af_2f43b0ec573b8b16f6fc0f28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.isGrossSubstitutes_sum"}}]}

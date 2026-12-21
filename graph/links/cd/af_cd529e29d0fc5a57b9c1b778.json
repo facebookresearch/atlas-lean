@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bounded/degreewise-monomorphisms-iff.md"}], "id": "af_cd529e29d0fc5a57b9c1b778", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.Bounded.degreewiseMonomorphisms_iff"}}]}

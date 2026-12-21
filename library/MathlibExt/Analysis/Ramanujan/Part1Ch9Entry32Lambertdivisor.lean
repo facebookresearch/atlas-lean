@@ -1854,6 +1854,25 @@ private lemma tendsto_one_div_succ :
   rw [e] at hcomp
   exact hcomp
 
+/-- The identity `F32 (sin (2x)) = 2 * G32 (tan x)` holds on the closed interval
+`[-π/4, π/4]`: it holds on the open interval `(-π/4, π/4)` by `eq_of_abs_lt`, both sides are
+continuous on the closed interval, and the closed interval is the closure of the open one. -/
+private lemma eqOn_Icc32 :
+    Set.EqOn (fun x : ℝ => F32 (Real.sin (2 * x))) (fun x : ℝ => 2 * G32 (Real.tan x))
+      (Set.Icc (-Real.pi / 4) (Real.pi / 4)) := by
+  have hne : -Real.pi / 4 ≠ Real.pi / 4 := by
+    have := Real.pi_pos
+    exact ne_of_lt (by linarith)
+  refine Set.EqOn.of_subset_closure (s := Set.Ioo (-Real.pi / 4) (Real.pi / 4)) ?_
+    continuousOn_LHS32 continuousOn_RHS32mul Set.Ioo_subset_Icc_self (closure_Ioo hne).ge
+  intro x hx
+  have habs : |x| < Real.pi / 4 := by
+    rw [abs_lt]
+    constructor <;> linarith [hx.1, hx.2]
+  have heq := eq_of_abs_lt habs
+  rw [tsum_left_eq_F32, tsum_tan_eq_G32] at heq
+  exact heq
+
 private lemma eq_at_pi_div_four :
     (∑' k : ℕ, chapter9Entry32LeftTerm (Real.pi / 4) k)
       = 2 * ∑' k : ℕ, chapter9Entry19TanTerm (Real.pi / 4) k := by
@@ -1863,69 +1882,8 @@ private lemma eq_at_pi_div_four :
     · have := Real.pi_pos
       linarith
     · linarith
-  have useq : ∀ n : ℕ, Real.pi / 4 - 1 / ((n : ℝ) + 2)
-      ∈ Set.Ioo (-Real.pi / 4) (Real.pi / 4) := by
-    intro n
-    have hN : (0:ℝ) ≤ (n : ℝ) := Nat.cast_nonneg _
-    have hpos : (0:ℝ) < 1 / ((n : ℝ) + 2) := by positivity
-    have hle : (1:ℝ) / ((n : ℝ) + 2) ≤ 1 / 2 := by
-      apply one_div_le_one_div_of_le (by norm_num) _
-      linarith [hN]
-    have hpi : (1:ℝ) < Real.pi := by linarith [Real.pi_gt_d2]
-    constructor
-    · linarith [hpos, hle, hpi]
-    · linarith [hpos]
-  have useq_Icc : ∀ n : ℕ, Real.pi / 4 - 1 / ((n : ℝ) + 2)
-      ∈ Set.Icc (-Real.pi / 4) (Real.pi / 4) := by
-    intro n
-    exact Set.Ioo_subset_Icc_self (useq n)
-  have hlim : Tendsto (fun n : ℕ => Real.pi / 4 - 1 / ((n : ℝ) + 2))
-      atTop (𝓝 (Real.pi / 4)) := by
-    have h1 : Tendsto (fun _ : ℕ => (Real.pi / 4 : ℝ)) atTop
-        (𝓝 (Real.pi / 4)) :=
-      tendsto_const_nhds
-    have h := h1.sub tendsto_one_div_succ
-    simpa [sub_zero] using h
-  have hwithin : Tendsto (fun n : ℕ => Real.pi / 4 - 1 / ((n : ℝ) + 2))
-      atTop (𝓝[Set.Icc (-Real.pi / 4) (Real.pi / 4)] (Real.pi / 4)) :=
-    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
-      hlim (Filter.Eventually.of_forall useq_Icc)
-  have hLHScont := continuousOn_LHS32.continuousWithinAt hIcc
-  have hRHScont := continuousOn_RHS32mul.continuousWithinAt hIcc
-  have hLHSlim : Tendsto
-      ((fun x : ℝ => F32 (Real.sin (2 * x))) ∘
-        (fun n : ℕ => Real.pi / 4 - 1 / ((n : ℝ) + 2)))
-      atTop (𝓝 (F32 (Real.sin (2 * (Real.pi / 4))))) :=
-    hLHScont.tendsto.comp hwithin
-  have hRHSlim : Tendsto
-      ((fun x : ℝ => 2 * G32 (Real.tan x)) ∘
-        (fun n : ℕ => Real.pi / 4 - 1 / ((n : ℝ) + 2)))
-      atTop (𝓝 (2 * G32 (Real.tan (Real.pi / 4)))) :=
-    hRHScont.tendsto.comp hwithin
-  have hEq : ∀ n : ℕ, F32 (Real.sin (2 * (Real.pi / 4 - 1 / ((n : ℝ) + 2))))
-      = 2 * G32 (Real.tan (Real.pi / 4 - 1 / ((n : ℝ) + 2))) := by
-    intro n
-    have hmem := useq n
-    have habs : |Real.pi / 4 - 1 / ((n : ℝ) + 2)| < Real.pi / 4 := by
-      have hmemIoo := Set.mem_Ioo.mp hmem
-      rw [abs_lt]
-      constructor <;> linarith [hmemIoo.1, hmemIoo.2]
-    have heq := eq_of_abs_lt habs
-    rw [tsum_left_eq_F32, tsum_tan_eq_G32] at heq
-    exact heq
-  have hEqFun : ((fun x : ℝ => F32 (Real.sin (2 * x))) ∘
-        (fun n : ℕ => Real.pi / 4 - 1 / ((n : ℝ) + 2)))
-      = ((fun x : ℝ => 2 * G32 (Real.tan x)) ∘
-        (fun n : ℕ => Real.pi / 4 - 1 / ((n : ℝ) + 2))) := by
-    funext n
-    simp only [Function.comp_apply]
-    exact hEq n
-  rw [hEqFun] at hLHSlim
-  have hUnique : F32 (Real.sin (2 * (Real.pi / 4)))
-      = 2 * G32 (Real.tan (Real.pi / 4)) :=
-    tendsto_nhds_unique hLHSlim hRHSlim
   rw [tsum_left_eq_F32, tsum_tan_eq_G32]
-  exact hUnique
+  exact eqOn_Icc32 hIcc
 
 private lemma eq_at_neg_pi_div_four :
     (∑' k : ℕ, chapter9Entry32LeftTerm (-Real.pi / 4) k)
@@ -1936,69 +1894,8 @@ private lemma eq_at_neg_pi_div_four :
     · linarith
     · have := Real.pi_pos
       linarith
-  have vseq : ∀ n : ℕ, -Real.pi / 4 + 1 / ((n : ℝ) + 2)
-      ∈ Set.Ioo (-Real.pi / 4) (Real.pi / 4) := by
-    intro n
-    have hN : (0:ℝ) ≤ (n : ℝ) := Nat.cast_nonneg _
-    have hpos : (0:ℝ) < 1 / ((n : ℝ) + 2) := by positivity
-    have hle : (1:ℝ) / ((n : ℝ) + 2) ≤ 1 / 2 := by
-      apply one_div_le_one_div_of_le (by norm_num) _
-      linarith [hN]
-    have hpi : (1:ℝ) < Real.pi := by linarith [Real.pi_gt_d2]
-    constructor
-    · linarith [hpos]
-    · linarith [hpos, hle, hpi]
-  have vseq_Icc : ∀ n : ℕ, -Real.pi / 4 + 1 / ((n : ℝ) + 2)
-      ∈ Set.Icc (-Real.pi / 4) (Real.pi / 4) := by
-    intro n
-    exact Set.Ioo_subset_Icc_self (vseq n)
-  have hlim : Tendsto (fun n : ℕ => -Real.pi / 4 + 1 / ((n : ℝ) + 2))
-      atTop (𝓝 (-Real.pi / 4)) := by
-    have h1 : Tendsto (fun _ : ℕ => (-Real.pi / 4 : ℝ)) atTop
-        (𝓝 (-Real.pi / 4)) :=
-      tendsto_const_nhds
-    have h := h1.add tendsto_one_div_succ
-    simpa [add_zero] using h
-  have hwithin : Tendsto (fun n : ℕ => -Real.pi / 4 + 1 / ((n : ℝ) + 2))
-      atTop (𝓝[Set.Icc (-Real.pi / 4) (Real.pi / 4)] (-Real.pi / 4)) :=
-    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
-      hlim (Filter.Eventually.of_forall vseq_Icc)
-  have hLHScont := continuousOn_LHS32.continuousWithinAt hIcc
-  have hRHScont := continuousOn_RHS32mul.continuousWithinAt hIcc
-  have hLHSlim : Tendsto
-      ((fun x : ℝ => F32 (Real.sin (2 * x))) ∘
-        (fun n : ℕ => -Real.pi / 4 + 1 / ((n : ℝ) + 2)))
-      atTop (𝓝 (F32 (Real.sin (2 * (-Real.pi / 4))))) :=
-    hLHScont.tendsto.comp hwithin
-  have hRHSlim : Tendsto
-      ((fun x : ℝ => 2 * G32 (Real.tan x)) ∘
-        (fun n : ℕ => -Real.pi / 4 + 1 / ((n : ℝ) + 2)))
-      atTop (𝓝 (2 * G32 (Real.tan (-Real.pi / 4)))) :=
-    hRHScont.tendsto.comp hwithin
-  have hEq : ∀ n : ℕ, F32 (Real.sin (2 * (-Real.pi / 4 + 1 / ((n : ℝ) + 2))))
-      = 2 * G32 (Real.tan (-Real.pi / 4 + 1 / ((n : ℝ) + 2))) := by
-    intro n
-    have hmem := vseq n
-    have habs : |-Real.pi / 4 + 1 / ((n : ℝ) + 2)| < Real.pi / 4 := by
-      have hmemIoo := Set.mem_Ioo.mp hmem
-      rw [abs_lt]
-      constructor <;> linarith [hmemIoo.1, hmemIoo.2]
-    have heq := eq_of_abs_lt habs
-    rw [tsum_left_eq_F32, tsum_tan_eq_G32] at heq
-    exact heq
-  have hEqFun : ((fun x : ℝ => F32 (Real.sin (2 * x))) ∘
-        (fun n : ℕ => -Real.pi / 4 + 1 / ((n : ℝ) + 2)))
-      = ((fun x : ℝ => 2 * G32 (Real.tan x)) ∘
-        (fun n : ℕ => -Real.pi / 4 + 1 / ((n : ℝ) + 2))) := by
-    funext n
-    simp only [Function.comp_apply]
-    exact hEq n
-  rw [hEqFun] at hLHSlim
-  have hUnique : F32 (Real.sin (2 * (-Real.pi / 4)))
-      = 2 * G32 (Real.tan (-Real.pi / 4)) :=
-    tendsto_nhds_unique hLHSlim hRHSlim
   rw [tsum_left_eq_F32, tsum_tan_eq_G32]
-  exact hUnique
+  exact eqOn_Icc32 hIcc
 
 /-- **Ramanujan's sine series in odd powers of the tangent (Entry 32).** Let $x$ be real with
 $|x| \le \pi/4$. Then $\cos x > 0$, the series

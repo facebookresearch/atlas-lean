@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/cyclic-ballot/card-first-passage-profile.md"}], "id": "af_e9a769a0b4c6b210cf05c8bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.card_firstPassage_profile"}}]}

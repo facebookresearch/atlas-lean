@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/cond-num.md"}], "id": "af_19b910d89e6fde32a54d0940", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.ConjugateGradient.condNum"}}]}

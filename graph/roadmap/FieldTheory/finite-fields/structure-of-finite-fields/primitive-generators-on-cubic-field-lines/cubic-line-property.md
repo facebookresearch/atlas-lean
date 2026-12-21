@@ -19,16 +19,21 @@ Thus outside the set, for every eligible $\gamma$ and every nonzero $\beta$ one 
 
 ## Proof depends on
 
+
 - Cohen’s cubic reduction leaves the nine exceptions and a list of 149 other field sizes to consider (Theorem 1 of the cited paper, p. 2, recalling Cohen 2009, Theorem 5.1 (not read; unverified); list in Cohen 2010, Theorem 6.4 (not read; unverified)).
 - Katz’s character-sum estimate, quoted as Lemma 2 of the cited paper (arXiv v2), controls the characters outside the orders covered by the sharper cubic estimate in Lemma 3. Both estimates are used in Lemma 4. (not read; unverified)
 - For each of the nine excluded sizes, one needs a scaled line with no primitive element, not failure on every line. These are the exceptional cases of Theorem 2; the counterexample for each size can also be checked directly in its cubic extension.
 - The [prime-divisor sieve](../../../../NumberTheory/algebraic-number-theory/cyclotomic-fields/prime-divisor-bounds-for-cyclotomic-values/mem-line-problem-of-general-prime-sieve.md) gives a sufficient lower bound for the number of primitive points in a line (Bailey–Cohen–Sutherland–Trudgian, Lemma 1 and Corollary 1, arXiv v2, pp. 2–3).
 - Lemma 3 uses the independence of $1,\gamma,\gamma^2$ (see [The degree of a simple algebraic extension is the degree of the minimal polynomial](../../../extensions-and-closure/algebraic-extensions-and-degree/degree-of-simple-algebraic-extension.md)) to sharpen the line-sum bound for nontrivial characters of order dividing $q^2+q+1$; with this bound Lemma 4 and Corollary 2 leave 82 sizes to check outside the nine exceptions (pp. 4–6).
 - The authors report that after reducing the pairs $(\beta,\gamma)$ by symmetries of the line, their finite-field computations verified the line property in every remaining candidate case (§§4–5, pp. 6–9).
+- [Improved character-sum bound on a scaled cubic line](cubic-line-character-sum-bound.md)
+- [Reduced search criterion for primitive points on cubic lines](cubic-line-reduced-search.md)
 
 ## Expansion
 
-Use Theorem 1, the sieve, Lemmas 2–4 and Corollary 2 of Bailey–Cohen–Sutherland–Trudgian (arXiv v2, pp. 2–6). The authors attribute the reduction to Cohen (not read; unverified) and the line-sum bound to Katz (not read; unverified). It remains to check the 82 positive cases and one failing line for each of the nine excluded sizes.
+- Establish Cohen’s reduction to 149 candidate sizes beyond the nine exceptions, quoted in Theorem 1 of Bailey–Cohen–Sutherland–Trudgian. Account for the correction to the candidate list in footnote 1 ($2221$ replaces $4096$) and use the linked prime-divisor sieve to justify the three eliminations in Corollary 1.
+- Supply Katz’s general line-sum bound, quoted without proof as Lemma 2. Combine it with the improved cubic bound of Lemma 3 and the sieve to justify both cubic criteria in Lemma 4, equations (10) and (11), and their numerical application to obtain the 82 candidates in Corollary 2, equation (12).
+- Verify that every reduced pair passes the search criterion for each of the 82 sizes in Corollary 2; §5 reports the successful computations. Separately, exhibit and check one scaled line containing no primitive point for each of $q\in\{3,4,5,7,9,11,13,31,37\}$.
 
 ## Related results
 

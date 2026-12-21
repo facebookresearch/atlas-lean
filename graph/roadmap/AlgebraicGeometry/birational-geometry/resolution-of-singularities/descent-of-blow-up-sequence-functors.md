@@ -25,7 +25,7 @@ affine scheme when $X$ is separated.
 
 - [Simple normal crossing divisor](../simple-normal-crossing-divisor.md), for blow-up sequences and blow-up
   sequence functors
-- [Smooth morphisms of schemes](../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
+- [Smooth morphisms of schemes](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
   for smooth surjections
 
 ## Proof depends on

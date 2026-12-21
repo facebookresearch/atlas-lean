@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/bilateral-shift/bilateral-backward-lin-map.md"}], "id": "af_b6492253371043e2e64e1fb7", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BilateralShiftOperator.bilateralBackwardLinMap"}}]}

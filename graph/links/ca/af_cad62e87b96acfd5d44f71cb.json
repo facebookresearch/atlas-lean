@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/summability-kernels/poisson-concentration/norm-poisson-kernel-radial-le.md"}], "id": "af_cad62e87b96acfd5d44f71cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Circle.norm_poissonKernel_radial_le"}}]}

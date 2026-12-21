@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/artin-conductors/dvd-conductor-iff-not-is-unramified-at.md"}], "id": "af_21abdcffcd91376f53be4f3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ArtinConductor.dvd_conductor_iff_not_isUnramifiedAt"}}]}
