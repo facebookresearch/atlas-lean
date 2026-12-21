@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/replicable-learning/second-stage.md"}], "id": "af_67e958b8b36787b77a6e6dc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.SeededSampleAlgorithm.secondStage"}}]}

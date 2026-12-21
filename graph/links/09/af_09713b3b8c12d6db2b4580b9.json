@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/dfs-all-tree-ancestor-iff.md"}], "id": "af_09713b3b8c12d6db2b4580b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StronglyConnectedLowlink.dfsAll_treeAncestor_iff"}}]}

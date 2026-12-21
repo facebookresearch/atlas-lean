@@ -18,4 +18,4 @@ Let $k$ be an algebraically closed field of characteristic zero and $V$ an $N$-d
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.23, construction of the highest-weight representations and Theorem 5.23.2(i), p. 133, proof p. 134. (not read; unverified)
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.23, construction of the highest-weight representations and Theorem 5.23.2(i), p. 133, proof p. 134.

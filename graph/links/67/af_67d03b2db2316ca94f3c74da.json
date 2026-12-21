@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/finite-binary-sessions/multiparty/multiparty-session-types-projection-of-guarded-r/nodes.md"}], "id": "af_67d03b2db2316ca94f3c74da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SessionTypes.RecGlobalType.Graph.nodes"}}]}

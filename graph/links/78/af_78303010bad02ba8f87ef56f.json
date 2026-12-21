@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/merkle-damg-rd-padding/pad-injective.md"}], "id": "af_78303010bad02ba8f87ef56f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.MerkleDamgardPadding.pad_injective"}}]}

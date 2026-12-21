@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/system-f-erasure-and-closing-environments/close-instantiate.md"}], "id": "af_98d90511eb6b30492c66e582", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.Tm.close_instantiate"}}]}

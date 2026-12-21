@@ -22,4 +22,4 @@ $$
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.22, Proposition 5.22.2 and its proof, p. 133. (not read; unverified)
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.22, Proposition 5.22.2 and its proof, p. 133.

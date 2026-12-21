@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/transformer-recognizers/accepts-3.md"}], "id": "af_0f95e2a86765da35ab391453", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.TransformerRecognizer.MaskedHardAttentionTransformer.Accepts"}}]}

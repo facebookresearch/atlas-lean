@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/dimension/has-dimension-iff-is-greatest.md"}], "id": "af_332bf4b4ef9018c49fe65b5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FunctorFamily.hasDimension_iff_isGreatest"}}]}

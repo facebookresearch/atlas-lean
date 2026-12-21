@@ -13,7 +13,7 @@ Correlated sampling from a shared enumeration makes two table entries drawn from
 
 - [Replicable algorithms with shared randomness](replicable-algorithms-with-shared-seed.md)
 - [Lovász local lemma, general form](../../../../Combinatorics/probabilistic-combinatorics/lovasz-local-lemma-general-finite.md)
-- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 
@@ -21,6 +21,6 @@ Correlated sampling from a shared enumeration makes two table entries drawn from
 
 ## Sources
 
-- R. A. Moser and G. Tardos, "A Constructive Proof of the General Lovasz Local Lemma", Journal of the ACM, 2010. (not read; unverified)
+- R. A. Moser and G. Tardos, "A Constructive Proof of the General Lovasz Local Lemma", Journal of the ACM, 2010.
 - T. Holenstein, "Parallel Repetition: Simplifications and the No-Signaling Case", Theory of Computing, 2009.
 - R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell, "Reproducibility in Learning", Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing (STOC), 2022.

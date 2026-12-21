@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fields-electromagnetism/electromagnetic-fields-and-waves/ohm-s-law-for-a-uniform-conductor/conductance-zero-left.md"}], "id": "af_6861c8b716b805415b1142fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.UniformOhmicBar.conductance_zero_left"}}]}

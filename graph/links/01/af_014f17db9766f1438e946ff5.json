@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/pareto-tail/integrable-pareto-pdfreal.md"}], "id": "af_014f17db9766f1438e946ff5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.integrable_paretoPDFReal"}}]}

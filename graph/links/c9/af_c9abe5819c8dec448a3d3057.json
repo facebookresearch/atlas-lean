@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/erasure-adapter-to-the-existing-system-f-scoped/erase-syntax-ty-subst.md"}], "id": "af_c9abe5819c8dec448a3d3057", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Tm.eraseSyntax_tySubst"}}]}

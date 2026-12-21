@@ -24,4 +24,4 @@ Attach the generation of the symmetric tensors in an algebra by the operators $\
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.18, Theorem 5.18.2 and Lemma 5.18.3, pp. 123–124. (not read; unverified)
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.18, Theorem 5.18.2 and Lemma 5.18.3, pp. 123–124.

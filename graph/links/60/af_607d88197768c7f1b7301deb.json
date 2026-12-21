@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/adversary-output-condition/norm-inner-le-of-ne.md"}], "id": "af_607d88197768c7f1b7301deb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AdversaryOutputCondition.norm_inner_le_of_ne"}}]}

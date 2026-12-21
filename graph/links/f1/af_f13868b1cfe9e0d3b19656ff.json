@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/ramsey-theory/finite-progression-colorings/forces-progression.md"}], "id": "af_f13868b1cfe9e0d3b19656ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.VanDerWaerdenQuantitative.ForcesProgression"}}]}

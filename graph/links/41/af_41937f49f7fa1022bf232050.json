@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/subgroups-of-linear-groups/invariant-inner-products-and-compact-linear-grou/mem-isometry-units-iff.md"}], "id": "af_41937f49f7fa1022bf232050", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.mem_isometryUnits_iff"}}]}

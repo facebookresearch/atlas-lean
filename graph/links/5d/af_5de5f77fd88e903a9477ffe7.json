@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/with-final-states-is-net-iff.md"}], "id": "af_5de5f77fd88e903a9477ffe7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.OneCounterAutomaton.withFinalStates_isNet_iff"}}]}

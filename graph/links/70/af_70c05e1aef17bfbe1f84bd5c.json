@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/isotropic-constant-of-log-concave-laws/is-log-concave-density-indicator-const.md"}], "id": "af_70c05e1aef17bfbe1f84bd5c", "object": [{"location": {"declaration": "MathlibExt.Probability.ThinShell.isLogConcaveDensity_indicator_const"}}]}

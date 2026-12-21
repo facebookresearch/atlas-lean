@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/sift-down-comparisons-le-heap-height.md"}], "id": "af_84fba039841f7e384ec516f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.siftDown_comparisons_le_heapHeight"}}]}
