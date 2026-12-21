@@ -26,6 +26,7 @@ More precisely, $m$ and $C$ are the mean and covariance of the probability measu
 
 ## Proof depends on
 
+- [Multivariate Tweedie score and denoiser identity](../../../ComputerScience/machine-learning/diffusion-and-flow-generative-models/score-matching-and-tweedie/multivariate-tweedie-score-denoiser-identity.md)
 - [The heat kernel is positive](../heat-equation/heat-kernel-pos.md)
 - [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
@@ -49,4 +50,6 @@ A good expansion links:
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=121), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.2.4, (3.2.20)–(3.2.24), printed pp. 111–112, for the Euclidean Gaussian heat kernel $K_t$ with diffusivity $k$ and the convolution formula for the heat evolution of an initial function. The main result is derived here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=121), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.2.4, (3.2.20)–(3.2.24), printed pp. 111–112, for the Euclidean Gaussian heat kernel $K_t$ with diffusivity $k$ and the convolution formula for the heat evolution of an initial function.
+
+- B. Efron, *Tweedie’s formula and selection bias*, J. Amer. Statist. Assoc. 106 (2011), 1602–1614, §2, (2.4)–(2.8), gives the scalar posterior mean and variance identities, allowing priors with atoms. C. Meng, Y. Song, W. Li and S. Ermon, *Estimating High Order Gradients of the Data Distribution by Denoising*, NeurIPS 2021, (4), p. 3 and Theorem 1, (9), p. 4 of arXiv:2111.04726v1, gives the multivariate identities for a prior density. Subtracting the outer product of the mean gives the covariance identity. The affine-hull recovery for finite measures, the rank invariance and the example distinguishing supports are derived here.
