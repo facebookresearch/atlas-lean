@@ -262,7 +262,7 @@ private lemma ae_holderEvent {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   have hae :=
     kolmogorov_ae_holder_on_dyadics_of_isKolmogorovProcess
       (X := fun t : ℝ => X (scaledTime H t)) (μ := P) (α := q - 1)
-      (β := p) (M := M * H.rpow q) (by linarith) hscaled
+      (β := p) (M := M * H.rpow q) hscaled
       (γ : ℝ) hγlt (by exact_mod_cast hγ)
   filter_upwards [hae] with ω hω
   obtain ⟨C, hCpos, hC⟩ := hω
