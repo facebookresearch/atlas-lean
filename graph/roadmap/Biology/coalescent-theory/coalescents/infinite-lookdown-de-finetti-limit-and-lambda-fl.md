@@ -11,6 +11,14 @@ Fix a finite measure $\Lambda$ on $[0, 1]$ and a compact metric type space $E$, 
 
 The limits have jumps when $\Lambda \ne \Lambda(\{0\}) \delta_0$, so the continuity (C-tightness) argument of the Kingman case, [the finite-type lookdown directing process](../../population-genetics/diffusion-theory/fleming-viot-processes/lookdown-directing-process-is-the-finite-type-fl.md), is not reused without a version that allows jumps.
 
+## Depends on
+
+- [The Λ-coalescent on the natural numbers](../multiple-merger-coalescents/speed-of-coming-down-from-infinity/lambda-coalescent-on-n-as-a-time-indexed-cadlag.md)
+
+## Proof depends on
+
+- [de Finetti's theorem for exchangeable sequences in a standard Borel space](../../../Probability/foundations/exchangeable-sequences/de-finetti-theorem-for-exchangeable-sequences-in.md)
+
 ## Expansion
 
 Split the programme into separately stated results, each with hypotheses fixed from a source:

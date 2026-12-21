@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/iterated-log/iterated-log-zero-right.md"}], "id": "af_ba25be46da11470b564af851", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.iteratedLog_zero_right"}}]}

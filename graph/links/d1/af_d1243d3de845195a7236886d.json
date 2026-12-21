@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/models-of-the-untyped-lambda-calculus/denote-eq-of-beta.md"}], "id": "af_d1243d3de845195a7236886d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculus.LocallyNameless.Untyped.GraphModel.denote_eq_of_beta"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/ideal-hom/quotient-hom-of-annihilator-mk.md"}], "id": "af_2fa8f11a08c1a255989f481b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.quotientHomOfAnnihilator_mk"}}]}

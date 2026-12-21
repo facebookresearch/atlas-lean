@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/ideal-sheaves-closed-subschemes-and-divisors/reduced-induced-closed-subschemes/range-image.md"}], "id": "af_aa40970c0ebd64984490935c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Hom.range_imageι"}}]}

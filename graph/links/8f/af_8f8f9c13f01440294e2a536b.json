@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/self-avoiding-walks/walk-count/of-fn-vertex-at.md"}], "id": "af_8f8f9c13f01440294e2a536b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Combinatorics.HoneycombSAW.ofFn_vertexAt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/lie-and-topological-representations/right-lie-modules-and-negative-left-actions/to-left-lie.md"}], "id": "af_7132cb0789b6a28723ffaa25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RightLieModuleCat.toLeft_lie"}}]}

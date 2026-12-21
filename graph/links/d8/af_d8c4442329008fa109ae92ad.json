@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/hankel-operators/norm-hankel-operator-le.md"}], "id": "af_d8c4442329008fa109ae92ad", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HankelOperator.norm_hankelOperator_le"}}]}

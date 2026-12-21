@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/set-integral-process-succ.md"}], "id": "af_d08e64fa1eebbfe0755cabe4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SizeDependentSplitting.setIntegral_process_succ"}}]}

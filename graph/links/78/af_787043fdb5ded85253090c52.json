@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/multi-strain-diffusive-sis-model/positive-initial-data.md"}], "id": "af_787043fdb5ded85253090c52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MultiStrainDiffusiveSISThresholdWanted.PositiveInitialData"}}]}

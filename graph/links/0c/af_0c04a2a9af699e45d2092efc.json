@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/two-stage-private-state/equilibrium-value.md"}], "id": "af_0c04a2a9af699e45d2092efc", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.TwoStagePrivateState.equilibrium_value"}}]}

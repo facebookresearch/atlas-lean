@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rabin-cryptosystem/two-mul-card-gcd-mem-eq-totient.md"}], "id": "af_9153f4c1367ebc419703431f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Rabin.two_mul_card_gcd_mem_eq_totient"}}]}

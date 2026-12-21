@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/price-of-anarchy/is-price-of-anarchy-le.md"}], "id": "af_fff46f3e81d29e5216286dea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NoRegretDynamics.IsSmooth.isPriceOfAnarchy_le"}}]}

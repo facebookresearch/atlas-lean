@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/sorting-fibers-for-shuffle-composition/strict-mono-sorted-label-graph.md"}], "id": "af_33b0ff32482dee9a8651b03e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.strictMono_sortedLabelGraph"}}]}

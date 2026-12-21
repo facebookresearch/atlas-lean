@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/automatic-sequences/dumont-thomas-numeration/dt-word-succ.md"}], "id": "af_76251d5c69f129d42cc0f92b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.dtWord_succ"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/aberrant-splicing-detection/holm-adjusted.md"}], "id": "af_2561365c0df8bbbbccaa700f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.IntronJaccardWanted.holmAdjusted"}}]}

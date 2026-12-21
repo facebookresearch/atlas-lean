@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/dinur-s-gap-amplification/minimum-violation-fraction.md"}], "id": "af_709f89bdf076be675e162415", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DinurGraphPowering.minimumViolationFraction"}}]}

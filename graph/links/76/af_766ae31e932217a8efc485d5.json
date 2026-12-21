@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-processes/coalescence-and-consensus-limit-laws/holding-tail.md"}], "id": "af_766ae31e932217a8efc485d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectedConfiguration.holdingTail"}}]}

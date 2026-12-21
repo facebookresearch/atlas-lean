@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/coalescing-brownian-paths/interior-mean-of-branch-means.md"}], "id": "af_8f021771a07745cb3814d35c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.CoalescingBrownian.Drivers.interior_mean_of_branch_means"}}]}

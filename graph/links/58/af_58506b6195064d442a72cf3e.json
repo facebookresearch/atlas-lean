@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/cherry-and-pitchfork-statistics-of-ranked-trees/joint-count.md"}], "id": "af_58506b6195064d442a72cf3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries.jointCount"}}]}

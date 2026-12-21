@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/graph-limits/exists-cut-norm-sub-partition-average-le.md"}], "id": "af_fcc62d448bac1724e241701b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.GraphLimits.exists_cutNorm_sub_partitionAverage_le"}}]}

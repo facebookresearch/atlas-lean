@@ -12,4 +12,4 @@ Each gcd here is the positive generator of the subgroup of $\mathbb Z$ generated
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§IV.6.1, Definition IV.5 and the following paragraph, p. 266](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§IV.6.1, Definition IV.5 and the following paragraph, p. 266](https://ac.cs.princeton.edu/home/AC.pdf). The page adds the hypothesis that $E$ has at least two elements, without which the gcd is $0$ and $E$ has no period, and the description of the spans as the positive divisors of $p$, which follows from the definition.

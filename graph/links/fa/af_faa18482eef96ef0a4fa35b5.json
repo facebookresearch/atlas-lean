@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/hom-of-components/hom-of-components-comp.md"}], "id": "af_faa18482eef96ef0a4fa35b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.homOfComponents_comp"}}]}

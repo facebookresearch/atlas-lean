@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/metric-embeddings/johnson-lindenstrauss.md"}], "id": "af_07a40ea9ad8d4b5d2e67f9b6", "object": [{"location": {"declaration": "MathlibExt.Geometry.Euclidean.JohnsonLindenstraussWanted.johnson_lindenstrauss"}}]}

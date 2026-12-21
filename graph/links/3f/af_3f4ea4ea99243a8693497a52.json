@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-winding-separates/osp-singleton-orbit-edges-not-even-degre.md"}], "id": "af_3f4ea4ea99243a8693497a52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.osp_singleton_orbitEdges_not_even_degree"}}]}

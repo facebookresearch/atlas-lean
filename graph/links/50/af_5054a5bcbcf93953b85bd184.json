@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/thermal-runaway-and-combustion-acoustics/is-reactive-jump-zero-iff.md"}], "id": "af_5054a5bcbcf93953b85bd184", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionAcoustics.isReactiveJump_zero_iff"}}]}

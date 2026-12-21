@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/exponential-sums/partial-sums-of-quadratic-characters/character-sum-threshold.md"}], "id": "af_f0675b41498b5c4c6b8ad902", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.CharacterSumThresholdErdosProblem981Wanted.characterSumThreshold"}}]}

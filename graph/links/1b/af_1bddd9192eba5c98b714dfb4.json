@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/is-empty-b-iff.md"}], "id": "af_1bddd9192eba5c98b714dfb4", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.isEmptyB_iff"}}]}

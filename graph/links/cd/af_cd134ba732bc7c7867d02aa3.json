@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/clausen-functions/antitone-on-lobachevsky.md"}], "id": "af_cd134ba732bc7c7867d02aa3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.antitoneOn_lobachevsky"}}]}

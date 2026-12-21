@@ -17,7 +17,7 @@ This sharpens the undecidability of general HyperCTL* satisfiability. The $\exis
 
 ## Expansion
 
-HyperCTL* subsumes HyperLTL as a syntactic fragment, and satisfiability of HyperLTL is undecidable for formulas with a $\forall\exists$ trace quantifier prefix (Finkbeiner and Hahn), which the source says gives the result (proof of Theorem 4.8). A HyperLTL model is a set of traces while a HyperCTL* model is a tree, and not every set of traces is the path set of a tree, so the transfer needs one more step; a good expansion adds a page showing that the $\forall\exists$ HyperLTL satisfiability problem remains undecidable over the path sets of trees (for instance by checking that the models built in Finkbeiner and Hahn's reduction can be taken to be such path sets).
+- Prove that satisfiability of HyperLTL formulas with a $\forall\exists$ trace quantifier prefix is undecidable even when models are restricted to the path sets of trees in which every node has a child (not covered in Coenen, Finkbeiner, Hahn and Hofmann (2019), proof of Theorem 4.8).
 
 ## Sources
 

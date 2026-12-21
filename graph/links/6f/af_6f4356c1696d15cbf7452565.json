@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/tail-separation-of-null-sequences-in-the-supremum-norm.md"}], "id": "af_6f4356c1696d15cbf7452565", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "ZeroAtInftyContinuousMap.isClosed_range_toBCF", "relation": "variant"}]}}}

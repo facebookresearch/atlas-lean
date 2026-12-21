@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/mission-resource-ledgers-and-burn-costs/norm-net-velocity-change-le-burn-cost.md"}], "id": "af_cf42b0023a1fe70b79eaaae7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MissionLedger.norm_netVelocityChange_le_burnCost"}}]}

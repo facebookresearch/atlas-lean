@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/well-structured-transition-systems/can-cover.md"}], "id": "af_48941f8fcbc76564a035d4cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.WSTS.CanCover"}}]}

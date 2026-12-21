@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-proof-complexity/haken-s-lower-bound-for-the-pigeonhole-principle.md"}], "id": "af_45c71f0966c97ab63a6f7751", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Pigeonhole.exists_exponential_resolution_lower_bound"}}]}

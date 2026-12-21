@@ -1,10 +1,10 @@
 # Complement of an abelian subvariety
 
 Let $A$ be an [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a
-perfect field $k$, $B$ an [abelian subvariety](../../quotient-by-an-abelian-subvariety.md) of $A$
+perfect field $k$, $B$ an [abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md) of $A$
 with inclusion $\imath \colon B \hookrightarrow A$, and $L$ an ample invertible sheaf on $A$. Let
 $\phi_L \colon A \to A^\vee$ and $\imath^\vee \colon A^\vee \to B^\vee$ be the homomorphisms of the
-[dual abelian variety](../../dual-abelian-variety.md) (its items 2 and 3), and let
+[dual abelian variety](../../rigidity-line-bundles-and-duality/dual-abelian-variety.md) (its items 2 and 3), and let
 
 $$B' = \bigl(\operatorname{Ker}(\imath^\vee \circ \phi_L)^0\bigr)_{\mathrm{red}}$$
 
@@ -35,15 +35,15 @@ hence finite, so $s$ is an isogeny.
 
 Milne compares the construction with the orthogonal complement $W^\perp$ of a subspace $W$ for a
 positive definite form, the kernel of $V \to V^\vee \to W^\vee$: a
-[polarization](../../polarization.md) such as $\phi_L$ plays the part of the form (Remark 10.2).
+[polarization](../../rigidity-line-bundles-and-duality/polarization.md) such as $\phi_L$ plays the part of the form (Remark 10.2).
 
 ## Depends on
 
 - [Abelian Scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
-- [Quotient of an abelian variety by an abelian subvariety](../../quotient-by-an-abelian-subvariety.md),
+- [Quotient of an abelian variety by an abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
-- [Dual abelian variety](../../dual-abelian-variety.md), for $A^\vee$, $\phi_L$ and $\imath^\vee$
+- [Dual abelian variety](../../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $A^\vee$, $\phi_L$ and $\imath^\vee$
 - [Isogeny of abelian schemes](../is-isogeny.md), for isogenies
 
 ## Proof depends on
@@ -54,10 +54,10 @@ positive definite form, the kernel of $V \to V^\vee \to W^\vee$: a
   for $\dim B' \ge \dim A - \dim B$
 - [$\phi_L$ on an abelian subvariety](phi-l-on-an-abelian-subvariety.md), for the finiteness of the
   kernel of $\imath^\vee \circ \phi_L \circ \imath$
-- [Dual abelian variety](../../dual-abelian-variety.md), for $\dim B^\vee = \dim B$ (its item 1)
+- [Dual abelian variety](../../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $\dim B^\vee = \dim B$ (its item 1)
 - [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), for a surjective homomorphism
   as proper and flat (its item 1)
-- [Finite morphisms are the proper locally quasi-finite morphisms](../../../schemes-and-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md),
+- [Finite morphisms are the proper locally quasi-finite morphisms](../../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md),
   for the finiteness of $s$
 
 ## Sources
