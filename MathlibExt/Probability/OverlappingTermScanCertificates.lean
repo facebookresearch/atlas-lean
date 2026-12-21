@@ -17,7 +17,7 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Computational Problem 2.33 and Theorem 2.34, pp. 29–30. Vadhan assigns an input to its
-first satisfied term to avoid duplicate counting. Here the order itself is optimized for expected
+first satisfied term to avoid duplicate counting. Here the order itself is optimized for weighted
 inspection cost, with arbitrary overlap.
 -/
 
@@ -35,9 +35,9 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 satisfied DNF clause. Here a prefix is summarized by its set of inspected tests. -/
 def live (A : Finset I) (E : K → Finset I) (S : Finset K) := A \ S.biUnion E
 
-/-- **Expected work of a fixed order.** Each term charges its inspection cost only on
+/-- **Weighted work of a fixed order.** Each term charges its inspection cost only on
 inputs still unresolved, then removes the inputs it covers. The total is a weighted sum;
-for unit total population weight it is the expected work, including inputs with no match.
+for nonnegative weights with total 1 it is the expected work, including inputs with no match.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Computational Problem 2.33 and Theorem 2.34, pp. 29–30. The source tests whether a term
