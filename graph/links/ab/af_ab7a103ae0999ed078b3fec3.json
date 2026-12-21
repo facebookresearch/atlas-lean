@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/paired-vertex-cuts/ordinary-edge.md"}], "id": "af_ab7a103ae0999ed078b3fec3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Complexity.NPComplete.PairedMinCut.OrdinaryEdge"}}]}

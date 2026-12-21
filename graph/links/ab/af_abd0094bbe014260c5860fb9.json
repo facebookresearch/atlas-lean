@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/stable-matching-mechanisms-and-incentives/is-truthful-dominant-for-woman.md"}], "id": "af_abd0094bbe014260c5860fb9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.StableMechanism.IsTruthfulDominantForWoman"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/h1-norm-sq.md"}], "id": "af_82afbc7b8938ce308ce45d25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.NonlocalCahnHilliardNutrient.h1NormSq"}}]}

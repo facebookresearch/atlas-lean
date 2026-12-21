@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/continuous-map/cstar-module.md"}], "id": "af_a66c0626e1a05a885ef3ca4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.ContinuousMap.cstarModule"}}]}

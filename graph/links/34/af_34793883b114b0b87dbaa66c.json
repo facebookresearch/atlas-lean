@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/ranking-and-retrieval-evaluation/bm25-term-scoring/bm25-term-score.md"}], "id": "af_34793883b114b0b87dbaa66c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.bm25TermScore"}}]}

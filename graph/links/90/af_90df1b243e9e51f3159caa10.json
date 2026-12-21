@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/social-cost.md"}], "id": "af_90df1b243e9e51f3159caa10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NoRegretDynamics.socialCost"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/bounded-hom/comp-non-unital-star-alg-hom.md"}], "id": "af_32439266b5f3c89e9ff6be82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BoundedContinuousFunction.compNonUnitalStarAlgHom"}}]}

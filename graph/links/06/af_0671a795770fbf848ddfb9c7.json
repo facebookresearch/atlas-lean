@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/causal-ar-1-moving-average-representation/ar1-ma-partial-recursion.md"}], "id": "af_0671a795770fbf848ddfb9c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.TimeSeries.AR1MovingAverage.ar1MA_partial_recursion"}}]}

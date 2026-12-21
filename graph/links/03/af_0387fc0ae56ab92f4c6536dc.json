@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/0-cfa-control-flow-analysis/mem-subterms-self.md"}], "id": "af_0387fc0ae56ab92f4c6536dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.ZeroCFA.Tm.mem_subterms_self"}}]}

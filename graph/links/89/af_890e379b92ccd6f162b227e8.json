@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/continuous-cohomology/discrete-topological-representations-from-group/res-comp.md"}], "id": "af_890e379b92ccd6f162b227e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.DiscreteAbelianAction.resComp"}}]}

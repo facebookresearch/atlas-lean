@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/words-morphisms-and-patterns/subword-histories/scalar-mul.md"}], "id": "af_022ddd589df3e9afa95b9e26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SubwordHistoryWanted.scalarMul"}}]}

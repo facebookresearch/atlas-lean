@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/reduced-splitting-trees/integral-plane-likelihood.md"}], "id": "af_36a4ba4f308edc33b23ada0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ReducedSplitting.integral_planeLikelihood"}}]}

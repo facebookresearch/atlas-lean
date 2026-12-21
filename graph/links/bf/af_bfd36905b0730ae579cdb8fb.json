@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/petersson-inner-product-and-l-functions/petersson-inner-product/petersson-integrand.md"}], "id": "af_bfd36905b0730ae579cdb8fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CuspForm.peterssonIntegrand"}}]}

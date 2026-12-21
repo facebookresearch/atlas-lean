@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/counting-temporal-logics/binary-encoding.md"}], "id": "af_83d58364264f784422b30d7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCTL.binaryEncoding"}}]}

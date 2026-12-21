@@ -10,7 +10,7 @@ In each case the indicated paths and cycles contain all the vertices and edges o
 
 ## Depends on
 
-- [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md), taking the subgraph traced by a cycle.
+- [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycle-covers/cycle.md), taking the subgraph traced by a cycle.
 
 ## Proof depends on
 

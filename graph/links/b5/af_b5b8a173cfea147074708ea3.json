@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/replication-in-the-multi-period-binomial-model/rn-prob.md"}], "id": "af_b5b8a173cfea147074708ea3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.BinomialReplication.rnProb"}}]}

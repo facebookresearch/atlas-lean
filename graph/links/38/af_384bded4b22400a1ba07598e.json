@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/permutation-wordle/perm-wordle-next-guess-apply-order-embed.md"}], "id": "af_384bded4b22400a1ba07598e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.permWordleNextGuess_apply_orderEmbedding"}}]}

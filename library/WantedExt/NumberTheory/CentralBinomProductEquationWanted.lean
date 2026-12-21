@@ -1,0 +1,114 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Data.Nat.Prime.Defs
+public import MathlibExt.NumberTheory.CentralBinomProductEquationLeTen
+public import MathlibExt.NumberTheory.CentralBinomProductEquationOne
+public import MathlibExt.NumberTheory.CentralBinomProductEquationSmall
+public import MathlibExt.NumberTheory.CentralBinomProductEquationSubOne
+public import MathlibExt.NumberTheory.CentralBinomProductEquationSubTwo
+public import MathlibExt.NumberTheory.CentralBinomProductInequality
+public import MathlibExt.NumberTheory.CentralBinomProductEquationCentralBinomAddNeCentralBinomMulChooseSubThree
+
+/-!
+# Solvability of `C(2k, k) = C(2a, a) C(x + 2b, b)`
+
+Statements from Meaghan Allen, *Solvability of
+$\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*, INTEGERS 26 (2026), Article A26
+(arXiv 2406.10404). Throughout, `k = a + b` is substituted, `C(2k, k)` is
+`Nat.centralBinom`, and the prime-factor lemmas quoted from Hanson, Shanta-Shorey and
+Nair-Shorey are stated for `∏_{i<m} (n + i) = n (n+1) ⋯ (n+m-1)`.
+-/
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+open Finset
+
+/-- **Allen's theorem on central binomial products.** Let $x$ and $b$ be positive integers and
+let $a$ be a nonnegative integer. Then $\binom{2(a+b)}{a+b} = \binom{2a}{a}\binom{x+2b}{b}$ if
+and only if $x = 1$ and $a = 1$.
+
+Source: Meaghan Allen, *Solvability of $\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*,
+INTEGERS 26 (2026), Article A26, Theorem 1 (`integers-2026-A26-thm-1`). -/
+public theorem_wanted centralBinom_add_eq_centralBinom_mul_choose_iff (x a b : ℕ) (hx : 0 < x)
+    (hb : 0 < b) :
+    (a + b).centralBinom = a.centralBinom * (x + 2 * b).choose b ↔ x = 1 ∧ a = 1
+
+/-- **Hanson's theorem on a prime factor above $3m/2$ in consecutive integers.** Let $m$ and $n$
+be natural numbers with $0 < m < n$. The product $n(n+1)\cdots(n+m-1)$ has a prime divisor $p$
+with $p > 3m/2$ if and only if $(n, m)$ is none of the pairs $(3, 2)$, $(8, 2)$ and $(6, 5)$
+(the products $3 \cdot 4$, $8 \cdot 9$ and $6 \cdot 7 \cdot 8 \cdot 9 \cdot 10$).
+
+Source: Meaghan Allen, *Solvability of $\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*,
+INTEGERS 26 (2026), Article A26, Lemma 5 (`integers-2026-A26-lem-5`), quoting Hanson. -/
+public theorem_wanted exists_prime_dvd_prod_consecutive_gt_three_halves_iff (n m : ℕ)
+    (hm : 0 < m) (hmn : m < n) :
+    (∃ p, p.Prime ∧ p ∣ ∏ i ∈ range m, (n + i) ∧ 3 * m < 2 * p) ↔
+      (n, m) ≠ (3, 2) ∧ (n, m) ≠ (8, 2) ∧ (n, m) ≠ (6, 5)
+
+/-- **Central binomial products with $a \ge b \ge 3$.** Let $x$, $a$, $b$ be natural numbers with
+$x \ge 1$ and $3 \le b \le a$. Then $\binom{2(a+b)}{a+b} \ne \binom{2a}{a}\binom{x+2b}{b}$.
+
+Source: Meaghan Allen, *Solvability of $\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*,
+INTEGERS 26 (2026), Article A26, Lemma 7 (`integers-2026-A26-lem-7`). -/
+public theorem_wanted centralBinom_add_ne_of_half_le_of_three_le (x a b : ℕ) (hx : 0 < x)
+    (hab : a + b ≤ 2 * a) (hb : 3 ≤ b) :
+    (a + b).centralBinom ≠ a.centralBinom * (x + 2 * b).choose b
+
+/-- **A prime factor above $9m/5$ in a product of consecutive integers.** Let $m$ and $n$ be
+natural numbers with $2 < m < n$ and $n + m \ge 150$. Then the product $n(n+1)\cdots(n+m-1)$ has
+a prime divisor $p$ with $p > 9m/5$.
+
+Source: Meaghan Allen, *Solvability of $\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*,
+INTEGERS 26 (2026), Article A26, Lemma 9 (`integers-2026-A26-lem-9`), quoting Shanta and
+Shorey. -/
+public theorem_wanted exists_prime_dvd_prod_consecutive_gt_nine_fifths (n m : ℕ) (hm : 2 < m)
+    (hmn : m < n) (h150 : 150 ≤ n + m) :
+    ∃ p, p.Prime ∧ p ∣ ∏ i ∈ range m, (n + i) ∧ 9 * m < 5 * p
+
+/-- **A prime factor above $4.42m$ in a product of consecutive integers.** Let $m$ and $n$ be
+natural numbers with $m > 3$, $n > 4m$ and $n + m \ge 150$. Then the product
+$n(n+1)\cdots(n+m-1)$ has a prime divisor $p$ with $p > 4.42\,m$.
+
+Source: Meaghan Allen, *Solvability of $\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*,
+INTEGERS 26 (2026), Article A26, Lemma 10 (`integers-2026-A26-lem-10`), quoting Nair and
+Shorey. -/
+public theorem_wanted exists_prime_dvd_prod_consecutive_gt_four_point_four_two (n m : ℕ)
+    (hm : 3 < m) (hmn : 4 * m < n) (h150 : 150 ≤ n + m) :
+    ∃ p, p.Prime ∧ p ∣ ∏ i ∈ range m, (n + i) ∧ 442 * m < 100 * p
+
+/-- **No large solutions of the central binomial product equation with a dominant central factor.**
+For natural numbers $a$, $b$, $x$ with $b \ge 1$, $x \ge 2$, $a + b \ge 150$ and
+$a \ge \frac{171}{121} x$, we have
+$\binom{2(a+b)}{a+b} \ne \binom{2a}{a}\binom{x+2b}{b}$.
+
+Source: Meaghan Allen, *Solvability of $\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*,
+INTEGERS 26 (2026), Article A26, Lemma 12 (`integers-2026-A26-lem-12`). -/
+public theorem_wanted centralBinom_add_ne_of_large_a (x a b : ℕ) (hx : 2 ≤ x) (hb : 0 < b)
+    (hk : 150 ≤ a + b) (ha : 171 * x ≤ 121 * a) :
+    (a + b).centralBinom ≠ a.centralBinom * (x + 2 * b).choose b
+
+/-- **No large solutions of the central binomial product equation with shift at least two.**
+For natural numbers $a$, $b$, $x$ with $a \ge 1$, $b \ge 1$, $x \ge 2$ and $a + b \ge 150$, we have
+$\binom{2(a+b)}{a+b} \ne \binom{2a}{a}\binom{x+2b}{b}$.
+
+Source: Meaghan Allen, *Solvability of $\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*,
+INTEGERS 26 (2026), Article A26, Proposition 3 (`integers-2026-A26-prop-3`). -/
+public theorem_wanted centralBinom_add_ne_of_two_le_of_large (x a b : ℕ) (hx : 2 ≤ x)
+    (ha : 0 < a) (hb : 0 < b) (hk : 150 ≤ a + b) :
+    (a + b).centralBinom ≠ a.centralBinom * (x + 2 * b).choose b
+
+end
+
+end MetaMathlibExt

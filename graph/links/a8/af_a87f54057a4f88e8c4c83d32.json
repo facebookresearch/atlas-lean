@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/bounded-interval.md"}], "id": "af_a87f54057a4f88e8c4c83d32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.DatalogMTL.BoundedInterval"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/is-self-adjoint-sandwich-covariance.md"}], "id": "af_3050606dfadd6489064a58af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.GEE.isSelfAdjoint_sandwichCovariance"}}]}

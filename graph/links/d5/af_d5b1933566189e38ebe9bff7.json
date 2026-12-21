@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/graphic-matroid/bridge-in-iff.md"}], "id": "af_d5b1933566189e38ebe9bff7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GraphicMatroid.bridgeIn_iff"}}]}

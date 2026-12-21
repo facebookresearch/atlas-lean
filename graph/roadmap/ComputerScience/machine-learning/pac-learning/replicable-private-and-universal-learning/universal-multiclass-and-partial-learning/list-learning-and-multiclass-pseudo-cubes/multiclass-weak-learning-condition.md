@@ -16,7 +16,7 @@ The condition says that whenever the label lies in the list, $h$ beats a uniform
 
 ## Depends on
 
-- [The realizable distribution family](../../../occam-bound-for-consistent-learners/realizable-family.md)
+- [The realizable distribution family](../../../sample-complexity-dimensions-compression-and-occam-bounds/occam-bound-for-consistent-learners/realizable-family.md)
 
 ## Sources
 

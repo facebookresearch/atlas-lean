@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/merge-cost-accounting/merge-cost-eq-weighted-path-length.md"}], "id": "af_e6b3bc1dafe1c7fa76e452f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.MergeTree.mergeCost_eq_weightedPathLength"}}]}

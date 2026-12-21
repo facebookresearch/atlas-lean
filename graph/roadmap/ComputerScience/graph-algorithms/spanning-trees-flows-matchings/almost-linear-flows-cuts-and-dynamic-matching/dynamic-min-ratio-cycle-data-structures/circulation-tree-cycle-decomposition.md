@@ -16,7 +16,7 @@ The difference $\mathbf{\Delta} - \sum_{e \notin T}\mathbf{\Delta}_e\boldsymbol{
 
 ## Proof depends on
 
-- [Oriented incidence matrix of a multigraph](../../../../../GraphTheory/algebraic-graph-theory/part-01/oriented-incidence-matrices/oriented-incidence.md)
+- [Oriented incidence matrix of a multigraph](../../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/oriented-incidence-matrices/oriented-incidence.md)
 
 ## Sources
 

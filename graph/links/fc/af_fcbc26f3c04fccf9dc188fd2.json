@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/b-chi-automata-for-a-fragment-of-linear-temporal/to-ltl.md"}], "id": "af_fcbc26f3c04fccf9dc188fd2", "object": [{"location": {"declaration": "Cslib.LTL.PropFormula.toLTL"}}]}

@@ -18,3 +18,6 @@ Linear temporal logics extended with percentage operators or with function terms
 - [Finitary not](finitary-not.md)
 - [Satisfiable In iff not valid In not](satisfiable-in-iff-not-valid-in-not.md)
 - [Finitary Satisfiable In iff not finitary Valid In not](finitary-satisfiable-in-iff-not-finitary.md)
+- [GOTO programs with increment, reset, and equality jumps](goto-programs.md)
+- [A TSL formula forces equality on encoded numerals](tsl-uninterpreted-numerals.md)
+- [Universal GOTO halting reduces to TSL satisfiability over uninterpreted symbols](goto-totality-to-tsl-sat.md)

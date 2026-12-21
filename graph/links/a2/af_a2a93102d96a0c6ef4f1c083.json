@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/yao-s-minimax-principle/yao-minimax.md"}], "id": "af_a2a93102d96a0c6ef4f1c083", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Computability.YaoMinimax.yao_minimax"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torus-actions/torus-attracting-order-models/correspondence-map.md"}], "id": "af_5973787fa4a0b17f6d767ead", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TorusAttractingOrderModels.correspondenceMap"}}]}

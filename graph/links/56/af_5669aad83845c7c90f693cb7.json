@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/continuous-cohomology/continuous-first-galois-cohomology/eq-continuous-h1-of-forall-mem-iff.md"}], "id": "af_5669aad83845c7c90f693cb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "groupCohomology.eq_continuousH1_of_forall_mem_iff"}}]}

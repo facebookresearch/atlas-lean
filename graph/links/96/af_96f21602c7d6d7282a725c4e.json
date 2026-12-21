@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/stabilized-general-linear-groups-and-matrix-comm/prod-semiring-equiv-eq-prod-equiv.md"}], "id": "af_96f21602c7d6d7282a725c4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.prodSemiringEquiv_eq_prodEquiv"}}]}

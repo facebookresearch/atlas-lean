@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/testing-hardy-weinberg-equilibrium/hwe-prob.md"}], "id": "af_1bf703d16a128d96b51c5d86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.PearsonLimit.hweProb"}}]}

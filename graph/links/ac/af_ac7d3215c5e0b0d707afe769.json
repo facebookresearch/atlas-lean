@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/conditional-expectation-and-conditioning/cond-exp-bayes-density.md"}], "id": "af_ac7d3215c5e0b0d707afe769", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.condExp_bayes_density"}}]}

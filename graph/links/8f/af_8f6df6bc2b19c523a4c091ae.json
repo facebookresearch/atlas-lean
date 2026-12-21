@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/sets-functions-relations/tuple-shell-rank/exists-injective-tuple-polynomial-bound.md"}], "id": "af_8f6df6bc2b19c523a4c091ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.exists_injective_tuple_polynomial_bound"}}]}
