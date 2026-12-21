@@ -23,9 +23,7 @@ each between zero and one, without requiring their sum to be one. Pay $c$ per un
 reserved, regardless of delivery, and the square of any unmet requirement. Excess
 output is discarded. The last term is the loss when both sources are absent.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares a
-choice with alternatives. The two-source reservation model is specified here. -/
+Source: specified here; the two-source reservation model is not taken from a source. -/
 def bill (p c u x y : ℝ) :=
   c * (x + y) + u * ((1 - x) ^ 2 + (1 - y) ^ 2) + (p - u) * (max 0 (1 - x - y)) ^ 2 + (1 - p - u)
 
@@ -38,9 +36,7 @@ laws. If total reservations must instead equal one, compare to the same unrestri
 law-aware benchmark. Only the equal half-orders minimize worst regret. This value
 is strictly higher, and now only the upper single-source mass attains it.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, uses unilateral
-comparisons. The dependence-robust purchases and binding laws are derived here. -/
+Source: derived here, the dependence-robust purchases and the binding laws. -/
 theorem robust (p c l h : ℝ) (pl : 0 < l) (lh : l < h) (hi : h ^ 2 ≤ p) (sum : p + h ^ 2 ≤ 1)
     (fee : c ∈ Set.Ioo 0 (l ^ 2)) :
     let I := Set.Icc (0 : ℝ) 1; let U := Set.Icc (l ^ 2) (h ^ 2); let X := 1 - c / (2 * l * h)
