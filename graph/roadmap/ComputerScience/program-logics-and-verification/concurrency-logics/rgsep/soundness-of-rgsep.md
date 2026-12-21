@@ -16,14 +16,27 @@ The theorem holds for every partial commutative cancellative monoid of heaps and
 
 ## Proof depends on
 
+
 - [RGSep proof rules](rgsep-proof-rules.md)
 - [Semantic validity of RGSep judgments](semantic-validity-of-rgsep-judgments.md)
 - [Operational semantics of RGSep programs over structured states](operational-semantics-of-rgsep-programs.md)
 - [RGSep assertions over local and shared state](rgsep-assertions-over-local-and-shared-state.md)
+- [Locality of RGSep reductions under a local frame](locality-of-rgsep-reductions.md)
+- [Monotonicity of RGSep reductions in the rely](rgsep-reductions-rely-monotonicity.md)
+- [Monotonicity of the RGSep guarantee predicate](rgsep-guarantee-monotonicity.md)
 
 ## Expansion
 
-The proof is by induction on derivations, one case per rule. Its prerequisites are lemmas about the operational semantics that have no pages: locality of reductions (a run from $(l_1 \uplus l', s)$ either restricts to a run from $(l_1, s)$ with $l'$ framed off, or the run from $(l_1, s)$ faults) and monotonicity of reductions in the rely; monotonicity of the guarantee predicate in the state, the rely and the guarantee; the decomposition of runs of primitive commands and atomic blocks into environment steps around one program step; the parallel decomposition, by which guarantees of $C_1$ under $R \cup G_2$ and of $C_2$ under $R \cup G_1$ give the guarantee $G_1 \cup G_2$ of $C_1 \parallel C_2$ under $R$ and runs of the composition project to runs of the components; two lemmas on sequential composition; the equivalence of $C$ and $C \parallel \mathbf{skip}$; and the fact that every derivable judgment $C\ \mathbf{sat}\ (p, \mathcal{R}, \mathcal{G}, q)$ has a derivable stronger specification with a stable precondition $p'$ implied by $p$ and a stable postcondition $q'$ implying $q$. The case Prim uses validity of the primitive triple and that environment steps do not touch the local heap; Atom uses uniform precision of the annotation to identify the oracle's split with the one obtained under the judgment's interpretation; Frame is derived from Par and Skip; Loop uses its stability premise for the zero-iteration case. The thesis reports that the rules, the semantics and these lemmas and theorems are formalized in Isabelle/HOL.
+Soundness is proved by induction on derivations, with one case per rule. The proof prerequisites include [locality under a local frame](locality-of-rgsep-reductions.md), [monotonicity of nonfaulting reachability in the rely](rgsep-reductions-rely-monotonicity.md), and [monotonicity of the guarantee predicate under framing, rely restriction, and guarantee enlargement](rgsep-guarantee-monotonicity.md).
+
+The remaining operational prerequisites are:
+
+- The classification of runs of primitive commands and atomic blocks: environment steps alone, or environment steps around a single program step, with a faulting step ending the run.
+- Both parts of parallel decomposition: component guarantees $G_1$ under $R\cup G_2$ and $G_2$ under $R\cup G_1$ yield guarantee $G_1\cup G_2$ for $C_1\parallel C_2$ under $R$, and runs of the composition project to runs of its components.
+- The two sequential composition lemmas and the operational equivalence of $C$ and $C\parallel\mathbf{skip}$.
+- Strengthening to stable assertions: from a derivable $C\ \mathbf{sat}\ (p,\mathcal{R},\mathcal{G},q)$, obtain a derivable judgment for the same command, rely, and guarantee with a precondition $p'$ and postcondition $q'$ stable under $\mathcal{R}$, such that $p$ implies $p'$ and $q'$ implies $q$.
+
+In the rule-by-rule argument, Prim uses validity of the primitive separation-logic triple and preservation of the local heap by environment steps. Atom uses uniform precision to identify the oracle’s split with the split witnessed under the judgment’s interpretation. Frame follows from Par and Skip using the equivalence with parallel skip. Loop uses its explicit stability premise for the zero-iteration case. Section 3.3, footnote 2 of the thesis reports the Isabelle/HOL mechanization of the rules, semantics, lemmas, and theorems.
 
 ## Sources
 
