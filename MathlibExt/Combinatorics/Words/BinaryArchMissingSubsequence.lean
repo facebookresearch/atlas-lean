@@ -22,8 +22,12 @@ containing both letters. The stored natural number is the initial run length min
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.10, subsequences and the binary alphabet, pp. 77–79,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This uses the binary
-subsequence relation discussed in the source. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>, for the
+definition of subsequence. This block is an arch over $\{0,1\}$ in the sense of
+L. Barker, P. Fleischmann, K. Harwardt, F. Manea and D. Nowotka,
+*Scattered factor-universality of words*, DLT 2020 (arXiv:2003.04629), Definition 6, which
+credits the arch factorisation to J.-J. Hébrard, *An algorithm for distinguishing efficiently
+bit-strings by their subsequences*, Theoret. Comput. Sci. 82 (1991) (not read; unverified). -/
 def block (p : Bool × Nat) := List.replicate (p.2+1) (!p.1) ++ [p.1]
 
 /-- **Every finite binary word has a complete-block decomposition and a monochromatic tail.**
@@ -32,8 +36,12 @@ finishes a complete block and leaves an empty tail. The empty tail has no prefer
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.10, subsequences and the binary alphabet, pp. 77–79,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This finite
-decomposition is used here to exhibit a missing subsequence. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>, for the
+definition of subsequence. The decomposition is the arch factorisation of
+L. Barker, P. Fleischmann, K. Harwardt, F. Manea and D. Nowotka,
+*Scattered factor-universality of words*, DLT 2020 (arXiv:2003.04629), Definition 6, credited
+there to J.-J. Hébrard, *An algorithm for distinguishing efficiently bit-strings by their
+subsequences*, Theoret. Comput. Sci. 82 (1991) (not read; unverified). -/
 theorem decompose (w : List Bool) :
     ∃ (ps : List (Bool × Nat)) (k : Nat) (b : Bool),
       w=ps.flatMap block ++ List.replicate k b := by
@@ -56,9 +64,12 @@ prevents embedding the final letter. This includes a word consisting solely of i
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.10, subsequences and the binary alphabet, pp. 77–79,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The source studies
-binary subsequences. This gives the instance-specific universality threshold and a shortest
-counterexample rather than a language closure proof. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>, for the
+definition of subsequence. That a word with $k$ arches contains every word of length $k$, and
+that the arches' last letters followed by a letter missing from the rest give an absent
+subsequence, are in L. Barker, P. Fleischmann, K. Harwardt, F. Manea and D. Nowotka,
+*Scattered factor-universality of words*, DLT 2020 (arXiv:2003.04629), Remark 7 and the proof
+of Proposition 12. -/
 theorem missing (ps : List (Bool × Nat)) (r : Nat) (b : Bool) :
     let w := ps.flatMap block ++ List.replicate r b
     (∀ v : List Bool, v.length≤ps.length → v.Sublist w) ∧ ¬(ps.map Prod.fst++[!b]).Sublist w := by
