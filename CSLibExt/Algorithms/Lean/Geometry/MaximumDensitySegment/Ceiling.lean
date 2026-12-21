@@ -35,8 +35,9 @@ start. This checks an upper bound, not input validity: strictly positive item wi
 needed to identify geometric starts with earlier indices. On valid inputs with no legal
 slices every threshold passes. No lower-chain pruning or tie selection is used.
 
-Source: threshold reformulation proved here for Chung and Lu's width-bounded density,
-[§1, p. 1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
+Source: threshold reformulation proved here for Chung and Lu's width-bounded density, [§1, p.
+1](https://arxiv.org/pdf/cs/0311020v1#page=1). Reference: K.-M. Chung and H.-I. Lu, *An Optimal
+Algorithm for the Maximum-Density Segment Problem*, arXiv:cs/0311020v1 (2003). -/
 def ceiling (xs : List (ℚ × ℚ)) (L U t : ℚ) : Bool :=
   let pts := prefixes xs
   pts.all fun r =>
@@ -74,7 +75,8 @@ private theorem atEnd (pts : List Point) (L U t : ℚ) (r : Point) :
 positive item widths it accepts a rational threshold exactly when the density of every
 legal original slice is at most that threshold. With no legal slices any threshold passes.
 
-Source: proved here from the ratio objective in Chung and Lu,
+Source: proved here from the ratio objective in K.-M. Chung and H.-I. Lu, *An Optimal Algorithm
+for the Maximum-Density Segment Problem*, arXiv:cs/0311020v1 (2003),
 [§1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
 theorem ceiling_iff (xs : List (ℚ × ℚ)) (pos : ∀ u ∈ xs, 0 < u.2) (L U t : ℚ) :
     ceiling xs L U t = true ↔ ∀ i j, Legal xs L U i j → density xs i j ≤ t := by
@@ -93,8 +95,9 @@ theorem ceiling_iff (xs : List (ℚ × ℚ)) (pos : ∀ u ∈ xs, 0 < u.2) (L U 
 slice and a passing upper-bound check at that slice's density certify global optimality
 without reproducing the range queries. Any strictly smaller ceiling fails.
 
-Source: consequence proved here for the maximum-density segment of Chung and Lu,
-[§1, p. 1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
+Source: consequence proved here for the maximum-density segment of K.-M. Chung and H.-I. Lu, *An
+Optimal Algorithm for the Maximum-Density Segment Problem*, arXiv:cs/0311020v1 (2003), [§1, p.
+1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
 theorem least_ceiling {xs : List (ℚ × ℚ)} {L U v : ℚ} {i j : ℕ}
     (ret : solve xs L U = some (i, j, v)) : IsLeast {t | ceiling xs L U t = true} v := by
   obtain ⟨valid,spec⟩ := solve_spec xs L U

@@ -29,8 +29,9 @@ positive widths `u,v,w` and signed rises `a,b,c`, if the first slope is at least
 second, the slope of the last two displacements together is no greater than the larger
 of the slope of all three and the slope of the last one. Equality permits pruning a tie.
 
-Source: derived from the adjacent-density comparisons in Chung and Lu,
-[§1, equation (1), p. 2](https://arxiv.org/pdf/cs/0311020v1#page=2). -/
+Source: derived from the adjacent-density comparisons in K.-M. Chung and H.-I. Lu, *An Optimal
+Algorithm for the Maximum-Density Segment Problem*, arXiv:cs/0311020v1 (2003), [§1, equation
+(1), p. 2](https://arxiv.org/pdf/cs/0311020v1#page=2). -/
 theorem middle_le_max {u v w a b c : K} (hu : 0 < u) (hv : 0 < v) (hw : 0 < w)
     (turn : b * u ≤ a * v) :
     (b+c)/(v+w) ≤ max ((a+b+c)/(u+v+w)) (c/w) := by

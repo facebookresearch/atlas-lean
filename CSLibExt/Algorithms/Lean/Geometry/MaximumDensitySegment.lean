@@ -98,7 +98,9 @@ private theorem strict_prefix (xs : List (ℚ × ℚ)) (pos : ∀ u ∈ xs, 0 < 
 /-- **Eligible prefix pairs are exactly legal original slices.** Positive item widths
 make later indices have strictly larger horizontal coordinates, excluding empty slices.
 
-Source: prefix representation of Chung and Lu, [§1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
+Source: prefix representation of K.-M. Chung and H.-I. Lu, *An Optimal Algorithm for the
+Maximum-Density Segment Problem*, arXiv:cs/0311020v1 (2003),
+[§1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
 theorem eligible_iff_legal (xs : List (ℚ × ℚ)) (pos : ∀ u ∈ xs, 0 < u.2) (L U : ℚ)
     {i j : ℕ} (ni : i ≤ xs.length) (nj : j ≤ xs.length) :
     Eligible L U (pointAt xs j) (pointAt xs i) ↔ Legal xs L U i j := by
@@ -116,7 +118,8 @@ theorem eligible_iff_legal (xs : List (ℚ × ℚ)) (pos : ∀ u ∈ xs, 0 < u.2
 /-- **The prefix chord has the literal slice density.** Its rise and width are precisely
 the corresponding sums of the input items between the two boundaries.
 
-Source: Chung and Lu, [§1, p. 1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
+Source: K.-M. Chung and H.-I. Lu, *An Optimal Algorithm for the Maximum-Density Segment
+Problem*, arXiv:cs/0311020v1 (2003), [§1, p. 1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
 theorem slope_eq_density (xs : List (ℚ × ℚ)) {i j} (ij : i ≤ j) :
     slope (pointAt xs i) (pointAt xs j) = density xs i j := by
   obtain ⟨w,v⟩ := Prod.mk.inj (displacement xs ij); unfold slope density; rw [w,v]
@@ -126,8 +129,10 @@ rational pairs, with signed profits and strictly positive widths. Reject a nonpo
 item width. Otherwise return `none` precisely when no nonempty segment meets both bounds;
 the option distinguishes infeasibility from a legitimate zero or negative optimum.
 
-Source: the optimization problem in Chung and Lu, [§1, pp. 1–2](https://arxiv.org/pdf/cs/0311020v1#page=1).
-The balanced range-index solver here does not assert their linear time bound. -/
+Source: the optimization problem in K.-M. Chung and H.-I. Lu, *An Optimal Algorithm for the
+Maximum-Density Segment Problem*, arXiv:cs/0311020v1 (2003), [§1, pp.
+1–2](https://arxiv.org/pdf/cs/0311020v1#page=1). The balanced range-index solver here does not
+assert their linear time bound. -/
 def solve (xs : List (ℚ × ℚ)) (L U : ℚ) : Option (ℕ × ℕ × ℚ) :=
   if ∀ u ∈ xs, 0 < u.2 then
     let pts := prefixes xs; let T := prepare (Nat.log2 pts.length+1) pts
@@ -139,8 +144,9 @@ widths, acceptance is equivalent to existence of a feasible pair of original end
 Every returned triple names a legal segment, gives its exact density, and dominates
 every legal segment, without assuming any particular rule for breaking ties.
 
-Source: exact specification of the width-bounded maximum-density problem in Chung and
-Lu, [§1, p. 1](https://arxiv.org/pdf/cs/0311020v1#page=1); range-query proof given here. -/
+Source: exact specification of the width-bounded maximum-density problem in K.-M. Chung and
+H.-I. Lu, *An Optimal Algorithm for the Maximum-Density Segment Problem*, arXiv:cs/0311020v1
+(2003), [§1, p. 1](https://arxiv.org/pdf/cs/0311020v1#page=1); range-query proof given here. -/
 theorem solve_spec (xs : List (ℚ × ℚ)) (L U : ℚ) :
     ((solve xs L U).isSome ↔ (∀ u ∈ xs, 0 < u.2) ∧ ∃ i j, Legal xs L U i j) ∧
     ∀ i j v, solve xs L U = some (i,j,v) → Legal xs L U i j ∧ density xs i j = v ∧

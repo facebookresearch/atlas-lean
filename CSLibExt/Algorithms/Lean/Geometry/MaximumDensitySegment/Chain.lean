@@ -29,7 +29,9 @@ namespace Cslib.Algorithms.Lean.MaximumDensitySegment
 /-- **Slope between two labeled prefixes.** The index does not enter the arithmetic;
 it travels with the point so a geometric optimum can yield original segment endpoints.
 
-Source: Chung and Lu, [§1, pp. 1–2](https://arxiv.org/pdf/cs/0311020v1#page=1), on prefix sums and density. -/
+Source: K.-M. Chung and H.-I. Lu, *An Optimal Algorithm for the Maximum-Density Segment
+Problem*, arXiv:cs/0311020v1 (2003), [§1, pp. 1–2](https://arxiv.org/pdf/cs/0311020v1#page=1),
+on prefix sums and density. -/
 @[expose] def slope (a b : Point) := (b.y-a.y)/(b.x-a.x)
 
 private def popMiddle (a b c : Point) := a.x < b.x ∧ b.x < c.x ∧
@@ -77,8 +79,10 @@ private theorem push_spec (a : Point) : ∀ l, Represents (a::l) (push a l)
 stack insertion removes non-increasing turns by cross multiplication, with no rounding
 or division. Its retained points always belong to the input, even when there are ties.
 
-Source: chain filter derived here for the prefix densities of Chung and Lu,
-[§1, equation (1)](https://arxiv.org/pdf/cs/0311020v1#page=2); this is not their linear-time algorithm. -/
+Source: chain filter derived here for the prefix densities of K.-M. Chung and H.-I. Lu, *An
+Optimal Algorithm for the Maximum-Density Segment Problem*, arXiv:cs/0311020v1 (2003), [§1,
+equation (1)](https://arxiv.org/pdf/cs/0311020v1#page=2); this is not their linear-time
+algorithm. -/
 def chain : List Point → List Point
   | [] => []
   | a::l => push a (chain l)
@@ -87,8 +91,9 @@ def chain : List Point → List Point
 start is dominated by a retained original start (not necessarily by the same one for
 different targets). The target need not itself occur among the starts.
 
-Source: uniform geometric pruning proved here using the adjacent-density comparison in
-Chung and Lu, [§1, equation (1), p. 2](https://arxiv.org/pdf/cs/0311020v1#page=2). -/
+Source: uniform geometric pruning proved here using the adjacent-density comparison in K.-M.
+Chung and H.-I. Lu, *An Optimal Algorithm for the Maximum-Density Segment Problem*,
+arXiv:cs/0311020v1 (2003), [§1, equation (1), p. 2](https://arxiv.org/pdf/cs/0311020v1#page=2). -/
 theorem chain_spec (l : List Point) : chain l ⊆ l ∧ ∀ r : Point, (∀ p ∈ l, p.x < r.x) →
     ∀ p ∈ l, ∃ q ∈ chain l, slope p r ≤ slope q r := by
   induction l with
@@ -150,7 +155,8 @@ The retained coordinates are precisely the reverse of the existing lower-hull ou
 this reflected plane. The segment solver also keeps the original endpoint identities.
 
 Source: the scan of Andrew (1979), as formalized by `Geometry.lowerHull`; its labeled
-specialization here serves the maximum-density problem of Chung and Lu,
+specialization here serves the maximum-density problem of K.-M. Chung and H.-I. Lu, *An Optimal
+Algorithm for the Maximum-Density Segment Problem*, arXiv:cs/0311020v1 (2003),
 [§1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
 theorem chain_lowerHull (l : List Point) (sorted : l.Pairwise (fun p q => p.x < q.x)) :
     (chain l).map (fun p => (-p.x,p.y)) =

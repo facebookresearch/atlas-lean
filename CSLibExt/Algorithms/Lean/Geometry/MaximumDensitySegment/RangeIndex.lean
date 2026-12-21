@@ -27,8 +27,9 @@ namespace Cslib.Algorithms.Lean.MaximumDensitySegment
 /-- **A start in the legal horizontal window.** Strict positive separation excludes empty
 segments even if the user supplies a lower width bound of zero.
 
-Source: positive widths and inclusive bounds of Chung and Lu,
-[§1, p. 1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
+Source: positive widths and inclusive bounds of K.-M. Chung and H.-I. Lu, *An Optimal Algorithm
+for the Maximum-Density Segment Problem*, arXiv:cs/0311020v1 (2003), [§1, p.
+1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
 @[expose] def Eligible (L U : ℚ) (r p : Point) := 0 < r.x-p.x ∧ L ≤ r.x-p.x ∧ r.x-p.x ≤ U
 
 private instance (L U : ℚ) (r p : Point) : Decidable (Eligible L U r p) :=
@@ -38,16 +39,21 @@ private instance (L U : ℚ) (r p : Point) : Decidable (Eligible L U r p) :=
 chain, and leaves retain all remaining starts. The query theorem applies to the index
 built from the supplied points by `prepare`.
 
-Source: block implementation given here for the bounded problem of Chung and Lu,
+Source: block implementation given here for the bounded problem of K.-M. Chung and H.-I. Lu, *An
+Optimal Algorithm for the Maximum-Density Segment Problem*, arXiv:cs/0311020v1 (2003),
 [§1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
 inductive Index where
   /-- **Unsplit block**, filtered directly at query time.
 
-Source: implementation here for Chung and Lu, [§1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
+Source: implementation here for K.-M. Chung and H.-I. Lu, *An Optimal Algorithm for the
+Maximum-Density Segment Problem*, arXiv:cs/0311020v1 (2003),
+[§1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
   | leaf (points : List Point)
   /-- **Split block**, storing its leftmost and rightmost coordinates and reusable chain.
 
-Source: implementation here for Chung and Lu, [§1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
+Source: implementation here for K.-M. Chung and H.-I. Lu, *An Optimal Algorithm for the
+Maximum-Density Segment Problem*, arXiv:cs/0311020v1 (2003),
+[§1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
   | fork (lo hi : ℚ) (retained : List Point) (left right : Index)
 
 private def extent (p : Point) : List Point → ℚ × ℚ
@@ -68,8 +74,9 @@ private theorem contains (p : Point) (l : List Point) : ∀ q ∈ p::l,
 the supplied depth, stopping early on singletons. Depth zero is a useful unpruned
 baseline. Any depth yields the same optimal density, with possibly different witnesses.
 
-Source: range-index construction given here for the model of Chung and Lu,
-[§1, p. 1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
+Source: range-index construction given here for the model of K.-M. Chung and H.-I. Lu, *An
+Optimal Algorithm for the Maximum-Density Segment Problem*, arXiv:cs/0311020v1 (2003), [§1, p.
+1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
 def prepare : ℕ → List Point → Index
   | 0,l => .leaf l
   | _+1,[] => .leaf []
@@ -84,8 +91,9 @@ list need not contain every eligible start. For an index built by `prepare` it i
 best one whenever any exists. An arbitrary `Index.fork` need not store correct bounds or
 retained points; the query does not validate these caches.
 
-Source: geometric range query derived here for Chung and Lu,
-[§1, pp. 1–2](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
+Source: geometric range query derived here for K.-M. Chung and H.-I. Lu, *An Optimal Algorithm
+for the Maximum-Density Segment Problem*, arXiv:cs/0311020v1 (2003), [§1, pp.
+1–2](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
 def Index.query (L U : ℚ) (r : Point) : Index → List Point
   | .leaf l => l.filter (fun p => decide (Eligible L U r p))
   | .fork lo hi hull left right =>
@@ -104,7 +112,8 @@ private theorem leaf_spec (L U : ℚ) (r : Point) (l : List Point) :
 start. Every original eligible start has a returned eligible competitor with at least
 its slope to the target. The statement holds separately for every new window.
 
-Source: proved here for the inclusive-width optimization of Chung and Lu,
+Source: proved here for the inclusive-width optimization of K.-M. Chung and H.-I. Lu, *An
+Optimal Algorithm for the Maximum-Density Segment Problem*, arXiv:cs/0311020v1 (2003),
 [§1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
 theorem query_spec (L U : ℚ) (r : Point) (d : ℕ) (l : List Point) :
     let ans := (prepare d l).query L U r
