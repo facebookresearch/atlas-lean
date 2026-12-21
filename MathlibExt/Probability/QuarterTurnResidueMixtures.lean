@@ -27,13 +27,14 @@ open Complex Polynomial Finset
 
 private abbrev pilot (p : ℝ) : ℂ := ⟨1-p,p⟩
 
-/-- **A signed count-residue reading with a hidden coin bias on either side of one half.**
-Draw one bias for the whole panel and toss its coin independently $4k+1$ times. Score
-one for a success count divisible by four, minus one at residue two, and zero otherwise.
-The real part of $(1-p+ip)^{4k+1}$ is the expected score for bias $p$. Reflecting the
-bias to $1-p$ replaces that real part by the imaginary part: the single-flip factor
-is then $i$ times its conjugate. On the supplied lower-half grid, $a,b$ are respectively
-the weights at each site and its reflection. The two contributions are pooled.
+/-- **A weighted residue reading on a lower-half grid.**
+For a finite set $S$, weights $a,b$ and $k$, the sum over $p\in S$ of $a(p)$ times the real part
+and $b(p)$ times the imaginary part of $(1-p+ip)^{4k+1}$.
+
+Motivation, not formalized here: for a coin of bias $p$ tossed $4k+1$ times, scoring one for a
+success count divisible by four, minus one at residue two and zero otherwise, the real part is the
+expected score, and reflecting the bias to $1-p$ gives the imaginary part. The module does not
+prove these identities; the definitions and the theorem concern the complex powers only.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan studies independent repetitions of a random experiment. This
@@ -82,13 +83,12 @@ private theorem separate (S : Finset ℝ) (f c : ℝ → ℂ) (upper : ∀ i ∈
     rw [eq,evalG j hj]; ring)] at poly
   simpa only [self,evalG i hi,mul_zero,add_zero,mul_one] using poly
 
-/-- **One scalar residue survey on sizes one modulo four separates both sides of a bias grid.**
-Let $S$ be a finite set strictly between zero and one half. Two possible mixing laws
-are supported on the union of this grid and its reflections about one half; zero weights
-allow sites missing from either law. Use the signed difference of frequencies of count
-residues zero and two, not the whole count distribution. Agreement on panel sizes
-$4k+1$ for $0≤k<2|S|$ forces equality of *each* direct weight and each reflected weight.
-No report gives their individual frequencies. The linear inverse permits signed weights.
+/-- **One residue reading on exponents one modulo four separates both sides of a grid.**
+Let $S$ be a finite set strictly between zero and one half, and let $a,b$ and $A,B$ be two pairs
+of weights on $S$ (for the sites and their reflections about one half); zero weights allow sites
+missing from either pair. Agreement of `reading` on all $k$ with $0≤k<2|S|$ forces
+equality of *each* direct weight and each reflected weight. The linear inverse permits signed
+weights.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan treats independent coin repetitions. The finite schedule
