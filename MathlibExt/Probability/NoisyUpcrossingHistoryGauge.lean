@@ -23,10 +23,13 @@ probabilities. The marked-edge detector and its all-horizon ambiguity are derive
 namespace MathlibExt.Probability.NoisyUpcrossingHistoryGauge
 
 /-- **Unnormalized positive-state mass after a gap and a noisy upcrossing report.**
-The previous weighted state has total $t$ and positive mass $z$. With stationary
-positive mass $p$ and persistence eigenvalue $s$, a gap of $n$ transitions relaxes
-positive mass toward $pt$. A zero-to-one step then reports with probability $f+g$;
-all other steps report with probability $f$. Return total and positive masses.
+For arbitrary real $p$, $s$, $f$, $g$ this is an algebraic update of a pair of weights. The
+previous weighted state has total $t$ and positive mass $z$. A gap of $n$ transitions replaces
+the positive mass by $pt+s^n(z-pt)$. A zero-to-one step then carries the weight $f+g$, and every
+other step the weight $f$. The result is the new total and positive mass. Read
+probabilistically, when the input mass is valid, $p$, $p(1-s)$, $(1-p)(1-s)$, $f$ and $f+g$ lie
+in $[0,1]$, and the reports are conditionally independent given the walk: $p$ is the stationary
+positive mass, $s$ the persistence eigenvalue, and $f+g$ and $f$ the report probabilities.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, walk transition matrices, p. 36. Vadhan describes propagation by transition matrices.
@@ -36,9 +39,12 @@ def hit (p s f g : ℝ) (n : ℕ) (v : ℝ × ℝ) : ℝ × ℝ :=
   let extra := g*(v.1-z)*(p*(1-s))
   (f*v.1+extra,f*(p*v.1+s*(z-p*v.1))+extra)
 
-/-- **Joint probability of positive reports at specified edge gaps.** Start at the
-stationary law and apply one noisy edge inspection after each indicated number of
-uninspected transitions. Empty gaps between observations mean consecutive edges.
+/-- **Joint weight of positive reports at specified edge gaps.** Start from the weights
+$(1,p)$ and apply `hit` after each indicated number of uninspected transitions; the result is
+the total weight. The parameters are arbitrary reals, so this is an algebraic weight. Read
+probabilistically, under the conditions stated for `hit`, the start is the stationary law and
+the result is the joint probability of positive reports at those edges. Empty gaps between
+observations mean consecutive edges.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, walk transition matrices, p. 36. Vadhan models walks with a transition matrix. The joint
