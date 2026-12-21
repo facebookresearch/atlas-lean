@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/relative-annihilator/mul-mem-right-annihilator-modulo-right.md"}], "id": "af_39a34cfc0e612c1cecd44e1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ClosedStarIdeal.mul_mem_rightAnnihilatorModulo_right"}}]}

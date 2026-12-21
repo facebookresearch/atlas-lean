@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/complex-integral-equiv-symm-apply.md"}], "id": "af_5b59c5700433d52e3922e2d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.complexIntegralEquiv_symm_apply"}}]}

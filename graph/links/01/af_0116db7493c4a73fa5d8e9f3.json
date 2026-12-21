@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/set-automata/initial-configuration.md"}], "id": "af_0116db7493c4a73fa5d8e9f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SetAutomaton.initialConfiguration"}}]}

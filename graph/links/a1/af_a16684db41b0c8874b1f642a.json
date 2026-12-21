@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/continued-fractions-expansions/part-01/continued-fractions-of-laurent-series/poly-to-laurent-inv-add.md"}], "id": "af_a16684db41b0c8874b1f642a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.polyToLaurentInv_add"}}]}

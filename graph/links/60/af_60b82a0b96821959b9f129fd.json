@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/microcrypt-and-quantum-one-wayness/event-prob.md"}], "id": "af_60b82a0b96821959b9f129fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.OneWayPuzzleWanted.QuantumProcedure.eventProb"}}]}

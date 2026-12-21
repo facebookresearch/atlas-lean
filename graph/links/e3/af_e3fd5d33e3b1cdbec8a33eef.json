@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/ray-class-groups/to-principal-ideal-eq-iff-exists-integra.md"}], "id": "af_e3fd5d33e3b1cdbec8a33eef", "object": [{"location": {"declaration": "NumberField.Modulus.toPrincipalIdeal_eq_iff_exists_integralUnit_mul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/ordered-insertion-and-insertion-sort/isort.md"}], "id": "af_d44bad5845836ee753dfd437", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Specs.Sorting.isort"}}]}

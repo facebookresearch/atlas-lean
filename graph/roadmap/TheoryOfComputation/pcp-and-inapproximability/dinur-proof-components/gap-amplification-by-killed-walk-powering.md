@@ -14,8 +14,8 @@ Fix a labelling of $G^t$ and define a labelling of $G$ by plurality of opinions.
 
 ## Proof depends on
 
-- [Expander mixing lemma](../../../GraphTheory/graph-families-and-operations/expander-graphs/expander-mixing-lemma.md)
-- [Hitting property of expander walks](../../../GraphTheory/graph-families-and-operations/expander-graphs/hitting-property-of-expander-walks.md)
+- [Expander mixing lemma](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/expander-mixing-lemma.md)
+- [Hitting property of expander walks](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/hitting-property-of-expander-walks.md)
 
 ## Sources
 

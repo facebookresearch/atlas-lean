@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/trace-class-and-traces/basis-trace-rank-one.md"}], "id": "af_4f56493d56fceed0d40870e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HilbertBasis.basisTrace_rankOne"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/regulatory-and-signalling-circuits/genetic-toggle-switch/roots-subset.md"}], "id": "af_e67ffe7128f0adcb0d51b135", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ToggleSwitch.roots_subset"}}]}

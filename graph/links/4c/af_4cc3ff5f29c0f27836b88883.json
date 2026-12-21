@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/amount-of-substance-and-molar-mass/amount-of-substance-add.md"}], "id": "af_4cc3ff5f29c0f27836b88883", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Amounts.amountOfSubstance_add"}}]}

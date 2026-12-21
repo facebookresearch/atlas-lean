@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/extract-min-eq-none-iff.md"}], "id": "af_cfaf22b40b3d5fa18572cfa3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MinHeap.extractMin_eq_none_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/direct-sums-of-operators/spectrum-prod-map.md"}], "id": "af_de6cb33c4e85971d0064859c", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Operator.DirectSumOperators.spectrum_prodMap"}}]}

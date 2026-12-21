@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sidon-sets-difference-sets/difference-set-multiplier-conjecture/mask.md"}], "id": "af_8fd3fbf9810594a8eec9b05b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.DifferenceSetMultiplierConjecture.Koelsch.mask"}}]}

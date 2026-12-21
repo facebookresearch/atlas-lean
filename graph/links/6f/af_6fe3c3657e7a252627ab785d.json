@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/incident-minima-of-spanning-trees/edge-weight-sum.md"}], "id": "af_6fe3c3657e7a252627ab785d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.edgeWeightSum"}}]}

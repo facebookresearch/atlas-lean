@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/zeros-of-random-sign-polynomials/disc-root-count.md"}], "id": "af_de654e95dff9d69a3a084f2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.AMR22Problem4015Wanted.discRootCount"}}]}

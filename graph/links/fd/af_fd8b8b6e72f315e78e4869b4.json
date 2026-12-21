@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-the-precomputation-composed-with-the/full-tm.md"}], "id": "af_fd8b8b6e72f315e78e4869b4", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Precompute.fullTM"}}]}

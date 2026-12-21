@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/covering-spaces-and-quotient-coverings/is-covering-map-proj.md"}], "id": "af_c0f9ef4f7535b86bd9f8b7ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniversalCover.isCoveringMap_proj"}}]}

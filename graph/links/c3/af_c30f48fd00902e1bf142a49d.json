@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/shared-gaussian-scores-for-matched-views/is-mstep.md"}], "id": "af_c30f48fd00902e1bf142a49d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.SharedGaussianScores.Model.IsMStep"}}]}
