@@ -26,9 +26,9 @@ one, stopping is strictly better for a remaining sum below one and ties at one. 
 terminal suffix the optimum is its all-failure probability times its odds sum; the suffix
 is the whole sequence or crosses one for the first time. Empty horizons are included.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, sets up independent coordinates of a finite
-product law. The last-success stopping policy for unequal biases is proved here. -/
+Source: F. T. Bruss, *Sum the odds to one and stop*, Ann. Probab. 28 (2000), 1384–1391,
+Theorem 1, gives this stopping rule for stopping on the last success and its optimal value;
+here the indices are reversed. -/
 theorem last_success_odds_threshold (p : ℕ → ℝ) (hp : ∀ i, p i ∈ Set.Ico (0 : ℝ) 1) :
     let Q := fun n => ∏ i ∈ range n, (1-p i)
     let o := fun i => p i/(1-p i); let R := fun n => ∑ i ∈ range n, o i
