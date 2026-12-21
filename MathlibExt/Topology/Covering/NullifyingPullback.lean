@@ -197,9 +197,9 @@ induced fundamental-group map. A pointed path-connected cover kills the map if a
 if it admits a unique map to this component over the base preserving the chosen lift.
 
 Source: Derived here, using Propositions 1.32–1.33, pp. 61–62, of A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, for the null statement posed as an exercise there in §1.B, Exercise 2,
-p. 96 (not read; unverified). -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition, PDF
+dated 26 October 2022, for the null statement posed as an exercise there in §1.B, Exercise 2, p. 96.
+-/
 public theorem least (e : p ⁻¹' {f a}) :
     let z : (TopCat.pullbackCone f p).pt := ⟨(a, e.val), e.property.symm⟩
     let q := (TopCat.pullbackFst f p).hom.comp (ContinuousMap.subtypeVal (pathComponent z))
@@ -242,9 +242,9 @@ source and the target has a contractible cover, the order of the image on fundam
 groups divides the sheet number. Infinite cardinalities here have natural value zero.
 
 Source: Derived here, using Proposition 1.32, p. 61, of A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, for the null statement posed as an exercise there in §1.B, Exercise 2,
-p. 96 (not read; unverified). -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition, PDF
+dated 26 October 2022, for the null statement posed as an exercise there in §1.B, Exercise 2, p. 96.
+-/
 public theorem image_dvd (e : p ⁻¹' {f a}) {V : TopCat.{u}} [PathConnectedSpace V] (r : V ⟶ A)
     (hr : IsCoveringMap r) (v : r ⁻¹' {a}) (hn : (f.hom.comp r.hom).Nullhomotopic) :
     Nat.card (FundamentalGroup.map f.hom a).range ∣ Nat.card (r ⁻¹' {a}) := by
@@ -260,9 +260,9 @@ marked point makes the map nullhomotopic if and only if the image of the induced
 fundamental-group map is finite.
 
 Source: Derived here, using Propositions 1.32–1.33, pp. 61–62, of A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, for the null statement posed as an exercise there in §1.B, Exercise 2,
-p. 96 (not read; unverified). -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition, PDF
+dated 26 October 2022, for the null statement posed as an exercise there in §1.B, Exercise 2, p. 96.
+-/
 public theorem finite_iff [PathConnectedSpace A] (e : p ⁻¹' {f a}) :
     (∃ (V : TopCat.{u}) (_ : PathConnectedSpace V) (r : V ⟶ A), IsCoveringMap r ∧
       Surjective r ∧ Finite (r ⁻¹' {a}) ∧ (f.hom.comp r.hom).Nullhomotopic) ↔
