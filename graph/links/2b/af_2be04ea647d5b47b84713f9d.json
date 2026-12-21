@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/skew-heap/gexp.md"}], "id": "af_2be04ea647d5b47b84713f9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SkewHeap.Gexp"}}]}

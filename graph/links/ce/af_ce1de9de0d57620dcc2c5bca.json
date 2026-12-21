@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/factorization/incoming-condition.md"}], "id": "af_ce1de9de0d57620dcc2c5bca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.StageFactory.incoming_condition"}}]}

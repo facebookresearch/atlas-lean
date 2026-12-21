@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-informatics-and-molecular-design/autonomous-experiment-planning/time-cost-equal-rates.md"}], "id": "af_eaaf95941c4fca9547e74c21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Cheminformatics.SyntheticRouteScore.timeCost_equal_rates"}}]}

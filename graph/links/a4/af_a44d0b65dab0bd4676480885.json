@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/proper-scoring-rules/is-strictly-proper-log-rule.md"}], "id": "af_a44d0b65dab0bd4676480885", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ProperScoring.ERealScoringRule.isStrictlyProper_logRule"}}]}

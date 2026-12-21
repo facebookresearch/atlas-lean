@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/exists-unstable-of-has-fderiv-at.md"}], "id": "af_4ebb7f6b7a6c4012a0c48ea5", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.LinearizedInstability.exists_unstable_of_hasFDerivAt"}}]}

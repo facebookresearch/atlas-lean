@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-05/bump.md"}], "id": "af_5fad4bcefff559b34d03afd0", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitColor.Inv.bump"}}]}

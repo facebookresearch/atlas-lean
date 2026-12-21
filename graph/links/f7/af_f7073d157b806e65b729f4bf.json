@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/determinant-inequalities/hadamard-s-inequality-and-determinant-bounds-for/hadamard-s-determinant-inequality/amgm-eq-iff.md"}], "id": "af_f7073d157b806e65b729f4bf", "object": [{"location": {"declaration": "Matrix.PosSemidef.amgm_eq_iff"}}]}

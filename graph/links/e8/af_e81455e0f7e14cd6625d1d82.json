@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/oeis-a153330/exceptional-occurrences-holds.md"}], "id": "af_e81455e0f7e14cd6625d1d82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA153330Wanted.exceptionalOccurrences_holds"}}]}

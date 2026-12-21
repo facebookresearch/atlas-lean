@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reduced/reduced-hkernel-iso-to-point.md"}], "id": "af_b0a4baa65e1e50dc737e0149", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopPair.HomologyTheoryData.IsExact.reducedHKernelIsoToPoint"}}]}

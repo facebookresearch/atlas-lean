@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/pcp-verifiers-and-local-tests/promise-p.md"}], "id": "af_d8ec2f63da6541e5a86b972f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.BooleanGapTwoCSP.PromiseP"}}]}

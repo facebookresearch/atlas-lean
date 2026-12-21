@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/kleisli-eilenberg-moore/kleisli-to-free-algebra-map-eq-hom-equiv.md"}], "id": "af_bb0622dbc18e4e6933fe95d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.kleisliToFreeAlgebra_map_eq_homEquiv"}}]}

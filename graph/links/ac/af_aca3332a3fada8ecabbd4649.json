@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/operational-semantics-of-imp/declass-cmd.md"}], "id": "af_aca3332a3fada8ecabbd4649", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.DeclassCmd"}}]}

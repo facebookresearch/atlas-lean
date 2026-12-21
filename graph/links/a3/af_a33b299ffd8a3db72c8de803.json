@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/ambiguity-problem-for-context-free-grammars/cases-of-mem-amb-grammar-of-input.md"}], "id": "af_a33b299ffd8a3db72c8de803", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.cases_of_mem_ambGrammar_of_input"}}]}

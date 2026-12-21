@@ -28,4 +28,4 @@
 - [Is RFTLRun](is-rftlrun.md)
 - [Is ONSRun](is-onsrun.md)
 - [Ons regret le](ons-regret-le.md)
-- [Ons regret le hazan](ons-regret-le-hazan.md)
+- [Online Newton Step for exp-concave losses](ons-regret-le-hazan.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/tropical-geometry/is-lower-face.md"}], "id": "af_ee3b4467bd0bf1e857b2fc18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TropicalVarietyWanted.IsLowerFace"}}]}

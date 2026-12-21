@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplex-parameter-minimum/minimum-to-domain-app.md"}], "id": "af_c1081d249382257dec54e195", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategory.ParameterComparison.minimumToDomain_app"}}]}

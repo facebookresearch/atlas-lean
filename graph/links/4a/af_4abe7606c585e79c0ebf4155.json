@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/normalization-of-the-simply-typed-lambda-calculu/eq-of-value-source.md"}], "id": "af_4abe7606c585e79c0ebf4155", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.Steps.eq_of_value_source"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/oracle-algorithms/uniform-of-fintype-map-fst.md"}], "id": "af_9d5babb67cca2b8ec224f5e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.uniformOfFintype_map_fst"}}]}

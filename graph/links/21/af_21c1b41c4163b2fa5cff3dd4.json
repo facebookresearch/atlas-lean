@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/contracts-and-rational-cryptography/team-contracts-with-binary-effort-and-binary-out/is-least-wage.md"}], "id": "af_21c1b41c4163b2fa5cff3dd4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.TeamContracts.Model.isLeast_wage"}}]}

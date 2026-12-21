@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/initial-monomorphisms/minimal-initial-is-initial.md"}], "id": "af_2048dd89266861ed3362c418", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.minimalInitialIsInitial"}}]}

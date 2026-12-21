@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/sheaf-local-ext-scalars/additive-ring-sheaf.md"}], "id": "af_3519ebf4b50ffca731792083", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.SheafLocalExtScalars.additiveRingSheaf"}}]}
