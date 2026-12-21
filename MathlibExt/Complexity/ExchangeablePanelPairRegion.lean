@@ -26,7 +26,7 @@ are exactly the closed interval from $(a(a-1)+2as)/(N(N-1))$ to $(N-1)(a+s)/(N(N
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.31(a–b), pp. 239–240, discusses uniform count layers and
 coordinate restrictions. The endpoint characterizations and the range are proved here. -/
-theorem exchangeable_panel_pair_region {N a : ℕ} (size : 2 ≤ N) (ha : a < N)
+theorem count_law_second_factorial_moment_range {N a : ℕ} (size : 2 ≤ N) (ha : a < N)
     (s : ℝ) (hs : s ∈ Set.Icc 0 1) :
     let m := (a:ℝ)+s; let L := (a:ℝ)*(a-1:ℝ)+2*a*s; let U := ((N:ℝ)-1)*m
     let mass := fun (p : Fin (N+1) → ℝ) => (∀ j,0≤p j) ∧ (∑ j,p j)=1 ∧ (∑ j,p j*j.val)=m
