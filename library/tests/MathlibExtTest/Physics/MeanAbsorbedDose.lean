@@ -73,7 +73,7 @@ private lemma two_parts (a b : ℝ) :
       (mass.real {true} / mass.real Set.univ) *
         meanAbsorbedDose (energy a b {true}) (mass.real {true}) := by
   have hm : IsFiniteMeasure mass := ⟨by norm_num [mass, add_apply, smul_apply]⟩
-  have h := mean_absorbed_dose mass (energy a b) Set.univ MeasurableSet.univ
+  have h := mean_absorbed_dose mass (energy a b) Set.univ
     (by rw [mass_univ]; norm_num) Bool Finset.univ (fun i => {i})
     (fun _ _ => MeasurableSet.of_discrete)
     (by intro i _ j _ hij; exact Set.disjoint_singleton.mpr hij)

@@ -22,12 +22,17 @@ public section
 /-!
 # Schottky shot-noise formula
 
-For nonzero carrier charge and positive arrival rate and memory, a measurable nonnegative
-response supported on `[0,T]`, with integrable response and square and positive DC integral,
+For any real carrier charge `q`, positive arrival rate `r > 0`, and real memory parameter `T`, a
+measurable nonnegative response `g` with integrable response and square and positive DC integral
+on `[0, T]`,
 produces an integrable and square-integrable filtered current. Its mean is `q * r * G` and
 its variance is `q ^ 2 * r * G₂`. Campbell's formula and Mecke's equation give the first and
 second moments. A reflection transports the filter integrals to the memory interval.
 Unit DC gain gives Schottky's formula in terms of equivalent noise bandwidth.
+
+No separate `q ≠ 0`, `0 < T`, or outside-`[0, T]` vanishing assumption on `g` is needed (the
+intensity is already restricted to `[t - T, t]`); `_hg_pos : 0 < ∫ u in Icc 0 T, g u` is
+retained with a leading underscore so the denominator `2 * G ^ 2` of `B` is nonzero.
 
 Sources: G. Last and M. Penrose, *Lectures on the Poisson Process* (21 August 2017),
 Proposition 2.7, Theorem 4.1 and Eq. (4.26); MIT Department of Physics, *Johnson Noise and
@@ -125,9 +130,9 @@ private theorem reflected_integral (t T : ℝ) (f : ℝ → ℝ)
   exact ⟨(hm.integrable_comp hi.aestronglyMeasurable).2 hi,
     hm.integral_comp (measurableEmbedding_subLeft t) f⟩
 
-/-- Independent carriers of charge `q ≠ 0` arrive at rate `r > 0` as a Poisson point process
-on `[t - T, t]`, where `T > 0`. A measurable nonnegative impulse response `g`, supported on
-`[0, T]`, has positive finite DC integral `G` and finite squared integral `G₂`. The filtered
+/-- Independent carriers of real charge `q` arrive at rate `r > 0` as a Poisson point process
+on `[t - T, t]` for real `t, T`. A measurable nonnegative impulse response `g` has positive finite
+DC integral `G` and finite squared integral `G₂` on `[0, T]`. The filtered
 output `X η = q * ∫ s, g (t - s) ∂η` is integrable and square-integrable, with mean `q * r * G`
 and variance `q ^ 2 * r * G₂`. For unit DC gain, its mean is `Ibar = q * r` and its variance is
 `2 * q * Ibar * B`, where `B = G₂ / (2 * G ^ 2)` is the equivalent noise bandwidth.
@@ -135,17 +140,20 @@ and variance `q ^ 2 * r * G₂`. For unit DC gain, its mean is `Ibar = q * r` an
 Integrability and square-integrability of the output are included explicitly to ensure that
 the real-valued expectation and variance represent finite moments.
 
+The MIT guide and Schottky's paper (and Last and Penrose: not read; unverified) assume
+`q ≠ 0`, `T > 0`, and `g` vanishing outside `[0, T]`; the broader statement for arbitrary
+real `q, T` and `g` without outside-`[0, T]` vanishing is derived here.
+
 Sources: G. Last and M. Penrose, *Lectures on the Poisson Process* (21 August 2017),
 Proposition 2.7, Theorem 4.1 and Eq. (4.26); MIT Department of Physics, *Johnson Noise and
 Shot Noise* (Junior Lab guide, 2016–2017), Eq. (16); W. Schottky, *Über spontane
 Stromschwankungen in verschiedenen Elektrizitätsleitern*, Annalen der Physik 362(23),
 541–567 (1918), doi:10.1002/andp.19183622304. -/
-public theorem schottky_shotNoise {q r t T : ℝ} (hq : q ≠ 0) (hr : 0 < r)
-    (hT : 0 < T) (g : ℝ → ℝ) (hg : Measurable g) (hg_nonneg : ∀ u, 0 ≤ g u)
-    (hg_support : ∀ u, u ∉ Icc 0 T → g u = 0)
+public theorem schottky_shotNoise {q r t T : ℝ} (hr : 0 < r)
+    (g : ℝ → ℝ) (hg : Measurable g) (hg_nonneg : ∀ u, 0 ≤ g u)
     (hg_integrable : IntegrableOn g (Icc 0 T))
     (hg_sq_integrable : IntegrableOn (fun u => g u ^ 2) (Icc 0 T))
-    (hg_pos : 0 < ∫ u in Icc 0 T, g u) :
+    (_hg_pos : 0 < ∫ u in Icc 0 T, g u) :
     let μ : Measure ℝ := r.toNNReal • (volume : Measure ℝ).restrict (Icc (t - T) t)
     let P := MathlibExt.Probability.PoissonPointProcess.poissonPointProcess μ
     let X : Measure ℝ → ℝ := fun η => q * ∫ s, g (t - s) ∂η
@@ -158,10 +166,6 @@ public theorem schottky_shotNoise {q r t T : ℝ} (hq : q ≠ 0) (hr : 0 < r)
     variance X P = q ^ 2 * r * G₂ ∧
     (G = 1 → (∫ η, X η ∂P) = Ibar ∧ variance X P = 2 * q * Ibar * B)
     := by
-  have _ := hq
-  have _ := hT
-  have _ := hg_support
-  have _ := hg_pos
   let μ : Measure ℝ := r.toNNReal • (volume : Measure ℝ).restrict (Icc (t - T) t)
   let P := poissonPointProcess μ
   let f : ℝ → ℝ := fun s => g (t - s)

@@ -46,7 +46,7 @@ Energy is expressed in joules, mass in kilograms, and mean absorbed dose in gray
 one gray is one joule per kilogram. The physical definition applies to positive mass. -/
 public noncomputable def meanAbsorbedDose (ε m : ℝ) : ℝ := ε / m
 
-/-- Let `T` be a measurable tissue or material region with positive mass. Model mass by the
+/-- Let `T` be a tissue or material region with positive mass. Model mass by the
 finite measure `mass` and mean energy imparted by ionizing radiation over the stated exposure
 by the signed measure `energy`. Thus the whole-region quantities are `mass.real T` kilograms
 and `energy T` joules, and its mean absorbed dose is `meanAbsorbedDose (energy T) (mass.real T)`.
@@ -58,13 +58,20 @@ Measurability and finiteness make these set-function quantities well-defined as 
 Positive whole-region mass excludes an empty partition. This is a regional mean; it does not
 assert equality with the dose at any specified point.
 
+The hypothesis `_hmT : 0 < mass.real T` is retained with a leading underscore so the whole-region
+mass denominator `mass.real T` is strictly positive and excludes empty partitions.
+
+The IAEA handbook assumes a measurable region `T`; the broader statement omitting the redundant
+standalone measurability hypothesis on `T` (implied by its finite measurable partition) is
+derived here.
+
 Source: D. L. Bailey, J. L. Humm, A. Todd-Pokropek and A. van Aswegen (eds.),
 *Nuclear Medicine Physics: A Handbook for Teachers and Students*, IAEA (2014),
 §3.2.3, equation (3.1), and §1.1.10, Table 1.2.
 https://www-pub.iaea.org/MTCD/Publications/PDF/Pub1617web-1294055.pdf -/
 public theorem mean_absorbed_dose {X : Type*} [MeasurableSpace X]
     (mass : Measure X) [IsFiniteMeasure mass] (energy : SignedMeasure X)
-    (T : Set X) (hT : MeasurableSet T) (hmT : 0 < mass.real T) :
+    (T : Set X) (_hmT : 0 < mass.real T) :
     ∀ (ι : Type*) (s : Finset ι) (part : ι → Set X)
       (hmeasurable : ∀ i ∈ s, MeasurableSet (part i))
       (hdisjoint : (s : Set ι).PairwiseDisjoint part)
@@ -80,8 +87,6 @@ public theorem mean_absorbed_dose {X : Type*} [MeasurableSpace X]
         ∑ i ∈ s, (mass.real (part i) / mass.real T) *
           meanAbsorbedDose (energy (part i)) (mass.real (part i))
     := by
-  have _ := hT
-  have _ := hmT
   intro ι s part hmeasurable hdisjoint hcover hpositive
   have hmass : (∑ i ∈ s, mass.real (part i)) = mass.real T := by
     simpa only [hcover] using
