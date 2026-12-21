@@ -16,13 +16,14 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open Real Set
 
-/-- **One odds-preserving table minimizes relative entropy at prescribed binary margins.**
+/-- **One odds-preserving table minimizes relative entropy among positive tables with prescribed
+binary margins.**
 Let the two head probabilities $r,c$ lie strictly between zero and one, and take four
 strictly positive reference cells. There is exactly one positive table with the requested
 margins and the reference cross-product ratio. For every positive competing table with
 those same margins its relative entropy to the reference is the sum of the fitted cost and
 its relative entropy to the fit. Equality of costs requires identical tables. Cells are
-ordered $(11,10,01,00)$; a common scale on the reference is immaterial.
+ordered $(11,10,01,00)$.
 
 Source: I. Csiszár and P. C. Shields, *Information Theory and Statistics: A Tutorial*,
 Foundations and Trends in Communications and Information Theory 1(4), 2004, Theorem 3.2, p. 442,
