@@ -16,7 +16,7 @@ public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.LinearAlgebra.CrossProduct
-public import WantedExt.Physics.VorticityEquationWanted
+public import PhyslibExt.FluidDynamics.VorticityEquation
 
 /-! # The Aharonov–Bohm phase
 
