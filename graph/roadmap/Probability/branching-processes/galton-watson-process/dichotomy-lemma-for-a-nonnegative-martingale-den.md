@@ -31,35 +31,33 @@ infinite $Q$-almost-sure $\limsup W_n$ implies $W=0$ $P$-almost surely.
 Here $W=\lim W_n$ only $P$-almost surely; the globally defined limsup is
 what is evaluated under $Q$.
 
+## Depends on
+
+- [Measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
+- [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
+- [Restriction to a sub-σ-algebra](../../../MeasureTheory/measures/measures-and-countable-additivity/restriction-of-a-measure-to-a-sub-algebra/a-measure-on-a-coarser-sigma-algebra.md)
+- [Restriction to a set](../../../MeasureTheory/measures/measures-and-countable-additivity/restriction-of-a-measure-to-a-set/the-measure-restricted-to-a-subset.md)
+- [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Nonnegative Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Filtrations and martingales](../../martingales/martingales-submartingales-and-supermartingales/martingale.md)
+
 ## Proof depends on
 
+- [Lebesgue decomposition theorem](../../../MeasureTheory/absolute-continuity-densities/lebesgue-decomposition-of-measures/have-lebesgue-decomposition-of-sigma-finite.md)
+- [Integration against a Radon–Nikodym derivative](../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/lintegral-rn-deriv-mul.md)
+- [Uniqueness of conditional expectation from set integrals](../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/ae-eq-cond-exp-of-forall-set-integral-eq.md)
 - [Martingale almost-sure convergence](../../martingales/martingale-convergence-theorems/exists-ae-tendsto-of-pos-part-bdd-2.md)
 - [The Lp martingale convergence theorem](../../martingales/martingale-convergence-theorems/tendsto-e-lp-norm-limit-process-of-e-lp.md)
+- [Dominated convergence for nonnegative functions](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
+- [Dynkin's π–λ theorem](../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
+- [Positivity of a density under reverse absolute continuity](../../../MeasureTheory/absolute-continuity-densities/weighted-measure-support/with-density-reverse-ac-iff-positive.md)
+- [Change of measure by a quotient of densities](../../../MeasureTheory/absolute-continuity-densities/weighted-measure-support/with-density-div-eq-iff-ac.md)
+- [Measurability of countable suprema](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/i-sup.md)
+- [Measurability of countable infima](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/i-inf.md)
+- [Integration against a measure with a density](../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/lintegral-with-density-eq-lintegral-mul.md)
+- [Vanishing of a nonnegative function with zero integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md)
 - [Strong law for indicator sums](../../laws-of-large-numbers/strong-law-of-large-numbers/pairwise-independent-events/pairwise-indep-slln.md)
-
-## Expansion
-
-Put $C=\mu(\Omega)+1$ and $\rho=(\mu+\nu)/C$. The restricted densities
-$U_n=d\mu_n/d\rho_n$ and $V_n=d\nu_n/d\rho_n$ satisfy
-$U_n+V_n=C$, so both are bounded martingales under $\rho$.
-L2 convergence gives limits $U,V$. On each finite-level measurable set
-the integral identity passes to the limit. Uniqueness of finite measures
-on the generating algebra then gives $\mu=U\rho$, $\nu=V\rho$, and
-$U+V=C$ almost surely. Local absolute continuity implies $V_n>0$
-$\rho$-almost surely and $X_n=U_n/V_n$. On $\{V>0\}$ the limit is
-$U/V$; on $\{V=0\}$ it is infinity, because $U=C>0$.
-Splitting those two sets proves the displayed decomposition and the two
-chains of equivalences, including $\mu=0$.
-
-For a concrete product-martingale example, under $P$ let independent
-factors take values $1/2,3/2$ with probabilities $1/2,1/2$, and put
-$W_n$ equal to their product. Under $Q$ their probabilities are $1/4,3/4$.
-The finite-coordinate likelihood ratio is $W_n$, but the strong law for
-the indicator of the larger factor gives log-growth rates
-$\tfrac12\log(3/4)<0$ under $P$ and
-$\tfrac14\log(27/16)>0$ under $Q$.
-Thus $W_n\to0$ under $P$ and $W_n\to\infty$ under $Q$.
 
 ## Sources
 
-- R. Lyons and Y. Peres, *Probability on Trees and Networks*, corrected edition of August 19, 2026, <https://rdlyons.pages.iu.edu/prbtree/book.pdf>, Section 12.2, Lemma 12.2 and decomposition (12.4). The bounded common-reference-density proof and explicit two-point example above make the measure changes precise.
+- R. Lyons and Y. Peres, *Probability on Trees and Networks*, corrected edition of August 19, 2026, <https://rdlyons.pages.iu.edu/prbtree/book.pdf>, Section 12.2, Lemma 12.2 and decomposition (12.4).
