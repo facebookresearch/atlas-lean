@@ -18,12 +18,12 @@ Novikov (1938, pp. 165-168) states that if $u_1(\mathbf{x})=u_2(\mathbf{x})$ for
 
 ## Expansion
 
-Following Novikov (1938), break this node into planned pages for:
+Following Novikov (1938, pp. 165-168), break this node into planned pages for:
 
 - the Newtonian potential of a bounded measurable set of constant density: harmonic outside the set's closure, $C^1$ on $\mathbb{R}^3$, and regular at infinity (statement prerequisite);
-- unique continuation for harmonic functions, which extends $u_1=u_2$ from outside a ball to the unbounded component of the complement of $\overline{D_1}\cup\overline{D_2}$ (proof prerequisite);
-- the equality $\int_{D_1}h=\int_{D_2}h$ for every function $h$ harmonic near $\overline{D_1}\cup\overline{D_2}$, from Green's second identity (proof prerequisite);
-- Novikov's maximum-principle argument on $D_1\cup{D_2}$, which uses star-shapedness with respect to $\mathbf{x}_0$ to rule out $R_1\ne{R_2}$ (proof prerequisite).
+- unique continuation for harmonic functions on connected open subsets of $\mathbb{R}^3$ (proof prerequisite);
+- Green's second identity and the harmonic-orthogonality condition $\int_{D_1}h=\int_{D_2}h$ for functions $h$ harmonic near $\overline{D_1}\cup\overline{D_2}$ (proof prerequisites);
+- Novikov's lemma: if $D_1,D_2$ are star-shaped with respect to $\mathbf{x}_0$ and $\int_{D_1}h=\int_{D_2}h$ for every function $h$ harmonic near $\overline{D_1}\cup\overline{D_2}$, then $D_1=D_2$ (proof prerequisite).
 
 ## Depends on
 

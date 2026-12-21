@@ -20,7 +20,12 @@ Let a non-rotating self-gravitating incompressible fluid body consist of $N$ con
 
 ## Expansion
 
-Following Lichtenstein (1933, Ch. 4): pose the problem of a new equilibrium figure near a given non-homogeneous one, here the non-rotating layered sphere (§15); reduce the equilibrium conditions to the fundamental integro-differential equation for the deformations $h_k$ (§16); construct the nearby rotating figures (§18); and identify the first-order term with Clairaut's theory of the figure of the Earth (§19).
+Following Lichtenstein (1933, Ch. 4, §§15-19), break this node into planned pages for:
+
+- the equilibrium-figure boundary condition for a perturbed stratified fluid body near a non-rotating layered sphere (statement prerequisite, Ch. 4, §15);
+- Lichtenstein's fundamental nonlinear integro-differential equation for the surface deformations $h_k$ (proof prerequisite, Ch. 4, §16);
+- local existence and uniqueness of small-$\omega^2$ solutions to Lichtenstein's integro-differential equation (proof prerequisite, Ch. 4, §18);
+- identification of the $O(\omega^2)$ deformation term with Clairaut's linear equation for the flattening (proof prerequisite, Ch. 4, §19).
 
 ## Depends on
 

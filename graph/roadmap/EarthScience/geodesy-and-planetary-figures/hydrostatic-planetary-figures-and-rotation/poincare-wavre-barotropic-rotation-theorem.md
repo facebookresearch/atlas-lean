@@ -32,9 +32,9 @@ and wherever $\nabla{p}\ne0$ the level surfaces of $U$, $p$ and $\rho$ coincide 
 
 Following Wavre (1932, Ch. II, §§19-20), break this node into planned pages for:
 
-- the identity $\nabla\times\mathbf{g}_{\mathrm{eff}}=s\,\partial_z(\omega^2)\,\mathbf{e}_\phi$ in cylindrical coordinates, which gives the equivalence of items 1 and 3 (proof prerequisite);
-- the fact that, on $D$, $\partial_z(\omega^2)=0$ makes $\omega^2$ a function $F(s)$, because each vertical line meets $D$ in an interval, and the primitive $U$ above, which gives item 2 from item 1 (proof prerequisite);
-- the identity $\rho\,\nabla\times\mathbf{g}_{\mathrm{eff}}=\mathbf{g}_{\mathrm{eff}}\times\nabla\rho$, from $\nabla\times(\rho\,\mathbf{g}_{\mathrm{eff}})=\nabla\times\nabla{p}=0$, which gives the equivalence of items 3 and 4, and the equivalence of items 4 and 5 from $\nabla{p}=\rho\,\mathbf{g}_{\mathrm{eff}}$ with $\rho\gt0$ (proof prerequisites).
+- the curl identity $\nabla\times\mathbf{g}_{\mathrm{eff}}=s\,\partial_z(\omega^2)\,\mathbf{e}_\phi$ in cylindrical coordinates (proof prerequisite, §19);
+- independence of $z$ for a $C^1$ function with $\partial_z(\omega^2)=0$ on a domain with connected vertical sections, and existence of the cylindrical potential $U$ above (proof prerequisites, §§19-20);
+- the barotropic curl identity $\rho\,\nabla\times\mathbf{g}_{\mathrm{eff}}=\mathbf{g}_{\mathrm{eff}}\times\nabla\rho$ for a steady Euler flow satisfying $\nabla{p}=\rho\,\mathbf{g}_{\mathrm{eff}}$ with $\rho\gt0$ (proof prerequisite, §19).
 
 ## Depends on
 

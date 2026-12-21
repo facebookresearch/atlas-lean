@@ -33,9 +33,9 @@ Heiskanen and Moritz (1967, Secs. 1-7, 2-7, 2-13, 2-16 and 2-17), crediting Stok
 Following Heiskanen and Moritz (1967, Secs. 1-7, 2-7, 2-13, 2-16 and 2-17), break this node into planned pages for:
 
 - spherical harmonics on $S^2$, the Legendre polynomials $P_n$ and the addition theorem (statement prerequisites for item 2);
-- uniqueness for the exterior Dirichlet problem on $\Omega_e$, and the capacitary potential of $\overline{K}$, harmonic in $\Omega_e$, equal to $1$ on $S$ and asymptotic to a positive multiple of $1/|\mathbf{x}|$, which together show that a harmonic difference constant on $S$ and $O(|\mathbf{x}|^{-2})$ at infinity vanishes (proof prerequisites for item 1);
-- the expansion of a function harmonic in $|\mathbf{x}|\gt{R}$, continuous up to $|\mathbf{x}|=R$ and regular at infinity, in exterior solid spherical harmonics, from which the boundary condition gives $T_n=R\,\Delta{g}_n/(n-1)$ for the degree-$n$ components, $n\ge2$ (proof prerequisite for item 2);
-- the closed form of $\sum_{n\ge2}\frac{2n+1}{n-1}P_n(\cos\psi)$, from the generating function of the Legendre polynomials (proof prerequisite for item 2).
+- uniqueness for the exterior Dirichlet problem on $\Omega_e$, and existence of the capacitary potential of $\overline{K}$, harmonic in $\Omega_e$, equal to $1$ on $S$ and asymptotic to a positive multiple of $1/|\mathbf{x}|$ (proof prerequisites for item 1, Secs. 1-7 and 2-7);
+- the expansion of a function harmonic in $|\mathbf{x}|\gt{R}$, continuous up to $|\mathbf{x}|=R$ and regular at infinity, in exterior solid spherical harmonics, and the degree-$n$ relation $T_n=R\,\Delta{g}_n/(n-1)$ for $n\ge2$ (proof prerequisites for item 2, Secs. 2-13 and 2-16);
+- the closed-form sum of the Stokes series $\sum_{n\ge2}\frac{2n+1}{n-1}P_n(\cos\psi)$ (proof prerequisite for item 2, Secs. 2-16 and 2-17).
 
 ## Depends on
 

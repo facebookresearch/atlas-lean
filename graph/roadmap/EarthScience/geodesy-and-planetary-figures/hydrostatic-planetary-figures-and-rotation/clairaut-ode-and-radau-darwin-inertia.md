@@ -66,7 +66,7 @@ Following Moritz (1990, Ch. 2, Secs. 2.6 and 2.7), break this node into planned 
 
 - the first-order theory of the level surfaces of a rotating stratified body: the internal potential expanded to first order in $m$, giving Clairaut's integro-differential equation for $\varepsilon$ and its differentiated form (proof prerequisite for item 1);
 - existence and uniqueness for Clairaut's linear second-order equation, with its regular singular point at $s=0$ and the surface condition (proof prerequisite for item 1);
-- the substitution $\eta=s\varepsilon'/\varepsilon$ and the comparison argument giving $0\le\eta\le3$ for non-increasing density (proof prerequisite for item 2);
+- the bound $0\le\eta\le3$ for Radau's parameter $\eta=s\varepsilon'/\varepsilon$ under non-increasing density (proof prerequisite for item 2);
 - the identity $\bar\rho'(s)=3(\rho(s)-\bar\rho(s))/s$ and the bound on $\psi$ over $[0,3/5]$ (proof prerequisites for item 3);
 - the integration of Radau's identity over $[0,R]$, with $\int_0^R\bar\rho(s)s^4\,ds$ written in terms of $M$, $R$ and $C$ (proof prerequisite for item 4).
 

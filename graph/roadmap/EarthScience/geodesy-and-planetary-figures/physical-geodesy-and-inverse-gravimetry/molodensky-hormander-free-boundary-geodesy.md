@@ -8,7 +8,11 @@ Heiskanen and Moritz (1967, Sec. 8-3, pp. 291-293) pose Molodensky's problem, an
 
 ## Expansion
 
-Following Moritz (1980, Secs. 50 and 51): linearize Molodensky's problem about $(S_0,W_0)$ to an oblique-derivative boundary value problem for the disturbing potential (harmonicity outside the reference surface, a boundary condition on it, and no first-degree harmonic at infinity, eqs. (50-12) to (50-14)); prove uniqueness for the linearized problem (Hörmander 1976, Sec. 1.5); then pass to the nonlinear problem by Hörmander's implicit function theorem of Nash–Moser type (Sec. 51).
+Following Moritz (1980, Secs. 50 and 51) and Hörmander (1976, Sec. 1.5), break this node into planned pages for:
+
+- the linearized Molodensky oblique-derivative boundary value problem for the disturbing potential outside $S_0$ with vanishing degree-one harmonic at infinity (statement and proof prerequisite, Moritz 1980, Sec. 50, eqs. (50-12) to (50-14));
+- uniqueness and solvability up to the degree-one kernel for the linearized oblique-derivative problem (proof prerequisite, Hörmander 1976, Sec. 1.5; Moritz 1980, Sec. 50);
+- Hörmander's Nash–Moser implicit function theorem in Hölder spaces (proof prerequisite, Moritz 1980, Sec. 51).
 
 ## Depends on
 
