@@ -20,8 +20,11 @@ namespace MathlibExt.GameTheory.PairedOutageDepotSiting
 on the unit line. Put the first desk $x$ left of the midpoint and the second $y$
 right of it, each offset between zero and one half. Use the nearest available desk.
 Relative to the frequency with both open, write $a,b$ for the frequencies with
-only the first or only the second open. The cost below integrates absolute travel
-distance in these three states. Any charge when both close is independent of siting.
+only the first or only the second open. The cost is the polynomial
+$(1/2-x)^2/2+(x+y)^2/4+(1/2-y)^2/2+a(1/4+x^2)+b(1/4+y^2)$. Read as a travel cost, its
+terms are the integrated absolute travel distances in these three states; the module states
+the polynomial and does not derive these integrals. Any charge when both close is independent
+of siting.
 
 Source: derived here; the available-desk rule and spatial cost are specified here. -/
 def travel (a b x y : ℝ) :=
