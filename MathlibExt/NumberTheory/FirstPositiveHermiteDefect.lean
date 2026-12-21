@@ -58,9 +58,8 @@ private lemma gap {m b c : ℤ} (R : IsGaussReduced m b c) (E : 2 ∣ b)
 /-- **The first positive Hermite defect at a fixed integral binary minimum.**
 For a positive definite $Q=Ax^2+2Bxy+Cy^2$ with $A,B,C\in\mathbb Z$, let $m$ be its least value at a
 nonzero integer point and put $D=4(AC-B^2)-3m^2$. If $D>0$, its sharp lower bound is $2m-1$ for odd
-$m$ and $4m-4$ for even $m$. The attaining forms have equal end coefficients $m$ and middle
-coefficient $2B$, up to sign, $m-1$ or $m-2$ respectively; the two signs differ by a proper change
-of variables.
+$m$ and $4m-4$ for even $m$. Equality holds exactly when $(A,2B,C)$ is properly equivalent to
+$mx^2+hxy+my^2$ or to $mx^2-hxy+my^2$, with $h=m-1$ for odd $m$ and $h=m-2$ for even $m$.
 
 Source: K. Conrad, [*Dirichlet's unit theorem*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/unittheorem.pdf),
 Appendix, Theorem A.1, p. 26, for the planar bound. The positive gap and its extremizers
