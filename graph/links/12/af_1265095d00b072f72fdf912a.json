@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/length-tape.md"}], "id": "af_1265095d00b072f72fdf912a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.MultiHeadAutomaton.length_tape"}}]}

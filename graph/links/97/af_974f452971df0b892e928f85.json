@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/bounded-visit.md"}], "id": "af_974f452971df0b892e928f85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.TwoWayParikh.Machine.BoundedVisit"}}]}

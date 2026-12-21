@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/dots-boxes-controlled-value/terminal-bonus.md"}], "id": "af_a5ba8cf2081f009f6a3698c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DotsBoxesControlledValue.terminalBonus"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/row-arc-separating-set/jsi-left-region-lt.md"}], "id": "af_e74383facf47b8702de40c33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.jsi_leftRegionLt"}}]}

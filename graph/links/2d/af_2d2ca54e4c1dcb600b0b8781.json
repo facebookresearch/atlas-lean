@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/eilenberg-moore-base-change/lift-map.md"}], "id": "af_2d2ca54e4c1dcb600b0b8781", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.EMBaseChange.liftMap"}}]}

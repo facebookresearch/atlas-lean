@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/homomorphic-encryption/valid-acyclic-key-chain-iff.md"}], "id": "af_3ee688aedab757410afed7b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Homomorphic.validAcyclicKeyChain_iff"}}]}

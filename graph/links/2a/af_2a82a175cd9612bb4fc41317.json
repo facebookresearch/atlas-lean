@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/thin-shell-conjecture/std-gaussian-isotropic-variance.md"}], "id": "af_2a82a175cd9612bb4fc41317", "object": [{"location": {"declaration": "MathlibExt.Probability.ThinShell.stdGaussian_isotropic_variance"}}]}

@@ -9,8 +9,8 @@ $$\nu(B) = \sum_{i=1}^t \frac{2 (\dim B_i)^2}{\operatorname{rk}_\mathbb{Z}
 
 which depends only on the isogeny class of $B$ over $\bar k$. For an abelian variety $C$ over $k$,
 let $Z(C) = (C \times \widehat C)^4$, with $\widehat C$ the
-[dual abelian variety](../dual-abelian-variety.md), which has a principal polarization over $k$ by
-[Zarhin's trick](../zarhin-trick.md).
+[dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md), which has a principal polarization over $k$ by
+[Zarhin's trick](../rigidity-line-bundles-and-duality/zarhin-trick.md).
 
 Let $A$ and $B$ be abelian varieties over $k$ of dimensions $g$ and $b$, and fix principal
 polarizations of $Z(A)$ and $Z(B)$ over $k$. Let $Z = Z(A) \times Z(B)^{128b}$, with the product
@@ -34,35 +34,12 @@ Together with the [bound for the last minimum from an abelian
 subvariety](last-minimum-from-an-abelian-subvariety.md), this bounds the last minimum of
 $\operatorname{Hom}_k(Z(A), Z(B))$.
 
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- Lemme 8.1 (pp. 2091–2092): for a complex abelian variety $H$ and a finite set $S \subset \Omega_H$
-  of periods with $S \not\subset \Omega_{H'}$ for every strict abelian subvariety $H'$ of $H$, $\dim
-  H \le \operatorname{Card}(S)\, \nu(H)$; with the properties of $\nu$ listed on p. 2091;
-- Lemme 8.3 (p. 2093): eight of the short periods of $Z(A)_{\sigma_0}$ already determine
-  $Z(A)_{\sigma_0}$;
-- the transference bound $1 \le \lambda(\Omega_A) \Lambda(\Omega_A) \le 2g\, h^0(A, L)$ for the
-  lattice of periods (Corollaire 3.6, p. 2072, after Banaszczyk);
-- Lemme 8.4 (p. 2094): the bound $\lVert \varpi_i \rVert^2_{\sigma_0} \le e^{12.5} b^4 \max(1,
-  h_F(A), h_F(B))$ for the eight periods, through [Autissier's matrix
-  lemma](autissier-matrix-lemma-proof/matrix-lemma.md) and the choice of $\sigma_0$;
-- the elementary [Lemme 8.5](../../../Analysis/inequalities/le-two-mul-mul-log-add-of-le-mul-add-log.md) (p. 2096), which has a page, and the final numerical
-  estimates (pp. 2096–2097).
-
-If $\operatorname{Hom}_k(A, B) = \{0\}$, then $H = Z(A) \times \{0\}$ works. Otherwise $H$ is the
-smallest abelian subvariety of $Z$ whose tangent space at one embedding $\sigma_0$ contains eight
-periods built from short periods of $Z(A)_{\sigma_0}$ and $Z(B)_{\sigma_0}$, and the
-[period theorem](period-theorem-proof/period-theorem.md), kept at $\sigma_0$ only, bounds its degree (*Polarisations et
-isogénies*, pp. 2095–2097).
-
 ## Depends on
 
 - [Stable Faltings height](../stable-faltings-height/faltings-height.md)
-- [Zarhin's trick](../zarhin-trick.md), for the principal polarizations of $Z(A)$ and $Z(B)$
-- [Dual abelian variety](../dual-abelian-variety.md), for $\widehat C$
-- [Polarization](../polarization.md), for principal and product polarizations
+- [Zarhin's trick](../rigidity-line-bundles-and-duality/zarhin-trick.md), for the principal polarizations of $Z(A)$ and $Z(B)$
+- [Dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $\widehat C$
+- [Polarization](../rigidity-line-bundles-and-duality/polarization.md), for principal and product polarizations
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
 - [Poincaré's complete reducibility theorem](complete-reducibility/poincare-reducibility.md), for the decomposition of
   $B$, up to isogeny over $\bar k$, into powers of simple abelian varieties
@@ -77,6 +54,13 @@ isogénies*, pp. 2095–2097).
 - [Raynaud's estimate for the Faltings height under
   isogeny](../stable-faltings-height/raynaud-isogeny-estimate/isogeny-height-estimate.md), items 2 and 3, for
   $h_F(Z(A)) = 8 h_F(A)$ and $h_F(Z) = 8 h_F(A) + 2^{10} b\, h_F(B)$
+- [Transference bound for the period lattice of a polarized abelian variety](period-lattice-transference-bound.md)
+- [Dimension bound from generating periods and the isogeny invariant](dimension-bound-from-generating-periods-and-isogeny-invariant.md)
+- [Eight short periods determine the Zarhin product of a simple abelian variety](eight-short-periods-determine-zarhin-product.md)
+- [Norm bound for the eight product periods in the Zarhin product](norm-bound-for-eight-product-periods.md)
+- [The degree bound of the period theorem construction](../../../Analysis/inequalities/logarithmic-inequalities/solving-x-u-v-log-x/le-of-le-mul-add-log.md)
+- [The degree bound with $c_1(b) c_2(b)$](../../../Analysis/inequalities/logarithmic-inequalities/solving-x-u-v-log-x/le-c-mul-c-mul-of-le-mul-add-log.md)
+- [An elementary inequality for $x \le u(v + \log x)$](../../../Analysis/inequalities/logarithmic-inequalities/le-two-mul-mul-log-add-of-le-mul-add-log.md)
 
 ## Sources
 

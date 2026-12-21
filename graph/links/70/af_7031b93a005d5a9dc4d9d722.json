@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torsors-and-quotients/finite-invariant-quotients/is-quotient-map-projection.md"}], "id": "af_7031b93a005d5a9dc4d9d722", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.AffineInvariantQuotient.isQuotientMap_projection"}}]}

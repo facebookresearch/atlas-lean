@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/fano-vanishing-filtrations/local-section-value.md"}], "id": "af_72fe388036718dd6570b8e92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FanoVanishingFiltrations.localSectionValue"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/sort-slice/memmove-from.md"}], "id": "af_3e32d6b3f4a6acaa53e8c8b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.SortSlice.memmoveFrom?"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/extensions-of-ltl-with-counting-and-data/finitary-not.md"}], "id": "af_849a5762a6b63744d8bbdc56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.TSL.Computation.finitary_not"}}]}

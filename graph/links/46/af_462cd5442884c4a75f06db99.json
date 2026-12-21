@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/divisibility-of-binomial-coefficients-by-their-f/monier-bound.md"}], "id": "af_462cd5442884c4a75f06db99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem1063Wanted.monierBound"}}]}

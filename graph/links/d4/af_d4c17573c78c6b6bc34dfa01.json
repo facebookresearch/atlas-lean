@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/reshare-spec.md"}], "id": "af_d4c17573c78c6b6bc34dfa01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.ReplicatedSharing.reshare_spec"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/simple-and-semisimple-modules/hom-equiv-mul.md"}], "id": "af_018e1d5c8a71b86f44f6c4bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.BaseChange.homEquiv_mul"}}]}

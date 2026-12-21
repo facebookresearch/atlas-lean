@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/leibniz-constructions-and-fibres/canonical-arrow-iso.md"}], "id": "af_e44ace461280d6b3ca982796", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.PullbackObjObj.canonicalArrowIso"}}]}

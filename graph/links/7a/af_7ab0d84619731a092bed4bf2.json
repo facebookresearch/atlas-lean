@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/answer-hadamard-mul-bit-oracle-mul-answe.md"}], "id": "af_7ab0d84619731a092bed4bf2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.answerHadamard_mul_bitOracle_mul_answerHadamard"}}]}

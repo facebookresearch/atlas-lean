@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/normed-groups-and-fields/direct-limit/is-eventually-norm-bounded.md"}], "id": "af_4f9e1b188663b23623749a53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectLimit.IsEventuallyNormBounded"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/string-rewriting-systems/exists-cards-of-derives.md"}], "id": "af_417c7c913f1d0f609c4dbd0d", "object": [{"location": {"declaration": "Cslib.Decidability.Rewriting.exists_cards_of_derives"}}]}

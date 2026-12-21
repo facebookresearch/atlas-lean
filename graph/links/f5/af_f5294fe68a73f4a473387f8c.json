@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-complex-naturality/interval-quotient-sequence-nat-map.md"}], "id": "af_f5294fe68a73f4a473387f8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.intervalQuotientSequenceNatMap"}}]}

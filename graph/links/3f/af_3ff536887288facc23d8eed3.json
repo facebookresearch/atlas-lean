@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/negative-tensor-normalizations/left-shift-tensor-model.md"}], "id": "af_3ff536887288facc23d8eed3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.NegativeTensorNormalizations.LeftShiftTensorModel"}}]}

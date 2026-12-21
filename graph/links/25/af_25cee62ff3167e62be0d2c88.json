@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lp-spaces/lp-power-sums/e-lp-norm-add-rpow-le-two-rpow-max.md"}], "id": "af_25cee62ff3167e62be0d2c88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.eLpNorm_add_rpow_le_two_rpow_max"}}]}

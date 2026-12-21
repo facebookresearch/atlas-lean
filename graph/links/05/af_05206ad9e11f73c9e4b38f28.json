@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/edge-colorings/edge-coloring/is-proper-edge-coloring-2.md"}], "id": "af_05206ad9e11f73c9e4b38f28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.SeymourRGraphEdgeColoringOpenGardenProblem2226Wanted.IsProperEdgeColoring"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/dropout-lt-zinb-measure-real-zero.md"}], "id": "af_efc3de3448e8fd46ea4bb7de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.dropout_lt_zinbMeasure_real_zero"}}]}

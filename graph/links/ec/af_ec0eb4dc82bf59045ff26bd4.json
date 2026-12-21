@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/closed-form-determinants-of-small-integer-matric/det-fin-five-int-eq.md"}], "id": "af_ec0eb4dc82bf59045ff26bd4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.detFinFiveInt_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/adversary-output-condition/is-adversary-matrix.md"}], "id": "af_090ecf830aa0c1a15d306f59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AdversaryOutputCondition.IsAdversaryMatrix"}}]}

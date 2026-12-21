@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/busby-relations/zero-is-trivial.md"}], "id": "af_7b7281a2574ffb2e8bc17986", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarExtension.zero_is_trivial"}}]}

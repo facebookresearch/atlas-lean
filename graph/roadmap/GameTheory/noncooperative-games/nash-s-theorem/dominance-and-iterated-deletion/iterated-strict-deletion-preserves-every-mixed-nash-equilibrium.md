@@ -17,5 +17,5 @@ By induction on rounds: an equilibrium supported in $R^k$ is an equilibrium of t
 
 ## Sources
 
-- Eva Tardos and Vijay V. Vazirani, "Basic Solution Concepts and Computational Issues", Algorithmic Game Theory, Cambridge University Press, 2007.
-- Noam Nisan, Tim Roughgarden, Eva Tardos and Vijay V. Vazirani, "Algorithmic Game Theory", Cambridge University Press, 2007.
+- Y. Shoham and K. Leyton-Brown, *Multiagent Systems: Algorithmic, Game-Theoretic, and Logical Foundations*, electronic revision 1.1 (2010), Section 3.4.3, pp. 79–80, <https://www.masfoundations.org/download.html>: strict deletion, including domination by mixtures, preserves Nash equilibria.
+- M. Yildiz, *Lecture Notes for 14.12 Economic Applications of Game Theory*, MIT OpenCourseWare (Fall 2012), [Chapter 5](https://old.ocw.mit.edu/courses/economics/14-12-economic-applications-of-game-theory-fall-2012/lecture-notes/MIT14_12F12_chapter5.pdf), Definition 5.1 (p. 67), and [Chapter 6](https://old.ocw.mit.edu/courses/economics/14-12-economic-applications-of-game-theory-fall-2012/lecture-notes/MIT14_12F12_chapter6.pdf), Theorem 6.2 (p. 86, pure equilibria), Exercise 6.1 (p. 89, asks for mixed support survival), and Section 6.5, solutions to Exercises 1 and 2 (p. 92, state mixed support survival and invariance).

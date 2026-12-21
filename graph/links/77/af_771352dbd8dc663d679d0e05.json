@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/self-dual-monotone-boolean-functions/comp-perm-le-comp-perm-iff.md"}], "id": "af_771352dbd8dc663d679d0e05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.comp_perm_le_comp_perm_iff"}}]}

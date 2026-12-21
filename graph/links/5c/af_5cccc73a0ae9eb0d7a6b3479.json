@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/nat-card-quotient-span-singleton.md"}], "id": "af_5cccc73a0ae9eb0d7a6b3479", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.natCard_quotient_span_singleton"}}]}
