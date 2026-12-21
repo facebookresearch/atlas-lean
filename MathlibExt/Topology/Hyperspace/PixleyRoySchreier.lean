@@ -75,9 +75,9 @@ derivative is empty. Thus nonempty support $s$ has point rank $\min s-|s|$.
 
 Source: The first Schreier family and its height are classical. C. Brech and C. Piña,
 [*Banach-Stone-like results for combinatorial Banach spaces*](https://arxiv.org/pdf/2007.11071v1),
-§1, Definition 1, p. 3 and §4.1, p. 10, give the cube topology and the classical singleton
-ranks in the zero-based convention. Relabeling $n$ as $n+1$ gives the positive labels used
-here. The anchored realization and formula for every finite stage are derived here. -/
+arXiv:2007.11071v1 (2020), §1, Definition 1, p. 3 and §4.1, p. 10, give the cube topology and the
+classical singleton ranks in the zero-based convention. Relabeling $n$ as $n+1$ gives the positive
+labels used here. The anchored realization and formula for every finite stage are derived here. -/
 theorem schreier_layers : let S : Set P := liftS '' {s | IsSchreier s}
     IsCompact S ∧ (∀ k : ℕ, Sᵈ[(k : Ordinal)] = (liftS '' {s | ∀ i ∈ s, s.card + k ≤ i})) ∧
       Sᵈ[ω] = {liftS ∅} ∧ Sᵈ[ω + 1] = ∅ := by

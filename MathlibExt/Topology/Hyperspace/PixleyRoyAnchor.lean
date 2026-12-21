@@ -91,11 +91,11 @@ of finite sets containing infinity is homeomorphic to the subspace of $2^D$ cons
 functions with finite support. The coordinate at $d$ is true exactly when $d$ occurs in
 the finite set. The point at infinity is retained, even at empty support.
 
-Source: Slice comparison derived here. A. Bella and S. Spadaro,
-[*On some questions on selectively highly divergent spaces*](https://arxiv.org/pdf/2309.11954),
-p. 5, describe the Pixley–Roy neighborhoods. C. Brech and C. Piña,
-[*Banach-Stone-like results for combinatorial Banach spaces*](https://arxiv.org/pdf/2007.11071v1),
-§1, Definition 1, p. 3, give the characteristic-function topology on finite families. -/
+Source: Slice comparison derived here. A. Bella and S. Spadaro, [*On some questions on selectively
+highly divergent spaces*](https://arxiv.org/pdf/2309.11954v3), arXiv:2309.11954v3 (2023), p. 5,
+describe the Pixley–Roy neighborhoods. C. Brech and C. Piña, [*Banach-Stone-like results for
+combinatorial Banach spaces*](https://arxiv.org/pdf/2007.11071v1), arXiv:2007.11071v1 (2020), §1,
+Definition 1, p. 3, give the characteristic-function topology on finite families. -/
 theorem anchor_model : ∃ e : A ≃ₜ C, ∀ F d, (e F).val d = true ↔ (d : OnePoint D) ∈ F.val := by
   refine ⟨{ toFun := readBits, invFun := writeBits, left_inv := ?_, right_inv := ?_,
             continuous_toFun := read_cont, continuous_invFun := write_cont },read_true⟩
@@ -133,10 +133,10 @@ copy, consisting of $\{\infty\}\cup F$ for $F\in H$, is Pixley–Roy compact exa
 every infinite subset of $D$ contains a finite subset outside $H$. The family need not
 contain every singleton, or even be nonempty.
 
-Source: Anchored criterion derived here. C. Brech and C. Piña,
-[*Banach-Stone-like results for combinatorial Banach spaces*](https://arxiv.org/pdf/2007.11071v1),
-§1, Definition 1, p. 3, use compact hereditary families in the characteristic-function
-cube, with an additional singleton convention not needed here. -/
+Source: Anchored criterion derived here. C. Brech and C. Piña, [*Banach-Stone-like results for
+combinatorial Banach spaces*](https://arxiv.org/pdf/2007.11071v1), arXiv:2007.11071v1 (2020), §1,
+Definition 1, p. 3, use compact hereditary families in the characteristic-function cube, with an
+additional singleton convention not needed here. -/
 theorem hereditary_compact (H : Set (Finset D)) (her : ∀ {s t}, s ⊆ t → t ∈ H → s ∈ H) :
     @IsCompact (Finset (OnePoint D)) (topology (OnePoint D)) ((fun s : Finset D ↦ add∞(s)) '' H) ↔
       ∀ B : Set D, B.Infinite → ∃ s : Finset D, ↑s ⊆ B ∧ s ∉ H := by

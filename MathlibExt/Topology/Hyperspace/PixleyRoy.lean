@@ -35,8 +35,8 @@ $F\subseteq G\subseteq U$, for $U$ open and containing $F$. We allow the empty f
 it is isolated, and deleting it gives the nonempty convention.
 
 Source: A. Bella and S. Spadaro, [*On some questions on selectively highly divergent
-spaces*](https://arxiv.org/pdf/2309.11954), p. 5, immediately before Theorem 2.6, for the
-Pixley–Roy basic neighborhoods. -/
+spaces*](https://arxiv.org/pdf/2309.11954v3), arXiv:2309.11954v3 (2023), p. 5, immediately before
+Theorem 2.6, for the Pixley–Roy basic neighborhoods. -/
 @[expose, instance_reducible]
 def topology (X : Type*) [TopologicalSpace X] : TopologicalSpace (Finset X) where
   IsOpen s := ∀ F ∈ s, ∃ U : Set X, IsOpen U ∧ ↑F ⊆ U ∧ box(F,U) ⊆ s
@@ -60,7 +60,8 @@ A family is a neighborhood of $F$ exactly when it contains every finite extensio
 staying inside some open neighborhood of $F$ in the base space.
 
 Source: A. Bella and S. Spadaro, [*On some questions on selectively highly divergent
-spaces*](https://arxiv.org/pdf/2309.11954), p. 5, just before Theorem 2.6. -/
+spaces*](https://arxiv.org/pdf/2309.11954v3), arXiv:2309.11954v3 (2023), p. 5, just before Theorem
+2.6. -/
 theorem neighborhood (F : Finset X) (s : Set (Finset X)) : s ∈ 𝓝 F ↔
     ∃ U : Set X, IsOpen U ∧ ↑F ⊆ U ∧ box(F,U) ⊆ s := by
   constructor
@@ -97,9 +98,9 @@ in the compact Vietoris hyperspace is compact and, within that image, the sets c
 each specified point form a relatively open subfamily. The Vietoris hyperspace includes the
 empty set, as does the Pixley–Roy space here.
 
-Source: Comparison derived here from the Pixley–Roy basic neighborhoods in A. Bella and
-S. Spadaro, [*On some questions on selectively highly divergent spaces*](https://arxiv.org/pdf/2309.11954),
-p. 5, before Theorem 2.6. -/
+Source: Comparison derived here from the Pixley–Roy basic neighborhoods in A. Bella and S. Spadaro,
+[*On some questions on selectively highly divergent spaces*](https://arxiv.org/pdf/2309.11954v3),
+arXiv:2309.11954v3 (2023), p. 5, before Theorem 2.6. -/
 theorem compact_iff [T2Space X] (K : Set (Finset X)) : IsCompact K ↔
     let A := (fun F : Finset X ↦ pack(F)) '' K
     IsCompact A ∧ ∀ x : X, IsOpen {C : A | x ∈ C.val} := by
@@ -149,9 +150,9 @@ In any nonempty subfamily of a compact Pixley–Roy family over a $T_1$ space th
 member $F$ maximal for inclusion. The open neighborhood consisting of all extensions of
 $F$ isolates it in that subfamily. The subfamily need not itself be compact or closed.
 
-Source: Derived here from the Pixley–Roy neighborhoods in A. Bella and S. Spadaro,
-[*On some questions on selectively highly divergent spaces*](https://arxiv.org/pdf/2309.11954),
-p. 5, before Theorem 2.6. -/
+Source: Derived here from the Pixley–Roy neighborhoods in A. Bella and S. Spadaro, [*On some
+questions on selectively highly divergent spaces*](https://arxiv.org/pdf/2309.11954v3),
+arXiv:2309.11954v3 (2023), p. 5, before Theorem 2.6. -/
 theorem scattered [T1Space X] {K : Set (Finset X)} (hk : IsCompact K) {S : Set (Finset X)}
     (sub : S ⊆ K) (hs : S.Nonempty) : ∃ F ∈ S, {G ∈ S | F ⊆ G} = {F} ∧
       IsOpen {G : Finset X | F ⊆ G} := by
@@ -168,8 +169,9 @@ If the base is metrizable, every compact family of finite subsets in its Pixley�
 topology is countable. No separability of the base is assumed.
 
 Source: Countability consequence derived here from scatteredness and the Cantor–Bendixson
-theorem. For the hyperspace convention see A. Bella and S. Spadaro,
-[*On some questions on selectively highly divergent spaces*](https://arxiv.org/pdf/2309.11954), p. 5. -/
+theorem. For the hyperspace convention see A. Bella and S. Spadaro, [*On some questions on
+selectively highly divergent spaces*](https://arxiv.org/pdf/2309.11954v3), arXiv:2309.11954v3
+(2023), p. 5. -/
 theorem countable [MetrizableSpace X] {K : Set (Finset X)} (hk : IsCompact K) : K.Countable := by
   let := TopologicalSpace.metrizableSpaceMetric X
   have : CompactSpace K := isCompact_iff_compactSpace.mp hk
