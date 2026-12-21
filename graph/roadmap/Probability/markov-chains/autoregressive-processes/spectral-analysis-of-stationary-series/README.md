@@ -12,3 +12,4 @@ Herglotz and Cramer spectral representations, the Kolmogorov-Szego prediction fo
 - [Robinson's local Whittle estimator of long memory](robinson-local-whittle-estimator-of-long-memory.md)
 - [Distance to a set and its closure](distance-to-a-set-and-its-closure.md)
 - [Isometries preserve distance to a set](isometries-preserve-distance-to-a-set.md)
+- [Scaling a real Gaussian law](scaling-a-real-gaussian-law.md)
