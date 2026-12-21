@@ -11,3 +11,6 @@ Scoring rules and the Borda, Kemeny and Dodgson scores, Condorcet winners and Co
 - [McGarvey realization of tournaments with ties](mcgarvey-realization-of-tournaments-with-ties/README.md)
 - [Single-peakedness and Borda](single-peakedness-and-borda/README.md)
 - [Voting rules](voting-rules/README.md)
+- [Recovering voter switches from vote counts](recovering-voter-switches-from-vote-counts/README.md)
+- [Proxy voting and delegation](proxy-voting-and-delegation/README.md)
+- [Participation quorums and strategic abstention](participation-quorums-and-strategic-abstention/README.md)

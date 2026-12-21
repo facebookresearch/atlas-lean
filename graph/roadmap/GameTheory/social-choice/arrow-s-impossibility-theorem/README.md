@@ -21,3 +21,5 @@
 - [Dictatorship as equality of rankings](is-dictator-iff-eq-ballot.md)
 - [Finite-alternative case of Arrow's theorem](exists-eq-ballot-of-unanimous-of-is-iia.md)
 - [Arrow's theorem with unanimity on identical ballots, for any type of alternatives](exists-eq-ballot-of-unanimous-of-is-iia-2.md)
+- [Extremal Candidate](extremal-candidate/README.md)
+- [Pivotal Voter](pivotal-voter/README.md)
