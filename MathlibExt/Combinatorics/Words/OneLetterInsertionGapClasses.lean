@@ -30,15 +30,15 @@ private theorem put_eq_insertIdx {A : Type*} (a : A) (w : List A) (i : Nat) (h :
     | zero => rfl
     | succ i => rw [put, List.insertIdx_succ_cons, ih i (by simpa using h)]
 
-/-- **Enumerate distinct insertion outputs without generating duplicate positions.**
+/-- **Enumerate insertion outputs.**
 Keep an initial insertion or move it past the current letter. If the letter matches,
-the initial insertion is dropped, since it already occurs in the moved list.
+the initial insertion is dropped.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.10, subsequence by deletion, p. 77,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
-The cited section supplies only the definition of a subsequence by deletion; this duplicate-free
-enumeration is defined here. -/
+The cited section supplies only the definition of a subsequence by deletion; this enumeration is
+defined here. -/
 def images {A : Type*} [DecidableEq A] (a : A) : List A → List (List A)
   | [] => [[a]]
   | b::w => (if a=b then [] else [a::b::w]) ++ (images a w).map (b::·)
