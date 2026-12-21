@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/polygenic-scores/genomic-prediction-from-summary-statistics/class-weight.md"}], "id": "af_4f9a7dcf6466be794b757e06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.GenoBoost.classWeight"}}]}

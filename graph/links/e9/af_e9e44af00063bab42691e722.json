@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/comodule/mk-2.md"}], "id": "af_e9e44af00063bab42691e722", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.LeftComodule.mk"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics/high-down.md"}], "id": "af_d4539ac613b4f9f7f478c511", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.ThreeStrategyMoran.highDown"}}]}

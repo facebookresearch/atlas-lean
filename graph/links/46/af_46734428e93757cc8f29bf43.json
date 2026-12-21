@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/vertical-query-reduction/obstacles-disjoint.md"}], "id": "af_46734428e93757cc8f29bf43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.PolygonalWorkspace.ObstaclesDisjoint"}}]}

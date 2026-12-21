@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/mass-spectrometry-and-isotope-patterns/finite-mass-dist.md"}], "id": "af_b7d6506bc323f0921da577e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Spectrometry.FiniteMassDist"}}]}

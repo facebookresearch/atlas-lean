@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/goldwasser-micali-encryption/encrypt-vec.md"}], "id": "af_69369cce06c32cff0b2ee203", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.GoldwasserMicali.encryptVec"}}]}

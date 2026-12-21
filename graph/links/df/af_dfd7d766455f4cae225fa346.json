@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/monte-carlo-estimation/uniform-error-bound-for-simulation-optimization.md"}], "id": "af_dfd7d766455f4cae225fa346", "object": [{"location": {"declaration": "Cslib.Algorithms.Simulation.SelectBest.measureReal_sup'_abs_avg_sub_ge_le_and_sub_inf'_lt"}}]}

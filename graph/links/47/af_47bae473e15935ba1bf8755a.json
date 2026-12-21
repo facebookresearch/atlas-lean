@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/signal-processing/matched-filters-and-bayes-detection-in-gaussian/matched-threshold.md"}], "id": "af_47bae473e15935ba1bf8755a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Instrumentation.GaussianMatchedDecision.matchedThreshold"}}]}

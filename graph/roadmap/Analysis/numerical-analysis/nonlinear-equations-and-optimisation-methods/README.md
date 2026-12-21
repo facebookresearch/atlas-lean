@@ -2,6 +2,7 @@
 
 Bisection, fixed-point iteration and Newton’s method for nonlinear equations; line search, Barzilai–Borwein steps, nonlinear conjugate gradients, quasi-Newton and trust-region methods, and adjoint gradients for optimisation.
 
+- [Rational brackets for square roots of natural numbers](rational-brackets-for-square-roots-of-natural-nu/README.md)
 - [Barzilai–Borwein step size](barzilai-borwein-step-size/README.md)
 - [Bisection method](bisection-method/README.md)
 - [Fixed-point iteration](fixed-point-iteration/README.md)

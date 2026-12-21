@@ -16,7 +16,7 @@ The proof has two independent parts: [BINARY QUADRATIC DIOPHANTINE EQUATIONS bel
 - [BINARY QUADRATIC DIOPHANTINE EQUATIONS belongs to NP](binary-quadratic-diophantine-mem-np.md)
 - [SAT reduces to BINARY QUADRATIC DIOPHANTINE EQUATIONS](sat-dec-poly-many-one-red-binary-quadrat.md)
 - [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

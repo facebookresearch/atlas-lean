@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/hermitian-lattices/hermitian-lattice-definitions/genus.md"}], "id": "af_591e29525cd7b9d1734baa7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HermitianLattice.genus"}}]}

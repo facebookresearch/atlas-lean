@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-cone-sources/lifted-nerve-map.md"}], "id": "af_6080867d1eb1041e23cead43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumConeSources.liftedNerveMap"}}]}

@@ -20,7 +20,7 @@ In the independent-letter model on at least two letters with all probabilities p
 
 - [Exact mean in a stationary Markov text](pattern-occurrence-moments/expected-occurrences-markov.md)
 - [Perron–Frobenius theorem for primitive nonnegative matrices](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md): the simple dominant eigenvalue and the spectral gap.
-- [Independence of σ-fields, random variables and events](../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md): the independent-letter case.
+- [Independence of σ-fields, random variables and events](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md): the independent-letter case.
 
 ## Sources
 

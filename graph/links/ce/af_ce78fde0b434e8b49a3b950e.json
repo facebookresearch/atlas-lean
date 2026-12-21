@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/motivic-finite-permutation-models/projection.md"}], "id": "af_ce78fde0b434e8b49a3b950e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MotivicFinitePermutationModels.FreeQuotient.projection"}}]}

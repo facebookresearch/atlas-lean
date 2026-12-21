@@ -15,7 +15,7 @@ $$\mathbb{E}\,\mathrm{CBL}(T,A,B) = \sum_{e} w_e\, p_e(a)\, p_e(b).$$
 ## Proof depends on
 
 - [Common branch length](common-branch-length.md), for the sum of shared-edge indicators weighted by branch length and for when an edge lies in $T(A)$.
-- [Marked items in a uniform random sample](../../../../Probability/distributions/discrete/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md), for the probability $\binom{s-m}{r}/\binom{s}{r}$ that a uniform $r$-element sample misses a given set of $m$ tips, including when $r=s$.
+- [Marked items in a uniform random sample](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md), for the probability $\binom{s-m}{r}/\binom{s}{r}$ that a uniform $r$-element sample misses a given set of $m$ tips, including when $r=s$.
 
 ## Expansion
 

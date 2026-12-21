@@ -33,7 +33,7 @@ Since every member of $\Pi_{\eta \mid Y}$ is a probability measure on $H$, $\pi_
 
 ## Depends on
 
-- [Regular conditional distribution](../../../../Probability/foundations/regular-conditional-distributions/regular-conditional-distribution.md)
+- [Regular conditional distribution](../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/regular-conditional-distribution.md)
 
 ## Proof depends on
 

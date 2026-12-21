@@ -15,7 +15,7 @@ The automaton constructed in the proof has neighborhood $\{-1,0,1\}$. The source
 ## Proof depends on
 
 - [Two-counter machines are universal](../../counter-machines/two-counter-machines-are-universal.md)
-- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

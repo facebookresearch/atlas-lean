@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/non-unital-gelfand/locally-compact-space-non-unital.md"}], "id": "af_803556b46f84d71009e01f1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeakDual.CharacterSpace.locallyCompactSpaceNonUnital"}}]}

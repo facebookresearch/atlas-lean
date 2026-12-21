@@ -28,7 +28,7 @@ For the lower bound, the first-moment complexity and Markov's inequality exclude
 
 - [The Paley–Zygmund inequality](../../../../Probability/concentration-inequalities/paley-zygmund.md): a non-exponentially-small existence probability above the limiting edge
 - [Concentration of Lipschitz functions of Gaussian variables](../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/lipschitz-concentration-std-gaussian.md): the Borell–TIS-type tail bound for $\operatorname{GS}^N$
-- [First Borel–Cantelli lemma for outer measures](../../../../Probability/foundations/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md): upgrade of the summable concentration tails to almost-sure convergence
+- [First Borel–Cantelli lemma for outer measures](../../../../Probability/foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md): upgrade of the summable concentration tails to almost-sure convergence
 - [Auffinger–Ben Arous–Černý annealed complexity of spherical p-spin glasses](../auffinger-ben-arous-cerny-annealed-complexity.md): exponential absence below $-E_0(p)-\varepsilon$
 - [Subag's exponential second-moment matching](subag-exponential-second-moment-matching.md): the reverse bound on the expected ground state
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/exists-unique-exp-sub-one-sub-exp-one-su.md"}], "id": "af_7a5bbdd976caaf6031269632", "object": [{"location": {"declaration": "MathlibExt.Analysis.SpecialFunctions.ExpSubExpUniqueFixedPointWanted.existsUnique_exp_sub_one_sub_exp_one_sub_eq_self"}}]}

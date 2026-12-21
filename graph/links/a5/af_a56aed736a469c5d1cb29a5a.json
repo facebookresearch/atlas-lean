@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/reimer-inequality/reimer-weight-injection/rpw-weight-injection-of-disjoint-support.md"}], "id": "af_a56aed736a469c5d1cb29a5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.rpw_weightInjection_of_disjoint_support"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/actuarial-mathematics/ruin-and-dividend-theory/local-brownian-integral.md"}], "id": "af_619785bf910039042b4a887d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Actuarial.LundbergStockInvestment.localBrownianIntegral"}}]}

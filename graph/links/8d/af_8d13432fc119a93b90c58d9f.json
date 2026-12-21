@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/hecke-relations-of-primitive-forms/mul-of-coprime.md"}], "id": "af_8d13432fc119a93b90c58d9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.HeckeRecursion.mul_of_coprime"}}]}

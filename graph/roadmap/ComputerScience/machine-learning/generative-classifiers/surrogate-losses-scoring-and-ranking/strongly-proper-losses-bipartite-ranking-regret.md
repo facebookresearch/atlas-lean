@@ -22,12 +22,12 @@ Define strongly proper losses through $\lambda$-strong concavity of their condit
 
 ## Depends on
 
-- [Empirical AUC equals the Mann–Whitney statistic with ties](../../../../Probability/hypothesis-testing/mann-whitney-statistic-and-roc-area/empirical-auc-eq-mann-whitney-u.md)
+- [Empirical AUC equals the Mann–Whitney statistic with ties](../../../../Probability/hypothesis-testing/rank-and-permutation-tests/mann-whitney-statistic-and-roc-area/empirical-auc-eq-mann-whitney-u.md)
 - [Characterization of proper scoring rules](../../../../GameTheory/mechanism-design/characterization-of-proper-scoring-rules.md)
 
 ## Proof depends on
 
-- [Empirical AUC equals the Mann–Whitney statistic with ties](../../../../Probability/hypothesis-testing/mann-whitney-statistic-and-roc-area/empirical-auc-eq-mann-whitney-u.md)
+- [Empirical AUC equals the Mann–Whitney statistic with ties](../../../../Probability/hypothesis-testing/rank-and-permutation-tests/mann-whitney-statistic-and-roc-area/empirical-auc-eq-mann-whitney-u.md)
 - [Characterization of proper scoring rules](../../../../GameTheory/mechanism-design/characterization-of-proper-scoring-rules.md)
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/hodgkin-huxley-equilibria-under-an-applied-curre/mem-spectrum-iff.md"}], "id": "af_f050be185aea15ec8e8403fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.HodgkinHuxleyCurrent.Arrow.mem_spectrum_iff"}}]}

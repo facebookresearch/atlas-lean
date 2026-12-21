@@ -13,3 +13,8 @@ The Jordan normal form and the real Jordan form, diagonalization and triangulari
 - [A finitely generated torsion-free module over a principal ideal domain is free](finite-torsion-free-module-pid-free.md)
 - [Minimal polynomial criterion for an eigenbasis](exists-eigenbasis-iff-minpoly-eq-prod-x.md)
 - [Rank distance to the diagonalizable operators](rank-distance-diagonalizable/README.md)
+
+- [Existence of a Jordan–Chevalley decomposition](existence-of-a-jordan-chevalley-decomposition/README.md)
+- [Semisimple endomorphisms](semisimple-endomorphisms/README.md)
+- [Hermitian matrices in orthonormal coordinates](hermitian-matrices-in-orthonormal-coordinates/README.md)
+- [Characteristic polynomial after Hermitian functional calculus](characteristic-polynomial-after-hermitian-functi/README.md)

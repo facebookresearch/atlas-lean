@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/spectral-norms-sparsity-and-spectra-of-formulas/four-point-regularity.md"}], "id": "af_e255112c5aa5e7b3a94f3cbc", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.four_point_regularity"}}]}

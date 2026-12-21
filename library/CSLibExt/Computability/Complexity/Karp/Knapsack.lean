@@ -600,9 +600,9 @@ namespace Reduction
 open Turing Function TM2Program Computability BitstringEncoding ComplexityTheory
 open Cslib.Complexity Cslib.Complexity.Karp Cslib.Complexity.PolynomialEncoding
 
-private def pair (p : List Bool) : List Bool := delimit p ++ p
+def pair (p : List Bool) : List Bool := delimit p ++ p
 
-private def encodeItems (x : List Bool) : List Bool :=
+def encodeItems (x : List Bool) : List Bool :=
   match _h : undelimit x with
   | none => []
   | some (p, r) => delimit (pair p) ++ encodeItems r
@@ -612,7 +612,7 @@ decreasing_by
   rw [hx, List.length_append, length_delimit]
   omega
 
-private def transform (x : List Bool) : List Bool :=
+def transform (x : List Bool) : List Bool :=
   match undelimit x with
   | none => []
   | some (p, r) => delimit (encodeItems r) ++ pair p
@@ -896,7 +896,7 @@ private noncomputable abbrev comp : Host.Comp where
   ks_nodup := Finset.nodup_toList _
   mem_ks k := by simp
 
-private theorem isPolyTime_transform : IsPolyTime transform := by
+theorem isPolyTime_transform : IsPolyTime transform := by
   apply Host.isPolyTime_reduction (c := comp) (cX := .input) (cO := .out)
     (gX := id) (start := .read false) (done := .done) (Equiv.refl Bool) transform
     (Polynomial.C 40 * Polynomial.X + Polynomial.C 12) rfl
@@ -910,7 +910,7 @@ private theorem isPolyTime_transform : IsPolyTime transform := by
   · change T .out = (transform x).map id
     simpa using ho
 
-private theorem encodeItems_encodeSS (as : List ℕ) :
+theorem encodeItems_encodeSS (as : List ℕ) :
     encodeItems (as.flatMap (fun a => delimit (encodeNat a))) =
       bitEncode (as.map fun a => (a, a)) := by
   induction as with

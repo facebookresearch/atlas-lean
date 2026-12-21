@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/the-actual-tensor-monad-on-right-modules/underlying-right-module.md"}], "id": "af_d5303f9742adb5dcbd2ab8cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.underlyingRightModule"}}]}

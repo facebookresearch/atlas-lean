@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/quantum-statistics-and-fluctuations/rayleigh-jeans-density.md"}], "id": "af_d36a08408cb8bcdda59745e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Thermodynamics.BlackBodyEnergyFluctuations.rayleighJeansDensity"}}]}

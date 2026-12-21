@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/discrete-privacy-mechanisms/rr-adj-cover.md"}], "id": "af_753746ed51f0f8ffde18fdc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.DiscreteMechanisms.rrAdj_cover"}}]}

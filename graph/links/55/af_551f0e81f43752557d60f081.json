@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/ranking-and-retrieval-evaluation/odds-const.md"}], "id": "af_551f0e81f43752557d60f081", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.BinaryIndependenceModel.oddsConst"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/syzygies-and-resolutions/multigraded-hilbert-series/quotient-piece.md"}], "id": "af_5ef86831a21c49d5fd93f05c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.MultigradedHilbertSeries.quotientPiece"}}]}

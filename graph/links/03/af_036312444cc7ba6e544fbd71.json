@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/calibration-of-karlin-altschul-p-values/exp-neg-mul-exp-eq-gumbel-cdf.md"}], "id": "af_036312444cc7ba6e544fbd71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.exp_neg_mul_exp_eq_gumbelCDF"}}]}

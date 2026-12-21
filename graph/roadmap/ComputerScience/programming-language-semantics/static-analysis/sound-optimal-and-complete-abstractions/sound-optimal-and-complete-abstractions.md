@@ -1,6 +1,6 @@
 # Sound, optimal and complete abstractions
 
-Let $L_1$ and $L_2$ be [complete lattices](../../../../Order/lattices-boolean-algebras/complete-lattice.md), $L_1$ for a collecting semantics and $L_2$ for an analysis. Monotone functions $\alpha : L_1 \to L_2$, the *abstraction function*, and $\gamma : L_2 \to L_1$, the *concretization function*, form a *Galois connection* if $x \sqsubseteq \gamma(\alpha(x))$ for all $x \in L_1$ and $\alpha(\gamma(y)) \sqsubseteq y$ for all $y \in L_2$; equivalently, $\alpha(x) \sqsubseteq y \iff x \sqsubseteq \gamma(y)$ for all $x$ and $y$.
+Let $L_1$ and $L_2$ be [complete lattices](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md), $L_1$ for a collecting semantics and $L_2$ for an analysis. Monotone functions $\alpha : L_1 \to L_2$, the *abstraction function*, and $\gamma : L_2 \to L_1$, the *concretization function*, form a *Galois connection* if $x \sqsubseteq \gamma(\alpha(x))$ for all $x \in L_1$ and $\alpha(\gamma(y)) \sqsubseteq y$ for all $y \in L_2$; equivalently, $\alpha(x) \sqsubseteq y \iff x \sqsubseteq \gamma(y)$ for all $x$ and $y$.
 
 Let $\alpha, \gamma$ between $L_1$ and $L_2$ and $\alpha', \gamma'$ between $L_1'$ and $L_2'$ be Galois connections, and let $c : L_1 \to L_1'$ be a monotone semantic function and $a : L_2 \to L_2'$ a monotone function of the analysis. Then $a$ is
 - a *sound* abstraction of $c$ if $\alpha' \circ c \sqsubseteq a \circ \alpha$ pointwise;
@@ -13,7 +13,7 @@ For a program $P$ with semantics $\mathrm{lfp}(c)$ and analysis result $\mathrm{
 
 Statement prerequisites:
 
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 
 ## Sources
 

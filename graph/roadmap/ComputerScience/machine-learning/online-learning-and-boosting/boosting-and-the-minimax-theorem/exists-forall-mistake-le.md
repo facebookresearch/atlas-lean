@@ -12,7 +12,7 @@ The order of quantifiers is the point: the hypothesis may depend on $Q$, but the
 
 ## Background
 
-- [Hedge algorithm](../hedge-algorithm/README.md): Freund and Schapire prove the minimax theorem itself by running multiplicative weights against a best-responding opponent (their Section 2.5), and obtain boosting by running the same algorithm on the dual game.
+- [Hedge algorithm](../prediction-with-expert-advice/hedge-algorithm/README.md): Freund and Schapire prove the minimax theorem itself by running multiplicative weights against a best-responding opponent (their Section 2.5), and obtain boosting by running the same algorithm on the dual game.
 
 ## Sources
 

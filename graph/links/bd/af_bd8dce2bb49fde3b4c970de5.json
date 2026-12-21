@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependencies-and-the-chase/holds-in-trans.md"}], "id": "af_bd8dce2bb49fde3b4c970de5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.IND.holdsIn_trans"}}]}

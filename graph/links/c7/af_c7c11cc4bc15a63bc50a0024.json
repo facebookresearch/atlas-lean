@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/harary-hill-crossing-number/conjecture-holds.md"}], "id": "af_c7c11cc4bc15a63bc50a0024", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.HararyHillCrossingNumberWanted.conjecture_holds"}}]}

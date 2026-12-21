@@ -14,8 +14,8 @@ Equivalently, $(U, R, q)$ is an étale presentation of $U/R$. In the proof, for 
 ## Depends on
 
 - [Algebraic space as an fppf sheaf with étale presentation](algebraic-space-fppf-sheaf-definition.md)
-- [Etale Equivalence Presentation](../../not-yet-classified/etale-space-presentations/etale-equivalence-presentation.md)
-- [Quotient Sheaf](../../not-yet-classified/etale-space-presentations/quotient-sheaf.md)
+- [Etale Equivalence Presentation](../fppf-stacks-atlases-and-small-sites/etale-space-presentations/etale-equivalence-presentation.md)
+- [Quotient Sheaf](../fppf-stacks-atlases-and-small-sites/etale-space-presentations/quotient-sheaf.md)
 - [Effective fpqc descent for quasi-affine morphisms](../flat-descent/effective-fpqc-descent-for-quasi-affine-morphisms.md)
 
 ## Proof depends on
@@ -23,7 +23,7 @@ Equivalently, $(U, R, q)$ is an étale presentation of $U/R$. In the proof, for 
 - [Algebraic space as an fppf sheaf with étale presentation](algebraic-space-fppf-sheaf-definition.md)
 - [Characterizations of representable diagonals for sheaves on schemes](representable-diagonal-equivalences-for-sheaves.md)
 - [Effective fpqc descent for quasi-affine morphisms](../flat-descent/effective-fpqc-descent-for-quasi-affine-morphisms.md)
-- [Descent Hom Equiv](../../not-yet-classified/etale-space-presentations/descent-hom-equiv.md)
+- [Descent Hom Equiv](../fppf-stacks-atlases-and-small-sites/etale-space-presentations/descent-hom-equiv.md)
 
 ## Sources
 

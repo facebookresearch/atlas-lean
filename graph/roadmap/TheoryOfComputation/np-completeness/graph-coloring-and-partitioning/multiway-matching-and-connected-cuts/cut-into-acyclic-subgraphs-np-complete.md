@@ -15,8 +15,8 @@ The proof has two independent parts: [CUT INTO ACYCLIC SUBGRAPHS belongs to NP](
 
 - [CUT INTO ACYCLIC SUBGRAPHS belongs to NP](cut-into-acyclic-subgraphs-mem-np.md)
 - [3SAT reduces to CUT INTO ACYCLIC SUBGRAPHS](sat3-dec-poly-many-one-red-cut-into-acyc.md)
-- [3SAT is NP-complete](../../satisfiability/3-satisfiability/sat3-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [3SAT is NP-complete](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

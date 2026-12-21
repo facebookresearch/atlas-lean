@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/cooper-normalization/divisors-pos.md"}], "id": "af_e5f89f1a7bbab0540c5ea6c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.CooperWanted.CooperFormula.divisorsPos"}}]}

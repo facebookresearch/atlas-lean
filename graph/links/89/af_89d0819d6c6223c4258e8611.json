@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/euler-factor.md"}], "id": "af_89d0819d6c6223c4258e8611", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.OesterleFundamentalIdentity.eulerFactor"}}]}

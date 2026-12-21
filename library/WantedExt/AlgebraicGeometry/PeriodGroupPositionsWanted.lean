@@ -42,10 +42,6 @@ variable (p : ℕ) [Fact p.Prime] {E : MixedField p} (C : CoefficientData p E)
   {S : Base p C} (T : Untilting p C S) (L : ScalarLift p C S T) (x : Parameter p C T L)
   (G : Over (Spec (.of E.field))) [GrpObj G]
 
-/-- The actual invertible representation matrix carries the standard lattice to a full lattice. -/
-public def_wanted representedLattice (n : ℕ) (ρ : Representation E.field G n)
-    (g : GenericGroup p C T L x G) : RepresentedLattice p C T L x G ρ g
-
 /-- Native scalar extension fixes every source basis column in the standard integral lattice. -/
 public def_wanted weightFrame (n : ℕ) (ρ : Representation E.field G n)
     (μ : Cocharacter E.field G) (W : WeightSplitting E.field G n ρ μ) :

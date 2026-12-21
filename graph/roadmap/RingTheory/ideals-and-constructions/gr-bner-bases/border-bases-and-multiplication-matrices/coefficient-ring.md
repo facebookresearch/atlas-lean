@@ -10,8 +10,8 @@ Its affine coordinate ring is $B_O=K[C]/D$. All entries of each commutator are u
 
 - [Columns of the generic multiplication matrices](matrix-columns.md)
 - [A border prebasis with independent coefficients](generic-relations.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 

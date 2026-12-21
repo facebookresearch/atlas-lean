@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/primality-and-modular-arithmetic/miller-rabin-primality-test/two-adic-split.md"}], "id": "af_1d37e355efdb05f0fdd060e9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MillerRabin.twoAdicSplit"}}]}

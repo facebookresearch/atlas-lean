@@ -9,7 +9,7 @@ Let $D$ be a commutative integral domain with identity and let $K$ be its field 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md)
+- [Finitely generated algebra](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md)
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
 
 ## Proof depends on

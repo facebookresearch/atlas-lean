@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/higgs-bundles/manifold-component-module-maps/assemble-components.md"}], "id": "af_da8483ed0b0ed1261875a853", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ManifoldComponentModuleMaps.assembleComponents"}}]}

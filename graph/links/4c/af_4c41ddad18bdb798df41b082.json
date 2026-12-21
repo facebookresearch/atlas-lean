@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/primitive-non-deficient-numbers/is-primitive-nondeficient-two-pow-mul-pr.md"}], "id": "af_4c41ddad18bdb798df41b082", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.PrimitiveNondeficientWanted.isPrimitiveNondeficient_two_pow_mul_prime_iff"}}]}

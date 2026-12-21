@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/exists-unique-multiplicative-section-res.md"}], "id": "af_785cf4dcd73fc001c5b37141", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDiscreteValuationRing.existsUnique_multiplicative_section_residue"}}]}

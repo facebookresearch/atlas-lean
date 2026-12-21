@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/monodromy-components/component-range-eq-stabilizer.md"}], "id": "af_e1379cc57c43fce268e3db40", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "IsCoveringMap.component_range_eq_stabilizer"}}]}

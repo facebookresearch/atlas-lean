@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/assembly-graph-repeat-resolution/card-clique-finset-le-of-coloring.md"}], "id": "af_e5954608a0a6c7743e021bb1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.card_cliqueFinset_le_of_coloring"}}]}
