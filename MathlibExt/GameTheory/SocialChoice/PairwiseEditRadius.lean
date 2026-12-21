@@ -34,9 +34,8 @@ def margin (w : I → ℝ) (S : Finset I) := 2 * (∑ i ∈ S, w i) - (∑ i, w 
 /-- **Worst replacements in a fixed set of ballots.** Fix the ballots $E$ open to editing;
 outside $E$ the comparison must stay unchanged. For a finite electorate, the least resulting
 margin against a given
-opponent is the original margin minus twice the weight of original supporters in $E$. It is
-attained by ranking the opponent above the candidate on all edited ballots. For multiple
-opponents these choices are compatible: place the candidate last on those ballots.
+opponent is the original margin minus twice the weight of original supporters in $E$. The value
+is attained by some supporter set that agrees with $S$ outside $E$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.5(3), p. 220, gives the pairwise winner
@@ -58,9 +57,11 @@ theorem worst (w : I → ℝ) (hw : ∀ i, 0 ≤ w i) (S E : Finset I) :
 /-- **Certificate for every opponent and every permitted edit set.** For each opponent record
 its original set of voters supporting the candidate over it. For a finite electorate, if editable
 ballots must belong
-to one of a given family of sets, strict pairwise victory survives all permitted replacements
-exactly when every original pairwise margin exceeds twice the editable supporting weight for
-that opponent. The test permits different edit costs through the choice of allowed sets.
+to one of a given family of sets, the following are equivalent: for every allowed $E$ and every
+family of supporter sets that agrees with the original ones outside $E$ (one set per opponent,
+chosen independently), every margin stays positive; and every original pairwise margin exceeds
+twice the editable supporting weight in $E$ for that opponent. The test permits different edit
+costs through the choice of allowed sets.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.5(3), p. 220, and Exercise 13.7, p. 231,
@@ -82,8 +83,8 @@ theorem robust {C : Type*} (w : I → ℝ) (hw : ∀ i, 0 ≤ w i) (S : C → Fi
 
 /-- **Exact unweighted edit count.** With $N$ voters and $s$ supporting one candidate over a
 fixed rival, the fewest edits allowing a tie or loss is $\max(0,s-\lfloor N/2\rfloor)$.
-A subset of just that many original supporters suffices; when the initial margin is not
-positive, no edit is necessary. For an odd electorate the first failure is a strict loss.
+When the initial margin is not positive, no edit is necessary. For an odd electorate the first
+failure is a strict loss.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.5(3), p. 220, uses pairwise comparisons.
