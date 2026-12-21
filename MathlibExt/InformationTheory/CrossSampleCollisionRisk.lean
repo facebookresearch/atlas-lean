@@ -21,8 +21,9 @@ Take two iid draws from each of two independent finite sources. A matched estima
 $h(x_1,y_1)$ and $h(x_2,y_2)$, while a crossed estimate uses all four pairs. For any target,
 its exact squared-risk advantage over matching is one sixteenth of the mean squared rectangle
 difference of $h$. It is zero precisely when every positive-mass rectangle has zero difference.
-In particular for a collision kernel one may estimate overlap $\sum_x p_x q_x$ this way, and
-mixing the two matchings equally is optimal among all fixed mixtures of them. The result also
+For example, it applies with $X=Y$, the collision kernel $h(x,y)=[x=y]$ and target
+$\mu=\sum_x p_x q_x$. Mixing the two matchings equally is optimal among all fixed mixtures of
+them. The result also
 applies to rectangular alphabets and signed real scores.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
