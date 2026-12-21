@@ -39,4 +39,8 @@ A good expansion links:
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=291), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §9.1.1, (9.1.1)–(9.1.4), printed p. 281, for the convention used here: the three-dimensional Cauchy problem for the wave equation, specialized to wave speed one and zero initial displacement. The main result is derived here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=291), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §9.1.1, (9.1.1)–(9.1.4), printed p. 281, for the convention used here: the three-dimensional Cauchy problem for the wave equation, specialized to wave speed one and zero initial displacement.
+- D. Baskin and A. Sá Barreto, *Radiation fields for semilinear wave equations*, arXiv:1208.2743v2 (19 December 2012), §2, formula `formula1`, for the plane Radon transform of the velocity data and the factor $1/(4π)$. Their radiation field differentiates the unscaled profile in $s$. Here the undifferentiated leading term of $R u(R+s,Rω)$ is $+H(ω,-s)/(4π)$, with the sign fixed by the Kirchhoff formula for the Cauchy problem above.
+- H. Lindblad and V. Schlue, arXiv:1711.00822v3 (23 February 2021), §4, `eq:improvedlinearexpansion` and `eq:F1homogeneouscondition`, for the two-term expansion and the transport equation in their radiation coordinate. They normalize the second profile to vanish at coordinate zero; that choice does not specify the integration constant for these Cauchy data.
+
+The main result consists of the plane-transform expression for $B$ for data $(0,g)$, the uniform $C^2$ remainder estimate with its explicit radius threshold, and the example in which the correction is nonzero on a plane with zero leading profile. The main result is derived here.
