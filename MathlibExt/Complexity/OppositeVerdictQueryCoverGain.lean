@@ -31,8 +31,7 @@ def conflicts {X I : Type*} (W : Finset X) (v : X → Bool) (ask : I → X → B
   (W ×ˢ W).filter (fun e => v e.1=false ∧ v e.2=true ∧ ∀ j ∈ S,ask j e.1=ask j e.2)
 
 /-- **A test's gain counts previously unresolved opposite-verdict pairs it distinguishes.**
-It depends on the selected set. In particular a previously used test contributes no new
-separations, even if many opposite-verdict pairs differ on it.
+It depends on the selected set.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 11, decision trees, pp. 211–212,
