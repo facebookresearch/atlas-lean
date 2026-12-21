@@ -153,11 +153,12 @@ between zero and one, restrict their directed Pearson divergence to be
 exactly $c$. The set of KL divergences of those same ordered pairs, in nats,
 is the open interval from zero to $\ln(1+c)$.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §7.6, (7.34) and the following sentence, p. 133, gives the upper comparison
-and notes there is no positive universal lower bound. The exact open range for binary
-full-support pairs, including attainment of every interior value, is proved here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning* (§7.6, (7.34)
+and the following sentence, p. 133)][polyanskiy2024itbook].
+
+The book gives the upper comparison and notes there is no positive universal lower bound; the
+exact open range for binary full-support pairs, including attainment of every interior value, is
+proved here. -/
 public theorem binary_pearson_kl_range (c : ℝ) (hc : 0 < c) :
     {d : ℝ | ∃ p q : ℝ, p ∈ Ioo (0 : ℝ) 1 ∧ q ∈ Ioo (0 : ℝ) 1 ∧
       fDiv (fun u : ℝ => (u-1)^2) (bernoulliMass p) (bernoulliMass q) = c ∧
