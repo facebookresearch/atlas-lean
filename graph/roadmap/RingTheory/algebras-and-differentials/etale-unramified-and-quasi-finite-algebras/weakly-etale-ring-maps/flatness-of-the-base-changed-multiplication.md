@@ -6,27 +6,27 @@ Let $A\to B$ and $A\to C$ be maps of commutative rings with identity, and put $D
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md)
-- [Tensor square as a commutative ring](../../../modules/descent-coface-maps/r.md)
+- [Tensor square as a commutative ring](../../../modules/flatness-and-faithfully-flat-descent/descent-coface-maps/r.md)
 - [The multiplication homomorphism from a tensor square](multiplying-the-tensor-factors.md)
-- [Ideal criterion for flatness of a module over a commutative ring](../../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
+- [Ideal criterion for flatness of a module over a commutative ring](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
 - [Scalar extension and restriction of commutative algebras](../../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/extend-restrict-scalars-adj.md)
-- [Flatness of a ring homomorphism](../../../modules/flat-modules-and-exact-tensor-products/flat-ring-homomorphism.md)
+- [Flatness of a ring homomorphism](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flat-ring-homomorphism.md)
 
 ## Proof depends on
 
-- [Cancelling an intermediate scalar extension in a tensor product of algebras](../../pushouts-of-algebras/cancel-tensor-base-change.md), to identify $D\otimes_C(C\otimes_A B)$ with $D\otimes_A B$.
-- [Reassociating tensor products of algebras over two scalar rings](../../pushouts-of-algebras/reassociate-algebra-tensors.md), to identify $(C\otimes_A B)\otimes_A B$ with $C\otimes_A(B\otimes_A B)$ as $C$-algebras.
-- [Tensoring a flat algebra map on the left](../../../modules/flat-modules-and-exact-tensor-products/tensoring-a-flat-map-on-the-left.md), for $\mathrm{id}_C\otimes_A\mu_{B/A}$, where $\mu_{B/A}$ denotes multiplication.
-- [Flatness under precomposition by a bijective ring map](../../../modules/flat-modules-and-exact-tensor-products/precomposition-by-a-ring-isomorphism.md), for the change of source.
+- [Cancelling an intermediate scalar extension in a tensor product of algebras](../../tensor-products-and-base-change-of-algebras/pushouts-of-algebras/cancel-tensor-base-change.md)
+- [Reassociating tensor products of algebras over two scalar rings](../../tensor-products-and-base-change-of-algebras/pushouts-of-algebras/reassociate-algebra-tensors.md)
+- [Tensoring a flat algebra map on the left](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/tensoring-a-flat-map-on-the-left.md)
+- [Flatness under precomposition by a bijective ring map](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/precomposition-by-a-ring-isomorphism.md)
 
 ## Expansion
 
-Construct the comparison of the two tensor squares by cancelling the intermediate scalar extension and reassociating. Check compatibility with multiplication on pure tensors, with $C$ on the left in $D$. The flatness step uses the ring map out of $B\otimes_A B$, not flatness of $A\to B$.
+- Compatibility of the tensor-square comparison $D\otimes_C D\simeq C\otimes_A(B\otimes_A B)$ with multiplication: under this isomorphism, multiplication in $D$ corresponds to $\mathrm{id}_C\otimes_A\mu_{B/A}$, where $\mu_{B/A}$ is multiplication in $B$.
 
 ## Related results
 
-- [Flatness after extension of scalars](../../../modules/flat-modules-and-exact-tensor-products/flatness-after-extending-scalars.md)
-- [Universal-property criterion for a pushout square of algebras](../../is-pushout-of-forall-exists-unique-alg-h.md)
+- [Flatness after extension of scalars](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-after-extending-scalars.md)
+- [Universal-property criterion for a pushout square of algebras](../../tensor-products-and-base-change-of-algebras/is-pushout-of-forall-exists-unique-alg-h.md)
 
 ## Sources
 
