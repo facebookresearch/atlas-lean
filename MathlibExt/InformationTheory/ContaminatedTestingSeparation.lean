@@ -14,10 +14,10 @@ import Mathlib.Tactic
 namespace InformationTheory
 
 /-- **Full robust ROC for two Bernoulli rows under independent contamination budgets.**
-A test accepts with probabilities $x,y$ on zero and one. Each model independently replaces
-a fixed fraction of its law by an arbitrary law on bits. Put $A=(1-e)p+e$ and $B=(1-f)q$,
-where $p<q$ are the clean one-probabilities. When $A<B$, the best guaranteed power at
-worst-case size $s$ is the broken line through $(0,0),(A,B),(1,1)$. When $A\ge B$, it is
+A test rejects the null hypothesis with probabilities $x,y$ on zero and one. Each model
+independently replaces a fixed fraction of its law by an arbitrary law on bits. Put $A=(1-e)p+e$
+and $B=(1-f)q$, where $p<q$ are the clean one-probabilities. When $A<B$, the best guaranteed
+power at worst-case size $s$ is the broken line through $(0,0),(A,B),(1,1)$. When $A\ge B$, it is
 $s$ at every size. The stated worst-case size and power are attained by contaminating laws.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
