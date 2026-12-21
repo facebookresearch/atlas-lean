@@ -1,4 +1,5 @@
 # Best approximation in normed spaces
+- [Best scalar approximation and maximal vector variance](operator-variance-and-best-scalar-approximation.md)
 
 - [Best approximation by integer translates of one function](best-approximation-by-integer-translates.md)
 - [Existence of best approximations in finite-dimensional subspaces](exists-best-approximation-of-finite-dime.md)
