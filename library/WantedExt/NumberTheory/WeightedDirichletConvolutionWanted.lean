@@ -19,6 +19,7 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import MathlibExt.NumberTheory.WeightedDirichletConvolution
 public import MathlibExt.NumberTheory.WeightedDirichletConvolutionBFreeCoprimeIndicatorMulMoebius
 public import MathlibExt.NumberTheory.WeightedDirichletBFreeMoebius
+public import MathlibExt.NumberTheory.WeightedDirichletConvolutionKFreeDivisorSumAsymptotic
 
 namespace MetaMathlibExt
 
@@ -59,36 +60,6 @@ public theorem bFreeIndicator_prime_pow {κ : ℕ → ℕ} {p : ℕ} (hp : p.Pri
   rw [bFreeIndicator_apply, ite_eq_right_iff]
   intro hc
   exact absurd hc this
-
-/-- **Asymptotic for the divisor function summed over $k$-free integers.** Let $k \ge 2$ be a
-natural number, let $q_k$ be the indicator of $k$-free integers (the indicator of
-$B_\kappa$-free integers for the constant function $\kappa = k$), let $\tau(n)$ be the number of
-positive divisors of $n$, let $\gamma$ be the Euler–Mascheroni constant, let
-$\Delta(x) = \sum_{1 \le n \le x} \tau(n) - x \log x - (2\gamma - 1) x$ be the Dirichlet divisor
-error term, and put
-
-$$c_k = \prod_p \Bigl(1 - \frac{k + 1}{p^k} + \frac{k}{p^{k+1}}\Bigr),$$
-
-the product running over all primes $p$. Then there is a real constant $\beta_k$ such that
-$E(x) = \sum_{1 \le n \le x} q_k(n) \tau(n) - c_k x \log x - \beta_k x$ satisfies the following
-as $x \to \infty$. If $k \le 3$, then $E(x) = O(x^{1/k + \varepsilon})$ for every
-$\varepsilon > 0$. If $k \ge 4$, then for every real $\eta \ge 1/4$ with $\Delta(x) = O(x^\eta)$,
-$E(x) = O(x^{\eta + \varepsilon})$ for every $\varepsilon > 0$.
-
-Source: André Pierro de Camargo, *Weighted Summation of Dirichlet Convolutions and Applications
-to Some Divisor Problems over k-Free and B-Free Integers*, INTEGERS 24 (2024), Article A75,
-Corollary 1 (`integers-2024-A75-cor-1`). -/
-public theorem_wanted kFree_divisor_sum_asymptotic {k : ℕ} (hk : 2 ≤ k) :
-    ∃ β : ℝ,
-      let err : ℝ → ℝ := fun x =>
-        (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (bFreeIndicator (fun _ => k) n : ℝ) * n.divisors.card) -
-          (∏' p : Nat.Primes, (1 - (k + 1) / (p : ℝ) ^ k + k / (p : ℝ) ^ (k + 1))) *
-            x * Real.log x - β * x
-      (k ≤ 3 → ∀ ε : ℝ, 0 < ε → err =O[atTop] fun x => x ^ ((1 : ℝ) / k + ε)) ∧
-        (4 ≤ k → ∀ η : ℝ, 1 / 4 ≤ η →
-          ((fun x : ℝ => (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n.divisors.card : ℝ)) - x * Real.log x -
-              (2 * Real.eulerMascheroniConstant - 1) * x) =O[atTop] fun x => x ^ η) →
-            ∀ ε : ℝ, 0 < ε → err =O[atTop] fun x => x ^ (η + ε))
 
 /-- **Asymptotic for the divisor function summed over $B_\kappa$-free integers.** Let $\kappa$ be
 a function from the natural numbers to the natural numbers and let $K \ge 2$ be the minimum of
