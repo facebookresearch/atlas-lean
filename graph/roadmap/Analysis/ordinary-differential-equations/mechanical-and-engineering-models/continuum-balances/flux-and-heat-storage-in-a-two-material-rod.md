@@ -33,6 +33,13 @@ where $|\cdot|$ denotes length and $\triangle$ is symmetric difference. At every
 - [Oriented integral balance law](has-deriv-at-integral-of-local-conservat.md)
 - [Intermediate value theorem](../../../real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
 
+## Expansion
+
+A good expansion links pages for:
+
+- How conductivity moments determine the boundary heat split and the stored heat.
+- Extremal arrangements at fixed centroid and a two-interval realisation of intermediate values.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=28), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §1.4.2, Example 1.4.5, (1.4.10)–(1.4.11), printed pp. 18–19, for the conductive flux proportional to the negative temperature gradient and the source-free heat balance. The main result is derived here.
