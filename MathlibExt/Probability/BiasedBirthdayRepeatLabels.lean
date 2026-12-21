@@ -34,10 +34,12 @@ weights times $p(a)$ when $a\in S$; it is zero when $a\notin S$. When $p$ is non
 and sums to one, each summand is the probability, for iid draws from $p$, that the first $r$
 draws are all different and list $S$ in that order and that the next draw is $a$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2–3.5.3, random functions and collisions, Definition 3.21, pp. 64, 66–67. Vadhan formulates
-finite random mappings and output collisions. Here successive addresses are iid with a specified,
-possibly nonuniform law. -/
+Vadhan formulates finite random mappings and output collisions. Here successive addresses
+are iid with a specified, possibly nonuniform law; this nonuniform iid first-repeat formula
+is derived here.
+
+Source: [S. P. Vadhan, *Pseudorandomness*
+(Def. 3.21, pp. 64, 66–67)][vadhan2012pseudorandomness]. -/
 noncomputable def fiber (p : A → ℝ) (S : Finset A) (a : A) :=
   ∑ e : Fin S.card ≃ ↥S, if a ∈ S then (∏ i,p (e i).val)*p a else 0
 
@@ -53,10 +55,12 @@ probability that the repeated label is $a$, given that the first $r$ draws are a
 different with set $S$ and the next draw repeats one of them. No conditioning is asserted
 on a zero-mass event.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2–3.5.3, random functions and collisions, Definition 3.21, pp. 64, 66–67. Vadhan bounds
-collision probabilities for static hashing. This exact joint and conditional law resolves both
-the prior support and the identity of the first repeat under nonuniform independent draws. -/
+Vadhan bounds collision probabilities for static hashing. This exact joint and conditional
+law resolves both the prior support and the identity of the first repeat under nonuniform
+independent draws; it is derived here.
+
+Source: [S. P. Vadhan, *Pseudorandomness*
+(Def. 3.21, pp. 64, 66–67)][vadhan2012pseudorandomness]. -/
 theorem law (p : A → ℝ) (nn : ∀ a, 0 ≤ p a) (S : Finset A) :
     let W := (S.card.factorial:ℝ)*∏ i ∈ S,p i; let D := ∑ i ∈ S,p i
     let Z := ∑ a,fiber p S a
