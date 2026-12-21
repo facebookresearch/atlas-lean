@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/imperfect-competition/monopoly-with-linear-demand/monopoly-quantity.md"}], "id": "af_cbf007801aa3cb5fac9933ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearMonopoly.monopolyQuantity"}}]}

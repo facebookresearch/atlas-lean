@@ -15,4 +15,4 @@ For irreducible complex representations this is [Characters determine irreducibl
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, <https://arxiv.org/abs/0901.0827v5>, Corollary 3.7, p. 35 (the book's standing assumption, §1.2, is that the field is algebraically closed).
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, Corollary 3.7, p. 35; §1.2.

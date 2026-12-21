@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/oeis-a102847/prime-after-fourth-holds.md"}], "id": "af_ae5f2149ffb5707d96edba0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA102847Wanted.primeAfterFourth_holds"}}]}

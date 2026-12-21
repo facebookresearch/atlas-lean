@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/graph-partitioning-and-balanced-cuts/well-formed-8.md"}], "id": "af_086c1c521768ac6e9deeeaf9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.QuotientCut.WellFormed"}}]}

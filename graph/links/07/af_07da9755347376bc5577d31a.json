@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coherent-cone-subset/cone-image-functor.md"}], "id": "af_07da9755347376bc5577d31a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.CoherentWeight.coneImageFunctor"}}]}

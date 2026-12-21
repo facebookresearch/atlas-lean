@@ -103,8 +103,9 @@ class Paths(unittest.TestCase):
     """A path lies in the area of the longest entry that matches it, a folder entry matching whole folders."""
 
     def test_the_area_of_a_path(self):
-        for path, area in (("MathlibExt/A.lean", "lean"), ("MathlibExtTest/A.lean", "lean"),
-                           ("MathlibExtX/A.lean", "other"), ("MathlibExt", "other"), ("lakefile.toml", "lean"),
+        for path, area in (("library/MathlibExt/A.lean", "lean"), ("library/tests/MathlibExtTest/A.lean", "lean"),
+                           ("library/MathlibExtX/A.lean", "other"), ("library/MathlibExt", "other"),
+                           ("MathlibExt/A.lean", "other"), ("lakefile.toml", "lean"),
                            ("sub/lakefile.toml", "other"), ("lakefile.toml.orig", "other"),
                            ("scripts/card-moves.jsonl", "graph"), ("scripts/card-moves.jsonl.orig", "scripts"),
                            ("scripts/card-moves.d/a.jsonl", "graph"), ("scripts/card-moves.dx/a", "scripts"),
@@ -128,7 +129,7 @@ class Paths(unittest.TestCase):
         so when every line is blank), so it is not reported as a path in `other`."""
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()), \
-                mock.patch("sys.stdin", io.StringIO("MathlibExt/A.lean\n\ngraph/a.md\n")):
+                mock.patch("sys.stdin", io.StringIO("library/MathlibExt/A.lean\n\ngraph/a.md\n")):
             code = merge_areas.main(["lean", "graph", "--"])
         self.assertEqual((code, out.getvalue()), (0, ""))
 
@@ -264,13 +265,13 @@ class Landing(unittest.TestCase):
         return {c["name"]: c for c in self.verdict(areas, **facts)["checks"] if not c["ok"]}
 
     def test_a_pull_request_across_lean_and_docs_needs_both(self):
-        files = ["MathlibExt/X.lean", "docs/a.md"]
+        files = ["library/MathlibExt/X.lean", "docs/a.md"]
         failed = self.failed(["lean"], files=files)
         self.assertEqual((list(failed), failed["merge task"]["items"]), (["merge task"], ["docs/a.md (docs)"]))
         self.assertEqual(self.verdict(["lean", "docs"], files=files)["verdict"], "READY")
 
     def test_a_path_that_no_entry_matches_needs_other(self):
-        files = ["MathlibExt/X.lean", "NOTICE"]
+        files = ["library/MathlibExt/X.lean", "NOTICE"]
         self.assertEqual(self.failed(["lean"], files=files)["merge task"]["items"], ["NOTICE (other)"])
         self.assertEqual(self.verdict(["lean", "other"], files=files)["verdict"], "READY")
 
@@ -320,9 +321,9 @@ class Renames(unittest.TestCase):
         r = self.remote
         r.write({"docs/Note.md": self.text})
         r.main = r.commit("Merge pull request #400 from x")
-        head = self.moved(401, "docs/Note.md", "MathlibExt/Note.lean")
+        head = self.moved(401, "docs/Note.md", "library/MathlibExt/Note.lean")
         paths = self.landed(401, head, [])
-        self.assertEqual(paths, ["MathlibExt/Note.lean", "docs/Note.md"])
+        self.assertEqual(paths, ["docs/Note.md", "library/MathlibExt/Note.lean"])
         failed = {c["name"]: c for c in Landing.verdict(["lean"], files=paths)["checks"] if not c["ok"]}
         self.assertEqual(failed["merge task"]["items"], ["docs/Note.md (docs)"])
         self.assertEqual(Landing.verdict(["lean", "docs"], files=paths)["verdict"], "READY")
@@ -331,12 +332,12 @@ class Renames(unittest.TestCase):
         """#411, queued, moves the file to docs/; #412 edits it where it was: merged onto the queue, its edit lands
         in docs/."""
         r = self.remote
-        r.write({"MathlibExt/M.lean": self.text})
+        r.write({"library/MathlibExt/M.lean": self.text})
         r.main = r.commit("Merge pull request #410 from x")
-        ahead = self.moved(411, "MathlibExt/M.lean", "docs/M.lean")
-        head = r.pull(412, {"MathlibExt/M.lean": self.text.replace("d0 := 0", "d0 := 10")}, base=r.main)
+        ahead = self.moved(411, "library/MathlibExt/M.lean", "docs/M.lean")
+        head = r.pull(412, {"library/MathlibExt/M.lean": self.text.replace("d0 := 0", "d0 := 10")}, base=r.main)
         paths = self.landed(412, head, [{"number": 411, "position": 1, "head": ahead}])
-        self.assertEqual(paths, ["MathlibExt/M.lean", "docs/M.lean"])
+        self.assertEqual(paths, ["docs/M.lean", "library/MathlibExt/M.lean"])
         failed = {c["name"]: c for c in Landing.verdict(["lean"], files=paths)["checks"] if not c["ok"]}
         self.assertEqual(failed["merge task"]["items"], ["docs/M.lean (docs)"])
 

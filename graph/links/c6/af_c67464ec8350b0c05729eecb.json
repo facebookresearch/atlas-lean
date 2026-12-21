@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/is-blair-core.md"}], "id": "af_c67464ec8350b0c05729eecb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ManyToManyMatching.Matching.IsBlairCore"}}]}

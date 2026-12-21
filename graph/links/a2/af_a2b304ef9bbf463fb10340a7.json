@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/continuous-distributions-sampling-identities-and/void-probability.md"}], "id": "af_a2b304ef9bbf463fb10340a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ContinuousDistributions.voidProbability"}}]}

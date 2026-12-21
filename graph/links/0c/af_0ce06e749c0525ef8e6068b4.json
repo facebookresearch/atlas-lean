@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/complex-iwasawa/bot-p.md"}], "id": "af_0ce06e749c0525ef8e6068b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AutomorphicForm.ComplexIwasawa.botP"}}]}

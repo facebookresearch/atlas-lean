@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/random-graphs-exponential-families-and-block-mod/to-real-ergm-pmf-apply.md"}], "id": "af_00c34d646d761d18a8d2ea26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Networks.toReal_ergmPMF_apply"}}]}

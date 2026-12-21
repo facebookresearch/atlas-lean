@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/canonicalization-of-the-concrete-binary-list-nat/blocks-decode-sound.md"}], "id": "af_43d3e3dc2406737af1a26e3c", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.blocks_decode_sound"}}]}

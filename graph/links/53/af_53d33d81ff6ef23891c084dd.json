@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/primality-and-modular-arithmetic/word-size-modular-arithmetic-and-ntt/montgomery-reduction.md"}], "id": "af_53d33d81ff6ef23891c084dd", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MontgomeryReduction.reduction_spec"}}]}

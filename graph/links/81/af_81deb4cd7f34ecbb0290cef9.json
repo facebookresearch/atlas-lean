@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-05/nm-end.md"}], "id": "af_81deb4cd7f34ecbb0290cef9", "object": [{"location": {"declaration": "Cslib.Complexity.SatVerifier.Tokenizer.nmEnd"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-pad.md"}], "id": "af_bf8e747fa977d2fdef5d0494", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftPad"}}]}

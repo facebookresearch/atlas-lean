@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/kernel-ridge-regression-and-gblup/marker-kernel-apply.md"}], "id": "af_095cd0e831aff61c7d9cbdd4", "object": [{"location": {"declaration": "Cslib.MachineLearning.GBLUP.markerKernel_apply"}}]}

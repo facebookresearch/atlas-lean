@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/depth-of-sorting-networks/depth-le-half-cleaner.md"}], "id": "af_05f6e79347bf66b99c84ddf2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.Bitonic.depthLE_halfCleaner"}}]}

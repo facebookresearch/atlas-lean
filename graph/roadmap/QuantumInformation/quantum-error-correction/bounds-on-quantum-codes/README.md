@@ -14,11 +14,15 @@ violations for qubit codes of distance below $127$. For erasures, four qubits ar
 - [The quantum MacWilliams identity](quantum-macwilliams-identity.md)
 - [The greedy Gilbert–Varshamov lemma for code families](greedy-gilbert-varshamov-lemma-for-code-families.md)
 - [Counting weakly self-dual codes](counting-weakly-self-dual-codes.md)
+- [Weakly self-dual binary code](weakly-self-dual-binary-code.md)
+- [Adjoining a word in the dual but outside the code](weakly-self-dual-span-bijection.md)
+- [Weakly self-dual hyperplanes omitting a specified word](weakly-self-dual-hyperplanes-omitting-word.md)
+- [Dual incidence from two extension counts](weakly-self-dual-dual-incidence-count.md)
 
 ## Related topics
 
 - [The quantum Singleton bound](../distance-of-a-quantum-code/quantum-singleton-bound.md): the bound $n - k \ge 2(d - 1)$, valid for degenerate codes too.
-- [Bounds on code size](../../../InformationTheory/error-correcting-codes/bounds-on-code-size/README.md): the classical Hamming, Singleton and Gilbert–Varshamov bounds.
+- [Bounds on code size](../../../InformationTheory/error-correcting-codes/hamming-space-bounds/bounds-on-code-size/README.md): the classical Hamming, Singleton and Gilbert–Varshamov bounds.
 
 ## Sources
 
