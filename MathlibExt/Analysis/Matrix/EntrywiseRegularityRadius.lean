@@ -109,12 +109,11 @@ For an invertible real square matrix $A$ of positive order, the smallest entrywi
 perturbation $E$ making $A+E$ singular is $1/\max_{s\in\{-1,1\}^n}\|A^{-1}s\|_1$. The matrix
 norm is $\max_{i,j}|E_{ij}|$. Both extrema are attained, and $E$ can be chosen of rank one.
 
-Source: stated in D. Hartman and M. Hladík, *Regularity radius: Properties, approximation and a
-not a priori exponential algorithm*, Electronic Journal of Linear Algebra 33 (2018), 122–136
-(https://doi.org/10.13001/1081-3810.3749), read in arXiv:1806.09988v1, (1), (4)–(5), pp. 2–3
-(https://arxiv.org/pdf/1806.09988v1#page=2). They attribute the formula, including its
-specialization to uniform entry bounds, to S. Poljak and J. Rohn [18]; that paper was not read.
-The explicit rank-one attaining perturbation is derived here. -/
+Source: [D. Hartman and M. Hladík, *Regularity radius: Properties, approximation and a
+not a priori exponential algorithm* (arXiv:1806.09988v1, pp. 2–3, (1), the all-ones
+specialization after (4), and (5))][hartmanhladik2018regularity]. They attribute the formula,
+including its specialization to uniform entry bounds, to S. Poljak and J. Rohn [18]; that paper
+was not read. The explicit rank-one attaining perturbation is derived here. -/
 theorem entrywise_regularity_radius {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
     (A : Matrix ι ι ℝ) (ha : A.det ≠ 0) :
     let g (s : ι → Bool) := ∑ i, |(A⁻¹ *ᵥ (fun j ↦ if s j then (1 : ℝ) else -1)) i|
