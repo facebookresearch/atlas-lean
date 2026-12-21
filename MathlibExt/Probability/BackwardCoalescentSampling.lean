@@ -91,10 +91,11 @@ private abbrev atom (y : X) (g : X → X) : ℝ := if ∀ x, g x = y then 1 else
 private noncomputable abbrev C (n : ℕ) (y : X) := avg p f n (atom y)
 
 /-- **Unresolved mass.** On finite states with decidable equality and finitely many map seeds
-with real weights, this is the horizon-$n$ backward word expectation of the test that is $1$
-on nonconstant maps and $0$ on constant ones. When the weights are nonnegative with total one,
-it is the probability that the composite of the first $n$ exposed maps is still nonconstant.
-For a one-state space even the identity is already constant.
+with real weights, this is the horizon-$n$ backward word expectation of the test that is $0$
+on a map with a common output state (some $y$ with $g(x)=y$ for every $x$) and $1$ otherwise.
+On the empty state space no such $y$ exists, so the test is $1$ there. When the weights are
+nonnegative with total one, it is the probability that the composite of the first $n$ exposed
+maps has no common output state. For a one-state space even the identity has one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2 pp. 35–37 supplies finite-walk context. Coalescence of all possible starting states under
