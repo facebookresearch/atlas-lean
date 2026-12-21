@@ -16,17 +16,19 @@ import Mathlib.Tactic
 @[expose] public section
 namespace GapInsertion
 
-/-- **Insert the supplied letter at a numbered gap, starting with the gap before the word.**
-There are $n+1$ legal choices for a word of length $n$. An index beyond the word defaults
-to the final gap; the equivalence theorem below uses legal indices only.
-
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§2.10, subsequence by deletion, p. 77,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
-The cited section supplies only the definition of a subsequence by deletion; this insertion is
-defined here. -/
-def put {A : Type*} (a : A) : List A → Nat → List A
+-- Insertion of the letter `a` at gap `i`; on legal gaps it agrees with `List.insertIdx`
+-- (`put_eq_insertIdx`), which the public statements use.
+private def put {A : Type*} (a : A) : List A → Nat → List A
   | [],_ => [a] | b::w,0 => a::b::w | b::w,i+1 => b::put a w i
+
+private theorem put_eq_insertIdx {A : Type*} (a : A) (w : List A) (i : Nat) (h : i ≤ w.length) :
+    put a w i = w.insertIdx i a := by
+  induction w generalizing i with
+  | nil => obtain rfl : i = 0 := by simpa using h
+           rfl
+  | cons b w ih => cases i with
+    | zero => rfl
+    | succ i => rw [put, List.insertIdx_succ_cons, ih i (by simpa using h)]
 
 /-- **Enumerate distinct insertion outputs without generating duplicate positions.**
 Keep an initial insertion or move it past the current letter. If the letter matches,
@@ -52,10 +54,10 @@ Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 Aug
 The cited section supplies only the definition of a subsequence by deletion; the gap classification,
 the count $1+|\{b\in w : b\ne a\}|$ and the duplicate-free enumeration are derived here. -/
 theorem gaps {A : Type*} [DecidableEq A] (a : A) (w : List A) :
-    (∀ i j, i≤j → j≤w.length → (put a w i=put a w j ↔
+    (∀ i j, i≤j → j≤w.length → (w.insertIdx i a=w.insertIdx j a ↔
       ∀ b ∈ (w.drop i).take (j-i), b=a)) ∧ (images a w).Nodup ∧
     (images a w).length=1+w.countP (·!=a) ∧
-    ∀ z, z ∈ images a w ↔ ∃ i≤w.length, put a w i=z := by
+    ∀ z, z ∈ images a w ↔ ∃ i≤w.length, w.insertIdx i a=z := by
   have slide (s : List A) (j : Nat) (h : j≤s.length) :
       a::s=put a s j ↔ ∀ b ∈ s.take j, b=a := by
     induction s generalizing j with
@@ -102,7 +104,11 @@ theorem gaps {A : Type*} [DecidableEq A] (a : A) (w : List A) :
                     · right; rw [put,e]; exact List.mem_map.mpr ⟨_,e ▸ occupied,rfl⟩
                     · left; simp [e,put]
           | succ i => right; exact List.mem_map.mpr ⟨_,(mem _).2 ⟨i,by simpa using le,rfl⟩,rfl⟩
-  exact ⟨eqs w,contents w⟩
+  refine ⟨fun i j ij jl => ?_, (contents w).1, (contents w).2.1, fun z => ?_⟩
+  · rw [← put_eq_insertIdx a w i (by omega), ← put_eq_insertIdx a w j jl]; exact eqs w i j ij jl
+  · rw [(contents w).2.2 z]
+    exact ⟨fun ⟨i, hi, e⟩ => ⟨i, hi, (put_eq_insertIdx a w i hi) ▸ e⟩,
+      fun ⟨i, hi, e⟩ => ⟨i, hi, (put_eq_insertIdx a w i hi).symm ▸ e⟩⟩
 
 /-- **The first representative of a gap class is initial or follows a nonmatching symbol.**
 A gap is earliest for its output when no smaller insertion index gives the same list.
@@ -114,7 +120,12 @@ Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 Aug
 The cited section supplies only the definition of a subsequence by deletion; the earliest-gap test
 is derived here. -/
 theorem earliest {A : Type*} (a : A) (w : List A) (j : Nat) (lim : j ≤ w.length) :
-    (∀ i<j, put a w i≠put a w j) ↔ j=0 ∨ w[j-1]?≠some a := by
+    (∀ i<j, w.insertIdx i a≠w.insertIdx j a) ↔ j=0 ∨ w[j-1]?≠some a := by
+  have bridge : (∀ i<j, w.insertIdx i a≠w.insertIdx j a) ↔ (∀ i<j, put a w i≠put a w j) := by
+    refine forall₂_congr fun i hi => ?_
+    rw [put_eq_insertIdx a w i (by omega), put_eq_insertIdx a w j lim]
+  rw [bridge]
+  clear bridge
   have init (v : List A) : put a v 0=a::v := by cases v <;> rfl
   induction w generalizing j with
   | nil => have e : j=0 := by simpa using lim

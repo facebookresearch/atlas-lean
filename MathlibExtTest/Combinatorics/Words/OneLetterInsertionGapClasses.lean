@@ -13,5 +13,5 @@ public meta import MathlibExt.Combinatorics.Words.OneLetterInsertionGapClasses
 
 open GapInsertion
 #guard images false [false,false,true] == [[false,false,false,true],[false,false,true,false]]
-#guard put false [false,false,true] 0 == put false [false,false,true] 2
-#guard put false [false,false,true] 2 != put false [false,false,true] 3
+#guard [false,false,true].insertIdx 0 false == [false,false,true].insertIdx 2 false
+#guard [false,false,true].insertIdx 2 false != [false,false,true].insertIdx 3 false
