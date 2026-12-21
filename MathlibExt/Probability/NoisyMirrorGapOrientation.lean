@@ -50,16 +50,14 @@ private theorem bounded (n : ℕ) (Z T : Finset ℝ) (inside : T ⊆ Z) (many : 
   exact single_le_sum (f:=cost n) (fun _ _ ↦ sum_nonneg (fun _ _ ↦ sum_nonneg (fun _ _ ↦
       abs_nonneg _))) (mem_powerset.mpr inside)
 
-/-- **Noisy folded and pair-gap surveys recover one common orientation with square-root error.**
-For a law on integer sites zero through $n$, write $P$ for its mass polynomial and $R$
-for its reversal on that interval. A folded single draw gives the transform $P+R$
-(twice the transform after a fair orientation choice); independently differencing two
-draws and shifting by $n$ gives $PR$. At more than $2n$ distinct settings, allow errors
-$d,e$ in the two transforms. Every competing law is within $C\sqrt{d+e}$ per site of
-the reference in one global orientation, direct or reversed. The constant depends on
-the settings and length only. The algebra needs just a unit bound on the reference
-transform, which a probability law satisfies at discounts in $[0,1]$. Positive total
-error is assumed here; this is a stability statement, not an exact-data inverse.
+/-- **Perturbed fold and product readings fix a polynomial up to reflection.**
+Let $Z$ be a set of more than $2n$ reals. There is $C>0$, depending only on $Z$ and $n$, with
+the following property. Let $P,Q$ be real polynomials of degree at most $n$, write $P^r,Q^r$
+for their reflections at degree $n$ (`reflect n`), and let $d,e\ge0$ with $d+e>0$. Suppose
+$|P|\le1$ on $Z$, $P+P^r$ and $Q+Q^r$ differ by at most $d$ on $Z$, and $PP^r$ and $QQ^r$
+differ by at most $e$ on $Z$. Then every coefficient of $P-Q$, or every coefficient of
+$P-Q^r$, is at most $C\sqrt{d+e}$ in absolute value. Positive total error is assumed here;
+this is a stability statement, not an exact-data inverse.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares event probabilities of finite laws.
