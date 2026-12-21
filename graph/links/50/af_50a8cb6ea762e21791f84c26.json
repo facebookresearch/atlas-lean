@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/exact-nim/greatest-play.md"}], "id": "af_50a8cb6ea762e21791f84c26", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExactNim.greatest_play"}}]}

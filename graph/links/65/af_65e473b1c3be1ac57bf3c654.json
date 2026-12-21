@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/generic-group-lower-bounds/aff-eval-eq-card-le-one.md"}], "id": "af_65e473b1c3be1ac57bf3c654", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.GenericGroup.affEval_eq_card_le_one"}}]}

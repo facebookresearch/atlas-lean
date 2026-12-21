@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/infinite-sum/infinity-mul-first-inclusion.md"}], "id": "af_be70b619ec670ecc9d75ea1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.infinity_mul_firstInclusion"}}]}

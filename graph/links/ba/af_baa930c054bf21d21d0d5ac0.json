@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/distribution-freeness-of-ranks/kruskal-wallis/kruskal-wallis-bounds.md"}], "id": "af_baa930c054bf21d21d0d5ac0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.KruskalWallis.kruskalWallis_bounds"}}]}

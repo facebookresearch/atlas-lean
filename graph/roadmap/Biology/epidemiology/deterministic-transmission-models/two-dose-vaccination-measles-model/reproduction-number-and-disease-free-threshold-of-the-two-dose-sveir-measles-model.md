@@ -32,7 +32,7 @@ Increasing the first-dose rate $\eta$ lowers $S^0$ and hence $\mathcal R_0$, and
 
 ## Remarks
 
-The source's claims beyond the statement above. Kuddus, Mohiuddin and Rahman (2021), "Estimation of basic reproduction number ($R_0$)": "the basic reproduction number, $R_0$ is approximately 1.44".
+The source's claims beyond the statement above. Kuddus, Mohiuddin and Rahman (2021), "Estimation of basic reproduction number ($R_0$)": they estimate the basic reproduction number at $R_0 \approx 1.44$.
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/majority-not/op.md"}], "id": "af_9207036caa931f22d4aa1c40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.MajorityNot.Op"}}]}

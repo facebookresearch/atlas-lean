@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/combining-crcw-write-resolution-maximum-and-or/le-crcw-max.md"}], "id": "af_f38f6ddcfb3da8dbff52e536", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Parallel.PRAM.le_crcwMax"}}]}

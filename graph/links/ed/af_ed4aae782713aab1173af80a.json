@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/reduced-splitting-trees/inverse-tail.md"}], "id": "af_ed4aae782713aab1173af80a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ReducedSplitting.inverseTail"}}]}

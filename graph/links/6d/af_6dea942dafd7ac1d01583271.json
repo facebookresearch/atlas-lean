@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/basic/is-pushout-smash-proj.md"}], "id": "af_6dea942dafd7ac1d01583271", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.isPushout_smashProj"}}]}

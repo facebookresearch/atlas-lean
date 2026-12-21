@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/posterior-viterbi-topology-decoding/score-nonneg.md"}], "id": "af_6e1b4167eb9e8b855c0d1ce0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.PosteriorViterbi.score_nonneg"}}]}

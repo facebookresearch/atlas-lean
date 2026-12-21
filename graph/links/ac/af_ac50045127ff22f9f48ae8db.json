@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/state-separating-proofs/is-closed.md"}], "id": "af_ac50045127ff22f9f48ae8db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.StatePackages.IsClosed"}}]}

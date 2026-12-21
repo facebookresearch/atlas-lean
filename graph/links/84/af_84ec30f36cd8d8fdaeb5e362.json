@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/alternating-automata/acceptor-language.md"}], "id": "af_84ec30f36cd8d8fdaeb5e362", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.AlternatingFinite.acceptor_language"}}]}

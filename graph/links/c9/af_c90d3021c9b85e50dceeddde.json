@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/functorial-resolution/exists-small-complex-representatives.md"}], "id": "af_c90d3021c9b85e50dceeddde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.exists_small_complex_representatives"}}]}

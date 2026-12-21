@@ -26,12 +26,17 @@ where in the input $\tilde x\subseteq\mathrm{n}(N)$ is duplicate-free and binds 
 
 ## Depends on
 
+
 - [Nominal set](../../../programming-language-semantics/nominal-sets/nominal-set.md)
 - [Transposition of two atoms](../../../programming-language-semantics/nominal-sets/swap.md)
 - [Supporting set of atoms for an element](../../../programming-language-semantics/nominal-sets/supports.md)
 - [Least finite support of an element](../../../programming-language-semantics/nominal-sets/supp.md)
 - [Freshness of an atom for an element](../../../programming-language-semantics/nominal-sets/fresh.md)
 - [Equivariant elements of a nominal set](../../../programming-language-semantics/nominal-sets/is-equivariant.md)
+- [Nominal datatype with substitution](nominal-datatype-with-substitution.md)
+- [Valid psi-calculus parameters](valid-psi-calculus-parameters.md)
+- [Psi-calculus frames and their entailment](psi-calculus-frame.md)
+- [Syntax of psi-calculus agents](psi-calculus-agent-syntax.md)
 
 ## Proof depends on
 
@@ -39,7 +44,7 @@ None.
 
 ## Expansion
 
-The nominal-set notions this page restates (transpositions, support, freshness, equivariance) have their own pages, linked above. What the node still needs are separate pages for nominal datatypes with the two substitution laws, for the parameters with the validity requisites, for frames with their entailment and equivalence, and for agents with their frames, each listed as a statement prerequisite here.
+The remaining statement prerequisite is the recursive frame-of-agent map $\mathcal F$ from Definition 2.7: an assertion agent gives its assertion with no binders, parallel composition composes the two frames, restriction adds a frame binder, and nil, input, output, case, and replication give the unit frame.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/riesz-functional-calculus-alg-hom.md"}], "id": "af_ff0ca84dd1631b7fbd531f2c", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["rieszFunctionalCalculusAlgHom_apply"]}}, "object": [{"location": {"declaration": "rieszFunctionalCalculusAlgHom"}}]}

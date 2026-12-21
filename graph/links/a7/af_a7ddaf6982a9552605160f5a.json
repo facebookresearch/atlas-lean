@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/codon-model-tests-for-positive-selection/site-lik-m8-extend.md"}], "id": "af_a7ddaf6982a9552605160f5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.SiteModelLRT.siteLik_m8_extend"}}]}

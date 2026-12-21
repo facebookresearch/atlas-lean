@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/deterministic-transmission-models/poisson-network-sir-model/reproduction-number.md"}], "id": "af_febc19440ca586f728cd0813", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.PoissonNetworkSIR.reproductionNumber"}}]}

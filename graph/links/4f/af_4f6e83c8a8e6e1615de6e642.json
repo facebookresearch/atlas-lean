@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/derived-categories-of-coherent-sheaves/fourier-mukai/is-fourier-mukai-kernel.md"}], "id": "af_4f6e83c8a8e6e1615de6e642", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FourierMukai.IsFourierMukaiKernel"}}]}

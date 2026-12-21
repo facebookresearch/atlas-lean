@@ -11,7 +11,7 @@ The [generator identity](generator-neg-one-sub.md) $(L_{-\sigma} f)(1 - y) = (L_
 $g(z) = f(1 - z)$, which is twice continuously differentiable when $f$ is, turns the martingales
 required of $1 - X$ into martingales of $X$. Only the solution property is transported: no new
 process is constructed and no uniqueness in law is claimed. For $\sigma = 0$ this is the
-[neutral case](../absorption-of-the-neutral-wright-fisher-martinga/is-wright-fisher-solution-one-sub.md).
+[neutral case](../construction-and-markov-properties-of-wright-fisher/absorption-of-the-neutral-wright-fisher-martinga/is-wright-fisher-solution-one-sub.md).
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/absorption-of-stochastic-reaction-networks/ae-exists-forall-path-eq.md"}], "id": "af_f222c9589ab4c53c235c48ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.StochasticCRNAbsorption.ae_exists_forall_path_eq"}}]}

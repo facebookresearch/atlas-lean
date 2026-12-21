@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/j-invariant-eq-iff-exists-mem-subfield.md"}], "id": "af_157884ca2cf03bab566210a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.jInvariant_eq_iff_exists_mem_subfield"}}]}

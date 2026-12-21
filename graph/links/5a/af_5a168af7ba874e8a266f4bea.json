@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/sat-solving/max-sat-the-one-half-and-seven-eighths-bounds/cnf-max-sat-half.md"}], "id": "af_5a168af7ba874e8a266f4bea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.MaxSAT.cnf_max_sat_half"}}]}

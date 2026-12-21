@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/safety-verification/decision-problems-for-invariants-and-programs/invariants-of-loops/instance.md"}], "id": "af_ed1d6d0c0cd64ed061adb5f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SemilinearInvariant.Instance"}}]}

@@ -11,3 +11,6 @@ Reductive groups over archimedean and non-archimedean local fields and their rep
 - [Weil groups of local fields and the archimedean local Langlands correspondence for GLₙ](weil-groups-and-the-archimedean-local-langlands-correspondence.md)
 - [Local classification and the local intertwining relation for inner forms of unitary groups](local-classification-and-intertwining-relation-for-unitary-groups.md)
 - [Reductive group structure, Bernstein decomposition, and explicit Satake theory](reductive-structure-and-satake-theory/README.md)
+- [Arch Datum RLinear Combination](exists-lincomb.md)
+- [Arch Datum RDerivative](exists-w-eq-fderiv-within-mul.md)
+- [Absolute Jacquet integral on the principal series of `GL₂(ℚ_p)`](absolute-jacquet-integral-lt-top-and-uni.md)

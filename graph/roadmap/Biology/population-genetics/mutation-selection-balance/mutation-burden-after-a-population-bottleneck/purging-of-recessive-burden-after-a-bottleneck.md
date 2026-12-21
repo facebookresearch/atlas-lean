@@ -34,7 +34,7 @@ Under the scale-separation regime of a strong single-generation bottleneck ($N_0
 
 - [Mutation burden, the burden ratio and the additive response to a bottleneck](mutation-burden-and-the-burden-ratio.md)
 - [Mutation–selection balance for a recessive allele](../recessive-mutation-selection-balance.md)
-- [Variance of a binomial random variable](../../../../Probability/distributions/discrete/binomial-distribution/variance-of-has-law-binomial.md)
+- [Variance of a binomial random variable](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/binomial-distribution/variance-of-has-law-binomial.md)
 
 ## Expansion
 

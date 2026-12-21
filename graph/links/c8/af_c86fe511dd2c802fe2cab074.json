@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/detailed-balance-is-stationary.md"}], "id": "af_c86fe511dd2c802fe2cab074", "object": [{"location": {"declaration": "StochasticMatrix.detailedBalance_isStationary"}}]}

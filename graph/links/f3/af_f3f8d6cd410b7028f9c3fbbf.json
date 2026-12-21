@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-separates/obs-interface-connected-of-orbit-separat.md"}], "id": "af_f3f8d6cd410b7028f9c3fbbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.obs_interfaceConnected_of_orbitSeparates"}}]}

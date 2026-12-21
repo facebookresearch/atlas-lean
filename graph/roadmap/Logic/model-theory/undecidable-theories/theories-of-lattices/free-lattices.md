@@ -8,7 +8,7 @@ Lattices are treated as structures in the language $\{\leq\}$ of posets, in whic
 
 ## Depends on
 
-- [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
+- [Partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
 
 ## Proof depends on
 

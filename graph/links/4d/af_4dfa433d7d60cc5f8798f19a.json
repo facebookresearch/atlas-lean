@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/dimension-independent-klsbound/covariance-matrix.md"}], "id": "af_4dfa433d7d60cc5f8798f19a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OpenProblem30004948.covarianceMatrix"}}]}

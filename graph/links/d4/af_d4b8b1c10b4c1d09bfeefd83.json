@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/completion/compact-support-inner-product-space.md"}], "id": "af_d4b8b1c10b4c1d09bfeefd83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.HaarL2.compactSupportInnerProductSpace"}}]}

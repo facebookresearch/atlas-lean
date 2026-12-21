@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/generic-chaining-and-gaussian-processes/sudakov-minoration.md"}], "id": "af_debec0c5b99906cc0618bdc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MajorizingMeasureWanted.sudakov_minoration"}}]}

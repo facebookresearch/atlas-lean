@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/fibered-comma/fiber-to-structured-arrow-adjunction.md"}], "id": "af_bf780c68859f889d0214fdd0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.IsPreFibered.fiberToStructuredArrowAdjunction"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/flatness-and-faithfully-flat-descent/the-initial-tensor-ech-sequence-for-a-faithfully/cech-l-tensor-exact.md"}], "id": "af_3bf99a418168960d83df8eec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.cech_lTensor_exact"}}]}

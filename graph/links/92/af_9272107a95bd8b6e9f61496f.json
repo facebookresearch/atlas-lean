@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/radix-trie/mem-of-lookup-build-from.md"}], "id": "af_9272107a95bd8b6e9f61496f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RadixTrie.mem_of_lookup_buildFrom"}}]}

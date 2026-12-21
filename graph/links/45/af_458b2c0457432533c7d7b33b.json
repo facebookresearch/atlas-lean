@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/monge-kantorovich-existence-theorem/is-closed-set-of-is-coupling.md"}], "id": "af_458b2c0457432533c7d7b33b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.OptimalTransport.Existence.isClosed_setOf_isCoupling"}}]}

@@ -12,6 +12,7 @@
 - [Homotopy Pullback Path eval Zero](homotopy-pullback-path-eval-zero.md)
 - [Homotopy Pullback Path eval One](homotopy-pullback-path-eval-one.md)
 - [Homotopy Pullback hom ext](homotopy-pullback-hom-ext.md)
+- [Constructing a map into a homotopy pullback](homotopy-pullback-lift.md)
 - [Homotopy Pullback Map](homotopy-pullback-map.md)
 - [Homotopy Fiber](homotopy-fiber.md)
 - [Homotopy Fiber To Total](homotopy-fiber-to-total.md)

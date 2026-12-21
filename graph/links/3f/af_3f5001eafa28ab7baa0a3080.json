@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/laser-method-and-tensor-barriers/is-concise.md"}], "id": "af_3f5001eafa28ab7baa0a3080", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CoppersmithWinogradBorderRankWanted.IsConcise"}}]}
