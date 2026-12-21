@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.Notation
+public import MathlibExt.LinearAlgebra.Matrix.PlanarRotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
@@ -23,37 +24,13 @@ import Mathlib.Tactic.Ring
 
 namespace BellOppositeRotations
 
-open Matrix Real
+open Matrix Real MetaMathlibExt.Matrix
 open scoped Kronecker
-
-/-- **One-qubit rotation for a real-amplitude Bell experiment.**
-At real angle $t$ in radians, the columns are the output amplitudes on input basis states zero
-and one. The columns are $(\cos t,\sin t)$ and $(-\sin t,\cos t)$ respectively.
-
-Source: Sanjeev Arora and Boaz Barak,
-[*Computational Complexity: A Modern Approach*](https://theory.cs.princeton.edu/complexity/book.pdf),
-8 January 2007 draft, §20.3.2, Theorem 20.16 and proof, pp. 414–415. The strategy uses angles
-zero and $\pm\pi/8$; the matrix for every real angle is defined here. -/
-noncomputable def rotation (t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  !![cos t, -sin t; sin t, cos t]
-
-/-- **The local real rotation matrix is orthogonal.**
-For every real angle $t$ in radians, $R(t)^\top R(t) = 1$; that is, the columns of $R(t)$ are
-orthonormal.
-
-Source: Sanjeev Arora and Boaz Barak,
-[*Computational Complexity: A Modern Approach*](https://theory.cs.princeton.edu/complexity/book.pdf),
-8 January 2007 draft, §20.3.2, Theorem 20.16, pp. 414–415, uses rotations at $0$ and
-$\pm\pi/8$ on a Bell pair. Orthogonality here is verified for every real angle. -/
-theorem rotation_orthogonal (t : ℝ) : (rotation t)ᵀ * rotation t = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [rotation, Matrix.mul_apply, Fin.sum_univ_two] <;>
-    nlinarith [sin_sq_add_cos_sq t]
 
 /-- **Joint measurement of a rotated Bell pair.**
 Start in the normalized two-qubit state $(|00\rangle+|11\rangle)/\sqrt 2$. Rotate the first
-qubit through $s$ and the second through $t$, in radians. For output bits $a,b$, return the
+qubit through $s$ and the second through $t$, in radians, by the planar rotation matrices
+`planarRotation s` and `planarRotation t`. For output bits $a,b$, return the
 squared modulus of the resulting computational-basis amplitude at $(a,b)$. All amplitudes
 in this experiment are real; the measurement uses their inclusion in the complex numbers.
 
@@ -64,17 +41,19 @@ rotating by zero or by $+\pi/8$ for Alice and $-\pi/8$ for Bob. Here $s,t$ are a
 angle parameters, not random variables. -/
 noncomputable def outcomeMass (s t : ℝ) (a b : Fin 2) : ℝ :=
   let bell : Fin 2 × Fin 2 → ℝ := fun z => if z.1 = z.2 then √(1 / 2) else 0
-  Complex.normSq (((rotation s ⊗ₖ rotation t) *ᵥ bell) (a, b) : ℝ)
+  Complex.normSq (((planarRotation s ⊗ₖ planarRotation t) *ᵥ bell) (a, b) : ℝ)
 
 private theorem amp (s t : ℝ) (a b : Fin 2) : outcomeMass s t a b =
-    (rotation s a 0 * rotation t b 0 + rotation s a 1 * rotation t b 1) ^ 2 / 2 := by
+    (planarRotation s a 0 * planarRotation t b 0 +
+      planarRotation s a 1 * planarRotation t b 1) ^ 2 / 2 := by
   unfold outcomeMass
   rw [Complex.normSq_ofReal]
   simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two,
     Matrix.kronecker_apply, ↓reduceIte, Fin.isValue, zero_ne_one, one_ne_zero, mul_zero,
     add_zero, zero_add]
   have h := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 1 / 2)
-  linear_combination (rotation s a 0 * rotation t b 0 + rotation s a 1 * rotation t b 1) ^ 2 * h
+  linear_combination (planarRotation s a 0 * planarRotation t b 0 +
+    planarRotation s a 1 * planarRotation t b 1) ^ 2 * h
 
 /-- **Outcome law in terms of the relative angle.**
 For a normalized Bell pair with real planar rotations by $s,t$ on its two qubits, fix a pair of
@@ -88,7 +67,7 @@ angle differences $0,\pm\pi/8,\pi/4$. Here the full joint law is given for arbit
 theorem outcomeMass_eq (s t : ℝ) (a b : Fin 2) :
     outcomeMass s t a b = (if a = b then cos (s - t) ^ 2 else sin (s - t) ^ 2) / 2 := by
   rw [amp]
-  fin_cases a <;> fin_cases b <;> simp [rotation, cos_sub, sin_sub] <;> ring
+  fin_cases a <;> fin_cases b <;> simp [planarRotation, cos_sub, sin_sub] <;> ring
 
 /-- **Acceptance probability for opposite conditional rotations.**
 Two independent uniform question bits $x,y$ select local rotations on the normalized Bell pair:
