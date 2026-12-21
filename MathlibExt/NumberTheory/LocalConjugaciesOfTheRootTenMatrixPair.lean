@@ -113,10 +113,10 @@ private lemma signnorm (j : ℤ) : (u^j).val.norm=(-1:ℤ)^j.natAbs := by
 
 /-- **Local conjugacies and intertwiners of least index for the root-ten pair.**
 The matrices $A=\begin{pmatrix}3&10\\1&3\end{pmatrix}$ and $B=\begin{pmatrix}3&5\\2&3\end{pmatrix}$
-of multiplication by $3+\sqrt{10}$ on two ideal bases are conjugate modulo every positive modulus,
-but no determinant-one conjugator exists modulo five. Over the integers the least nonzero absolute
-determinant of an intertwiner is two. Every minimizer comes from the coordinates of a signed power
-of $3+√{10}$; its determinant is $2(-1)^j$.
+are conjugate modulo every modulus at least 2, but no determinant-one conjugator exists modulo
+five. Over the integers the least nonzero absolute determinant of an intertwiner is two. Every
+minimizer comes from the coordinates of a signed power of $3+\sqrt{10}$; its determinant is
+$2(-1)^j$.
 
 Source: K. Conrad, [*Ideal classes and matrix conjugation over ℤ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/matrixconj.pdf),
 Example 3.2, pp. 7–8, for the pair and its integral intertwiners. The modulo-five obstruction
