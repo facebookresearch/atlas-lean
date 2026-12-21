@@ -878,7 +878,6 @@ classical solution, not an existence claim. The proof is the
 compact negative-minimum argument applied to
 `c + ε * (t + 1)`, then `ε → 0`. -/
 theorem parabolic_solution_nonneg {D L T : ℝ} (hD : 0 < D)
-    (hL : 0 < L) (hT : 0 < T)
     {c ct cx cxx k s : ℝ → ℝ → ℝ}
     (hct : ∀ t x : ℝ, t ∈ Set.Icc 0 T → x ∈ Set.Icc 0 L →
       HasDerivAt (fun τ : ℝ => c τ x) (ct t x) t)
@@ -897,8 +896,6 @@ theorem parabolic_solution_nonneg {D L T : ℝ} (hD : 0 < D)
     (hbL : ∀ t : ℝ, t ∈ Set.Icc 0 T → 0 ≤ c t L)
     {t x : ℝ} (ht : t ∈ Set.Icc 0 T) (hx : x ∈ Set.Icc 0 L) :
     0 ≤ c t x := by
-  -- `hL` and `hT` are not needed: the one-sided theorem also covers `L ≤ 0` and `T ≤ 0`.
-  have _ : 0 < L ∧ 0 < T := ⟨hL, hT⟩
   have hPDE' : ∀ t x : ℝ, t ∈ Set.Ioc 0 T → x ∈ Set.Ioo 0 L →
       ct t x - D * cxx t x = s t x - k t x * c t x := by
     intro t x ht hx
