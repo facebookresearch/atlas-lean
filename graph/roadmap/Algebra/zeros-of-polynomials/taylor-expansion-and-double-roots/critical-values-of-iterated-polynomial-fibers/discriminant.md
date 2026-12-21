@@ -11,7 +11,7 @@ where $\operatorname{Res}_{m,m-1}$ is the Sylvester resultant with sizes $m$ and
 - [Field](../../../rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Resultant as a Sylvester determinant](../../../polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md)
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 
 ## Proof depends on
 

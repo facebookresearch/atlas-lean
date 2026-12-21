@@ -12,7 +12,7 @@ A repeated root in the second condition is a point $r$ satisfying both $\psi(r)=
 
 - [The discriminant of a polynomial with any nonzero leading coefficient](discriminant.md)
 - [Critical points and critical values of a polynomial](critical-values.md)
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 - [Double root criterion](../eval-and-derivative-eval-eq-zero-iff.md)
 
 ## Proof depends on

@@ -10,14 +10,14 @@ The initial set in this union is the set of critical **values**, not the set of 
 
 - [Critical points and critical values of a polynomial](critical-values.md)
 - [Fibers of a composition iterate](iterate-fibers.md)
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 
 ## Proof depends on
 
 - [Critical points and critical values of a polynomial](critical-values.md)
 - [Fibers of a composition iterate](iterate-fibers.md)
 - [Evaluation respects composition](../../../polynomials/polynomial-maps-between-affine-spaces/comp-aeval.md), for evaluating successive substitutions.
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 
 ## Expansion
 

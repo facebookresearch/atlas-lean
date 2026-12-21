@@ -10,7 +10,7 @@ The first set consists of inputs and the second of outputs. In particular, two d
 
 - [Field](../../../rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 
 ## Proof depends on
 

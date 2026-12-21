@@ -5,7 +5,7 @@ Let $K$ be a perfect field and $\psi\in K[X]$ a nonconstant polynomial with $\ps
 ## Depends on
 
 - [The discriminant of a polynomial with any nonzero leading coefficient](discriminant.md)
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 - [Double root criterion](../eval-and-derivative-eval-eq-zero-iff.md)
 
 ## Proof depends on

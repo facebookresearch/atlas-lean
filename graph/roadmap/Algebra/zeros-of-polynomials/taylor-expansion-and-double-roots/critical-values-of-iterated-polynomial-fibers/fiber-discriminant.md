@@ -10,7 +10,7 @@ There is one factor per distinct critical value. Its exponent is the sum of the 
 
 - [The discriminant of a polynomial with any nonzero leading coefficient](discriminant.md)
 - [Adding derivative-root multiplicities above one critical value](critical-value-weights.md)
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 - [Undergraduate ring theory: a reading guide](../../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §1, for the characteristic of a field as a ring with identity.
 
 ## Proof depends on
