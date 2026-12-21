@@ -34,13 +34,10 @@ or $(b,a)$. So if $a\ne b$ the reading identifies the rates up to exchange and b
 and $g$; if $a=b$ its last three entries vanish and only the first is fixed. The level $f$
 is an arbitrary real and the gain $g$ a nonzero real of either sign.
 
-Read as a logging model, $a,b$ are the transition probabilities of a stationary binary
-chain, a logger whose decisions are independent given the chain has false-alarm
-probability $f$ and hit probability $f+g$, and the four entries are the logged mean, the
-centered pair readings at lags one and two, and the centered product on three consecutive
-ticks. The theorem proves the statement about the explicit map, not this model. The
-regression compares interior loggers that match the mean and both pair readings but differ
-on three consecutive reported changes, without connecting these counts to the map.
+The map is motivated by statistics of a two-state chain observed through a noisy logger; no
+model is defined here. The regression compares interior loggers that match the mean and both
+pair readings but differ on three consecutive reported changes, without connecting these
+counts to the map.
 
 Source: the noisy transition-log calibration is derived here. -/
 theorem change_logger_third_calibration (a b A B f F g G : ℝ)
