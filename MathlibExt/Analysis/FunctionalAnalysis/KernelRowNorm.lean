@@ -16,7 +16,8 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 
 The norm of the integral operator is the largest integral of the absolute value of a kernel
 row. Continuous inputs of norm at most one can approach this row bound; attaining it requires
-pointwise agreement with the sign of a maximizing row, up to a common sign.
+pointwise agreement with the sign of a maximizing row wherever that row is nonzero, up to a common
+sign.
 -/
 
 public section
