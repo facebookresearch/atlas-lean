@@ -16,9 +16,10 @@ import Mathlib.Tactic
 /-!
 # Perfect sampling by composing independent maps from the past
 
-Sources: James G. Propp and David B. Wilson, *Exact sampling with coupled Markov chains and
-applications to statistical mechanics*, Random Structures & Algorithms 9 (1996), 223–252
-(not read; unverified), for the method
+Sources: James G. Propp and David B. Wilson, [*Exact sampling with coupled Markov chains and
+applications to statistical mechanics*](https://www.stat.berkeley.edu/~aldous/206-RWG/RWGpapers/propp_wilson.pdf),
+Random Structures & Algorithms 9 (1996), 223–252, §2.1, pp. 4–6 of the authors' 16 July
+manuscript, the algorithm and Theorems 1–2 (not read; unverified), for the method
 of composing random maps from the past until the composite is constant (coupling from the past).
 Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, pp. 35–37 and Lemma 2.51, p. 37, for fixed-time row evolution and an L² mixing bound on
@@ -300,9 +301,10 @@ law. Suppose some positive-length block has strictly positive coalescence probab
 unconditional distribution summed over first-success cylinders is a stationary probability
 row. From every start the actual kernel powers converge to this same output law.
 
-Sources: James G. Propp and David B. Wilson, *Exact sampling with coupled Markov chains and
-applications to statistical mechanics*, Random Structures & Algorithms 9 (1996), 223–252
-(not read; unverified), for the method
+Sources: James G. Propp and David B. Wilson, [*Exact sampling with coupled Markov chains and
+applications to statistical mechanics*](https://www.stat.berkeley.edu/~aldous/206-RWG/RWGpapers/propp_wilson.pdf),
+Random Structures & Algorithms 9 (1996), 223–252, §2.1, pp. 4–6 of the authors' 16 July
+manuscript, the algorithm and Theorems 1–2 (not read; unverified), for the method
 of stopping a backward composition of random maps once it is constant (coupling from the past).
 Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Lemma 2.51 p. 37, for the fixed-time distance from uniform on regular digraphs. The
