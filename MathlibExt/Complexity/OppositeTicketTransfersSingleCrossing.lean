@@ -27,9 +27,8 @@ larger feasible sizes both monochrome events are impossible. The formulas count 
 favorable subsets before division by the common sample-space size. The regression
 checks several actual subset counts around an interior switch.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, provides the finite sampling-space convention.
-The single-crossing statement for opposite inventory transfers is derived here. -/
+Source: the sampling model and the single-crossing statement for opposite inventory transfers are
+derived here. -/
 theorem opposite_ticket_transfers_single_crossing (u w z v : ℕ) (live : 0 < u) (uw : u < w)
     (wz : w ≤ z) (zv : z < v) (width : v - z < w - u) :
     let C := fun (a b c d k : ℕ) => a.choose k+b.choose k+c.choose k+d.choose k
