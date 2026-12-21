@@ -2,6 +2,7 @@
 
 - [Chebyshev's explicit bounds for the theta function](chebyshev-theta-explicit-bounds.md)
 - [Chebyshev's lower bound for the theta function](chebyshev-theta-gt-one-third.md)
+- [Dusart's inverse-square logarithmic bounds for Chebyshev's theta function](dusart-theta-log-squared.md)
 - [Theta bounds](theta-bounds.md)
 - [Theta bounds of 65536 le](theta-bounds-of-65536-le.md)
 - [Le theta 4096](le-theta-4096.md)
