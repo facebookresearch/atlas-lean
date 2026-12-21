@@ -17,3 +17,4 @@
 - [Two-consistent edge sets hit every violated triangle](is-consistent-edge-set-two-iff.md)
 - [A violated triangle has three edges](card-edges-of-is-violated-triangle.md)
 - [Consistent filterings of the apex join](exists-is-consistent-edge-set-apex-join.md)
+- [Vertices of the path extracted from a walk](vertices-of-the-path-extracted-from-a-walk.md)
