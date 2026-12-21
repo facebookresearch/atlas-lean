@@ -10,4 +10,5 @@ Nonstationary vector time series: $I(1)$ processes and Engle–Granger cointegra
 - [Phillips spurious-regression limits for independent random walks](phillips-spurious-regression-limits.md)
 - [Granger representation theorem and vector error-correction equivalence](granger-representation-theorem-vecm.md)
 - [Superconsistency of the OLS cointegrating regression](engle-granger-two-step-superconsistency.md)
+- [Residual moments and canonical roots of a VECM](vecm-residual-moments-and-canonical-roots.md)
 - [Johansen reduced-rank MLE and likelihood-ratio trace test for cointegration](johansen-reduced-rank-mle-and-trace-test.md)
