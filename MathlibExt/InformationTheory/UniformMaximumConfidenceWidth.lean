@@ -14,7 +14,7 @@ import Mathlib.Tactic
 namespace InformationTheory
 open intervalIntegral
 
-/-- **Fixed-width maximization of an integral of $(k+1)u^k$.**
+/-- **Maximization of an integral of $(k+1)u^k$.**
 For a natural number $k$, $w>0$ and $a\ge1$, the integral of $(k+1)u^k$ from $1/(a+w)$ to $1/a$
 equals $a^{-(k+1)}-(a+w)^{-(k+1)}$. Over $a\ge1$ its greatest value is $1-(1+w)^{-(k+1)}$,
 attained only at $a=1$.
@@ -23,7 +23,7 @@ Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, 
 of August 16, 2024, Exercise I.18, p. 178, asks for sufficiency of the maximum in a uniform
 endpoint model. The maximization is derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
-public theorem isGreatest_integral_pow_fixed_width (k : ℕ) (w : ℝ) (hw : 0 < w) :
+public theorem isGreatest_integral_pow (k : ℕ) (w : ℝ) (hw : 0 < w) :
     let C := fun a : ℝ => ∫ u in (1/(a+w))..(1/a), ((k:ℝ)+1)*u^k
     let best := 1 - (1/(1+w))^(k+1)
     IsGreatest (C '' Set.Ici 1) best ∧ ∀ a ≥ (1:ℝ),
