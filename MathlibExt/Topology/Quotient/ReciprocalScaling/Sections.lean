@@ -53,8 +53,9 @@ All three choices are continuous, and no other section exists.
 
 Source: Derived here in connection with the line action posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.5x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.5x, printed p. 158.
+-/
 theorem classify_sections (s : ℝ → Orbit) : RightInverse s product ↔
     Continuous s ∧ (s = horizontal ∨ s = vertical ∨ s = center) := by
   constructor

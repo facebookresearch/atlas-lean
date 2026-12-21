@@ -59,8 +59,9 @@ orbits have the same image. No Hausdorff hypothesis on the target is required.
 
 Source: Derived here in connection with the line action posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.5x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.5x, printed p. 158.
+-/
 theorem factor_t1 {Y : Type*} [TopologicalSpace Y] [T1Space Y] (f : C(Orbit, Y)) :
     ∃! h : C(ℝ, Y), ∀ q, h (product q) = f q := by
   refine ⟨⟨fun u => f (horizontal u),f.continuous.comp continuous_horizontal⟩,
@@ -74,8 +75,9 @@ of $(x,y)$ to $xy$. Its inverse can be represented by the orbit of $(1,u)$ at ev
 
 Source: Derived here in connection with the line action posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.5x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.5x, printed p. 158.
+-/
 def reflection : T2Quotient Orbit ≃ₜ ℝ where
   toFun := T2Quotient.lift product_continuous
   invFun := T2Quotient.mk ∘ horizontal

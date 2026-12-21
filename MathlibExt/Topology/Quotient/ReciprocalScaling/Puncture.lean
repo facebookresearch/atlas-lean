@@ -48,8 +48,9 @@ deleted. The projection is open, and the homeomorphism keeps the orbit of each p
 
 Source: Derived here in connection with the line action posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.5x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.5x, printed p. 158.
+-/
 def free_quotient :
     Quotient ((MulAction.orbitRel ℝˣ (ℝ × ℝ)).comap (Subtype.val : FreePlane → _)) ≃ₜ
       Punctured := by
@@ -81,8 +82,9 @@ be separated by disjoint open neighborhoods.
 
 Source: Derived here in connection with the line action posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.5x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.5x, printed p. 158.
+-/
 theorem separation : ¬ T1Space Orbit ∧ T1Space Punctured ∧ ¬ T2Space Punctured := by
   refine ⟨fun _ => horizontal_tip 0 horizontal_specializes.eq,⟨fun q => ?_⟩,fun _ => ?_⟩
   · apply doubled_line.1.isQuotientMap.isClosed_preimage.mp

@@ -49,8 +49,9 @@ product limit holds and eventually its classes belong to the corresponding open 
 
 Source: Derived here in connection with the line action posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.5x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.5x, printed p. 158.
+-/
 theorem limits {A : Type*} (F : Filter A) (s : A → Orbit) :
     (Tendsto s F (𝓝 tip) ↔ Tendsto (product ∘ s) F (𝓝 0)) ∧
     (Tendsto s F (𝓝 (horizontal 0)) ↔ Tendsto (product ∘ s) F (𝓝 0) ∧

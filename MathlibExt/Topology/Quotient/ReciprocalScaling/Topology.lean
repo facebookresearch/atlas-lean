@@ -74,8 +74,9 @@ nonzero products to be included.
 
 Source: Derived here in connection with the line action posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.5x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.5x, printed p. 158.
+-/
 theorem open_test (U : Set Orbit) : IsOpen U ↔ IsOpen (horizontal ⁻¹' U) ∧ IsOpen (vertical ⁻¹' U) ∧
     (tip ∈ U → horizontal 0 ∈ U ∧ vertical 0 ∈ U) := by
   constructor

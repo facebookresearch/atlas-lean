@@ -75,8 +75,9 @@ reals form one open orbit. The stabilizer is the full unit group at zero and tri
 
 Source: Finding the orbits and stabilizers and recognizing this quotient is posed as an exercise
 in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.5x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.5x, printed p. 158.
+-/
 theorem line_quotient : ∃ e : LineQ ≃ₜ Prop, (∀ x : ℝ, e (Quotient.mk _ x) = (x ≠ 0)) ∧
     ∀ x : ℝ, MulAction.stabilizer ℝˣ x = if x = 0 then ⊤ else ⊥ := by
   classical
