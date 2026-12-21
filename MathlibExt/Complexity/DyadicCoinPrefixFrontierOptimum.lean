@@ -39,8 +39,9 @@ def mixed (B : Nat) (xs : List Nat) := xs.countP (fun x => decide (0<x ∧ x<B))
 
 /-- **The initial-interval occupancies minimize the number of mixed blocks.**
 For $0 < B$ and $m \le nB$, `fill B n m` has length $n$, sum $m$ and entry $i$ equal to
-$\min(B, m - iB)$; it has no mixed entry when $B \mid m$ and exactly one otherwise; and every
-list of $n$ entries, each at most $B$, with sum $m$ has at least as many mixed entries.
+$\min(B, \max(m - iB, 0))$; it has no mixed entry when $B \mid m$ and exactly one otherwise;
+and every list of $n$ entries, each at most $B$, with sum $m$ has at least as many mixed
+entries.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.4.3, Lemma 7.14, pp. 124–125, <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -92,7 +93,7 @@ theorem optimum (B n m : Nat) (positive : 0 < B) (room : m ≤ n * B) :
 
 /-- **The threshold occupancies minimize the depth-weighted number of mixed blocks.**
 For $m \le 2^n$: in a block of $B$ consecutive indices starting at $iB$, exactly
-$\min(B, m - iB)$ indices are below $m$. If, for each $d < n$, `ys d` has length $2^d$, sum
+$\min(B, \max(m - iB, 0))$ indices are below $m$. If, for each $d < n$, `ys d` has length $2^d$, sum
 $m$ and entries at most $2^{n-d}$, then $\sum_{d<n} 2^{n-d}$ times the number of mixed entries
 of `fill (2^(n-d)) (2^d) m` is at most the same sum for `ys`.
 
