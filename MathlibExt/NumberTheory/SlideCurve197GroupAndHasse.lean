@@ -27,7 +27,7 @@ private abbrev W := sutherlandSlide197
 private instance slide197Elliptic : W.IsElliptic := by
   rw [isElliptic_iff,isUnit_iff_ne_zero]; decide +kernel
 
-/-- The generator with abscissa zero and ordinate twenty. -/
+/-- The point with abscissa zero and ordinate twenty. -/
 public def slide197Generator : sutherlandSlide197.toAffine.Point :=
   .some 0 20 (equation_iff_nonsingular.mp (by rw [equation_iff]; decide +kernel))
 
