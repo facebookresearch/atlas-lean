@@ -31,7 +31,7 @@ it as the minimal polynomial of $ca$, where $a$ is a root of $f_1$. -/
 public def steinScaledQuintic {R : Type*} [CommRing R] (c : R) : R[X] :=
   X ^ 5 + C (7 * c) * X ^ 4 + C (3 * c ^ 3) * X ^ 2 - C (c ^ 4) * X + C (c ^ 5)
 local notation "O(" c ")" => AdjoinRoot (steinScaledQuintic c)
-private lemma mon {R : Type*} [CommRing R] [Nontrivial R] (c : R) :
+private lemma mon {R : Type*} [CommRing R] (c : R) :
   (steinScaledQuintic c).Monic := by
   unfold steinScaledQuintic; monicity!
 private lemma degree {R : Type*} [CommRing R] [Nontrivial R] (c : R) :
