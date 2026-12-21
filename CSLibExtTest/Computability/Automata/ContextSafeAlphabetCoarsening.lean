@@ -13,5 +13,5 @@ public meta import CSLibExt.Computability.Automata.ContextSafeAlphabetCoarsening
 
 open AlphabetMerge
 private def last : DFA Bool Bool := ⟨fun _ b => b,false,{true}⟩
-example : ¬(∀ w : List Bool, w.map (fun _ => ()) ∈ (recode last (fun _ => false)).accepts ↔
+example : ¬(∀ w : List Bool, w.map (fun _ => ()) ∈ (last.comap (fun _ => false)).accepts ↔
     w ∈ last.accepts) := by intro h; have := (h [true]).2 (by exact rfl); contradiction
