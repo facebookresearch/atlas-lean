@@ -88,11 +88,6 @@ def chart : domain E ≃ₜ E where
       (continuous_snd.comp (continuous_subtype_val.comp continuous_subtype_val))
   continuous_invFun := (continuous_mk (continuous_const.prodMk continuous_id) _).subtype_mk _
 
-lemma chart_mk (a : ℂ) (x : E) (ha : a ≠ 0) :
-    chart E ⟨mk ℂ (a, x) (fun h => ha (congrArg Prod.fst h)),
-      (mk_mem_affineOpen ..).mpr ha⟩ = a⁻¹ • x :=
-  coords_mk E a x ha
-
 lemma chart_symm_apply (x : E) :
     ((chart E).symm x).1 = mk ℂ (1, x) (fun h => one_ne_zero (congrArg Prod.fst h)) := by rfl
 
