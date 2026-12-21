@@ -46,11 +46,6 @@ open MathlibExt.AlgebraicGeometry.POTVirtualPullback
 variable {B : Type} [CommRing B] [Algebra ℂ B]
   (P : Algebra.Extension.{0} ℂ B) (F : ConePresentation P)
 
-/-- The actual POT atlas embeds as a closed cone in the obstruction bundle. -/
-public theorem_wanted cone_atlas_closed [IsNoetherianRing B]
-    (_polynomial : ∃ n : ℕ, Nonempty (P.Ring ≃ₐ[ℂ] MvPolynomial (Fin n) ℂ))
-    (_pot : IsObstructionTheory F) : Function.Surjective (atlasHom F)
-
 /-- Every actual degree-zero dual translation preserves the concrete atlas
 image, giving its affine quotient-cone presentation. -/
 public theorem_wanted cone_translation_stability [IsNoetherianRing B]
