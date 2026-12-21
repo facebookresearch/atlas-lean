@@ -828,9 +828,10 @@ $\mathbf Z/9$ every maximal family reduces bijectively onto a maximal family
 over $\mathbf F_3$. A base family of size $k$ has exactly $27^k$ lifts.
 
 Source: Ana Caraiani,
-[Lecture notes on perfectoid Shimura varieties](https://swc-math.github.io/aws/2017/2017CaraianiNotes.pdf#page=34),
-§4.2, description of the anticanonical part and Lemma 4.2.2, p. 34. The transverse
-isotropic level structure is the input. The finite families and their lifts are derived here.
+[*Lecture notes on perfectoid Shimura varieties*](https://swc-math.github.io/aws/2017/2017CaraianiNotes.pdf#page=34),
+expanded lecture notes for the Arizona Winter School 2017 (undated copy), §4.2, description of the
+anticanonical part and Lemma 4.2.2, p. 34. The transverse isotropic level structure is the input.
+The finite families and their lifts are derived here.
 -/
 public theorem
   maximal_families_of_pairwise_transverse_anticanonical_graphs_at_three_and_nine :
