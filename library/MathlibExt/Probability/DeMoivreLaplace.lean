@@ -193,13 +193,14 @@ theorem deMoivreLaplace_tendstoInDistribution {Ω : Type*} [MeasurableSpace Ω]
     field_simp [(Real.sqrt_ne_zero'.mpr hnpos), hσpos.ne']
 
 /-- **De Moivre–Laplace limit theorem, interval form.** Let $X_0, X_1, \dots$ be independent,
-identically distributed real random variables on a probability space $(\Omega, P)$, each almost
-surely equal to $0$ or $1$, with mean $p$ for some $0 < p < 1$. Write
-$S_n = X_0 + \dots + X_{n-1}$. Then for all real numbers $a \le b$, the probability
-$P\left(a \le (S_n - np)/\sqrt{np(1-p)} \le b\right)$ tends, as $n \to \infty$, to the mass that
-the standard normal distribution $\mathcal{N}(0, 1)$ gives to the interval $[a, b]$. -/
+identically distributed real random variables on a measure space $(\Omega, P)$ (their
+independence makes $P$ a probability measure), each almost surely equal to $0$ or $1$, with mean
+$p$ for some $0 < p < 1$. Write $S_n = X_0 + \dots + X_{n-1}$. Then for all real numbers
+$a \le b$, the probability $P\left(a \le (S_n - np)/\sqrt{np(1-p)} \le b\right)$ tends, as
+$n \to \infty$, to the mass that the standard normal distribution $\mathcal{N}(0, 1)$ gives to the
+interval $[a, b]$. -/
 theorem deMoivreLaplace_interval_probability {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ) {p : ℝ}
+    {P : Measure Ω} (X : ℕ → Ω → ℝ) {p : ℝ}
     (hp0 : 0 < p) (hp1 : p < 1)
     (h01 : ∀ i, ∀ᵐ ω ∂P, X i ω = 0 ∨ X i ω = 1)
     (hmean : ∀ i, ∫ ω, X i ω ∂P = p)
@@ -209,6 +210,7 @@ theorem deMoivreLaplace_interval_probability {Ω : Type*} [MeasurableSpace Ω]
     Tendsto (fun n => P.real {ω | a ≤ deMoivreLaplaceStandardized X p n ω
         ∧ deMoivreLaplaceStandardized X p n ω ≤ b}) atTop
       (𝓝 ((gaussianReal 0 1).real (Set.Icc a b))) := by
+  have : IsProbabilityMeasure P := hindep.isProbabilityMeasure
   have hdist := deMoivreLaplace_tendstoInDistribution X hp0 hp1 h01 hmean hindep hident
   have hlim := by simpa [Measure.map_id] using hdist.tendsto
   have hnull : ((⟨gaussianReal 0 (1 : ℝ≥0), inferInstance⟩ : ProbabilityMeasure ℝ)
