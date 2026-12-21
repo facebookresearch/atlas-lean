@@ -2,8 +2,10 @@
 
 - [Positive-definite real or complex inner product](complex-inner-product-and-its-induced-norm.md)
 - [Parallelogram law for a norm](parallelogram-law-for-a-complex-norm.md)
+- [Parallelogram law for a seminorm induced by a Hermitian form](parallelogram-law-for-induced-seminorms.md)
 - [Polarization identity for a real or complex inner product](complex-polarization-of-the-norm.md)
 - [Jordan–von Neumann characterization of inner-product norms](jordan-von-neumann-characterization.md)
+- [Pointwise bounds for the supremum seminorm on a nonempty compact space](supremum-norm-bound-on-a-nonempty-compact-space.md)
 - [The maximum norm on a nondegenerate interval is not an inner-product norm](maximum-norm-is-not-an-inner-product-norm.md)
 
 - [Nonzero pairwise orthogonal vectors in a real or complex inner product space are linearly independent](orthogonal-set-nonzero-linearly-independent.md)
