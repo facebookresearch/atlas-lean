@@ -83,17 +83,17 @@ private theorem factor_le {n k : ℕ} (p : Fin n → ℝ) (hp : ∀ j, 0 < p j) 
   intro i _; apply inv_anti₀ (rem_pos p hp y hy π i)
   exact sub_le_sub_left (sum_le_sum (fun j _ ↦ order (xy (π j)))) _
 
-/-- **Successive distinct draws favor every increasing statistic of the sorted ranks.**
-For $2≤k<n$, sort the $n$ labels by nondecreasing positive weight. Take $k$ successive
-weighted draws without replacement, or take $k$ independent weighted draws and condition
-on distinct labels. Sort the resulting set in either case. For every nonnegative score
-nondecreasing in all $k$ ranks, the mean in the first design is at least the mean in the
-second. The comparison below cross-multiplies the two total masses; ties in weight are allowed.
+/-- **Successive distinct draws favor every increasing statistic of the sorted ranks.** Sort the $n$
+labels by nondecreasing positive weight. Take $k$ successive weighted draws without replacement, or
+take $k$ independent weighted draws and condition on distinct labels. Sort the resulting set in
+either case. For every nonnegative score nondecreasing in all $k$ ranks, the mean in the first
+design is at least the mean in the second. The comparison below cross-multiplies the two total
+masses; ties in weight are allowed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3, Algorithm 2.24, p. 24. Vadhan estimates an average from independent uniform queries. The
 comparison of these two distinct-label laws is proved here. -/
-theorem dominates {n k : ℕ} (_size : 2 ≤ k) (_fit : k < n) (p : Fin n → ℝ)
+theorem dominates {n k : ℕ} (p : Fin n → ℝ)
     (hp : ∀ j, 0 < p j) (order : Monotone p) (g : (Fin k → Fin n) → ℝ)
     (positive : ∀ s, 0 ≤ g s) (inc : Monotone g) :
     (∑ s, mass p s false * g s) * (∑ s : Fin k → Fin n, mass p s true) ≤
