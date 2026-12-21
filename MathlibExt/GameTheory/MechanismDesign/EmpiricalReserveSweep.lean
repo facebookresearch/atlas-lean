@@ -74,16 +74,15 @@ theorem best {I : Type*} [Fintype I] [Nonempty I] (w h s : I → ℝ) (nn : ∀ 
     · exact (hn k).trans (le_max_left ..)
     · exact le_rfl
 
-/-- **Exact change in receipts and sharp downward-grid allowance.** For nonnegative reserves
+/-- **Exact change in receipts and an allowance for raising the reserve.** For nonnegative reserves
 $l≤r$, raising the reserve subtracts the old prices of auctions with $l≤h_i<r$ and adds the
 price increase on those with $r≤h_i$. With nonnegative weights and nonnegative second bids,
 receipts at the higher reserve exceed those at the lower by at most $(r-l)$ times the weight
-still clearing at $r$. One positive-weight auction with a second bid at most $l$ and highest
-bid at least $r$ attains the bound.
+still clearing at $r$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 14.5.1, p. 242, gives the single-sale
-price. The exact finite change and tight mesh allowance are proved here. -/
+price. The exact finite change and the allowance are proved here. -/
 theorem sweep {I : Type*} [Fintype I] (w h s : I → ℝ) (nn : ∀ i, 0 ≤ w i) (l r : ℝ)
     (lo : 0 ≤ l) (ord : l ≤ r) : let D := revenue w h s r - revenue w h s l
     D = (∑ i, if r ≤ h i then w i * (max r (s i) - max l (s i)) else 0)-
