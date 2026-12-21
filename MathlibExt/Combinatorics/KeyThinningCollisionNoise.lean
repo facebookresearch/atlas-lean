@@ -29,8 +29,7 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 
 /-- **Collision-pair count after key thinning.** Represent each colliding unordered
 key pair by its two-element endpoint set, included once. Among the retained keys count
-those pairs with both endpoints retained. A fixed hash table supplies all pairs of
-resident keys in a common bucket.
+those pairs with both endpoints retained.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and dictionary collisions, pp. 66–67. Vadhan discusses
