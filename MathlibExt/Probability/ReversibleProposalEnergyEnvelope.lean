@@ -35,7 +35,7 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 
 /-- **Maximal symmetric proposal flow with holding.** For a finite directed table $C$,
 keep the smaller of the two proposed flows between distinct states. On the diagonal add
-all of that row's unused capacity, so its original row total is preserved. If $C_{ij}$ is
+the row's unused capacity $\sum_k (C_{ik}-\min(C_{ik},C_{ki}))$. If $C_{ij}$ is
 a target mass times a proposal probability this describes the flow rather than a transition
 row normalized at a possibly null state.
 
@@ -50,8 +50,7 @@ noncomputable def envelope (C : I → I → ℝ) (i j : I) :=
   min (C i j) (C j i)+(if i=j then ∑ k,(C i k-min (C i k) (C k i)) else 0)
 
 /-- **Dirichlet energy in flow units.** Sum squared differences across directed moves,
-weighted by their flow, counting both orientations. This is twice the usual normalized
-Dirichlet form for a stationary probability flow. Self-loops do not contribute.
+weighted by their flow, counting both orientations. Self-loops do not contribute.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, transition matrices, pp. 35–37; §2.4.4, Markov chain Monte Carlo, p. 40. The source
@@ -60,8 +59,8 @@ movements at fixed capacities. -/
 noncomputable def energy (F : I → I → ℝ) (g : I → ℝ) := ∑ i,∑ j,F i j*(g i-g j)^2
 
 /-- **Simultaneous energy optimum and saturation.** For nonnegative finite proposals,
-the envelope is nonnegative, symmetric and has the same row and column totals as the
-original row masses. Every symmetric alternative obeying the off-diagonal caps has at
+the envelope is nonnegative and symmetric, and its column totals are the row masses
+$\sum_j C_{ij}$. Every symmetric alternative obeying the off-diagonal caps has at
 most the envelope's energy on each score. Equality on a given score requires saturating
 the smaller directional capacity on every edge whose endpoints have different scores,
 and that condition suffices. To interpret a competing table as a walk one additionally
