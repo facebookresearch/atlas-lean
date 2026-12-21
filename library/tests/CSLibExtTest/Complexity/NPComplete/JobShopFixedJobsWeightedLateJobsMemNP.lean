@@ -19,7 +19,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.JobShopFixedJobsWeightedLateJobs
 open BitstringEncoding
 
 example : jobShopFixedJobsWeightedLateJobsDec 3 ∈ Cslib.Complexity.NP :=
-  jobShopFixedJobsWeightedLateJobs_mem_NP 3 (by decide)
+  jobShopFixedJobsWeightedLateJobs_mem_NP 3
 
 -- One job changes machine after a zero-length operation. Finishing at time 3
 -- incurs weight 2 only if the due date is earlier.

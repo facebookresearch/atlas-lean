@@ -2,7 +2,7 @@
 
 - [Feasible job shops, weighted late jobs](job-shop-fixed-jobs-weighted-late-jobs-f.md)
 - [JOB SHOP WITH A FIXED NUMBER OF JOBS, WEIGHTED NUMBER OF LATE JOBS as a decision problem](job-shop-fixed-jobs-weighted-late-jobs-d.md)
-- [JOB SHOP WITH `k` JOBS, WEIGHTED NUMBER OF LATE JOBS `J|prec;r_i;n=k|Σw_iU_i` belongs to NP for every fixed `k ≥ 3`](job-shop-fixed-jobs-weighted-late-jobs-m.md)
+- [JOB SHOP WITH `k` JOBS, WEIGHTED NUMBER OF LATE JOBS `J|prec;r_i;n=k|Σw_iU_i` belongs to NP for every fixed `k`](job-shop-fixed-jobs-weighted-late-jobs-m.md)
 - [SAT reduces to JOB SHOP WITH `k` JOBS, WEIGHTED NUMBER OF LATE JOBS `J|prec;r_i;n=k|Σw_iU_i` for every fixed `k ≥ 3`](sat-dec-poly-many-one-red-job-shop-fixed.md)
 - [JOB SHOP WITH A FIXED NUMBER OF JOBS, WEIGHTED NUMBER OF LATE JOBS is NP-complete](job-shop-fixed-jobs-weighted-late-jobs-n.md)
 - [Instances of job shops with job data and precedence](job-shop-fixed-jobs-weighted-tardiness-i.md)

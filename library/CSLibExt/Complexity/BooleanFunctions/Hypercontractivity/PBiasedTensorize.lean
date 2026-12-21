@@ -339,13 +339,13 @@ theorem ptn_var_eq_fourierWeight {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (f : Conf
   rw [ptn_coeff_empty]
   ring
 
-theorem ptn_psi_jump {p : ℝ} (_hp0 : 0 < p) (_hp1 : p < 1) :
+theorem ptn_psi_jump {p : ℝ} :
     ptn_psi p true - ptn_psi p false = 1 / ptn_sigma p := by
   unfold ptn_psi; rw [ptn_val_true, ptn_val_false, div_sub_div_same]
   congr 1; ring
 
 omit [Fintype ι] in
-theorem ptn_pchar_deriv {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (S : Finset ι) (e : ι)
+theorem ptn_pchar_deriv {p : ℝ} (S : Finset ι) (e : ι)
     (ω : ConfigSpace ι) :
     ptn_pchar p S (StatMech.setOpen e ω) - ptn_pchar p S (StatMech.setClosed e ω)
       = if e ∈ S then (1 / ptn_sigma p) * ptn_pchar p (S.erase e) ω else 0 := by
@@ -362,7 +362,7 @@ theorem ptn_pchar_deriv {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (S : Finset ι) (e
       apply Finset.prod_congr rfl
       intro i hi; rw [StatMech.setClosed_of_ne (Finset.ne_of_mem_erase hi)]
     rw [hprodO, hprodC, StatMech.setOpen_self, StatMech.setClosed_self]
-    rw [← mul_sub, ptn_psi_jump hp0 hp1]
+    rw [← mul_sub, ptn_psi_jump]
     ring
   · rw [ite_eq_right he]
     unfold ptn_pchar
@@ -390,7 +390,7 @@ theorem ptn_deriv_fourier {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
       ptn_coeff p f S * ptn_pchar p S (StatMech.setOpen e ω)
         - ptn_coeff p f S * ptn_pchar p S (StatMech.setClosed e ω)
         = if e ∈ S then (ptn_coeff p f S / ptn_sigma p) * ptn_pchar p (S.erase e) ω else 0 := by
-    intro S; rw [← mul_sub, ptn_pchar_deriv hp0 hp1]
+    intro S; rw [← mul_sub, ptn_pchar_deriv]
     by_cases he : e ∈ S
     · rw [ite_eq_left he, ite_eq_left he]; rw [div_eq_mul_inv, div_eq_mul_inv, one_mul]; ring
     · rw [ite_eq_right he, ite_eq_right he, mul_zero]

@@ -18,10 +18,10 @@ namespace MetaMathlibExt.Complexity.NPComplete.InducedSubgraphWithPropertyPi
 
 open MetaMathlibExt.BitstringEncoding
 
-example (Φ : GraphProperty) (h : IsHereditary Φ) (hn : IsNontrivial Φ)
+example (Φ : GraphProperty) (h : IsHereditary Φ)
     (hp : propertyDec Φ ∈ MetaMathlibExt.ComplexityTheory.P) :
     inducedSubgraphWithPropertyPiDec Φ ∈ Cslib.Complexity.NP :=
-  inducedSubgraphWithPropertyPi_mem_NP Φ h hn hp
+  inducedSubgraphWithPropertyPi_mem_NP Φ h hp
 
 -- Choosing the whole graph needs no table entries when every vertex is isolated.
 example (n : ℕ) (hn : 0 < n) (Φ : GraphProperty) :
