@@ -349,9 +349,7 @@ makes a transcript compatible with each of their three pairs. No single word hit
 three pairs. This applies to arbitrary question families, not just coordinate tests.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.7, pp. 162–163;
-the preamble notes the obstruction to guaranteed identification. The majority-vote transcript is
-the argument of N. Alon, V. Guruswami, T. Kaufman and M. Sudan, *Guessing secrets efficiently via
-list decoding* (§2), the solution that the book's chapter notes cite for this problem. -/
+the preamble notes the obstruction to guaranteed identification. -/
 theorem singleton_obstruction {Q W : Type*} (query : Q → W → Bool) (x y z : W)
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
     ∃ a : Q → Bool, (∀ q, (a q = query q x ∨ a q = query q y) ∧
