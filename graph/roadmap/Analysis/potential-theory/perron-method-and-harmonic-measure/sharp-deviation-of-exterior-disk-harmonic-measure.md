@@ -33,7 +33,7 @@ A good expansion links:
 - A page stating that the bounded exterior harmonic extension of continuous data on $|w|=a$ is given at $z=re^{i\theta}$ by the exterior Poisson integral with density $P_q(\phi-\theta)=\frac{1-q^2}{1-2q\cos(\phi-\theta)+q^2}$, $q=a/r$, against uniform measure.
 - A page stating that a bounded function continuous on $|w|\ge a$, harmonic on $|w|>a$ and zero on $|w|=a$ vanishes identically.
 - A page stating that $\frac1{2\pi}\int_{-\beta}^{\beta}P_q(t)\,dt=1-\beta/\pi$ for $\beta=\arccos q$.
-- A page stating that, for a continuous real $f$ with $\int f\,dm=0$ on a circle with uniform measure $m$, $\sup_E\left|\int_E f\,dm\right|=\int f^+\,dm$ over Borel sets $E$, and the supremum of $\left|\int gf\,dm\right|$ over continuous real $g$ with $\|g\|_\infty\le1$ is $\int|f|\,dm$, attained by no such $g$ when $f$ takes both signs.
+- A page stating that, for a continuous real $f$ with $\int f\,dm=0$ on a circle with uniform measure $m$, $\sup_E\left|\int_E f\,dm\right|=\int f^+\,dm$ over Borel sets $E$, and the supremum of $\left|\int gf\,dm\right|$ over continuous real $g$ with $\|g\|_\infty\le1$ is $\int|f|\,dm$, attained by no such $g$ if $f$ takes both signs and its zero set has empty interior.
 
 ## Sources
 
