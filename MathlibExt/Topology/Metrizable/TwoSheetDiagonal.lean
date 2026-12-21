@@ -39,10 +39,7 @@ one-point extensions by sending infinity to infinity. The extension is continuou
 in the space of same-image pairs is a countable intersection of open sets if and only if $D$ is
 countable. This includes finite and empty $D$.
 
-Source: Example derived here for relative metrization. O. Viro, O. Ivanov, N. Netsvetaev and
-V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§16, 16.Yx–Zx, p. 91, supply context for ordinary embedding and metrization only. -/
+Source: Example derived here for relative metrization. -/
 theorem two_sheet_criterion : Continuous π ∧
     (IsGδ {p : {p : OnePoint (D × Bool) × OnePoint (D × Bool) // π p.1 = π p.2} | p.val.1 = p.val.2}
       ↔ Countable D) := by

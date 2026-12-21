@@ -43,7 +43,7 @@ compact sets. No surjectivity assumption is made.
 
 Source: Derived here for the relative diagonal. The classical absolute metrization result of
 Šneĭder is recalled by A. Bella and S. Spadaro,
-[*A note on rank 2 diagonals*](https://arxiv.org/pdf/1811.02386), §1, p. 1. -/
+[*A note on rank 2 diagonals*](https://arxiv.org/pdf/1811.02386v1) (2018), §1, p. 1. -/
 theorem sigma_compact_iff [CompactSpace X] [T2Space X] [TopologicalSpace Y] [T2Space Y]
     {f : X → Y} (hf : Continuous f) : IsGδ Diag(f) ↔ IsSigmaCompact (Diag(f)ᶜ) := by
   let := compact_pairs hf
@@ -62,10 +62,7 @@ points with the same $f$-value the subspace topology from $X\times X$. If the lo
 pairs is Lindelöf, there is a sequence of continuous functions $X\to[0,1]$ that separates every
 such pair. No topology on the codomain or compactness of $X$ is required.
 
-Source: Derived here for the relative diagonal. For context on ordinary countable embedding and
-metrization theorems see O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§16, 16.Yx–Zx, p. 91; those problems do not concern fiberwise separation. -/
+Source: Derived here for the relative diagonal. -/
 theorem countable_coordinates [T35Space X] (f : X → Y) (h : IsLindelof (Diag(f)ᶜ)) :
     ∃ u : ℕ → C(X, I), ∀ x y, f x = f y → x ≠ y → ∃ n, u n x ≠ u n y := by
   let U (g : C(X, I)) := {p : Pairs(f) | g p.val.1 ≠ g p.val.2}
@@ -108,8 +105,8 @@ only if the diagonal is a countable intersection of open sets relative to the sp
 $(x,x')$ with $f(x)=f(x')$. The base $Y$ need not be metrizable, and $f$ need not be onto.
 
 Source: Derived here; the constant-map case gives the classical Šneĭder theorem, as recalled in
-A. Bella and S. Spadaro, [*A note on rank 2 diagonals*](https://arxiv.org/pdf/1811.02386),
-§1, p. 1. -/
+A. Bella and S. Spadaro,
+[*A note on rank 2 diagonals*](https://arxiv.org/pdf/1811.02386v1) (2018), §1, p. 1. -/
 theorem embedding_iff [CompactSpace X] [T2Space X] [TopologicalSpace Y] [T2Space Y]
     {f : X → Y} (hf : Continuous f) : IsGδ Diag(f) ↔
     ∃ g : C(X, ℕ → I), IsClosedEmbedding (fun x ↦ (f x, g x)) := by
@@ -128,7 +125,7 @@ unequal pairs has a countable subcover.
 
 Source: Derived here for the relative diagonal. The absolute compact Hausdorff theorem of
 Šneĭder is stated in A. Bella and S. Spadaro,
-[*A note on rank 2 diagonals*](https://arxiv.org/pdf/1811.02386), §1, p. 1. -/
+[*A note on rank 2 diagonals*](https://arxiv.org/pdf/1811.02386v1) (2018), §1, p. 1. -/
 theorem lindelof_iff [CompactSpace X] [T2Space X] [TopologicalSpace Y] [T2Space Y]
     {f : X → Y} (hf : Continuous f) : IsGδ Diag(f) ↔ IsLindelof (Diag(f)ᶜ) := by
   refine ⟨fun h ↦ ((sigma_compact_iff hf).mp h).isLindelof, fun h ↦ ?_⟩
@@ -141,10 +138,8 @@ A compact Hausdorff space $X$ is metrizable exactly when its diagonal in $X\time
 countable intersection of open sets in the product topology.
 
 Source: V. Šneĭder's classical theorem (1945), as stated by A. Bella and S. Spadaro,
-[*A note on rank 2 diagonals*](https://arxiv.org/pdf/1811.02386), §1, p. 1 (reference [14]).
-O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§16, 16.Yx–Zx, p. 91, discuss second-countable embedding and metrization instead. -/
+[*A note on rank 2 diagonals*](https://arxiv.org/pdf/1811.02386v1) (2018), §1, p. 1
+(reference [14]). -/
 theorem sneider [CompactSpace X] [T2Space X] : IsGδ (diagonal X) ↔ MetrizableSpace X := by
   constructor
   · intro h
