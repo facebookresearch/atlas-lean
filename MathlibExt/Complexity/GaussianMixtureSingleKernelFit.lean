@@ -23,11 +23,9 @@ $h(z)=\sum_i w_i\exp(-b(z-u_i)^2/2)$. Excess integrated squared error at that ce
 $\sqrt{\pi/(2b)}$ times the squared amplitude error. A translate with free amplitude is a
 global least-squares fit precisely when its center maximizes $h$ and its amplitude is $h(z)$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Notation 11.1, p. 328, specifies the standard Gaussian density. For
-finitely many equal-width Gaussian translates the integrated squared error of fitting one
-translate with free amplitude, its optimal amplitude and the resulting doubled-variance mode
-criterion are proved here. -/
+Source: [R. O'Donnell, *Analysis of Boolean Functions* (May 2021 arXiv edition,
+Notation 11.1, p. 328)][odonnell2021boolean] for the standard Gaussian density.
+The loss decomposition and the optimal amplitude and center criterion are derived here. -/
 theorem gaussian_mixture_single_kernel_fit {I : Type*} [Fintype I] [Nonempty I] (u w : I → ℝ)
     (weights : ∀ i, 0 < w i) (b : ℝ) (width : 0 < b) :
     let k := fun z x : ℝ => exp (-b*(x-z)^2)
