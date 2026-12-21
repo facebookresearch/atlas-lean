@@ -168,35 +168,35 @@ public theorem ramanujanTau_modEq_divisors_twentyfour (m : ℕ) :
     simp only [Finset.mem_insert, Finset.mem_singleton] at hr
     have h (s : ℕ) (hs : Nat.gcd s 24 = 1) :
         generalizedTau 24 (24 * m + s + 1) ≡ 0 [ZMOD 24] := by
-      simpa using generalizedTau_modEq_zero_of_coprime m 24 (by decide) 1
+      simpa using generalizedTau_modEq_zero_of_coprime m 24 1
         (by decide) (by decide) s hs
     apply h
     rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
   · intro r hr
     simp only [Finset.mem_insert, Finset.mem_singleton] at hr
     rcases hr with rfl | rfl
-    · simpa using generalizedTau_modEq_zero_of_coprime m 24 (by decide) 4
+    · simpa using generalizedTau_modEq_zero_of_coprime m 24 4
         (by decide) (by decide) 1 (by decide)
-    · simpa using generalizedTau_modEq_zero_of_coprime m 24 (by decide) 4
+    · simpa using generalizedTau_modEq_zero_of_coprime m 24 4
         (by decide) (by decide) 5 (by decide)
   · intro r hr
     simp only [Finset.mem_insert, Finset.mem_singleton] at hr
     rcases hr with rfl | rfl | rfl | rfl
-    · simpa using generalizedTau_modEq_zero_of_coprime m 24 (by decide) 3
+    · simpa using generalizedTau_modEq_zero_of_coprime m 24 3
         (by decide) (by decide) 1 (by decide)
-    · simpa using generalizedTau_modEq_zero_of_coprime m 24 (by decide) 3
+    · simpa using generalizedTau_modEq_zero_of_coprime m 24 3
         (by decide) (by decide) 3 (by decide)
     · exact tau_six_mod_eight m
-    · simpa using generalizedTau_modEq_zero_of_coprime m 24 (by decide) 3
+    · simpa using generalizedTau_modEq_zero_of_coprime m 24 3
         (by decide) (by decide) 5 (by decide)
   · intro r hr
     simp only [Finset.mem_insert, Finset.mem_singleton] at hr
     rcases hr with rfl | rfl
-    · simpa using generalizedTau_modEq_zero_of_coprime m 24 (by decide) 8
+    · simpa using generalizedTau_modEq_zero_of_coprime m 24 8
         (by decide) (by decide) 1 (by decide)
-    · simpa using generalizedTau_modEq_zero_of_coprime m 24 (by decide) 8
+    · simpa using generalizedTau_modEq_zero_of_coprime m 24 8
         (by decide) (by decide) 2 (by decide)
-  · simpa using generalizedTau_modEq_zero_of_coprime m 24 (by decide) 12
+  · simpa using generalizedTau_modEq_zero_of_coprime m 24 12
       (by decide) (by decide) 1 (by decide)
 
 end
