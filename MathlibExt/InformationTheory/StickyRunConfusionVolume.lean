@@ -17,8 +17,8 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.1–5.3, pp. 132–133. Vadhan defines aligned words, Hamming distance and
-decoding. This channel duplicates symbols within a fixed run pattern; its common-report count is
-proved here.
+decoding. This channel duplicates symbols within a fixed run pattern; its duplication-budget
+criterion is proved here, and the common-report count is the classical stars-and-bars count.
 -/
 
 @[expose] public section
@@ -46,7 +46,8 @@ the arithmetic assertion also allows zero-length entries.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.1–5.3, pp. 132–133. Vadhan defines aligned words, substitution distance and
-decoding. The duplication-budget criterion and shell enumeration are proved here. -/
+decoding. The duplication-budget criterion is proved here. The shell size is the classical
+stars-and-bars count of weak compositions of $L-m$ into $r$ parts. -/
 theorem common (x y : J → ℕ) (bx byy L : ℕ) :
     let f := floorRun x y; let m := ∑ i,f i
     let fits := fun (u z : J → ℕ) (b : ℕ) ↦ (∀ i,u i ≤ z i) ∧ (∑ i,(z i-u i)) ≤ b
