@@ -2,14 +2,6 @@
 
 **Theorem.** Every [economy with collateralized securities](economy-with-collateralized-securities.md) satisfying Assumptions 1–3 has a collateral equilibrium.
 
-## Depends on
-
-- [Economy with collateralized securities](economy-with-collateralized-securities.md)
-
-## Proof depends on
-
-None.
-
 ## Proof sketch
 
 The source's proof (its Appendix) proceeds as follows:

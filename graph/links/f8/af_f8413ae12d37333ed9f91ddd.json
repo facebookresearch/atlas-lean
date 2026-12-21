@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/turan-problems-for-cliques/localized-turan/edge-clique-order.md"}], "id": "af_f8413ae12d37333ed9f91ddd", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.edgeCliqueOrder"}}]}

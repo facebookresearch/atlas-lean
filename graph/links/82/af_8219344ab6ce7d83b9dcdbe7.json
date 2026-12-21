@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/k-fold-adaptive-composition-and-group-privacy/transcript.md"}], "id": "af_8219344ab6ce7d83b9dcdbe7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.DifferentialPrivacy.Transcript"}}]}

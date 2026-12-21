@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/crcregister-correctness/bytes-poly-cons.md"}], "id": "af_5f636c8f1880effa4243698c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CRC.bytesPoly_cons"}}]}

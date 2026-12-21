@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/reed-muller-codes-and-local-decoding/the-binary-hadamard-code/code.md"}], "id": "af_3cc410e12e3966bd31149c3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Hadamard.code"}}]}

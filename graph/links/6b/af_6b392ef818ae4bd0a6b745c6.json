@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-shift/chain-shift-normalize.md"}], "id": "af_6b392ef818ae4bd0a6b745c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.chainShift_normalize"}}]}

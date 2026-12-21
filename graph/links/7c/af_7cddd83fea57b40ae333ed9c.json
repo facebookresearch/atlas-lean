@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-03/dist-le-two-div-scale-of-mem-cell-carrie.md"}], "id": "af_7cddd83fea57b40ae333ed9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.dist_le_two_div_scale_of_mem_cell_carrier"}}]}

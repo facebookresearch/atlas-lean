@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/radix-trie/labeled-nodes.md"}], "id": "af_c185714bfe91a481f16d0176", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RadixTrie.labeledNodes"}}]}

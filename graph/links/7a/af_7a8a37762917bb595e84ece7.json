@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/matching-pursuit/norm-residue-succ-le.md"}], "id": "af_7a8a37762917bb595e84ece7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.MatchingPursuit.norm_residue_succ_le"}}]}

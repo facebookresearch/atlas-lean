@@ -2,6 +2,7 @@
 
 Ordered sums of positive integers: compositions with restricted, palindromic, colored or n-color parts, Arndt compositions, perfect compositions, shade, symmetric peaks and valleys, and convolution identities for weighted compositions.
 
+- [Integer compositions](integer-compositions/README.md)
 - [Arndt compositions](arndt-compositions/README.md)
 - [Colored compositions, Dyck paths and polygon dissections](colored-compositions-dyck-paths-and-polygon-diss/README.md)
 - [Compositions avoiding parts 2, 3 and 4](compositions-avoiding-parts-2-3-and-4/README.md)

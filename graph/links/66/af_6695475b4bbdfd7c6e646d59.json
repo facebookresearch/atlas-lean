@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/fault-tolerance-and-threshold/quadratic-error-reduction/concatenated-error-depth-is-big-o.md"}], "id": "af_6695475b4bbdfd7c6e646d59", "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.concatenatedError_depth_isBigO"}}]}

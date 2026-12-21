@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/haplotype-assembly-and-phasing/allelic-coverage-phasing-of-aneuploid-genomes/np-hardness-of-the-minimum-multiple-s-t-cut-problem.md"}], "id": "af_39c6e1c6c98b372cea843bdf", "object": [{"location": {"declaration": "CSLibExt.Complexity.NPComplete.PairedMinCut.pairedMinCut_npHard"}}]}

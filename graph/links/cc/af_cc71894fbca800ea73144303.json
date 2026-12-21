@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/mem-never-best-reply-iter-of-is-mixed-na.md"}], "id": "af_cc71894fbca800ea73144303", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.mem_neverBestReplyIter_of_isMixedNash"}}]}

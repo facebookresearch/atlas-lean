@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/mod-by-monic-hom-decompress-polynomial.md"}], "id": "af_ce26549656f7ae5c1059aedd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.MLKEM.modByMonicHom_decompressPolynomial"}}]}

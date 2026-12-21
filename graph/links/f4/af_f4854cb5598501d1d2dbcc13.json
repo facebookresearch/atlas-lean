@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-ikcorepresentability-models/ikinvariant-extension.md"}], "id": "af_f4854cb5598501d1d2dbcc13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeIKCorepresentabilityModels.IKInvariantExtension"}}]}

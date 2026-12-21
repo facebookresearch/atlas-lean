@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/banded-sequence-alignment/is-alignment-diag-align.md"}], "id": "af_a5e59f1a59d5028dee03c39a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.isAlignment_diagAlign"}}]}

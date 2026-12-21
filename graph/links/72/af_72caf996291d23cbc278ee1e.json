@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/maximum-of-x-e-x-and-small-argument-asymptotics/concave-on-mul-exp-neg-mul.md"}], "id": "af_72caf996291d23cbc278ee1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.concaveOn_mul_exp_neg_mul"}}]}

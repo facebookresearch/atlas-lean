@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/qmcoarse-moduli/is-atkin-lehner-quotient.md"}], "id": "af_270eb82bada266af035b8545", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CerednikDrinfeld.QM.FakeEllipticCurve.IsAtkinLehnerQuotient"}}]}

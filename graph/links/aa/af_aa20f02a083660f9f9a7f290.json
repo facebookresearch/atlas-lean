@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/volumes-of-hyperbolic-tetrahedra/upper-half-space-volume/hyperbolic-volume-set-of-le-zero.md"}], "id": "af_aa20f02a083660f9f9a7f290", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UpperHalfSpace.hyperbolicVolume_setOf_le_zero"}}]}

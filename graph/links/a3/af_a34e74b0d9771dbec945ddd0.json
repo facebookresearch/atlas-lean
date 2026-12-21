@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/sort-slice/memcpy-same-backing-overlap-rejected.md"}], "id": "af_a34e74b0d9771dbec945ddd0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.SortSlice.memcpy_sameBacking_overlap_rejected"}}]}
