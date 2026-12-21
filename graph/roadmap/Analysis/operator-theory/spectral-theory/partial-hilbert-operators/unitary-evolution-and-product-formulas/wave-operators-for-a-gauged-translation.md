@@ -33,4 +33,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=295), AMS Graduate Studies in Mathematics 157 (2014), §12.1, (12.1)–(12.4), pp. 283–284, and (12.9), p. 284, for wave and scattering operators; §8.1, (8.3)–(8.4), pp. 207–208, for the momentum sign in the translation group. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=295), AMS Graduate Studies in Mathematics 157 (2014), §12.1, (12.1)–(12.4), pp. 283–284, and (12.9), p. 284, for wave and scattering operators; §8.1, (8.3)–(8.4), pp. 207–208, for the momentum sign in the translation group.
+
+- S. Richard, *Operator theory on Hilbert spaces*, Nagoya, Spring Semester 2026 (28 June 2026), Example 5.1.3, pp. 64–65, for the free translation group, and Definition 5.2.1, (5.7), p. 68, for the order of the two evolution operators. For a real integrable potential, Example 5.2.8, p. 72, uses multiplication by $e^{-iF(x)}$ to conjugate the free generator and gives the wave multipliers $e^{i(F_\pm-F(x))}$. In this integrable case the scalar $e^{i(F_--F_+)}$ follows from these multipliers and Definition 5.3.1, p. 73; it is not a separate formula stated in the example.
+
+For bounded real potentials, the extension to conditionally convergent improper integrals, the necessity of a finite one-sided limit for strong convergence, and the obstruction to operator-norm convergence for a nonzero potential are the conclusions established here. The main result is derived here.
