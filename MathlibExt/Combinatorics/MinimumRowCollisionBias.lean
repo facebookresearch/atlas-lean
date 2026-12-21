@@ -27,9 +27,12 @@ open Finset
 variable {I : Type*} [Fintype I]
 
 /-- **Mean of a bounded minimum counter excess.** Fix a queried key in a finite
-hash family. A seed gives a nonnegative integer excess $v$ above the true count. Starting
-with a bound $b$, compare $n$ independent row counters and keep their smallest excess.
-At zero rows the value is the initial bound, not an unbounded empty minimum.
+hash family. A seed $i$ has weight $p_i$ and gives a nonnegative integer excess $v_i$ above the
+true count. Starting with a bound $b$, the recursion takes $n$ rows and keeps their smallest
+excess: `bias p v (n+1) b` is $\sum_i p_i$ times `bias p v n (min b (v i))`. When $p$ is
+nonnegative and sums to one, this is the mean of the smallest capped excess over $n$ independent
+row counters; for other $p$ it is the same recursion with no probabilistic meaning. At zero rows
+the value is the initial bound, not an unbounded empty minimum.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21 and static dictionaries, pp. 64, 66–67; §3.6, Problem 3.6, pp.
