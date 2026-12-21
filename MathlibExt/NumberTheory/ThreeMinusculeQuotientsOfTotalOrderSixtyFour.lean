@@ -2946,9 +2946,9 @@ For an abelian quotient $G$ of $\mathbb Z_2^4$ of order 64, count flags
 $0\subset A\subset B\subset G$ whose successive quotients are elementary abelian of
 dimensions $1,2,3$ in any prescribed order. For every one of the six orders the counts
 are $7,33,1,7$ at elementary-divisor exponents $(1,1,1,3),(1,1,2,2),(1,2,3),(2,2,2)$.
-The other five types $(1,1,4),(1,5),(2,4),(3,3),(6)$ have no such flags. These are the
-coefficients of the corresponding three minuscule Hecke factors under the lattice-chain
-interpretation.
+The other five types $(1,1,4),(1,5),(2,4),(3,3),(6)$ have no such flags. Read through chains
+of $\mathbb Z_2$-lattices, these counts are the coefficients of the corresponding three
+minuscule Hecke factors; the theorem proves the flag counts, not this interpretation.
 
 Source: Benedict H. Gross, *On the Satake Isomorphism*,
 [§2, (2.6)–(2.9), pp. 4–5; §3, (3.14), p. 8](https://people.math.harvard.edu/~gross/preprints/sat.pdf#page=5). -/
