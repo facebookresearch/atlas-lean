@@ -84,8 +84,8 @@ private theorem distance_product {c n T : ℕ} {M A : Fin c → Type*} {B : Type
 /-- **Sum of design losses.**
 For $c$ layers with positive nested redundancy thresholds $b_0,\ldots,b_c$ ending at $b_c=1$,
 use $b_0$ plus the sum of $\delta b_{i+1}/b_i$. The $i$th inner layer occupies a fraction
-$b_{i+1}-b_i$ of an inner block. At ideal outer redundancy $\delta/b_i$ the true redundancy
-is this sum of losses minus $c\delta$.
+$b_{i+1}-b_i$ of an inner block. `ideal_redundancy` relates this sum to the redundancy at ideal
+outer rates.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -160,8 +160,9 @@ theorem telescope (δ : ℝ) (b : ℕ → ℝ) (c : ℕ) (hp : ∀ i ≤ c, 0 < 
     field_simp [(hp c (by omega)).ne']
 
 /-- **Optimality of the balanced design bound.**
-For $\delta>0$ and positive thresholds ending at one, the $c+1$ losses have product
-$\delta^c$. Their sum is therefore at least $(c+1)\delta^{c/(c+1)}$. This lower bound concerns
+For $\delta>0$ and positive thresholds $b_0,\dots,b_c$ with $b_c=1$, the sum of the $c+1$
+losses is at least $(c+1)\delta^{c/(c+1)}$. The proof combines `telescope` with the AM–GM
+inequality. This lower bound concerns
 the design expression itself; it is not a lower bound on redundancy of arbitrary codes.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
