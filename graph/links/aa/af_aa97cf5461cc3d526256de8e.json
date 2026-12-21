@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/log-mean.md"}], "id": "af_aa97cf5461cc3d526256de8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PoissonDNdS.log_mean"}}]}

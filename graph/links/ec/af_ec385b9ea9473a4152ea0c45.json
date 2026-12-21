@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/proper-scoring-rules/expected-score-eq-bot-iff.md"}], "id": "af_ec385b9ea9473a4152ea0c45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ProperScoring.ERealScoringRule.expectedScore_eq_bot_iff"}}]}

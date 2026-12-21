@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/first-order-oral-absorption/budget-integral-canonical.md"}], "id": "af_33b533adb14d79af2ed494da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CompartmentKinetics.Absorption.Budget.budget_integral_canonical"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/regular-intersection-emptiness/regular-intersection-emptiness-mono.md"}], "id": "af_368ed4497cf88d2af099986a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.regularIntersectionEmptiness_mono"}}]}

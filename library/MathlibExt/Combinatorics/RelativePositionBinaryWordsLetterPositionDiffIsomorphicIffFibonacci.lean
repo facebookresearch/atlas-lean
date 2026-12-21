@@ -139,26 +139,6 @@ private theorem coding_values {w : ℕ → Bool} (hw : BothLettersInfinite w)
     change 7 ≤ pb _ at bb <;>
     refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
 
-private theorem fibonacci_both : BothLettersInfinite (fun i => !fibInf i) := by
-  have inf (b : Bool) : {i | (!fibInf i) = b}.Infinite := by
-    by_contra h
-    have hf : {i | (!fibInf i) = b}.Finite := Set.not_infinite.mp h
-    let n := hf.toFinset.card + 1
-    have hp : letterPosition (fun i => !fibInf i) b n = 0 :=
-      Nat.nth_of_card_le hf (by dsimp [n]; omega)
-    have hp' : letterPosition (fun i => !fibInf i) b (n + 1) = 0 :=
-      Nat.nth_of_card_le hf (by dsimp [n]; omega)
-    obtain ⟨ha, hb, _⟩ := fibonacciWord_letterPosition_diff
-    have hn : 1 ≤ n := by dsimp [n]; omega
-    cases b
-    · have hg := hb n hn
-      rw [hp, hp'] at hg
-      split_ifs at hg
-    · have hg := ha n hn
-      rw [hp, hp'] at hg
-      split_ifs at hg
-  exact ⟨inf true, inf false⟩
-
 private theorem eq_fibonacci_of_codings {w : ℕ → Bool} (hw : BothLettersInfinite w)
     (h₀ : w 0 = true) (σa σb : Bool → ℕ) (ha : Function.Injective σa)
     (hb : Function.Injective σb)
@@ -178,7 +158,7 @@ private theorem eq_fibonacci_of_codings {w : ℕ → Bool} (hw : BothLettersInfi
       simp only [Nat.succ_eq_add_one] at hpa hpb
       simp only [relativePosition, letterPosition, Nat.add_sub_cancel] at ih ⊢ h
       cases hc : w n <;> simp only [hc, haa, hab, hba, hbb] at h <;> omega
-  apply (eq_iff_relativePosition_eq hw fibonacci_both).2
+  apply (eq_iff_relativePosition_eq hw bothLettersInfinite_fibonacciWord).2
   intro n hn
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
   rw [hr, fibonacciWord_letterPosition_diff.2.2 _ hn]

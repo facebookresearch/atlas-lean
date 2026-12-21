@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/concave-on-jump-curve.md"}], "id": "af_25a525cb28ce6279cc351ac7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.concaveOn_jumpCurve"}}]}

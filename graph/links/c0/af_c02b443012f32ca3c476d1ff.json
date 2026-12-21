@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/reduced-equilibrium-of-elastic.md"}], "id": "af_c02b443012f32ca3c476d1ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.reduced_equilibrium_of_elastic"}}]}

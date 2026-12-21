@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/zinb-measure.md"}], "id": "af_258bfa49c083aaa091b28367", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.zinbMeasure"}}]}

@@ -1099,7 +1099,7 @@ theorem chowDegree_thetaRestrict {rF : ℕ} (hrF : (M ↾ F.1.1).eRank = rF + 1)
     chowDegree (M ↾ (insertFlat F).1) hr₂ (thetaRestrict F b) = 0 := by
   classical
   have hb : b ∈ ⨆ q, gradedPiece (M ↾ F.1.1) q := by
-    rw [(isInternal_gradedPiece _).submodule_iSup_eq_top]
+    rw [(DirectSum.Decomposition.isInternal (gradedPiece (M ↾ F.1.1))).submodule_iSup_eq_top]
     exact Submodule.mem_top
   refine Submodule.iSup_induction _
     (motive := fun b => chowDegree (M ↾ (insertFlat F).1) hr₂ (thetaRestrict F b) = 0) hb

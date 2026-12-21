@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/partial-proper-map/outside-domain.md"}], "id": "af_bb32728002e36bea9b6581b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointedOnePointMap.outside_domain"}}]}

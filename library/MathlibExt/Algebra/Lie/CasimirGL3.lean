@@ -90,18 +90,6 @@ private theorem bracket_swap_mul (hE : IsBracketFamily E) (a b c d : Fin 3) (w :
       ((if b = c then E a d else 0) - (if d = a then E c b else 0)) * w := by
   rw [← mul_assoc, bracket_swap hE a b c d, add_mul, mul_assoc]
 
-private theorem mul_ite (P : Prop) [Decidable P] (w x : A) :
-    (w * if P then x else 0) = if P then w * x else 0 := by
-  split_ifs
-  · rfl
-  · exact mul_zero w
-
-private theorem ite_mul (P : Prop) [Decidable P] (x w : A) :
-    ((if P then x else 0) * w) = if P then x * w else 0 := by
-  split_ifs
-  · rfl
-  · exact zero_mul w
-
 private theorem cas2_summand (hE : IsBracketFamily E) (a b i j : Fin 3) :
     E a b * (E i j * E j i) +
           (if j = a then E i b * E j i else 0) +
@@ -110,7 +98,7 @@ private theorem cas2_summand (hE : IsBracketFamily E) (a b i j : Fin 3) :
           (if b = i then E a j * E j i else 0) +
         (if b = j then E i j * E a i else 0) := by
   rw [bracket_swap_mul hE a b i j, bracket_swap hE a b j i]
-  simp only [mul_add, mul_sub, sub_mul, mul_ite, ite_mul]
+  simp only [mul_add, mul_sub, sub_mul, mul_ite_zero, ite_zero_mul]
   abel
 
 private theorem cas2_piece₁ (a b : Fin 3) :
@@ -188,7 +176,7 @@ private theorem cas3_summand (hE : IsBracketFamily E) (a b i j k : Fin 3) :
       (if b = k then E i j * (E j k * E a i) else 0) := by
   rw [bracket_swap_mul hE a b i j, bracket_swap_mul hE a b j k,
     bracket_swap hE a b k i]
-  simp only [mul_add, mul_sub, sub_mul, mul_ite, ite_mul]
+  simp only [mul_add, mul_sub, sub_mul, mul_ite_zero, ite_zero_mul]
   abel
 
 private theorem cas3_piece₁ (a b : Fin 3) :

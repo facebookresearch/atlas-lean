@@ -49,8 +49,10 @@ all-site formula and is excluded from the distinct-site evaluation.
 [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (arXiv:2009.09208v2,
 §3.1.2, (82)–(83), p. 21; §8, (229)–(235), p. 55)][mbeng2024quantumIsing].
-The finite antiperiodic evaluation and the two successive limits are derived
-here from the explicit original-spin model. The normalization is Z = I − 2c†c.
+The finite antiperiodic evaluation and the successive limiting argument are derived
+here from the explicit original-spin model. The infinite critical covariance agrees
+with the formula stated in equation (232), p. 55, of the cited preprint.
+The normalization is Z = I − 2c†c.
 -/
 
 @[expose] public section
@@ -1962,9 +1964,10 @@ $$
 $$
 The distinct-site condition holds eventually in this fixed-distance limit.
 
-Source: the finite matrix statement is derived here. Background reference:
+Source: the finite-size limiting argument is derived here. The limiting critical
+covariance agrees with the formula stated in the preprint
 [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for
-beginners*][mbeng2024quantumIsing]. -/
+beginners* (§8, (232), p. 55)][mbeng2024quantumIsing]. -/
 lemma critical_connected_covariance_tendsto (J : ℝ) (hJ : 0 < J) (r : ℕ) (hr : 0 < r) :
     Tendsto (fun n : ℕ => criticalConnectedCovariance J (n + 2) r) atTop
       (𝓝 (4 / (Real.pi ^ 2 * (4 * (r : ℝ) ^ 2 - 1)))) := by
@@ -2059,9 +2062,11 @@ $$
 $$
 The size limit is taken before the distance limit.
 
-Source: the finite matrix statement is derived here. Background reference:
+Source: the successive limiting argument is derived here from the preceding
+finite-size limit. The critical covariance normalization agrees with the formula
+stated in the preprint
 [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for
-beginners*][mbeng2024quantumIsing]. -/
+beginners* (§8, (232), p. 55)][mbeng2024quantumIsing]. -/
 lemma critical_connected_covariance_scaled_limit (J : ℝ) (hJ : 0 < J) :
     Tendsto (fun r : ℕ => (r : ℝ) ^ 2 *
       limUnder atTop (fun n : ℕ => criticalConnectedCovariance J (n + 2) r))

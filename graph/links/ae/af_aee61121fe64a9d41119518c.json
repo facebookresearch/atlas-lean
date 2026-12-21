@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/exists-forall-mul-vec-eq-smul.md"}], "id": "af_aee61121fe64a9d41119518c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.exists_forall_mulVec_eq_smul"}}]}

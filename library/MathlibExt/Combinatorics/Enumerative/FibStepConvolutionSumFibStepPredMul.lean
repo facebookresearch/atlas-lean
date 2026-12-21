@@ -33,9 +33,6 @@ namespace MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
 
 open PowerSeries
 
-private lemma coeff_fibStepGF (m n : ℕ) : coeff n (fibStepGF m) = (fibStep m n : ℚ) :=
-  coeff_mk ..
-
 /-- The series `∑ 2ⁿ Xⁿ`. -/
 private noncomputable def twoPowGF : PowerSeries ℚ :=
   PowerSeries.mk fun n => (2 : ℚ) ^ n

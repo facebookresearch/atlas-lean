@@ -54,7 +54,13 @@ private theorem card_filter_restrict {a b : ℕ} (s : Finset (Fin b)) (e : Fin a
     have hv : (e j).val = i := congrArg Subtype.val hj
     exact ⟨j, mem_filter.mpr ⟨mem_univ _, hv.symm ▸ hpi⟩, hv⟩
 
-private theorem shuffle_iff_parts {m' n k : ℕ} (hk : 0 < k) (hkn : k ≤ n)
+/-- **Parking shuffles split into two parking words.** Let `0 < k ≤ n` and let `π` be a word of
+length `m'` in the letters `Fin n`. Let `s` be a set of `n - k` positions of `π`, enumerated by
+`eh`, with complement enumerated by `el`. If the letter of `π` at the `i`th position outside `s`
+is `a i` and the letter at the `i`th position in `s` is `k + b i`, then `π` is a parking shuffle
+with parameter `k` exactly when `a` is a partial parking function of length `m' - (n - k)` on
+`k - 1` spots and `b` is a parking function of length `n - k`. -/
+public theorem isParkingShuffle_iff_parts {m' n k : ℕ} (hk : 0 < k) (hkn : k ≤ n)
     {s : Finset (Fin m')} (hs : s.card = n - k)
     (el : Fin (m' - (n - k)) ≃ ↥(sᶜ : Finset (Fin m'))) (eh : Fin (n - k) ≃ ↥s)
     (π : Fin m' → Fin n) (a : Fin (m' - (n - k)) → Fin (k - 1))
@@ -170,7 +176,7 @@ private noncomputable def shuffleEquiv {m' n k : ℕ} (hk : 0 < k) (hkn : k ≤ 
     change k + (b ((eh s).symm (eh s i))).val = _
     rw [Equiv.symm_apply_apply]
   let assemble (v : S × (A × B)) : {π : Fin m' → Fin n // IsParkingShuffle m' n k π} :=
-    ⟨join v.1 v.2.1 v.2.2, (shuffle_iff_parts hk hkn v.1.property (el v.1) (eh v.1) _ _ _
+    ⟨join v.1 v.2.1 v.2.2, (isParkingShuffle_iff_parts hk hkn v.1.property (el v.1) (eh v.1) _ _ _
       (join_low v.1 _ _) (join_high v.1 _ _)).mpr ⟨v.2.1.property, v.2.2.property⟩⟩
   have high_indices (v : S × (A × B)) : univ.filter (fun i => k ≤ ((assemble v).val i).val) =
       v.1.val := by
@@ -227,7 +233,8 @@ private noncomputable def shuffleEquiv {m' n k : ℕ} (hk : 0 < k) (hkn : k ≤ 
       dsimp [b]
       have := mem_high i
       omega
-    have hparts := (shuffle_iff_parts hk hkn s.property (el s) (eh s) π a b (fun _ => rfl) hb).mp hπ
+    have hparts :=
+      (isParkingShuffle_iff_parts hk hkn s.property (el s) (eh s) π a b (fun _ => rfl) hb).mp hπ
     refine ⟨⟨s, ⟨a, hparts.1⟩, ⟨b, hparts.2⟩⟩, Subtype.ext ?_⟩
     funext i
     by_cases hi : i ∈ s.val
@@ -257,7 +264,9 @@ private theorem card_partial (s t : ℕ) (hst : s ≤ t) :
   · rw [ite_eq_right hs, ← Nat.card_eq_fintype_card]
     exact PollakPartialParking.pollak_partial_parking_functions_card s t (Nat.pos_of_ne_zero hs) hst
 
-private theorem card_full (r : ℕ) :
+/-- **Number of parking functions.** There are `(r + 1) ^ (r - 1)` parking functions of
+length `r`. -/
+public theorem card_isParkingFunction (r : ℕ) :
     Fintype.card {f : Fin r → Fin r // IsParkingFunction r f} = (r + 1) ^ (r - 1) := by
   change Fintype.card {f : Fin r → Fin r // IsPartialParkingFunction r r f} = _
   rw [card_partial r r le_rfl, Nat.add_sub_cancel_left, one_mul]
@@ -291,7 +300,7 @@ public theorem isParkingShuffle_card {m' n k : ℕ} (hmn : m' + 1 ≤ n)
         (Fintype.card {a : Fin (m' - (n - k)) → Fin (k - 1) // IsPartialParkingFunction _ _ a} *
           (n - k + 1) ^ (n - k - 1)) := by
     rw [← Fintype.card_subtype, Fintype.card_congr (shuffleEquiv hpos hkn), Fintype.card_prod,
-      Fintype.card_prod, Fintype.card_finset_len, Fintype.card_fin, card_full]
+      Fintype.card_prod, Fintype.card_finset_len, Fintype.card_fin, card_isParkingFunction]
   rw [hcount, card_partial _ _ (by omega)]
   rcases lt_trichotomy (n - (m' + 1) + 1) k with hlt | heq | hgt
   · rw [ite_eq_left hlt, ite_eq_right (show m' - (n - k) ≠ 0 by omega)]

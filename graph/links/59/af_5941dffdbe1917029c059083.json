@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/ext-and-tor/changing-the-carrier-universe-of-ext/size-equiv-comp.md"}], "id": "af_5941dffdbe1917029c059083", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.Ext.sizeEquiv_comp"}}]}

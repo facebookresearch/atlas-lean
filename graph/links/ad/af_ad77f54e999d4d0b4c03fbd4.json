@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/norm-estimates-stability-and-cohomology/tail-to-asymptotic.md"}], "id": "af_ad77f54e999d4d0b4c03fbd4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AsymptoticAlgebra.tailToAsymptotic"}}]}

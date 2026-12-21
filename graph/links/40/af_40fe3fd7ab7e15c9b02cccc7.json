@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/closed-network-product-form/closed-network-product-form.md"}], "id": "af_40fe3fd7ab7e15c9b02cccc7", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "StochasticMatrix.closed_network_product_form"}}]}

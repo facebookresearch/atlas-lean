@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/edge-equivalence/is-equivalence-id.md"}], "id": "af_a773f15c16615bd3a08c0a38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Edge.isEquivalence_id"}}]}

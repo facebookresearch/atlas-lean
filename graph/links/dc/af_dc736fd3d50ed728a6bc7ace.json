@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/encrypt-then-mac/cpa-reduction-query-bounded.md"}], "id": "af_dc736fd3d50ed728a6bc7ace", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.EncryptThenMac.cpaReduction_queryBounded"}}]}

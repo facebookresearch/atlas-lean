@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/randomized-incremental-construction/expected-number-of-prefix-minima-of-a-random-permutation.md"}], "id": "af_2d2e199287b897f4979d02f4", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.expected_prefixMinimumCount_uniformPermutation"}}]}

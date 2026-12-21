@@ -39,21 +39,6 @@ open scoped ENNReal InnerProductSpace ComplexConjugate
 
 namespace MeasureTheory.Lp
 
-private theorem coeFn_finset_sum {X : Type*} [MeasurableSpace X] {μ : Measure X}
-    {𝕜 : Type*} [RCLike 𝕜] {p : ℝ≥0∞} {ι : Type*} (s : Finset ι)
-    (f : ι → Lp 𝕜 p μ) :
-    (((∑ i ∈ s, f i : Lp 𝕜 p μ) : X → 𝕜)) =ᵐ[μ] fun x => ∑ i ∈ s, (f i : X → 𝕜) x := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    simp only [Finset.sum_empty]
-    filter_upwards [Lp.coeFn_zero 𝕜 p μ] with x hx
-    exact hx
-  | insert a s ha ih =>
-    simp only [Finset.sum_insert ha]
-    filter_upwards [Lp.coeFn_add (f a) (∑ i ∈ s, f i), ih] with x hx hix
-    rw [hx, Pi.add_apply, hix]
-
 private theorem norm_sq_eq_integral {X : Type*} [MeasurableSpace X] {μ : Measure X}
     {𝕜 : Type*} [RCLike 𝕜] (φ : Lp 𝕜 2 μ) :
     ‖φ‖ ^ 2 = ∫ x, ‖(φ : X → 𝕜) x‖ ^ 2 ∂μ := by
@@ -86,7 +71,7 @@ private theorem card_le_of_orthonormal {X : Type*} [MeasurableSpace X] {μ : Mea
   have hae : ∀ᵐ x ∂μ, ∀ k, ‖∑ i, u k i * (e i : X → 𝕜) x‖ ≤ C * ‖u k‖ := by
     rw [ae_all_iff]
     intro k
-    filter_upwards [hb (u k), coeFn_finset_sum Finset.univ (fun i => u k i • e i),
+    filter_upwards [hb (u k), Lp.coeFn_fun_finsetSum Finset.univ (fun i => u k i • e i),
       ae_all_iff.mpr fun i => Lp.coeFn_smul (u k i) (e i)] with x hx hsum hsmul
     rw [hnorm] at hx
     rw [hsum] at hx

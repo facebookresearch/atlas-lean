@@ -72,10 +72,6 @@ def subtype (W' : Subrepresentation ρ) : W'.toRepresentation.IntertwiningMap ρ
 theorem subtype_apply (W' : Subrepresentation ρ) (w : W'.toSubmodule) : W'.subtype w = w :=
   rfl
 
-/-- The inclusion of a subrepresentation is injective. -/
-theorem subtype_injective (W' : Subrepresentation ρ) : Function.Injective W'.subtype :=
-  Subtype.val_injective
-
 end Subtype
 
 section Quotient
@@ -256,7 +252,7 @@ theorem isAdmissible_of_exact (hS : IsRegularPeriodRing act H) {f : ρ₁.Intert
 theorem surjective_periodsMap (hS : IsRegularPeriodRing act H) {g : ρ₂.IntertwiningMap ρ₃}
     (hg : Function.Surjective g) (h₂ : ρ₂.IsAdmissible act H) :
     Function.Surjective (periodsMap act H g) :=
-  (hS.exact_aux (f := g.ker.subtype) g.ker.subtype_injective hg
+  (hS.exact_aux (f := g.ker.subtype) Subtype.val_injective hg
     (fun y => ⟨fun hy => ⟨⟨y, hy⟩, rfl⟩, fun ⟨x, hx⟩ => hx ▸ x.2⟩) h₂).2.2
 
 /-- **`D_S` is exact on short exact sequences of admissible representations** (Fontaine–Ouyang,
@@ -276,13 +272,13 @@ theorem shortExact_periodsMap (hS : IsRegularPeriodRing act H) {f : ρ₁.Intert
 theorem isAdmissible_toRepresentation (hS : IsRegularPeriodRing act H)
     (h : ρ₂.IsAdmissible act H) (W : Subrepresentation ρ₂) :
     W.toRepresentation.IsAdmissible act H :=
-  (hS.isAdmissible_of_exact W.subtype_injective W.mkQ_surjective W.exact_subtype_mkQ h).1
+  (hS.isAdmissible_of_exact Subtype.val_injective W.mkQ_surjective W.exact_subtype_mkQ h).1
 
 /-- **A quotient of an admissible representation is admissible**, for a regular ring
 (Fontaine–Ouyang, Theorem 3.14 (2); Fontaine, Exposé III, Proposition 1.5.2 p. 124). -/
 theorem isAdmissible_quotient (hS : IsRegularPeriodRing act H) (h : ρ₂.IsAdmissible act H)
     (W : Subrepresentation ρ₂) : W.quotient.IsAdmissible act H :=
-  (hS.isAdmissible_of_exact W.subtype_injective W.mkQ_surjective W.exact_subtype_mkQ h).2
+  (hS.isAdmissible_of_exact Subtype.val_injective W.mkQ_surjective W.exact_subtype_mkQ h).2
 
 /-- **Direct sums of admissible representations** (Fontaine–Ouyang, Theorem 3.14 (2); Fontaine,
 Exposé III, Proposition 1.5.2 p. 124 and §1.5.3): for a regular ring `S`, `V₁ × V₂` is admissible
@@ -312,7 +308,8 @@ theorem exact_periodsMap (hS : IsRegularPeriodRing act H) {f : ρ₁.Intertwinin
     IntertwiningMap.ext (LinearMap.ext fun _ => rfl)
   have hsurj := hS.surjective_periodsMap (g := rangeRestrict f)
     (LinearMap.surjective_rangeRestrict f.toLinearMap) h₁
-  have hex := exact_periodsMap_of_injective (act := act) (H := H) f.range.subtype_injective
+  have hex := exact_periodsMap_of_injective (act := act) (H := H)
+    (f := f.range.subtype) Subtype.val_injective
     (g := g) fun y => (hfg y).trans ⟨fun ⟨x, hx⟩ => ⟨⟨y, x, hx⟩, rfl⟩,
       fun ⟨⟨_, x, hx⟩, hy⟩ => ⟨x, hx.trans hy⟩⟩
   intro y

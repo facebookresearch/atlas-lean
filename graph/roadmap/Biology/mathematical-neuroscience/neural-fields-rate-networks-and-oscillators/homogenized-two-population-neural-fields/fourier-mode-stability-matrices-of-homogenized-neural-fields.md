@@ -20,7 +20,7 @@ With trace $\varphi_n = \operatorname{tr}A_n$ and determinant $\psi_n = \det A_n
 
 ## Depends on
 
-- [Mean-kernel approximation and global attractor of the homogenized two-population neural field](mean-kernel-approximation-of-homogenized-neural-fields.md)
+- [Mean-kernel approximation of the homogenized two-population neural field](mean-kernel-approximation-of-homogenized-neural-fields.md)
 
 ## Proof depends on
 

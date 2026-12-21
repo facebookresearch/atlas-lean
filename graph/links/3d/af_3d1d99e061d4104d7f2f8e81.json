@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/chemostat/continuum-biofilm-models/integral-solution.md"}], "id": "af_3d1d99e061d4104d7f2f8e81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.FreeBoundaryBiofilmWanted.IntegralSolution"}}]}

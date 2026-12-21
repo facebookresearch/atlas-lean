@@ -28,7 +28,7 @@ private def singletonPacking (d : ℕ) : EuclideanPacking d where
 private lemma singleton_region (d : ℕ) :
     (singletonPacking d).occupiedRegion = ball (0 : E d) 1 := by
   ext x
-  rw [EuclideanPacking.mem_occupiedRegion_iff]
+  rw [EuclideanPacking.occupiedRegion, Metric.mem_thickening_iff]
   change (∃ c ∈ ({0} : Set (E d)), dist x c < (2 : ℝ) / 2) ↔ x ∈ ball (0 : E d) 1
   norm_num [Metric.mem_ball]
 
@@ -55,7 +55,7 @@ private def tangentPacking : EuclideanPacking 1 where
       · exact (hxy (Set.mem_singleton_iff.mp hy).symm).elim
 
 example : axis 1 ∉ tangentPacking.occupiedRegion := by
-  rw [tangentPacking.mem_occupiedRegion_iff]
+  rw [EuclideanPacking.occupiedRegion, Metric.mem_thickening_iff]
   change ¬ ∃ c ∈ ({axis 0, axis 2} : Set (E 1)), dist (axis 1) c < (2 : ℝ) / 2
   rintro ⟨c, hc, hdist⟩
   rcases Set.mem_insert_iff.mp hc with rfl | hc
@@ -133,7 +133,7 @@ private lemma offOrigin_disjoint : Disjoint (closedBall offOriginCenter 2) (ball
 example : offOriginPacking.densityAtRadius 1 = 0 := by
   have hsub : offOriginPacking.occupiedRegion ⊆ closedBall offOriginCenter 2 := by
     intro x hx
-    obtain ⟨c, hc, hd⟩ := offOriginPacking.mem_occupiedRegion_iff.mp hx
+    obtain ⟨c, hc, hd⟩ := Metric.mem_thickening_iff.mp hx
     have hcenter : c = offOriginCenter := Set.mem_singleton_iff.mp hc
     have hsep : offOriginPacking.separation / 2 = 2 := by norm_num [offOriginPacking]
     exact mem_closedBall.mpr (hcenter ▸ (hsep ▸ hd).le)
@@ -181,7 +181,7 @@ example : emptyPacking.upperDensity = 0 := by
   refine tendsto_const_nhds.congr' ((eventually_gt_atTop (0 : ℝ)).mono fun R hR ↦ ?_)
   have hempty : emptyPacking.occupiedRegion = ∅ := by
     ext x
-    rw [emptyPacking.mem_occupiedRegion_iff]
+    rw [EuclideanPacking.occupiedRegion, Metric.mem_thickening_iff]
     change (∃ c ∈ (∅ : Set (E 1)), dist x c < (2 : ℝ) / 2) ↔ x ∈ (∅ : Set (E 1))
     simp
   have h := emptyPacking.densityAtRadius_mul_volume_ball hR
@@ -255,7 +255,7 @@ private lemma dist_axis_coord (x : E 1) (t : ℝ) : dist x (axis t) = |coord x -
 private lemma mem_oscillatingPacking {x : E 1} :
     x ∈ oscillatingPacking.occupiedRegion ↔
       ∃ n k : ℕ, blockStart n ≤ k ∧ k < blockEnd n ∧ (k : ℝ) < coord x ∧ coord x < (k : ℝ) + 1 := by
-  rw [oscillatingPacking.mem_occupiedRegion_iff]
+  rw [EuclideanPacking.occupiedRegion, Metric.mem_thickening_iff]
   change (∃ c, (∃ n k : ℕ, blockStart n ≤ k ∧ k < blockEnd n ∧ c = blockCenter k) ∧
     dist x c < (1 : ℝ) / 2) ↔ _
   constructor

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/completely-positive-maps/eval-non-unital-star-alg-hom-apply.md"}], "id": "af_4c4e681547942c17361a79a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "lp.evalNonUnitalStarAlgHom_apply"}}]}

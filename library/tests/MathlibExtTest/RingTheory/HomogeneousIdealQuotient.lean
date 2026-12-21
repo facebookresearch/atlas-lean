@@ -18,7 +18,6 @@ public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 open MvPolynomial
 
 #check @Ideal.quotientGrading
-#check @Ideal.mk_mem_quotientGrading
 #check @Ideal.quotientGradingMk
 #check @Ideal.coe_quotientGradingMk
 #check @Ideal.quotientGrading.gradedMonoid

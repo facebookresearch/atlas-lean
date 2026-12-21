@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-04/foldr-ins-v.md"}], "id": "af_997d02edaa6b9473b615b2c1", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitHam.foldr_insV"}}]}

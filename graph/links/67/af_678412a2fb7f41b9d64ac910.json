@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/bibliometrics/citation-pairs.md"}], "id": "af_678412a2fb7f41b9d64ac910", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ReferenceRowsCitationCountsWanted.citationPairs"}}]}

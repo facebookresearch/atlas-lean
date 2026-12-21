@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/finite-positive-weights/norm-sum-commuting-positive-mul-le.md"}], "id": "af_7cad7ff1076206f6533f2bb9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.norm_sum_commuting_positive_mul_le"}}]}

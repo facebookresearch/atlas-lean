@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/boyer-moore-string-search-algorithm/preprocess-time-le.md"}], "id": "af_6ab0ceaaa4a4184c9acf6ef5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.BoyerMoore.preprocess_time_le"}}]}

@@ -11,21 +11,21 @@ In the two minimality conditions, the zero prime is not a competitor.
 
 ## Depends on
 
-- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
-- [Maximal ideal of a commutative ring](../../prime-ideals-and-radicals/maximal-ideal.md)
+- [Prime ideal of a commutative ring](../../ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
+- [Maximal ideal of a commutative ring](../../ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
-- [Ideal of a ring](../../ideal.md)
+- [Ideal of a ring](../../ideals-and-ideal-operations/ideal.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Pseudo-radical of a commutative ring](pseudo-radical.md)
 
 ## Proof depends on
 
-- [Extension and contraction of ideals along a ring homomorphism](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 - [A single denominator generates the fraction field of a Goldman domain](one-denominator.md)
 - [Contraction of the pseudo-radical under an integral extension of domains](integral-contraction.md)
-- [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../maximal-ideal-field.md)
+- [Quotient ring of a commutative ring by an ideal](../../ideals-and-ideal-operations/quotient-ring.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../ideals-and-ideal-operations/maximal-ideal-field.md)
 
 ## Expansion
 

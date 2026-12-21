@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/functional-completeness/derivable-in-cpl-to-imp-bot-iff.md"}], "id": "af_e823c94ee352d03ca34395cb", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.derivableIn_cpl_toImpBot_iff"}}]}

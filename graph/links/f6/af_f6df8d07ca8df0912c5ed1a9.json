@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/traces-of-irreducible-quadratic-polynomials/neg-mem-traces-of-irreducible-quadratics.md"}], "id": "af_f6df8d07ca8df0912c5ed1a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FiniteField.neg_mem_tracesOfIrreducibleQuadratics_iff"}}]}

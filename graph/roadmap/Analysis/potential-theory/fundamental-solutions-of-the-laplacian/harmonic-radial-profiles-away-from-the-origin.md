@@ -16,18 +16,18 @@ Here harmonic means that $u$ is $C^2$ and $\Delta u=0$ on the punctured space.
 
 - [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Radial functions on $\mathbb{R}^n$](../../function-spaces/radial-sobolev-embedding/is-radial.md)
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Laplace–Beltrami operator](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
-- [Real logarithm](../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 
 - [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrates the known derivative on a compact interval inside the positive axis.
 - [Product rule for the diffusion term](../../ordinary-differential-equations/mechanical-and-engineering-models/continuum-balances/deriv-mul-deriv.md): take $D(r)=r^{n-1}$ and $v=F$ in the one-variable product rule.
-- [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-theorem.md): a vanishing derivative makes $r^{n-1}F'(r)$ constant on positive radii.
+- [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): a vanishing derivative makes $r^{n-1}F'(r)$ constant on positive radii.
 - [Euclidean Laplacian in terms of the radial profile](laplacian-in-terms-of-the-radial-profile.md)
-- [Integral affine reciprocal](../../real-functions/integration/definite-integrals-of-elementary-functions/integral-affine-reciprocal.md): integration of $1/r$ on positive radii.
+- [Integral affine reciprocal](../../real-functions/integration/evaluations-of-definite-and-improper-integrals/definite-integrals-of-elementary-functions/integral-affine-reciprocal.md): integration of $1/r$ on positive radii.
 - [Derivatives and integrals of power laws](../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md)
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/higgs-bundles/coherent-kahler-higgs-stability/determinant-degree.md"}], "id": "af_b1362f1bfdb8032b52a3725c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CoherentKahlerHiggsStability.determinantDegree"}}]}

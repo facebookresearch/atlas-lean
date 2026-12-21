@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/hoare-style-program-logics-and-verification-conditions/hoare-logic-for-typed-traced-diagrams/sound.md"}], "id": "af_34a8c2ebf54f9b237b24d863", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.TracedHoare.Derivable.sound"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/zero-determinant-strategies-in-iterated-games/payoff-x-apply-zero.md"}], "id": "af_d9db59b407a809c801efcb60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals.payoffX_apply_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/idempotent-monads-and-modalities/eilenberg-moore-algebras-of-an-idempotent-monad/action-eq-inv-unit.md"}], "id": "af_503dbfcd323bb006950191c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.Algebra.action_eq_inv_unit"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/dining-philosophers-problem/state.md"}], "id": "af_9bc2b0399e1978d22e1294bc", "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.DiningPhilosophers.State"}}]}

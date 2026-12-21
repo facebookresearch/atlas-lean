@@ -24,14 +24,14 @@ $$
 
 - [Ambient-isotopy invariance of Khovanov homology](khovanov-homology-link-invariance.md)
 - [Jones polynomial of an oriented link](../combinatorial-link-polynomials/jones-polynomial.md)
-- [Finite Length Euler Characteristic](../../../CategoryTheory/homological-algebra/complexes-and-homology/euler-characteristics-from-finite-length-homolog/finite-length-euler-characteristic.md)
+- [Finite Length Euler Characteristic](../../../CategoryTheory/homological-algebra/complexes-and-homology/finite-homology-and-euler-characteristics/euler-characteristics-from-finite-length-homolog/finite-length-euler-characteristic.md)
 
 ## Proof depends on
 
 - [Khovanov bigraded cochain complex and Khovanov homology](khovanov-bigraded-chain-complex.md)
 - [Ambient-isotopy invariance of the writhe-normalized Kauffman polynomial](../combinatorial-link-polynomials/writhe-normalized-kauffman-polynomial.md)
 - [Jones polynomial of an oriented link](../combinatorial-link-polynomials/jones-polynomial.md)
-- [Finite Length Euler Characteristic](../../../CategoryTheory/homological-algebra/complexes-and-homology/euler-characteristics-from-finite-length-homolog/finite-length-euler-characteristic.md)
+- [Finite Length Euler Characteristic](../../../CategoryTheory/homological-algebra/complexes-and-homology/finite-homology-and-euler-characteristics/euler-characteristics-from-finite-length-homolog/finite-length-euler-characteristic.md)
 
 ## Sources
 

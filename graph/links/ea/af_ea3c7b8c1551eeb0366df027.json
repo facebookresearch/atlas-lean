@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/operators-on-hilbert-tensor-products/map-lcompletion-linear.md"}], "id": "af_ea3c7b8c1551eeb0366df027", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.mapLCompletionLinear"}}]}

@@ -290,50 +290,6 @@ noncomputable def shuffleBoundaryTermLeftZero (q : ℕ)
         (0 + q) :=
   ((-1 : ℤ) ^ i.val) • diagonalBoundaryMapLeftZero B q s i
 
-private theorem rightBoundaryIndex_succAbove_castZero {p q : ℕ}
-    (t : AlgebraicTopology.EilenbergZilber.Shuffle p q)
-    (b : Fin (q + 2)) (k : Fin (p + q + 1)) :
-    (Fin.cast rfl
-      (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryIndex t b)).succAbove k =
-      (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryIndex t b).succAbove
-        (Fin.cast (by omega) k) :=
-  rfl
-
-private theorem rightBoundaryShuffle_rightHom_eq_raw {p q : ℕ}
-    (t : AlgebraicTopology.EilenbergZilber.Shuffle p q)
-    (b : Fin (q + 2)) :
-    SimplexCategory.δ
-          (Fin.cast rfl
-            (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryIndex
-              (p := p) (q := q) t b)) ≫
-        (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryShuffle
-          (p := p) (q := q) t b).rightHom =
-      t.rightHom ≫ SimplexCategory.δ b := by
-  -- With `h := rfl`, the `eqToHom` is definitionally the identity.
-  exact δ_comp_eqToHom_comp_eq_of_succAbove rfl
-    (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryIndex (p := p) (q := q) t b)
-    (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryShuffle t b).rightHom
-    (t.rightHom ≫ SimplexCategory.δ b) fun k => by
-      rw [rightBoundaryIndex_succAbove_castZero]
-      exact AlgebraicTopology.EilenbergZilber.Shuffle.rightHom_rightBoundaryShuffle_succAbove t b k
-
-private theorem rightBoundaryShuffle_leftHom_eq_raw {p q : ℕ}
-    (t : AlgebraicTopology.EilenbergZilber.Shuffle p q)
-    (b : Fin (q + 2)) :
-    SimplexCategory.δ
-          (Fin.cast rfl
-            (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryIndex
-              (p := p) (q := q) t b)) ≫
-        (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryShuffle
-          (p := p) (q := q) t b).leftHom =
-      t.leftHom := by
-  exact δ_comp_eqToHom_comp_eq_of_succAbove rfl
-    (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryIndex (p := p) (q := q) t b)
-    (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryShuffle t b).leftHom
-    t.leftHom fun k => by
-      rw [rightBoundaryIndex_succAbove_castZero]
-      exact AlgebraicTopology.EilenbergZilber.Shuffle.leftHom_rightBoundaryShuffle_succAbove t b k
-
 theorem diagonalBoundaryMapLeftZero_rightBoundary (q : ℕ)
     (t : AlgebraicTopology.EilenbergZilber.Shuffle 0 q)
     (b : Fin (q + 2)) :
@@ -347,8 +303,8 @@ theorem diagonalBoundaryMapLeftZero_rightBoundary (q : ℕ)
   rw [AlgebraicTopology.Bisimplicial.map_comp]
   simp only [Category.comp_id]
   exact congrArg₂ (AlgebraicTopology.Bisimplicial.map B)
-    (rightBoundaryShuffle_leftHom_eq_raw t b)
-    (rightBoundaryShuffle_rightHom_eq_raw t b)
+    (δ_comp_rightBoundaryShuffle_leftHom t b)
+    (δ_comp_rightBoundaryShuffle_rightHom t b)
 
 theorem shuffleBoundaryTermLeftZero_rightBoundary (q : ℕ)
     (t : AlgebraicTopology.EilenbergZilber.Shuffle 0 q)

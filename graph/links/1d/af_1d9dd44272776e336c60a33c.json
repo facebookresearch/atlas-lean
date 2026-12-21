@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/two-s-complement-subtraction-and-overflow/adc-not-true.md"}], "id": "af_1d9dd44272776e336c60a33c", "object": [{"location": {"declaration": "Cslib.Circuits.adc_not_true"}}]}

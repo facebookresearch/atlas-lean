@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/bitonic-sorter/ext-run-of-pairs.md"}], "id": "af_41bfc7a00adc3707cfe9c8c0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.Bitonic.ext_run_ofPairs"}}]}

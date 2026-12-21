@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/irrationality-exponent/irrationality-exponent-eq-limsup-of-appr.md"}], "id": "af_6a3e4e3d5ceac80a583a3967", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.irrationalityExponent_eq_limsup_of_approximation"}}]}

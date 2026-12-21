@@ -14,11 +14,11 @@ Then $u_\varepsilon$ is smooth and plurisubharmonic on $U_\varepsilon$, and $u_\
 - [Mollification](../../../../function-spaces/sobolev-spaces-and-variational-foundations/mollification.md)
 - [Mollifier Domain](../../../../function-spaces/sobolev-spaces-and-variational-foundations/mollifier-domain.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-plurisubharmonic.md): the finite continuous case of the complex-line test; the input here is only assumed upper semicontinuous and locally bounded.
+- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/model-metrics-and-local-chern-currents/hermitian-local-chern-models/is-plurisubharmonic.md): the finite continuous case of the complex-line test; the input here is only assumed upper semicontinuous and locally bounded.
 
 ## Proof depends on
 
-- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): average the convolution on a closed line-disc lying in $U_\varepsilon$. Each translated disc lies in $U$ for $|w|\le\varepsilon$; local boundedness on the resulting compact set permits exchanging the volume and angular integrals. The circle submean inequality and the nonnegative kernel then give the same inequality for $u_\varepsilon$.
+- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): average the convolution on a closed line-disc lying in $U_\varepsilon$. Each translated disc lies in $U$ for $|w|\le\varepsilon$; local boundedness on the resulting compact set permits exchanging the volume and angular integrals. The circle submean inequality and the nonnegative kernel then give the same inequality for $u_\varepsilon$.
 - [Monotonicity of the integral of integrable functions](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md): for majorization use polar coordinates in each complex coordinate of $w$. At fixed radii with $\sum_j r_j^2<\varepsilon^2$, the radial kernel is independent of all angles. Apply the circle submean inequality to one coordinate at a time to bound the normalized torus mean below by $u(z)$. Integration in the radii with nonnegative weight and total mass one gives the stated bound.
 
 ## Expansion

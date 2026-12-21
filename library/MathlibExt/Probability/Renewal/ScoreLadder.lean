@@ -921,9 +921,6 @@ private lemma measure_maxEvent {P : Measure Ω} {X : ℕ → Ω → ℤ} (hmeas 
     omega
   simp [ladderLaw, h]
 
-theorem ladderLaw_nonneg (P : Measure Ω) (X : ℕ → Ω → ℤ) (j : ℕ) : 0 ≤ ladderLaw P X j :=
-  ENNReal.toReal_nonneg
-
 /-- **Ladder decomposition of the maximum.** For an i.i.d. integer score walk (no drift or
 moment assumption), `P(M > k) = P(τ₊ < ∞, S_{τ₊} > k) + ∑_{j ≤ k} g j P(M > k - j)`, where
 `g` is the ladder-height law. Proof: split `{M > k}` over the events `{τ₊ = n, S_n = j}`,
@@ -1001,8 +998,8 @@ theorem tendsto_exp_mul_maxTail_scoreWalk {P : Measure Ω} [IsProbabilityMeasure
     Tendsto (fun k : ℕ => Real.exp (θ * k) * maxTail P X k) atTop
       (𝓝 ((1 - maxTail P X 0) / ((Real.exp θ - 1) * μ))) := by
   rw [← tsum_ladderLaw hmeas hind hid]
-  exact tendsto_exp_mul_maxTail hθ (ladderLaw_zero P X) (ladderLaw_nonneg P X) hcramer haper
-    hmean (isRenewalSolution_maxTail hmeas hind hid)
+  exact tendsto_exp_mul_maxTail hθ (ladderLaw_zero P X) (fun _ => ENNReal.toReal_nonneg) hcramer
+    haper hmean (isRenewalSolution_maxTail hmeas hind hid)
 
 end ScoreWalk
 

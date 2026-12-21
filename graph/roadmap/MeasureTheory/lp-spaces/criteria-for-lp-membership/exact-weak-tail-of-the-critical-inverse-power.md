@@ -26,7 +26,7 @@ For comparison, if $g\in L^1$, then integrating $\lambda\mathbf1_{\{|g|>\lambda\
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): apply the dilation to the unit ball, with Jacobian determinant $r^n$.
+- [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): apply the dilation to the unit ball, with Jacobian determinant $r^n$.
 - [Monotonicity of the integral](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md): integrate the shell lower bounds and the superlevel indicator bound for an integrable function.
 - [Atomless measures have null singletons](../../measures/atomless-measures/null-singleton-class.md): since $n\ge1$, the origin is Lebesgue-null. Its removal changes neither the ball volume nor the integral.
 - [Integral of a constant on a set](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): integrate the constant lower bound on each dyadic shell. For the forward inclusion, integrating $\lambda\mathbf1_{\{|g|>\lambda\}}\le |g|$ gives the same constant $\|g\|_1$ for every threshold.
