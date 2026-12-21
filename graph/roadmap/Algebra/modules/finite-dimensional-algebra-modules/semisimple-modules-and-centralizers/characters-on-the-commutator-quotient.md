@@ -20,4 +20,4 @@ Proof prerequisite to attach: the linear span of matrix commutators equals the t
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §3.6, Theorem 3.6.2(ii), pp. 52–53. (not read; unverified)
+Source: P. Etingof et al., *Introduction to representation theory*, Student Mathematical Library 59, §3.6, Theorem 3.6.2(ii), pp. 52–53. (not read; unverified)

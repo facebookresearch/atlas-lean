@@ -16,7 +16,7 @@ import MathlibExt.NumberTheory.Padics.HilbertSymbol.KoenigsmannOneModEight
 
 ## References
 
-* J. Voight, [*Quaternion algebras*](https://quatalg.org/), v1.0.7u, §12.4, equations (12.4.10), (12.4.14)–(12.4.16), pp. 189–190; K. Conrad, [*The local-global principle*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/localglobal.pdf), Theorems 2.3–2.5, pp. 2–3.
+* J. Voight, *Quaternion algebras*, v1.0.7u, §12.4, equations (12.4.10), (12.4.14)–(12.4.16), pp. 189–190 (not read; unverified); K. Conrad, [*The local-global principle*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/localglobal.pdf), Theorems 2.3–2.5, pp. 2–3.
 -/
 
 namespace Rat
@@ -49,8 +49,8 @@ $u\equiv3\pmod4$, and the real place ramifies exactly when $b<0$.
 
 Source: J. Voight, [*Quaternion algebras*](https://quatalg.org/), v1.0.7u, §12.4,
 equations (12.4.10), (12.4.14)–(12.4.16), pp. 189–190; K. Conrad,
-[*The local-global principle*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/localglobal.pdf),
-Theorems 2.3–2.5, pp. 2–3, for sums of two squares. -/
+*The local-global principle*,
+Theorems 2.3–2.5, pp. 2–3 (not read; unverified), for sums of two squares. -/
 public theorem quaternion_minus_one_ramification {b : ℚ} (hb : b ≠ 0) :
     quaternionRamifiedPrimes (-1) b = {p : Nat.Primes |
       if (p : ℕ) = 2 then (residueUnitPartModEight b).val % 4 = 3
