@@ -17,3 +17,5 @@ open ShellFaces Finset
 #guard !([1,1] ∈ shell (range 3) {1} 2)
 #guard (face (range 3) {1} 0 1).card == 6
 #guard (face (range 3) {1} 1 0).card == 2
+#guard shell (range 3) {1} 2 == (range 2).biUnion (fun j => face (range 3) {1} j (2 - 1 - j))
+#guard decide (Disjoint (face (range 3) {1} 0 1) (face (range 3) {1} 1 0))

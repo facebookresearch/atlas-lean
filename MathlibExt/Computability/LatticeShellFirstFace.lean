@@ -35,7 +35,7 @@ shell obligation to the tail. In dimension zero there is no exterior coordinate 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §5.4.1, enumeration for Hilbert, pp. 174–175,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This refines the
-text's increasing-box enumeration to a recursive disjoint split. -/
+text's increasing-box enumeration to a recursive split. -/
 def shell {A : Type*} [DecidableEq A] (D I : Finset A) : Nat → Finset (List A)
   | 0 => ∅
   | n+1 => ((D \ I).biUnion (fun x => (box D n).image (x::·))) ∪
@@ -52,7 +52,8 @@ private theorem sz {A : Type*} [DecidableEq A] (Z : Finset A) (k : Nat) :
 
 /-- **Select the first exterior symbol at one fixed coordinate of the shell.**
 An interior prefix of length $j$ precedes that symbol, then an arbitrary outer suffix of
-length $k$ follows. No tuple from a different first-exterior position belongs to this face.
+length $k$ follows. No tuple from a different first-exterior position belongs to this face
+(`face_disjoint`).
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §5.4.1, enumeration for Hilbert, pp. 174–175,
@@ -64,7 +65,7 @@ def face {A : Type*} [DecidableEq A] (D I : Finset A) : Nat → Nat → Finset (
 
 /-- **Face size factors into choices before, at and after the first exterior position.**
 In particular the first-coordinate cells and deeper-coordinate cells need not have the
-same size, even though their union is the complete shell.
+same size, even though their union is the complete shell (`shell_eq_biUnion_face`).
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §5.4.1, enumeration for Hilbert, pp. 174–175,
@@ -81,11 +82,79 @@ theorem faceSize {A : Type*} [DecidableEq A] (D I : Finset A) (j k : Nat) :
   | succ j ih => rw [face,Finset.card_biUnion (dis ..)]
                  simp [Finset.card_image_of_injective _ List.cons_injective,ih,pow_succ]; ring
 
+/-- **Faces at different first-exterior positions are disjoint.** A tuple in the face with
+first exterior position $j$ has interior symbols before position $j$ and an exterior symbol
+at position $j$, so it lies in no face with a different first exterior position, whatever
+the suffix lengths.
+
+Source: derived here. -/
+theorem face_disjoint {A : Type*} [DecidableEq A] (D I : Finset A) {j j' : Nat} (ne : j ≠ j')
+    (k k' : Nat) : Disjoint (face D I j k) (face D I j' k') := by
+  induction j generalizing j' with
+  | zero =>
+    cases j' with
+    | zero => exact absurd rfl ne
+    | succ j' =>
+      rw [Finset.disjoint_left]; intro w h1 h2
+      simp only [face, Finset.mem_biUnion, Finset.mem_image, Finset.mem_sdiff] at h1 h2
+      obtain ⟨x, ⟨_, xi⟩, t, _, rfl⟩ := h1
+      obtain ⟨y, yi, t', _, e⟩ := h2
+      cases e; exact xi yi
+  | succ j ih =>
+    cases j' with
+    | zero =>
+      rw [Finset.disjoint_left]; intro w h1 h2
+      simp only [face, Finset.mem_biUnion, Finset.mem_image, Finset.mem_sdiff] at h1 h2
+      obtain ⟨x, xi, t, _, rfl⟩ := h1
+      obtain ⟨y, ⟨_, yi⟩, t', _, e⟩ := h2
+      cases e; exact yi xi
+    | succ j' =>
+      rw [Finset.disjoint_left]; intro w h1 h2
+      simp only [face, Finset.mem_biUnion, Finset.mem_image] at h1 h2
+      obtain ⟨x, _, t, ht, rfl⟩ := h1
+      obtain ⟨y, _, t', ht', e⟩ := h2
+      cases e
+      exact Finset.disjoint_left.mp (ih (by omega)) ht ht'
+
+/-- **The shell is the union of its first faces.** In dimension $n$ the shell is the union,
+over the first exterior positions $j<n$, of the faces with interior prefix length $j$ and outer
+suffix length $n-1-j$.
+
+Source: derived here. -/
+theorem shell_eq_biUnion_face {A : Type*} [DecidableEq A] (D I : Finset A) (n : Nat) :
+    shell D I n = (range n).biUnion (fun j => face D I j (n - 1 - j)) := by
+  induction n with
+  | zero => simp [shell]
+  | succ n ih =>
+    ext w
+    simp only [shell, Finset.mem_union, Finset.mem_biUnion, Finset.mem_image, Finset.mem_range,
+      ih]
+    constructor
+    · rintro (⟨x, hx, t, ht, rfl⟩ | ⟨x, hx, t, ⟨j, hj, ht⟩, rfl⟩)
+      · exact ⟨0, by omega, by
+          simp only [face, Finset.mem_biUnion, Finset.mem_image]
+          exact ⟨x, hx, t, by simpa using ht, rfl⟩⟩
+      · refine ⟨j + 1, by omega, ?_⟩
+        have e : n + 1 - 1 - (j + 1) = n - 1 - j := by omega
+        rw [e]; simp only [face, Finset.mem_biUnion, Finset.mem_image]
+        exact ⟨x, hx, t, ht, rfl⟩
+    · rintro ⟨j, hj, hw⟩
+      cases j with
+      | zero =>
+        left; simp only [face, Finset.mem_biUnion, Finset.mem_image] at hw
+        obtain ⟨x, hx, t, ht, rfl⟩ := hw
+        exact ⟨x, hx, t, by simpa using ht, rfl⟩
+      | succ j =>
+        right
+        have e : n + 1 - 1 - (j + 1) = n - 1 - j := by omega
+        rw [e] at hw; simp only [face, Finset.mem_biUnion, Finset.mem_image] at hw
+        obtain ⟨x, hx, t, ht, rfl⟩ := hw
+        exact ⟨x, hx, t, ⟨j, by omega, ht⟩, rfl⟩
+
 /-- **The recursive first-face output is exactly the outer box minus the inner box.**
 For nested finite alphabets, the emitted tuples have the prescribed length, use only
 outer symbols, and have at least one exterior coordinate. Hence their number plus the
-inner box size equals the outer box size. Distinct first-face depths represent disjoint
-branches: only interior heads can descend to another shell recursion.
+inner box size equals the outer box size.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §5.4.1, enumeration for Hilbert, pp. 174–175,
@@ -111,9 +180,8 @@ theorem exactShell {A : Type*} [DecidableEq A] (D I : Finset A) (sub : I ⊆ D) 
   · intro w; simp [mem]; grind
 
 /-- **An integer shell of positive radius has the difference-of-odd-powers size.**
-In dimension $n$ extend radius $r$ to $r+1$. Endpoints of the larger coordinate interval
-supply the new symbols. The outer side has $2r+3$ integer points and the inner side
-$2r+1$, so the formula also covers a zero-dimensional box with empty shell.
+In dimension $n$ extend radius $r$ to $r+1$. The outer side has $2r+3$ integer points and the
+inner side $2r+1$, so the formula also covers a zero-dimensional box with empty shell.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §5.4.1, enumeration for Hilbert, pp. 174–175,
