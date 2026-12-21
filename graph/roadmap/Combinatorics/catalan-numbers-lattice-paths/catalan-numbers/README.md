@@ -2,6 +2,7 @@
 
 Catalan numbers and generalizations defined by formulas or recurrences: Fuss–Catalan, super Catalan, (p,q)-Patalan, Whitt and Sabar arrays, generalized Catalan–Schröder, Fine and Riordan numbers, Narayana numbers and polynomials, Touchard's identity, Raney's cycle lemma, and divisibility or growth of these numbers.
 
+- [The large Schröder generating series](the-large-schr-der-generating-series/README.md)
 - [Arithmetic properties of Catalan numbers](arithmetic-properties-of-catalan-numbers/README.md)
 - [Catalan numbers](catalan-numbers/README.md)
 - [Fine numbers](fine-numbers/README.md)

@@ -2,6 +2,7 @@
 
 Statistics on Dyck paths (peaks, valleys, marked steps, subwords) and their variants (skew, rational, k-box Dyck paths), lattice walks with unit or diagonal steps, Delannoy numbers, Sulanke arrays, colored Dyck paths, and nonintersecting paths via the Lindström–Gessel–Viennot lemma.
 
+- [Dyck words](dyck-words/README.md)
 - [Generalized Delannoy numbers](generalized-delannoy-numbers/README.md)
 - [Gessel words](gessel-words/README.md)
 - [Histoires d'Hermite](histoires-d-hermite/README.md)
