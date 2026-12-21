@@ -15,10 +15,11 @@ import Mathlib.Tactic
 /-!
 # What adjacent shuffle audits can hide at a duplicated record
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.5, Problem 2.2, p. 41. Vadhan asks about uniform finite choices in the randomized computation
-model. The local audits of an adjacent uniform swap and the duplicate-order stability problem are
-separate.
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*, Vol. 7,
+Nos. 1–3 (2011), 1–336, §2.5, Problem 2.2, p. 41. Vadhan asks about uniform finite choices in the
+randomized computation model. The local audits of an adjacent uniform swap and the duplicate-order
+stability problem are separate.
 -/
 
 @[expose] public section
@@ -41,9 +42,11 @@ one. At every layout the absolute score is at most $2d-1$, where $d$ is the dist
 between the twin slots. One score defined on *all* layouts attains this bound in
 absolute value everywhere. There is no uniform bound imposed on the individual scores.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.5, Problem 2.2, p. 41. Vadhan asks about uniform finite choices in a randomized computation.
-These are local fair choices of order in a layout with a duplicate label. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §2.5, Problem 2.2, p. 41. Vadhan asks about uniform finite
+choices in a randomized computation. These are local fair choices of order in a layout with a
+duplicate label. -/
 theorem sharp {n : ℕ} (a b : Fin n) (ne : a ≠ b) :
     let valid := fun (S : Perm (Fin n) → ℝ) ↦ (∀ p,S (p*swap a b)=S p) ∧
       ∀ p (x y : Fin n),y.val=x.val+1 → |(S p+S (swap x y*p))/2|≤1
