@@ -52,20 +52,18 @@ private theorem sz {A : Type*} [DecidableEq A] (Z : Finset A) (k : Nat) :
 
 /-- **Select the first exterior symbol at one fixed coordinate of the shell.**
 An interior prefix of length $j$ precedes that symbol, then an arbitrary outer suffix of
-length $k$ follows. No tuple from a different first-exterior position belongs to this face
-(`face_disjoint`).
+length $k$ follows.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §5.4.1, enumeration for Hilbert, pp. 174–175,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This isolates one
-disjoint part of the search shell at an arbitrary dimension. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. -/
 def face {A : Type*} [DecidableEq A] (D I : Finset A) : Nat → Nat → Finset (List A)
   | 0,k => (D \ I).biUnion (fun x => (box D k).image (x::·))
   | j+1,k => I.biUnion (fun x => (face D I j k).image (x::·))
 
 /-- **Face size factors into choices before, at and after the first exterior position.**
 In particular the first-coordinate cells and deeper-coordinate cells need not have the
-same size, even though their union is the complete shell (`shell_eq_biUnion_face`).
+same size.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §5.4.1, enumeration for Hilbert, pp. 174–175,
