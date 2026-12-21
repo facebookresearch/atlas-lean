@@ -18,6 +18,11 @@ $$\operatorname{lce}(I)=\lambda_{\mathbf 0}(I)=\sup\{\lambda\ge0:1\in I^{[\lambd
 - [Sum, intersection and product of two ideals](../../../operations-on-ideals/sum-intersection-product-of-ideals.md) gives the ordinary multiplication used on the digits of $k$, while [Frobenius power of an ideal](../bracket-power.md) describes $J^{[q]}$ at $q=p^e$.
 - [The least ideal defining a Frobenius root](../least-root.md) characterizes $J^{[1/q]}$ by containment of $J$ in a bracket power; this is the root used to pass from $k$ to $k/q$.
 
+## Proof depends on
+
+- [Frobenius power of an ideal](../bracket-power.md)
+- [Least Frobenius root](../least-root.md)
+
 ## Expansion
 
 A good expansion links pages for these prerequisites, none of which has a page yet:
