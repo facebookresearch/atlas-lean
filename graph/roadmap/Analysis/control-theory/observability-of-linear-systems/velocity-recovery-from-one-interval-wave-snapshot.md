@@ -37,4 +37,6 @@ A good expansion links:
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=137), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.1, (4.1.1)–(4.1.3), printed p. 127, for the Dirichlet wave problem on an interval and its initial data, and Proposition 4.1.1, (4.1.9)–(4.1.10), printed p. 129, for the sine modes. The main result is derived here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=137), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.1, (4.1.1)–(4.1.3), printed p. 127, for the Dirichlet wave problem on an interval and its initial data, and Proposition 4.1.1, (4.1.9)–(4.1.10), printed p. 129, for the sine modes.
+
+- M. A. Sadybekov and N. A. Yessirkegenov, *Boundary-value problems for wave equations with data on the whole boundary*, Electron. J. Differential Equations 2016, No. 281, pp. 1–2, give the rational-resonance modes and attribute irrational-ratio uniqueness for the rectangle to Bourgin and Duffin. The snapshot formulation, exact range and inverse norm in the rational case, and dense nonclosed range with unbounded inversion in the irrational case are derived here.
