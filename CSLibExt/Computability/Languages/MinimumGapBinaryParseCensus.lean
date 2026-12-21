@@ -50,8 +50,7 @@ def Valid (w : List Nat) : Plan → Prop
   | .leaf => w=[] | .fork i l r => i ∈ roots w ∧ Valid (w.take i) l ∧ Valid (w.drop (i+1)) r
 
 /-- **The family enumerates admissible split plans up to an expansion budget on each path.**
-This auxiliary depth budget can be taken equal to the number of gaps. Empty intervals
-always contribute a leaf.
+Empty intervals always contribute a leaf.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, full binary parse trees, p. 15,
@@ -63,8 +62,7 @@ def plans : Nat → List Nat → Finset Plan
       ((plans k (w.take i)) ×ˢ (plans k (w.drop (i+1)))).image (fun p => .fork i p.1 p.2))
 
 /-- **The numeric census adds the product of the two interval counts at every least gap.**
-When the budget runs out, only an empty interval contributes. The full count needs no
-more depth than the length of the gap list.
+When the budget runs out, only an empty interval contributes.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, full binary parse trees, p. 15,
