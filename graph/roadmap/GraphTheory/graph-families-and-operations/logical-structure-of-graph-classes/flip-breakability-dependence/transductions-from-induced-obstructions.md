@@ -20,4 +20,4 @@ Separate the reduction to one family of unbounded orders, the recovery of a star
 
 ## Sources
 
-- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, full version, arXiv:2403.15201v2 (2024), §12.6, Proposition 12.22 and its proof sketch, pp. 75–76, and §19.1, Definitions 19.2–19.3, p. 106. Conference edition: [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560: Theorem 2.6, p. 1554, whose forward direction is this statement in contrapositive form, and §3, p. 1557 (not read; unverified).
+- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, full version, arXiv:2403.15201v2 (2024), §12.6, Proposition 12.22 and its proof sketch, pp. 75–76, and §19.1, Definitions 19.2–19.3, p. 106 (not read; unverified). Conference edition: [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560: Theorem 2.6, p. 1554, whose forward direction is this statement in contrapositive form, and §3, p. 1557 (not read; unverified).

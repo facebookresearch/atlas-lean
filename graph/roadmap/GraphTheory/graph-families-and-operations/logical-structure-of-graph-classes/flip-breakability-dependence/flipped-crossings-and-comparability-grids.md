@@ -22,4 +22,4 @@ The fourth kind, with no flip, is the comparability grid on $[n]^2$. Distinct pa
 
 ## Sources
 
-- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, full version, arXiv:2403.15201v2 (2024), §1, pp. 7–8 (layers and allowed flips), and §14.1, Definition 14.6 and the following grid description, p. 80. Conference edition: [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560: §2, the definitions of the three crossings, the comparability grid, the layers and the flipped crossings before Theorem 2.6, p. 1554 (not read; unverified).
+- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, full version, arXiv:2403.15201v2 (2024), §1, pp. 7–8 (layers and allowed flips), and §14.1, Definition 14.6 and the following grid description, p. 80 (not read; unverified). Conference edition: [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560: §2, the definitions of the three crossings, the comparability grid, the layers and the flipped crossings before Theorem 2.6, p. 1554 (not read; unverified).

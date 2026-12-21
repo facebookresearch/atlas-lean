@@ -21,4 +21,4 @@ The source's claims beyond the statement above. Dreier, Mählmann and Toruńczyk
 
 ## Sources
 
-- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, full version, arXiv:2403.15201v2 (2024), §1, Theorem 1.3, p. 5, §2, pp. 10–11 (overview), §4, pp. 15–16 (conventions), §13, Theorem 13.1(i)–(v), p. 77 and Theorem 13.2, p. 78, and §19.1, Definition 19.3, p. 106. Conference edition: [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560: Definition 2.1 and Theorems 2.2–2.3, p. 1553 (not read; unverified).
+- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, full version, arXiv:2403.15201v2 (2024), §1, Theorem 1.3, p. 5, §2, pp. 10–11 (overview), §4, pp. 15–16 (conventions), §13, Theorem 13.1(i)–(v), p. 77 and Theorem 13.2, p. 78, and §19.1, Definition 19.3, p. 106 (not read; unverified). Conference edition: [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560: Definition 2.1 and Theorems 2.2–2.3, p. 1553 (not read; unverified).

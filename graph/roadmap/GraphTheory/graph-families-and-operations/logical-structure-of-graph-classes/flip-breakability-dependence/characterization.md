@@ -21,4 +21,4 @@ The paper's separate hardness theorem **does** assume heredity: on a hereditary,
 
 ## Sources
 
-- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, [STOC 2024](https://doi.org/10.1145/3618260.3649739). In the full version, arXiv:2403.15201v2, see §19.1, Definitions 19.2–19.3, p. 106 for transductions and finite output graphs, Theorems 1.3 and 13.1 for the equivalence, and Conjecture 1.1 and Theorem 1.7 for the model-checking distinction (not read; unverified).
+- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, [STOC 2024](https://doi.org/10.1145/3618260.3649739) (not read; unverified). In the full version, arXiv:2403.15201v2, see §19.1, Definitions 19.2–19.3, p. 106 for transductions and finite output graphs, Theorems 1.3 and 13.1 for the equivalence, and Conjecture 1.1 and Theorem 1.7 for the model-checking distinction (not read; unverified).

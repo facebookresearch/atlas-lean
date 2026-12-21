@@ -14,8 +14,8 @@ Let $\mathcal C$ be a class of simple undirected graphs with the insulation prop
 
 ## Expansion
 
-First supply the precise insulation definitions deferred in the proceedings. For positive radius, isolate the choice of two column blocks in an insulator of height $2r+1$, the bounded refinement of its colors, and the three adjacency controls in Claims 8.4–8.6. Then isolate the short-path argument in the coarsened grid and the passage from an insulated subset to the whole input set.
+First supply the precise insulation definitions deferred in the proceedings (not read; unverified). For positive radius, isolate the choice of two column blocks in an insulator of height $2r+1$, the bounded refinement of its colors, and the three adjacency controls in Claims 8.4–8.6 (not read; unverified). Then isolate the short-path argument in the coarsened grid and the passage from an insulated subset to the whole input set.
 
 ## Sources
 
-- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, full version, arXiv:2403.15201v2 (2024), §8.1, Proposition 8.1, Lemma 8.2 and Observation 8.7, pp. 28–31, with Observation 5.3, p. 20. Conference edition: [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560: §3, Figure 5 and the paragraph after it, p. 1556, and the chain of implications on p. 1557, insulation property implies flip-breakability, proved in the full version (not read; unverified).
+- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, full version, arXiv:2403.15201v2 (2024), §8.1, Proposition 8.1, Lemma 8.2 and Observation 8.7, pp. 28–31, with Observation 5.3, p. 20 (not read; unverified). Conference edition: [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560: §3, Figure 5 and the paragraph after it, p. 1556, and the chain of implications on p. 1557, insulation property implies flip-breakability, proved in the full version (not read; unverified).
