@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/bundle-reassign.md"}], "id": "af_1734f803976c87a2c16014bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.EnvyCycleElimination.bundle_reassign"}}]}

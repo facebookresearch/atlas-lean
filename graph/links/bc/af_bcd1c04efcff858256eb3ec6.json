@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/reimer-inequality/reimer-compression-marginals/fmarg-le-down-compression-satisfiable.md"}], "id": "af_bcd1c04efcff858256eb3ec6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.fmarg_le_downCompression_satisfiable"}}]}

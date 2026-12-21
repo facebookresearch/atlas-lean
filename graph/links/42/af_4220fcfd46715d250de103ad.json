@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/rna-and-protein-structure-combinatorics/fold-tree.md"}], "id": "af_4220fcfd46715d250de103ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.CombinatorialRNADesign.foldTree"}}]}

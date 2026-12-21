@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/poisson-point-processes/integrable-integral.md"}], "id": "af_82bb6850f113788291eeb8f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.PoissonPointProcess.integrable_integral"}}]}

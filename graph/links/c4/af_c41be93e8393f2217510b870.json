@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/bioreactor-balances/mem-icc-of-uptake-le-transfer.md"}], "id": "af_c41be93e8393f2217510b870", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Bioreactors.DissolvedOxygen.mem_Icc_of_uptake_le_transfer"}}]}

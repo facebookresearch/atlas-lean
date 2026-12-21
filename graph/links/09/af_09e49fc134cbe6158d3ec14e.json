@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/chang-roberts-leader-election/deliver.md"}], "id": "af_09e49fc134cbe6158d3ec14e", "object": [{"location": {"declaration": "Cslib.Distributed.ChangRoberts.deliver"}}]}

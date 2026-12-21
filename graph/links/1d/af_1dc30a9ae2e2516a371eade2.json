@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/weight-balanced-tree/mem-balance.md"}], "id": "af_1dc30a9ae2e2516a371eade2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.WeightBalancedTree.mem_balance"}}]}

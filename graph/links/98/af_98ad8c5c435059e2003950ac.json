@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/coherent-algebra/standard-basis-range-unique.md"}], "id": "af_98ad8c5c435059e2003950ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Matrix.Coherent.standardBasis_range_unique"}}]}

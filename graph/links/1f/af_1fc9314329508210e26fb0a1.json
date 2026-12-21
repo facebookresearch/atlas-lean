@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/tumour-phylogenies-and-copy-number-evolution/is-progression-root.md"}], "id": "af_1fc9314329508210e26fb0a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.TemporalProgressionDistance.TumorCohort.IsProgressionRoot"}}]}

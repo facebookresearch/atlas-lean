@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/regular-local-rings/is-discrete-valuation-ring-localization.md"}], "id": "af_535002702b6d8e5704cb8fa4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Algebra.Smooth.isDiscreteValuationRing_localization_of_isDedekindDomain"}}]}

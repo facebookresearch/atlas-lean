@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/weakly-fair-2.md"}], "id": "af_f2c80e2b4ddc7d210727473f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.OmegaExecution.StronglyFair.weaklyFair"}}]}

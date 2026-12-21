@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/cox-proportional-hazards-model/risk-mean.md"}], "id": "af_423add6a569f22cbec95f67d", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CoxPartialLikelihood.riskMean"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/left-decalage-extra-degeneracy/extra-degeneracy.md"}], "id": "af_4e8644b2c9c83c1ff9f6c202", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.LeftDecalage.extraDegeneracy"}}]}

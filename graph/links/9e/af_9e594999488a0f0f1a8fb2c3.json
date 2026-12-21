@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/finite-population-survey-sampling/inclusion-weighted-graph-totals-under-a-known-sa/induced-design.md"}], "id": "af_9e594999488a0f0f1a8fb2c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Networks.inducedDesign"}}]}

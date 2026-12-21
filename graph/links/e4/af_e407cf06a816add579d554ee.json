@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/eq-frac-linear-match-of-has-deriv-at.md"}], "id": "af_e407cf06a816add579d554ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.eq_fracLinearMatch_of_hasDerivAt"}}]}

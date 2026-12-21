@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-saturated-orbit-jordan/joc-cycle-subgraph.md"}], "id": "af_cef0fc5ebdb1b62a9f94740a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.joc_cycleSubgraph"}}]}

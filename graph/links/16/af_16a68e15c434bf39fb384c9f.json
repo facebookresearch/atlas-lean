@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/comma-slice-and-arrow-categories/slices-of-presheaf-categories/fiber-map-apply-coe.md"}], "id": "af_16a68e15c434bf39fb384c9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.Elements.fiber_map_apply_coe"}}]}

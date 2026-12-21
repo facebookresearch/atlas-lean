@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/algebraic-semantics-of-associative-modal-logics/is-associative-normal-iff.md"}], "id": "af_4aa9c33cf0b9c52fa6790801", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AssociativeModalLogic.Wanted.isAssociativeNormal_iff"}}]}

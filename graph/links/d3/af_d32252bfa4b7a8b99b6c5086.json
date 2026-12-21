@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/adjacent-descents-and-the-shuffle-cut/descent-number-eq-zero-iff.md"}], "id": "af_d32252bfa4b7a8b99b6c5086", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.descentNumber_eq_zero_iff"}}]}

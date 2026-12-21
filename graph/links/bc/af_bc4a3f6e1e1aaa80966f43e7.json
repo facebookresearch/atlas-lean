@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/padding/zero-extend-star-alg-hom.md"}], "id": "af_bc4a3f6e1e1aaa80966f43e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.zeroExtendStarAlgHom"}}]}

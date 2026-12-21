@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/optimal-selection-indices/smith-hazel-index/objective-cov-eq-genetic-cov-mul-vec.md"}], "id": "af_ce9c16719f7f662a166ca684", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SmithHazel.objectiveCov_eq_geneticCov_mulVec"}}]}

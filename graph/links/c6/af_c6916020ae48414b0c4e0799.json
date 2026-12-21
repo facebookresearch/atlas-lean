@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/expect-mul-bool-noise-op-eq-sum.md"}], "id": "af_c6916020ae48414b0c4e0799", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.expect_mul_boolNoiseOp_eq_sum"}}]}
