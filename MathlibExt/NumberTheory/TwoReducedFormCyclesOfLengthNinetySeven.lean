@@ -21,7 +21,11 @@ import Mathlib.Tactic
 At the discriminants $-5519$ and $-1842523$ the module lists the 97 primitive reduced positive
 binary quadratic forms, and the forms $[p^k,B_k,\dots]$ for $p=3$ and $p=37$ with the
 transformation matrices that carry them to those representatives. The tables `mid`, `rep` and
-`witness` are checked by the kernel when the module builds; the main theorem is stated at the end.
+`witness`, and the prime factorizations used to show that `rep` lists every reduced form, were
+computed outside Lean by a program that is not part of the library. Each table family is
+described where it is defined, together with the lemma that checks it; the kernel checks every
+entry when the module builds, so no statement depends on that program. The main theorem is
+stated at the end.
 -/
 
 namespace MetaMathlibExt
@@ -167,6 +171,11 @@ private def mid0at88 : Array ℤ := #[
   4155209533938919060506273862106170439632924375]
 private def mid0at96 : Array ℤ := #[
   4155209533938919060506273862106170439632924375]
+/-- The middle coefficients $B_1,\dots,B_{97}$ for $p=3$, $D=-5519$: index `k` holds $B_{k+1}$, the
+unique $b$ with $0\le b<2\cdot3^{k+1}$, $b\equiv1\pmod 6$ and $b^2\equiv D\pmod{4\cdot3^{k+1}}$. The
+chunks `mid0at0`, …, `mid0at96` hold eight consecutive entries each (the last holds one). The table
+was computed outside Lean by a program that is not part of the library; `data` checks every entry
+against `rootCond`, and `rootUnique` proves that it is the only such $b$. -/
 private def mid0 (k : Fin 97) := ((#[mid0at0,mid0at8,mid0at16,mid0at24,mid0at32,mid0at40,
     mid0at48,mid0at56,mid0at64,
     mid0at72,mid0at80,mid0at88,mid0at96]:Array (Array ℤ))[k.val/8]!).getD (k.val%8) 0
@@ -280,6 +289,12 @@ private def reps0at88 : Array Q := #[
   (3,-1,460)]
 private def reps0at96 : Array Q := #[
   (1,1,1380)]
+/-- The 97 primitive reduced positive forms of discriminant $-5519$, ordered so that index `k` holds
+the reduced form properly equivalent to `source false k`. The chunks `reps0at0`, …, `reps0at96` hold
+eight consecutive entries each (the last holds one). The table was computed outside Lean by a
+program that is not part of the library; `data` checks that each entry is reduced and equals the
+transformed source form, the main theorem checks that the entries are distinct, and `covers` proves
+that every reduced form occurs. -/
 private def reps0 (k : Fin 97) := ((#[reps0at0,reps0at8,reps0at16,reps0at24,reps0at32,reps0at40,
     reps0at48,reps0at56,
     reps0at64,reps0at72,reps0at80,reps0at88,reps0at96]:Array (Array Q))[k.val/8]!).getD
@@ -394,6 +409,12 @@ private def trans0at88 : Array M := #[
   (1203140641633214243343,1852779397787441103796,-3684630284770201840942,-5674155492593775753017)]
 private def trans0at96 : Array M := #[
   (401046880544404747781,2253826278331845851577,-3684630284770201840942,-20707096762551529099993)]
+/-- Transformation matrices for $p=3$, as tuples $(u,v,w,z)$: index `k` holds a matrix of
+determinant one carrying `source false k` to `reps0 k` under `changeVarsT` (a composite of the
+translation and inversion steps of reduction). The chunks `trans0at0`, …, `trans0at96` hold eight
+consecutive entries each (the last holds one). The table was computed outside Lean by a program that
+is not part of the library; `data` checks the determinant and the transformed form of every entry.
+-/
 private def trans0 (k : Fin 97) := ((#[trans0at0,trans0at8,trans0at16,trans0at24,trans0at32,
     trans0at40,trans0at48,trans0at56,
     trans0at64,trans0at72,trans0at80,trans0at88,trans0at96]:Array (Array M))[k.val/8]!).getD
@@ -544,6 +565,10 @@ private def mid1at88 : Array ℤ := #[
 private def mid1at96 : Array ℤ := #[
   (205298979643255681730169369014036167881184652032202521145890864161775788271595993*10^72+
     888470328524934805075984671120728444637517546842190046371323664232673885)]
+/-- The middle coefficients $B_1,\dots,B_{97}$ for $p=37$, $D=-1842523$, laid out and checked as for
+`mid0` (with $B_1=15$ and $b\equiv15\pmod{74}$); the chunks are `mid1at0`, …, `mid1at96`. The table
+was computed outside Lean by a program that is not part of the library; `data` and `rootUnique`
+check it. -/
 private def mid1 (k : Fin 97) := ((#[mid1at0,mid1at8,mid1at16,mid1at24,mid1at32,mid1at40,
     mid1at48,mid1at56,mid1at64,
     mid1at72,mid1at80,mid1at88,mid1at96]:Array (Array ℤ))[k.val/8]!).getD (k.val%8) 0
@@ -657,6 +682,10 @@ private def reps1at88 : Array Q := #[
   (37,-15,12451)]
 private def reps1at96 : Array Q := #[
   (1,1,460631)]
+/-- The 97 primitive reduced positive forms of discriminant $-1842523$, ordered so that index `k`
+holds the reduced form properly equivalent to `source true k`; the chunks are `reps1at0`, …,
+`reps1at96`. The table was computed outside Lean by a program that is not part of the library; it is
+checked as for `reps0`. -/
 private def reps1 (k : Fin 97) := ((#[reps1at0,reps1at8,reps1at16,reps1at24,reps1at32,reps1at40,
     reps1at48,reps1at56,
     reps1at64,reps1at72,reps1at80,reps1at88,reps1at96]:Array (Array Q))[k.val/8]!).getD
@@ -914,6 +943,10 @@ private def trans1at96 : Array M := #[
     -7938525388355532293426993822294187826082567252521405597091136723298259439194,
       7897649571512511814637394966965699140697075041386177858561354242320561932,
         10091373426231205896760532252639112828281239955712222586900618515863553064993)]
+/-- Transformation matrices for $p=37$, laid out as for `trans0`: index `k` holds a matrix of
+determinant one carrying `source true k` to `reps1 k`; the chunks are `trans1at0`, …, `trans1at96`.
+The table was computed outside Lean by a program that is not part of the library; `data` checks
+every entry. -/
 private def trans1 (k : Fin 97) := ((#[trans1at0,trans1at8,trans1at16,trans1at24,trans1at32,
     trans1at40,trans1at48,trans1at56,
     trans1at64,trans1at72,trans1at80,trans1at88,trans1at96]:Array (Array M))[k.val/8]!).getD
@@ -978,6 +1011,11 @@ private def facfalse0 : Array (List ℕ) := #[[2,2,3,5,23],[2,691],[2,3,3,7,11],
     [2,11,71],[2,3,5,53],[2,2,3,3,3,3,5]]
 private def facfalse1 : Array (List ℕ) := #[[2,2,7,59],[2,3,281],[2,3,7,41],[2,2,2,2,2,5,11],
     [2,2,2,3,3,5,5],[2,3,307]]
+/-- Prime factorizations for $D=-5519$: index `j` (for $j<22$) lists, with multiplicity and in
+increasing order, the primes whose product is `number false j` $=((2j+1)^2+5519)/4$. The chunks are
+`facfalse0` (sixteen entries) and `facfalse1` (six). The table was computed outside Lean by a
+program that is not part of the library; `good` checks the product and certifies each factor with
+`primeTest`, and `covers` uses the lists to enumerate the possible leading coefficients. -/
 private def factorsfalse (j : ℕ) := ((#[facfalse0,facfalse1]: Array (Array
     (List ℕ)))[j/16]!).getD (j%16) []
 private def factrue0 : Array (List ℕ) := #[[599,769],[460633],[460637],[460643],[277,1663],
@@ -1054,6 +1092,11 @@ private def factrue23 : Array (List ℕ) := #[[596423],[79,7559],[597901],[59864
     [37,16301],[603893],[604651],[605411],[606173],[337,1801],[607703]]
 private def factrue24 : Array (List ℕ) := #[[608471],[609241],[47,12979],[610787],[283,2161],
     [612341],[83,83,89],[613903]]
+/-- Prime factorizations for $D=-1842523$: index `j` (for $j<392$) lists, with multiplicity and in
+increasing order, the primes whose product is `number true j` $=((2j+1)^2+1842523)/4$. The chunks
+are `factrue0`, …, `factrue24`, sixteen entries each except the last, which holds eight. The table
+was computed outside Lean by a program that is not part of the library; it is checked and used as
+for `factorsfalse`. -/
 private def factorstrue (j : ℕ) := ((#[factrue0,factrue1,factrue2,factrue3,factrue4,factrue5,
     factrue6,factrue7,factrue8,
     factrue9,factrue10,factrue11,factrue12,factrue13,factrue14,factrue15,factrue16,
