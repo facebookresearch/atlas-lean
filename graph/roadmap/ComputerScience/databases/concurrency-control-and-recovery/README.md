@@ -11,6 +11,8 @@ Recoverability classes of transaction histories, timestamp ordering and multiver
 - [Snapshot isolation and the write-skew anomaly](snapshot-isolation-and-the-write-skew-anomaly.md)
 - [Dangerous structures in non-serializable SI histories](dangerous-structures-characterize-si-non-serializability.md)
 - [No starvation under wait-die/wound-wait with retained timestamps (optional liveness)](no-starvation-under-wait-die-wound-wait-with-retained-timest.md)
+- [Cyclic restart in priority-based deadlock prevention](cyclic-restart.md)
+- [A second wait-die abort on renewed conflict](wait-die-renewed-conflict.md)
 - [Starvation under wait-die without its liveness assumptions](starvation-under-wait-die-without-its-liveness-assumptions.md)
 - [Write-ahead logging and undo/redo crash recovery](write-ahead-logging-and-undo-redo-crash-recovery.md)
 - [View serializability, polygraphs, and multiversion isolation](view-and-multiversion-serializability/README.md)

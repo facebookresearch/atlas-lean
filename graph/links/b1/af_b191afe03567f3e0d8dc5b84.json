@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/information-flow/poset-reads.md"}], "id": "af_b191afe03567f3e0d8dc5b84", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.PosetReads"}}]}

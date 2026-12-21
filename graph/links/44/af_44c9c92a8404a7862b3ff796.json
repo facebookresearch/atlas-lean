@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/sheaves-of-modules/module-internal-hom/internal-hom-map-comp.md"}], "id": "af_44c9c92a8404a7862b3ff796", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ModuleInternalHom.internalHom_map_comp"}}]}

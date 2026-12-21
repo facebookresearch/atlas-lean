@@ -25,7 +25,7 @@ with unmixing matrix $W = A^{-1} = I_d - B$ whose diagonal entries all equal $1$
 
 - [Solution of linear structural equations](../../../ComputerScience/machine-learning/causal-inference/finite-node-linear-structural-equation-models-an/solve.md)
 - [Recursive linear structural equations have a unique solution](../../../ComputerScience/machine-learning/causal-inference/finite-node-linear-structural-equation-models-an/eq-solve-iff.md)
-- [Independence of sigma-fields](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of sigma-fields](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 

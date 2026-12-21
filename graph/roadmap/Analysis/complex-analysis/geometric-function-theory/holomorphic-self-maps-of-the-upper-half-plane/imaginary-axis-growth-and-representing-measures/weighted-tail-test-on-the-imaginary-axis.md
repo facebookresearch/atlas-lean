@@ -14,7 +14,7 @@ Both integrals are nonnegative Lebesgue integrals with values in $[0,\infty]$; t
 
 - [Real-line representing data of a Herglotz–Nevanlinna function](representing-data-on-the-real-line.md)
 - [Lower Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md): either side of the test can be infinite.
-- [Real power of a real number](../../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md): the exponent $\gamma$ is real and the bases are nonnegative.
+- [Real power of a real number](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md): the exponent $\gamma$ is real and the bases are nonnegative.
 - [Lebesgue measure on the real line](../../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 
 ## Proof depends on

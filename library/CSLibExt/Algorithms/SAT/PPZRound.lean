@@ -16,10 +16,11 @@ import Mathlib.Data.Fintype.Pi
 /-!
 # Forced values and one PPZ round
 
-We use the variables occurring in a list-based CNF. A round eagerly shuffles a
-list of those distinct variables and processes them in the resulting order.
-An unforced step uses its own fair bit, independent of the order and of the
-other bits. The final assignment is tested against the original formula.
+We use the variables occurring in a list-based CNF. The eager model shuffles
+all distinct variables first. The lazy model processes each variable as soon as
+its Fisher–Yates swap fixes it, with the same assignment for every draw history
+and guess vector. An unforced step uses its own fair bit, independent of the order
+and of the other bits. The final assignment is tested against the original formula.
 
 Paturi, Pudlák and Zane, *Satisfiability Coding Lemma*, FOCS 1997, §4.1,
 [Algorithm A](https://courses.cs.washington.edu/courses/cse599i/24sp/papers/PaturiPudlakZane_1997_focs.pdf)
@@ -75,6 +76,17 @@ theorem mem_formulaVariables {formula : CNF} {x : Nat} :
 theorem formulaVariables_nodup (formula : CNF) : (formulaVariables formula).toList.Nodup := by
   simp [formulaVariables, Vector.toList]
 
+/-- Update a partial assignment for one PPZ variable and a supplied guess. Leave an
+already assigned variable alone; otherwise prefer its forced value to the guess. -/
+def roundStep (formula : CNF) (assignment : PartialAssignment) (entry : Nat × Bool) :
+    PartialAssignment :=
+  let (x, guess) := entry
+  match assignment x with
+  | some _ => assignment
+  | none =>
+    let b := (forcedValue formula assignment x).getD guess
+    fun y => if y = x then some b else assignment y
+
 /-- **One PPZ round in a supplied order.** Starting with all variables unset, process the
 entries of `order` from left to right. At position `i`, set the variable to its forced
 value if present and to `guesses i` otherwise. Repeated entries are skipped once set;
@@ -82,14 +94,8 @@ for a PPZ order, `order` is a permutation of `formulaVariables formula` and no e
 are repeated. The total assignment returns `false` outside the processed variables. -/
 def roundWithOrder {n : Nat} (formula : CNF) (order : Vector Nat n) (guesses : Fin n → Bool) :
     Nat → Bool :=
-  let step (assignment : PartialAssignment) (entry : Nat × Bool) : PartialAssignment :=
-    let (x, guess) := entry
-    match assignment x with
-    | some _ => assignment
-    | none =>
-      let b := (forcedValue formula assignment x).getD guess
-      fun y => if y = x then some b else assignment y
-  let assignment := (List.ofFn fun i : Fin n => (order[i], guesses i)).foldl step (fun _ => none)
+  let assignment := (List.ofFn fun i : Fin n => (order[i], guesses i)).foldl
+    (roundStep formula) (fun _ => none)
   fun x => (assignment x).getD false
 
 /-- **One PPZ round with supplied draws and guesses.** Run Fisher–Yates on the distinct
@@ -125,5 +131,61 @@ theorem roundDistribution_eq_uniform (formula : CNF) :
           (roundWithOrder formula (Vector.ofFn fun i => (formulaVariables formula)[σ i])) := by
   rw [roundDistribution, randomlyPermuteDistribution_eq_map_uniform, PMF.bind_map]
   rfl
+
+instance instDecidableSucceeds (formula : CNF) (assignment : Nat → Bool) :
+    Decidable (Succeeds formula assignment) := by
+  unfold Succeeds CNF.Satisfies CNFClause.Satisfies CNFLiteral.Satisfies
+  infer_instance
+
+/-- Interleave Fisher–Yates swaps and PPZ steps with supplied legal draws and guess bits.
+Return the total assignment (false outside the formula) and whether it satisfies the CNF. -/
+def lazyRoundWithDraws (formula : CNF)
+    (draws : (i : Fin formula.vars.card) → Fin (formula.vars.card - i.val))
+    (guesses : Fin formula.vars.card → Bool) : (Nat → Bool) × Bool :=
+  let assignment := randomlyPermuteFold (formulaVariables formula) draws
+    (fun a i x => roundStep formula a (x, guesses i)) (fun _ => none)
+  let v := fun x => (assignment x).getD false
+  (v, decide (Succeeds formula v))
+
+/-- For every draw history and guess vector the lazy round gives the eager assignment
+paired with the truth value of satisfaction of the original CNF. -/
+theorem lazyRoundWithDraws_eq (formula : CNF)
+    (draws : (i : Fin formula.vars.card) → Fin (formula.vars.card - i.val))
+    (guesses : Fin formula.vars.card → Bool) :
+    lazyRoundWithDraws formula draws guesses =
+      let v := roundWithDraws formula draws guesses
+      (v, decide (Succeeds formula v)) := by
+  simp only [lazyRoundWithDraws, randomlyPermuteFold_eq_foldl, roundWithDraws, roundWithOrder,
+    List.ofFn_eq_map, List.foldl_map]
+  rfl
+
+/-- **Forced values and the PPZ round.** Starting with the distinct variables of a CNF in
+increasing order and all unset, use a uniform legal Fisher–Yates draw history. Immediately
+after each swap, assign the variable just fixed. A clause forces an unset variable to a bit
+if it contains the corresponding literal, not its opposite, and all literals on other
+variables are already false. Prefer true if both bits are forced; if neither is forced,
+use the independent fair bit for this position. Return the assignment (false off the
+formula) and a success bit which is true exactly when it satisfies the original CNF.
+With no variables there are no swaps or guesses, but the satisfaction test still applies. -/
+noncomputable def lazyRound (formula : CNF) : PMF ((Nat → Bool) × Bool) := by
+  letI : Nonempty ((i : Fin formula.vars.card) → Fin (formula.vars.card - i.val)) :=
+    ⟨fun _ => ⟨0, by omega⟩⟩
+  exact (Cslib.Probability.PMF.uniformOfFintype
+    ((i : Fin formula.vars.card) → Fin (formula.vars.card - i.val))).bind fun draws =>
+      (Cslib.Probability.PMF.uniformOfFintype (Fin formula.vars.card → Bool)).map
+        (lazyRoundWithDraws formula draws)
+
+/-- The joint law of the lazy PPZ assignment and success bit is the eager assignment law
+with its satisfaction test attached. -/
+theorem lazyRound_eq_map (formula : CNF) :
+    lazyRound formula =
+      (roundDistribution formula).map fun v => (v, decide (Succeeds formula v)) := by
+  rw [roundDistribution, randomlyPermuteDistribution, PMF.bind_map, PMF.map_bind, lazyRound]
+  congr 1
+  funext draws
+  rw [Function.comp_apply, PMF.map_comp]
+  congr 1
+  funext guesses
+  exact lazyRoundWithDraws_eq formula draws guesses
 
 end Cslib.Algorithms.SAT.PPZ

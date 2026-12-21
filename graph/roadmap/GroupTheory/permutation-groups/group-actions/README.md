@@ -22,6 +22,10 @@ Actions of monoids and groups on sets in general: orbits, stabilizers and the or
 - [A subgroup of finite index contains a normal subgroup of finite index](finite-index-subgroup-contains-normal-subgroup-of-finite-index.md)
 - [A subgroup whose index is the smallest prime factor of the group order is normal](index-smallest-prime-factor-subgroup-is-normal.md)
 
+- [Monoid actions and restrictions](monoid-actions-and-restrictions/README.md)
+
+- [Orbits, stabilizers and blocks](orbits-stabilizers-and-blocks/README.md)
+- [Actions on products and subsets](actions-on-products-and-subsets/README.md)
 - [Equivariant maps and induced actions](equivariant-maps-and-induced-actions/README.md)
 
 ## In Mathlib

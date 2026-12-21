@@ -180,3 +180,17 @@ public theorem_wanted parentalOrigin_markov (n : ℕ) (d : Fin n → ℝ)
     uniformDisagreement 1 = 1 / 2 ∧ uniformDisagreement 3 = 3 / 4
 
 end WantedExt.Biology.AutotetraploidGameteWanted
+
+namespace WantedExt.Biology.PolyploidEmissionWanted
+
+open WantedExt.Biology.AutotetraploidGameteWanted
+
+/-- Four offspring alleles at marker `t`, from two phased tetraploid parents and two meioses.
+The parent slots may contain the same phased genotype under selfing. -/
+def tetraploidAlleles (n : ℕ) (t : Fin (n + 1))
+    (G : Fin 2 → Fin 4 → Bool) (m : Meiosis n × Meiosis n) : Fin 4 → Bool :=
+  let a := origins m.1.1 (m.1.2 t)
+  let b := origins m.2.1 (m.2.2 t)
+  ![G 0 a.1, G 0 a.2, G 1 b.1, G 1 b.2]
+
+end WantedExt.Biology.PolyploidEmissionWanted

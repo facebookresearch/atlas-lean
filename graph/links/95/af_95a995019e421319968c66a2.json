@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/multicommodity-metric-duality/cut-distance.md"}], "id": "af_95a995019e421319968c66a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.MetricFlow.cutDistance"}}]}

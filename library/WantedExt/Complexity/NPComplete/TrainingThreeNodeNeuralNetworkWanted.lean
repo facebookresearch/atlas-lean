@@ -58,11 +58,6 @@ applied to `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduct
 NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
 
-/-- **TRAINING A 3-NODE NEURAL NETWORK belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted trainingThreeNodeNeuralNetwork_mem_NP :
-    trainingThreeNodeNeuralNetworkDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to TRAINING A 3-NODE NEURAL NETWORK.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 

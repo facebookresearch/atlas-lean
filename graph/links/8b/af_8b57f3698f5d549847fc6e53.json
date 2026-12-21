@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/binary-relative-entropy/binary-relative-entropy-eq-zero-iff.md"}], "id": "af_8b57f3698f5d549847fc6e53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.binaryRelativeEntropy_eq_zero_iff"}}]}

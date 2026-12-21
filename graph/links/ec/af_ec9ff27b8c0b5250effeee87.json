@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/non-unital-cyclic/dense-state-gnsrepresentation-span.md"}], "id": "af_ec9ff27b8c0b5250effeee87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveContinuousLinearMap.dense_stateGNSRepresentation_span"}}]}

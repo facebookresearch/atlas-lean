@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-complex-homology/is-iso-to-cycles-zero-of-exact-at.md"}], "id": "af_333dec95f58c3a3e14f8ac6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.isIso_toCycles_zero_of_exactAt"}}]}

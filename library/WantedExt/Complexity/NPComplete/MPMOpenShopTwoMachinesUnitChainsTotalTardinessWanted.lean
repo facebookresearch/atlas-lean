@@ -85,11 +85,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **MPM OPEN SHOP OMPM2|chains;p_ij=1|ΣT_i belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted mpmOpenShopTwoMachinesUnitChainsTotalTardiness_mem_NP :
-    mpmOpenShopTwoMachinesUnitChainsTotalTardinessDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to MPM OPEN SHOP OMPM2|chains;p_ij=1|ΣT_i.** The reduction is polynomial-time
 and preserves the decision on every bit string.
 

@@ -53,19 +53,6 @@ public theorem_wanted exists_isSidon_card_gt_cbrt :
     ∃ A : Set ℕ, A.IsSidon ∧ ∃ c : ℝ, 0 < c ∧
       ∀ n : ℕ, 1 ≤ n → c * (n : ℝ) ^ ((1 : ℝ) / 3) < (A ∩ Set.Icc 1 n).ncard
 
-/-- **Ajtai–Komlós–Szemerédi lower bound for an infinite Sidon set.** There exist a Sidon set
-$A \subseteq \mathbb{N}$ and a real constant $c > 0$ such that
-$|A \cap \{1, \dots, n\}| > c\, (n \log n)^{1/3}$ for every natural number $n \ge 1$, where $\log$
-is the natural logarithm.
-
-Source: Andrzej Nowik, *On the Sidon Ideal*, INTEGERS 25 (2025), Article A91,
-Theorem 3 (`integers-2025-A91-thm-3`), item 2, quoting M. Ajtai, J. Komlós and
-E. Szemerédi, *A dense infinite Sidon sequence*, European J. Combin. 2 (1981). -/
-public theorem_wanted exists_isSidon_card_gt_cbrt_mul_log :
-    ∃ A : Set ℕ, A.IsSidon ∧ ∃ c : ℝ, 0 < c ∧
-      ∀ n : ℕ, 1 ≤ n →
-        c * ((n : ℝ) * Real.log n) ^ ((1 : ℝ) / 3) < (A ∩ Set.Icc 1 n).ncard
-
 end
 
 end MetaMathlibExt

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/unitig-safety-under-incomplete-coverage/is-sequenced-interval.md"}], "id": "af_33fc88af6056a6d053396024", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.UnsafeUnitigs.IsSequencedInterval"}}]}

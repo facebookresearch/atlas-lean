@@ -574,9 +574,4 @@ theorem map_shift_law {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (u : List Bool) 
     Measure.infinitePi fun _ : List Bool => bernoulliBool p hp0 hp1
   exact h
 
-theorem law_shift_preimage {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (u : List Bool)
-    {E : Set Ω} (hE : MeasurableSet E) :
-    law p hp0 hp1 (shift u ⁻¹' E) = law p hp0 hp1 E := by
-  rw [← Measure.map_apply (measurable_shift u) hE, map_shift_law hp0 hp1 u]
-
 end Cslib.Language.BinaryTreeAddressLaw

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/uniform-convergence/uniform-convergence-criteria/tendsto-uniformly-on-icc-of-monotone-abs.md"}], "id": "af_0d359a208973aa2a8193f3af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.tendstoUniformlyOn_Icc_of_monotone_abs_sub"}}]}

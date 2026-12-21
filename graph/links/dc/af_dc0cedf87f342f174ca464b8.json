@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/hecke-characters/ideal-multiplicity.md"}], "id": "af_dc0cedf87f342f174ca464b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeckeCharacter.idealMultiplicity"}}]}

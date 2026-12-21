@@ -34,4 +34,4 @@ $$
 
 ## Related topics
 
-- [Sobolev embedding into continuous functions on bounded Lipschitz domains](../../numerical-analysis/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-embedding-into-continuous-functions-on-lipschitz-domains.md)
+- [Sobolev embedding into continuous functions on bounded Lipschitz domains](../../numerical-analysis/discretization-of-differential-equations/finite-element-methods/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-embedding-into-continuous-functions-on-lipschitz-domains.md)

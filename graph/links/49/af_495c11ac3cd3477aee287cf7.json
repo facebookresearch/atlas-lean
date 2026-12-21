@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/standard-examples/smooth-structure-on-grassmannians/le-of-nonempty.md"}], "id": "af_495c11ac3cd3477aee287cf7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RealGrassmannian.le_of_nonempty"}}]}

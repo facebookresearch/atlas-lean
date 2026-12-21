@@ -15,6 +15,7 @@ So these systems are decision procedures for propositional satisfiability. The s
 
 ## Depends on
 
+- [Abstract DPLL with learning](abstract-dpll-with-learning.md)
 - [Termination of abstract DPLL with learning](termination-of-abstract-dpll-with-learning.md)
 - [Final states of abstract DPLL with learning](final-states-of-abstract-dpll-with-learning.md)
 

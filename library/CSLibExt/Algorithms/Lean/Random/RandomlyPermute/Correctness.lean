@@ -25,19 +25,6 @@ namespace Cslib.Algorithms.Lean.TimeM
 
 universe u v
 
-private theorem scan_frame {α : Type u} {n : Nat}
-    (draws : (i : Fin n) → Fin (n - i.val)) (i : Nat) (xs : Vector α n)
-    (p : Fin n) (hp : p.val < i) :
-    (scan draws i xs).ret[p.val] = xs[p.val] := by
-  rw [scan]
-  split_ifs with hi
-  · simp only [TimeM.ret_bind]
-    rw [scan_frame draws (i + 1) _ p (by omega)]
-    exact Vector.getElem_swap_of_ne (by omega) (by omega)
-  · rfl
-termination_by n - i
-decreasing_by omega
-
 private theorem map_swap {α : Type u} {β : Type v} {n : Nat}
     (f : α → β) (xs : Vector α n) (i j : Nat) (hi : i < n) (hj : j < n) :
     (xs.swap i j hi hj).map f = (xs.map f).swap i j hi hj := by

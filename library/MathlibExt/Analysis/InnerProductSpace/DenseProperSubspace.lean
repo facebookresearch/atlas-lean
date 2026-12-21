@@ -84,7 +84,7 @@ $\mathbb C$, there is a subspace $M$ of the Hilbert space $\ell^2$ with $M\ne\el
 $M^\perp=\{0\}$.
 
 Source: proved here. See also Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, Exercise 19.4, p. 215, hint p. 452; Example 19.8, p. 200. -/
+version 5.0, Exercise 19.4, p. 215, hint p. 452; Example 19.8, p. 200 (not read; unverified). -/
 theorem exists_ne_top_orthogonal_eq_bot :
     ∃ M : Submodule 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2), M ≠ ⊤ ∧ Mᗮ = ⊥ :=
   ⟨finSpan 𝕜, fun h ↦ harmonic_not_mem 𝕜 (h ▸ mem_top), orthogonal_finSpan 𝕜⟩
@@ -94,7 +94,7 @@ $\mathbb R$ or $\mathbb C$, there is a subspace $M$ of the Hilbert space $\ell^2
 $(M^\perp)^\perp\ne M$.
 
 Source: proved here. See also Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, Exercise 19.3, p. 215, hint p. 452; Example 19.8, p. 200. -/
+version 5.0, Exercise 19.3, p. 215, hint p. 452; Example 19.8, p. 200 (not read; unverified). -/
 theorem exists_orthogonal_orthogonal_ne :
     ∃ M : Submodule 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2), Mᗮᗮ ≠ M := by
   refine ⟨finSpan 𝕜, fun h ↦ harmonic_not_mem 𝕜 ?_⟩

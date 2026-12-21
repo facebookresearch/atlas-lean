@@ -5,6 +5,10 @@ A proper preordering contains every square and excludes $-1$. Over a field it ca
 - [Proper preordering of a commutative ring](proper-preordering.md)
 - [A proper preordering of a field has zero support](pointed-over-a-field.md)
 
+## Cards
+
+- [A pointed subsemiring gives a compatible partial order on a ring](a-pointed-subsemiring-gives-a-compatible-partial/README.md)
+
 ## Related results
 
 - [Maximal proper preorderings of a field](../../../rings-and-fields/sums-of-squares-and-orderable-fields/maximal-preorderings.md)

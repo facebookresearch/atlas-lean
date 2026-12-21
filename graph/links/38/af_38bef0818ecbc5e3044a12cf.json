@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/transport-cost-inequalities/convex-comb-norm-sq.md"}], "id": "af_38bef0818ecbc5e3044a12cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaussianLogSobolevWanted.convex_comb_norm_sq"}}]}
