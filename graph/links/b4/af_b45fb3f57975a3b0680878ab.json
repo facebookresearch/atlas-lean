@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/finite-probability-moments-least-squares-and-mod/ols-intercept.md"}], "id": "af_b45fb3f57975a3b0680878ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProbability.olsIntercept"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/derivatives-of-determinants/matrix-det.md"}], "id": "af_2b32a6695c44c093bf1fa9be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DifferentiableAt.matrix_det"}}]}

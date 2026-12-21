@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/finite-variable-state-2.md"}], "id": "af_9ba0c5b05630ecd050857119", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Spatiotemporal.Model.FiniteState.finiteVariableState"}}]}

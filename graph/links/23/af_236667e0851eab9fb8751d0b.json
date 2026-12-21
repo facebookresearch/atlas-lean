@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/monotone-boolean/monotone-eval.md"}], "id": "af_236667e0851eab9fb8751d0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.MonotoneBoolean.monotone_eval"}}]}

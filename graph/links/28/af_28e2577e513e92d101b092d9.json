@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/color-of.md"}], "id": "af_28e2577e513e92d101b092d9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.colorOf"}}]}

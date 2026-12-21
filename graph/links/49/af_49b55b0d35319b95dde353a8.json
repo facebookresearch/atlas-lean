@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/power-residues-reciprocity/four-mul-sum-val-quadratic-residues.md"}], "id": "af_49b55b0d35319b95dde353a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ZMod.four_mul_sum_val_quadratic_residues"}}]}

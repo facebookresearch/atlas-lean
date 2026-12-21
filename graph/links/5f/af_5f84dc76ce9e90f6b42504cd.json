@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/max-surplus-le-of-mem-dual-feasible.md"}], "id": "af_5f84dc76ce9e90f6b42504cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.maxSurplus_le_of_mem_dualFeasible"}}]}

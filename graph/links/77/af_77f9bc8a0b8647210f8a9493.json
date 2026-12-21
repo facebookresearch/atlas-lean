@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/solute-transport-with-linear-sorption/is-carrier-balanced.md"}], "id": "af_77f9bc8a0b8647210f8a9493", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.FixedCarrierTransport.IsCarrierBalanced"}}]}

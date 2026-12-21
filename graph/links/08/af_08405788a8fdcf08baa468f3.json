@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/tensor-structure-and-functoriality-of-int/map-iso-symm.md"}], "id": "af_08405788a8fdcf08baa468f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IntConstruction.mapIso_symm"}}]}

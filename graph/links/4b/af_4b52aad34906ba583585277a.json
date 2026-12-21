@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/additive-and-linear-functors/endomorphism-rings-under-additive-and-linear-fun/map-end-ring-hom.md"}], "id": "af_4b52aad34906ba583585277a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.mapEndRingHom"}}]}

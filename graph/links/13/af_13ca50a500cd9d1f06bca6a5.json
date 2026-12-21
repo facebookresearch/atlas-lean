@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-unilateral-step-iff-ne-and-eq-update.md"}], "id": "af_13ca50a500cd9d1f06bca6a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.isUnilateralStep_iff_ne_and_eq_update"}}]}

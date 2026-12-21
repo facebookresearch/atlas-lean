@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/multiplicative-functions/completely-additive-height-functions/seq-height-index-const.md"}], "id": "af_b8c0dd87f17df1ae8cfa38e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.seqHeightIndex_const"}}]}

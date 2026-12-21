@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/comma-sequences/comma-msd-eq-of-pow-bounds.md"}], "id": "af_b03929fd140d8f2a51218b48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.commaMsd_eq_of_pow_bounds"}}]}
