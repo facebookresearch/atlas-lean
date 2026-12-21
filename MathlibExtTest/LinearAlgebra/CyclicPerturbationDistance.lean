@@ -42,7 +42,7 @@ example : ¬ q.Splits := by
 
 private abbrev Block := ℚ[X] ⧸ Ideal.span ({q} : Set ℚ[X])
 
-local instance : FiniteDimensional ℚ Block := q_monic.finite_quotient
+local instance instFiniteDimensionalBlock : FiniteDimensional ℚ Block := q_monic.finite_quotient
 
 /-- Componentwise multiplication by the residue class of `X`. -/
 private def mulX (n : ℕ) : End ℚ (Fin n → Block) := Algebra.lsmul ℚ ℚ (Fin n → Block) (X : ℚ[X])
@@ -76,7 +76,8 @@ example : Cyclic (mulX 1) ∧ finrank ℚ (LinearMap.range (mulX 1 - mulX 1)) = 
 private abbrev modTwoFactor (i : Fin 2) : (ZMod 2)[X] := X ^ (i.val + 1)
 private abbrev modTwoBlock (i : Fin 2) := (ZMod 2)[X] ⧸ Ideal.span {modTwoFactor i}
 
-local instance (i : Fin 2) : FiniteDimensional (ZMod 2) (modTwoBlock i) :=
+local instance instFiniteDimensionalModTwoBlock (i : Fin 2) :
+    FiniteDimensional (ZMod 2) (modTwoBlock i) :=
   (monic_X_pow (R := ZMod 2) _).finite_quotient
 
 private def modTwoShift : End (ZMod 2) (∀ i, modTwoBlock i) :=
