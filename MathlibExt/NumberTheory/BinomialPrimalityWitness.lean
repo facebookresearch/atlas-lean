@@ -19,7 +19,9 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.6(1), pp. 42–43. The exercise asks for a formal polynomial criterion on positive
-integers and a randomized test. The criterion holds for n≥2; modulus one is exceptional. The gcd
+integers and a randomized test. For n≥2 the criterion is
+`Nat.prime_iff_polynomial_fermat_congruence` (with a = 1) in
+`MathlibExt.NumberTheory.PolynomialFermatCongruence`; modulus one is exceptional. The gcd
 certificate, first-failure location, exact scan counts and independent-modulus classification are
 proved here. No randomized bit-time result is claimed.
 -/
@@ -137,19 +139,6 @@ theorem first_failure (n : ℕ) (hn : 1 < n) (hc : ¬n.Prime) :
   refine ⟨ht,?_,fun _ h l ↦ earlier hn h l,eq⟩
   intro h; rw [Nat.gcd_eq_left h] at eq
   exact (Nat.div_lt_self (by omega) hp.one_lt).ne' eq
-
-/-- **Primality from the formal identity.** For $n\ge2$, the two endpoint terms give the
-entire binomial expansion over $\mathbb Z/n\mathbb Z$ exactly when $n$ is prime.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.5, Problem 2.6(1), p. 42, states this criterion for every positive integer; this theorem
-assumes $n\ge2$. -/
-theorem criterion (n : ℕ) (hn : 1 < n) : Matches n n ↔ n.Prime := by
-  rw [matches_iff (by omega)]; constructor
-  · intro H; by_contra h; obtain ⟨l,f,_,_⟩ := first_failure n hn h
-    exact f (H _ (Nat.minFac_pos _) l)
-  · intro hp k hk hkn; exact hp.dvd_choose_self hk.ne' hkn
-
 
 /-- **Scan consecutive binomial coefficients.** Starting at index $s$, test at most $t$
 coefficients of row $n$ for divisibility by $n$. Return the first failing index if present,

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.BinomialPrimalityWitness
+import MathlibExt.NumberTheory.PolynomialFermatCongruence
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic
 
@@ -50,7 +51,9 @@ example : (∀ x : ZMod 561, (x+1)^561 = x^561+1) ∧ ¬ Matches 561 561 ∧
     simpa only [Nat.cast_pow, ZMod.natCast_zmod_val] using
       (ZMod.natCast_eq_natCast_iff (x.val^561) x.val 561).mpr h
   refine ⟨fun x ↦ by rw [fermat,fermat],fun h ↦ ?_,?_⟩
-  · exact (by norm_num : ¬ Nat.Prime 561) ((criterion 561 (by decide)).mp h)
+  · exact (by norm_num : ¬ Nat.Prime 561)
+      ((Nat.prime_iff_polynomial_fermat_congruence 561 1 (by norm_num) (by norm_num)).mpr
+        (by simpa [Matches] using h))
   · simpa only [show ¬ Nat.Prime 561 by norm_num, ite_false, show Nat.minFac 561 = 3 by norm_num]
       using scan_interior 561 (by norm_num)
 
