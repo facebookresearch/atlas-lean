@@ -703,7 +703,6 @@ private lemma boundedRep (c : ClassGroup (𝓞 K)) (dim : finrank ℚ K = 3)
 /-- **The class of the prime (2, 1 + α) generates the cubic class group of order six.**
 Let $\alpha$ be a root of $X^3+10X+1$. The square and cube of $(2,1+\alpha)$ are nonprincipal.
 A power of this prime is principal exactly when its exponent is a multiple of six.
-The fundamental unit and the principality of the sixth power are taken as known.
 
 Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf), v3.08, Examples 3.48, 4.7 and 5.14, pp. 64–65, 71 and 93. The small-norm relations and the joint square and cube residue certificates are derived here. -/
 public theorem minus_4027_cubic_dyadic_class_generates_c6 (α : K) (gen : ℚ⟮α⟯ = ⊤)
