@@ -19,7 +19,7 @@ At each point the number of these subballs is at most $P$, since each belongs to
 
 - [Integral of a constant on a set](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): integrating a unit indicator gives the volume of its subball.
 - [Additivity of the integral when one function is measurable](../../integration/nonnegative-lebesgue-integral/additivity-of-the-integral/lintegral-add-left.md): sum the indicator integrals, using finite additivity of the integral.
-- [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): the ratio of the volumes at radii $2r$ and $r/2$ is $4^n$.
+- [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): the ratio of the volumes at radii $2r$ and $r/2$ is $4^n$.
 
 ## Sources
 

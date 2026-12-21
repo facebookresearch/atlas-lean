@@ -21,7 +21,7 @@ Fix $z$ and a stage $j$. For each selected ball containing $z$, take the open ba
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): a ball of radius $r$ has volume proportional to $r^n$.
+- [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): a ball of radius $r$ has volume proportional to $r^n$.
 - [Finite additivity of a measure](../../measures/measures-and-countable-additivity/measures/measure-bi-union-finset.md): sum the volumes of a finite selection of the disjoint subballs.
 
 ## Expansion
