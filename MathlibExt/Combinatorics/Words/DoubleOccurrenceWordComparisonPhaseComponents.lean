@@ -32,9 +32,8 @@ def pass {I : Type*} (r : I → I → Bool) := (∀ i, r i i = false) ∧
 
 /-- **The two-pass reading of an ordered pair.**
 For comparison tables $r,s$ and names $i,j$, the reading is $1+[r(i,j)]+[s(i,j)]$, where a
-true comparison counts one and a false one zero. Read as a double-occurrence word formed by
-the two passes, it is the number of ordered scattered copies of $ij$; that identification is
-not proved here.
+true comparison counts one and a false one zero. For the double-occurrence word formed by the
+two passes, it is read as the number of ordered scattered copies of $ij$.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, indexed string positions and subsequences, pp. 6–7,
