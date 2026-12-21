@@ -22,6 +22,7 @@ public noncomputable section
 open Set Metric Complex Function Topology WithLp
 namespace Topology.RectangleReflections
 
+/-- The square root $\sqrt{(1-x^2)(1-y^2)}$ at $(x,y)$. -/
 @[expose]
 def depth (u : ℝ × ℝ) := Real.sqrt ((1-u.1^2)*(1-u.2^2))
 
@@ -32,6 +33,8 @@ lemma depth_sq {u : ℝ × ℝ} (h : u ∈ board) : depth u ^ 2 = (1-u.1^2)*(1-u
   Real.sq_sqrt (mul_nonneg (square_room ((board_iff _).mp h).1)
     (square_room ((board_iff _).mp h).2))
 
+/-- The point of `pillow` above a point of `board`, on the upper face when the flag is true and on
+the lower face otherwise. -/
 @[expose]
 def face (up : Bool) (u : board) : pillow :=
   ⟨(u.val,if up then depth u.val else -depth u.val),⟨u.property,by
@@ -81,6 +84,7 @@ theorem face_seam : (∀ s, Continuous (face s) ∧ Injective (face s)) ∧
       exact ⟨rfl,(seam_iff _).mp (by linarith)⟩
     · rintro ⟨rfl,k⟩; apply Subtype.ext; refine Prod.ext rfl ?_; simp [face,(seam_iff _).mpr k]
 
+/-- `face` as a continuous map from two copies of `board` to `pillow`. -/
 @[expose]
 def joinFaces : C(Bool × board, pillow) :=
   ⟨fun p => face p.1 p.2,continuous_prod_of_discrete_left.mpr face_continuous⟩

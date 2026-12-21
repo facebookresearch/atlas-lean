@@ -20,6 +20,7 @@ public noncomputable section
 open Set Metric Complex Function Topology
 namespace Topology.RectangleReflections
 
+/-- The four points of the torus whose coordinates are both $\pm1$. -/
 @[expose]
 def corners : Set (Circle × Circle) := ({1,-1} : Set Circle) ×ˢ ({1,-1} : Set Circle)
 
@@ -78,6 +79,7 @@ lemma half_periods {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (p : ℝ × ℝ) :
   · rintro ⟨⟨k,h⟩,⟨l,e⟩⟩; exact ⟨k,l,Prod.ext h e⟩
   · rintro ⟨k,l,rfl⟩; exact ⟨⟨k,rfl⟩,⟨l,rfl⟩⟩
 
+/-- The projection from `pillow` to `board`. -/
 @[expose]
 def forgetFace (q : pillow) : board := ⟨q.val.1,q.property.1⟩
 

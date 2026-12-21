@@ -20,9 +20,11 @@ public noncomputable section
 open Set Complex Metric Topology Function
 namespace Topology.RectangleReflections
 
+/-- The closed unit ball of `ℝ × ℝ`, which is the square $[-1,1]^2$ for the sup norm. -/
 @[expose]
 def board := closedBall (0 : ℝ × ℝ) 1
 
+/-- The points $((x,y),z)$ with $(x,y)$ in `board` and $z^2=(1-x^2)(1-y^2)$. -/
 @[expose]
 def pillow : Set ((ℝ × ℝ) × ℝ) := {v | v.1 ∈ board ∧
   v.2^2 = (1-v.1.1^2)*(1-v.1.2^2)}
@@ -33,6 +35,8 @@ lemma board_iff (x : ℝ × ℝ) : x ∈ board ↔ |x.1| ≤ 1 ∧ |x.2| ≤ 1 :
 lemma circle_sq (z : Circle) : z.val.re^2 + z.val.im^2 = 1 := by
   simpa [Complex.normSq_apply,sq] using z.normSq_coe
 
+/-- The point $((\operatorname{re}u,\operatorname{re}v),\operatorname{im}u\cdot\operatorname{im}v)$
+of `pillow` attached to a pair $(u,v)$ of unit complex numbers. -/
 @[expose]
 def marks (p : Circle × Circle) : pillow :=
   ⟨((p.1.val.re,p.2.val.re),p.1.val.im*p.2.val.im),by
@@ -86,6 +90,7 @@ theorem marks_eq (p q : Circle × Circle) : marks p = marks q ↔ q = p ∨ q = 
     · rfl
     · apply Subtype.ext; simp [marks]
 
+/-- The unit complex number $x+i\sqrt{1-x^2}$, for $|x|\le1$. -/
 @[expose]
 def upper (x : ℝ) (hx : |x| ≤ 1) : Circle :=
   ⟨⟨x,Real.sqrt (1-x^2)⟩,by

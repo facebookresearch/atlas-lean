@@ -21,9 +21,12 @@ public noncomputable section
 open Function Set DihedralGroup
 namespace Topology.RectangleReflections
 
+/-- The identification of `ZMod 0` with `ℤ`. -/
 @[expose]
 def index : ZMod 0 ≃+* ℤ := RingEquiv.refl ℤ
 
+/-- An action of the infinite dihedral group on `ℝ`: the rotation indexed by $i$ is
+$x\mapsto x+2ai$ and the reflection indexed by $i$ is $x\mapsto-(x+2ai)$. -/
 @[expose]
 def move (a : ℝ) : DihedralGroup 0 → ℝ → ℝ
   | r i, x => x + 2 * a * (index i : ℝ)
@@ -35,6 +38,8 @@ lemma move_mul (a : ℝ) (g h : DihedralGroup 0) (x : ℝ) :
 
 lemma move_one (a x : ℝ) : move a 1 x = x := by rw [one_def]; simp [move]
 
+/-- The coordinatewise action of a pair of infinite dihedral elements on the plane, by `move a` on
+the first coordinate and `move b` on the second. -/
 @[expose]
 def motion (a b : ℝ) (g : DihedralGroup 0 × DihedralGroup 0) (x : ℝ × ℝ) : ℝ × ℝ :=
   (move a g.1 x.1, move b g.2 x.2)
@@ -45,6 +50,7 @@ lemma motion_mul (a b : ℝ) (g h : DihedralGroup 0 × DihedralGroup 0) (x : ℝ
 
 lemma motion_one (a b : ℝ) (x : ℝ × ℝ) : motion a b 1 x = x := by ext <;> apply move_one
 
+/-- `motion a b` as a homomorphism into the permutations of the plane. -/
 @[expose]
 def representation (a b : ℝ) : DihedralGroup 0 × DihedralGroup 0 →* Equiv.Perm (ℝ × ℝ) where
   toFun g := { toFun := motion a b g, invFun := motion a b g⁻¹,
@@ -68,6 +74,8 @@ lemma representation_injective {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   · apply move_injective ha; funext x; exact congrArg Prod.fst (Equiv.congr_fun eq (x,0))
   · apply move_injective hb; funext y; exact congrArg Prod.snd (Equiv.congr_fun eq (0,y))
 
+/-- The four reflections in the sides of the rectangle: $x\mapsto-x$ and $x\mapsto2a-x$ on the
+first coordinate, and the same on the second. -/
 @[expose]
 def generators : Set (DihedralGroup 0 × DihedralGroup 0) :=
   {(sr 0,1),(sr (-1),1),(1,sr 0),(1,sr (-1))}

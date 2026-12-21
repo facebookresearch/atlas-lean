@@ -20,6 +20,7 @@ public noncomputable section
 open Set Filter DihedralGroup Complex Function Topology
 namespace Topology.RectangleReflections
 
+/-- The unit complex number $\exp(i\pi x/a)$. -/
 @[expose]
 def phase (a x : ℝ) := Circle.exp (Real.pi / a * x)
 
@@ -45,6 +46,7 @@ lemma phase_reverse {a : ℝ} (ha : 0 < a) (x y : ℝ) :
   change x+2*a*(index i : ℝ) = -y ↔ -(x+2*a*(index i : ℝ)) = y
   constructor <;> intro h <;> linarith
 
+/-- The map $(x,y)\mapsto(\exp(i\pi x/a),\exp(i\pi y/b))$ from the plane to the torus. -/
 @[expose]
 def torus (a b : ℝ) : (ℝ × ℝ) → Circle × Circle := Prod.map (phase a) (phase b)
 
@@ -68,6 +70,8 @@ lemma even_fibers {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (p q : ℝ × ℝ) :
         exact Or.inr (Prod.ext ((phase_reverse ha _ _).mpr ⟨i,rfl⟩)
           ((phase_reverse hb _ _).mpr ⟨j,rfl⟩))
 
+/-- The point $(\operatorname{re}u,\operatorname{re}v)$ of `board` attached to a point $(u,v)$ of
+the torus. -/
 @[expose]
 def basepoint (t : Circle × Circle) : board := ⟨(marks t).val.1,(marks t).property.1⟩
 

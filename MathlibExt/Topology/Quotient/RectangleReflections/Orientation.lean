@@ -22,12 +22,14 @@ public noncomputable section
 open DihedralGroup
 namespace Topology.RectangleReflections
 
+/-- Whether an element of the infinite dihedral group is a reflection. -/
 @[expose]
 def reversed : DihedralGroup 0 → Bool | r _ => false | sr _ => true
 
 lemma reversed_mul (g h : DihedralGroup 0) : reversed (g*h) = xor (reversed g) (reversed h) := by
   cases g <;> cases h <;> rfl
 
+/-- The pairs of infinite dihedral elements that are both rotations or both reflections. -/
 @[expose]
 def even : Subgroup (DihedralGroup 0 × DihedralGroup 0) where
   carrier := {g | reversed g.1 = reversed g.2}
@@ -36,6 +38,7 @@ def even : Subgroup (DihedralGroup 0 × DihedralGroup 0) where
                  rw [reversed_mul,reversed_mul,ha,hb]
   inv_mem' := by rintro ⟨a,b⟩ h; cases a <;> cases b <;> exact h
 
+/-- $-1$ for a reflection and $1$ for a rotation of the infinite dihedral group. -/
 @[expose]
 def sign (g : DihedralGroup 0) : ℝ := if reversed g then -1 else 1
 
@@ -56,6 +59,8 @@ lemma index_two : even.index = 2 := by
 local notation "L" => Multiplicative (ℤ × ℤ)
 local notation "C₂" => Multiplicative (ZMod 2)
 
+/-- The action of the two-element group on $\mathbb Z^2$ (written multiplicatively) in which the
+nontrivial element acts by inversion. -/
 @[expose]
 def inversion : C₂ →* MulAut L where
   toFun s := if s.toAdd = 0 then 1 else MulEquiv.inv L
@@ -66,6 +71,8 @@ def inversion : C₂ →* MulAut L where
     fin_cases s <;> fin_cases t <;> apply MulEquiv.ext <;> intro x
     all_goals first | rfl | change x = (x⁻¹)⁻¹; simp
 
+/-- The element of `even` given by a pair of integers and a flag: two rotations by the integers
+when the flag is false, two reflections indexed by their negatives when it is true. -/
 @[expose]
 def encode (p : ℤ × ℤ) (flip : Bool) : even :=
   if flip then ⟨(sr (index.symm (-p.1)),sr (index.symm (-p.2))),rfl⟩

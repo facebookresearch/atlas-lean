@@ -20,6 +20,7 @@ public noncomputable section
 open Set Complex Function Topology
 namespace Topology.RectangleReflections
 
+/-- The closed rectangle $[0,a]\times[0,b]$. -/
 @[expose]
 def chamber (a b : ℝ) := Icc 0 a ×ˢ Icc 0 b
 

@@ -22,6 +22,8 @@ namespace Topology.RectangleReflections
 
 local notation "G" => DihedralGroup 0 × DihedralGroup 0
 
+/-- The orbit relation on the plane of a subgroup `K` of the product of two infinite dihedral
+groups, acting through `representation a b`. -/
 @[expose]
 def orbits (a b : ℝ) (K : Subgroup G) : Setoid (ℝ × ℝ) :=
   letI := MulAction.compHom (ℝ × ℝ) ((representation a b).comp K.subtype)
