@@ -1,23 +1,22 @@
 # Kleene's system of ordinal notations
 
-Use the standard enumeration $e\mapsto\varphi_e$ of unary partial computable
-functions. Define the set $O\subseteq\mathbb N$, its strict notation order
-$<_O$, and the denotation $|a|_O$ of each $a\in O$ by induction on the
-computable ordinals $\alpha<\omega_1^{\mathrm{CK}}$, where
-$\omega_1^{\mathrm{CK}}$ is the least noncomputable ordinal.
+Use the enumeration $e\mapsto\varphi_e$ of unary partial computable functions given by
+Mathlib's natural-number codes for partial recursive functions. An assignment gives a
+natural number an ordinal and a set of strict predecessors. Rather than recurse over
+the computable ordinals, take the least assignment judgment closed under these rules:
 
-1. The notation for zero is $1$, with $|1|_O=0$ and no strict predecessor.
-2. At a successor $\alpha=\beta+1$, the notations are $2^b$ for
-   $b\in O$ with $|b|_O=\beta$. Set $|2^b|_O=\alpha$, and put
-   $c<_O2^b$ exactly when $c=b$ or $c<_O b$.
-3. At a nonzero limit $\alpha$, the notations are $3\cdot5^e$ where
-   $\varphi_e$ is total, its values are already assigned notations,
-   $\varphi_e(n)<_O\varphi_e(n+1)$ for every $n$, and
-   $\sup_n|\varphi_e(n)|_O=\alpha$. Set $|3\cdot5^e|_O=\alpha$, and put
-   $c<_O3\cdot5^e$ exactly when $c<_O\varphi_e(n)$ for some $n$.
+1. Assign $1$ the ordinal $0$ and the empty predecessor set.
+2. If $b$ is assigned $\beta$ and predecessor set $P$, assign $2^b$ the ordinal
+   $\beta+1$ and predecessor set $\{b\}\cup P$.
+3. If $\varphi_e$ is total, each value $f(n)=\varphi_e(n)$ is assigned $\alpha_n$
+   and predecessor set $P_n$, and $f(n)\in P_{n+1}$ for every $n$, assign
+   $3\cdot5^e$ the ordinal $\sup_n\alpha_n$ and predecessor set $\bigcup_n P_n$.
+   The hypothesis is increase in the notation order, not just in denotation.
 
-The limit rule requires increase in the notation order, not just increase
-of the ordinal denotations.
+The set $O$ consists of the numbers with an assignment. For a number $b$ assigned
+$\beta$ and $P$, the denotation is $|b|_O=\beta$, and $a<_O b$ holds exactly for
+$a\in P$. The rules do not use a bound at the Church–Kleene ordinal or characterize
+which ordinals receive notations.
 
 ## Sources
 
