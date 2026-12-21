@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/vanishing-outside.md"}], "id": "af_df599560ec368c0b6f2b39f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.SymmetricForm.vanishingOutside"}}]}

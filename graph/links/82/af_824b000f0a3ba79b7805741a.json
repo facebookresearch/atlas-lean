@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/generator-basis-cover/minimum-inclusion.md"}], "id": "af_824b000f0a3ba79b7805741a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.GeneratorBasis.minimumInclusion"}}]}

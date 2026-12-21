@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/enriched-natural-transformations-and-yoneda/natural-transformation/to-enriched-nat-trans.md"}], "id": "af_090e9e31ca2150d58a16a68b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.GradedNatTrans.toEnrichedNatTrans"}}]}

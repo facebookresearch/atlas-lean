@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/internal-hom-with-the-target-scalar-action/internal-hom-auxiliary.md"}], "id": "af_619565ca04728b189ce62f8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.internalHomAuxiliary"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/comp-term-le.md"}], "id": "af_ae0c3b155a9fdbc948f847b3", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.GaussianMixture.compTerm_le"}}]}

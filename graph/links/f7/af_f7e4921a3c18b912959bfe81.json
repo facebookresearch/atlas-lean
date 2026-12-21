@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-for-dense-cnf-sat-on-the-canonical-cl/dense-sat-dec-np-hard.md"}], "id": "af_f7e4921a3c18b912959bfe81", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Hardness.denseSatDec_npHard"}}]}

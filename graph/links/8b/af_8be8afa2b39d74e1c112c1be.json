@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/canonical-degree-succ-order.md"}], "id": "af_8be8afa2b39d74e1c112c1be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.canonicalDegreeSuccOrder"}}]}

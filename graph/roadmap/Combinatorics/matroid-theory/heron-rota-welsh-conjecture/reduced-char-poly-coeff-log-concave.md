@@ -20,6 +20,10 @@ gives the [Heron–Rota–Welsh conjecture](characteristic-polynomial-log-concav
 
 - [Reduced characteristic polynomial coefficients as mixed degrees](../hodge-theory-for-matroids/reduced-char-poly-coeff-eq-deg.md):
   Proposition 9.5 turns the inequality into one between degrees in the Chow ring.
+- [The classes $\alpha_M$ and $\beta_M$ are nef](../hodge-theory-for-matroids/alpha-and-beta-are-nef.md):
+  Lemma 9.7, for $\beta_M$ nef in the case $k = r - 1$.
+- [A mixed degree inequality for a nef class](../hodge-theory-for-matroids/nef-mixed-degree-inequality.md):
+  Lemma 9.6, applied to $\ell_1 = \alpha_M$ and $\ell_2 = \beta_M$ in the case $k = r - 1$.
 
 ## Background
 

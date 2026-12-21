@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/upper-lebesgue-sum/lintegral-le-upper-lebesgue-sum.md"}], "id": "af_60d37424e36f1c88a8b163ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.lintegral_le_upperLebesgueSum"}}]}

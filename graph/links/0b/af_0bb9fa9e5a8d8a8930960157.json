@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/strict/exists-unique-strict-limit-of-strict-cau.md"}], "id": "af_0bb9fa9e5a8d8a8930960157", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DoubleCentralizer.existsUnique_strictLimit_of_strictCauchySeq"}}]}

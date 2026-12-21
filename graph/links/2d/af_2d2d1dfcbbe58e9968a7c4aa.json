@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/knot-theory/knot-diagrams/height-at-under-point-lt-over-point.md"}], "id": "af_2d2d1dfcbbe58e9968a7c4aa", "object": [{"location": {"declaration": "MathlibExt.Topology.Knot.Euclidean.ParametrizedLink.heightAt_underPoint_lt_overPoint"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/compatible-scalar-restriction/compatible-restrict-scalars-equiv-natura.md"}], "id": "af_4e0e9f5249ebe53bdd52b407", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.compatibleRestrictScalarsEquiv_naturality"}}]}

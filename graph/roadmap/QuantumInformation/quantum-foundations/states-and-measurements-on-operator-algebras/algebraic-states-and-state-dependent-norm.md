@@ -4,7 +4,7 @@ Let $\mathcal{A}$ be a unital $*$-algebra over $\mathbb{C}$ with a partial order
 
 ## Depends on
 
-- [Existence of a unit cyclic vector in the GNS space](../../../Analysis/operator-algebras/gns-construction/exists-gns-cyclic-vector.md)
+- [Existence of a unit cyclic vector in the GNS space](../../../Analysis/operator-algebras/representations-and-states/gns-construction/exists-gns-cyclic-vector.md)
 
 ## Sources
 

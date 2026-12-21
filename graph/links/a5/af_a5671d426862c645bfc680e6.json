@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/relational-calculus/push-neg.md"}], "id": "af_a5671d426862c645bfc680e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.RelationalCalculus.Formula.pushNeg"}}]}

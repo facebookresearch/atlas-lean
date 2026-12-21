@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/coefficient-ideal-eq-top-of-ne-zero.md"}], "id": "af_a5c43276b5ca1f53e57de9af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.coefficientIdeal_eq_top_of_ne_zero"}}]}

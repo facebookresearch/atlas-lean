@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/markovian-queues/erlang-c-for-real-server-numbers.md"}], "id": "af_1b30560e8d8c9114e4bc4431", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.erlangC_real_server_formula"}}]}

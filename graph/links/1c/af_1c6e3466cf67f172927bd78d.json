@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/endpoint-cells/cartesian-endpoint-cell-hom.md"}], "id": "af_1c6e3466cf67f172927bd78d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.cartesianEndpointCell_hom"}}]}

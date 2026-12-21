@@ -18,7 +18,7 @@ The loci are declared linked (the double mutant is viable, i.e. the pair is not 
 
 ## Depends on
 
-- [Bonferroni rejection set](../../../Probability/hypothesis-testing/bonferroni-correction/bonferroni-rejections.md)
+- [Bonferroni rejection set](../../../Probability/hypothesis-testing/multiple-testing/bonferroni-correction/bonferroni-rejections.md)
 
 ## Expansion
 

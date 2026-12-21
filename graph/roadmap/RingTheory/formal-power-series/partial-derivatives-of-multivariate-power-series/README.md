@@ -1,5 +1,11 @@
 # Partial derivatives of multivariate power series
 
+## First-order differentiation
+
+- [Formal partial derivative](formal-partial-derivative/README.md)
+
+## Iterated derivatives and linear forms
+
 - [Iterated partial derivative of a multivariate power series](iterated-pderiv.md)
 - [Iterated partial derivatives along concatenated lists compose](iterated-pderiv-append.md)
 - [Formal partial derivatives commute](pderiv-pderiv.md)

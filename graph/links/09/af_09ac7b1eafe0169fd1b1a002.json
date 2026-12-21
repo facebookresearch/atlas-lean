@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tate-module/tate-module-level.md"}], "id": "af_09ac7b1eafe0169fd1b1a002", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Module.Torsion.TateModuleLevel"}}]}

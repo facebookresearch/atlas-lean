@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/type-checking-for-the-simply-typed-lambda-calcul/shift.md"}], "id": "af_927aa505b0dbca3cb6b9a260", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.RawTm.shift"}}]}

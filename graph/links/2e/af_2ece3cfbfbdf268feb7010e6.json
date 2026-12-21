@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/ws1s-syntax-semantics-and-g-del-numbering/neg.md"}], "id": "af_2ece3cfbfbdf268feb7010e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.WS1S.WS1SFormula.neg"}}]}

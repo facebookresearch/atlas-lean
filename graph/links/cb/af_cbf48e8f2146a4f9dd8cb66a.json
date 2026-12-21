@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/measure-real-sigma-max-ge-le.md"}], "id": "af_cbf48e8f2146a4f9dd8cb66a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaussianRandomMatrixWanted.measureReal_sigmaMax_ge_le"}}]}

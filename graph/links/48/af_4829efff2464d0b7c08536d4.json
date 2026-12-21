@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encodings-of-context-free-grammars/equiv-prod.md"}], "id": "af_4829efff2464d0b7c08536d4", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.equivProd"}}]}

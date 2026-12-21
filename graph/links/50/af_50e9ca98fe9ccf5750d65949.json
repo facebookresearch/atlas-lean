@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/codon-model-tests-for-positive-selection/beb-selected-prob-single.md"}], "id": "af_50e9ca98fe9ccf5750d65949", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.EmpiricalBayesSites.bebSelectedProb_single"}}]}

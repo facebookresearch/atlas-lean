@@ -24,7 +24,7 @@ In particular the prevalence is positive for every $\beta$: unlike the SIS model
 
 ## Proof depends on
 
-- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 - [Endemic limit of every SIS solution](../../sir-seir-and-sis-models/sis-epidemic-model/tendsto-infected-endemic.md)
 - [Extinction for every SIS solution](../../sir-seir-and-sis-models/sis-epidemic-model/tendsto-infected-zero.md)
 

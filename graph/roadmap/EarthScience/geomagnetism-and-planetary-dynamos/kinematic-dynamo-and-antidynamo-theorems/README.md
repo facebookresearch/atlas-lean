@@ -1,0 +1,7 @@
+# Kinematic dynamo and anti-dynamo theorems
+
+Results on the magnetic induction equation with a prescribed velocity field: a geometric obstruction to dynamo action, energy lower bounds on the magnetic Reynolds number, and an explicit flow that does act as a dynamo.
+
+- [Elsasser–Bullard–Gellman toroidal-velocity anti-dynamo theorem](elsasser-bullard-toroidal-antidynamo.md)
+- [Backus's magnetic Reynolds number lower-bound theorem](backus-magnetic-reynolds-lower-bound.md)
+- [Ponomarenko's kinematic screw-dynamo theorem](ponomarenko-kinematic-screw-dynamo.md)

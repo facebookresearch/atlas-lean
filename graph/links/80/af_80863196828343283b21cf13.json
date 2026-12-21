@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/additive-number-theory/primitive-sets-and-multiplicative-conditions/erdos-problem888/conjecture-holds.md"}], "id": "af_80863196828343283b21cf13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem888Wanted.conjecture_holds"}}]}

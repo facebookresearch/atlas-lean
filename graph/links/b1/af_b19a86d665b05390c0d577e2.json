@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-dimensional-distributions-of-markov-chain/path-law.md"}], "id": "af_b19a86d665b05390c0d577e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MarkovChain.RewardPathLaw.pathLaw"}}]}
