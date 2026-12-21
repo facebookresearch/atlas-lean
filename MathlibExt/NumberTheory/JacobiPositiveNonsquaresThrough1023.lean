@@ -15,10 +15,15 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace SteinJacobi
+/-- Indices of the 511 odd moduli from 3 to 1023. -/
 public abbrev I := Fin 511
+/-- The odd modulus $2i+3$ attached to index `i`, running from 3 to 1023. -/
 public def n (i : I) := 2*i.val+3
+/-- The squares of unit residues modulo `n i`: the values $a^2 \bmod n_i$ for $0\le a<n_i$
+coprime to $n_i$. -/
 public def squares (i : I) := ((Finset.range (n i)).filter fun a => a.Coprime (n i)).image
     (fun a => a^2%n i)
+/-- The residues $0\le a<n_i$ whose Jacobi symbol $(a/n_i)$ is $+1$. -/
 public def positive (i : I) := (Finset.range (n i)).filter fun a:ℕ => jacobiSym (a:ℤ) (n i)=1
 private def symbol (a b : ℕ) : ℤ :=
   if _z:a=0 then 0 else if a=1 then 1 else if a%2=0 then
@@ -797,6 +802,8 @@ private lemma eqP : (fun i:I => (positive i).card)=(fun i:I => posTab i.val) :=
     funext fun i => congrArg Prod.fst (tab i)
 private lemma eqS : (fun i:I => (squares i).card)=(fun i:I => sqTab i.val) :=
     funext fun i => congrArg Prod.snd (tab i)
+/-- The number of residues modulo `n i` with Jacobi symbol $+1$ that are not squares of unit
+residues. -/
 public def missing (i : I) := (positive i \ squares i).card
 private lemma eqM : missing=(fun i:I => posTab i.val-sqTab i.val) := by
   funext i; rw [missing,Finset.card_sdiff_of_subset (contained i),congrFun eqP i,congrFun eqS i]
