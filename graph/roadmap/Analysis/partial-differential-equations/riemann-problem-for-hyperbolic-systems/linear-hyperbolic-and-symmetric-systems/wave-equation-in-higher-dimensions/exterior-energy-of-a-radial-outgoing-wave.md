@@ -44,4 +44,6 @@ A good expansion links:
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), equation (9.2.2), printed p. 289, for the local energy density of the wave equation. The main result is derived here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), equation (9.2.2), printed p. 289, for the local energy density of the wave equation.
+
+- T. Duyckaerts, C. Kenig and F. Merle, *Universality of blow-up profile for small radial type II blow-up solutions of the energy-critical wave equation*, J. Eur. Math. Soc. 13 (2011), 533–599, proof of Lemma 4.2, (4.4), p. 554, and proof of Corollary 4.3, (4.8), p. 556. Their one-dimensional radial profiles give the exterior energy, with a trace contribution from integration by parts. C. Kenig, A. Lawrie, B. Liu and W. Schlag, *Channels of energy for the linear radial wave equation*, Adv. Math. 285 (2015), 877–936, §1, (4)–(6), p. 2 of arXiv:1409.3643v1, give the boundary term and its decay along the exterior cone. The explicit correction for the compact smooth outgoing profile and its strict-decrease or constancy alternative are derived here.
