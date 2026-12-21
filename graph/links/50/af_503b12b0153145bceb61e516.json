@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/maximum-subarray-problem/suffix-scan-spec.md"}], "id": "af_503b12b0153145bceb61e516", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.suffixScan_spec"}}]}

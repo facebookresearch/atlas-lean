@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/not-constant-sum.md"}], "id": "af_87fd0ddb802f2d1b5ea7d829", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyFictitiousPlay.not_constantSum"}}]}

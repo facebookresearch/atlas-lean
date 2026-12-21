@@ -11,5 +11,5 @@ c_3 & 0 & 0 & -k_3
 \end{pmatrix}$$
 
 is
-[Hurwitz](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-hurwitz.md):
+[Hurwitz](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-hurwitz.md):
 every complex eigenvalue has negative real part.

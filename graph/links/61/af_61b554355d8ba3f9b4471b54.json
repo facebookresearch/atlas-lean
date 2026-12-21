@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/a-double-length-encoded-merkle-damg-rd-transform/coll-advantage-md-family-le.md"}], "id": "af_61b554355d8ba3f9b4471b54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.MerkleDamgardFull.collAdvantage_mdFamily_le"}}]}

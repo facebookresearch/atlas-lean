@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/positive-nat-homology/positive-restriction-homology-zero-iso.md"}], "id": "af_e0efaae4641bdbb899de7a6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.positiveRestrictionHomologyZeroIso"}}]}

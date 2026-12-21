@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/brauer-arithmetic-completion/lift-killed.md"}], "id": "af_961fced606ecd001163f8969", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.BrauerArithmeticCompletion.liftKilled"}}]}

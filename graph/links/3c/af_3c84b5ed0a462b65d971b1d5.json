@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/shared-gaussian-scores-for-matched-views/score.md"}], "id": "af_3c84b5ed0a462b65d971b1d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.SharedGaussianScores.Model.score"}}]}

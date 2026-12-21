@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/robust-feasibility/is-bvpath-iff-path-length-lt-top.md"}], "id": "af_fa42dc19b89dd2955fcf3d4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.isBVPath_iff_pathLength_lt_top"}}]}

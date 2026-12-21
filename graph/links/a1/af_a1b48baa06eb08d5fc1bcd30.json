@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/limiting-hodge-structures/rational-polarization.md"}], "id": "af_a1b48baa06eb08d5fc1bcd30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.LimitingHodgeStructures.RationalPolarization"}}]}

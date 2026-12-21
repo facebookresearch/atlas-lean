@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/vickrey-clarke-groves-mechanisms/expected-welfare-reserve-three.md"}], "id": "af_5598da49fcfc150a66b0b262", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.MechanismDesign.TwoBidderReserve.expectedWelfare_reserve_three"}}]}

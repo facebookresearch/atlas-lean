@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/feasible-and-individually-rational-payoffs/le-expected-payoff-of-forall.md"}], "id": "af_7ad222590724601351a678a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.le_expectedPayoff_of_forall"}}]}

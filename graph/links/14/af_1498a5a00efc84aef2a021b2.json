@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/bilateral-z-transform/z-transform-one-sided-eq-tsum.md"}], "id": "af_1498a5a00efc84aef2a021b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.ZTransform.zTransformOneSided_eq_tsum"}}]}

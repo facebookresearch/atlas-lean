@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/game-of-euclid/foldl-mem-calkin-wilf-row.md"}], "id": "af_2db1ae76643e7e1aad440304", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.foldl_mem_calkinWilfRow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/gaussian-smoothing/has-deriv-at-heat-mehler.md"}], "id": "af_fb9b6cc95bf8465ca5500fb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.GaussianSmoothing.BddSmooth.hasDerivAt_heat_mehler"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/ncard-set-of-pos-quadratic-eq-zero.md"}], "id": "af_a7160f7da27a7cbb6926d3c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.ncard_setOf_pos_quadratic_eq_zero"}}]}

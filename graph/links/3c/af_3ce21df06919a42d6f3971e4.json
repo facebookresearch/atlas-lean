@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/artin-conductors/swan-conductor.md"}], "id": "af_3ce21df06919a42d6f3971e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ArtinConductor.swanConductor"}}]}

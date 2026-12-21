@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/sweeps-in-structured-populations/deterministic-epidemic.md"}], "id": "af_d32031bf14211568a7020c0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.StructuredSweep.deterministicEpidemic"}}]}

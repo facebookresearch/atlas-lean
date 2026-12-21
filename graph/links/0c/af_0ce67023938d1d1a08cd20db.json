@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/lovasz-local-lemma-symmetric-finite.md"}], "id": "af_0ce67023938d1d1a08cd20db", "object": [{"location": {"declaration": "MathlibExt.Probability.Combinatorics.LovaszLocalLemma.lovasz_local_lemma_symmetric_finite"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/spaces-of-test-functions/sequential-density-of-the-inclusions-between-test-spaces.md"}], "id": "af_5c53b37b39bb1602dcf3fa68", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "SchwartzMap.dense_hasCompactSupport", "relation": "variant"}]}}}

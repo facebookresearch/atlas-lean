@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/nilpotent/mul-mem-dpow-ideal-succ.md"}], "id": "af_a95e43c83fb2d4ac0e60444d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DividedPowers.mul_mem_dpowIdeal_succ"}}]}

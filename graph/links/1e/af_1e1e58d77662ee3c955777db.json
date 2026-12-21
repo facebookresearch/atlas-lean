@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/riesz-integral/to-cycle-integral-swap.md"}], "id": "af_1e1e58d77662ee3c955777db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.toCycle_integral_swap"}}]}

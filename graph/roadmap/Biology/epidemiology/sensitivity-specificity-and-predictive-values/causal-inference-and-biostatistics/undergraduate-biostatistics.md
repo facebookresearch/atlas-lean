@@ -25,7 +25,7 @@ In the examples the investigators **observe** the usual schedule; workers on dif
 - **Estimator:** $\hat p=x/n$. For 20 events among 100 entrants, the estimate is 0.20. Under the binomial model the variance of $X$ is $np(1-p)$, so the sampling standard deviation of $X/n$ is $\sqrt{p(1-p)/n}$. Substituting 0.20 for $p$ gives an estimated standard error of 0.04, or **4 percentage points**, not four additional events known to be missing.
 - **Empirical assumptions:** a fixed group size and independent Bernoulli outcomes with the same probability justify the binomial calculation. Shared workplace conditions can induce dependence. Complete ascertainment and a defensible connection between the enrolled and target populations matter for interpretation. A small standard error cannot repair selective enrollment or missed events.
 
-Read the [binomial variance article](../../../../Probability/distributions/discrete/binomial-distribution/variance-of-has-law-binomial.md) and [*Introduction to Modern Statistics*, ch. 16, “Mathematical model for a proportion,” especially “Conditions”](https://openintro-ims.netlify.app/inference-one-prop). **Check:** if the same proportion came from 80 of 400 independent people, what would halve, and what source of error would remain?
+Read the [binomial variance article](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/binomial-distribution/variance-of-has-law-binomial.md) and [*Introduction to Modern Statistics*, ch. 16, “Mathematical model for a proportion,” especially “Conditions”](https://openintro-ims.netlify.app/inference-one-prop). **Check:** if the same proportion came from 80 of 400 independent people, what would halve, and what source of error would remain?
 
 ## II. Compare outcomes, then allow incomplete follow-up
 
@@ -44,7 +44,7 @@ Keep Part I’s first-event definition, time origin and 28-day window. The usual
 
 ### 4. Capstone: whose day-3 status is known?
 
-Use the same first-event definition, now in a separate cohort of **four independent entrants** followed from time zero. There are no ties, delayed entries or competing events. Times below are elapsed days. Read [fixed-horizon event status](fixed-horizon-event-status.md) first, then use the [Kaplan–Meier guide](../../../../Probability/nonparametric-survival/kaplan-meier-estimator/README.md) for the estimator, not a second derivation of its theory.
+Use the same first-event definition, now in a separate cohort of **four independent entrants** followed from time zero. There are no ties, delayed entries or competing events. Times below are elapsed days. Read [fixed-horizon event status](fixed-horizon-event-status.md) first, then use the [Kaplan–Meier guide](../../../../Probability/nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/kaplan-meier-estimator/README.md) for the estimator, not a second derivation of its theory.
 
 - **Estimand:** $S(3)=P(T>3)$, the target population probability of remaining free of the first event **past** day 3. An event on day 3 counts against survival at 3.
 - **Observation:** record $U=\min(T,C)$ and whether the event was observed, where $C$ is the end of follow-up. Label the synthetic records W = (1, event), X = (2, right-censored), Y = (3, event), Z = (4, right-censored). Before each recorded time, remove only people whose follow-up ended *earlier*.
@@ -65,4 +65,4 @@ Thus $\widehat S(3)=(3/4)(1/2)=3/8$. The crude fraction **without a recorded eve
 
 ## What the mathematics establishes
 
-The binomial variance result starts with a binomial law. The [no-censoring reduction](../../../../Probability/nonparametric-survival/kaplan-meier-estimator/km-survival-of-censored-eq-zero.md) starts with a nonempty sample and no censoring anywhere. The first result explains a standard error; the second explains why a headcount works when all event times are observed. Neither verifies that a reporting protocol captures the intended outcome, that these workers represent a population, or that censoring is independent.
+The binomial variance result starts with a binomial law. The [no-censoring reduction](../../../../Probability/nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/kaplan-meier-estimator/km-survival-of-censored-eq-zero.md) starts with a nonempty sample and no censoring anywhere. The first result explains a standard error; the second explains why a headcount works when all event times are observed. Neither verifies that a reporting protocol captures the intended outcome, that these workers represent a population, or that censoring is independent.

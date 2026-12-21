@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/fleischner-s-theorem/contract-outside-2.md"}], "id": "af_ed725c3767c57d8cd0925cd2", "object": [{"location": {"declaration": "SimpleGraph.IsVertexConnected.contractOutside"}}]}

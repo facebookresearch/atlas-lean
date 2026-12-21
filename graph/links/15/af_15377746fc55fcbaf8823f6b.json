@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/two-list-queue/is-empty-eq-true-iff.md"}], "id": "af_15377746fc55fcbaf8823f6b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Queue.isEmpty_eq_true_iff"}}]}

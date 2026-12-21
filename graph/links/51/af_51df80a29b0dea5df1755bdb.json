@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/f-statistics/bias-of-the-f4-ratio-estimator/f4-ratio-eq-iff.md"}], "id": "af_51df80a29b0dea5df1755bdb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.FStatistics.DriftModel.f4_ratio_eq_iff"}}]}

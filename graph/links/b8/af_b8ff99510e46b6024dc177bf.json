@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/coefficient-norms-in-integral-polynomial-quotien/mul-coeff-op-norm.md"}], "id": "af_b8ff99510e46b6024dc177bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AdjoinRoot.mulCoeffOpNorm"}}]}

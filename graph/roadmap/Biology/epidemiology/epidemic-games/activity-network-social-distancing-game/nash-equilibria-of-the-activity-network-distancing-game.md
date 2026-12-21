@@ -12,11 +12,13 @@ $$p_i(x^*) = \lambda^* \text{ whenever } x_i^* > 0, \qquad p_i(x^*) \ge \lambda^
 
 Then $\lambda^* = x^{*\top}A^{\alpha}x^*$ is the equilibrium number of contacts.
 
-**Theorem 2 (independent regular groups).** Let $V^* = V_1^* \cup \dots \cup V_m^*$ be a maximal independent set of activity groups (no connections between different groups), where every activity of $V_i^*$ is connected to exactly $r_i$ other activities of $V_i^*$ and all have contact value $\alpha_i$; let $m_i = |V_i^*|$. Put $x_j^* = 0$ for $j \notin V^*$ and choose $x_j^* > 0$ on $V^*$ such that every activity of $V^*$ has the same payoff, $p_j(x^*) = \lambda^*$, that is,
+**Theorem 2 (independent regular groups).** Let $V_1^*,\ldots,V_m^*$ be activity groups with no connections between different groups, and let $V^*=\bigcup_i V_i^*$. Each activity in $V_i^*$ is connected to exactly $r_i$ other activities in that group and has contact value $\alpha_i$; let $m_i=|V_i^*|$. Empty groups are allowed and contribute zero to the normalization sum and have total zero. For any $x$ that vanishes off $V^*$ and any $\lambda$, an activity $j\in V_i^*$ has $p_j(x)=\lambda$ if and only if
 
-$$x_j^* + \sum_{k \in V_i^*,\ k \sim j} x_k^* = \frac{\lambda^*}{\alpha_i} \quad \text{for every } j \in V_i^*, \qquad \frac{1}{\lambda^*} = \sum_{i=1}^m \frac{m_i}{\alpha_i(r_i+1)}$$
+$$x_j+\sum_{k\in V_i^*,\ k\ne j,\ A_{jk}=1}x_k=\frac{\lambda}{\alpha_i}.$$
 
-(for instance $x_j^* = \lambda^*/(\alpha_i(r_i+1))$ for all $j \in V_i^*$). Then $\sum_{j \in V_i^*} x_j^* = \lambda^* m_i/(\alpha_i(r_i+1))$ for each group, so $x^* \in S$. If moreover $p_j(x^*) \ge \lambda^*$ for all $j \notin V^*$, then $x^*$ is a Nash equilibrium (an optimal distancing strategy) with $\lambda^*$ equilibrium contacts. For a maximal independent set of single activities ($r_i = 0$, $m_i = 1$) this gives $x_i^* = \lambda^*/\alpha_i$ with $1/\lambda^* = \sum_{i \in V^*} 1/\alpha_i$.
+If $V^*\ne\varnothing$ and $1/\lambda^*=\sum_i m_i/(\alpha_i(r_i+1))$, then the vector that vanishes off $V^*$ and equals $\lambda^*/(\alpha_i(r_i+1))$ on $V_i^*$ is positive on $V^*$ and satisfies these equations with $\lambda=\lambda^*$. Any $x^*$ vanishing off $V^*$, positive on it and satisfying these equations has group totals $\sum_{j\in V_i^*}x_j^*=\lambda^*m_i/(\alpha_i(r_i+1))$ and lies in $S$. If also $p_j(x^*)\ge\lambda^*$ for all $j\notin V^*$, then $x^*$ is a Nash equilibrium with $\lambda^*$ contacts, and every activity outside $V^*$ is connected to one inside it.
+
+For a nonempty set $V^*$ of pairwise unconnected activities, take $1/\lambda^*=\sum_{j\in V^*}1/\alpha_j$. For a vector vanishing off $V^*$, the equations $p_j(x^*)=\lambda^*$ on $V^*$ are equivalent to $x_j^*=\lambda^*/\alpha_j$ on $V^*$. Such a vector lies in $S$ and is a Nash equilibrium with $\lambda^*$ contacts if $p_j(x^*)\ge\lambda^*$ off $V^*$.
 
 ## Expansion
 

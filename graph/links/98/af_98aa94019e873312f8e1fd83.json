@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/neg-two-mem-reduced-trace-set.md"}], "id": "af_98aa94019e873312f8e1fd83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionAlgebra.neg_two_mem_reducedTraceSet"}}]}

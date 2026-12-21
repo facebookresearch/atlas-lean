@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/ramification-in-extensions-of-number-fields/finsum-log-max-one-adic-abv.md"}], "id": "af_2a56f01e9e62d9fe6cfbff31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.finsum_log_max_one_adicAbv"}}]}

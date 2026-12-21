@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/hilbert-schmidt-operators/tendsto-hs-norm-sq-sub-hs-trunc.md"}], "id": "af_be7da4c0a701013ba77b69af", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HilbertSchmidt.tendsto_hsNormSq_sub_hsTrunc"}}]}

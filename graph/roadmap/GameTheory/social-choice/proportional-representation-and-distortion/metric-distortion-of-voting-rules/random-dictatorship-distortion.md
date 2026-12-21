@@ -8,7 +8,8 @@ For the upper bound, $\mathbb{E}[\mathrm{SC}(\mathrm{top}(u))] = \frac{1}{n} \su
 
 ## Depends on
 
-- [Metric election and distortion of a voting rule](metric-election-and-distortion.md)
+- [Preference profile (Arrow's theorem)](../../arrow-s-impossibility-theorem/profile.md)
+- [Metric distortion of a randomized voting rule](randomized-distortion.md)
 
 ## Sources
 

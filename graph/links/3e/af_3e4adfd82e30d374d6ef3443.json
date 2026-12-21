@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/composite-numbers/not-prime.md"}], "id": "af_3e4adfd82e30d374d6ef3443", "object": [{"location": {"declaration": "Nat.IsComposite.not_prime"}}]}

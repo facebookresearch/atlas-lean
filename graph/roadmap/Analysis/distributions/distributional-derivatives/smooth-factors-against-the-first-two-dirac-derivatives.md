@@ -10,13 +10,13 @@ The first product depends only on $g(a),g'(a)$, and the second only on $g(a),g'(
 
 ## Depends on
 
-- [Complex Distribution](../../../AlgebraicGeometry/not-yet-classified/tempered-distribution-section-models/complex-distribution.md): use the continuous complex-linear dual of the space of compactly supported smooth complex tests, with ambient open set the whole real line.
+- [Complex Distribution](../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/subanalytic-sheaves-and-tempered-distributions/tempered-distribution-section-models/complex-distribution.md): use the continuous complex-linear dual of the space of compactly supported smooth complex tests, with ambient open set the whole real line.
 - [Convergence of test functions](../spaces-of-test-functions/convergence-of-test-functions.md): the test space admits complex values. For any test $\varphi$, $g\varphi$ is smooth and its support is contained in the compact support of $\varphi$.
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): $g$ is smooth on the real line, without a compact-support assumption.
 
 ## Proof depends on
 
-- [Distribution Derivative](../../../AlgebraicGeometry/not-yet-classified/tempered-distribution-section-models/distribution-derivative.md): evaluate each Dirac derivative on the test function multiplied by the smooth factor.
+- [Distribution Derivative](../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/subanalytic-sheaves-and-tempered-distributions/tempered-distribution-section-models/distribution-derivative.md): evaluate each Dirac derivative on the test function multiplied by the smooth factor.
 - [Product rule for partial derivatives](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md) and [Second-order Leibniz rule](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-pderiv-mul.md): expand the first and second derivatives of the multiplied test at the support point.
 
 ## Sources

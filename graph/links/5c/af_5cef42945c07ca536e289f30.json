@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-bounds-for-polynomial-matrices/pos-semidef-sum-smul-sub.md"}], "id": "af_5cef42945c07ca536e289f30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.posSemidef_sum_smul_sub"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/coppersmith1997-strict-lower.md"}], "id": "af_308bf78c622e608805ec7168", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.DualMatrixMultiplicationBoundsWanted.coppersmith1997StrictLower"}}]}

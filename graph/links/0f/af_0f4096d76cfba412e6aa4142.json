@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/tensor-cokernel/epi-tensor-cokernel.md"}], "id": "af_0f4096d76cfba412e6aa4142", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.epi_tensor_cokernel_π"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/pcp-verifiers-and-local-tests/acceptance-prob.md"}], "id": "af_8a85246be9fbd9462b8f6310", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LocalTestWanted.LocalTest.acceptanceProb"}}]}

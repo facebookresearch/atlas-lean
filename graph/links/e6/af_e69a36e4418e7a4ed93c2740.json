@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/moran-model/moran-process-fixation-times/mean-absorption-time.md"}], "id": "af_e69a36e4418e7a4ed93c2740", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.MoranFixationTimes.meanAbsorptionTime"}}]}
