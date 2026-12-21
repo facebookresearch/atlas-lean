@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/small-acyclic-complexes/acyclic-complex-size-bound.md"}], "id": "af_6cf5f5fe39b2be71130a538f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.acyclicComplexSizeBound"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-08/signal-queue/queue-len-cycle-end.md"}], "id": "af_18678690ab799f2d665fb96f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.SignalQueue.queueLen_cycle_end"}}]}

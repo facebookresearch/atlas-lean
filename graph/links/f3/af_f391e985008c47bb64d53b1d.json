@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/ws1s-syntax-semantics-and-g-del-numbering/holds.md"}], "id": "af_f391e985008c47bb64d53b1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.WS1S.WS1SFormula.Holds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/comma-sequences/comma-cycle-sum-eq-sum-residues-mul-add.md"}], "id": "af_a4452be0c48e2e30d0949b7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.commaCycleSum_eq_sum_residues_mul_add"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/finite-cartier-character-models/character-unit-augmentation.md"}], "id": "af_6eb352348b9b3fe07bab5c62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FiniteCartierCharacterModels.characterUnit_augmentation"}}]}

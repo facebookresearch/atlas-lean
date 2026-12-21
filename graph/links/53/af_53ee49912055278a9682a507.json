@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/rectilinear-steiner-trees/rectilinear-weight.md"}], "id": "af_53ee49912055278a9682a507", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RectilinearSteiner.rectilinearWeight"}}]}

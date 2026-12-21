@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/query-language-expressiveness/witness-in-level.md"}], "id": "af_3caf597299fc0979115d13ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.REWB.witness_inLevel"}}]}

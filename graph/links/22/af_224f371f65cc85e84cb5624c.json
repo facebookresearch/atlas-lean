@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/actuarial-mathematics/b-hlmann-moments-in-a-finite-mixture/moments-of-the-buhlmann-model-in-a-finite-mixture.md"}], "id": "af_224f371f65cc85e84cb5624c", "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteMixture.buhlmann_moments"}}]}

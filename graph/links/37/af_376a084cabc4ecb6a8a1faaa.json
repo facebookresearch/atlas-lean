@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/eilenberg-mac-lane/sphere-to-eilenberg-mac-lane.md"}], "id": "af_376a084cabc4ecb6a8a1faaa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.SymmetricSequence.sphereToEilenbergMacLane"}}]}

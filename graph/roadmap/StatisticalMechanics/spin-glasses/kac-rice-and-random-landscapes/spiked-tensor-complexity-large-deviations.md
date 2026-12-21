@@ -39,7 +39,7 @@ and the same two bounds hold with $\operatorname{Crt}_{N,0}$ in place of $\opera
 ## Depends on
 
 - [Spiked Gaussian tensor model and maximum-likelihood landscape](spiked-tensor-model-and-mle-landscape.md): the counters $\operatorname{Crt}_{N,\star}, \operatorname{Crt}_{N,0}$
-- [Semicircle distribution](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/semicircle-law.md): the semicircle law $\sigma_{sc}$ on $[-2, 2]$
+- [Semicircle distribution](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/semicircle-law.md): the semicircle law $\sigma_{sc}$ on $[-2, 2]$
 - [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): the potential $\Omega$ of the semicircle on $[-\sqrt{2}, \sqrt{2}]$, with $\Phi_\star(t) = \Omega(t/\sqrt{2}) + \tfrac{1}{2}\log 2$
 - [Spiked tensor conditional Hessian as a rank-one GOE perturbation](spiked-hessian-rank-one-goe-perturbation.md): the rate $L$ in the source's normalization, and the parameters $\theta(m), t(x)$
 

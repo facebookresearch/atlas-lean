@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/configuration-matrix/matrix-bound.md"}], "id": "af_0a220b43c8d5cc5ae2fb1bc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ConfigurationMatrix.matrix_bound"}}]}

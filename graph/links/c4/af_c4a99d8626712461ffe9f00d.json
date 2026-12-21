@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/emptiness-of-b-chi-automata/is-empty-b.md"}], "id": "af_c4a99d8626712461ffe9f00d", "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.isEmptyB"}}]}

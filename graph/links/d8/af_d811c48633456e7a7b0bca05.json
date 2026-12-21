@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/additive-and-linear-functors/objects-killed-by-an-integer/of-epi.md"}], "id": "af_d811c48633456e7a7b0bca05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Preadditive.IsKilledBy.of_epi"}}]}

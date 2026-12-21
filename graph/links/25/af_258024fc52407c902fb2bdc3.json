@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/tendsto-exp-div-nhds-gt-zero.md"}], "id": "af_258024fc52407c902fb2bdc3", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.HardEM.tendsto_exp_div_nhdsGT_zero"}}]}

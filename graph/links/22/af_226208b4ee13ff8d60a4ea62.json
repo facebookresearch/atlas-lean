@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-underlying-type-colimit/underlying-type-colimit-iso-hom-naturali.md"}], "id": "af_226208b4ee13ff8d60a4ea62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.underlyingTypeColimitIso_hom_naturality"}}]}

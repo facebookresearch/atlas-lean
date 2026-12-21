@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/emptiness-of-b-chi-automata/has-lasso-of-mem.md"}], "id": "af_b1e74b24880721617509328b", "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.hasLasso_of_mem"}}]}

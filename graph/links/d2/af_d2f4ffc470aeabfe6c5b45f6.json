@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/exists-incompressible.md"}], "id": "af_d2f4ffc470aeabfe6c5b45f6", "object": [{"location": {"declaration": "Cslib.Kolmogorov.exists_incompressible"}}]}

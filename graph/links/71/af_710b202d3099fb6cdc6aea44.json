@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/annihilation-of-koszul-homology/smul-id-homotopy-zero.md"}], "id": "af_710b202d3099fb6cdc6aea44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KoszulComplex.smulIdHomotopyZero"}}]}
