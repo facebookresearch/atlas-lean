@@ -21,4 +21,4 @@ In the Sobolev domains all endpoint values are traces taken from inside the inte
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=3), §10.1, Example 10.1, p. 246, and the fifth domain in Example 10.4, p. 247. The notation here names operators by their domains instead of numbering them.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 10, §10.1, Example 10.1, p. 246, and the fifth domain in Example 10.4, p. 247 (not read; unverified). The notation here names operators by their domains instead of numbering them.

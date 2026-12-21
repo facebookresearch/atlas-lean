@@ -29,5 +29,5 @@ The operator $D_c$ is symmetric: $\langle\varphi,D_c\psi\rangle=\langle D_c\varp
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=5), §10.1, Definition 10.5 and Example 10.6, printed pp. 247–248; §10.4, Theorem 10.22, pp. 264–265 (smooth approximation up to the endpoints).
-- Closedness of the adjoint of a densely defined Hilbert-space operator is posed as an exercise in Hunter–Nachtergaele, §10.8, Exercise 10.7, p. 282. Pinned Mathlib proves [closedness of the partial adjoint](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/LinearPMap.lean#L331 "LinearPMap.adjoint_isClosed").
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 10, §10.1, Definition 10.5 and Example 10.6, printed pp. 247–248; §10.4, Theorem 10.22, pp. 264–265 (smooth approximation up to the endpoints) (not read; unverified).
+- Closedness of the adjoint of a densely defined Hilbert-space operator is posed as an exercise in Hunter–Nachtergaele, §10.8, Exercise 10.7, p. 282 (not read; unverified). Pinned Mathlib proves [closedness of the partial adjoint](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/LinearPMap.lean#L331 "LinearPMap.adjoint_isClosed").
