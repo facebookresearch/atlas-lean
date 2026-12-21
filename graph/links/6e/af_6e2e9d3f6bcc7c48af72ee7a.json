@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/polynomially-bounded-functions/polynomially-bounded-iff-le-mul-pow-self.md"}], "id": "af_6e2e9d3f6bcc7c48af72ee7a", "object": [{"location": {"declaration": "Cslib.polynomiallyBounded_iff_le_mul_pow_self"}}]}

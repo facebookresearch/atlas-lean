@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/equations-of-state-of-gases/vd-wreduced-temperature.md"}], "id": "af_aeccbfdaceee9aa8fb079035", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.GasEquations.vdWReducedTemperature"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/price-eq.md"}], "id": "af_a68856956dea6968d0bad877", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.IsEquilibrium.price_eq"}}]}

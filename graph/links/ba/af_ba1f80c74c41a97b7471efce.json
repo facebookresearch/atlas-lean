@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/swappable-iff-not-order-matters.md"}], "id": "af_ba1f80c74c41a97b7471efce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.Op.swappable_iff_not_orderMatters"}}]}

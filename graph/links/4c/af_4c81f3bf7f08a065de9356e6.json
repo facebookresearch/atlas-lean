@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/point-location/trapezoidal-map-of-possibly-crossing-segments.md"}], "id": "af_4c81f3bf7f08a065de9356e6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.CrossingTrapezoidalMap.trapezoidalMap"}}]}

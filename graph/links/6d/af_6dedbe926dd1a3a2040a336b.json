@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/long-factors-avoiding-marked-letters/exists-infix-forall-length-le-count-p.md"}], "id": "af_6dedbe926dd1a3a2040a336b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "List.exists_infix_forall_length_le_countP"}}]}

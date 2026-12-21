@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/has-deriv-at-prob-succ.md"}], "id": "af_672a2ea11e2657b7752ea23e", "object": [{"location": {"declaration": "MathlibExt.Probability.LinearBirthDeath.hasDerivAt_prob_succ"}}]}

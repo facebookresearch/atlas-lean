@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/poisson-processes/hitting-time.md"}], "id": "af_9752e2e552532503f589a0b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.PoissonProcess.hittingTime"}}]}

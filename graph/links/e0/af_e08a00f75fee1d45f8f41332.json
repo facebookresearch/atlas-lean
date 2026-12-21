@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/automated-deduction/universal-closure-theory.md"}], "id": "af_e08a00f75fee1d45f8f41332", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.HerbrandModelsWanted.universalClosureTheory"}}]}

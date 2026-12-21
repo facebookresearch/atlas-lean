@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/bounded-stone-cech/stone-cech-restrict-equiv.md"}], "id": "af_5a0aed35c3c5ec3bf1e9c263", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousMap.stoneCechRestrictEquiv"}}]}

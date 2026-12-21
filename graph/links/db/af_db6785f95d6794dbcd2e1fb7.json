@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fractional-cascading/lower-bound.md"}], "id": "af_db6785f95d6794dbcd2e1fb7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FractionalCascading.lowerBound"}}]}

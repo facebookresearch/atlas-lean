@@ -1,5 +1,3 @@
-# Level Raise mem old Submodule
+# Generating set is contained in its submodule span
 
-If `M` is a proper divisor of `N`, `εM` induces `ε`, `g ∈ S_k(M, εM)` (that is,
-`g ∈ typeSubmodule M k εM`), and `d > 0` satisfies `M*d ∣ N`, then `levelRaise hd hMd g` belongs to
-`oldSubmodule N k ε`.
+Let $M$ be a module over a semiring $R$ and let $s \subseteq M$ be any subset. Then $s$ is contained in the $R$-submodule of $M$ spanned by $s$.

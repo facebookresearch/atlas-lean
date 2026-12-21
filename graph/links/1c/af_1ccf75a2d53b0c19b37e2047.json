@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/irwin-series/leading-irwin-sum-eq-tsum-support.md"}], "id": "af_1ccf75a2d53b0c19b37e2047", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.leadingIrwinSum_eq_tsum_support"}}]}

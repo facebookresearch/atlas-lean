@@ -11,14 +11,14 @@ its expansion trees and reduces containment to containment of tree automata of e
 ## Depends on
 
 - [Datalog programs and the immediate consequence operator](../datalog-programs-and-the-immediate-consequence-operator.md)
-- [Containment of unions of conjunctive queries](../../conjunctive-queries/cores-and-minimization/containment-of-unions-of-conjunctive-queries.md)
+- [Containment of unions of conjunctive queries](../../conjunctive-queries-and-join-processing/conjunctive-queries/cores-and-minimization/containment-of-unions-of-conjunctive-queries.md)
 - [The class EXPSPACE](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/expspace.md)
 - [Polynomial-time many-one reduction](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 
 ## Proof depends on
 
 - [Datalog queries are equivalent to infinitary unions of conjunctive queries](datalog-queries-are-equivalent-to-infinitary-ucqs.md)
-- [Containment of unions of conjunctive queries](../../conjunctive-queries/cores-and-minimization/containment-of-unions-of-conjunctive-queries.md)
+- [Containment of unions of conjunctive queries](../../conjunctive-queries-and-join-processing/conjunctive-queries/cores-and-minimization/containment-of-unions-of-conjunctive-queries.md)
 
 ## Sources
 

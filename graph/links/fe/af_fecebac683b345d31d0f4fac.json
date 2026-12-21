@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/length-le-three-of-mem-to3-aux.md"}], "id": "af_fecebac683b345d31d0f4fac", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.length_le_three_of_mem_to3Aux"}}]}

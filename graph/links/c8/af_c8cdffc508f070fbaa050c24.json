@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/module-moore-complex/mem-normalized-submodule.md"}], "id": "af_c8cdffc508f070fbaa050c24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.ModuleMooreComplex.mem_normalizedSubmodule"}}]}

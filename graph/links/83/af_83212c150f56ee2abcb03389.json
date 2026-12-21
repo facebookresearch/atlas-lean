@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/determinantal-and-rayleigh-laws/measurable-left-shift.md"}], "id": "af_83212c150f56ee2abcb03389", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryCylinderLaw.measurable_leftShift"}}]}

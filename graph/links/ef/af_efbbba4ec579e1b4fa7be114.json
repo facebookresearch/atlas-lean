@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/integer-data/singular-homology-int-data-eq-boundary-i.md"}], "id": "af_efbbba4ec579e1b4fa7be114", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.singularHomologyIntData_δ_eq_boundary_iff_true"}}]}

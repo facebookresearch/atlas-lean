@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/is-closed-epi-real.md"}], "id": "af_9c7fd0e2acb903d5381f49ce", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.FenchelMoreau.isClosed_epi_real"}}]}
