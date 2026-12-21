@@ -17,11 +17,12 @@ open Finset
 open scoped BigOperators
 
 /-- **A mass imbalance characterizes exact absolute-loss decoding on a Walsh band.**
-A finite Walsh band specifies the possible nonzero coefficients; the observed real table may
-be changed arbitrarily on a known set $A$ of cube sites. For a competing band increment $h$,
-the least possible increase in total absolute loss is its absolute mass off $A$ minus its
-mass on $A$. Unique decoding for every corruption holds exactly when that gap is positive
-for every nonzero band increment. The numerical condition $2|A||B|<2^n$ suffices for band $B$.
+A finite Walsh band $B$ specifies the possible nonzero coefficients; the observed real table
+may be changed arbitrarily on a known set $A$ of cube sites. For any real table $h$, the least
+value of the increase in total absolute loss $\sum_x|h(x)-e(x)|-\sum_x|e(x)|$ over errors $e$
+supported in $A$ is the absolute mass of $h$ off $A$ minus its absolute mass on $A$. Unique
+decoding for every corruption holds exactly when that gap is positive for every nonzero band
+increment $h$. The numerical condition $2|A||B|<2^n$ suffices for band $B$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 5.15(a), p. 135, asks about the normalized point kernel of a
