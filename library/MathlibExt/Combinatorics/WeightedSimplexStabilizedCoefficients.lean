@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPWeightedSimplexHStarFormula
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexStabilization
-import all MathlibExt.Combinatorics.WeightedProjectiveSimplexStabilization
 import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.Polynomial.Degree.Lemmas
 
