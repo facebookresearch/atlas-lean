@@ -22,5 +22,5 @@ Identify the conormal module of the multiplication kernel with the differentials
 
 ## Sources
 
-- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *Algebra*, [Tag 00UT](https://stacks.math.columbia.edu/tag/00UT), [pinned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L41385-L41391), for unramifiedness.
-- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *Algebra*, [Tag 02FL](https://stacks.math.columbia.edu/tag/02FL), [pinned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L41550-L41565), for the localization and its proof.
+- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *Algebra*, [Tag 00UT](https://stacks.math.columbia.edu/tag/00UT), for unramifiedness.
+- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *Algebra*, [Tag 02FL](https://stacks.math.columbia.edu/tag/02FL), for the localization and its proof.

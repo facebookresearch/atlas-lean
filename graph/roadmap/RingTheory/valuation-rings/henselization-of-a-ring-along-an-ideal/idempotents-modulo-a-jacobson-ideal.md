@@ -24,5 +24,5 @@ is injective. No nilpotence assumption on $J$ is made.
 
 ## Sources
 
-- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *More on Algebra*, [definition of a Zariski pair, Tag 0ELY](https://stacks.math.columbia.edu/tag/0ELY), [pinned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L2245-L2249).
-- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *More on Algebra*, [injectivity on idempotents, Tag 09XF](https://stacks.math.columbia.edu/tag/09XF), [pinned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L2252-L2262).
+- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *More on Algebra*, [definition of a Zariski pair, Tag 0ELY](https://stacks.math.columbia.edu/tag/0ELY).
+- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *More on Algebra*, [injectivity on idempotents, Tag 09XF](https://stacks.math.columbia.edu/tag/09XF).

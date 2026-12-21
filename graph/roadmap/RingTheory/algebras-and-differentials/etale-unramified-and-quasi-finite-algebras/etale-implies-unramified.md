@@ -18,5 +18,5 @@ Relate formal étaleness to the vanishing of the differentials and pass from a f
 
 ## Sources
 
-- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *Algebra*, [Tag 00UT](https://stacks.math.columbia.edu/tag/00UT), [pinned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L41385-L41391), for both conventions.
-- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *Algebra*, [Tag 00UV](https://stacks.math.columbia.edu/tag/00UV), [pinned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L41424-L41436), part (5), for the implication.
+- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *Algebra*, [Tag 00UT](https://stacks.math.columbia.edu/tag/00UT), for both conventions.
+- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *Algebra*, [Tag 00UV](https://stacks.math.columbia.edu/tag/00UV), part (5), for the implication.

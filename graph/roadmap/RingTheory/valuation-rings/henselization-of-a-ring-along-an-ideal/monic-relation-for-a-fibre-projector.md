@@ -27,5 +27,5 @@ Split after an étale extension. Track surjectivity on the first factor after lo
 
 ## Sources
 
-- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *More on Algebra*, [Tag 0ELY](https://stacks.math.columbia.edu/tag/0ELY), [pinned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L2245-L2249), for the Jacobson hypothesis.
-- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *More on Algebra*, [Tag 0EM0](https://stacks.math.columbia.edu/tag/0EM0), [pinned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L2290-L2337), for the relation and its construction; the first factor is already an algebra over $A/I$.
+- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *More on Algebra*, [Tag 0ELY](https://stacks.math.columbia.edu/tag/0ELY), for the Jacobson hypothesis.
+- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *More on Algebra*, [Tag 0EM0](https://stacks.math.columbia.edu/tag/0EM0), for the relation and its construction; the first factor is already an algebra over $A/I$.

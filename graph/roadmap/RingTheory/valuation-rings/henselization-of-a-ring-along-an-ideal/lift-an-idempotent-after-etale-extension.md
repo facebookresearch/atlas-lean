@@ -24,4 +24,4 @@ Obtain a monic relation for a representative of the idempotent, lift the coprime
 
 ## Sources
 
-- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *More on Algebra*, [Tag 07M4](https://stacks.math.columbia.edu/tag/07M4), [pinned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L1978-L2000), for the lifting statement and the start of its proof.
+- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *More on Algebra*, [Tag 07M4](https://stacks.math.columbia.edu/tag/07M4), for the lifting statement and the start of its proof.
