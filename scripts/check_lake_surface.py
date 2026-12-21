@@ -133,22 +133,22 @@ def check_manifest() -> None:
             fail(f"manifest package {name} is not pinned to a commit")
 
     mathlib = packages[names.index("mathlib")]
-    if mathlib.get("inputRev") != "v4.36.0" or mathlib.get("rev") != (
-        "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    if mathlib.get("inputRev") != "v4.37.0" or mathlib.get("rev") != (
+        "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
     ):
         fail("manifest Mathlib revision does not match lakefile.toml")
     if mathlib.get("inherited") is not False:
         fail("Mathlib must be the root package's direct dependency")
     cslib = packages[names.index("cslib")]
-    if cslib.get("inputRev") != "v4.36.0" or cslib.get("rev") != (
-        "22b39634cb3dc80d829683ad1f65c5680b722309"
+    if cslib.get("inputRev") != "v4.37.0" or cslib.get("rev") != (
+        "563b555c8d96cd552e9943adf7bf560801c12603"
     ):
         fail("manifest CSLib revision does not match lakefile.toml")
     if cslib.get("inherited") is not False:
         fail("CSLib must be a direct root dependency")
     physlib = packages[names.index("Physlib")]
-    if physlib.get("inputRev") != "v4.36.0" or physlib.get("rev") != (
-        "7d983883c51c3b2519026b9fff4a1d9d6bc44ad2"
+    if physlib.get("inputRev") != "v4.37.0" or physlib.get("rev") != (
+        "59d21b47568dcf9d492447bbf58a6a1c700e6b71"
     ):
         fail("manifest Physlib revision does not match lakefile.toml")
     if physlib.get("inherited") is not False:
@@ -200,17 +200,17 @@ def main() -> None:
         {
             "name": "mathlib",
             "scope": "leanprover-community",
-            "rev": "v4.36.0",
+            "rev": "v4.37.0",
         },
         {
             "name": "cslib",
             "scope": "leanprover",
-            "rev": "v4.36.0",
+            "rev": "v4.37.0",
         },
         {
             "name": "Physlib",
             "git": "https://github.com/leanprover-community/physlib",
-            "rev": "v4.36.0",
+            "rev": "v4.37.0",
         },
     ]
     if config.get("require") != expected_requirements:
