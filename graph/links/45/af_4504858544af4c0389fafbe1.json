@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/presheaf-tensor-formulae/tensor-hom-id.md"}], "id": "af_4504858544af4c0389fafbe1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.tensorHom_id"}}]}

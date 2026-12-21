@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/ring-objects/map-braiding.md"}], "id": "af_b1bbb34470b5641a363bc3b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.Monoidal.μ_map_braiding"}}]}

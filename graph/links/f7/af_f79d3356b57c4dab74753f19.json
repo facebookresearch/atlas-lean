@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-computation-tree-logic/mem-e-until-fin-iff.md"}], "id": "af_f79d3356b57c4dab74753f19", "object": [{"location": {"declaration": "Cslib.CTL.mem_eUntilFin_iff"}}]}

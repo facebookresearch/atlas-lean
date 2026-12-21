@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/circulant-matrices/the-fourier-matrix/fourier-vec-apply.md"}], "id": "af_937c94daeecfd73b59c0ed71", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.CirculantSpectrum.fourierVec_apply"}}]}

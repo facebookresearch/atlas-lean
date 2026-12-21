@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/asymptotic-security/tape-law.md"}], "id": "af_dcb70a30df869cc6146f7df3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Turing.RandomTapeTM.tapeLaw"}}]}

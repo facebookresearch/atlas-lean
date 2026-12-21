@@ -11,7 +11,7 @@ $$\operatorname{tr}((I-zG)^{-1})-|V|=-z\frac{D'(z)}{D(z)}.$$
 ## Proof depends on
 
 - [Trace of a matrix power $A^n$, $n \ge 1$, as a sum over closed walks](../../../../../GraphTheory/algebraic-graph-theory/part-02/walks-and-powers-of-the-adjacency-matrix/trace-pow-eq-sum-prod-cyclic.md)
-- [Derivative det eq trace adjugate mul](../../../../../LinearAlgebra/not-yet-classified/det-derivative/derivative-det-eq-trace-adjugate-mul.md)
+- [Derivative det eq trace adjugate mul](../../../../../LinearAlgebra/determinants-and-matrix-identities/derivatives-of-determinants/det-derivative/derivative-det-eq-trace-adjugate-mul.md)
 
 ## Sources
 

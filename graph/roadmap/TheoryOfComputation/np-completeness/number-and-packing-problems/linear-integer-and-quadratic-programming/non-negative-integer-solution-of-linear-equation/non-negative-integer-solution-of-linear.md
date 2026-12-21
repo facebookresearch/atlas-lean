@@ -16,7 +16,7 @@ The proof has two independent parts: [NON-NEGATIVE INTEGER SOLUTION OF LINEAR EQ
 - [NON-NEGATIVE INTEGER SOLUTION OF LINEAR EQUATIONS belongs to NP](nonnegative-integer-solution-linear-equa-4.md)
 - [SAT reduces to NON-NEGATIVE INTEGER SOLUTION OF LINEAR EQUATIONS](sat-dec-poly-many-one-red-nonnegative-in.md)
 - [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

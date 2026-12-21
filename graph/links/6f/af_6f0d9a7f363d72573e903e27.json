@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/common-prior-peer-prediction/interim-score-truthful-eq-bot.md"}], "id": "af_6f0d9a7f363d72573e903e27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BayesianTruthSerum.interimScore_truthful_eq_bot"}}]}

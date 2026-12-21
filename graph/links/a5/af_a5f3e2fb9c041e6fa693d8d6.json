@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/approximation-hardness-of-classical-problems/assign.md"}], "id": "af_a5f3e2fb9c041e6fa693d8d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.MaxSAT.Johnson.assign"}}]}

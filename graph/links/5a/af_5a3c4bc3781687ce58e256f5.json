@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/ideal-airfoil-models/signed-lift-lift-coefficient-kutta.md"}], "id": "af_5a3c4bc3781687ce58e256f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.IdealAirfoilModels.KuttaJoukowski.signedLift_liftCoefficient_kutta"}}]}

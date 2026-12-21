@@ -24,7 +24,7 @@ A group $G$ has **Serre's property (FA)** if every action of $G$ without inversi
 
 - [Bass–Serre tree characterization of amalgamated free products](amalgam-tree-characterization.md)
 - [Fundamental theorem of Bass–Serre theory](fundamental-theorem-of-bass-serre-theory.md)
-- [Delorme–Guichardet theorem: property (T) and property (FH)](../lattices-and-rigidity/kazhdan-property-t/delorme-guichardet-theorem-property-fh.md)
+- [Delorme–Guichardet theorem: property (T) and property (FH)](../kazhdan-property-t/delorme-guichardet-theorem-property-fh.md)
 
 ## Sources
 

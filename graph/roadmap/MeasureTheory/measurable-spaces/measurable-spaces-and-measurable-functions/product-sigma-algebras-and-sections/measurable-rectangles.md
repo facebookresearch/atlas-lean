@@ -9,4 +9,5 @@ Let $(X,\mathcal S)$ and $(Y,\mathcal T)$ be measurable spaces. A measurable rec
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §5A, 5.2, p. 117.
+- D. Penneys, [Ohio State Math 6211, *Products and Differentiation*](https://people.math.osu.edu/penneys.2/archive/6211/ProductsAndDifferentiation.pdf) (archived PDF of 10 December 2020), Definition 3.8.1, p. 67.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.

@@ -11,3 +11,5 @@ Expressivity and training of neural networks: piece counts and depth separation 
 - [Depth separation and multivariate expressivity](depth-separation-and-multivariate-expressivity/README.md)
 - [Transformer formal-language and circuit expressivity](transformer-formal-language-expressivity/README.md)
 - [Feature learning in single- and multi-index models](feature-learning-single-and-multi-index/README.md)
+- [Convergence of Hopfield networks](hopfield/README.md)
+- [Languages recognized by transformers](transformer-recognizers/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/fixing-perm-apply-of-mem.md"}], "id": "af_8061737d3e0eaba90438c83b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.fixingPerm_apply_of_mem"}}]}

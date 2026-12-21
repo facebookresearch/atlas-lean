@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/predictive-bayes-klrisk/risk.md"}], "id": "af_8e4898abb3fb466a78a3d7c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.PredictiveBayes.risk"}}]}

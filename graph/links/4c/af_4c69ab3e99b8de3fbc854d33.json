@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/incidence-algebras-and-the-m-bius-function/chain-count-eq-zero-of-card-le.md"}], "id": "af_4c69ab3e99b8de3fbc854d33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Order.IncidenceAlgebra.PhilipHall.chainCount_eq_zero_of_card_le"}}]}

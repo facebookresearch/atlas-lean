@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/level-rook-polynomial/level-rook-occupied-polynomial-eq-zero.md"}], "id": "af_7e42ddf99d757b5c80ee69fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.levelRookOccupiedPolynomial_eq_zero"}}]}

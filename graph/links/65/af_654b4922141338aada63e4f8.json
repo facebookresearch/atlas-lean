@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/symbolic-protocol-analysis-and-intruder-models/strand-spaces/precedes-iff.md"}], "id": "af_654b4922141338aada63e4f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.StrandSpaces.StrandSpace.precedes_iff"}}]}

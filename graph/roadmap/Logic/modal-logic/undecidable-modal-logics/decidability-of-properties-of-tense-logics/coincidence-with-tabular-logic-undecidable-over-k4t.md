@@ -6,17 +6,17 @@ Write $\mathcal{L}_t$ for the set of formulas of the tense language of [Normal e
 
 ## Remarks
 
-The source states: "Corollary 3.13. The following sets are undecidable:" "8. $\{\varphi \in \mathscr{L}_t : \mathsf{K4}_t \oplus \varphi = L\}$, where $L$ is an arbitrarily fixed tabular logic," (p. 199).
+The source lists, in Corollary 3.13, sets that it proves undecidable; its item 8 is $\{\varphi \in \mathscr{L}_t : \mathsf{K4}_t \oplus \varphi = L\}$ for an arbitrary fixed tabular logic $L$ (p. 199).
 
-The page adds the hypothesis that $L$ is transitive, a notion the source defines: "A tense logic $L$ is transitive if $L$ extends $\mathsf{K4}_t$, i.e., $L \supseteq \mathsf{K4}_t$." (p. 192).
+The page adds the hypothesis that $L$ is transitive, which the source defines as extending $\mathsf{K4}_t$, that is, $L \supseteq \mathsf{K4}_t$ (p. 192).
 
-The source's proof states: "For (8), take any tabular tense logic $L$. It follows from [13, Theorem 3.9] that there exists a formula $\alpha$ such that $L = \mathsf{K4}_t \oplus \alpha$ (this also follows from a general fact in universal algebra proved by Birkhoff [2]; see also [1, Theorem 5.27]), and every extension of $L$ is again tabular. Since $\mathsf{Log}(\mathbb{F})$ is non-tabular, we have $\mathbb{F} \not\models \alpha$. By Theorem 3.5, (8) is undecidable." (p. 199).
+The source's proof of item 8 runs as follows (p. 199). For a tabular tense logic $L$, [13, Theorem 3.9] gives a formula $\alpha$ with $L = \mathsf{K4}_t \oplus \alpha$ (the source adds that a general result of Birkhoff [2] in universal algebra also gives this, see also [1, Theorem 5.27]), and each extension of $L$ is tabular again. As $\mathsf{Log}(\mathbb{F})$ is not tabular, $\mathbb{F} \not\models \alpha$, and Theorem 3.5 then makes the set of item 8 undecidable.
 
-The source titles Section 3 "Undecidable properties in $\mathsf{NExtK4}_t$" (p. 193) and states: "We identify a property $P$ in the lattice $\mathsf{NExt}(L_0)$ with the set of logics in $\mathsf{NExt}(L_0)$ that satisfy $P$" (p. 192).
+The source titles Section 3 "Undecidable properties in $\mathsf{NExtK4}_t$" (p. 193), and it treats a property $P$ of the lattice $\mathsf{NExt}(L_0)$ as the set of logics of that lattice having $P$ (p. 192).
 
-The source states: "A tense logic is a normal bimodal logic containing the axioms $p \to \Box_0\Diamond_1 p$ and $p \to \Box_1\Diamond_0 p$. For tense logics, we write $\mathscr{L}_t$ for the formal language, $\Box$ for $\Box_0$ and $\blacksquare$ for $\Box_1$. Let $\mathsf{K}_t$ denote the minimal tense logic. For each tense logic $L$, let $\mathsf{NExt}L$ denote the lattice of all normal extensions of $L$. For every tense logic $L$ and set of formulas $\Sigma$, let $L \oplus \Sigma$ denote the smallest tense logic containing $L \cup \Sigma$. We write $L \oplus \varphi$ for $L \oplus \{\varphi\}$." (p. 191), and: "Then $\mathsf{K4}_t := \mathsf{K}_t \oplus \Diamond\Diamond p \to \Diamond p$ is the tense logic of transitive frames." (p. 192).
+On p. 191 the source defines a tense logic as a normal bimodal logic containing the axioms $p \to \Box_0\Diamond_1 p$ and $p \to \Box_1\Diamond_0 p$. For tense logics it writes $\mathscr{L}_t$ for the language, $\Box$ for $\Box_0$, $\blacksquare$ for $\Box_1$ and $\mathsf{K}_t$ for the least tense logic; for a tense logic $L$ it writes $\mathsf{NExt}L$ for the lattice of its normal extensions; and for a set of formulas $\Sigma$ it writes $L \oplus \Sigma$ for the least tense logic containing $L \cup \Sigma$, and $L \oplus \varphi$ for $L \oplus \{\varphi\}$. On p. 192 it sets $\mathsf{K4}_t := \mathsf{K}_t \oplus \Diamond\Diamond p \to \Diamond p$ and notes that this is the tense logic of transitive frames.
 
-The source states, of a tense logic $L$: "(iii) $L$ is tabular, if $L = \mathsf{Log}(\mathfrak{F})$ for some finite frame $\mathfrak{F}$;" (p. 192).
+In its item (iii) on tense logics $L$, the source calls $L$ tabular when $L = \mathsf{Log}(\mathfrak{F})$ for some finite frame $\mathfrak{F}$ (p. 192).
 
 ## Depends on
 

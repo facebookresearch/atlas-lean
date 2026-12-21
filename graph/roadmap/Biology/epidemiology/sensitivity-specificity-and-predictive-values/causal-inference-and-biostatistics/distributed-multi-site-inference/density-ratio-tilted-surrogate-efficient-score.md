@@ -12,7 +12,7 @@ Write $S_j(y; \theta) = \nabla_\beta \ell_\theta(y) - I_{j,\beta\gamma} I_{j,\ga
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Duan, Ning and Chen write: "It can be shown that $E_{\theta_{1}^{*}}\{\nabla_{\beta}^{k}g^{*}(Y_{i1};\beta)\}=E\{\nabla_{\beta}^{k}S(\beta,\Gamma^{*})\}$ holds for any $k\geq 0$ and observation $Y_{i1}$ in the first local site (see Supplementary Material for details)." (Section 2, after the definition of $g^{*}$).
+**The source's claims beyond the statement above.** Duan, Ning and Chen state that $E_{\theta_{1}^{*}}\{\nabla_{\beta}^{k}g^{*}(Y_{i1};\beta)\}=E\{\nabla_{\beta}^{k}S(\beta,\Gamma^{*})\}$ holds for every $k\geq 0$ and every observation $Y_{i1}$ from site 1, referring to their supplement for the details (Section 2, after the definition of $g^{*}$).
 
 ## Sources
 

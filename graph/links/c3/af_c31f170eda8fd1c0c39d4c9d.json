@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/generalized-b-chi-automata/count-seq-stay.md"}], "id": "af_c31f170eda8fd1c0c39d4c9d", "object": [{"location": {"declaration": "Cslib.Automata.NA.GenBuchi.countSeq_stay"}}]}

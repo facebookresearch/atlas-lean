@@ -1,13 +1,30 @@
 # Message-passing GNNs and 1-WL color refinement
 
-Graphs are finite and simple, with initial node features in a countable set. A $K$-layer aggregation-based
-graph neural network computes $h_v^{(0)} = x_v$,
-$a_v^{(k)} = \mathrm{AGGREGATE}^{(k)}(\{\!\{ h_u^{(k-1)} : u \in N(v) \}\!\})$ on the multiset of neighbour features,
-$h_v^{(k)} = \mathrm{COMBINE}^{(k)}(h_v^{(k-1)}, a_v^{(k)})$, and a graph embedding
-$h_G = \mathrm{READOUT}(\{\!\{ h_v^{(K)} \}\!\})$. The 1-dimensional Weisfeiler–Leman test (colour refinement) starts
-from $c_v^{(0)} = x_v$ and sets $c_v^{(k)} = \mathrm{HASH}(c_v^{(k-1)}, \{\!\{ c_u^{(k-1)} : u \in N(v) \}\!\})$ with an
-injective encoding applied to both graphs at once; it distinguishes two graphs at iteration $k$ if their colour
-multisets differ.
+Consider two finite simple graphs, possibly on different vertex sets, with initial node features $x_v$
+in a common countable set. The construction uses no enumeration of this set and also works for an
+arbitrary shared feature set. Write $N(v)$ for the neighbours of $v$. A message-passing graph neural
+network with $K\ge 0$ layers starts with $h_v^{(0)}=x_v$. For $1\le k\le K$ it updates all vertices
+simultaneously:
+
+$$
+a_v^{(k)} = \mathrm{AGGREGATE}^{(k)}(\{\!\{ h_u^{(k-1)} : u \in N(v) \}\!\}), \qquad
+h_v^{(k)} = \mathrm{COMBINE}^{(k)}(h_v^{(k-1)}, a_v^{(k)}).
+$$
+
+The graph embedding is $h_G = \mathrm{READOUT}(\{\!\{ h_v^{(K)} : v \in V(G) \}\!\})$,
+where $V(G)$ is the vertex set of $G$. Both aggregating and reading out use multisets, so equal
+features at distinct vertices contribute separate entries. An empty vertex set gives an empty multiset.
+
+For one-dimensional Weisfeiler–Leman (1-WL) colour refinement, use the identity for aggregation and
+readout. The combiner is an injective hash shared by both graphs. Here it retains its two inputs
+as an ordered pair. Thus $c_v^{(0)}=x_v$ and
+
+$$
+c_v^{(k+1)} = (c_v^{(k)}, \{\!\{ c_u^{(k)} : u \in N(v) \}\!\}).
+$$
+
+At round $k\ge 0$, 1-WL **distinguishes** the graphs exactly when their readouts, the multisets of
+vertex colours at that round, differ. At round zero this compares the initial feature multisets.
 
 ## Sources
 

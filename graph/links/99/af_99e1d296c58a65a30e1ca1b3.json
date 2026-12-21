@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/qmcoarse-moduli/is-twist.md"}], "id": "af_99e1d296c58a65a30e1ca1b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CerednikDrinfeld.QM.FakeEllipticCurve.WithFullLevel.IsTwist"}}]}

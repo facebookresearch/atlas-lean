@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/distribution-freeness-of-ranks/signs-ranks-and-smoothing/two-sided-pvalue.md"}], "id": "af_746a7769589b8bc54ca23cfd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Probability.ExactTwoSidedSignTestWanted.twoSidedPValue"}}]}

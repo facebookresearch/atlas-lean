@@ -18,7 +18,7 @@ The bilinear scheme is the set of $\ell$-dimensional subspaces of $\mathbb{F}_2^
 
 ## Proof depends on
 
-- [Non-expanding sets in the Grassmann graph (Khot–Minzer–Safra)](../../../GraphTheory/algebraic-graph-theory/part-01/grassmann-graphs/theorem-1-12.md)
+- [Non-expanding sets in the Grassmann graph (Khot–Minzer–Safra)](../../../GraphTheory/algebraic-graph-theory/strongly-regular-graphs-and-classical-families/grassmann-graphs/theorem-1-12.md)
 
 ## Sources
 

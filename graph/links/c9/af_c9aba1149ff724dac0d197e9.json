@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/renewal-processes/rate-eq-inv-to-real-mean-gap.md"}], "id": "af_c9aba1149ff724dac0d197e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RenewalProcess.rate_eq_inv_toReal_meanGap"}}]}

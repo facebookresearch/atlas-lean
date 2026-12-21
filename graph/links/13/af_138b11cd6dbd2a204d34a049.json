@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/kernel-principal-component-analysis/inner-expansion-left.md"}], "id": "af_138b11cd6dbd2a204d34a049", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.KernelPCA.inner_expansion_left"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/power/hom-ext.md"}], "id": "af_990647f5200a11b62ab2e452", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Pointed.smashPow.hom_ext"}}]}

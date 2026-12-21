@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/non-unital-hom/non-unital-ring-hom-map.md"}], "id": "af_952217173168b376639f9d69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.nonUnitalRingHomMap"}}]}
