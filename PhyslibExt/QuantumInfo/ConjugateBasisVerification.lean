@@ -15,17 +15,36 @@ import Mathlib.Analysis.Matrix.Spectrum
 /-!
 # Verifying a maximally entangled state in conjugate bases
 
-## i. Passing and residual projectors
+## i. Overview
 
 Alice measures in an orthonormal basis and Bob in its entrywise conjugate. The test passes
 on matching labels. Removing the target projector leaves a projector of trace one less
 than the local dimension.
 
-## ii. The orthogonal-input bound
-
 The largest passing probability on inputs orthogonal to the target is at least the
 reciprocal of the number of settings. Equality depends on both the sampling probabilities
 and the overlaps between the bases.
+
+## ii. Key results
+
+* `verification_bound`: in local dimension at least two, `worstPass` is at least $1/g$ for
+  $g$ settings, with equality exactly when every weight is $1/g$ and every two distinct
+  settings are mutually unbiased.
+* `worstPass_eq_second`: `worstPass` is the second largest eigenvalue of
+  `verificationOperator`, counting multiplicity.
+
+## iii. Table of contents
+
+* Passing and residual projectors: `basisTest`, `verificationOperator`, `worstPass`
+* The orthogonal-input bound: `verification_bound`
+* The spectral form of the bound: `worstPass_eq_second`
+
+## iv. References
+
+H. Zhu and M. Hayashi, *Optimal verification and fidelity estimation of maximally entangled
+states*, Phys. Rev. A 99 (2019), 052346, [DOI](https://doi.org/10.1103/PhysRevA.99.052346),
+read in [arXiv:1901.09772v2](https://arxiv.org/pdf/1901.09772v2): (1), p. 2; Lemma 3 and
+(27), p. 4; Propositions 1–2 and (43)–(45), p. 5.
 -/
 
 noncomputable section
