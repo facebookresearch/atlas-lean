@@ -17,8 +17,7 @@ import Mathlib.Tactic
 namespace CounterHalf
 
 /-- **Finite control for draining, transferring and finishing.**
-The Boolean flag is the parity of the number drained. Both counters are nonnegative.
-A finished control retains the final parity and leaves the counters unchanged.
+Three phases of the halving control, draining, restoring and done, each carrying a Boolean flag.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, Exercises 5 and 6(a), pp. 17–18,
@@ -30,6 +29,7 @@ inductive Phase where | drain (odd : Bool) | restore (odd : Bool) | done (odd : 
 /-- **One simultaneous unit-counter transition.**
 In the draining phase decrement the main counter and increment scratch on every second
 decrement. At zero switch phases. Transfer back by moving one unit per tick, then halt.
+A finished control keeps its flag and leaves both counters unchanged.
 The tests examine only whether a counter is zero, never its remainder or quotient.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
