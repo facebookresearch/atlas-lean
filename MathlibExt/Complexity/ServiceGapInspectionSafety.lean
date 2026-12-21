@@ -25,11 +25,6 @@ is visible with just those two lengths and arbitrarily little long-gap mass, eve
 $\sum w d-\sum w h$ stays positive. On an unbounded menu containing every positive integer only
 the policy that shortens nothing passes the pairwise test.
 
-Read as a renewal model, with gaps drawn independently by their weights, one slot removed with
-chance $h$, and an observer arriving at a uniformly sampled slot, the safety inequality says that
-the policy never raises the chance of more than $k$ slots remaining; the theorem proves the
-algebraic statement, not this link to the sampled slot.
-
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, provides independent finite choices for the gap
 and shortening rule. The inspection-safety criterion is derived here. -/
