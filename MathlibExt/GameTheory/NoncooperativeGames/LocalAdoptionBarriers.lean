@@ -23,9 +23,7 @@ either one. Decisions persist. Locations beyond $n$ are treated as active paddin
 the left neighbor at index zero is zero itself. Membership means that a finite
 sequence of authorized adoptions can activate the location.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares a player's
-available actions at fixed choices of the others. The path response rule is specified here. -/
+Source: defined here; the path response rule is specified here. -/
 inductive Joined (n : ℕ) (hard seed : ℕ → Prop) : ℕ → Prop
   | first : Joined n hard seed 0
   | last {i} : n ≤ i → Joined n hard seed i
@@ -43,9 +41,7 @@ everyone exactly when it hits each interval between distinct reluctant interior
 locations. In a two-person interval no amount of support outside that interval
 gets either endpoint started.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, states the
-unilateral comparison principle. The locationwise barrier characterization is proved here. -/
+Source: the locationwise barrier characterization is proved here. -/
 theorem barriers (n : ℕ) (hard seed : ℕ → Prop) :
     let block := fun l r => 0<l ∧ l<r ∧ r<n ∧ hard l ∧ hard r ∧ ∀ j, l ≤ j → j≤r → ¬seed j
     (∀ i,¬Joined n hard seed i ↔ ∃ l r, block l r ∧ l ≤ i ∧ i ≤ r) ∧
