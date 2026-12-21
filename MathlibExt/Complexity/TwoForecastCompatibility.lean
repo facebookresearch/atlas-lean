@@ -48,7 +48,7 @@ Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/21
 May 2021 arXiv edition, Fact 1.21, p. 29, expresses averages under a finite cube law through its
 density. The feasibility criterion for prescribed row and first-column event masses and the sharp
 cell bounds are proved here. -/
-theorem two_forecast_compatibility {I : Type*} [Fintype I] [DecidableEq I]
+theorem exists_binary_event_row_firstColumn_masses_iff {I : Type*} [Fintype I] [DecidableEq I]
     (a b r : I → ℝ) (pa : ∀ i, 0 ≤ a i) (pb : ∀ i, 0 ≤ b i)
     (row : ∀ i, r i ∈ Set.Icc 0 (a i + b i)) (t : ℝ) :
     let l := fun i => max 0 (r i-b i); let u := fun i => min (a i) (r i)
