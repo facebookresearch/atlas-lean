@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/choices-and-stability-in-contract-markets/doctor-offers-is-greatest.md"}], "id": "af_bfbdd7db42fff7fc0ee703d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.Market.doctorOffers_isGreatest"}}]}

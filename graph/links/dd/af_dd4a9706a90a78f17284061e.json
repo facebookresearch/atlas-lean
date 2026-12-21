@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/ackermann-s-reduction-to-equality-logic/ufformula.md"}], "id": "af_dd4a9706a90a78f17284061e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Ackermann.UFFormula"}}]}

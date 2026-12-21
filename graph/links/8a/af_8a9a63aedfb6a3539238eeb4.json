@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/random-coding-bound-and-gallager-s-exponent/le-rpow-mul-sum-rpow.md"}], "id": "af_8a9a63aedfb6a3539238eeb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.RandomCodingBound.le_rpow_mul_sum_rpow"}}]}

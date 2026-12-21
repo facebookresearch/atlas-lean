@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/predicted-belief.md"}], "id": "af_73331ebb0b5239d5603ee078", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Sequence.KalmanFilter.predictedBelief"}}]}

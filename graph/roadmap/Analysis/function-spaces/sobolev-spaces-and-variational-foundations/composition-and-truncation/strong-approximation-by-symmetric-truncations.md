@@ -13,14 +13,14 @@ For a one-sided cutoff at $c\in\mathbb R$, the assertion is local: $\min(u,c)\in
 ## Depends on
 
 - [Sobolev class `W^{k,p}(U)`](../../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): use real functions with first weak derivatives in $L^p$ on the given open set.
-- [Weak partial derivative on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md): the gradient consists of the weak first partial derivatives.
+- [Weak partial derivative on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md): the gradient consists of the weak first partial derivatives.
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md): gradient identities disregard Lebesgue-null exceptional sets.
 - [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../../sobolev-classes-on-space-time-cylinders/sobolev-norm.md): strong approximation controls the function and each first weak derivative in $L^p$.
 
 ## Proof depends on
 
 - [Weak gradients of minima and maxima](weak-gradients-of-minima-and-maxima.md): restrict to relatively compact open subsets before taking minima and maxima with constants; the clipped function has magnitude at most $|u|$ and its weak gradient has magnitude at most $|\nabla u|$ globally.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the value and gradient errors tend to zero almost everywhere; their $p$-powers have integrable majorants proportional to $|u|^p$ and $|\nabla u|^p$, respectively.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the value and gradient errors tend to zero almost everywhere; their $p$-powers have integrable majorants proportional to $|u|^p$ and $|\nabla u|^p$, respectively.
 
 ## Sources
 

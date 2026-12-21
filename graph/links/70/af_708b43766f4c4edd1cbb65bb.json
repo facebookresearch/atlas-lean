@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/generic-security-games/pub-cca-advantage.md"}], "id": "af_708b43766f4c4edd1cbb65bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.pubCcaAdvantage"}}]}

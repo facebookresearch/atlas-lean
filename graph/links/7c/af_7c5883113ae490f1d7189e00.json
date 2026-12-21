@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/r-nyi-divergence/renyi-moment-self.md"}], "id": "af_7c5883113ae490f1d7189e00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.RenyiDivergence.renyiMoment_self"}}]}

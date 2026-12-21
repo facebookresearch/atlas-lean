@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/scrap-pieces-subset-scraps.md"}], "id": "af_d2e38ebdf6316d535a3a3098", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.SelfridgeConway.scrapPieces_subset_scraps"}}]}

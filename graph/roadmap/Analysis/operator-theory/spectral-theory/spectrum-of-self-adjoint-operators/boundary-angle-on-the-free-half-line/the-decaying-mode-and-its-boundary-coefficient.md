@@ -14,7 +14,7 @@ The denominator does not vanish at these nonreal parameters. In the Dirichlet ca
 ## Proof depends on
 
 - [Free solutions for rotated initial data](free-solutions-for-rotated-initial-data.md)
-- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [The moments of $e^{-t}$ are factorials](../../../../special-functions/elementary-transcendental-functions/exponential-integral/integral-exp-neg-mul-pow-ioi.md): with exponent zero in the moment formula, use the exponential integral for the squared norm of the decaying mode.
 - [Change of variables in the Lebesgue integral on the line](../../../../real-functions/integration/change-of-variables-on-an-interval.md): rescale the integration variable by $2\operatorname{Re}k>0$.
 

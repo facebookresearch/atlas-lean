@@ -15,6 +15,7 @@ import MathlibExt.Analysis.SpecialFunctions.TsumInvSqShiftEqPiSqDivSinSq
 import all MathlibExt.NumberTheory.PrimeCounting.WeightedHilbert
 import all MathlibExt.NumberTheory.PrimeCounting.WeightedLargeSieve
 import all MathlibExt.NumberTheory.PrimeCounting.ArithmeticLargeSieve
+import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.LargeSieveFarey
 import Mathlib.NumberTheory.ZetaValues
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.Analysis.CStarAlgebra.Matrix
@@ -386,161 +387,6 @@ private theorem sharpHilbert {ι : Type*} [Fintype ι] [DecidableEq ι]
     exact bilinear_le_of_weightedMatrix_norm δ (cosecantKernel x) (1)
       hδ z hmatrix
 
-private theorem sharpCrossSum {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (N : ℕ) (x δ : ι → ℝ) (v : ι → ℂ) (hδ : ∀ r, 0 < δ r)
-    (hflat : ∀ r s, δ r = δ s) (hsmall : ∀ r, δ r ≤ 1)
-    (hsep : ∀ r s, r ≠ s →
-      δ r ≤ ‖((x r - x s : ℝ) : AddCircle (1 : ℝ))‖) :
-    ‖∑ r, ∑ s ∈ Finset.univ.erase r,
-        v r * conj (v s) *
-          ∑ n ∈ Finset.range N, btAddChar (n * (x r - x s))‖ ≤
-      1 * ∑ r, ‖v r‖ ^ 2 / δ r := by
-  let c₀ : ℝ := -1 / 2
-  let c₁ : ℝ := N - 1 / 2
-  let z₀ : ι → ℂ := fun r => v r * btAddChar (c₀ * x r)
-  let z₁ : ι → ℂ := fun r => v r * btAddChar (c₁ * x r)
-  let H₀ : ℂ := ∑ r, ∑ s ∈ Finset.univ.erase r,
-    z₀ r * conj (z₀ s) / Real.sin (Real.pi * (x r - x s))
-  let H₁ : ℂ := ∑ r, ∑ s ∈ Finset.univ.erase r,
-    z₁ r * conj (z₁ s) / Real.sin (Real.pi * (x r - x s))
-  have norm_twist (c : ℝ) (r : ι) : ‖v r * btAddChar (c * x r)‖ = ‖v r‖ := by
-    simp only [norm_mul, btAddChar_norm, mul_one]
-  have hH₀ : ‖H₀‖ ≤ 1 * ∑ r, ‖v r‖ ^ 2 / δ r := by
-    simpa only [H₀, z₀, norm_twist] using sharpHilbert x δ z₀ hδ hflat hsmall hsep
-  have hH₁ : ‖H₁‖ ≤ 1 * ∑ r, ‖v r‖ ^ 2 / δ r := by
-    simpa only [H₁, z₁, norm_twist] using sharpHilbert x δ z₁ hδ hflat hsmall hsep
-  have hcross :
-      (∑ r, ∑ s ∈ Finset.univ.erase r,
-          v r * conj (v s) *
-            ∑ n ∈ Finset.range N, btAddChar (n * (x r - x s))) =
-        Complex.I / 2 * (H₀ - H₁) := by
-    have hterm (r s : ι) (hrs : s ∈ Finset.univ.erase r) :
-        v r * conj (v s) *
-            (∑ n ∈ Finset.range N, btAddChar (n * (x r - x s))) =
-          Complex.I / 2 *
-            (z₀ r * conj (z₀ s) / Real.sin (Real.pi * (x r - x s)) -
-              z₁ r * conj (z₁ s) / Real.sin (Real.pi * (x r - x s))) := by
-      have hrs' : r ≠ s := Ne.symm (Finset.mem_erase.mp hrs).1
-      rw [btGeomSum N (btSine_ne_zero_of_circle_separated x δ hδ hsep r s hrs')]
-      rw [show -(x r - x s) / 2 = c₀ * (x r - x s) by simp only [c₀]; ring]
-      rw [show (N : ℝ) * (x r - x s) - (x r - x s) / 2 =
-        c₁ * (x r - x s) by simp only [c₁]; ring]
-      simp only [z₀, z₁]
-      rw [btPhase_pair x v c₀ r s, btPhase_pair x v c₁ r s]
-      push_cast
-      ring
-    rw [show (∑ r, ∑ s ∈ Finset.univ.erase r,
-        v r * conj (v s) *
-          ∑ n ∈ Finset.range N, btAddChar (n * (x r - x s))) =
-        ∑ r, ∑ s ∈ Finset.univ.erase r, Complex.I / 2 *
-          (z₀ r * conj (z₀ s) / Real.sin (Real.pi * (x r - x s)) -
-            z₁ r * conj (z₁ s) / Real.sin (Real.pi * (x r - x s))) by
-      apply Finset.sum_congr rfl
-      intro r _
-      apply Finset.sum_congr rfl
-      intro s hs
-      exact hterm r s hs]
-    simp only [H₀, H₁]
-    simp_rw [mul_sub, Finset.sum_sub_distrib]
-    rw [Finset.mul_sum]
-    congr 1
-    · apply Finset.sum_congr rfl
-      intro r _
-      rw [Finset.mul_sum]
-    · rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro r _
-      rw [Finset.mul_sum]
-  rw [hcross]
-  calc
-    ‖Complex.I / 2 * (H₀ - H₁)‖ = 1 / 2 * ‖H₀ - H₁‖ := by
-      rw [norm_mul, norm_div, Complex.norm_I]
-      norm_num
-    _ ≤ 1 / 2 * (‖H₀‖ + ‖H₁‖) := by
-      gcongr
-      exact norm_sub_le H₀ H₁
-    _ ≤ 1 / 2 * ((1 * ∑ r, ‖v r‖ ^ 2 / δ r) +
-        1 * ∑ r, ‖v r‖ ^ 2 / δ r) := by gcongr
-    _ = 1 * ∑ r, ‖v r‖ ^ 2 / δ r := by ring
-
-private theorem sharpSynthesis {ι : Type*} [Fintype ι]
-    (N : ℕ) (x δ : ι → ℝ) (v : ι → ℂ) (hδ : ∀ r, 0 < δ r)
-    (hflat : ∀ r s, δ r = δ s) (hsmall : ∀ r, δ r ≤ 1)
-    (hsep : ∀ r s, r ≠ s →
-      δ r ≤ ‖((x r - x s : ℝ) : AddCircle (1 : ℝ))‖) :
-    ∑ n ∈ Finset.range N, ‖∑ r, v r * btAddChar (n * x r)‖ ^ 2 ≤
-      ∑ r, (N + 1 / δ r) * ‖v r‖ ^ 2 := by
-  classical
-  let C : ℂ := ∑ r, ∑ s ∈ Finset.univ.erase r,
-    v r * conj (v s) *
-      ∑ n ∈ Finset.range N, btAddChar (n * (x r - x s))
-  have hC : ‖C‖ ≤ 1 * ∑ r, ‖v r‖ ^ 2 / δ r := by
-    simpa only [C] using sharpCrossSum N x δ v hδ hflat hsmall hsep
-  have hdiag (r : ι) :
-      v r * conj (v r) *
-          (∑ n ∈ Finset.range N, btAddChar (n * (x r - x r))) =
-        ((N : ℝ) * ‖v r‖ ^ 2 : ℝ) := by
-    rw [sub_self]
-    simp only [mul_zero, btAddChar_zero, Finset.sum_const, Finset.card_range,
-      nsmul_eq_mul]
-    push_cast
-    rw [← Complex.mul_conj']
-    ring
-  have hfull :
-      ((∑ n ∈ Finset.range N,
-          ‖∑ r, v r * btAddChar (n * x r)‖ ^ 2 : ℝ) : ℂ) =
-        ((N : ℝ) * ∑ r, ‖v r‖ ^ 2 : ℝ) + C := by
-    rw [btSynthesis_expand]
-    simp only [C]
-    calc
-      (∑ r, ∑ s, v r * conj (v s) *
-          ∑ n ∈ Finset.range N, btAddChar (n * (x r - x s))) =
-          ∑ r, ((∑ s ∈ Finset.univ.erase r,
-            v r * conj (v s) *
-              ∑ n ∈ Finset.range N, btAddChar (n * (x r - x s))) +
-                v r * conj (v r) *
-                  ∑ n ∈ Finset.range N, btAddChar (n * (x r - x r))) := by
-        apply Finset.sum_congr rfl
-        intro r _
-        rw [Finset.sum_erase_add _ _ (Finset.mem_univ r)]
-      _ = ∑ r, ((∑ s ∈ Finset.univ.erase r,
-            v r * conj (v s) *
-              ∑ n ∈ Finset.range N, btAddChar (n * (x r - x s))) +
-                ((N : ℝ) * ‖v r‖ ^ 2 : ℝ)) := by
-        apply Finset.sum_congr rfl
-        intro r _
-        rw [hdiag]
-      _ = ((N : ℝ) * ∑ r, ‖v r‖ ^ 2 : ℝ) +
-          ∑ r, ∑ s ∈ Finset.univ.erase r,
-            v r * conj (v s) *
-              ∑ n ∈ Finset.range N, btAddChar (n * (x r - x s)) := by
-        push_cast
-        simp_rw [Finset.sum_add_distrib]
-        rw [Finset.mul_sum]
-        ring
-  have hdecomp :
-      (∑ n ∈ Finset.range N, ‖∑ r, v r * btAddChar (n * x r)‖ ^ 2) =
-        (N : ℝ) * ∑ r, ‖v r‖ ^ 2 + C.re := by
-    have hre := congrArg Complex.re hfull
-    simpa only [Complex.ofReal_re, Complex.add_re] using hre
-  rw [hdecomp]
-  calc
-    (N : ℝ) * ∑ r, ‖v r‖ ^ 2 + C.re ≤
-        (N : ℝ) * ∑ r, ‖v r‖ ^ 2 + ‖C‖ := by
-      gcongr
-      exact Complex.re_le_norm C
-    _ ≤ (N : ℝ) * ∑ r, ‖v r‖ ^ 2 +
-        1 * ∑ r, ‖v r‖ ^ 2 / δ r := by gcongr
-    _ = ∑ r, (N + 1 / δ r) * ‖v r‖ ^ 2 := by
-      rw [Finset.mul_sum]
-      simp_rw [add_mul, Finset.sum_add_distrib]
-      apply congrArg₂ (· + ·) rfl
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro r _
-      field_simp [(hδ r).ne']
-
-
 private theorem sharpLargeSieve {ι : Type*} [Fintype ι]
     (N : ℕ) (x δ : ι → ℝ) (a : ℕ → ℂ) (hδ : ∀ r, 0 < δ r)
     (hflat : ∀ r s, δ r = δ s) (hsmall : ∀ r, δ r ≤ 1)
@@ -551,123 +397,8 @@ private theorem sharpLargeSieve {ι : Type*} [Fintype ι]
           Complex.exp (((2 * Real.pi * (n * x r) : ℝ) : ℂ) * Complex.I)‖ ^ 2 ≤
       ∑ n ∈ Finset.range N, ‖a n‖ ^ 2 := by
   classical
-  change ∑ r, (N + 1 / δ r)⁻¹ *
-      ‖∑ n ∈ Finset.range N, a n * btAddChar (n * x r)‖ ^ 2 ≤ _
-  let D : ι → ℝ := fun r => N + 1 / δ r
-  let S : ι → ℂ := fun r => ∑ n ∈ Finset.range N, a n * btAddChar (n * x r)
-  let w : ι → ℝ := fun r => (D r)⁻¹
-  let v : ι → ℂ := fun r => w r * S r
-  let T : ℕ → ℂ := fun n => ∑ r, v r * btAddChar (n * (-x r))
-  let L : ℝ := ∑ r, w r * ‖S r‖ ^ 2
-  let A : ℝ := ∑ n ∈ Finset.range N, ‖a n‖ ^ 2
-  let B : ℝ := ∑ n ∈ Finset.range N, ‖T n‖ ^ 2
-  have hD (r : ι) : 0 < D r := by
-    simp only [D]
-    have hthree : 0 < 1 / δ r :=
-      one_div_pos.mpr (hδ r)
-    exact add_pos_of_nonneg_of_pos (Nat.cast_nonneg N) hthree
-  have hw (r : ι) : 0 < w r := by
-    exact inv_pos.mpr (hD r)
-  have hL0 : 0 ≤ L := by
-    simp only [L]
-    apply Finset.sum_nonneg
-    intro r _
-    exact mul_nonneg (hw r).le (sq_nonneg _)
-  have hA0 : 0 ≤ A := by
-    simp only [A]
-    exact Finset.sum_nonneg fun n _ => sq_nonneg ‖a n‖
-  have hsepNeg : ∀ r s, r ≠ s →
-      δ r ≤ ‖(((-x r) - (-x s) : ℝ) : AddCircle (1 : ℝ))‖ := by
-    intro r s hrs
-    have h := hsep r s hrs
-    have heq : ((-x r - -x s : ℝ) : AddCircle (1 : ℝ)) =
-        -((x r - x s : ℝ) : AddCircle (1 : ℝ)) := by
-      congr 1
-      ring
-    rw [heq, norm_neg]
-    exact h
-  have hSynth : B ≤ ∑ r, D r * ‖v r‖ ^ 2 := by
-    simpa only [B, T, D] using sharpSynthesis N (fun r => -x r) δ v hδ hflat hsmall hsepNeg
-  have hDv : ∑ r, D r * ‖v r‖ ^ 2 = L := by
-    apply Finset.sum_congr rfl
-    intro r _
-    simp only [v, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_pos (hw r)]
-    have hDne := (hD r).ne'
-    simp only [w]
-    field_simp
-  have hB : B ≤ L := hSynth.trans_eq hDv
-  have hconjS (r : ι) :
-      (∑ n ∈ Finset.range N, conj (a n) * btAddChar (n * (-x r))) =
-        conj (S r) := by
-    simp only [S, map_sum, map_mul]
-    apply Finset.sum_congr rfl
-    intro n _
-    rw [btAddChar_conj]
-    rw [show -(n * x r) = n * (-x r) by ring]
-  have hdual : (L : ℂ) = ∑ n ∈ Finset.range N, conj (a n) * T n := by
-    calc
-      (L : ℂ) = ∑ r, (w r : ℂ) * (S r * conj (S r)) := by
-        simp only [L]
-        push_cast
-        apply Finset.sum_congr rfl
-        intro r _
-        rw [Complex.mul_conj']
-      _ = ∑ r, v r * conj (S r) := by
-        apply Finset.sum_congr rfl
-        intro r _
-        simp only [v]
-        ring
-      _ = ∑ r, ∑ n ∈ Finset.range N,
-          conj (a n) * (v r * btAddChar (n * (-x r))) := by
-        apply Finset.sum_congr rfl
-        intro r _
-        rw [← hconjS r, Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro n _
-        ring
-      _ = ∑ n ∈ Finset.range N, conj (a n) * T n := by
-        simp only [T]
-        calc
-          (∑ r, ∑ n ∈ Finset.range N,
-              conj (a n) * (v r * btAddChar (n * -x r))) =
-              ∑ n ∈ Finset.range N, ∑ r,
-                conj (a n) * (v r * btAddChar (n * -x r)) := by
-            rw [Finset.sum_comm]
-          _ = ∑ n ∈ Finset.range N, conj (a n) *
-              ∑ r, v r * btAddChar (n * -x r) := by
-            apply Finset.sum_congr rfl
-            intro n _
-            rw [Finset.mul_sum]
-  have htriangle : L ≤ ∑ n ∈ Finset.range N, ‖a n‖ * ‖T n‖ := by
-    calc
-      L = ‖(L : ℂ)‖ := by
-        rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hL0]
-      _ = ‖∑ n ∈ Finset.range N, conj (a n) * T n‖ := by rw [← hdual]
-      _ ≤ ∑ n ∈ Finset.range N, ‖conj (a n) * T n‖ :=
-        norm_sum_le _ _
-      _ = ∑ n ∈ Finset.range N, ‖a n‖ * ‖T n‖ := by
-        apply Finset.sum_congr rfl
-        intro n _
-        rw [norm_mul, RCLike.norm_conj]
-  have htriangle0 : 0 ≤ ∑ n ∈ Finset.range N, ‖a n‖ * ‖T n‖ := by
-    positivity
-  have hsq : L ^ 2 ≤ A * B := by
-    calc
-      L ^ 2 ≤ (∑ n ∈ Finset.range N, ‖a n‖ * ‖T n‖) ^ 2 :=
-        pow_le_pow_left₀ hL0 htriangle 2
-      _ ≤ (∑ n ∈ Finset.range N, ‖a n‖ ^ 2) *
-          ∑ n ∈ Finset.range N, ‖T n‖ ^ 2 :=
-        Finset.sum_mul_sq_le_sq_mul_sq (Finset.range N) _ _
-      _ = A * B := by rfl
-  have hsq' : L ^ 2 ≤ A * L := hsq.trans (mul_le_mul_of_nonneg_left hB hA0)
-  have hLA : L ≤ A := by
-    by_cases hLzero : L = 0
-    · rw [hLzero]
-      exact hA0
-    · have hLpos : 0 < L := lt_of_le_of_ne hL0 (Ne.symm hLzero)
-      nlinarith
-  simpa only [L, w, D, S, A] using hLA
+  exact largeSieve_of_hilbert N x δ a hδ hsep one_pos
+    fun z => sharpHilbert x δ z hδ hflat hsmall hsep
 
 end SieveAnalysis
 
@@ -1103,7 +834,8 @@ private theorem torsionLargeSieve (M : Finset ℤ) (N : ℕ) (a : ℤ)
       have hxr : x r = x s :=
         (div_eq_div_iff (by exact_mod_cast (hq r).ne') (by exact_mod_cast (hq s).ne')).mpr heR
       exact hne (Subtype.ext ((hx r).trans (hxr ▸ (hx s).symm)))
-    refine le_trans ?_ (btFareySpacing _ _ _ _ ⌊Q⌋₊ (hq r) (hq s) (hb r) (hb s) (hqQ s) hcross)
+    refine le_trans ?_
+      (one_div_mul_le_norm_div_sub_div _ _ _ _ ⌊Q⌋₊ (hq r) (hq s) (hb r) (hb s) (hqQ s) hcross)
     have hqfr : (q r : ℝ) ≤ ⌊Q⌋₊ := by exact_mod_cast hqQ r
     have hfloor : (⌊Q⌋₊ : ℝ) ≤ Q := Nat.floor_le hQp.le
     apply one_div_le_one_div_of_le (mul_pos (by exact_mod_cast hq r)

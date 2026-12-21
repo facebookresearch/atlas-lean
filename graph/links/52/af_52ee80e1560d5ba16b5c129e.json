@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/level-annuities/annuity-immediate-zero-rate.md"}], "id": "af_52ee80e1560d5ba16b5c129e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.annuityImmediate_zero_rate"}}]}

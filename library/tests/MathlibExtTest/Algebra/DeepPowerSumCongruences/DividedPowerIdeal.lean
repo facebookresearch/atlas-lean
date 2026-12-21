@@ -38,12 +38,11 @@ example : ¬ IsDividedPowerIdeal (⊤ : Ideal (ZMod 2)) := by
   obtain ⟨c, _, hc⟩ := (isDividedPowerIdeal_iff_pow_prime_mem hA ⊤).mp h 1 (by simp)
   simp [show (2 : ZMod 2) = 0 by decide] at hc
 
--- In characteristic p the prime-power congruence gives equality of p-th powers.
-example {p : ℕ} [hp : Fact p.Prime] {A : Type*} [CommRing A] [CharP A p]
+-- In characteristic p the power congruence gives equality of p-th powers.
+example {p : ℕ} {A : Type*} [CommRing A] [CharP A p]
     {I : Ideal A} (hI : IsDividedPowerIdeal I) {x y : A} (hxy : x - y ∈ I) :
     x ^ p = y ^ p := by
-  obtain ⟨c, _, hc⟩ := (pow_sub_pow_mem_of_sub_mem
-    (fun _ => (CharP.isUnit_natCast_iff hp.out).mpr) hI hxy).1 1
+  obtain ⟨c, _, hc⟩ := (pow_sub_pow_mem_of_sub_mem (p := p) hI hxy).1 1
   simpa [CharP.cast_eq_zero A p, sub_eq_zero] using hc
 
 -- In ℤ/4ℤ the ideal (2) is square-zero. Since 2 annihilates the ideal, all even powers
@@ -59,9 +58,7 @@ example (x : ZMod 4) (n : ℕ) : (x + 2) ^ (2 * n) = x ^ (2 * n) := by
       obtain ⟨b, rfl⟩ := Ideal.mem_span_singleton'.mp ha
       exact ⟨0, I.zero_mem, by simp [pow_add, mul_pow, show (2 : ZMod 4) ^ 2 = 0 by decide]⟩
   have hxy : (x + 2) - x ∈ I := by simp [I]
-  have hA (k : ℕ) : ¬ 2 ∣ k → IsUnit (k : ZMod 4) :=
-    (ZMod.isUnit_natCast_iff_not_dvd_pow (d := 2) Nat.prime_two (by decide)).mpr
-  obtain ⟨c, hc, h⟩ := (pow_sub_pow_mem_of_sub_mem hA hI hxy).2 (2 * n)
+  obtain ⟨c, hc, h⟩ := (pow_sub_pow_mem_of_sub_mem (p := 2) hI hxy).2 (2 * n)
   obtain ⟨b, rfl⟩ := Ideal.mem_span_singleton'.mp hc
   apply sub_eq_zero.mp
   rw [h, Nat.cast_mul, Nat.cast_ofNat]

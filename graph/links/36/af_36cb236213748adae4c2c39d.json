@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-group-lower-horn-correction/lower-pass-zero.md"}], "id": "af_36cb236213748adae4c2c39d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.SimplicialGroupHorn.lowerPass_zero"}}]}

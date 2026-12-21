@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/0-cfa-control-flow-analysis/state-in-3.md"}], "id": "af_d7095c768852341480e6edbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.ZeroCFA.Reachable.stateIn"}}]}

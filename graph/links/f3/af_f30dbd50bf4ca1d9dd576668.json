@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/randomized-incremental-construction/dimension-le-iff.md"}], "id": "af_f30dbd50bf4ca1d9dd576668", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.ClarksonShor.ConfigurationSpace.dimension_le_iff"}}]}

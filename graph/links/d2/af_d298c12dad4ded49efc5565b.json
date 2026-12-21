@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/reciprocal-lattices-and-brillouin-zones/reciprocal-basis-matrix-eq-iff.md"}], "id": "af_d298c12dad4ded49efc5565b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.reciprocal_basisMatrix_eq_iff"}}]}

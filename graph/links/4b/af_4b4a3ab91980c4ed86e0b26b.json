@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/points-functor/points-functor-hom-ext.md"}], "id": "af_4b4a3ab91980c4ed86e0b26b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.HopfAlgebra.pointsFunctor_hom_ext"}}]}

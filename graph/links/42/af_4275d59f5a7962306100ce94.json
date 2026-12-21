@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/homotopy-and-derived-categories/dg-categories-and-dg-functors/dgcategory/dg-comp-eq-cast-deg-dg-comp.md"}], "id": "af_4275d59f5a7962306100ce94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.dgComp_eq_castDeg_dgComp"}}]}

@@ -15,3 +15,6 @@ The articles describe regular surface charts, their tangent vectors and tangent 
 - [Reading lengths from a pair of parameters](length-in-parameters.md)
 - [Unsigned area on one patch and across charts](unsigned-area.md)
 - [Fundamental forms, Theorema Egregium, and Gauss–Bonnet](fundamental-forms-and-gauss-bonnet/README.md)
+- [Squared speed in surface coordinates](surface-chart-squared-speed.md)
+- [A regular surface chart has a positive definite Gram matrix](regular-chart-gram-positive.md)
+- [Curve length in surface coordinates](surface-chart-curve-length.md)

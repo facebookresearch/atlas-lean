@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/global-behaviour-of-the-sir-model/sir-curve-components.md"}], "id": "af_2060656a447ef5ec69487aca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SIR.sirCurve_components"}}]}

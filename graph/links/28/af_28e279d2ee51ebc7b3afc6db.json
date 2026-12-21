@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/rate-law-second-aa-ode.md"}], "id": "af_28e279d2ee51ebc7b3afc6db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Kinetics.rateLaw_secondAA_ode"}}]}

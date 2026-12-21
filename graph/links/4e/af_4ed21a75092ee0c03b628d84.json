@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/z-algorithm/compute-z-time-le.md"}], "id": "af_4ed21a75092ee0c03b628d84", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.computeZ_time_le"}}]}

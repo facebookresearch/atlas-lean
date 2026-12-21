@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/chinese-wall-policy/sanitized-information-and-the-chinese-wall-star-property.md"}], "id": "af_baf17348d4e879a220c598a6", "object": [{"location": {"declaration": "Cslib.Security.AccessControl.ChineseWall.WritePermitted"}}]}

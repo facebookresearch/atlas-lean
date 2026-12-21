@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/competitive-exclusion-of-viral-variants/state-space.md"}], "id": "af_7271fd869cd5a813b37ca9f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SIRSCompetitiveExclusionWanted.stateSpace"}}]}

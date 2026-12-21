@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/metrized-line-operation-models/tensor-metric.md"}], "id": "af_98f0feccb37074574bd4c2e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MetrizedLineOperationModels.TensorMetric"}}]}

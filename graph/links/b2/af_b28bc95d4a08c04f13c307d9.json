@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/paging-and-k-server/opt-cost-uniform-le-furthest.md"}], "id": "af_b28bc95d4a08c04f13c307d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.KServer.optCost_uniform_le_furthest"}}]}

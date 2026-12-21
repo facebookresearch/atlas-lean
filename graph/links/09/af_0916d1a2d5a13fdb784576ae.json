@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/binary-biproducts/comp-lift.md"}], "id": "af_0916d1a2d5a13fdb784576ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.biprod.comp_lift"}}]}

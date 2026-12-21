@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/cod-restrict/norm-cod-restrict-apply-le.md"}], "id": "af_8225708763509be40f0c5298", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.norm_codRestrict_apply_le"}}]}

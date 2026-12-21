@@ -38,7 +38,6 @@ hypotheses.
 - `item1_meanfield_lower_bound` : the mean-field lower bound for `θ`
 - `pc_le_tildePc` : `p_c ≤ p̃_c`
 - `tildePc_le_pc` : `p̃_c ≤ p_c`
-- `bc_eq` : `p_c = p̃_c`
 
 ## iii. Table of contents
 
@@ -226,12 +225,6 @@ lemma tildePc_le_pc
   have hmem : t ∈ subcriticalSet d := ⟨ht1, hzero t ht ht1⟩
   have hbdd : BddAbove (subcriticalSet d) := ⟨1, fun x hx => hx.1⟩
   exact le_csSup hbdd hmem
-
-lemma bc_eq
-    (hpos : ∀ t : ℝ≥0, tildePc d < t → ∀ ht : t ≤ 1, 0 < theta d t ht)
-    (hzero : ∀ t ∈ tildePcSet d, ∀ ht : t ≤ 1, theta d t ht = 0) :
-    pc d = tildePc d :=
-  le_antisymm (pc_le_tildePc hpos) (tildePc_le_pc hzero)
 
 end Sharpness
 

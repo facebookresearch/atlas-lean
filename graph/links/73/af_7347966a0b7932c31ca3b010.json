@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/gram-profile-vectors-for-dna-storage/arc.md"}], "id": "af_7347966a0b7932c31ca3b010", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.ProfileVectorsDeBruijn.Arc"}}]}

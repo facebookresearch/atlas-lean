@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-load-balancing/load-nonneg.md"}], "id": "af_8b8ddd02586f44e5b9554770", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LoadBalancing.load_nonneg"}}]}

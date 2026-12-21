@@ -5,7 +5,7 @@ $4N$, with $u$ as for the [theta series](../../modular-forms-q-series/rankin-met
 let $H$ be its Hilbert class field, $J$ the Jacobian of $X_0(N)$, and $x$ a
 [Heegner point of discriminant $D$](galois-and-atkin-lehner-action-on-heegner-points.md). Let $c \in J(H)$ be the class of
 $(x) - (\infty)$, let $\sigma \in \operatorname{Gal}(H/K)$ correspond to the ideal class $\mathcal{A}$, and let
-$\langle \cdot, \cdot \rangle$ be the [Néron–Tate height pairing](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
+$\langle \cdot, \cdot \rangle$ be the [Néron–Tate height pairing](../../../AlgebraicGeometry/abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md)
 on $J$ over $H$. Then
 
 $$
@@ -27,12 +27,13 @@ continued to $s = 1$.
 ## Depends on
 
 - [Galois and Atkin–Lehner action on Heegner points](galois-and-atkin-lehner-action-on-heegner-points.md), for the Heegner points and the action of $\operatorname{Gal}(H/K)$
-- [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
-- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for the $T_m$
+- [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md)
+- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for the $T_m$
 - [Rankin $L$-series of a newform and an ideal class](../../modular-forms-q-series/rankin-method-and-holomorphic-projection/rankin-l-series-of-a-newform-and-an-ideal-class.md)
-- [Petersson pairing of cusp forms for Γ₀(N)](../../modular-forms-q-series/modular-forms/petersson-inner-product/petersson.md)
+- [Petersson pairing of cusp forms for Γ₀(N)](../../modular-forms-q-series/modular-forms/petersson-inner-product-and-l-functions/petersson-inner-product/petersson.md)
 - [Continuation, functional equation and central vanishing of the Rankin $L$-series](../../modular-forms-q-series/rankin-method-and-holomorphic-projection/continuation-and-central-vanishing-of-rankin-l-series.md), for $L'_{\mathcal{A}}(f, 1)$
 - [Primitive forms of type (k, ε) on Γ₀(N)](../../algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-rankin-bound/primitive-forms-of-type-k-epsilon.md), with $k = 2$ and $\varepsilon = 1$, for the newforms
+- [Theta series of an ideal class](../../modular-forms-q-series/rankin-method-and-holomorphic-projection/theta-series-of-an-ideal-class.md)
 
 ## Proof depends on
 

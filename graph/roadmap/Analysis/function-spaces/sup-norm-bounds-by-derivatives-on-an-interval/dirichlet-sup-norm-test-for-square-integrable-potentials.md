@@ -9,7 +9,7 @@ Consequently, for $q\in L^2(0,1)$, multiplication $M_qf=qf$ has relative **opera
 ## Depends on
 
 - [Completeness of Sobolev spaces on open domains](../sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md): here $H^2=W^{2,2}$ on the interval. In one dimension $f$ and $f^\prime$ have absolutely continuous representatives on the closed unit interval, and $f^{\prime\prime}$ is their square-integrable weak second derivative.
-- [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../partial-differential-equations/weak-solutions-of-elliptic-equations/weak-h10.md): the Dirichlet conditions are zero value traces at both ends, not restrictions on $f^\prime$. Apply the interval representative description to the real and imaginary parts.
+- [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/weak-h10.md): the Dirichlet conditions are zero value traces at both ends, not restrictions on $f^\prime$. Apply the interval representative description to the real and imaginary parts.
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): all integral norms are with respect to Lebesgue measure; no essential bound is required on the multiplier.
 
 ## Proof depends on

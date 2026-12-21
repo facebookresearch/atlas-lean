@@ -510,8 +510,7 @@ def article_manifest() -> set[str]:
     else:
         import sync_wiki
 
-    files = {links: sync_wiki.read_rows(links.read_text(encoding="utf-8"))
-             for links in sorted((BLUEPRINT / "links").glob("*.jsonl"))}
+    files = link_rows(sync_wiki)
     problems = sync_wiki.credit_problems(files) + sync_wiki.pageless_rows(files)
     if problems:
         raise ValueError(f"{len(problems)} annotation problems, so no article manifest: " + "; ".join(problems[:20]))
@@ -537,6 +536,13 @@ def article_manifest() -> set[str]:
     return names
 
 
+def link_rows(sync_wiki) -> dict[Path, list[dict]]:
+    """The rows of BLUEPRINT/links/ by the file each is in, as *sync_wiki* reads its links folder: in either layout
+    (scripts/graph/fragments.py), each row in the legacy form."""
+    with sync_wiki.relocated(vault=BLUEPRINT):
+        return sync_wiki.read_annotations()
+
+
 def article_aliases() -> dict[str, str]:
     """The declarations the wiki's rows list as duplicates (`sync_wiki.duplicate_names`), each with the declaration
     its row credits: the same result stated again, with no page of its own, so that a use of one is a use of that
@@ -553,8 +559,7 @@ def article_aliases() -> dict[str, str]:
     else:
         import sync_wiki
 
-    aliases, problems = sync_wiki.listed_duplicates({links: sync_wiki.read_rows(links.read_text(encoding="utf-8"))
-                                                     for links in sorted((BLUEPRINT / "links").glob("*.jsonl"))})
+    aliases, problems = sync_wiki.listed_duplicates(link_rows(sync_wiki))
     if problems:
         raise ValueError(f"{len(problems)} duplicates lists to fix, so no article manifest: "
                          + "; ".join(problems[:20]))
@@ -640,7 +645,7 @@ def lean_index():
     """The Lean index of the project's sources, as lean-facts reads it."""
     from autoform_cli.lean import index_project
 
-    return index_project(BLUEPRINT.parent, exclude_roots=("v1", "autoform"))
+    return index_project(BLUEPRINT.parent, exclude_roots=("autoform",))
 
 
 def expression_uses(row: dict | None, statement: bool) -> list[str]:
@@ -973,9 +978,16 @@ def main() -> int:
     except graph_folder.FolderError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
+    if __package__:
+        from . import sync_wiki
+    else:
+        import sync_wiki
+
     try:
-        manifest = article_manifest()
-        listed = article_aliases()
+        # The rows are read once for both (sync_wiki.one_read).
+        with sync_wiki.one_read():
+            manifest = article_manifest()
+            listed = article_aliases()
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

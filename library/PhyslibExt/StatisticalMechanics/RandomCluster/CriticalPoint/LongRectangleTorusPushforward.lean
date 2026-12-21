@@ -443,11 +443,6 @@ lemma torusPlanarPullback_translate
   intro z _hz
   exact (torusReduceSite_add L z t).symm
 
-lemma measurable_torusAmbientTranslateConfig
-    (L : ℕ) [Fact (2 < L)] (t : Site 2) :
-    Measurable (torusAmbientTranslateConfig L t) :=
-  measurable_of_finite _
-
 lemma torusAmbientFKWeight_translate
     (L : ℕ) [Fact (2 < L)] (t : Site 2)
     (p q : ℝ) (omega : TorusAmbientConfig L) :
@@ -477,11 +472,10 @@ lemma torusAmbientTranslateConfig_measurePreserving
     MeasurePreserving (torusAmbientTranslateConfig L t)
       (torusAmbientMeasure L hp hp1 hq)
       (torusAmbientMeasure L hp hp1 hq) := by
-  refine ⟨measurable_torusAmbientTranslateConfig L t, ?_⟩
+  refine ⟨measurable_of_finite _, ?_⟩
   apply Measure.ext_of_singleton
   intro omega
-  rw [Measure.map_apply (measurable_torusAmbientTranslateConfig L t)
-    (measurableSet_singleton omega)]
+  rw [Measure.map_apply (measurable_of_finite _) (measurableSet_singleton omega)]
   have hpre : torusAmbientTranslateConfig L t ⁻¹' {omega} =
       {(torusAmbientTranslateConfigEquiv L t).symm omega} := by
     ext eta
@@ -527,8 +521,7 @@ lemma torusPlanarPushforward_shiftInvariant_of_torus
     funext omega
     exact (torusPlanarPullback_translate L t omega).symm
   rw [hcomp]
-  rw [← Measure.map_map (measurable_torusPlanarPullback L)
-    (measurable_torusAmbientTranslateConfig L t)]
+  rw [← Measure.map_map (measurable_torusPlanarPullback L) (measurable_of_finite _)]
   rw [hshift.map_eq]
 
 lemma torusPlanarPushforward_allShiftInvariant_of_torus

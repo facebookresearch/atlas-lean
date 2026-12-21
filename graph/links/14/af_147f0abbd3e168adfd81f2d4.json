@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/best-m-term-approximation/norm-sub-sum-inner-smul-sq.md"}], "id": "af_147f0abbd3e168adfd81f2d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BestMTermApproximation.norm_sub_sum_inner_smul_sq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/peaks-in-set-partitions/sum-partition-words-snoc.md"}], "id": "af_a905d69c15989d1540f9c3ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.symmetricPeaks_derivative_generatingFunction.sum_partitionWords_snoc"}}]}
