@@ -24,3 +24,5 @@ Order topologies and order-closed topologies on ordered sets: the intermediate v
 - [The open embedding of the real line into the extended real line](the-open-embedding-of-the-real-line-into-the-ext/README.md)
 - [Closed real unit interval](closed-real-unit-interval/README.md)
 - [Hemicontinuity of set-valued maps](hemicontinuity-of-set-valued-maps/README.md)
+- [Strictly ordered limits give an eventual strict inequality](eventually-lt.md)
+- [Convergence of an order-reversing map to a greatest lower bound](tendsto-at-top-is-glb.md)
