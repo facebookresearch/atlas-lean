@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # A distinct-count test for reused flat supports
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.2, Definition 6.9 and flat sources, pp. 173–174; §7.3.1, multiple samples, pp. 225–227. Vadhan defines flat sources and analyzes products of independent sample laws. Here the hidden support itself is held fixed across draws, which changes the unconditional transcript law even though each coordinate is uniform. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.2, Definition 6.9 and flat sources, pp. 173–174; §7.3.1, multiple samples, pp. 225–227. Vadhan defines flat sources and analyzes products of independent sample laws. Here the hidden support itself is held fixed across draws, which can change the unconditional transcript law even though each coordinate is uniform. -/
 
 open MathlibExt.Probability.ReusedFlatSupportTest Finset
 namespace ReusedFlatSupportTestTest
