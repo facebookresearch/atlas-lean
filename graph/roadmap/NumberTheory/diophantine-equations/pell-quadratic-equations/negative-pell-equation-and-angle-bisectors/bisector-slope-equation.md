@@ -1,12 +1,10 @@
 # Angle bisectors satisfy the bisector equation
 
-Let $a, b, c$ be real numbers with
-$|a| \ne |b|$ and $c \ne 0$, and suppose that the lines $y = cx$ and $y = -c^{-1} x$ both bisect
-the angles between the lines $y = ax$ and $y = bx$, that is,
+Let $a, b, c$ be real numbers such that
+the line $y = cx$ bisects the angles between $y = ax$ and $y = bx$, that is,
 
 $$
-\frac{|a - c|}{\sqrt{a^2 + 1}} = \frac{|b - c|}{\sqrt{b^2 + 1}} \quad\text{and}\quad
-\frac{|a + c^{-1}|}{\sqrt{a^2 + 1}} = \frac{|b + c^{-1}|}{\sqrt{b^2 + 1}}.
+\frac{|a - c|}{\sqrt{a^2 + 1}} = \frac{|b - c|}{\sqrt{b^2 + 1}}.
 $$
 
 Then $(a - c)^2 (b^2 + 1) = (b - c)^2 (a^2 + 1)$.
@@ -16,4 +14,4 @@ is equidistant from both lines, that is, when $|a - s| / \sqrt{a^2 + 1} = |b - s
 
 ## Sources
 
-- Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 1(a).
+- Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 1(a), stated there for $|a| \ne |b|$, $c \ne 0$ and both bisectors $y = cx$ and $y = -c^{-1}x$; the statement under the first bisector equation alone is derived here.
