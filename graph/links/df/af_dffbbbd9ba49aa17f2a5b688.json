@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/topological-data-analysis/simplicial-complexes-from-point-clouds/mem-rips-complex-iff-is-clique.md"}], "id": "af_dffbbbd9ba49aa17f2a5b688", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.TDA.mem_ripsComplex_iff_isClique"}}]}

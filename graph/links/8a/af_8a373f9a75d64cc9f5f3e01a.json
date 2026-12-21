@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/the-complete-randomization-assignment-law/factorial-designs/cell-assignment.md"}], "id": "af_8a373f9a75d64cc9f5f3e01a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Experiment.cellAssignment"}}]}

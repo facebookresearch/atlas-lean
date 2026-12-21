@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/comma-sequences/comma-succ-overline-iff.md"}], "id": "af_b7b09ab36fb6c4edbd60bef9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.commaSucc_overline_iff"}}]}

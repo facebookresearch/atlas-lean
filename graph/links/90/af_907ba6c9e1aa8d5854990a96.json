@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/kitaev-s-geometric-lemma/kitaev-geometric-eigenvalue-ge.md"}], "id": "af_907ba6c9e1aa8d5854990a96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.KitaevGeometricLemma.kitaev_geometric_eigenvalue_ge"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/iteration/half-lt-up-prob-of-half-lt-cost.md"}], "id": "af_f74526cc6abde8909e4f3a24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KahnKalai.half_lt_upProb_of_half_lt_cost"}}]}

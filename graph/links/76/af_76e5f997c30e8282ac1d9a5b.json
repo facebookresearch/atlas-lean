@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/specific-security-experiments-as-instances-of-th/lamport.md"}], "id": "af_76e5f997c30e8282ac1d9a5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.Migration.lamport"}}]}

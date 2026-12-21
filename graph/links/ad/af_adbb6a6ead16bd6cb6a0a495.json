@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/units-of-a-lattice-in-square-and-hexagonal-latti/hexagonal-2.md"}], "id": "af_adbb6a6ead16bd6cb6a0a495", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.hexagonal_ω₁"}}]}

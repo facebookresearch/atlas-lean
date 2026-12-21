@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/normed-groups-and-fields/direct-limit/of-clm-apply.md"}], "id": "af_0db84e8be345dc34f3dfd29a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectLimit.Module.ofCLM_apply"}}]}

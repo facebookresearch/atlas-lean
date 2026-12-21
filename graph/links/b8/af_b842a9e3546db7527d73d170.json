@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/bilinear-maps/sum-neg-one-pow-card-smul-eq-zero.md"}], "id": "af_b842a9e3546db7527d73d170", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddMonoidHom.sum_neg_one_pow_card_smul_eq_zero"}}]}

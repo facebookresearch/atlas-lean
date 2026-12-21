@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/wealth-and-income-distribution/moment-spectral-radius.md"}], "id": "af_9e68e82ed27b2d7b1bc73ba2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.MarkovMultiplicativeProcessWithResetWanted.momentSpectralRadius"}}]}

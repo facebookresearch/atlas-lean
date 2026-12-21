@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/k-fold-adaptive-composition-and-group-privacy/is-dp-group-privacy.md"}], "id": "af_8fefd426ddbcc6e171c8f69d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.DifferentialPrivacy.isDP_groupPrivacy"}}]}

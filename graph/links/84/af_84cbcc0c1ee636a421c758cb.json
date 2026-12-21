@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/duffing-exact-multiplicity/is-integral-curve.md"}], "id": "af_84cbcc0c1ee636a421c758cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ODE.DuffingPeriodicSolution.isIntegralCurve"}}]}

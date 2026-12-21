@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/scholz-brauer-conjecture/addition-chain-length.md"}], "id": "af_96fa6b27d0b36308473d75c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ScholzBrauerConjectureWanted.additionChainLength"}}]}

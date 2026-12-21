@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/realization-theory/siso-bridge-for-state-space-coefficients/of-siso-field.md"}], "id": "af_988f95d0177b064c8c22a2dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.StateSpaceCoeffs.ofSISO_field"}}]}

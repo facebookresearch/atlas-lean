@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/random-matrices/diagonal-gaussian-spacing/diagonal-gap.md"}], "id": "af_18b5dc9c5446449bfa5ef497", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.DiagonalGaussian.diagonalGap"}}]}

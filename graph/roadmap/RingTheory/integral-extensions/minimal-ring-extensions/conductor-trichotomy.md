@@ -18,14 +18,14 @@ constants in $k[T]/(T^2)$.
 
 ## Depends on
 
-- [Maximal ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
+- [Maximal ideal of a commutative ring](../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
 - [Minimal extension of commutative rings](minimal.md)
 - [Conductor ideal of a subalgebra](../../dedekind-domains/conductor-ideal/conductor-ideal.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../commutative-rings/maximal-ideal-field.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../commutative-rings/ideals-and-ideal-operations/maximal-ideal-field.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Proof depends on

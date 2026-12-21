@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/the-star-forall-system-f-fragment-inside-pure-f/from-system-f-ty-rename-succ.md"}], "id": "af_9819d633b268bd9605976c40", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Tm.fromSystemF_tyRename_succ"}}]}

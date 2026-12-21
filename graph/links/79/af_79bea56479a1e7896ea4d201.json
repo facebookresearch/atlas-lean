@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/continuous-integral-positive-apply-one.md"}], "id": "af_79bea56479a1e7896ea4d201", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.continuousIntegralPositive_apply_one"}}]}

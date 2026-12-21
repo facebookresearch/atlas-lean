@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/phasor-laws-of-resistors-inductors-and-capacitor/phasor-element-laws.md"}], "id": "af_9252012ab2d0912c691b1a88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.PhasorElementLaws.phasor_element_laws"}}]}

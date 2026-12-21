@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/ordered-label-refinements/traceback.md"}], "id": "af_975f077d3aa4f98431739e88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LabelSetAlignment.traceback"}}]}

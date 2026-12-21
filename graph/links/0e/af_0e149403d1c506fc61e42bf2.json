@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/wicksell-kibble-ratio-distribution/joint-pdf.md"}], "id": "af_0e149403d1c506fc61e42bf2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.WicksellKibble.jointPDF"}}]}

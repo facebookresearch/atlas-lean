@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/opt-welfare-le-sqrt-card-mul-greedy-welf.md"}], "id": "af_46cd633bbfabe6a703a47e63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GameTheory.SingleMinded.optWelfare_le_sqrt_card_mul_greedyWelfare"}}]}
