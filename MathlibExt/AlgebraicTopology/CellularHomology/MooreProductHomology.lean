@@ -321,7 +321,8 @@ private lemma disk_cycle_zero (hm : 0 < m) (x : term ℤ 2)
   erw [e] at hx; change M * x = 0 at hx
   exact (mul_eq_zero.mp hx).resolve_left (by omega)
 
-/-- **Degree-three torsion in the product of two Moore complexes is not a product of cycles.**
+/-- **Degree-three torsion in the product of two Moore complexes with cells in degrees $0,1,2$
+is not a product of cycles.**
 For the integral three-cell Moore complexes of positive attaching degrees $m,n$, every
 homogeneous pure tensor of cycles of total degree three is already zero as a chain. If
 $\gcd(m,n)>1$, the degree-three class represented by $(m/\gcd(m,n),n/\gcd(m,n))$ in the two
