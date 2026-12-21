@@ -28,8 +28,7 @@ variable {J : Type*} [Fintype J] [DecidableEq J]
 
 /-- **Common run floor for two sticky-channel inputs.** Fix the same ordered run
 symbols with different neighboring symbols, and represent each input by its positive
-length at every run. Duplicating symbols within runs never changes that run sequence.
-A report common to both length vectors must meet the larger length in every position.
+length at every run. `floorRun x y i` is the larger of the two lengths at run $i$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.1–5.3, pp. 132–133. Vadhan defines words and Hamming decoding at fixed
