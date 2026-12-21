@@ -5,6 +5,7 @@ In a commutative ring of prime characteristic $p$, raising elements to the $p$th
 ## The power map
 
 - [The Frobenius power endomorphism](power-endomorphism.md)
+- [The $p$th power of a sum of commuting elements in characteristic $p$](prime-power-of-a-sum-of-commuting-elements.md)
 - [Taking a Frobenius power term by term in a finite sum](finite-sums.md)
 - [Adding iteration indices composes the Frobenius endomorphisms](composition.md)
 
