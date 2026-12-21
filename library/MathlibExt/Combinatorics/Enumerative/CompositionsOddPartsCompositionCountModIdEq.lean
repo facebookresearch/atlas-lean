@@ -13,7 +13,7 @@ public import MathlibExt.Combinatorics.Enumerative.CompositionsOddParts
 import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
-import MathlibExt.Combinatorics.Enumerative.CircularCompositionGeneratingFunction
+public import MathlibExt.Combinatorics.Enumerative.CircularCompositionGeneratingFunction
 import MathlibExt.Combinatorics.Enumerative.CompositionsOddPartsCompositionCountModOddEq
 
 /-!
@@ -96,7 +96,13 @@ private theorem id_count_eq_power_sum {m q n : ℕ} (hq : q < m) :
   simpa only [← pow_mul, ← pow_add] using h
 
 -- The circular count, through the pointed series `x j'(x)`.
-private theorem id_circular_eq_power_sum {m q n : ℕ} (hq : q < m) (hn : 0 < n) :
+/-- The circular count with `ν(a) = a` colors for a part `a`, as a sum of power
+coefficients: for `q < m` and `n ≥ 1`, `c(ℕ_[ν], m, q; n)` equals the sum over `j ≤ n` of
+`n / (q + m j)` times the coefficient of `xⁿ` in `j^ν(x)^{q + m j}` (a term with `q + m j = 0`
+is zero, as division by zero gives zero).
+
+Derived here as a step toward `compositionCountMod_id_eq`. -/
+theorem id_circular_eq_power_sum {m q n : ℕ} (hq : q < m) (hn : 0 < n) :
     (circularCompositionCountMod id m q n : ℚ) =
       ∑ j ∈ Finset.range (n + 1),
         (n : ℚ) / (q + m * j : ℕ) * coeff n (partSeries id ^ (q + m * j)) := by
