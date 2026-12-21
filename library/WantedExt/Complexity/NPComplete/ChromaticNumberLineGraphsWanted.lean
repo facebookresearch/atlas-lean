@@ -84,11 +84,6 @@ noncomputable def chromaticNumberLineGraphsDec :
   | some i => decide (WellFormed i ∧ GraphColoringFeasible i)
   | none => false
 
-/-- **CHROMATIC NUMBER belongs to NP for line graphs.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted chromaticNumberLineGraphs_mem_NP :
-    chromaticNumberLineGraphsDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to CHROMATIC NUMBER for line graphs.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 
