@@ -38,7 +38,7 @@ The parameter is held fixed as the degree varies; the threshold may depend on th
 
 - The Filaseta–Lam theorem, as recalled on p. 519, gives irreducibility over $\mathbb Q$ for all sufficiently large degrees once $\alpha$ is fixed.
 - For $\alpha=\lambda/\mu$ in lowest terms with $\mu>0$, the p. 523 normalization is the monic integer polynomial $f(X)=\mu^n n! L_n^{(\alpha)}(-X/\mu)=\sum_{j=0}^n\binom nj c_jX^j$, where $c_j=\prod_{k=j+1}^n(k\mu+\lambda)$; the change of variable preserves the splitting field.
-- The prime-in-progression argument on pp. 523–524 and the [Valuation of a finite product](../../../../../NumberTheory/p-adic-numbers/padic-val-rat-finset-prod.md) give, for large $n$, a prime $n/2<p<n-2$ with $v_p(c_0)=1$, $v_p(c_j)\ge1$ for $1\le j\le n-p$, and $v_p(c_p)=0$.
+- The prime-in-progression argument on pp. 523–524 and the [Valuation of a finite product](../../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/padic-val-rat-finset-prod.md) give, for large $n$, a prime $n/2<p<n-2$ with $v_p(c_0)=1$, $v_p(c_j)\ge1$ for $1\le j\le n-p$, and $v_p(c_p)=0$.
 - Lemma 3.1 (p. 523) uses these valuations in the binomial expansion of the irreducible $f$ to obtain a Newton polygon edge of slope $-1/p$, so $p$ divides the Newton index (the least common multiple of the reduced slope denominators over nonarchimedean places and linear changes of variable).
 - Theorem 2.2 (p. 522) gives $A_n\subseteq G_n$ from this prime divisor of the Newton index, and the square class of the discriminant then decides whether the root action contains an odd permutation.
 
