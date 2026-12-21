@@ -14,6 +14,9 @@ Fulek and Pach’s Lemma 2 (not read; unverified) in [*Thrackles: An Improved Up
 - [The final 1/288 face-charge transfer](third-face-charge.md)
 - [Final face charges in the thrackle edge bound](final-face-charge.md)
 - [Euler’s inequality for the parity embedding](projective-plane-euler-inequality.md)
+- [Separating circles have zero mod-two class in the projective plane](projective-plane-circles-and-mod-two-class.md) — Characterize the zero class by separation and show that a circle with an annular neighborhood has class zero.
+- [Facial walks have zero mod-two homology class](facial-walks-have-zero-mod-two-class.md) — Read a facial walk from a boundary circle of a regular neighborhood, without assuming that the walk is a cycle or that the face is a disk.
+- [The mod-two class of a closed walk detects its length parity](closed-walk-parity-and-mod-two-class.md) — Extend the parity rule for simple cycles to walks that may repeat vertices or edges.
 
 ## Earlier steps used in the proof
 
