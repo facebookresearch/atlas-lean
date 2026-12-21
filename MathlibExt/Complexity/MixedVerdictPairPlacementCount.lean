@@ -30,7 +30,6 @@ verdicts. Defined here. -/
 abbrev Layout (m : Nat) := Finset (Fin m) × Finset (Fin m)
 
 /-- **A mixed pair has exactly one positive slot.**
-The orientation of its positive slot can vary independently at each mixed pair.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.4.1, repetition and error reduction, pp. 121–123,
