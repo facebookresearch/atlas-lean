@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reduced-free/reduced-free-tensor-obj-map.md"}], "id": "af_faee6b32d8e9920ec1c45d4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.reducedFreeTensor_obj_map"}}]}

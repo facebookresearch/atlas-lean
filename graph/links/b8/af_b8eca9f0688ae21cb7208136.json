@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/rna-and-protein-structure-combinatorics/arc-mean.md"}], "id": "af_b8eca9f0688ae21cb7208136", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.TopologicalRNAStructures.arcMean"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/ear-contraction/singleton-corner-balance.md"}], "id": "af_9c1fa0b6376a2761b89dad0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.singleton_cornerBalance"}}]}

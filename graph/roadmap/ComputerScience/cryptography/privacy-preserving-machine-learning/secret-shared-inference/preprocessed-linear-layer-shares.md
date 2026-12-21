@@ -10,16 +10,15 @@ $$
 
 ## Depends on
 
+
 - [Homomorphic encryption scheme](../../public-key/homomorphic-encryption/scheme.md)
 - [Additive $n$-out-of-$n$ secret sharing](../../signatures-and-protocols/secure-multiparty-computation/secret-sharing-schemes/additive-secret-sharing.md)
+- [Affine evaluation on encrypted vectors](affine-evaluation-on-encrypted-vectors.md)
 
 ## Proof depends on
 
-None.
 
-## Expansion
-
-A definition of the preprocessing and online linear step and its algebraic output. Not ready: the expansion must add a page for linearly homomorphic public-key encryption on $R^n$ with the affine evaluation $c\mapsto\mathrm{Eval}(pk,c,M,s)$ and its decryption condition. Privacy of the step is not claimed here; Delphi's full protocol is shown to be a [secure inference protocol](../inference-security-models/secure-inference-functionality.md) in its Theorem 4.3, assuming garbled circuits, linearly homomorphic encryption and secure Beaver triple generation and multiplication, by the hybrid argument of Appendix B; Appendix A states the security properties of the building blocks (garbled circuits, and semantic security and function privacy of the encryption).
+- [Reconstruction of preprocessed linear-layer shares](linear-layer-share-reconstruction.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/algebraic-operations/of-tensor.md"}], "id": "af_6f61426faeeb161e4925da69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.AlgebraicTensorProduct.ofTensor"}}]}

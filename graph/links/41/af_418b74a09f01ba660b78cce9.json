@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/two-groups-model-and-local-false-discovery-rates/integrable-mixture-density.md"}], "id": "af_418b74a09f01ba660b78cce9", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.TwoGroupsTesting.TwoGroupsModel.integrable_mixtureDensity"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hypothesis-testing-characterization-of-different/rr-kfold-tradeoff-le.md"}], "id": "af_42b6e9a545aa826fe3b3e298", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.HypothesisTesting.rrKfold_tradeoff_le"}}]}

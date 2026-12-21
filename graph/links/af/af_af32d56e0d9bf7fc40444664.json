@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/beam-modes-simply-supported-mode-and-clamped-fre/is-least-cantilever-root.md"}], "id": "af_af32d56e0d9bf7fc40444664", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BeamModes.isLeast_cantileverRoot"}}]}

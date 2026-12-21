@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/lattice-of-stable-matchings/exists-stable-forall-not-lt.md"}], "id": "af_65386c1818ac410b20e6a7c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.StableMatchingLattice.exists_stable_forall_not_lt"}}]}

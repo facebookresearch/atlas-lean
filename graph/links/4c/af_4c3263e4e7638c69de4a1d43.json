@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/simplicial-bar-resolutions-of-a-comonad/resolution-bar.md"}], "id": "af_4c3263e4e7638c69de4a1d43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.resolutionBar"}}]}

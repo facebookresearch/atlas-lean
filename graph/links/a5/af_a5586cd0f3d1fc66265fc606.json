@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/moreau-decomposition.md"}], "id": "af_a5586cd0f3d1fc66265fc606", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.MoreauDecomposition.moreau_decomposition"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/strategy-proofness-on-single-peaked-domains/lt-peak.md"}], "id": "af_ada2457d32ae86f703cb2500", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.OrdinalSinglePeaked.lt_peak"}}]}

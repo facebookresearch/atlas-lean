@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/remembered-length/remembered-length-instance.md"}], "id": "af_8654d449e19b0e7ead543ff5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.RememberedLength.RememberedLengthInstance"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoidal-functors-and-transport/monoidal-functor/app-tensor-comp-of-conjugate-equiv.md"}], "id": "af_a608a9808104e624ec6c0186", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.app_tensor_comp_δ_of_conjugateEquiv"}}]}

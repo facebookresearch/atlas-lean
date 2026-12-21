@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/second-order-propositions-of-classical-linear-lo/occurs-free.md"}], "id": "af_28a7b6fb25ee025957797e45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.CLL.SecondOrder.SOProposition.occursFree"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/declassification/low-event-2.md"}], "id": "af_d747c5ee47a7db42f3ea7eb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.LowEventKnowledge.LowEvent"}}]}

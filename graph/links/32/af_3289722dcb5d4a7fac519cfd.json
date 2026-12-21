@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-kernel-duhamel-integral/heat-duhamel-zero-time.md"}], "id": "af_3289722dcb5d4a7fac519cfd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.HeatKernel.heatDuhamel_zero_time"}}]}

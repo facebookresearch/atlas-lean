@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/disk-attachment-neighborhood/neighborhood.md"}], "id": "af_b4907e2ee7fcb2e6c7007609", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.DiskAttachment.neighborhood"}}]}

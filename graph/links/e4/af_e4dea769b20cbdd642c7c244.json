@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/rooted-extensions-in-finite-directed-graphs/random-subset-law-real-eq-sum-prod.md"}], "id": "af_e4dea769b20cbdd642c7c244", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RootedExtension.randomSubsetLaw_real_eq_sum_prod"}}]}

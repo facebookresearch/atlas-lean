@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/soundness-of-the-propositional-sequent-calculus/sound.md"}], "id": "af_43043e2218c9d2cd03ef9fbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.LKSoundness.Deriv.sound"}}]}

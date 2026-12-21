@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/oeis-a000224/odd-prime-criterion-holds.md"}], "id": "af_5076bd28bc10f0c65b2db5a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA000224Wanted.oddPrimeCriterion_holds"}}]}

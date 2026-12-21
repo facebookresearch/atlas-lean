@@ -1,6 +1,6 @@
 # Selection duality
 
-For every real $\sigma$, every natural number $n$ and every real $x$, the [Wright–Fisher generator with genic selection](../wright-fisher-diffusion/generator.md) maps $y \mapsto (1 - y)^n$ to
+For every real $\sigma$, every natural number $n$ and every real $x$, the [Wright–Fisher generator with genic selection](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator.md) maps $y \mapsto (1 - y)^n$ to
 
 $$\binom{n}{2}\bigl((1 - x)^{n-1} - (1 - x)^n\bigr) + n\sigma\bigl((1 - x)^{n+1} - (1 - x)^n\bigr),$$
 

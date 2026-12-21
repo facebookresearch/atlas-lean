@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/four-corner-driver-routings/cost-matrix.md"}], "id": "af_bc037c7a2743ea90c6a9a03c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CornerRouting.cost_matrix"}}]}

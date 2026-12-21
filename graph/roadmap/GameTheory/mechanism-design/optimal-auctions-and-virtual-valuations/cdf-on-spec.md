@@ -1,6 +1,6 @@
 # The six conditions for one buyer
 
-Let `ν` be a probability law of a buyer of kind `k`, and
+Let `ν` be the law of a buyer of kind `k`, and
 let `0 ≤ r < s` with every finite top of `k` below `r` or at least `s`. Then `G = k.cdfOn r` and
 `g = k.cdfOn' r` satisfy the six conditions of `anonymousReserveRevenue_le_of_revenue_monotone`: `G`
 is continuous on `[r, s]`; `G` has derivative `g x` at every `x ∈ (r, s)`; `x * g x ≤ 1 - G x`
