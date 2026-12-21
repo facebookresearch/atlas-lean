@@ -13,7 +13,7 @@ Recall that a *Post $d$-tag system* ($d \ge 1$) over a finite alphabet $\Gamma$ 
 
 ## Depends on
 
-- [Tag systems and cyclic tag systems](../../../equivalence-of-models/tag-systems/tag-systems-and-cyclic-tag-systems.md)
+- [Tag systems](../../../equivalence-of-models/tag-systems/tag-systems-and-cyclic-tag-systems.md)
 - [Tag systems emulate Turing machines](../../../equivalence-of-models/tag-systems/tag-systems-emulate-turing-machines.md)
 - [Halting of a single-tape machine](../../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
 
