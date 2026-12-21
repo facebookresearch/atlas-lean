@@ -40,8 +40,7 @@ class of fine observations, let $w_i$ be nonnegative masses with positive total 
 $z_i$ their positive-label posterior probabilities. The cost increase from pooling is
 nonnegative at every threshold, and the mean posterior is a worst threshold. The maximum
 is half the weighted absolute deviation about that mean. It is zero exactly when every
-positive-mass observation has that mean posterior. No claim of a unique worst threshold
-is made if the class has only one supported posterior.
+positive-mass observation has that mean posterior.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.4, Problem 6.7(1), p. 206; §6.1.1, Definition 6.2, p. 169. Vadhan asks for optimal guessing
