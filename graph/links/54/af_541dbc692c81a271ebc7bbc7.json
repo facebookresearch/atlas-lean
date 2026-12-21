@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionary-dynamics-and-revision-protocols/bound-nonneg.md"}], "id": "af_541dbc692c81a271ebc7bbc7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ImpartialPairwiseComparison.IsIPCRates.bound_nonneg"}}]}

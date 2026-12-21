@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/finite-probability-moments-least-squares-and-mod/covariance-linear-left.md"}], "id": "af_2646ee4680e38b6ae2bb8023", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProbability.covariance_linear_left"}}]}

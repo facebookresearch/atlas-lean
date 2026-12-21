@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bounded/bounded-zero.md"}], "id": "af_f1a147f54f61ea4c9eb2b2c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.bounded_zero"}}]}

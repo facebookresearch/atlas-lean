@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/cell-mean.md"}], "id": "af_93648fd1c8339d5e8c173de7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.Pseudobulk.cellMean"}}]}

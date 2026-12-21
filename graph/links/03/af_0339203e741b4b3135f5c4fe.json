@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-comparison/to-semi-simplicial.md"}], "id": "af_0339203e741b4b3135f5c4fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Homotopy.toSemiSimplicial"}}]}

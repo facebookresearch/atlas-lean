@@ -13,6 +13,6 @@ domain or Noetherian.
 
 ## Sources
 
-- Jesse Elliott, [*Factoring formal power series over principal ideal domains*](https://arxiv.org/pdf/1107.4860v4), arXiv:1107.4860v4 (2012), Theorem 1.3, p. 3, applied to a local ring and its maximal-ideal filtration; the source also treats other filtrations.
-- Marcel Mohyla, [*The Iwasawa Algebra*](https://math.uni.lu/~wiese/teaching/Iwasawa-files/IwasawaAlgebra.pdf), seminar notes of May 14, 2008, Corollary 4.4, p. 2, for the ring of $p$-adic integers.
+- Jesse Elliott, *Factoring formal power series over principal ideal domains*, Trans. Amer. Math. Soc. 366 (2014), no. 8, 3997–4019. In [arXiv:1107.4860v4](https://arxiv.org/pdf/1107.4860v4), Theorem 1.3, p. 3, applies with the powers of the maximal ideal as the filtration.
+- Marcel Mohyla, [*The Iwasawa Algebra*](https://math.uni.lu/~wiese/teaching/Iwasawa-files/IwasawaAlgebra.pdf), seminar notes of May 14, 2008, Definition 4.1, p. 1, and Corollary 4.4, p. 2, for the distinguished polynomial and unit over $\mathbb Z_p$.
 - Pinned formal statement: [PowerSeries.exists_isWeierstrassFactorization](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/WeierstrassPreparation.lean#L808 "PowerSeries.exists_isWeierstrassFactorization").

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/ranked-gene-trees-on-dated-species-trees/path-sum-split.md"}], "id": "af_ab098ea5c520d5da67bf679d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.RankedGeneTree.pathSum_split"}}]}

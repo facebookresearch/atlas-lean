@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/skat-variance-component-test/continuous-skat-q.md"}], "id": "af_61f6402fb7da0f1640842af4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.BurdenSKAT.continuous_skatQ"}}]}

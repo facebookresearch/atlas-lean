@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/uncontrolled-phase-oracle-not.md"}], "id": "af_b329aa83139892e40d5c0ab4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.uncontrolledPhaseOracle_not"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/polynomial-time-in-a-cost-annotated-programming/mem-p-of-decides.md"}], "id": "af_168a3d973a0520bcc1e2b443", "object": [{"location": {"declaration": "Cslib.TimeMComplexity.mem_P_of_decides"}}]}

@@ -5,7 +5,7 @@ A family of CSS codes $[[n_i, k_i, d_i]]$ with $n_i \to \infty$ is *LDPC* (low-d
 ## Depends on
 
 - [The CSS code of a chain complex](css-code-of-a-chain-complex.md)
-- [Regular low-density parity-check matrix](../../../InformationTheory/error-correcting-codes/low-density-parity-check-codes/is-regular.md)
+- [Regular low-density parity-check matrix](../../../InformationTheory/error-correcting-codes/graph-based-and-expander-codes/low-density-parity-check-codes/is-regular.md)
 - [The quantum Singleton bound](../distance-of-a-quantum-code/quantum-singleton-bound.md)
 
 ## Sources

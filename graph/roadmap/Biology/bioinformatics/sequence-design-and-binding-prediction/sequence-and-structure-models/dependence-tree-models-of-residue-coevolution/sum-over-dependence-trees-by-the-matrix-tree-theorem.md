@@ -16,7 +16,7 @@ where $\pi'$ runs over spanning trees of the graph in which $k$ and $l$ are cont
 
 ## Proof depends on
 
-- [Weighted matrix-tree theorem](../../../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/weighted-matrix-tree.md)
+- [Weighted matrix-tree theorem](../../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/effective-resistance-and-electrical-networks/weighted-matrix-tree.md)
 
 ## Expansion
 

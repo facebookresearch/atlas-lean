@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/linear-quadratic-regulator/lqr-cost-ge.md"}], "id": "af_19acbe3e11bcbf14af9c5514", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.LinearQuadraticRegulator.lqrCost_ge"}}]}

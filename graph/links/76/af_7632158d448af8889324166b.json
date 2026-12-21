@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/continuous-stirred-tank-reactor/deviation-dynamics-as-a-linear-system/cstr-deviation-field-eq.md"}], "id": "af_7632158d448af8889324166b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.ControlBridge.cstr_deviation_field_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/internal-hom-adjunction/uncurry-curry.md"}], "id": "af_df7b8f9e9b07d63d9b4e00cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.uncurry_curry"}}]}

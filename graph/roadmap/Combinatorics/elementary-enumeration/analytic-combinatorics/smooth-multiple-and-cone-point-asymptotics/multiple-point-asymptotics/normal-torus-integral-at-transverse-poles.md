@@ -17,12 +17,12 @@ Here the bracket takes the Taylor coefficient at $t=0$ with $y$ fixed. For $k=d$
 ## Depends on
 
 - [Mixed coordinates for transverse divisors](mixed-coordinates-for-transverse-divisors.md)
-- [Holomorphic Forms](../../../../../AlgebraicGeometry/not-yet-classified/holomorphic-de-rham/holomorphic-forms.md)
+- [Holomorphic Forms](../../../../../AlgebraicGeometry/hodge-theory/holomorphic-de-rham/holomorphic-forms.md)
 
 ## Proof depends on
 
 - [Taylor's theorem with Cauchy integral remainder](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/exists-taylor-remainder-circle-integral.md)
-- [Product integral as an iterated integral](../../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
+- [Product integral as an iterated integral](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
 
 ## Sources
 

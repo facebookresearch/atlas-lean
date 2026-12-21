@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/refl-trans-gen-adj-swap-symm.md"}], "id": "af_5afbc776f3075bb465677b05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.reflTransGen_adjSwap_symm"}}]}

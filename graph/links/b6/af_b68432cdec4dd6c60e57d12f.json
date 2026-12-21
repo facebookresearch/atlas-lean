@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/full-conformal-prediction/full-conformal-set.md"}], "id": "af_b68432cdec4dd6c60e57d12f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FullConformal.fullConformalSet"}}]}

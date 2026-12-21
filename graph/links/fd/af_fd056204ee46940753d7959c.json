@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/hypergraph-colouring-matching/matchings-vertex-covers-and-labelled-parts-of-fi/vertex-cover-number.md"}], "id": "af_fd056204ee46940753d7959c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SetFamily.vertexCoverNumber"}}]}

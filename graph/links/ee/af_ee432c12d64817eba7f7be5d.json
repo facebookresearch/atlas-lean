@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/product-form-laws-on-stoichiometric-compatibilit/is-reaction-closed.md"}], "id": "af_ee432c12d64817eba7f7be5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNConditioned.IsReactionClosed"}}]}

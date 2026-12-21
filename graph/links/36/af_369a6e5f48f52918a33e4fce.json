@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/bounded-nand-evaluator/interpreter.md"}], "id": "af_369a6e5f48f52918a33e4fce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.BoundedNand.interpreter"}}]}

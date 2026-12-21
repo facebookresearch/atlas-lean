@@ -8,10 +8,10 @@ Binary search for the most significant bit where $a$ and $b$ differ, testing equ
 
 ## Depends on
 
-- [Public-coin randomized protocol](../randomized-communication-protocols/public-coin-protocol.md)
-- [Deterministic communication complexity](../deterministic-communication-protocols/comm-complexity.md)
+- [Public-coin randomized protocol](../randomized-and-distributional-communication/randomized-communication-protocols/public-coin-protocol.md)
+- [Deterministic communication complexity](../rectangles-rank-and-deterministic-protocols/deterministic-communication-protocols/comm-complexity.md)
 
 ## Sources
 
 - N. Nisan, "The communication complexity of threshold gates", Combinatorics, Paul Erdős is Eighty, Vol. 1 (1993) 301-315.
-- E. Kushilevitz, N. Nisan, "Communication Complexity", Cambridge University Press (1997).
+- E. Kushilevitz, N. Nisan, "Communication Complexity", Cambridge University Press (1997). (not read; unverified)

@@ -22,14 +22,14 @@ The mode $k = 1$ ($\lambda_1 = 0$) represents perturbations tangent to $\mathcal
 
 ## Depends on
 
-- [Weighted Laplacian of a multigraph](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
-- [Constants are in the kernel of the Laplacian](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian-mul-vec-one.md)
-- [The Laplacian of nonnegative weights is positive semidefinite](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
+- [Weighted Laplacian of a multigraph](../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
+- [Constants are in the kernel of the Laplacian](../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/laplacian-mul-vec-one.md)
+- [The Laplacian of nonnegative weights is positive semidefinite](../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
 
 ## Proof depends on
 
-- [Constants are in the kernel of the Laplacian](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian-mul-vec-one.md)
-- [The Laplacian of nonnegative weights is positive semidefinite](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
+- [Constants are in the kernel of the Laplacian](../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/laplacian-mul-vec-one.md)
+- [The Laplacian of nonnegative weights is positive semidefinite](../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
 - [The derivative solves the variational equation](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/has-deriv-at-fderiv-solutions-apply.md)
 
 ## Sources

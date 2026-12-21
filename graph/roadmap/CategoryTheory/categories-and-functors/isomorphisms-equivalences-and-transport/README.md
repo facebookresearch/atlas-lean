@@ -1,0 +1,25 @@
+# Isomorphisms, equivalences and transport of structure
+
+Isomorphisms and isomorphisms of categories, equivalences of categories, full, faithful and conservative functors, essential images, skeleta and small models, and transport of morphisms, functors and transformations along isomorphisms and equivalences.
+
+- [Isomorphism words and functor transport](isomorphism-words-and-functor-transport/README.md)
+- [Commutative squares under vertex isomorphisms](hom-congr.md)
+- [Equivalence of categories](equivalence-of-categories.md)
+- [A full, faithful and essentially surjective functor is an equivalence](functor-as-equivalence.md)
+- [Transport of functors, natural transformations and bifunctors through equivalences](equivalence-transport/README.md)
+- [Comparing families of endofunctors through an equivalence](functor-family/README.md)
+- [Involutive contravariant endofunctors and duality equivalences](involutive-dual/README.md)
+- [Functors preserve, and faithful functors reflect, arrows transported along object equalities](whole-arrow-retyping/README.md)
+- [Essentially small categories](essentially-small-categories/README.md)
+- [Functors reflecting isomorphisms](functors-reflecting-isomorphisms/README.md)
+- [Isomorphisms between objects](isomorphisms-between-objects/README.md)
+- [Skeletal categories](skeletal-categories/README.md)
+- [Transport of arrows along isomorphisms](transport-of-arrows-along-isomorphisms/README.md)
+- [Balanced categories](balanced-categories/README.md)
+- [Essential image of a functor](essential-image-of-a-functor/README.md)
+- [Families of functors jointly reflecting isomorphisms](families-of-functors-jointly-reflecting-isomorph/README.md)
+- [Fully faithful structure on a functor](fully-faithful-structure-on-a-functor/README.md)
+- [Strict isomorphisms of categories](strict-isomorphisms-of-categories/README.md)
+- [The functor of isomorphism classes](the-functor-of-isomorphism-classes/README.md)
+- [Small category models on a fixed type](small-category-models-on-a-fixed-type/README.md)
+- [The isomorphism induced by equality of objects](the-isomorphism-induced-by-equality-of-objects/README.md)

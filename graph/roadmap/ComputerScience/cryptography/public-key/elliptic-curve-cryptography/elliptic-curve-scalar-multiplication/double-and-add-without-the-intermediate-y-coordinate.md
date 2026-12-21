@@ -14,7 +14,7 @@ $$
 \lambda_2=\frac{y_3-y_1}{x_3-x_1}=-\lambda_1-\frac{2y_1}{x_3-x_1},\qquad x_4=\lambda_2^2-x_1-x_3,\qquad y_4=(x_1-x_4)\lambda_2-y_1 .
 $$
 
-Under these two inequalities, $2P+Q$ is computed from $P,Q$ with one multiplication, two squarings and two divisions in $F$, whereas a doubling followed by an addition, when both take their generic branch, uses two multiplications, three squarings and two divisions.
+Under these two inequalities, $2P+Q$ is computed from $P,Q$ with one multiplication, two squarings and two divisions in $F$. When $2P\ne O$ and $2P\ne\pm Q$, so that the doubling of $P$ takes its tangent branch and the addition of $Q$ to $2P$ its chord branch, a doubling followed by an addition uses two multiplications, three squarings and two divisions. Additions, subtractions, negations, multiplications by $2$ and $3$, and comparisons are not counted.
 
 ## Expansion
 

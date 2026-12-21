@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-generators/pseudorandom-generators-from-pseudorandom.md"}], "id": "af_97232c271811f0a197c2d047", "object": [{"location": {"declaration": "Cslib.Crypto.PRG.prgAdvantage_prgOfPRF_eq"}}]}

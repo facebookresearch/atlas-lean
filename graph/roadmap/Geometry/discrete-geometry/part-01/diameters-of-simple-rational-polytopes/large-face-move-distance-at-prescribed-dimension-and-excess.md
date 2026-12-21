@@ -20,9 +20,9 @@ An affirmative answer needs a rational polytope with the exact dimension and fac
 
 ## Remarks
 
-In his Section 1, Santos defines $H(n,d)$ to be the maximum ordinary graph diameter of a $d$-polytope with $n$ facets (Lemma 1.1). He writes: “The best upper bounds we have for $H(n, d)$ in general are a quasi-polynomial one by Kalai and Kleitman [25] and one linear in fixed dimension proved by Barnette and improved by Larman and then Barnette again [1, 3, 35]. These bounds take the following form (the second one assumes $d \ge 3$): $H(n, d) \le n^{\log_2(d)+1}, \quad H(n, d) \le \frac{2^{d-2}}{3} n.$” (§1, display set inline). He states the polynomial Hirsch conjecture as Conjecture 1.3: there is a single polynomial $f(n)$ bounding the diameter of every polytope with $n$ facets.
+In his Section 1, Santos defines $H(n,d)$ to be the maximum ordinary graph diameter of a $d$-polytope with $n$ facets (Lemma 1.1). He writes that the strongest general upper bounds on $H(n, d)$ consist of a quasi-polynomial bound due to Kalai and Kleitman [25] and a bound that is linear when the dimension is fixed, proved by Barnette and then sharpened by Larman and once more by Barnette [1, 3, 35], namely (the second for $d \ge 3$) $H(n, d) \le n^{\log_2(d)+1}, \quad H(n, d) \le \frac{2^{d-2}}{3} n$ (§1, display set inline). He states the polynomial Hirsch conjecture as Conjecture 1.3: there is a single polynomial $f(n)$ bounding the diameter of every polytope with $n$ facets.
 
-OpenAI (24 November 2026, §1) writes: ‘There is also a bound with both the dimension $d$ and the facet excess $E = n - d$ prescribed. This includes the classical $d$-step case $E = d$, as well as regimes in which the two parameters grow at very different rates.’ The source is an unrefereed preprint.
+OpenAI (24 November 2026, §1). The source is an unrefereed preprint.
 
 ## Sources
 

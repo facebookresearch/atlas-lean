@@ -13,6 +13,6 @@ Let $P$ be a finite set of $n$ points in the real affine plane $\mathbb R^2$, no
 
 ## Sources
 
-- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, Theorem 3.6 (p. 213), for the projective statement.
+- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, Theorem 3.6 (p. 213), for the projective statement (not read; unverified).
 - B. Green and T. Tao, [*On Sets Defining Few Ordinary Lines*](https://doi.org/10.1007/s00454-013-9518-9), Discrete Comput. Geom. 50 (2013), 409–468, §1 (p. 410), the discussion after Theorem 1.1, for the bound, and §1, “Projective geometry” (pp. 412–413), for the affine–projective passage.
 - E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), Discrete Comput. Geom. 39 (2008), 3–16, §1 (p. 4), the application to the real affine plane.

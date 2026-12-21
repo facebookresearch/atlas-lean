@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/exact-exponential-and-fpt-algorithms/iterative-compression-val.md"}], "id": "af_9e6c17af97557957840d2655", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IterativeCompression.iterativeCompression_val"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/pullback-monoidal/restrict-scalars.md"}], "id": "af_99c0d129ba49de37fcde6290", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.restrictScalarsε"}}]}

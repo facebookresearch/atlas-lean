@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/omega-equals-two-conjecture.md"}], "id": "af_9c6960eeb4db2a382468fe86", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted.omegaEqualsTwoConjecture"}}]}
