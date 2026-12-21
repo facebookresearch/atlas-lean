@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int/vertical-map-aug.md"}], "id": "af_8c6d2f7d5f1329287f96f535", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.verticalMap_aug"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/words-over.md"}], "id": "af_11b59ff2668f91ba66f90d1d", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.wordsOver"}}]}

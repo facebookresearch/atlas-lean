@@ -4,14 +4,14 @@ Let $H_0=A^*A$ and $H_1=AA^*$ for a densely defined closed operator $A$ on a sep
 
 ## Depends on
 
-- [Polar decomposition of a closed densely defined operator](../../polar-decomposition-of-closed-operators.md)
+- [Polar decomposition of a closed densely defined operator](../../spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md)
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
 - [The adjoint of a partial linear map](../adjoint-of-a-partial-linear-map.md)
 
 ## Proof depends on
 
 - [The two adjoint products and their zero modes](the-two-adjoint-products-and-their-zero-modes.md): these kernel identities identify the initial and final spaces of the polar isometry.
-- [Polar decomposition of a closed densely defined operator](../../polar-decomposition-of-closed-operators.md): write $A=U|A|$ and $A^*=|A|U^*$, using the polar unitary only between its initial and final spaces.
+- [Polar decomposition of a closed densely defined operator](../../spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md): write $A=U|A|$ and $A^*=|A|U^*$, using the polar unitary only between its initial and final spaces.
 
 ## Sources
 

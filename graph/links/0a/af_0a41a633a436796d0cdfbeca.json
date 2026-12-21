@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/angles-and-trigonometry/angle-eq-model-angle.md"}], "id": "af_0a41a633a436796d0cdfbeca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.Hyperboloid.angle_eq_modelAngle"}}]}

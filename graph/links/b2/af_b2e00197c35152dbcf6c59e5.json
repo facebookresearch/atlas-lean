@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/clause-vote/inspections.md"}], "id": "af_b2e00197c35152dbcf6c59e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.MaxSAT.ClauseVote.inspections"}}]}

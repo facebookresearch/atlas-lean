@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/private-information-retrieval/statistically-private-iff.md"}], "id": "af_9fad521b802ca4b50ee453b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.PIR.Scheme.statisticallyPrivate_iff"}}]}

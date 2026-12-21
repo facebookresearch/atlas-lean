@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graph-operations/walk-lambda-le-of-bound.md"}], "id": "af_d8cc92edc19e69a1b079801a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RotationMap.walkLambda_le_of_bound"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/shannon-perfect-secrecy/shannon-cipher-examples.md"}], "id": "af_473c9525533bec293df2c1e7", "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.PerfectSecrecy.shannon_cipher_examples"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/bounds-on-quantum-codes/greedy-gilbert-varshamov-lemma-for-code-families.md"}], "id": "af_632ac4413d349f7b3ddaa1a0", "object": [{"location": {"declaration": "Cslib.CodingTheory.GilbertVarshamov.exists_le_minDist_of_uniform_family"}}]}

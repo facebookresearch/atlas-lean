@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/verification-of-nash-equilibria/cast-col-expected.md"}], "id": "af_112380394afa8770859ea2cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExplicitBimatrix.cast_colExpected"}}]}

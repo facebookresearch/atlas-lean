@@ -501,10 +501,7 @@ lemma PeriodicPlaneEmbedding.exists_connectorRadius_crossing_max_tendsto_one
     mu.real (E.verticalCrossingEvent (a n) (b n) (c n) (d n))
   let Ch : Nat -> Real := fun n =>
     mu.real (E.horizontalCrossingEvent (a n) (b n) (c n) (d n))
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun _ h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have hhit := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
   have hmiss : Tendsto (fun n =>
       1 - mu.real (P.orbitBoxHitsInfinite n)) atTop (nhds 0) := by
@@ -653,10 +650,7 @@ lemma PeriodicPlaneEmbedding.exists_uniform_connectorRadius_crossing_max_tendsto
     mu.real (E.verticalCrossingEvent (a n) (b n) (c n) (d n))
   let Ch : Nat -> Real := fun n =>
     mu.real (E.horizontalCrossingEvent (a n) (b n) (c n) (d n))
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun _ h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have hhit := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
   have hmiss : Tendsto (fun n =>
       1 - mu.real (P.orbitBoxHitsInfinite n)) atTop (nhds 0) := by

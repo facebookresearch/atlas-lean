@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/aho-corasick-automata-for-motif-counting/aho-corasick-automaton-counts-keyword-occurrences.md"}], "id": "af_8c9f6680347dd6cfd3872203", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.AhoCorasick.automaton_counts_keyword_occurrences"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/growth-balance-analysis/is-balanced-growth-state.md"}], "id": "af_d68ed446e1c42217763d0046", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.FluxFractionGrowthBalanceWanted.IsBalancedGrowthState"}}]}

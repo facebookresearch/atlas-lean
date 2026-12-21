@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-sconstruction/diagram-restriction-is-gap.md"}], "id": "af_59f2c4f2a56c71973cc24bf8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinitySConstruction.diagramRestriction_isGap"}}]}

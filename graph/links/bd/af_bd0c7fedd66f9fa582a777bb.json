@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/finite-horizon-model-predictive-control/exists-optimal.md"}], "id": "af_bd0c7fedd66f9fa582a777bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.MPC.exists_optimal"}}]}

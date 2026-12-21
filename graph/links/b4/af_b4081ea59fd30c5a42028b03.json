@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/matrix-multiplication-algorithms/matrix-accumulate-ret.md"}], "id": "af_b4081ea59fd30c5a42028b03", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.matrixAccumulate_ret"}}]}

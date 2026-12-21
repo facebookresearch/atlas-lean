@@ -67,7 +67,7 @@ private theorem spec_17_4 :
     (∀ (k : ℕ) (v : Fin k → (ZMod 17)[X]) (i : Fin k) (j : Fin 256),
       decomposeVector 4 (fun t ↦ AdjoinRoot.mk _ (v t)) i j =
         decompose 4 (((v i) %ₘ (X ^ 256 + 1)).coeff j)) :=
-  power2Round_decompose_spec (q := 17) (α := 4) (by decide) ⟨8, rfl⟩ 2 rfl (by decide)
+  power2Round_decompose_spec (q := 17) (α := 4) 2 rfl (by decide)
     (by decide)
 
 /-- Power2Round at the positive tie endpoint: `6 = 1 * 4 + 2`. -/

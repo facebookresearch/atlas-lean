@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/quantum-interactive-proofs-in-polynomial-space/polynomial-depth-circuit-class-nc-poly.md"}], "id": "af_ebfb70ddd2665672086852f3", "object": [{"location": {"declaration": "Cslib.Complexity.Classes.NCPoly"}}]}

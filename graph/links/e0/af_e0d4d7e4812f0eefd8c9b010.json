@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/is-reversible-pmf-kernel.md"}], "id": "af_e0d4d7e4812f0eefd8c9b010", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sampling.isReversible_pmfKernel"}}]}

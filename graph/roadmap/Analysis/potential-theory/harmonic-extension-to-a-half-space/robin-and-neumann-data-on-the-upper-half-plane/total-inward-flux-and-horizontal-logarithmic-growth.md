@@ -13,7 +13,7 @@ It vanishes exactly when $Q=0$. Thus even a datum that is zero outside a bounded
 ## Depends on
 
 - [Inward Robin data and tangential frequency](inward-robin-data-and-tangential-frequency.md)
-- [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 - [Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 
 ## Expansion

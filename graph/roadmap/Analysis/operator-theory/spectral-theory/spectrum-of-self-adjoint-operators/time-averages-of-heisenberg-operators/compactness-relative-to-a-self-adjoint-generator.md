@@ -6,11 +6,11 @@ Let $A:D(A)\to H$ be self-adjoint on a separable complex Hilbert space, and let 
 
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Related topics
 
-- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../../not-yet-classified/finite-rank-closure/is-compact-operator-iff-mem-topological.md): compactness of the bounded resolvent composite can also be recognized by finite-rank approximation.
+- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../compact-and-fredholm/finite-rank-closure/is-compact-operator-iff-mem-topological.md): compactness of the bounded resolvent composite can also be recognized by finite-rank approximation.
 
 ## Sources
 

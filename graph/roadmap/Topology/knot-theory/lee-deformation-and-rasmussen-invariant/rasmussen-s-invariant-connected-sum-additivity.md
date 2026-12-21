@@ -16,7 +16,7 @@ Rasmussen proves this from the short exact sequence for the connected sum (Rasmu
 
 ## Proof depends on
 
-- [Cobordism-induced maps on Lee homology and canonical generators](lee-homology-cobordism-map-on-canonical-generators.md)
+- [Filtered Lee sequence for a connected sum](filtered-lee-sequence-for-a-connected-sum.md)
 - [Structure theorem: s_max(K) = s_min(K) + 2 and integrality of s(K)](rasmussen-s-max-equals-s-min-plus-two.md)
 - [Mirror symmetry of Rasmussen's s-invariant](rasmussen-s-invariant-mirror-symmetry.md)
 - [Mirror duality and disjoint-union Künneth formula for Khovanov homology](../khovanov-homology/khovanov-mirror-duality-and-disjoint-union.md)

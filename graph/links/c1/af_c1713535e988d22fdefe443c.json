@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/formal-differential-equations-and-cole-hopf-series/the-formal-cole-hopf-transformation/cole-hopf.md"}], "id": "af_c1713535e988d22fdefe443c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.coleHopf"}}]}

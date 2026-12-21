@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/epsilon-nets-and-epsilon-samples/edge-set-restrict-of-subset.md"}], "id": "af_6aa350e9254d8d2dda207af7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Hypergraph.edgeSet_restrict_of_subset"}}]}

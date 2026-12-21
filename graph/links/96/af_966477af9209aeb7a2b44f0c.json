@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/average-power-of-sinusoidal-signals/peak-waveform-at-zero.md"}], "id": "af_966477af9209aeb7a2b44f0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.RMSAveragePower.peakWaveform_at_zero"}}]}

@@ -8,7 +8,7 @@ Neither component alone beats distortion $3$, but their bad instances are comple
 
 ## Depends on
 
-- [Metric election and distortion of a voting rule](metric-election-and-distortion.md)
+- [Metric distortion of a randomized voting rule](randomized-distortion.md)
 - [Maximal lotteries](maximal-lotteries.md)
 
 ## Proof depends on

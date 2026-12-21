@@ -8,12 +8,12 @@ Here $e^{At}$ is the [matrix exponential](../../../Analysis/complex-analysis/dif
 
 $$\sum_{j=1}^m \int_0^t \bigl(e^{A(t-s)} B\bigr)_{ij}\, dw_j(s),$$
 
-a sum of [Itô integrals](../it-integral/ito-integral-2.md) of deterministic integrands against the coordinates $w_1, \dots, w_m$ of $w$. The page assumes that these integrals are taken for a filtration $(\mathcal F_t)_{t \ge 0}$ for which $w$ is an $(\mathcal F_t)$-[Brownian motion](../construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md): $w$ is adapted, and each increment $w(t) - w(s)$, $0 \le s \le t$, is independent of $\mathcal F_s$.
+a sum of [Itô integrals](../it-integral/ito-integral-2.md) of deterministic integrands against the coordinates $w_1, \dots, w_m$ of $w$. The page assumes that these integrals are taken for a filtration $(\mathcal F_t)_{t \ge 0}$ for which $w$ is an $(\mathcal F_t)$-[Brownian motion](../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md): $w$ is adapted, and each increment $w(t) - w(s)$, $0 \le s \le t$, is independent of $\mathcal F_s$.
 
 ## Depends on
 
 - [Solution of a linear stochastic differential equation](solution-of-a-linear-stochastic-differential-equation.md)
-- [Multidimensional Brownian motion](../construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Multidimensional Brownian motion](../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 - [Exponential of a complex square matrix](../../../Analysis/complex-analysis/differential-equations-in-the-complex-domain/matrix-exponential.md)
 - [Itô integral process](../it-integral/ito-integral-2.md)
 
@@ -28,7 +28,7 @@ a sum of [Itô integrals](../it-integral/ito-integral-2.md) of deterministic int
 - [Derivative of a function into a product of normed spaces](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-function-into-a-product.md)
 - [A function with a derivative at a point is continuous there](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/a-function-with-a-derivative-at-a-point-is-continuous-there.md)
 - [Wiener's integration by parts](../it-integral/ito-integral-deterministic-eq.md)
-- [Continuous linear maps commute with interval integrals](../../../MeasureTheory/integration/interval-integrals/continuous-linear-maps-commute-with-interval-integrals.md)
+- [Continuous linear maps commute with interval integrals](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/continuous-linear-maps-commute-with-interval-integrals.md)
 - [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
 
 ## Sources

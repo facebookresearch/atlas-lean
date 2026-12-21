@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/ctl/ctl-state-and-path-formulas/shift-seq-apply-zero.md"}], "id": "af_0775668e3ba68b2832dccbd0", "object": [{"location": {"declaration": "Cslib.CTLStar.shiftSeq_apply_zero"}}]}

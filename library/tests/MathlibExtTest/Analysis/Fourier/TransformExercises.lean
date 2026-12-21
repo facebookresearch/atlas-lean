@@ -17,7 +17,7 @@ open Complex MeasureTheory Set
 /- Let $a,b,u\in\mathbb R$ with $a\le b$. With $i$ the imaginary unit, the Fourier transform at $u$
 of the indicator of $[a,b]$, with kernel $x\mapsto e^{iux}$, equals $\int_a^b e^{iux}\,dx$. This
 identity is proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0,
-Exercise 16.1, p. 169. -/
+Exercise 16.1, p. 169 (not read; unverified). -/
 private theorem integral_exp_indicator {a b : ℝ} (hab : a ≤ b) (u : ℝ) :
     ∫ x : ℝ, exp (u * x * I) * (Icc a b).indicator (fun _ ↦ (1 : ℂ)) x =
       ∫ x in a..b, exp (u * I * x) := by

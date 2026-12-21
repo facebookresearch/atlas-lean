@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec.md"}], "id": "af_5eab6cf450c15fa5b140388f", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.sat3Dec"}}]}

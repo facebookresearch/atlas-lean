@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cooper-s-reduction-sat-to-positive-probability-i/encode-rat-net-cooper-net-length-le.md"}], "id": "af_ada8d799fa0a4dd2b21355f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Cooper.encodeRatNet_cooperNet_length_le"}}]}

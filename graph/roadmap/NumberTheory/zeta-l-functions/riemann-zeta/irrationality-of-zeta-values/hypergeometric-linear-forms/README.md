@@ -17,6 +17,7 @@ These pages supply the definitions, arithmetic estimates, and analytic asymptoti
 - [Prime-number-theorem asymptotic for the cancellation factor $\Phi_n$](arithmetic-cancellation-pnt-asymptotic.md)
 - [Rhin–Viola irrationality measure for $\zeta(2)$](rhin-viola-zeta-two-irrationality-measure.md)
 - [Rhin–Viola irrationality measure for $\zeta(3)$](rhin-viola-zeta-three-irrationality-measure.md)
+- [Denominator inclusion with $\Phi_n$ cancellation for $\zeta(3)$ linear forms](denominator-inclusion-phi-cancellation-zeta-three.md)
 - [Zudilin's well-poised derivative linear forms in odd zeta values](zudilin-well-poised-derivative-forms.md)
 - [Zudilin's saddle-point criterion for odd zeta values](zudilin-saddle-point-criterion.md)
 - [Fischler–Sprang–Zudilin shifted Hurwitz-zeta linear forms and denominators](fsz-shifted-hurwitz-linear-forms.md)

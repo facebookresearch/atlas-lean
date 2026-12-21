@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/zyablov-cubic-rate/exists-cubic-parameters.md"}], "id": "af_3e0a78f4c61d09531ae53449", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.Zyablov.exists_cubic_parameters"}}]}
