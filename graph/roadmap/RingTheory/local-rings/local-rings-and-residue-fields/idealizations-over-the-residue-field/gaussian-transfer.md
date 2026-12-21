@@ -6,13 +6,13 @@ Let $(A,\mathfrak m)$ be a commutative local ring with identity, $k=A/\mathfrak 
 
 - [Trivial square-zero extension and residue-field idealization](construction.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 
 - [Trivial square-zero extension and residue-field idealization](construction.md)
 - [The maximal ideal in the residue-field idealization](maximal-ideal.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Expansion

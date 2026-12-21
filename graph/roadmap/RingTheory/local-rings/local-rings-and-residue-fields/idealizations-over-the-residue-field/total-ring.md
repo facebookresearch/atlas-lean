@@ -9,7 +9,7 @@ Let $(A,\mathfrak m)$ be a commutative local ring with identity, $k=A/\mathfrak 
 - [Non-zero-divisor](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
 - [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

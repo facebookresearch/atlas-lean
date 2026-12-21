@@ -8,7 +8,7 @@ Let $(A,\mathfrak m)$ be a commutative local ring with identity, $k=A/\mathfrak 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Any two bases are indexed by sets of the same cardinality](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
 - [Local ring](../local-ring.md)

@@ -11,7 +11,7 @@ Membership in this ideal imposes no restriction on the second coordinate.
 - [Trivial square-zero extension and residue-field idealization](construction.md)
 - [Local ring](../local-ring.md)
 - [Residue field of a local ring](../residue-field-local-ring.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 
