@@ -26,6 +26,7 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.PowerSeries.Substitution
 public import MathlibExt.GroupTheory.Perm.ConjClassesPartition
 public import MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoDuality
+public import MathlibExt.NumberTheory.QMultipleZetaValuesSumBzQMZVAddEqSumBzQMZVDualAdd
 public import MathlibExt.NumberTheory.MultipleZeta.BiBracketPartition
 public import MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoQuasiShuffle
 public import MathlibExt.NumberTheory.MultipleZeta.CyclicSumFormula
@@ -60,6 +61,8 @@ theorem `card_conjClasses_perm_eq_card_partition` on the partition function is
 proved in `MathlibExt.NumberTheory.QMultipleZetaValuesCardConjClassesPermEqCardPartition`.
 The theorem `bzQMZV_bzBlockIndex_dual` is proved in
 `MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoDuality`, which also defines `bzBlockIndex`.
+The q-Ohno relation `sum_bzQMZV_add_eq_sum_bzQMZV_dual_add` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesSumBzQMZVAddEqSumBzQMZVDualAdd`.
 The theorem `coeff_oozQMZV_szBlockIndex_eq_sum_choose` on the OOZ model is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose`.
 The theorem `qMZVSpace_zero_eq_span_tbzQMZV` is proved in
@@ -147,28 +150,6 @@ Article A6, Theorem 7, index notation. -/
 public theorem bzBlockIndex_cons (a b : ℕ) (ab : List (ℕ × ℕ)) :
     bzBlockIndex ((a, b) :: ab) = (a + 1) :: (List.replicate (b - 1) 1 ++ bzBlockIndex ab) :=
   rfl
-
-/-- **q-Ohno relations for Bradley–Zhao qMZVs.** Let $(a_1, b_1), \dots, (a_r, b_r)$ be pairs of
-positive integers, write $\{1\}^{n}$ for $n$ repetitions of $1$, let
-$\mathbf{k} = (a_1 + 1, \{1\}^{b_1 - 1}, \dots, a_r + 1, \{1\}^{b_r - 1})$ be the admissible
-index they determine, of depth $\ell$, and let
-$\mathbf{k}^\vee = (b_r + 1, \{1\}^{a_r - 1}, \dots, b_1 + 1, \{1\}^{a_1 - 1})$ be its dual, of
-depth $\ell^\vee$. Then for every natural number $c$,
-$\sum_{\mathbf{c}} \zeta_q^{\mathrm{BZ}}(\mathbf{k} + \mathbf{c}) =
-\sum_{\mathbf{c}'} \zeta_q^{\mathrm{BZ}}(\mathbf{k}^\vee + \mathbf{c}')$, where $\mathbf{c}$ runs
-over the tuples in $\mathbb{N}^{\ell}$ and $\mathbf{c}'$ over the tuples in $\mathbb{N}^{\ell^\vee}$
-whose entries sum to $c$, and indices are added componentwise.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 8 (q-Ohno relations, Okuda–Takeyama)
-(`integers-2024-A6-thm-8`). -/
-public theorem_wanted sum_bzQMZV_add_eq_sum_bzQMZV_dual_add (ab : List (ℕ × ℕ))
-    (hab : ∀ p ∈ ab, 1 ≤ p.1 ∧ 1 ≤ p.2) (c : ℕ) :
-    ∑ cs ∈ Finset.Nat.antidiagonalTuple (bzBlockIndex ab).length c,
-        bzQMZV (List.zipWith (· + ·) (bzBlockIndex ab) (List.ofFn cs)) =
-      ∑ cs ∈ Finset.Nat.antidiagonalTuple
-          (bzBlockIndex (ab.reverse.map Prod.swap)).length c,
-        bzQMZV (List.zipWith (· + ·) (bzBlockIndex (ab.reverse.map Prod.swap)) (List.ofFn cs))
 
 /-- **The empty word is a left unit for the quasi-shuffle product.** For every alphabet, every
 product of letters and every word $w$, the quasi-shuffle product of the empty word $\mathbf{1}$

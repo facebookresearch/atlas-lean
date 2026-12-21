@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Nat.Choose.Sum
 public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.Data.List.Zip
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.WellKnown
@@ -64,11 +65,18 @@ namespace BZChain
 
 noncomputable section
 
-private def denom (m : ℕ) : ℚ⟦X⟧ := (1 - X ^ m)⁻¹
+/-- **Geometric denominator series.** For any $m \in \mathbb{N}$, `denom m` is the formal power
+series $(1 - q^m)^{-1} \in \mathbb{Q}[[q]]$ (equal to the multiplicative inverse of $1 - q^m$ for
+$m > 0$, and $0$ when $m = 0$ because $1 - q^0 = 0$). -/
+@[expose] public def denom (m : ℕ) : ℚ⟦X⟧ := (1 - X ^ m)⁻¹
 
-private def ratio (m : ℕ) : ℚ⟦X⟧ := X ^ m * denom m
+/-- **Bradley–Zhao step ratio series.** For any $m \in \mathbb{N}$, `ratio m` is the formal power
+series $q^m (1 - q^m)^{-1} \in \mathbb{Q}[[q]]$ (equal to $0$ when $m = 0$). -/
+@[expose] public def ratio (m : ℕ) : ℚ⟦X⟧ := X ^ m * denom m
 
-private lemma cancel_denom {m : ℕ} (hm : 0 < m) : (1 - X ^ m) * denom m = 1 :=
+/-- **Denominator cancellation.** For every positive $m \in \mathbb{N}$,
+$(1 - q^m) \cdot (1 - q^m)^{-1} = 1$ in $\mathbb{Q}[[q]]$. -/
+public lemma cancel_denom {m : ℕ} (hm : 0 < m) : (1 - X ^ m) * denom m = 1 :=
   PowerSeries.mul_inv_cancel _ (by simp [hm.ne'])
 
 -- A blank has weight zero, so it contributes the same series as a marker labelled zero.
