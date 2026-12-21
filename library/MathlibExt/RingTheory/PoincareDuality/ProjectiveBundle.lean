@@ -603,7 +603,7 @@ theorem eventually_satisfiesHodgeRiemann (hS : IsPoincareDualityAlgebra T n degS
         obtain ⟨_, ⟨_, ⟨c, hc, rfl⟩, rfl⟩, _, ⟨b, hb, rfl⟩, hsum⟩ := Submodule.mem_sup.mp hx
         simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply, LinearMap.mulLeft_apply]
           at hsum ⊢
-        have hpc : p - ℓS * c ∈ T q := sub_mem (primitive_le T n ℓS q hp) (hsh c hc)
+        have hpc : p - ℓS * c ∈ T q := sub_mem hp.1 (hsh c hc)
         have hw : θ.toLinearMap (p - ℓS * c) ∈ (T q).map θ.toLinearMap ⊓
             (gradingShift T q).map (LinearMap.mulLeft ℝ t ∘ₗ θ.toLinearMap) :=
           ⟨⟨_, hpc, rfl⟩, ⟨b, hb, by
@@ -720,9 +720,9 @@ theorem eventually_satisfiesHodgeRiemann (hS : IsPoincareDualityAlgebra T n degS
       · filter_upwards [hBL] with ε hε
         rw [hV]
         refine ⟨hε.1, ?_⟩
+        have hple : primitive T n ℓS q ≤ T q := inf_le_left
         rw [hε.2, hsig₁, hsig₂, hYZ, hZ, ← finrank_map_gradingShift hS hdeg, hX₁,
-          ← (SubspaceSignature.mapEquiv _
-            ((hinjθ q).mono fun x hx => primitive_le T n ℓS q hx)).finrank_eq]
+          ← (SubspaceSignature.mapEquiv _ ((hinjθ q).mono hple)).finrank_eq]
         exact hPfin
       · intro x hx y hy
         simp only [hexp, ← ha1]

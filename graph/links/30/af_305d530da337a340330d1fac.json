@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/degree-eq.md"}], "id": "af_305d530da337a340330d1fac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.BiasedVoterStackedLattice.degree_eq"}}]}

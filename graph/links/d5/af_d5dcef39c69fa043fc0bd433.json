@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/double-cut-and-join-distance/dcj-distance.md"}], "id": "af_d5dcef39c69fa043fc0bd433", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ComputationalBiology.DCJDistanceWanted.dcj_distance"}}]}

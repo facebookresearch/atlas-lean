@@ -28,7 +28,7 @@ Formalize the characterization by composition with the subspace root product in 
 ## Related results
 
 - [The monic polynomial attached to a finite-field subspace](https://github.com/facebookresearch/atlas-lean/blob/79383ce606882d0fa339590c7b66a76c84b6e166/graph/roadmap/Algebra/zeros-of-polynomials/subspace-polynomials-over-finite-fields/root-product.md)
-- [The roots of $X^p-X$ are the prime subfield](../../../FieldTheory/galois-theory/additive-hilbert-s-theorem-90/roots-of-x-p-minus-x.md)
+- [The roots of $X^p-X$ are the prime subfield](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/roots-of-x-p-minus-x.md)
 
 ## Sources
 

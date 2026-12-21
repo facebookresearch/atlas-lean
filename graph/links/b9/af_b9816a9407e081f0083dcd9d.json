@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/graph-item-pricing/revenue-side-prices-le-cut-revenue.md"}], "id": "af_b9816a9407e081f0083dcd9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.GraphVertexPricing.revenue_sidePrices_le_cutRevenue"}}]}

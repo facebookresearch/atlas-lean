@@ -27,13 +27,13 @@ $$
 ## Depends on
 
 - [Statement of the Riemann hypothesis](../../riemann-hypothesis-statement.md)
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 - [Critical-line zero-counting functions $N_0(T)$ and $N_0^*(T)$](../explicit-formulas-and-zero-distribution/critical-line-zero-count.md)
 
 ## Proof depends on
 
 - [Statement of the Riemann hypothesis](../../riemann-hypothesis-statement.md)
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 - [Critical-line zero-counting functions $N_0(T)$ and $N_0^*(T)$](../explicit-formulas-and-zero-distribution/critical-line-zero-count.md)
 - [Montgomery's pair-correlation theorem for $|\alpha| < 1$](montgomery-pair-correlation-theorem.md)
 - [Fejér test-function evaluation for Montgomery's two-thirds simple-zeros bound](../pair-correlation-capstone/fejer-test-function-two-thirds-calculation.md)

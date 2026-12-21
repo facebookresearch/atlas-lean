@@ -252,9 +252,6 @@ theorem pairMean_lt_one (b : ℝ) : pairMean b < 1 := by
   rw [pairMean, div_lt_one (by positivity)]
   linarith
 
-theorem pairVarFn_pos (b : ℝ) : 0 < pairVarFn b :=
-  mul_pos (pairMean_pos b) (sub_pos.2 (pairMean_lt_one b))
-
 theorem pairVarFn_le_one (b : ℝ) : pairVarFn b ≤ 1 := by
   have h0 := pairMean_pos b
   have h1 := pairMean_lt_one b
@@ -297,7 +294,7 @@ noncomputable def pairInfoLimit (b : ℝ) : ℝ :=
 omit [DecidableEq ι] in
 theorem pairInfoLimit_nonneg (b : ℝ) : 0 ≤ pairInfoLimit μ₀ εa εb c b :=
   mul_nonneg (div_nonneg (add_nonneg measureReal_nonneg measureReal_nonneg) zero_le_two)
-    (pairVarFn_pos b).le
+    (mul_pos (pairMean_pos b) (sub_pos.2 (pairMean_lt_one b))).le
 
 /-- The information limit at `β₀`, `v = i(β₀)`. -/
 noncomputable def pairV (β₀ : ℝ) : NNReal := ⟨pairInfoLimit μ₀ εa εb c β₀, pairInfoLimit_nonneg ..⟩
@@ -582,8 +579,9 @@ theorem fineGrayConditions_pair {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {P' :
     rw [show (∑ k ∈ range (n / 2), pairEvents εa εb c (ω k)) * pairVarFn b / n -
         (pairProbA μ₀ εa c + pairProbB μ₀ εb c) / 2 * pairVarFn b =
         ((∑ k ∈ range (n / 2), pairEvents εa εb c (ω k)) / n -
-          (pairProbA μ₀ εa c + pairProbB μ₀ εb c) / 2) * pairVarFn b by ring, abs_mul,
-      abs_of_pos (pairVarFn_pos b)] at hb
+          (pairProbA μ₀ εa c + pairProbB μ₀ εb c) / 2) * pairVarFn b by ring, abs_mul] at hb
+    have hvp : 0 < pairVarFn b := mul_pos (pairMean_pos b) (sub_pos.2 (pairMean_lt_one b))
+    rw [abs_of_pos hvp] at hb
     exact hb.trans (mul_le_of_le_one_right (abs_nonneg _) (pairVarFn_le_one b))
   info_continuousAt := (continuous_const.mul continuous_pairVarFn).continuousAt
   info_eq := rfl
@@ -592,7 +590,8 @@ theorem fineGrayConditions_pair {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {P' :
     intro h
     have h' := congrArg (fun x : NNReal => (x : ℝ)) h
     simp only [pairV, NNReal.coe_zero, pairInfoLimit] at h'
-    exact (mul_pos (by positivity) (pairVarFn_pos β₀)).ne' h'
+    exact (mul_pos (by positivity)
+      (mul_pos (pairMean_pos β₀) (sub_pos.2 (pairMean_lt_one β₀)))).ne' h'
 
 /-- **Asymptotic normality of the Fine–Gray estimator in the paired product model**, with score
 variance `σ² = pairσ2` (positive whenever a pair's score contribution is not a.s. zero): for any

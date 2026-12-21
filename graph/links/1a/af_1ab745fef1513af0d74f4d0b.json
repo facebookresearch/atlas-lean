@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/law-succ-eq-bind-conv-pow.md"}], "id": "af_1ab745fef1513af0d74f4d0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.law_succ_eq_bind_convPow"}}]}

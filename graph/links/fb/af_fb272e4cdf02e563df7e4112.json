@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/common-prior-peer-prediction/signal-prob.md"}], "id": "af_fb272e4cdf02e563df7e4112", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PeerPrediction.SignalModel.signalProb"}}]}

@@ -18,13 +18,13 @@ where $\rho$ runs over the nontrivial zeros of $\zeta(s)$ in the open critical s
 
 ## Depends on
 
-- [Von Mangoldt function](../../../../arithmetic-functions/multiplicative-functions/von-mangoldt-function.md)
-- [The open critical strip](../../zeros-of-the-riemann-zeta-function/open-critical-strip.md)
+- [Von Mangoldt function](../../../../arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/von-mangoldt-function.md)
+- [The open critical strip](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/open-critical-strip.md)
 - [Meromorphy of the Riemann zeta function](../../meromorphic-on-riemann-zeta.md)
 
 ## Proof depends on
 
-- [Von Mangoldt function](../../../../arithmetic-functions/multiplicative-functions/von-mangoldt-function.md)
+- [Von Mangoldt function](../../../../arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/von-mangoldt-function.md)
 - [Riemann–von Mangoldt formula for $N(T)$](riemann-von-mangoldt-formula.md)
 - [Basic properties of the Riemann xi function](../../riemann-xi-function/riemann-xi-entire-functional-equation-an.md)
 

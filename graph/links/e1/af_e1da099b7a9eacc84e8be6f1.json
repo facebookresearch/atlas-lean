@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/determinacy/gale-stewart-games/determined-of-is-open.md"}], "id": "af_e1da099b7a9eacc84e8be6f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SetTheory.Determinacy.determined_of_isOpen"}}]}

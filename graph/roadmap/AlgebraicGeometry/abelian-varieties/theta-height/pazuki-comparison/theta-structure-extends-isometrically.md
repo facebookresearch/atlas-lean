@@ -2,7 +2,7 @@
 
 Let $A$ be an [abelian variety](../../abelian-schemes/abelian-scheme.md) of dimension $g$ over
 $\overline{\mathbb{Q}}$, $L$ a [symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md)
-ample line bundle on $A$ defining a principal [polarization](../../polarization.md), and $r > 0$
+ample line bundle on $A$ defining a principal [polarization](../../rigidity-line-bundles-and-duality/polarization.md), and $r > 0$
 an even integer. Let $K$ be a number field, $(\pi \colon \mathcal{A} \to \operatorname{Spec}
 \mathcal{O}_K, i, \overline{\mathcal{L}}, \varphi, (\varepsilon_x)_{x \in A_{r^2}})$ a
 [Moret-Bailly model](../moret-bailly-models/moret-bailly-model.md) of $(A, L, A_{r^2})$ over $K$,
@@ -42,7 +42,7 @@ item 2 as in [the maps φₓ and φ extend isometrically](orthogonal-components-
 - [Good choice of isomorphisms](../theta-embeddings/good-choice-of-isomorphisms.md)
 - [Maps from the sections of L to the sections of $L^{\otimes r^2}$ defined by a good choice](../theta-embeddings/maps-defined-by-a-good-choice.md)
 - [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md)
-- [Polarization](../../polarization.md)
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
 
 ## Proof depends on
 

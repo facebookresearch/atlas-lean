@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/featherweight-java-type-soundness/invk-inv.md"}], "id": "af_4984f640d91b4728899ed7d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.FeatherweightJava.Typing.invk_inv"}}]}

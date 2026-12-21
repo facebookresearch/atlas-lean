@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/volume-wait-gt.md"}], "id": "af_2ade2a0657981b4cb69aaa60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IntegratedHazardClock.volume_wait_gt"}}]}

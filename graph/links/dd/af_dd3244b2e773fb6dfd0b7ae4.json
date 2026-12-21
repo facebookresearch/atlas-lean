@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/relational-algebra/select-join-right-2.md"}], "id": "af_dd3244b2e773fb6dfd0b7ae4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.Expr.select_join_right"}}]}

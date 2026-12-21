@@ -16,7 +16,7 @@ $$
 
 - [Zero-density counting function $N(\sigma, T)$](zero-density-counting-function.md)
 - [Riemann–von Mangoldt formula for $N(T)$](riemann-von-mangoldt-formula.md)
-- [Uniform fourth-moment bound for the Riemann zeta function](../../../../arithmetic-functions/special-integer-classes/mean-value-of-2-n-over-squareful-numbers/zeta-fourth-moment-le-uniform.md)
+- [Uniform fourth-moment bound for the Riemann zeta function](../../../../arithmetic-functions/special-integer-classes/powerful-and-power-free-numbers/mean-value-of-2-n-over-squareful-numbers/zeta-fourth-moment-le-uniform.md)
 
 ## Expansion
 

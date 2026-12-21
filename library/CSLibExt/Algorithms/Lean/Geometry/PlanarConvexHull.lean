@@ -420,25 +420,31 @@ private theorem collinear_of_planarTurn_eq_zero {P : Finset (ℝ × ℝ)} {a b :
 
 /-! ### Sides of the segment between the extreme points -/
 
+/-- For any real `s`, if `a.1 ≤ c.1 ≤ b.1`, `c.1 < c'.1`, and `s` times the turns of `c c'`
+towards `a` and towards `b` are nonnegative, then `s` times the turn of `a b` towards `c` is
+nonpositive. -/
+private theorem mul_planarTurn_nonpos_of_fst_lt {a b c c' : ℝ × ℝ} (s : ℝ) (hA : a.1 ≤ c.1)
+    (hB : c.1 ≤ b.1) (hd : c.1 < c'.1) (ha : 0 ≤ s * planarTurn c c' a)
+    (hb : 0 ≤ s * planarTurn c c' b) : s * planarTurn a b c ≤ 0 := by
+  have hid : (c'.1 - c.1) * (s * planarTurn a b c) =
+      (a.1 - c.1) * (s * planarTurn c c' b) - (b.1 - c.1) * (s * planarTurn c c' a) := by
+    simp only [planarTurn_apply]
+    ring
+  have h1 : (c'.1 - c.1) * (s * planarTurn a b c) ≤ 0 := by
+    rw [hid]
+    nlinarith [mul_nonneg (sub_nonneg.2 hA) hb, mul_nonneg (sub_nonneg.2 hB) ha]
+  nlinarith [sub_pos.2 hd]
+
 /-- The tail of an edge with both extreme points on its left lies on or below their segment. -/
 private theorem planarTurn_nonpos_of_lower_edge {a b c c' : ℝ × ℝ} (hcc' : toLex c < toLex c')
     (hac : toLex a ≤ toLex c) (hcb : toLex c ≤ toLex b) (ha : 0 ≤ planarTurn c c' a)
     (hb : 0 ≤ planarTurn c c' b) : planarTurn a b c ≤ 0 := by
   have hA := fst_le_of_toLex_le hac
   have hB := fst_le_of_toLex_le hcb
-  have hid : (c'.1 - c.1) * planarTurn a b c =
-      (a.1 - c.1) * planarTurn c c' b - (b.1 - c.1) * planarTurn c c' a := by
-    simp only [planarTurn_apply]
-    ring
   rcases (fst_le_of_toLex_le hcc'.le).lt_or_eq with hd | hd
-  · have h1 : (c'.1 - c.1) * planarTurn a b c ≤ 0 := by
-      rw [hid]
-      nlinarith [mul_nonneg (sub_nonneg.2 hA) hb, mul_nonneg (sub_nonneg.2 hB) ha]
-    nlinarith [sub_pos.2 hd]
-  · have hc2 : c.2 < c'.2 := by
-      rcases Prod.Lex.toLex_lt_toLex.1 hcc' with h | h
-      · linarith
-      · exact h.2
+  · have h := mul_planarTurn_nonpos_of_fst_lt 1 hA hB hd (by linarith) (by linarith)
+    linarith
+  · have hc2 : c.2 < c'.2 := snd_lt_of_toLex_lt hcc' hd
     rw [planarTurn_apply] at hb ⊢
     rw [← hd] at hb
     have hb1 : b.1 = c.1 := le_antisymm (by nlinarith) hB
@@ -455,20 +461,10 @@ private theorem planarTurn_nonneg_of_upper_edge {a b c c' : ℝ × ℝ} (hcc' : 
     (hb : planarTurn c c' b ≤ 0) : 0 ≤ planarTurn a b c := by
   have hA := fst_le_of_toLex_le hac
   have hB := fst_le_of_toLex_le hcb
-  have hid : (c'.1 - c.1) * planarTurn a b c =
-      (a.1 - c.1) * planarTurn c c' b - (b.1 - c.1) * planarTurn c c' a := by
-    simp only [planarTurn_apply]
-    ring
   rcases (fst_le_of_toLex_le hcc'.le).lt_or_eq with hd | hd
-  · have h1 : 0 ≤ (c'.1 - c.1) * planarTurn a b c := by
-      rw [hid]
-      nlinarith [mul_nonneg (sub_nonneg.2 hA) (neg_nonneg.2 hb),
-        mul_nonneg (sub_nonneg.2 hB) (neg_nonneg.2 ha)]
-    nlinarith [sub_pos.2 hd]
-  · have hc2 : c.2 < c'.2 := by
-      rcases Prod.Lex.toLex_lt_toLex.1 hcc' with h | h
-      · linarith
-      · exact h.2
+  · have h := mul_planarTurn_nonpos_of_fst_lt (-1) hA hB hd (by linarith) (by linarith)
+    linarith
+  · have hc2 : c.2 < c'.2 := snd_lt_of_toLex_lt hcc' hd
     rw [planarTurn_apply] at ha ⊢
     rw [← hd] at ha
     have ha1 : a.1 = c.1 := le_antisymm hA (by nlinarith)

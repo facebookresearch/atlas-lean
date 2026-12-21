@@ -60,18 +60,18 @@ together with $N(T) = (1 + o(1))\frac{T}{2\pi}\log T$ from the Riemann–von Man
 
 - [Montgomery's pair-correlation form factor $F(\alpha, T)$](../pair-correlation-and-zero-statistics/montgomery-form-factor.md)
 - [Fourier duality and nonnegativity of the pair-correlation kernel and form factor](pair-correlation-kernel-fourier-duality.md)
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 - [Statement of the Riemann hypothesis](../../riemann-hypothesis-statement.md)
 
 ## Proof depends on
 
 - [Montgomery's pair-correlation form factor $F(\alpha, T)$](../pair-correlation-and-zero-statistics/montgomery-form-factor.md)
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 - [Statement of the Riemann hypothesis](../../riemann-hypothesis-statement.md)
 - [Montgomery's pair-correlation theorem for $|\alpha| < 1$](../pair-correlation-and-zero-statistics/montgomery-pair-correlation-theorem.md)
 - [Fourier duality and nonnegativity of the pair-correlation kernel and form factor](pair-correlation-kernel-fourier-duality.md)
 - [Riemann–von Mangoldt formula for $N(T)$](../explicit-formulas-and-zero-distribution/riemann-von-mangoldt-formula.md)
-- [The Fejér kernel](../../../../../Analysis/harmonic-analysis/fourier-series/fej-r-kernel-and-fej-r-s-theorem/fejer-kernel.md)
+- [The Fejér kernel](../../../../../Analysis/harmonic-analysis/fourier-series/summability-kernels/fej-r-kernel-and-fej-r-s-theorem/fejer-kernel.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/nuclear-magnetic-resonance/multiplet-sum.md"}], "id": "af_228d3f90ab4fd823fb46abe4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.QuantitativeNMR.multiplet_sum"}}]}

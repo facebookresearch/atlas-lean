@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/elementary-flux-modes/positive-support.md"}], "id": "af_dd3e3527a5b5dd4d3a7b458e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.EnzymeConstraintsWanted.positiveSupport"}}]}

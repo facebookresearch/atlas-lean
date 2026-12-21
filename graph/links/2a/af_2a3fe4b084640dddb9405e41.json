@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/modular-functions/legendre-j.md"}], "id": "af_2a3fe4b084640dddb9405e41", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["ModularCurve.legendreJ_apply"]}}, "object": [{"location": {"declaration": "ModularCurve.legendreJ"}}]}

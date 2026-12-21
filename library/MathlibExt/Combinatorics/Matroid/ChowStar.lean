@@ -1364,7 +1364,7 @@ theorem chowDegree_starPushforward [M.Loopless] {r r₁ r₂ : ℕ} (hr : M.eRan
         chowDegree (M ／ G.1) hr₁ a * chowDegree (M ↾ G.1) hr₂ b := by
     intro a b
     have hmem : b ∈ ⨆ q, gradedPiece (M ↾ G.1) q := by
-      rw [(isInternal_gradedPiece (M ↾ G.1)).submodule_iSup_eq_top]
+      rw [(DirectSum.Decomposition.isInternal (gradedPiece (M ↾ G.1))).submodule_iSup_eq_top]
       exact Submodule.mem_top
     refine Submodule.iSup_induction (gradedPiece (M ↾ G.1)) (motive := fun b =>
       chowDegree M hr (starPushforward M G (a ⊗ₜ b)) =

@@ -113,15 +113,6 @@ private theorem genFun_eq :
   simp_rw [Nat.Partition.coeff_genFun, Finsupp.prod, weight, Finset.prod_boole]
   simp [pendCount, IsPendParts]
 
-private theorem hasProd_euler (k : ℕ) (hk : 0 < k) :
-    HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (k * (i + 1))) (𝔣 k) := by
-  suffices Multipliable (fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (k * (i + 1))) from this.hasProd
-  simp_rw [sub_eq_add_neg]
-  apply WithPiTopology.multipliable_one_add_of_tendsto_order_atTop_nhds_top
-  simp only [order_neg, order_X_pow]
-  exact ENat.tendsto_natCast_nhds_top.comp <| Filter.tendsto_atTop_mono
-    (fun i => Nat.le_mul_of_pos_left (i + 1) hk) (Filter.tendsto_add_atTop_nat 1)
-
 -- The factor for a part of size i + 1 is geometric, with its linear term
 -- removed exactly when the part is even.
 private theorem hasProd_correction :
@@ -129,7 +120,7 @@ private theorem hasProd_correction :
       1 - (X : ℤ⟦X⟧) ^ (i + 1) + (X ^ (i + 1)) ^ 2 else 1)
       (𝔣 1 * (PowerSeries.mk fun n => (pendCount n : ℤ))) := by
   rw [← genFun_eq]
-  have heuler := hasProd_euler 1 (by decide)
+  have heuler := hasProd_qEulerProduct 1 (by decide)
   simp only [one_mul] at heuler
   apply (heuler.mul (Nat.Partition.hasProd_genFun weight)).congr_fun
   intro i
@@ -163,7 +154,7 @@ private theorem hasProd_evenEuler (k : ℕ) (hk : 0 < k) :
   · apply hasProd_one.congr_fun
     intro i
     simp [parity_simps]
-  · apply (hasProd_euler (2 * k) (by omega)).congr_fun
+  · apply (hasProd_qEulerProduct (2 * k) (by omega)).congr_fun
     intro i
     rw [ite_eq_left (show Even (2 * i + 1 + 1) from ⟨i + 1, by omega⟩), ← pow_mul]
     ring_nf

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/sylvester-and-lyapunov-matrix-equations/exists-transpose-mul-add-mul-eq.md"}], "id": "af_99837e0772a2a271f31d5feb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.exists_transpose_mul_add_mul_eq"}}]}

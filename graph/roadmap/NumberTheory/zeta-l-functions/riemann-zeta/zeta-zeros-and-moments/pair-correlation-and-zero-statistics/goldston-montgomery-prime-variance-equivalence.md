@@ -25,13 +25,13 @@ where $F(\alpha, T)$ is Montgomery's form factor (equivalently, $\frac{T}{2\pi}(
 
 - [Statement of the Riemann hypothesis](../../riemann-hypothesis-statement.md)
 - [Montgomery's pair-correlation form factor $F(\alpha, T)$](montgomery-form-factor.md)
-- [Von Mangoldt function](../../../../arithmetic-functions/multiplicative-functions/von-mangoldt-function.md)
+- [Von Mangoldt function](../../../../arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/von-mangoldt-function.md)
 
 ## Proof depends on
 
 - [Statement of the Riemann hypothesis](../../riemann-hypothesis-statement.md)
 - [Montgomery's pair-correlation form factor $F(\alpha, T)$](montgomery-form-factor.md)
-- [Von Mangoldt function](../../../../arithmetic-functions/multiplicative-functions/von-mangoldt-function.md)
+- [Von Mangoldt function](../../../../arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/von-mangoldt-function.md)
 - [Montgomery's pair-correlation theorem for $|\alpha| < 1$](montgomery-pair-correlation-theorem.md)
 - [Riemann–von Mangoldt explicit formula for the Chebyshev function](../explicit-formulas-and-zero-distribution/von-mangoldt-explicit-formula-psi.md)
 

@@ -11,8 +11,8 @@ A graduate-to-frontier analytic number theory roadmap covering explicit formulas
 
 ## Related topics
 
-- [Zeros of the Riemann zeta function](../zeros-of-the-riemann-zeta-function/README.md)
-- [Zero-free regions for the Riemann zeta function](../zero-free-regions-for-the-riemann-zeta-function/README.md)
+- [Zeros of the Riemann zeta function](../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/README.md)
+- [Zero-free regions for the Riemann zeta function](../zeros-and-the-riemann-hypothesis/zero-free-regions-for-the-riemann-zeta-function/README.md)
 - [Moments and subconvexity of the zeta function](../moments-and-subconvexity-of-the-zeta-function/README.md)
 - [Riemann xi function](../riemann-xi-function/README.md)
 - [Gaudin–Mehta sine-kernel limit of the GUE kernel at the origin](../../../../Probability/point-processes/determinantal-spectral-processes/gaudin-mehta-sine-kernel-limit.md)

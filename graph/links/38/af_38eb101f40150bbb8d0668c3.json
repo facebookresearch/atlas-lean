@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/categorical-coefficient-limits/is-inner-kan.md"}], "id": "af_38eb101f40150bbb8d0668c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.CategoricalCoefficientLimits.IsInnerKan"}}]}

@@ -14,12 +14,12 @@ Conrey (1989, Theorem 1, p. 4; recorded in Bui, Conrey, and Young 2011, Section 
 
 ## Depends on
 
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 - [Critical-line zero-counting functions $N_0(T)$ and $N_0^*(T)$](critical-line-zero-count.md)
 
 ## Proof depends on
 
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 - [Critical-line zero-counting functions $N_0(T)$ and $N_0^*(T)$](critical-line-zero-count.md)
 - [Levinson's theorem that at least one third of zeta zeros lie on the critical line](levinson-one-third-critical-zeros.md)
 

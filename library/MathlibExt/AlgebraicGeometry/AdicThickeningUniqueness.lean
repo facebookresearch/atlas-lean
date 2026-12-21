@@ -111,8 +111,12 @@ theorem eq_of_forall_adicThickening_comp_eq_of_isAdicComplete_of_isClosedImmersi
   have hs : ∀ n : ℕ, ∃ s : adicThickening f I n ⟶ E, s ≫ j = adicThickeningι f I n :=
     fun n => (hE (adicThickeningι f I n)).mp (h n)
   choose s hs using hs
-  have hPX := isPullback_adicThickening f I
-  have hPE := isPullback_adicThickening (j ≫ f) I
+  have hPX (n : ℕ) : IsPullback (adicThickeningι f I n) (adicThickeningToBase f I n) f
+      (adicThickeningBase I n) :=
+    IsPullback.of_hasPullback f (adicThickeningBase I n)
+  have hPE (n : ℕ) : IsPullback (adicThickeningι (j ≫ f) I n) (adicThickeningToBase (j ≫ f) I n)
+      (j ≫ f) (adicThickeningBase I n) :=
+    IsPullback.of_hasPullback (j ≫ f) (adicThickeningBase I n)
   have hw : ∀ n : ℕ, (adicThickeningι (j ≫ f) I n ≫ j) ≫ f =
       adicThickeningToBase (j ≫ f) I n ≫ adicThickeningBase I n := fun n => by
     rw [Category.assoc]; exact (hPE n).w

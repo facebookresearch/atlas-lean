@@ -12,12 +12,12 @@ where $N(T)$ counts all nontrivial zeros of $\zeta(s)$ with $0 < \operatorname{I
 
 ## Depends on
 
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 - [Critical-line zero-counting functions $N_0(T)$ and $N_0^*(T)$](critical-line-zero-count.md)
 
 ## Proof depends on
 
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 - [Critical-line zero-counting functions $N_0(T)$ and $N_0^*(T)$](critical-line-zero-count.md)
 - [Riemann–von Mangoldt formula for $N(T)$](riemann-von-mangoldt-formula.md)
 - [Functional equation of the Riemann xi function](../../riemann-xi-function/riemann-xi-one-sub.md)

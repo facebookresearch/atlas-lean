@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lamport-signature/one-time-signature-encodings/binding-advantage.md"}], "id": "af_3f60f38a0ec3e5bb04b3a396", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.AggregateSignatureBinding.bindingAdvantage"}}]}

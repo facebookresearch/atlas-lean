@@ -55,9 +55,6 @@ Euclidean distance from `0` to the convex hull `V_A(x)` of `U_A(x)` in `ℝ^N`. 
 noncomputable def convexDistance (A : Set (Fin N → Ω)) (x : Fin N → Ω) : ℝ :=
   infDist (0 : EuclideanSpace ℝ (Fin N)) (convexHull ℝ (convexSupport A x))
 
-theorem convexDistance_nonneg (A : Set (Fin N → Ω)) (x : Fin N → Ω) : 0 ≤ convexDistance A x :=
-  infDist_nonneg
-
 /-- **Points of `A` are at convex distance zero** (Talagrand, *Concentration of measure and
 isoperimetric inequalities in product spaces*, Publ. Math. IHÉS 81 (1995), Section 4.1: "`V_A(x)`
 contains zero if and only if `x` belongs to `A`", the direction from `x ∈ A`). -/

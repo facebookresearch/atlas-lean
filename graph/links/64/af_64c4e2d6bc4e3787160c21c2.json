@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/average-case-running-time/uniform-permutation.md"}], "id": "af_64c4e2d6bc4e3787160c21c2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.uniformPermutation"}}]}

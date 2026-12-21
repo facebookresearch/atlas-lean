@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/exists-tendsto-sum-inv-sq-smul-alternati.md"}], "id": "af_8edf1fc00e4bc66ac865f4c0", "object": [{"location": {"declaration": "MathlibExt.Analysis.SpecificLimits.AlternatingPairWeightedSeriesConvergesWanted.exists_tendsto_sum_inv_sq_smul_alternating_pair"}}]}

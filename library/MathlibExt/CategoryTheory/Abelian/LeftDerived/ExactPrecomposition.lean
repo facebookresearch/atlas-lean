@@ -117,7 +117,7 @@ theorem mapChainAugmentation_opcycles_composition
   apply (cancel_epi (K.pOpcycles 0)).1
   rw [HomologicalComplex.p_opcyclesMap_assoc,
     ProjectiveResolution.pOpcycles_comp_fromLeftDerivedZero',
-    ChainComplex.pOpcycles_comp_mappedAugmentationDesc]
+    ChainComplex.mappedAugmentationDesc, HomologicalComplex.p_descOpcycles]
   change (𝟙 _) ≫ L.map (U.map (P.π.f 0)) =
     L.map ((mapChainAugmentation U P.π).f 0)
   rw [Category.id_comp, mapChainAugmentation_f_zero]

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/exact-sampling-from-coin-flips/lt-stop-time-iff.md"}], "id": "af_d426da1350732a1f04c40e02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Sampling.DDGTree.lt_stopTime_iff"}}]}

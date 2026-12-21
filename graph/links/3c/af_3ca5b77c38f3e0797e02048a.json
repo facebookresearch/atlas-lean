@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/fontaine-s-map-and-de-rham-period-rings/fil-bde-rham-tensor.md"}], "id": "af_3ca5b77c38f3e0797e02048a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicComplexInt.filBDeRhamTensor"}}]}

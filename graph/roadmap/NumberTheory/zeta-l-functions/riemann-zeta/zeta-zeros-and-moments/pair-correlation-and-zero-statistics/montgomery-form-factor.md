@@ -15,8 +15,8 @@ Assuming the Riemann hypothesis, $F(\alpha, T)$ is real-valued and even in $\alp
 ## Depends on
 
 - [Statement of the Riemann hypothesis](../../riemann-hypothesis-statement.md)
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
-- [The open critical strip](../../zeros-of-the-riemann-zeta-function/open-critical-strip.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [The open critical strip](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/open-critical-strip.md)
 
 ## Proof depends on
 

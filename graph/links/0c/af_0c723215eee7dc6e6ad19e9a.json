@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/test-configuration-weight-series/weight-series.md"}], "id": "af_0c723215eee7dc6e6ad19e9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TestConfigurationWeightSeries.WeightSeries"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/sampling-from-fair-coins-and-oracle-stability/capped-block-rejection-sampling.md"}], "id": "af_208a1662fc54aa255b4e1b7a", "object": [{"location": {"declaration": "MathlibExt.Probability.totalVariationDist_cappedBlockRejection_le"}}]}

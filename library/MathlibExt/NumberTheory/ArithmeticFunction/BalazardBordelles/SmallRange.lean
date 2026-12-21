@@ -10,13 +10,11 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
-import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Analysis.SpecialFunctions.Log.Inequalities
 
 /-!
 # Kernel-verified small-range bounds for the summatory Möbius function
@@ -473,55 +471,18 @@ public theorem sum_abs_mertensSum_684 :
 
 /-! ### Part 4: Elementary upper bounds on `log(B + 1)` and assembly on `[33, 6000]` -/
 
-private lemma log_one_add_le_cubic {t : ℝ} (ht : 0 ≤ t) :
-    Real.log (1 + t) ≤ t - t ^ 2 / 2 + t ^ 3 / 3 := by
-  let f : ℝ → ℝ := fun u => u - u ^ 2 / 2 + u ^ 3 / 3 - Real.log (1 + u)
-  have hf_deriv : ∀ u ∈ Set.Ici (0 : ℝ),
-      HasDerivAt f (1 - u + u ^ 2 - (1 + u)⁻¹) u := by
-    intro u hu
-    have hu1 : (1 : ℝ) + u ≠ 0 := by linarith [Set.mem_Ici.mp hu]
-    have hpoly : HasDerivAt (fun v : ℝ => v - v ^ 2 / 2 + v ^ 3 / 3) (1 - u + u ^ 2) u := by
-      have h1 : HasDerivAt (fun v : ℝ => v) 1 u := hasDerivAt_id u
-      have h2 : HasDerivAt (fun v : ℝ => v ^ 2 / 2) u u := by
-        convert ((hasDerivAt_pow 2 u).div_const (2 : ℝ)) using 1
-        simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one]; ring
-      have h3 : HasDerivAt (fun v : ℝ => v ^ 3 / 3) (u ^ 2) u := by
-        convert ((hasDerivAt_pow 3 u).div_const (3 : ℝ)) using 1
-        simp only [Nat.cast_ofNat, Nat.reduceSub]; ring
-      exact (h1.sub h2).add h3
-    have hlog : HasDerivAt (fun v : ℝ => Real.log (1 + v)) ((1 + u)⁻¹) u := by
-      have := ((hasDerivAt_const u (1 : ℝ)).add (hasDerivAt_id u)).log hu1
-      simpa using this
-    exact hpoly.sub hlog
-  have hmono : MonotoneOn f (Set.Ici (0 : ℝ)) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici 0) ?_ ?_ ?_
-    · exact fun u hu => (hf_deriv u hu).continuousAt.continuousWithinAt
-    · exact fun u hu => (hf_deriv u (interior_subset hu)).differentiableAt.differentiableWithinAt
-    · intro u hu
-      have hu0 : 0 ≤ u := interior_subset hu
-      have hu1 : 0 < 1 + u := by linarith
-      rw [(hf_deriv u hu0).deriv]
-      have hiden : 1 - u + u ^ 2 - (1 + u)⁻¹ = u ^ 3 / (1 + u) := by
-        field_simp; ring
-      rw [hiden]
-      positivity
-  have h0le := hmono (Set.mem_Ici.mpr (le_refl (0 : ℝ))) ht ht
-  simp only [f, add_zero, Real.log_one, sub_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
-    zero_pow, zero_div] at h0le
-  linarith
-
 private lemma log_three_div_two_lt : Real.log (3 / 2 : ℝ) < 0.4067 := by
   have hsplit : (3 / 2 : ℝ) = (1 + 1 / 4) * (1 + 1 / 5) := by norm_num
   rw [hsplit, Real.log_mul (by norm_num) (by norm_num)]
-  have h1 := log_one_add_le_cubic (t := 1 / 4) (by norm_num)
-  have h2 := log_one_add_le_cubic (t := 1 / 5) (by norm_num)
+  have h1 := Real.log_one_add_le_cubic (t := 1 / 4) (by norm_num)
+  have h2 := Real.log_one_add_le_cubic (t := 1 / 5) (by norm_num)
   linarith
 
 private lemma log_41_lt : Real.log 41 < 3.715 := by
   have hsplit : (41 : ℝ) = (2 : ℝ) ^ 5 * (1 + 9 / 32) := by norm_num
   rw [hsplit, Real.log_mul (by norm_num) (by norm_num), Real.log_pow]
   have h2 := Real.log_two_lt_d9
-  have h3 := log_one_add_le_cubic (t := 9 / 32) (by norm_num)
+  have h3 := Real.log_one_add_le_cubic (t := 9 / 32) (by norm_num)
   push_cast
   linarith
 
@@ -545,7 +506,7 @@ private lemma log_97_lt : Real.log 97 < 4.577 := by
       Real.log_mul (by norm_num) (by norm_num), Real.log_pow]
   have h2 := Real.log_two_lt_d9
   have h3 := log_three_div_two_lt
-  have h4 := log_one_add_le_cubic (t := 1 / 96) (by norm_num)
+  have h4 := Real.log_one_add_le_cubic (t := 1 / 96) (by norm_num)
   push_cast
   linarith
 
@@ -555,7 +516,7 @@ private lemma log_201_lt : Real.log 201 < 5.32 := by
       Real.log_mul (by norm_num) (by norm_num), Real.log_pow]
   have h2 := Real.log_two_lt_d9
   have h3 := log_three_div_two_lt
-  have h4 := log_one_add_le_cubic (t := 9 / 192) (by norm_num)
+  have h4 := Real.log_one_add_le_cubic (t := 9 / 192) (by norm_num)
   push_cast
   linarith
 

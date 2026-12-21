@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/iterated-deriv-add-three.md"}], "id": "af_1fa1bde3a18551a9fa0b1332", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.NormalExponential.iteratedDeriv_add_three"}}]}

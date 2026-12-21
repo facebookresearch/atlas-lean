@@ -24,16 +24,16 @@ In particular, the local zero count in any unit interval satisfies $N(T + 1) - N
 
 ## Depends on
 
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 - [Argument function $S(T)$ of the Riemann zeta function](argument-function-s-of-t.md)
 
 ## Proof depends on
 
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 - [Argument function $S(T)$ of the Riemann zeta function](argument-function-s-of-t.md)
 - [Functional equation of the Riemann xi function](../../riemann-xi-function/riemann-xi-one-sub.md)
 - [Basic properties of the Riemann xi function](../../riemann-xi-function/riemann-xi-entire-functional-equation-an.md)
-- [Argument principle for a piecewise smooth Jordan contour](../../../../../Analysis/complex-analysis/cauchy-theory/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle for a piecewise smooth Jordan contour](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
 
 ## Expansion
 

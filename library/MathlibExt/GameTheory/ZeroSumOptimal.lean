@@ -100,7 +100,7 @@ private theorem abs_payoff_term_le {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     _ = |A i j| := by ring
 
 /-- The row-player payoff is bounded by the sum of absolute entries. -/
-private theorem abs_payoff_le {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+theorem abs_payoff_le {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (p : StdSimplex ℝ (Fin m)) (q : StdSimplex ℝ (Fin n)) :
     |p.weights ⬝ᵥ (A *ᵥ q.weights)| ≤ ∑ j : Fin n, ∑ i : Fin m, |A i j| := by
   rw [Matrix.dot_mulVec_eq_sum_sum]
@@ -110,7 +110,7 @@ private theorem abs_payoff_le {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
   exact Finset.sum_le_sum fun i _ => abs_payoff_term_le A p q i j
 
 /-- Payoffs against a fixed row strategy are bounded below. -/
-private theorem bddBelow_payoff_left {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+theorem bddBelow_payoff_left {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (p : StdSimplex ℝ (Fin m)) :
     BddBelow (Set.range fun q : StdSimplex ℝ (Fin n) => p.weights ⬝ᵥ (A *ᵥ q.weights)) := by
   refine ⟨-(∑ j : Fin n, ∑ i : Fin m, |A i j|), ?_⟩
@@ -119,7 +119,7 @@ private theorem bddBelow_payoff_left {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ
   exact neg_le_of_abs_le (abs_payoff_le A p q)
 
 /-- Payoffs against a fixed column strategy are bounded above. -/
-private theorem bddAbove_payoff_right {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+theorem bddAbove_payoff_right {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (q : StdSimplex ℝ (Fin n)) :
     BddAbove (Set.range fun p : StdSimplex ℝ (Fin m) => p.weights ⬝ᵥ (A *ᵥ q.weights)) := by
   refine ⟨∑ j : Fin n, ∑ i : Fin m, |A i j|, ?_⟩

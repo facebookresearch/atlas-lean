@@ -19,12 +19,12 @@ $$
 ## Depends on
 
 - [Meromorphy of the Riemann zeta function](../../meromorphic-on-riemann-zeta.md)
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 
 ## Proof depends on
 
 - [Meromorphy of the Riemann zeta function](../../meromorphic-on-riemann-zeta.md)
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 
 ## Sources
 

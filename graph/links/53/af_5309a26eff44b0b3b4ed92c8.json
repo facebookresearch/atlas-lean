@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/tm2-decidable-matches-le.md"}], "id": "af_5309a26eff44b0b3b4ed92c8", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.tm2Decidable_matches_le"}}]}

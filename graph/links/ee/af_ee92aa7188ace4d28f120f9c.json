@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/rich-lines-and-the-szemer-di-trotter-bound/eq-of-overlapping-gaps.md"}], "id": "af_ee92aa7188ace4d28f120f9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.SzemerediTrotter.PlanarSweep.eq_of_overlapping_gaps"}}]}

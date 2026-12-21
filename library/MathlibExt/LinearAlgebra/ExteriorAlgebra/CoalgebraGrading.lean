@@ -136,10 +136,12 @@ theorem projection_tensor_eq_zero_of_mem_degree (n p q : ℕ) (hpq : p + q ≠ n
       by_cases hi : i = p
       · subst i
         have hj : j ≠ q := fun hj => hpq (hj ▸ hij)
-        rw [TensorProduct.map_tmul,
-          exteriorPower.projection_eq_zero_of_mem R M q j hj b hb, TensorProduct.tmul_zero]
-      · rw [TensorProduct.map_tmul,
-          exteriorPower.projection_eq_zero_of_mem R M p i hi a ha, TensorProduct.zero_tmul]
+        have hz : exteriorPower.projection R M q b = 0 :=
+          LinearMap.congr_fun (exteriorPower.projection_comp_subtype_ne R M q j hj) ⟨b, hb⟩
+        rw [TensorProduct.map_tmul, hz, TensorProduct.tmul_zero]
+      · have hz : exteriorPower.projection R M p a = 0 :=
+          LinearMap.congr_fun (exteriorPower.projection_comp_subtype_ne R M p i hi) ⟨a, ha⟩
+        rw [TensorProduct.map_tmul, hz, TensorProduct.zero_tmul]
   | zero => rw [map_zero]
   | add t s ht hs iht ihs => rw [map_add, iht, ihs, zero_add]
   | smul r t ht ih => rw [map_smul, ih, smul_zero]
@@ -168,11 +170,10 @@ theorem degreeTensorReconstruction_of_mem (n : ℕ) (t : E ⊗[R] E)
       have hi : i < n + 1 := Nat.lt_succ_of_le (Nat.le.intro hij)
       let r : Fin (n + 1) := ⟨i, hi⟩
       have hni : n - i = j := by rw [← hij, Nat.add_sub_cancel_left]
-      have hother (p : Fin (n + 1)) (hp : p ≠ r) : π p.val a = 0 := by
-        apply exteriorPower.projection_eq_zero_of_mem R M p.val i
-        · intro hip
-          exact hp (Fin.ext hip.symm)
-        · exact ha
+      have hother (p : Fin (n + 1)) (hp : p ≠ r) : π p.val a = 0 :=
+        LinearMap.congr_fun
+          (exteriorPower.projection_comp_subtype_ne R M p.val i fun hip => hp (Fin.ext hip.symm))
+          ⟨a, ha⟩
       rw [degreeTensorReconstruction, LinearMap.sum_apply]
       rw [Finset.sum_eq_single r]
       · simp only [LinearMap.comp_apply, TensorProduct.map_tmul, Submodule.subtype_apply]

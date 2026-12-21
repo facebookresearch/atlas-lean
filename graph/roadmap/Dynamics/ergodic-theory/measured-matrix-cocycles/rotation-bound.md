@@ -16,7 +16,7 @@ Over $T(x)=x+\alpha$ on $\mathbb R/\mathbb Z$ with Haar probability and $\alpha$
 
 ## Proof depends on
 
-- [Jensen's circle mean formula](../../../Analysis/complex-analysis/entire-functions/jensen-formula.md)
+- [Jensen's circle mean formula](../../../Analysis/complex-analysis/entire-functions/value-distribution-and-zeros/jensen-formula.md)
 
 ## Sources
 

@@ -170,11 +170,6 @@ theorem storeyThreshold_eq (hm : m ≠ 0) (q lam : ℝ) (p : Fin m → ℝ) (k :
   rw [div_div_eq_mul_div]
   field_simp
 
-/-- The Storey-BH thresholds never exceed `lam`. -/
-theorem storeyThreshold_le (q lam : ℝ) (p : Fin m → ℝ) (k : ℕ) :
-    storeyThreshold q lam p k ≤ lam :=
-  min_le_left _ _
-
 /-- The Storey-BH thresholds are nonnegative for `0 ≤ q` and `0 ≤ lam ≤ 1`. -/
 theorem storeyThreshold_nonneg {q lam : ℝ} (hq : 0 ≤ q) (hlam0 : 0 ≤ lam) (hlam1 : lam ≤ 1)
     (p : Fin m → ℝ) (k : ℕ) : 0 ≤ storeyThreshold q lam p k := by
@@ -239,7 +234,7 @@ theorem storeyBHRejections_nonempty_iff {q lam : ℝ} (hq : 0 ≤ q) (hlam1 : la
 /-- Storey-BH only rejects p-values that are at most `lam`. -/
 theorem le_of_mem_storeyBHRejections {q lam : ℝ} {p : Fin m → ℝ} {i : Fin m}
     (hi : i ∈ storeyBHRejections q lam p) : p i ≤ lam :=
-  (mem_storeyBHRejections.mp hi).trans (storeyThreshold_le _ _ _ _)
+  (mem_storeyBHRejections.mp hi).trans (min_le_left _ _)
 
 /-- **Leave-one-out property of Storey-BH.** For `0 ≤ q` and `0 ≤ lam ≤ 1`, hypothesis `i` is
 rejected and exactly `k` hypotheses are rejected iff `p i` is at most the `k`-th threshold of the
@@ -258,12 +253,12 @@ theorem storeyBH_leave_one_out {q lam : ℝ} (hq : 0 ≤ q) (hlam0 : 0 ≤ lam) 
   constructor
   · rintro ⟨hpi, hk⟩
     have hc := storeyThreshold_update_zero (q := q) hlam0 p i
-      (hpi.trans (storeyThreshold_le _ _ _ _))
+      (hpi.trans (min_le_left _ _))
     rw [← hc] at hpi hk
     exact (stepUp_leave_one_out hmono h0 p i k).mp ⟨hpi, hk⟩
   · rintro ⟨hpi, hk⟩
     have hc := storeyThreshold_update_zero (q := q) hlam0 p i
-      (hpi.trans (storeyThreshold_le _ _ _ _))
+      (hpi.trans (min_le_left _ _))
     rw [← hc]
     exact (stepUp_leave_one_out hmono h0 p i k).mpr ⟨hpi, hk⟩
 

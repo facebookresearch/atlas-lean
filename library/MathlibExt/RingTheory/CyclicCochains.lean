@@ -744,7 +744,7 @@ theorem hochschildCoboundary_apply_eq_zero_of_add_add_mul_eq_zero
   have hinner (j : Fin (n + 1)) : (-1 : ℤ) ^ (j : ℕ) • ψ (Fin.contractNth j.castSucc (· * ·) x) =
       g j.succ - g j.castSucc := by
     have hj := hx j.castSucc
-    rw [Fin.finRotate_castSucc] at hj
+    rw [show finRotate (n + 2) j.castSucc = j.succ from finRotate_of_lt j.isLt] at hj
     rw [ψ.map_contractNth_castSucc_of_add_add_mul_eq_zero _ _ hj]
     simp only [hg, Fin.val_succ, Fin.val_castSucc, pow_succ, mul_neg_one, neg_smul, smul_neg,
       smul_add]

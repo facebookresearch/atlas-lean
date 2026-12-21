@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/hankel-operators/is-self-adjoint-hankel-operator-of-foral.md"}], "id": "af_27e2570850e70bdada5ddbe1", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HankelOperator.isSelfAdjoint_hankelOperator_of_forall_star"}}]}

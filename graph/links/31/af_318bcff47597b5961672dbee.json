@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/cyclotomic-character/eq-ell-adic-cyclotomic-character.md"}], "id": "af_318bcff47597b5961672dbee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Field.eq_ellAdicCyclotomicCharacter"}}]}

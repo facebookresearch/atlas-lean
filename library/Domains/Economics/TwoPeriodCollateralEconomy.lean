@@ -109,10 +109,6 @@ theorem neverDefaults_iff_le_maxMinDebt {S : Type*} (d : S → ℝ) (b : S ≃ B
       | true => exact (le_min_iff.mp h).1
     exact min_eq_left (by simpa only [Equiv.symm_apply_apply] using h' (b s))
 
-theorem maxMinDebt_eq_down {S : Type*} (d : S → ℝ) (b : S ≃ Bool)
-    (h : IsDownUpLabelling d b) : maxMinDebt d b = d (b.symm false) :=
-  min_eq_right h
-
 /-- **Collateral equilibrium in a two-period economy with nonrecourse debt.**
 For finite sets of investors and terminal states, this defines the equilibrium predicate
 on an asset price, a price for each available debt contract, and a plan for each investor.

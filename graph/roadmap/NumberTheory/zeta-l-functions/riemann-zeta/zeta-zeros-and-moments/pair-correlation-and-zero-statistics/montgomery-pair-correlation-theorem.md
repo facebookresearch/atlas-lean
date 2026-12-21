@@ -22,13 +22,13 @@ as $T \to \infty$, where $w(u) = 4 / (4 + u^2)$ and $\sin(\pi u)/(\pi u)$ is und
 
 - [Statement of the Riemann hypothesis](../../riemann-hypothesis-statement.md)
 - [Montgomery's pair-correlation form factor $F(\alpha, T)$](montgomery-form-factor.md)
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 
 ## Proof depends on
 
 - [Statement of the Riemann hypothesis](../../riemann-hypothesis-statement.md)
 - [Montgomery's pair-correlation form factor $F(\alpha, T)$](montgomery-form-factor.md)
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 - [Riemann–von Mangoldt formula for $N(T)$](../explicit-formulas-and-zero-distribution/riemann-von-mangoldt-formula.md)
 
 ## Expansion

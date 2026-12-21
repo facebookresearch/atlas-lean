@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/counting-partitions/overpartitions/is-overlined-mem-parts.md"}], "id": "af_a1d3729a2e6d0e10cfb71479", "object": [{"location": {"declaration": "Nat.Overpartition.isOverlined_mem_parts"}}]}

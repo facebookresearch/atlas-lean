@@ -81,17 +81,6 @@ statistic, Eq. (2)). -/
 noncomputable def orderStatisticPValue (p : Fin n → ℝ) (i : Fin n) : ℝ :=
   binomTail n ((i : ℕ) + 1) (orderStatistic p i)
 
--- The weak-count criterion for `orderStatistic`.
-theorem orderStatistic_le_iff (x : Fin n → ℝ) (i : Fin n) (t : ℝ) :
-    orderStatistic x i ≤ t ↔ (i : ℕ) + 1 ≤ (univ.filter fun j => x j ≤ t).card := by
-  have hcard : (univ.filter fun j => x j ≤ t).card =
-      (univ.filter fun j => orderStatistic x j ≤ t).card :=
-    card_equiv (Tuple.sort x).symm fun j => by
-      simp only [mem_filter, mem_univ, true_and]
-      simp only [orderStatistic, Equiv.apply_symm_apply]
-  rw [hcard, Nat.succ_le_iff]
-  exact (Tuple.lt_card_le_iff_apply_le_of_monotone (monotone_orderStatistic x)).symm
-
 -- Order statistics are measurable.
 theorem measurable_orderStatistic (i : Fin n) :
     Measurable fun x : Fin n → ℝ => orderStatistic x i := by

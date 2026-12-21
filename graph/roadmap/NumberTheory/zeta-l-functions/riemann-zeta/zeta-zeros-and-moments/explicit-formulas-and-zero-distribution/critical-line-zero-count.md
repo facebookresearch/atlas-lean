@@ -14,9 +14,9 @@ where $m_{1/2 + i\gamma} \ge 1$ is the order of vanishing of $\zeta(s)$ at $s = 
 
 ## Depends on
 
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
-- [Simple zeros on the critical line](../../zeros-of-the-riemann-zeta-function/count-simple-on-line.md)
-- [Zero count with multiplicity](../../zeros-of-the-riemann-zeta-function/count-with-multiplicity.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Simple zeros on the critical line](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/count-simple-on-line.md)
+- [Zero count with multiplicity](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/count-with-multiplicity.md)
 
 ## Proof depends on
 

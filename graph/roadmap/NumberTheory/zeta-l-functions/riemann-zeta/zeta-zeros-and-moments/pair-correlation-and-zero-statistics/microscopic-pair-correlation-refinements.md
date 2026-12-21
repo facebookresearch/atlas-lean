@@ -26,13 +26,13 @@ Carneiro, Chandee, Littmann, and Milinovich (2017, Theorem 1, equation (1.11), a
 
 - [Statement of the Riemann hypothesis](../../riemann-hypothesis-statement.md)
 - [Montgomery's pair-correlation form factor $F(\alpha, T)$](montgomery-form-factor.md)
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 
 ## Proof depends on
 
 - [Statement of the Riemann hypothesis](../../riemann-hypothesis-statement.md)
 - [Montgomery's pair-correlation form factor $F(\alpha, T)$](montgomery-form-factor.md)
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 - [Montgomery's pair-correlation theorem for $|\alpha| < 1$](montgomery-pair-correlation-theorem.md)
 - [Fourier duality and nonnegativity of the pair-correlation kernel and form factor](../pair-correlation-capstone/pair-correlation-kernel-fourier-duality.md)
 

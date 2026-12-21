@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/convex-on-lagrangian.md"}], "id": "af_f654ea82904d163ee024728a", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LagrangeDuality.convexOn_lagrangian"}}]}

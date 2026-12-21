@@ -53,7 +53,7 @@ example (hT : H.complexDeck.toLinearMap = 1) (v : Fin r → LocalMeromorphicSeri
     simp [residueMatrix, truncatedComplexLog_eq_zero C e H b hT]
   simp [formalConnection, h0]
 
-example : deligneLattice r ≤ minimalModule C e H b := lattice_le_minimal C e H b
+example : deligneLattice r ≤ minimalModule C e H b := le_sInf fun _ hP ↦ hP.1
 
 example (v : Fin r → LocalMeromorphicSeries) (hv : v ∈ minimalModule C e H b) :
     formalConnection C e H b v ∈ minimalModule C e H b :=

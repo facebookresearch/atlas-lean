@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/quasi-coherent-sheaves/native-large-module-lifts/homogeneous-lift.md"}], "id": "af_bd865ac2078a4e730e371554", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NativeLargeModuleLifts.homogeneousLift"}}]}

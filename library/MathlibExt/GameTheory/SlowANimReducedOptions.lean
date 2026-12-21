@@ -225,7 +225,7 @@ Stacks are labelled, so the paper's canonical-form display of $r(p')$ is written
 
 Source: Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
 Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Lemma 6. -/
-public theorem slowANim_n_sub_one_option_of_not_reduced (n : ℕ) (hn : 2 ≤ n)
+public theorem slowANim_n_sub_one_option_of_not_reduced (n : ℕ)
     (p : Fin n → ℕ) (hp : SlowANimReduced {n - 1} p) (S : Finset (Fin n))
     (hS : S.card = n - 1) (hSp : ∀ i ∈ S, 1 ≤ p i)
     (hred : ¬ SlowANimReduced {n - 1} (slowANimAfter p S)) :
@@ -243,6 +243,16 @@ public theorem slowANim_n_sub_one_option_of_not_reduced (n : ℕ) (hn : 2 ≤ n)
       (s % k = 0 → r = (fun i => if p i = M then p i - 2 else p i - 1) ∧
         (s = 0 → α ≤ n - o ∧ α ≤ n - 2 ∧ s' = k - 1 - α ∧ o' = n - o - α) ∧
         (s = k → α ≤ o ∧ α ≤ n - 2 ∧ s' = 2 * k - 1 - α ∧ o' = n - o + α)) := by
+  -- With fewer than two stacks the move is empty, so `p'` would be `p`, which is reduced.
+  have hn : 2 ≤ n := by
+    by_contra h
+    have hS0 : S = ∅ := Finset.card_eq_zero.mp (by omega)
+    subst hS0
+    apply hred
+    have hempty : slowANimAfter p ∅ = p := by
+      funext i
+      simp [slowANimAfter]
+    rwa [hempty]
   let k := n - 1
   let M := Finset.univ.sup p
   let q := slowANimAfter p S

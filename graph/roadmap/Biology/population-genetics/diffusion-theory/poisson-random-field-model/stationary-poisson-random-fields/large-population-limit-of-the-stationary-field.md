@@ -8,7 +8,7 @@ and $\int f\,d\mathcal{X}^M$ converges in distribution to a random variable $Z_f
 
 $$\mathbb{E}e^{\alpha Z_f} = \exp\Bigl(\nu\,\omega_\gamma\int_0^1 \bigl(e^{\alpha f(y)} - 1\bigr)\,\pi_\gamma(y)\,dy\Bigr) \quad \text{for every real } \alpha,$$
 
-the law of $\int f\,dN$ for a Poisson random measure $N$ on $(0, 1)$ with intensity $\nu\,\omega_\gamma\,\pi_\gamma(y)\,dy$. Here $\omega_\gamma = K_\gamma$ is the [slope constant](../../wright-fisher-diffusion/kimura-slope.md) and $\pi_\gamma$ the [kernel of Kaj and Mugal](../afs-kernel.md).
+the law of $\int f\,dN$ for a Poisson random measure $N$ on $(0, 1)$ with intensity $\nu\,\omega_\gamma\,\pi_\gamma(y)\,dy$. Here $\omega_\gamma = K_\gamma$ is the [slope constant](../../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-slope.md) and $\pi_\gamma$ the [kernel of Kaj and Mugal](../afs-kernel.md).
 
 ## Remarks
 
@@ -25,12 +25,12 @@ This sketch is the page's own, filling in Kaj and Mugal's outline (their (5) and
 Derived here; no cited source states the following.
 
 - The condition on $f$ holds for every bounded measurable function that vanishes near $0$. Without it the limit can be infinite, as the limiting intensity has infinite mass near $0$: $\pi_0(y) = 2/y$, and $\pi_\gamma(y) \sim (1 - e^{-2\gamma})/(\gamma y)$ as $y \downarrow 0$ for $\gamma \ne 0$.
-- Since $\omega_\gamma\pi_\gamma(y) = 2u_\gamma(1 - y)/(y(1 - y))$, with [Kimura's fixation probability](../../wright-fisher-diffusion/kimura-fixation.md) $u_\gamma$, the limiting intensity is $\varphi_{2\nu,\gamma}(y)\,dy$, the [Sawyer–Hartl density](../prf-density.md) with $\theta = 2\nu$; for a diploid population of $N$ individuals, $M = 2N$, $\nu = 2Nu$ and $\gamma = 2Ns$, so $\theta = 4Nu$ and $\gamma = \sigma$. Integrating the binomial sampling probabilities against it gives the [expected site frequency spectrum](../expected-sfs.md). It is also Durrett's site frequency spectrum $\theta f(y)$ of (7.59) and (7.61) with $\theta = 2\nu$.
+- Since $\omega_\gamma\pi_\gamma(y) = 2u_\gamma(1 - y)/(y(1 - y))$, with [Kimura's fixation probability](../../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md) $u_\gamma$, the limiting intensity is $\varphi_{2\nu,\gamma}(y)\,dy$, the [Sawyer–Hartl density](../prf-density.md) with $\theta = 2\nu$; for a diploid population of $N$ individuals, $M = 2N$, $\nu = 2Nu$ and $\gamma = 2Ns$, so $\theta = 4Nu$ and $\gamma = \sigma$. Integrating the binomial sampling probabilities against it gives the [expected site frequency spectrum](../expected-sfs.md). It is also Durrett's site frequency spectrum $\theta f(y)$ of (7.59) and (7.61) with $\theta = 2\nu$.
 
 ## Depends on
 
 - [Stationary field of immigrating Wright–Fisher diffusions](stationary-poisson-random-field.md)
-- [Slope constant of Kimura's fixation probability](../../wright-fisher-diffusion/kimura-slope.md)
+- [Slope constant of Kimura's fixation probability](../../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-slope.md)
 - [Afs Kernel](../afs-kernel.md)
 - [Sojourn density of the Wright–Fisher diffusion with selection](../../allele-age-and-the-maruyama-effect/selection-green.md)
 

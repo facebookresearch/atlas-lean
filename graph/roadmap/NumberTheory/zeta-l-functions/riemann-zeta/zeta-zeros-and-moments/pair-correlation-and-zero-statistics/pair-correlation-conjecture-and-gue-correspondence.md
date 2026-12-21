@@ -26,7 +26,7 @@ $$
 
 - [Statement of the Riemann hypothesis](../../riemann-hypothesis-statement.md)
 - [Montgomery's pair-correlation form factor $F(\alpha, T)$](montgomery-form-factor.md)
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 - [Gaudin–Mehta sine-kernel limit of the GUE kernel at the origin](../../../../../Probability/point-processes/determinantal-spectral-processes/gaudin-mehta-sine-kernel-limit.md)
 
 ## Proof depends on

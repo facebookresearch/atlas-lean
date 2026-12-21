@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/kramers-wannier/the-gap-between-face-region-separation-and-insid/jbw-singleton.md"}], "id": "af_3cfbc0a437aaba3956411bd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Walls.jbw_singleton"}}]}

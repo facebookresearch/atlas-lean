@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/syntactic-monoid/recognizer-quotient-to-syntactic-surject.md"}], "id": "af_7e8686d65bbc87eda7e90fc8", "object": [{"location": {"declaration": "Cslib.Language.recognizerQuotientToSyntactic_surjective"}}]}

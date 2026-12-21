@@ -54,7 +54,10 @@ private theorem deck_nilpotent
   | smul c x hx => simp [hx]
   | tmul v => simp [hpow, hT]
 
-private theorem log_nilpotent
+/-- For a polarized period variation in fixed complex coordinates with rational deck
+operator `T` satisfying `(T - 1)^b = 0` for `0 < b`, the logarithm of its complex deck
+operator truncated below degree `b` is nilpotent. -/
+theorem log_nilpotent
     (V : ModuleCat.{0} ℚ) (C : RationalComplexification V) (r : ℕ)
     (e : C.complexSpace ≃ₗ[ℂ] EuclideanSpace ℂ (Fin r)) (w : ℤ)
     (H : PolarizedPeriodVariation C e w) (b : ℕ) (hb : 0 < b)
@@ -233,7 +236,8 @@ public theorem minimal_extension_no_boundary_quotient
   have hg (i : Fin r) : ∃ n : ℕ,
       parameter ^ n • constantSection V C r e
         (e.symm (EuclideanSpace.single i 1)) ∈ P :=
-    hgeneric _ (lattice_le_minimal C e H b (constant_mem_lattice V C r e _))
+    hgeneric _ ((le_sInf fun _ hP ↦ hP.1 : deligneLattice r ≤ minimalModule C e H b)
+      (constant_mem_lattice V C r e _))
   choose n hn using hg
   let N := Finset.univ.sup n
   have hbasis (i : Fin r) : parameter ^ N • constantSection V C r e

@@ -19,7 +19,7 @@ Consequences:
 
 ## Proof depends on
 
-- [Dirichlet equation for absorption probabilities](../../../../Probability/markov-chains/finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md)
+- [Dirichlet equation for absorption probabilities](../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/emptiness-of-b-chi-automata/exists-lasso-word-of-nonempty.md"}], "id": "af_bb3f89ae97b71e8ad41f840d", "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.exists_lasso_word_of_nonempty"}}]}

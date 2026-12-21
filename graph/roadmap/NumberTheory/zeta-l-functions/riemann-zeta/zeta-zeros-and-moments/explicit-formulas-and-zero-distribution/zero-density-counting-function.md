@@ -12,9 +12,9 @@ where the sum ranges over distinct zeros $\rho$ of $\zeta(s)$ in the open critic
 
 ## Depends on
 
-- [The open critical strip](../../zeros-of-the-riemann-zeta-function/open-critical-strip.md)
-- [Zero count with multiplicity](../../zeros-of-the-riemann-zeta-function/count-with-multiplicity.md)
-- [Zero-counting function of the Riemann zeta function](../../zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
+- [The open critical strip](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/open-critical-strip.md)
+- [Zero count with multiplicity](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/count-with-multiplicity.md)
+- [Zero-counting function of the Riemann zeta function](../../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zeta-zero-count.md)
 
 ## Proof depends on
 

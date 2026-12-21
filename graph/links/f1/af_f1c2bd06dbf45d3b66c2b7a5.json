@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/marked-hom-evaluation/is-unobstructed.md"}], "id": "af_f1c2bd06dbf45d3b66c2b7a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MarkedHomEvaluation.IsUnobstructed"}}]}
