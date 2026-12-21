@@ -22,10 +22,8 @@ contained in the window $[a,a+k-1+m)$ number $\binom{k-1+m}{m}$, out of $\binom{
 ratio $P(m)$ satisfies $P(0)=1$ and $P(m+1)=P(m)(k+m)/(n+m+1)$. Moreover
 $(k/(n+1))^m\le P(m)$, with equality exactly when $m\le1$.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §28.1, p. 559 (coverage and size of intervals).
-Proved here: the pooled-rank pattern count and strict comparison with independent coverage.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: The subset count, the recurrence and the strict comparison with the $m$-th power are
+proved here. -/
 public theorem future_rank_gap_coverage (n k a : ℕ) (ha : 0 < a) (hk : 0 < k) (fit : a + k ≤ n) :
     let patterns := fun m => (range (n+m)).powersetCard m
     let covered := fun m => (patterns m).filter fun S => ∀ x ∈ S,a≤x ∧ x<a+(k-1)+m
