@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/propositional-strips-semantics/state.md"}], "id": "af_ee3ad79f59e7d7cab5da03e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.Strips.State"}}]}

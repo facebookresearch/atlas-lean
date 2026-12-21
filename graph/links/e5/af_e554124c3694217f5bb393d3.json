@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/context-sensitive-grammars/is-context-sensitive.md"}], "id": "af_e554124c3694217f5bb393d3", "object": [{"location": {"declaration": "Cslib.Language.IsContextSensitive"}}]}

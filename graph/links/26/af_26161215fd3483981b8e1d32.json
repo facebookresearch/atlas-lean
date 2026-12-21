@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/full-conformal-prediction/set-of-mem-full-conformal-set-eq.md"}], "id": "af_26161215fd3483981b8e1d32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FullConformal.setOf_mem_fullConformalSet_eq"}}]}

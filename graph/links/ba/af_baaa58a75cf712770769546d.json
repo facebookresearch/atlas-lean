@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/laplace-limit.md"}], "id": "af_baaa58a75cf712770769546d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SizeDependentBranching.laplaceLimit"}}]}

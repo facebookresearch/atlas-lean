@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/self-dual-monotone-boolean-functions/eq-boolean-cube-concat-iff.md"}], "id": "af_d7ab770d66bbc5a120a60538", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.eq_booleanCubeConcat_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/multiprocessor-task-scheduling/is-schedule.md"}], "id": "af_c1126b300706ae9f9800851e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitTaskSizeInTreeCompletion.IsSchedule"}}]}

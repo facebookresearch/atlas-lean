@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/input-output-automata/sched-proj-left.md"}], "id": "af_507541a3ff5ed4c2bc4a1ee0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IOAutomaton.sched_proj_left"}}]}

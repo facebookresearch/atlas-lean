@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/rings-and-fields/subring-with-identity.md"}], "id": "af_593a411e1f3629daaddce5c7", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Subring", "module": "Mathlib.Algebra.Ring.Subring.Defs"}}]}

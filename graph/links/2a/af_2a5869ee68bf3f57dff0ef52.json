@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generalization-bounds-and-concentration/pac-bayes-bounds/integral-pi-exp-le.md"}], "id": "af_2a5869ee68bf3f57dff0ef52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.PACBayes.integral_pi_exp_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/multivariate-bernstein-conversion/eval-bernstein.md"}], "id": "af_bbcd7b121acf9d09253d2e45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.eval_bernstein"}}]}

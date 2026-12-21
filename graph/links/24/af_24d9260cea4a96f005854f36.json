@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/repetitions-in-words/repeats-and-reconstruction-from-reads/reads.md"}], "id": "af_24d9260cea4a96f005854f36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ShotgunReads.reads"}}]}

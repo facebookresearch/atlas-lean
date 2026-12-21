@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/harary-hill-crossing-number/harary-hill-number.md"}], "id": "af_eafe4a4a8cca10714db34c95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.HararyHillCrossingNumberWanted.hararyHillNumber"}}]}

@@ -16,7 +16,7 @@ The proof has two independent parts: [DIRECTED HAMILTONIAN CIRCUIT (planar, in- 
 - [DIRECTED HAMILTONIAN CIRCUIT (planar, in- and out-degree at most 2) belongs to NP](planar-degree-two-directed-hamiltonian-c-4-2.md)
 - [SAT reduces to DIRECTED HAMILTONIAN CIRCUIT (planar, in- and out-degree at most 2)](sat-dec-poly-many-one-red-planar-degree.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

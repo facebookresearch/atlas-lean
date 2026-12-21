@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/descartes-rule-of-signs/degree-nine-pattern-descartes-pair.md"}], "id": "af_07280aef463528ab8c576834", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.DescartesNonrealization.degreeNinePattern_descartesPair"}}]}

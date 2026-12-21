@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/real-zero-polynomials-and-amalgamation/real-zero-amalgamation-conjecture.md"}], "id": "af_bc392cdf101e6375094869cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.RealZeroAmalgamation.realZeroAmalgamationConjecture"}}]}

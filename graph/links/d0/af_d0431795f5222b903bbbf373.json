@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/inverse-hyperbolic-functions/arsinh-le-log-two-mul-add-one.md"}], "id": "af_d0431795f5222b903bbbf373", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.arsinh_le_log_two_mul_add_one"}}]}

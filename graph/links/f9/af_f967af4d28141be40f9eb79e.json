@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-02/acyclic-colourings/acyclic-chromatic-subquadratic.md"}], "id": "af_f967af4d28141be40f9eb79e", "extensions": {"org.atlas-wiki": {}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.AcyclicChromaticMaxDegreeErdosProblem797Wanted.acyclicChromaticSubquadratic"}}]}
