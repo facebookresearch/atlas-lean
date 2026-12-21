@@ -41,10 +41,10 @@ open MeasureTheory ProbabilityTheory
 /-- `n = 1`: no exceedance in one year has probability `1 - p`. -/
 example {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {p : ℝ} {F : Fin 1 → Set Ω}
-    (hp : 0 ≤ p ∧ p ≤ 1) (hMeas : ∀ i, MeasurableSet (F i))
+    (hMeas : ∀ i, MeasurableSet (F i))
     (hIndep : iIndepSet F μ) (hProb : ∀ i, (μ (F i)).toReal = 1 - p) :
     (μ (⋂ i, F i)).toReal = (1 - p) ^ 1 :=
-  EarthScience.no_exceedance_prob hp hMeas hIndep hProb
+  EarthScience.no_exceedance_prob hMeas hIndep hProb
 
 /-- A `100`-year flood (`p = 0.01`) has no-exceedance probability
 `(0.99) ^ 100` over 100 years. -/
@@ -53,7 +53,7 @@ example {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     (hMeas : ∀ i, MeasurableSet (F i))
     (hIndep : iIndepSet F μ) (hProb : ∀ i, (μ (F i)).toReal = 1 - (0.01 : ℝ)) :
     (μ (⋂ i, F i)).toReal = (1 - (0.01 : ℝ)) ^ 100 :=
-  EarthScience.no_exceedance_prob (by norm_num) hMeas hIndep hProb
+  EarthScience.no_exceedance_prob hMeas hIndep hProb
 
 /-- `p = 0`: five certain no-exceedance events have probability `1`. -/
 example {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
@@ -66,7 +66,7 @@ example {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
   simpa only [sub_zero, one_pow] using
     (EarthScience.no_exceedance_prob (μ := μ) (p := 0)
       (F := fun _ : Fin 5 => (Set.univ : Set Ω))
-      (by norm_num) (fun _ => MeasurableSet.univ) hIndep (by intro i; simp))
+      (fun _ => MeasurableSet.univ) hIndep (by intro i; simp))
 
 /-- `p = 1`: three impossible no-exceedance events have probability `0`. -/
 example {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
@@ -85,11 +85,11 @@ example {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
   simpa only [sub_self, zero_pow (by decide : 3 ≠ 0)] using
     (EarthScience.no_exceedance_prob (μ := μ) (p := 1)
       (F := fun _ : Fin 3 => (∅ : Set Ω))
-      (by norm_num) (fun _ => MeasurableSet.empty) hIndep (by intro i; simp))
+      (fun _ => MeasurableSet.empty) hIndep (by intro i; simp))
 
 /-- `n = 0`: an empty observation window has probability `1`, even at `p = 1`. -/
 example {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
-    [IsProbabilityMeasure μ] {p : ℝ} (hp : 0 ≤ p ∧ p ≤ 1) :
+    [IsProbabilityMeasure μ] {p : ℝ} :
     (μ (⋂ _ : Fin 0, (∅ : Set Ω))).toReal = 1 := by
   have hIndep : iIndepSet (fun _ : Fin 0 => (∅ : Set Ω)) μ := by
     apply (iIndepSet_iff_meas_biInter (fun _ => MeasurableSet.empty)).2
@@ -99,16 +99,16 @@ example {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
   simpa only [pow_zero] using
     (EarthScience.no_exceedance_prob (μ := μ) (p := p)
       (F := fun _ : Fin 0 => (∅ : Set Ω))
-      hp (fun _ => MeasurableSet.empty) hIndep (fun i => Fin.elim0 i))
+      (fun _ => MeasurableSet.empty) hIndep (fun i => Fin.elim0 i))
 
 /-- `n = 1`: at least one exceedance in one year has
 probability `1 - (1 - p) ^ 1`. -/
 example {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {p : ℝ} {F : Fin 1 → Set Ω}
-    (hp : 0 ≤ p ∧ p ≤ 1) (hMeas : ∀ i, MeasurableSet (F i))
+    (hMeas : ∀ i, MeasurableSet (F i))
     (hIndep : iIndepSet F μ) (hProb : ∀ i, (μ (F i)).toReal = 1 - p) :
     (μ (⋃ i, (F i)ᶜ)).toReal = 1 - (1 - p) ^ 1 :=
-  EarthScience.at_least_one_exceedance_prob hp hMeas hIndep hProb
+  EarthScience.at_least_one_exceedance_prob hMeas hIndep hProb
 
 /-- A `100`-year flood (`p = 0.01`) has at-least-one
 exceedance probability `1 - (0.99) ^ 100` over 100 years. -/
@@ -117,7 +117,7 @@ example {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     (hMeas : ∀ i, MeasurableSet (F i))
     (hIndep : iIndepSet F μ) (hProb : ∀ i, (μ (F i)).toReal = 1 - (0.01 : ℝ)) :
     (μ (⋃ i, (F i)ᶜ)).toReal = 1 - (1 - (0.01 : ℝ)) ^ 100 :=
-  EarthScience.at_least_one_exceedance_prob (by norm_num) hMeas hIndep hProb
+  EarthScience.at_least_one_exceedance_prob hMeas hIndep hProb
 
 /-- Reciprocal display at `p = 0.01`, `T = 100`, over 50 years. -/
 example {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -125,7 +125,7 @@ example {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     (hMeas : ∀ i, MeasurableSet (F i))
     (hIndep : iIndepSet F μ) (hProb : ∀ i, (μ (F i)).toReal = 1 - (0.01 : ℝ)) :
     (μ (⋃ i, (F i)ᶜ)).toReal = 1 - (1 - 1 / (100 : ℝ)) ^ 50 :=
-  EarthScience.at_least_one_exceedance_prob_inv (by norm_num) (by norm_num)
+  EarthScience.at_least_one_exceedance_prob_inv (by norm_num)
     (by norm_num) hMeas hIndep hProb
 
 /-- `p = 0`: five certain no-exceedance events give at-least-one
@@ -139,7 +139,7 @@ example {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
     simp
   have h := EarthScience.at_least_one_exceedance_prob (μ := μ) (p := 0)
     (F := fun _ : Fin 5 => (Set.univ : Set Ω))
-    (by norm_num) (fun _ => MeasurableSet.univ) hIndep (by intro i; simp)
+    (fun _ => MeasurableSet.univ) hIndep (by intro i; simp)
   simp only [sub_zero, one_pow, sub_self] at h
   exact h
 
@@ -161,12 +161,12 @@ example {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
   simpa using
     (EarthScience.at_least_one_exceedance_prob (μ := μ) (p := 1)
       (F := fun _ : Fin 3 => (∅ : Set Ω))
-      (by norm_num) (fun _ => MeasurableSet.empty) hIndep (by intro i; simp))
+      (fun _ => MeasurableSet.empty) hIndep (by intro i; simp))
 
 /-- `n = 0`: an empty observation window has at-least-one
 exceedance probability `0`, even at `p = 1`. -/
 example {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
-    [IsProbabilityMeasure μ] {p : ℝ} (hp : 0 ≤ p ∧ p ≤ 1) :
+    [IsProbabilityMeasure μ] {p : ℝ} :
     (μ (⋃ _ : Fin 0, (∅ : Set Ω)ᶜ)).toReal = 0 := by
   have hIndep : iIndepSet (fun _ : Fin 0 => (∅ : Set Ω)) μ := by
     apply (iIndepSet_iff_meas_biInter (fun _ => MeasurableSet.empty)).2
@@ -175,7 +175,7 @@ example {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
     simp [hs]
   have h := EarthScience.at_least_one_exceedance_prob (μ := μ) (p := p)
     (F := fun _ : Fin 0 => (∅ : Set Ω))
-    hp (fun _ => MeasurableSet.empty) hIndep (fun i => Fin.elim0 i)
+    (fun _ => MeasurableSet.empty) hIndep (fun i => Fin.elim0 i)
   simp only [pow_zero, sub_self] at h
   exact h
 
