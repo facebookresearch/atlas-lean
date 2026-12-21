@@ -21,6 +21,7 @@ open Real Function Topology
 namespace Topology.PositiveAffineLine
 open scoped Topology.PositiveAffineLine
 
+/-- **The affine map $x \mapsto d + k x$ of the real line**, for a unit `k`. -/
 @[expose]
 def lineMap (k : ℝˣ) (d : ℝ) : ℝ ≃ᵃ[ℝ] ℝ :=
   (AffineEquiv.constVAddHom ℝ ℝ (Multiplicative.ofAdd d)) * (AffineEquiv.homothetyUnitsMulHom 0 k)
@@ -28,6 +29,8 @@ def lineMap (k : ℝˣ) (d : ℝ) : ℝ ≃ᵃ[ℝ] ℝ :=
 lemma lineMap_apply (k : ℝˣ) (d x : ℝ) : lineMap k d x = d+k.val*x := by
   change d + (AffineMap.homothety (0:ℝ) k.val x) = _; simp [AffineMap.homothety_apply]
 
+/-- **The action of `Aff` on the real line**: `g` acts by
+$x \mapsto$ `shift g` $+ e^{\mathrm{time}\,g} x$. -/
 @[expose]
 def realize : Aff →* (ℝ ≃ᵃ[ℝ] ℝ) where
   toFun g := lineMap (Units.mk0 (exp (time g)) (exp_ne_zero _)) (shift g)

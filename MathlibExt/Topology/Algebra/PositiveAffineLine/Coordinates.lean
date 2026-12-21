@@ -26,16 +26,23 @@ namespace Topology.PositiveAffineLine
 
 local notation "R" => Multiplicative ℝ
 
+/-- **The dilation action**: `t` acts on the additive line by multiplication by $e^t$. -/
 @[expose]
 def dilations : R →* MulAut R :=
   (MulAutMultiplicative ℝ).symm.toMonoidHom.comp
     ((DistribMulAction.toAddAut ℝˣ ℝ).comp Real.expMonoidHom.toHomUnits)
 
+/-- **The positive real affine group**, as the semidirect product of two copies of `ℝ` for
+`dilations`: a translation coordinate and a log-slope. -/
 abbrev Aff := R ⋊[dilations] R
 
+/-- **The element with translation coordinate `b` and log-slope `t`.** It acts on the line by
+$x \mapsto b + e^t x$ (`realize`). -/
 @[expose]
 def pair (b t : ℝ) : Aff := ⟨Multiplicative.ofAdd b,Multiplicative.ofAdd t⟩
+/-- **The translation coordinate of `g`.** -/
 abbrev shift (g : Aff) : ℝ := g.left.toAdd
+/-- **The log-slope of `g`.** -/
 abbrev time (g : Aff) : ℝ := g.right.toAdd
 
 lemma pair_eta (g : Aff) : pair (shift g) (time g) = g := rfl
@@ -44,6 +51,7 @@ lemma inv_pair (b t : ℝ) : (pair b t)⁻¹ = pair (exp (-t)*(-b)) (-t) := rfl
 lemma pair_inj {b t c u : ℝ} : pair b t = pair c u ↔ b = c ∧ t = u :=
   ⟨fun e => ⟨congrArg shift e,congrArg time e⟩,fun ⟨h,k⟩ => h ▸ k ▸ rfl⟩
 
+/-- **The bijection $g \mapsto$ (`shift g`, `time g`) from `Aff` to `ℝ × ℝ`.** -/
 @[expose]
 def coordinates : Aff ≃ ℝ × ℝ := SemidirectProduct.equivProd
 
@@ -63,6 +71,7 @@ scoped instance affineGroupTopology : IsTopologicalGroup Aff where
     ((cont_time.comp continuous_fst).add (cont_time.comp continuous_snd))
   continuous_inv := cont_pair ((continuous_exp.comp cont_time.neg).mul cont_shift.neg) cont_time.neg
 
+/-- **`coordinates` as a homeomorphism onto the plane.** -/
 @[expose]
 def plane : Aff ≃ₜ ℝ × ℝ := coordinates.toHomeomorphOfIsInducing ⟨rfl⟩
 

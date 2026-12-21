@@ -21,6 +21,7 @@ open Function Topology Real
 namespace Topology.PositiveAffineLine
 open scoped Topology.PositiveAffineLine
 
+/-- **The endomorphism $(b, t) \mapsto (k b + d(1 - e^t), t)$** in the coordinates of `pair`. -/
 @[expose]
 def changeFrame (k d : ℝ) : Endo where
   toFun g := pair (k*shift g+d*(1-exp (time g))) (time g)
@@ -30,6 +31,7 @@ def changeFrame (k d : ℝ) : Endo where
   continuous_toFun := cont_pair ((continuous_const.mul cont_shift).add
     (continuous_const.mul (continuous_const.sub (continuous_exp.comp cont_time)))) cont_time
 
+/-- **The endomorphism $(b, t) \mapsto (d(1 - e^{r t}), r t)$** in the coordinates of `pair`. -/
 @[expose]
 def pivotMap (r d : ℝ) : Endo where
   toFun g := pair (d*(1-exp (r*time g))) (r*time g)
@@ -39,6 +41,7 @@ def pivotMap (r d : ℝ) : Endo where
   continuous_toFun := cont_pair (continuous_const.mul (continuous_const.sub
     (continuous_exp.comp (continuous_const.mul cont_time)))) (continuous_const.mul cont_time)
 
+/-- **The endomorphism $(b, t) \mapsto (c t, 0)$** in the coordinates of `pair`. -/
 @[expose]
 def slide (c : ℝ) : Endo where
   toFun g := tr (c*time g)

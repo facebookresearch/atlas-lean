@@ -20,8 +20,11 @@ open Function Topology Real
 namespace Topology.PositiveAffineLine
 open scoped Topology.PositiveAffineLine
 
+/-- **Parameters of the normal forms**: a unit `k` and a real `d` for `changeFrame k d`, a unit `r`
+and a real `d` for `pivotMap r d`, or a real `c` for `slide c`. -/
 abbrev Parameters := (ℝˣ × ℝ) ⊕ ((ℝˣ × ℝ) ⊕ ℝ)
 
+/-- **The endomorphism with the given parameters**: `changeFrame`, `pivotMap` or `slide`. -/
 @[expose]
 def model : Parameters → Endo
   | .inl (k,d) => changeFrame k d

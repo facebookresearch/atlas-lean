@@ -30,6 +30,8 @@ lemma frame_comp (k d j c : ℝ) (g : Aff) :
 lemma frame_id (g : Aff) : changeFrame 1 0 g = g := by
   change pair (1*shift g+0*(1-exp (time g))) (time g) = g; simp [pair_eta]
 
+/-- **`changeFrame k d` for a unit `k`, as a topological group automorphism**, with inverse
+`changeFrame k⁻¹ (-(k⁻¹ d))`. -/
 @[expose]
 def frame (k : ℝˣ) (d : ℝ) : Aff ≃ₜ* Aff where
   toFun := changeFrame k d

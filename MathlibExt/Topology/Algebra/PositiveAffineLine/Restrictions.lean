@@ -21,9 +21,13 @@ open Function Topology Real
 namespace Topology.PositiveAffineLine
 open scoped Topology.PositiveAffineLine
 
+/-- **The continuous group endomorphisms of `Aff`.** -/
 abbrev Endo := Aff →ₜ* Aff
+/-- **The translation coordinate of the image of the unit translation**, `shift (f (tr 1))`. -/
 abbrev weight (f : Endo) := shift (f (tr 1))
+/-- **The log-slope of the image of the unit dilation**, `time (f (dl 1))`. -/
 abbrev rate (f : Endo) := time (f (dl 1))
+/-- **The translation coordinate of the image of the dilation `dl t`.** -/
 abbrev drift (f : Endo) (t : ℝ) := shift (f (dl t))
 
 lemma shift_mul (g h : Aff) : shift (g*h) = shift g + exp (time g)*shift h := rfl

@@ -22,7 +22,9 @@ open Function Topology Real
 namespace Topology.PositiveAffineLine
 open scoped Topology.PositiveAffineLine commutatorElement
 
+/-- **The translation $x \mapsto x + b$**, that is `pair b 0`. -/
 abbrev tr (b : ℝ) := pair b 0
+/-- **The dilation $x \mapsto e^t x$**, that is `pair 0 t`. -/
 abbrev dl (t : ℝ) := pair 0 t
 
 lemma tr_add (x y : ℝ) : tr (x+y) = tr x * tr y :=
