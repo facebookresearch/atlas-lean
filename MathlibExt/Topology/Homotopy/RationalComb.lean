@@ -220,7 +220,7 @@ point consists exactly of the positive points with the same abscissa.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Chapter 0, Exercise 6(a), p. 18, for the comb. The connected
-component calculation in its upper open subspace is derived here. -/
+component calculation in its upper subspace is derived here. -/
 theorem connectedComponentIn_upper (p : Space) (hp : p ∈ upper) :
     connectedComponentIn upper p = {q | q ∈ upper ∧ x q = x p} := by
   ext q; constructor
@@ -298,7 +298,7 @@ This includes the top of the tooth at abscissa zero.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Chapter 0, Exercise 6(a), p. 18, for the comb. The failure of
-connected neighborhoods in this open set is derived here. -/
+connected neighborhoods in this set is derived here. -/
 theorem upper_not_preconnected {p : Space} (hp : p ∈ upper) {V : Set Space}
     (hV : V ∈ 𝓝 p) (sub : V ⊆ upper) : ¬ IsPreconnected V := by
   obtain ⟨q, hq, _, hne⟩ := nearby_other_tooth hp hV
