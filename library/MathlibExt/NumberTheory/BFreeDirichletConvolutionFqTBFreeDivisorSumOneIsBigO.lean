@@ -119,7 +119,9 @@ theorem kappaMin_ge_two {F : Type*} [Field F] (κ : F[X] → ℕ)
     ⟨⟨X, monic_X, irreducible_X⟩⟩
   exact le_ciInf fun P => hκ P P.property.1 P.property.2
 
-private theorem summable_monic_weight {F : Type*} [Field F] [Fintype F]
+/-- Over a finite field of size `q`, the weights `q ^ (-s * deg f)` are summable over all
+monic polynomials `f` for real `s > 1`. -/
+public theorem summable_monic_weight {F : Type*} [Field F] [Fintype F]
     {s : ℝ} (hs : 1 < s) :
     Summable fun f : {f : F[X] // f.Monic} =>
       (Fintype.card F : ℝ) ^ (-s * (f.val.natDegree : ℝ)) := by
