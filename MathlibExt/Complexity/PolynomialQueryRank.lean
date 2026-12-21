@@ -134,7 +134,7 @@ noncomputable def polynomial {n : ℕ} (a : (Fin n → Bool) → F) : MvPolynomi
 
 /-- **Degree and interpolation certificate.** For a field-valued table on $n$ Boolean bits,
 the extension has total degree at most $n$. Evaluating at any embedded Boolean word gives
-that word's table entry, so arbitrary queries do not collapse distinct tables as functions.
+that word's table entry.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.5.2, Lemma 7.47, p. 249, states the Boolean-output finite-field extension. Its formula
