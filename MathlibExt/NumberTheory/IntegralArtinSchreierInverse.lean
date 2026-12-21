@@ -81,8 +81,7 @@ $c^p-c=f(0)$ holds exactly when there is a unique $h\in k[[t]]$ with $h^p-h=f$ a
 
 Source: posed as an exercise in Brian Conrad, Math 249B, Homework 4, Exercise 5(i–ii), p. 2,
 <https://math.stanford.edu/~conrad/249BW09Page/homework/hmwk4.pdf#page=2>. The inverse
-formula is suggested in the exercise; the bijection and the description of all solutions are
-derived here. -/
+formula is suggested in the exercise. -/
 public theorem integral_artin_schreier_inverse :
     (∃ E : 𝔪 ≃+ 𝔪, (∀ h, (E h : O)=(h:O)^p-h) ∧
       ∀ g : 𝔪, HasSum (fun j : ℕ ↦ -((g:O)^(p^j))) ((E.symm g):O)) ∧
