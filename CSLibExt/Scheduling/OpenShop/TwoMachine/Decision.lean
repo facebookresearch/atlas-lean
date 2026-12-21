@@ -31,8 +31,10 @@ open MetaMathlibExt.Complexity.NPComplete.OpenShopScheduling
 /-- **Two machine rows as an encoded schedule.** Machine zero is the first row and
 machine one the second row, with the same original job indices as the input.
 
-Source: the two-machine model of Lu et al., [§1, p. 2](https://arxiv.org/pdf/2609.11693v1#page=2),
-instantiated at the existing open-shop encoding. -/
+Source: the two-machine model of H. Lu, Y. Yuan, X. Liu, X. Han and Y. Zhou, *An FPTAS for
+Two-Machine Open-Shop Scheduling with a Single Unavailability Interval*, arXiv:2609.11693v1
+(2026), [§1, p. 2](https://arxiv.org/pdf/2609.11693v1#page=2), instantiated at the existing
+open-shop encoding. -/
 @[expose] def starts {n : ℕ} (P : Plan n) (m : Fin 2) : Fin n → ℕ :=
   if m = 0 then P.left else P.right
 
@@ -52,8 +54,10 @@ private theorem row_noOverlap {n} (s p : Fin n → ℕ) (pos : ∀ i, 0 < p i)
 produces a concrete start function satisfying the actual per-machine injectivity,
 nonoverlap, job disjointness and deadline constraints, not only its existence.
 
-Source: proved here for the classical model cited by Lu et al.,
-[§1](https://arxiv.org/pdf/2609.11693v1#page=2), using the repository's open-shop schedule. -/
+Source: proved here for the classical model cited by H. Lu, Y. Yuan, X. Liu, X. Han and Y. Zhou,
+*An FPTAS for Two-Machine Open-Shop Scheduling with a Single Unavailability Interval*,
+arXiv:2609.11693v1 (2026), [§1](https://arxiv.org/pdf/2609.11693v1#page=2), using the
+repository's open-shop schedule. -/
 theorem to_schedule (jobs : List (List ℕ)) (D : ℕ) (P : Plan jobs.length)
     (pos : ∀ j, 0 < taskLength (2, jobs, D) 0 j ∧ 0 < taskLength (2, jobs, D) 1 j)
     (ok : Fits (taskLength (2, jobs, D) 0) (taskLength (2, jobs, D) 1) P D) :
@@ -77,8 +81,9 @@ direction a zero-length operation may share a start or lie strictly inside anoth
 on its machine. The encoding forbids the former by injectivity and the latter by its rule for
 strictly ordered starts; empty half-open intervals allow both.
 
-Source: proved here for the original two-machine model in Lu et al.,
-[§1](https://arxiv.org/pdf/2609.11693v1#page=2). -/
+Source: proved here for the original two-machine model in H. Lu, Y. Yuan, X. Liu, X. Han and Y.
+Zhou, *An FPTAS for Two-Machine Open-Shop Scheduling with a Single Unavailability Interval*,
+arXiv:2609.11693v1 (2026), [§1](https://arxiv.org/pdf/2609.11693v1#page=2). -/
 theorem of_schedule (jobs : List (List ℕ)) (D : ℕ) (σ : Fin 2 → Fin jobs.length → ℕ)
     (ok : IsOpenShopSchedule (2, jobs, D) σ) :
     Fits (taskLength (2, jobs, D) 0) (taskLength (2, jobs, D) 1) ⟨σ 0,σ 1⟩ D := by
@@ -97,8 +102,11 @@ covers both machine loads and every original job's combined duration. The decisi
 model's separate well-formedness convention still requires precisely two entries per
 job and a positive deadline. No equality of the two machine permutations is required.
 
-Source: exact bridge proved here for the Gonzalez–Sahni two-machine optimum referenced
-in Lu et al., [§1, p. 2](https://arxiv.org/pdf/2609.11693v1#page=2). -/
+Source: exact bridge proved here for the Gonzalez–Sahni two-machine optimum referenced in H. Lu,
+Y. Yuan, X. Liu, X. Han and Y. Zhou, *An FPTAS for Two-Machine Open-Shop Scheduling with a
+Single Unavailability Interval*, arXiv:2609.11693v1 (2026), [§1, p.
+2](https://arxiv.org/pdf/2609.11693v1#page=2). Reference: T. Gonzalez and S. Sahni, *Open shop
+scheduling to minimize finish time*, J. ACM 23 (1976), 665–679 (not read; unverified). -/
 theorem feasible_iff (jobs : List (List ℕ)) (D : ℕ)
     (pos : ∀ j, 0 < taskLength (2, jobs, D) 0 j ∧ 0 < taskLength (2, jobs, D) 1 j) :
     OpenShopSchedulingFeasible (2, jobs, D) ↔

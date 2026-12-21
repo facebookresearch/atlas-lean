@@ -101,8 +101,11 @@ rows pack nonpivot work left on the first machine and right on the second. If ma
 roles were exchanged, exchange each emitted pair of times back. The list order is for
 reporting and is not a required common processing permutation.
 
-Source: materialized implementation here of a pivot construction for the Gonzalez–Sahni
-result cited by Lu et al., [§1, p. 2](https://arxiv.org/pdf/2609.11693v1#page=2). -/
+Source: materialized implementation here of a pivot construction for the Gonzalez–Sahni result
+cited by H. Lu, Y. Yuan, X. Liu, X. Han and Y. Zhou, *An FPTAS for Two-Machine Open-Shop
+Scheduling with a Single Unavailability Interval*, arXiv:2609.11693v1 (2026), [§1, p.
+2](https://arxiv.org/pdf/2609.11693v1#page=2). Reference: T. Gonzalez and S. Sahni, *Open shop
+scheduling to minimize finish time*, J. ACM 23 (1976), 665–679 (not read; unverified). -/
 def timetable (a b : Fin n → ℕ) : List (Fin n × ℕ × ℕ) :=
   match (List.finRange n).maxOn? (fun i => min (a i) (b i)) with
   | none => []
@@ -113,7 +116,9 @@ def timetable (a b : Fin n → ℕ) : List (Fin n × ℕ × ℕ) :=
 appears once, and that entry's starts are exactly those in `solve`, on their designated
 machines. No converted or virtual jobs appear in the output.
 
-Source: verified here for the classical two-machine open shop described by Lu et al.,
+Source: verified here for the classical two-machine open shop described by H. Lu, Y. Yuan, X.
+Liu, X. Han and Y. Zhou, *An FPTAS for Two-Machine Open-Shop Scheduling with a Single
+Unavailability Interval*, arXiv:2609.11693v1 (2026),
 [§1](https://arxiv.org/pdf/2609.11693v1#page=2). -/
 theorem timetable_spec (a b : Fin n → ℕ) : ∃ ids : List (Fin n), ids.Perm (List.finRange n) ∧
     timetable a b = ids.map (fun i => (i,(solve a b).left i,(solve a b).right i)) := by

@@ -31,8 +31,11 @@ variable {n : ℕ}
 on machine one is no longer than their operation on machine two. Within each group use
 original index order, without requiring Johnson sorting or exchanging any operations.
 
-Source: a pivot construction verified here for the Gonzalez–Sahni classical open-shop
-result discussed by Lu et al., [§1, p. 2](https://arxiv.org/pdf/2609.11693v1#page=2). -/
+Source: a pivot construction verified here for the Gonzalez–Sahni classical open-shop result
+discussed by H. Lu, Y. Yuan, X. Liu, X. Han and Y. Zhou, *An FPTAS for Two-Machine Open-Shop
+Scheduling with a Single Unavailability Interval*, arXiv:2609.11693v1 (2026), [§1, p.
+2](https://arxiv.org/pdf/2609.11693v1#page=2). Reference: T. Gonzalez and S. Sahni, *Open shop
+scheduling to minimize finish time*, J. ACM 23 (1976), 665–679 (not read; unverified). -/
 @[expose] def rank (a b : Fin n → ℕ) (i : Fin n) := if a i ≤ b i then i.val else n+i.val
 
 private theorem rank_inj (a b : Fin n → ℕ) : Function.Injective (rank a b) := by
@@ -42,8 +45,9 @@ private theorem rank_inj (a b : Fin n → ℕ) : Function.Injective (rank a b) :
 /-- **Duration already assigned in a ranked row.** Sum the original durations of other
 selected jobs strictly earlier in the specified ranking.
 
-Source: schedule representation here for the classical open shop in Lu et al.,
-[§1, p. 2](https://arxiv.org/pdf/2609.11693v1#page=2). -/
+Source: schedule representation here for the classical open shop in H. Lu, Y. Yuan, X. Liu, X.
+Han and Y. Zhou, *An FPTAS for Two-Machine Open-Shop Scheduling with a Single Unavailability
+Interval*, arXiv:2609.11693v1 (2026), [§1, p. 2](https://arxiv.org/pdf/2609.11693v1#page=2). -/
 @[expose] def priorLoad (ρ p : Fin n → ℕ) (V : Finset (Fin n)) (i : Fin n) :=
   ∑ q ∈ V.filter (fun q => ρ q < ρ i), p q
 private def after (ρ p : Fin n → ℕ) (V : Finset (Fin n)) (i : Fin n) :=
@@ -72,8 +76,12 @@ private theorem consecutive (ρ p : Fin n → ℕ) (V : Finset (Fin n)) {i j : F
 machine two starts with it. Its two operations are separated by the job-load bound.
 The nonpivot blocks have opposite alignment, so slack need not be allocated by search.
 
-Source: construction for the classical two-machine open shop of Gonzalez and Sahni;
-see Lu et al., [§1](https://arxiv.org/pdf/2609.11693v1#page=2), for the model and attribution. -/
+Source: construction for the classical two-machine open shop of Gonzalez and Sahni; see H. Lu,
+Y. Yuan, X. Liu, X. Han and Y. Zhou, *An FPTAS for Two-Machine Open-Shop Scheduling with a
+Single Unavailability Interval*, arXiv:2609.11693v1 (2026),
+[§1](https://arxiv.org/pdf/2609.11693v1#page=2), for the model and attribution. Reference: T.
+Gonzalez and S. Sahni, *Open shop scheduling to minimize finish time*, J. ACM 23 (1976), 665–679
+(not read; unverified). -/
 @[expose] def pivotPlan (a b : Fin n → ℕ) (k : Fin n) (T : ℕ) : Plan n :=
   let V := univ.erase k; let ρ := rank a b
   ⟨fun i => if i=k then T-a k else priorLoad ρ a V i,
@@ -85,8 +93,11 @@ job compare the two prefixes; for each second-group job compare their suffixes. 
 nonpivot jobs finish on machine one before starting on machine two, whereas the pivot
 uses the opposite route.
 
-Source: feasibility proof given here for the Gonzalez–Sahni result cited by Lu et al.,
-[§1, p. 2](https://arxiv.org/pdf/2609.11693v1#page=2). -/
+Source: feasibility proof given here for the Gonzalez–Sahni result cited by H. Lu, Y. Yuan, X.
+Liu, X. Han and Y. Zhou, *An FPTAS for Two-Machine Open-Shop Scheduling with a Single
+Unavailability Interval*, arXiv:2609.11693v1 (2026), [§1, p.
+2](https://arxiv.org/pdf/2609.11693v1#page=2). Reference: T. Gonzalez and S. Sahni, *Open shop
+scheduling to minimize finish time*, J. ACM 23 (1976), 665–679 (not read; unverified). -/
 theorem pivot_fits (a b : Fin n → ℕ) (k : Fin n) (T : ℕ) (left : a k ≤ b k)
     (big : ∀ i, min (a i) (b i) ≤ a k) (room : horizon a b ≤ T) :
     Fits a b (pivotPlan a b k T) T := by

@@ -29,14 +29,19 @@ variable {n : ℕ}
 /-- **Exchange the two machine rows.** This only changes their names. Neither a job's
 identity nor its processing times are altered when the rows are exchanged back.
 
-Source: machine symmetry of the open shop in Lu et al., [§1](https://arxiv.org/pdf/2609.11693v1#page=2). -/
+Source: machine symmetry of the open shop in H. Lu, Y. Yuan, X. Liu, X. Han and Y. Zhou, *An
+FPTAS for Two-Machine Open-Shop Scheduling with a Single Unavailability Interval*,
+arXiv:2609.11693v1 (2026), [§1](https://arxiv.org/pdf/2609.11693v1#page=2). -/
 @[expose] def Plan.flip (P : Plan n) : Plan n := ⟨P.right,P.left⟩
 
 /-- **Flipping machine roles preserves feasibility.** The job constraints use both
 possible operation orders, not a fixed flow-shop route.
 
-Source: derived here for the open shop of Gonzalez and Sahni, described by Lu et al.,
-[§1, p. 2](https://arxiv.org/pdf/2609.11693v1#page=2). -/
+Source: derived here for the open shop of Gonzalez and Sahni, described by H. Lu, Y. Yuan, X.
+Liu, X. Han and Y. Zhou, *An FPTAS for Two-Machine Open-Shop Scheduling with a Single
+Unavailability Interval*, arXiv:2609.11693v1 (2026), [§1, p.
+2](https://arxiv.org/pdf/2609.11693v1#page=2). Reference: T. Gonzalez and S. Sahni, *Open shop
+scheduling to minimize finish time*, J. ACM 23 (1976), 665–679 (not read; unverified). -/
 theorem Fits.flip {a b : Fin n → ℕ} {P T} (h : Fits b a P T) : Fits a b P.flip T := by
   obtain ⟨l,r,j,stop⟩ := h
   refine ⟨r,l,fun i => (apart_iff ..).mpr ((apart_iff ..).mp (j i)).symm,fun i => (stop i).symm⟩
@@ -48,9 +53,11 @@ private theorem same_horizon (a b : Fin n → ℕ) : horizon a b = horizon b a :
 a pivot maximizing `min (a i) (b i)`, put its longer operation first, and undo any
 exchange of machine names after constructing the two rows. With no jobs both rows are empty.
 
-Source: Gonzalez and Sahni, *Open shop scheduling to minimize finish time*, JACM 23
-(1976), 665–679; classical result cited by Lu et al., [§1, p. 2](https://arxiv.org/pdf/2609.11693v1#page=2).
-The explicit pivot implementation and its proof are given here. -/
+Source: T. Gonzalez and S. Sahni, *Open shop scheduling to minimize finish time*, J. ACM 23
+(1976), 665–679 (not read; unverified); classical result cited by H. Lu, Y. Yuan, X. Liu, X. Han
+and Y. Zhou, *An FPTAS for Two-Machine Open-Shop Scheduling with a Single Unavailability
+Interval*, arXiv:2609.11693v1 (2026), [§1, p. 2](https://arxiv.org/pdf/2609.11693v1#page=2). The
+explicit pivot implementation and its proof are given here. -/
 @[expose] def solve (a b : Fin n → ℕ) : Plan n :=
   match (List.finRange n).maxOn? (fun i => min (a i) (b i)) with
   | none => ⟨fun _ => 0,fun _ => 0⟩
@@ -60,7 +67,9 @@ The explicit pivot implementation and its proof are given here. -/
 /-- **Actual maximum finish time.** Take the latest completion of any original
 operation, with zero for no jobs.
 
-Source: makespan objective in Lu et al., [§1, p. 2](https://arxiv.org/pdf/2609.11693v1#page=2). -/
+Source: makespan objective in H. Lu, Y. Yuan, X. Liu, X. Han and Y. Zhou, *An FPTAS for
+Two-Machine Open-Shop Scheduling with a Single Unavailability Interval*, arXiv:2609.11693v1
+(2026), [§1, p. 2](https://arxiv.org/pdf/2609.11693v1#page=2). -/
 @[expose] def finish (a b : Fin n → ℕ) (P : Plan n) :=
   univ.sup fun i => max (P.left i + a i) (P.right i + b i)
 
@@ -68,8 +77,11 @@ Source: makespan objective in Lu et al., [§1, p. 2](https://arxiv.org/pdf/2609.
 start times satisfy capacity, job nonoverlap and the common deadline. Each operation has
 exactly its prescribed duration on its prescribed machine.
 
-Source: Gonzalez–Sahni two-machine open-shop result referenced by Lu et al.,
-[§1](https://arxiv.org/pdf/2609.11693v1#page=2); verified here by pivot and machine symmetry. -/
+Source: Gonzalez–Sahni two-machine open-shop result referenced by H. Lu, Y. Yuan, X. Liu, X. Han
+and Y. Zhou, *An FPTAS for Two-Machine Open-Shop Scheduling with a Single Unavailability
+Interval*, arXiv:2609.11693v1 (2026), [§1](https://arxiv.org/pdf/2609.11693v1#page=2); verified
+here by pivot and machine symmetry. Reference: T. Gonzalez and S. Sahni, *Open shop scheduling
+to minimize finish time*, J. ACM 23 (1976), 665–679 (not read; unverified). -/
 theorem solve_fits (a b : Fin n → ℕ) : Fits a b (solve a b) (horizon a b) := by
   cases n with
   | zero => refine ⟨fun i => i.elim0,fun i => i.elim0,fun i => i.elim0,fun i => i.elim0⟩
@@ -91,8 +103,10 @@ theorem solve_fits (a b : Fin n → ℕ) : Fits a b (solve a b) (horizon a b) :=
 maximum of both total loads and the largest combined job length. No other legal
 nonpreemptive two-machine open shop schedule can finish earlier.
 
-Source: classical optimum of Gonzalez and Sahni (1976), cited by Lu et al.,
-[§1, p. 2](https://arxiv.org/pdf/2609.11693v1#page=2). -/
+Source: classical optimum of T. Gonzalez and S. Sahni, *Open shop scheduling to minimize finish
+time*, J. ACM 23 (1976), 665–679 (not read; unverified), cited by H. Lu, Y. Yuan, X. Liu, X. Han
+and Y. Zhou, *An FPTAS for Two-Machine Open-Shop Scheduling with a Single Unavailability
+Interval*, arXiv:2609.11693v1 (2026), [§1, p. 2](https://arxiv.org/pdf/2609.11693v1#page=2). -/
 theorem solve_spec (a b : Fin n → ℕ) : finish a b (solve a b) = horizon a b ∧
     IsLeast {t | ∃ P : Plan n, Fits a b P t ∧ finish a b P = t} (horizon a b) := by
   let P := solve a b; have good := solve_fits a b
@@ -109,8 +123,11 @@ theorem solve_spec (a b : Fin n → ℕ) : finish a b (solve a b) = horizon a b 
 /-- **Decision by a deadline.** The same witness meets any deadline at least the sharp
 horizon; no legal schedule meets a smaller one.
 
-Source: consequence of the classical optimum of Gonzalez and Sahni, as cited in Lu et al.,
-[§1](https://arxiv.org/pdf/2609.11693v1#page=2). -/
+Source: consequence of the classical optimum of Gonzalez and Sahni, as cited in H. Lu, Y. Yuan,
+X. Liu, X. Han and Y. Zhou, *An FPTAS for Two-Machine Open-Shop Scheduling with a Single
+Unavailability Interval*, arXiv:2609.11693v1 (2026),
+[§1](https://arxiv.org/pdf/2609.11693v1#page=2). Reference: T. Gonzalez and S. Sahni, *Open shop
+scheduling to minimize finish time*, J. ACM 23 (1976), 665–679 (not read; unverified). -/
 theorem deadline_iff (a b : Fin n → ℕ) (D : ℕ) : (∃ P, Fits a b P D) ↔ horizon a b ≤ D := by
   constructor
   · rintro ⟨P,h⟩; exact lower_bound h
