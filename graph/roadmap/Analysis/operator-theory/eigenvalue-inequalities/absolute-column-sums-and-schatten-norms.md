@@ -27,4 +27,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=181), AMS Graduate Studies in Mathematics 157 (2014), §6.3: (6.21)–(6.22), p. 165, for the Schatten norm defined through singular values; and Problem 6.13, printed p. 169, for the setting: a compact operator, its matrix entries in an orthonormal basis and their absolute column sums. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=181), AMS Graduate Studies in Mathematics 157 (2014), §6.3: (6.21)–(6.22), p. 165, for the Schatten norm defined through singular values; and Problem 6.13, printed p. 169, for the setting: a compact operator, its matrix entries in an orthonormal basis and their absolute column sums.
+
+- Teschl, §6.3, Problem 6.13, p. 169, poses the column-sum bound for compact operators. Its diagonal domination hint, followed by Problem 6.12, proves the self-adjoint case; the exercise does not impose self-adjointness in its printed statement.
+
+The distinction for general compact operators is derived here: the estimate holds for $1≤p≤2$, but there are counterexamples without self-adjointness for every $p>2$.
