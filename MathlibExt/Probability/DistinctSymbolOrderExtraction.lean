@@ -74,12 +74,11 @@ theorem uniqueOrder {k : ℕ} (x : Fin k → A) (hx : Function.Injective x) :
   have eq := congrFun (h.trans yes.symm) i
   exact congrArg Fin.val ((S.equivFinOfCardEq size).symm.injective (Subtype.ext eq))
 
-/-- **The order is uniform even conditional on any accepted support event.** For iid
-blocks drawn from a finite probability law, restrict the set of symbols to any family of
-size-$k$ supports. The raw mass for one specified ordering is the sum of the products of
-the support masses. Summing over all orderings multiplies by $k!$. Hence a positive-mass
-support event does not favor any permutation, and impossible support events contribute
-zero. Here $k$ is the number of positions. The identities also hold for unnormalized weights.
+/-- **Every ordering gets the same raw mass over its slice.** For real weights $p$ and a family
+$F$ of size-$k$ supports, the slice of an ordering $\sigma$ is the set of fills of the supports in
+$F$ in the order $\sigma$. The sum of $\prod_i p(x_i)$ over the slice of $\sigma$ is
+$\sum_{S\in F}\prod_{a\in S}p(a)$, the same for every $\sigma$, and the sum over all orderings is
+$k!$ times that. Here $k$ is the number of positions.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, biased-source extraction, pp. 167–169; §6.1.2, Definition 6.7, p. 171. Vadhan discusses
