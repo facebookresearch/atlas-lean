@@ -35,8 +35,10 @@ private lemma norm_split (u v w a b c : R) :
     quadNorm (-(u+v+w)) (u*v+u*w+v*w) (-(u*v*w)) a b c =
       (a*u^2+b*u+c)*(a*v^2+b*v+c)*(a*w^2+b*w+c) := by unfold quadNorm; ring
 
-/-- The nonbacktracking degree-four correspondence obtained from the level-two cubic.
-For each intermediate root, removing the dual step leaves a quadratic in the last vertex. -/
+/-- **An explicit polynomial built from the level-two cubic.** The norm, from the cubic algebra
+of `sutherlandTwoEquation x` in $Z$, of the quadratic
+$(1488-y-x)Z^2+(1488(x+y)+40773375)Z+(y^2+xy+x^2-162000(x+y)+8748000000)$, computed from its
+multiplication matrix. -/
 public def sutherlandCyclicFour (x y : R) : R :=
   let f := sutherlandTwoEquation x
   quadNorm f.b f.c f.d (1488-y-x) (1488*(x+y)+40773375)
@@ -95,14 +97,13 @@ private lemma residual {K : Type*} [Field K] [IsAlgClosed K] (x y : K) :
 private abbrev M : ℤ[X] :=
   (X-287496)*(X+3375)^2*(X-54000)^2*(X^2+191025*X-121287375)^2
 
-/-- **The cyclic level-four modular polynomial on the diagonal has content two.**
+/-- **The explicit polynomial `sutherlandCyclicFour` on the diagonal has content two.**
 For each nonzero point of order two in the rank-two level-four module, its four halves
-form two distinct opposite pairs. The resultant identity removes the three returning chains
-from the two-step level-two correspondence. The divided difference remains valid on the
+form two distinct opposite pairs. The divided difference remains valid on the
 diagonal. Here the level-two relation is $\Phi_2(x,Z)=Z^3+(-x^2+1488x-162000)Z^2$
 $+(1488x^2+40773375x+8748000000)Z$ $+x^3-162000x^2+8748000000x-157464000000000$, and
-$\mathrm{Res}_Z(\Phi_2(x,Z),\Phi_2(y,Z))=(y-x)^3\Psi(x,y)$ defines the cyclic level-four relation
-$\Psi$.
+$\mathrm{Res}_Z(\Phi_2(x,Z),\Phi_2(y,Z))=(y-x)^3\Psi(x,y)$ over algebraically closed fields, with
+$\Psi$ = `sutherlandCyclicFour`.
 
 Source: Andrew Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2017, Lecture 21,
 Example 21.8, p. 3 and Remark 21.10, p. 6,
