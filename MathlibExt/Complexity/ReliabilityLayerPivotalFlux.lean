@@ -24,7 +24,7 @@ For a finite component set `U`, a success test `ok` and a size `k`, the number o
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Example 9.1, p. 171, <https://theory.cs.princeton.edu/complexity/book.pdf>. That
-passage motivates the count: it counts the subgraphs in which node 1 has a path to node n.
+passage motivates the count.
 It does not define this statistic. -/
 def flux {V : Type*} [DecidableEq V] (U : Finset V) (ok : Finset V → Bool) (k : Nat) :=
   ∑ s ∈ U.powersetCard k, if ok s then 0 else ((U \ s).filter (fun i => ok (insert i s))).card
@@ -37,7 +37,7 @@ true when components are added. Let `low` and `high` be the numbers of successfu
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Example 9.1, p. 171, <https://theory.cs.princeton.edu/complexity/book.pdf>. That
-passage motivates the identity: it counts the subgraphs in which node 1 has a path to node n.
+passage motivates the identity.
 It does not state this identity, which is proved here. -/
 theorem balance {V : Type*} [DecidableEq V] (U : Finset V) (ok : Finset V → Bool)
     (mono : ∀ s t, s ⊆ t → ok s = true → ok t = true) (k : Nat) :
