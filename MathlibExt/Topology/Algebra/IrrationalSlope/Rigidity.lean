@@ -44,8 +44,9 @@ Neither the source nor the image is assumed closed.
 
 Source: Derived here for the counterexample requested in the direct-product problem posed as
 an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28, Problem 28.23x, printed p. 154. The scalar classification is not part of the exercise. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.23x, printed p. 154.
+The scalar classification is not part of the exercise. -/
 theorem scalar_iff {H : AddSubgroup ℝ} (hd : Dense (H : Set ℝ)) (f : H →+ ℝ) :
     Continuous f ↔ ∃! c : ℝ, ∀ x : H, f x = c*x.val := by
   constructor

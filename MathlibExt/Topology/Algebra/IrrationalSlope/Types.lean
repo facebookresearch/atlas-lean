@@ -32,8 +32,9 @@ groups. This concerns group isomorphisms, not arbitrary homeomorphisms of the un
 
 Source: Derived here for the direct-product problem posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28, Problem 28.23x, printed p. 154. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.23x, printed p. 154.
+-/
 theorem countable_class {b : ℝ} (hb : Irrational b) : (isomorphs b).Countable ∧
     ∀ a, Irrational a → Nonempty (groupAt a ≃+ groupAt b) := by
   let F (s : (ℤ × ℤ) × (ℤ × ℤ)) : ℝ := (s.2.1+s.2.2*b)/(s.1.1+s.1.2*b)
@@ -47,8 +48,9 @@ slope whose additive subgroup is not isomorphic, as a topological group, to any 
 
 Source: Derived here for the direct-product problem posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28, Problem 28.23x, printed p. 154. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.23x, printed p. 154.
+-/
 theorem avoid_types {ι : Type*} [Countable ι] (b : ι → ℝ) (hb : ∀ i, Irrational (b i)) :
     Dense {a : ℝ | Irrational a ∧ ∀ i,
       IsEmpty (ContinuousAddEquiv (groupAt a) (groupAt (b i)))} := by

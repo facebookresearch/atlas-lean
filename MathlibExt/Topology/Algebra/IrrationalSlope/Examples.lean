@@ -37,8 +37,9 @@ but not isomorphic as topological additive groups with their induced topologies.
 
 Source: Derived here for the counterexample requested in the direct-product problem posed as
 an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28, Problem 28.23x, printed p. 154. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.23x, printed p. 154.
+-/
 theorem doubled_root :
     let a := Real.sqrt 2
     groupAt (2*a) < groupAt a ∧ Dense (groupAt (2*a) : Set ℝ) ∧

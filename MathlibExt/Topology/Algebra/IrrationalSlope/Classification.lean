@@ -63,8 +63,9 @@ subgroup onto the second. No positivity of this multiplier or determinant is req
 
 Source: Derived here for the counterexample requested in the direct-product problem posed as
 an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28, Problem 28.23x, printed p. 154. The exercise does not ask for a slope classification. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.23x, printed p. 154.
+The exercise does not ask for a slope classification. -/
 theorem slope_iff {a b : ℝ} (ha : Irrational a) (hb : Irrational b) :
     Nonempty (ContinuousAddEquiv (groupAt a) (groupAt b)) ↔ ∃ m n p q : ℤ,
       (m * q - n * p = 1 ∨ m * q - n * p = -1) ∧ a = (p+q*b)/(m+n*b) := by

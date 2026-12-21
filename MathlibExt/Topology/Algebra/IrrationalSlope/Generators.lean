@@ -31,8 +31,9 @@ real subspace topology on its domain. Then $f$ is continuous exactly when $f(a)=
 
 Source: Derived here for the counterexample requested in the direct-product problem posed as
 an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28, Problem 28.23x, printed p. 154. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.23x, printed p. 154.
+-/
 theorem generator_test {a : ℝ} (ha : Irrational a) (f : groupAt a →+ ℝ) :
     Continuous f ↔ f (coordinates ha (0,1)) = f (coordinates ha (1,0))*a := by
   constructor
@@ -64,8 +65,9 @@ $m+na\mapsto n$ to the discrete integers fail to be continuous.
 
 Source: Derived here for the counterexample requested in the direct-product problem posed as
 an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28, Problem 28.23x, printed p. 154. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.23x, printed p. 154.
+-/
 theorem discontinuous_coefficients {a : ℝ} (ha : Irrational a) :
     ¬ Continuous (first ha) ∧ ¬ Continuous (second ha) := by
   have cast : Continuous (Int.castAddHom ℝ) := continuous_of_discreteTopology

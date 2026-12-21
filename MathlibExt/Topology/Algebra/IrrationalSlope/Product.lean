@@ -68,8 +68,9 @@ bijection from their product to $H_a$ with its subspace topology, but its invers
 
 Source: Giving such a counterexample is posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28, Problem 28.23x, printed p. 154. This family of examples is derived here. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.23x, printed p. 154.
+This family of examples is derived here. -/
 theorem bad_product {a : ℝ} (ha : Irrational a) : ∃ e : leg a 1 × leg a a ≃+ groupAt a,
     (∀ u : leg a 1 × leg a a, e u = u.1.val + u.2.val) ∧ Continuous e ∧ ¬ Continuous e.symm := by
   let e := (axes ha).symm.trans (coordinates ha)

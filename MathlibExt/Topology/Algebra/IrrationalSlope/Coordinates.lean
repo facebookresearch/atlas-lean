@@ -65,8 +65,9 @@ discrete in the real line and hence in the subgroup with its induced topology.
 
 Source: Derived here for the counterexample requested in the direct-product problem posed as
 an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28, Problem 28.23x, printed p. 154. The exercise does not prescribe this subgroup. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.23x, printed p. 154.
+The exercise does not prescribe this subgroup. -/
 theorem marked_dense {a : ℝ} (ha : Irrational a) : Dense (groupAt a : Set ℝ) ∧
     Bijective (coordinates ha) ∧ ∀ t ∈ ({1,a} : Set ℝ),
       IsClosed (AddSubgroup.zmultiples t : Set ℝ) ∧
