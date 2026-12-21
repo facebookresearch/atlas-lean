@@ -140,8 +140,12 @@ private lemma positive (m : ℤ) (M : 2 ≤ m) (k : ℤ) :
     omega
 
 /-- **The norm-two solutions form one signed orbit for every radicand two below a square.**
-For $m\ge2$ and $d=m^2-2$, every solution of $x^2-dy^2=2$ in $\mathbb Z[\sqrt d]$ is $\pm(m+\sqrt
-d)(m^2-1+m\sqrt d)^k$ for a unique sign and $k\in\mathbb Z$, even when $d$ is not squarefree.
+For an integer $m\ge2$, put $d=m^2-2$, $h=m+\sqrt d$ and $u=m^2-1+m\sqrt d$. An element $z=x+y\sqrt
+d$ of $\mathbb Z[\sqrt d]$, with integer coordinates $x,y$, has $x^2-dy^2=2$ exactly when $z=\pm
+hu^k$ for a unique sign and a unique $k\in\mathbb Z$, even when $d$ is not squarefree. For
+$v_k=x_k+y_k\sqrt d=hu^k$: $x_k>0$ for every $k$, and $y_k>0$ exactly when $k\ge0$; for all integers
+$k$, $x_{k+1}=(m^2-1)x_k+dm\,y_k$ and $y_{k+1}=m\,x_k+(m^2-1)y_k$. Every pair of positive integers
+$a,b$ with $a^2-db^2=1$ has $b\ge m$.
 
 Source: K. Conrad, [*Pell’s equation, II*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/pelleqn2.pdf),
 Appendix A, Theorem A.1, pp. 12–13. The signed indexing and positive recurrence are derived. -/
