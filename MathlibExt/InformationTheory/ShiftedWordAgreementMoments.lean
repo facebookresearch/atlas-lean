@@ -28,7 +28,7 @@ variable {G : Type*} [Fintype G] [AddCommGroup G]
 
 /-- **Signed agreement under a common translation.** Multiply the first word by a
 translated copy of the second and sum over the finite index group. For sign encodings of
-binary words this is the group size minus twice the number of unequal aligned symbols.
+binary words see `bits`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definition 5.2, p. 133, measures disagreement in fixed positions. This translated
@@ -39,8 +39,7 @@ noncomputable def score (x y : G → ℝ) (t : G) := ∑ i,x i*y (i+t)
 words on a finite abelian group, sum their agreement over all shifts. The first sum is
 the product of the two symbol sums. The sum of squared agreements is the dot product of
 their two autocorrelation tables by lag. The upper expression for this second moment
-meets the constant-score lower bound exactly when every shift has the same score. In
-the binary sign case this is equivalent to having the same Hamming distance at every shift.
+meets the constant-score lower bound exactly when every shift has the same score.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, p. 68: the bound and its equality case are the nonnegativity of the variance of the score
@@ -88,7 +87,7 @@ theorem moments (x y : G → ℝ) :
 
 /-- **Signed alignment counts Hamming mismatches on a binary word.** For two bit
 words on a finite abelian group, each disagreement changes a contribution from one to
-minus one. Thus constancy of their signed score is exactly constancy of mismatch counts.
+minus one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definition 5.2, p. 133, defines relative Hamming distance; the identity here uses the
