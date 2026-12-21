@@ -22,11 +22,14 @@ a specified output parity. The unconstrained prediction uses each marginal major
 choosing plus at a tie. If it has the required parity there is no extra risk. Otherwise the
 exact extra expected weighted Hamming loss is the smallest cost times absolute marginal
 mean, attained by reversing a minimizing bit. No independence of the bits is required.
+Writing $m_i$ for the marginal sign mean and $z$ for the majority prediction, the expected weighted
+loss $R(z)$ is nonnegative, and for every prediction $y$ the excess $R(y)-R(z)$ is the sum of
+$w_i|m_i|$ over the coordinates where $y$ differs from $z$. The source discusses ordinary Hamming
+distance on the sign cube; this identity, the optimal weighted Hamming decision under a prescribed
+total sign and the exact cost of correcting the coordinatewise majority decision are derived here.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 2.53, p. 65, discusses Hamming distance. The optimal weighted
-Hamming decision for an arbitrary cube law constrained to a given total sign, and the exact cost
-of correcting the coordinatewise majority decision, are proved here. -/
+Source: [R. O'Donnell, *Analysis of Boolean Functions* (Exercise 2.53, p. 65)][odonnell2021boolean].
+-/
 theorem parity_constrained_hamming_median {n : ℕ} (hn : 0 < n) (p : BoolCube n → ℝ)
     (hp : ∀ x, 0 ≤ p x) (mass : (∑ x, p x) = 1) (w : Fin n → ℝ) (cost : ∀ i, 0 ≤ w i) (e : Bool) :
     let m := fun i => ∑ x,p x*cubeVal (x i)
