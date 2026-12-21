@@ -215,7 +215,7 @@ theorem joinedIn_upper_iff (a b : Space) (ha : a ∈ upper) (hb : b ∈ upper) :
     exact ⟨γ, fun t => (inTooth t).1⟩
 
 /-- **Connected components above the base are the positive teeth.**
-In the open part of the rational comb at positive height, the connected component of each
+In the part of the rational comb at positive height, the connected component of each
 point consists exactly of the positive points with the same abscissa.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
@@ -247,12 +247,12 @@ private lemma nearby_other_tooth {p : Space} (hp : p ∈ upper) {V : Set Space} 
     abs_of_pos (sub_pos.mpr hr₀)]; exact he
 
 /-- **No smaller neighborhood contracts inside the upper comb.**
-At any point of positive height, the part of the comb above the base is an open neighborhood
-in which no inclusion of a smaller neighborhood of that point is nullhomotopic.
+At a point of positive height, no neighborhood of the point contained in the part of the comb
+above the base has nullhomotopic inclusion into that part.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Chapter 0, Exercises 5 and 6(a), p. 18, pose the neighborhood
-criterion and comb deformation problems. The obstructing open set at each positive height
+criterion and comb deformation problems. The obstructing set at each positive height
 is derived here. -/
 theorem upper_not_nullhomotopic {p : Space} (hp : p ∈ upper) {V : Set Space} (hV : V ∈ 𝓝 p)
     (h : V ⊆ upper) : ¬ (ContinuousMap.inclusion h).Nullhomotopic := by
