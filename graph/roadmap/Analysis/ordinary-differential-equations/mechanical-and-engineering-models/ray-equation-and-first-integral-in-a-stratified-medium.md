@@ -40,4 +40,7 @@ A good expansion links:
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=335), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to Chapter 10, Problem 3, (4), printed p. 325, for the setting: the travel time of a graph through a planar medium with speed $c(x,y)$, and the case of a speed depending only on $y$; and §10.1, Theorem 10.1.2, (10.1.9), p. 298, for stationarity under variations fixing the endpoints. The main result is derived here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=335), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to Chapter 10, Problem 3, (4), printed p. 325, for the setting: the travel time of a graph through a planar medium with speed $c(x,y)$, and the case of a speed depending only on $y$; and §10.1, Theorem 10.1.2, (10.1.9), p. 298, for stationarity under variations fixing the endpoints.
+
+- R. S. Heath, *A Treatise on Geometrical Optics*, Cambridge University Press, 1887, Ch. XIII, §§310–311, pp. 333–336, gives the ray equation and its stratified first integral in terms of refractive index. With index proportional to reciprocal speed, horizontal slowness is constant along the ray.
+- I. M. Gelfand and S. V. Fomin, *Calculus of Variations*, transl. R. A. Silverman, Prentice-Hall, 1963, Ch. 2, §9, Example 1, pp. 36–37, gives the Euler equation for the travel-time functional.
