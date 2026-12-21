@@ -52,22 +52,16 @@ degree 4).
 Garey and Johnson list the connected variant as NP-complete "even for planar graphs that are
 regular of degree 4"; Johnson's March 1984 column calls that class a transcription error and
 records the classes of the unpublished proof as 4-regular graphs and planar graphs of maximum
-degree 4. This module states the first. Membership in NP: the certificate is `V'`; domination,
-connectivity and 4-regularity are checked in polynomial time.
+degree 4. This module concerns the first.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.ConnectedDominatingSetFourRegularMemNP`. This module states the
+remaining polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **CONNECTED DOMINATING SET on 4-regular graphs belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted connectedDominatingSetFourRegular_mem_NP :
-    connectedDominatingSetFourRegularDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to CONNECTED DOMINATING SET on 4-regular graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.

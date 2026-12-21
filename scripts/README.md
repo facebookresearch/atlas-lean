@@ -7,7 +7,7 @@ pass, which workflow runs each, and what a pull request skips: [GitHub CI](../do
 | --- | --- | --- |
 | `check.sh` | the checks, as CI's `repository integrity` and `build` run them | `scripts/check.sh [preflight\|build]` |
 | `test_scripts.sh` | the script tests that need only the standard library | `bash scripts/test_scripts.sh` |
-| [`checks/`](checks/) | what `check.sh` runs, the Source diagnostics and Public references checks, and the advisory duplicate check | `check_health.sh`, `check_diagnostics.sh`, `check_declaration_collisions.sh`, `check_axioms.sh`, `check_public_references.py`, `duplicate_check.py` |
+| [`checks/`](checks/) | what `check.sh` runs, the Public references check, and the advisory duplicate check | `check_health.sh`, `check_diagnostics.sh`, `check_declaration_collisions.sh`, `check_axioms.sh`, `check_public_references.py`, `duplicate_check.py` |
 | [`graph/`](graph/) | the graph's tools: the data files' reader and check, sync with the Lean, graph-sync batches, page, card and map checks, the task picker | `fragments.py`, `sync_wiki.py`, `graph_batch.py`, `check_pages.py`, `cards.py`, `card_moves.py`, `regroup_folder.py`, `next_task.py` |
 | [`landing/`](landing/) | landing pull requests: the queue's preflight, merge areas | `preflight.py`, `merge_areas.py`, `merged_list.py` |
 | [`bump/`](bump/) | Lean and Mathlib bumps | |

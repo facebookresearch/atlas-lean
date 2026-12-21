@@ -1,1 +1,1 @@
-{"module": "Mathlib/NumberTheory/LSeries/AbstractFuncEq", "title": "Mellin transforms and Dirichlet series", "to": "NumberTheory/zeta-l-functions/dirichlet-l-functions"}
+{"module": "Mathlib/NumberTheory/LSeries/AbstractFuncEq", "title": "A Mellin transform turns decaying exponentials into Dirichlet terms", "to": "NumberTheory/zeta-l-functions/dirichlet-l-functions"}

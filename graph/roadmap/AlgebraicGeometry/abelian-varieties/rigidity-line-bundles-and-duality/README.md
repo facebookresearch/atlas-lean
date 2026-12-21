@@ -2,6 +2,7 @@
 
 Basic theory of abelian varieties over a field: rigidity and commutativity, projectivity, the theorems of the cube and the square, line bundles, the dual abelian variety and Picard functors, polarizations, quotients, Zarhin's trick and isogenies; abelian schemes have their own subfield.
 
+- [Commutativity of proper geometrically integral group schemes](commutativity-of-proper-geometrically-integral-g/README.md)
 - [Rigidity lemma](rigidity-lemma.md)
 - [Theorem of the cube, theorem of the square and the seesaw principle](theorem-of-the-cube.md)
 - [Abelian varieties are projective](abelian-varieties-are-projective.md)
