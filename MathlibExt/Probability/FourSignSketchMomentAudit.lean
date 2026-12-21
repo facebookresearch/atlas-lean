@@ -39,8 +39,8 @@ square of the two-sign sum equals two plus twice the pair correlation. For four 
 the fourth moment is forty plus thirty-two times the sum of their six pair correlations
 plus twenty-four times the fourfold correlation. Consequently the six ideal pair tests
 and the ideal fourfold sketch moment are equivalent to vanishing of all seven even
-correlations. These tests impose no condition on odd correlations: flipping the global
-polarity separately at each seed preserves every probed moment.
+correlations. At each seed, negating all four signs there leaves each pair-sum square and the
+fourth power of the four-sign sum unchanged.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.5, Definition 3.31, p. 72; §3.6, Problem 3.6, pp. 75–76. Vadhan asks for a frequency-moment
