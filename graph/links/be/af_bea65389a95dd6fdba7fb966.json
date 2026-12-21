@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/scale-dependence-of-gene-environment-interactions/pool-filter.md"}], "id": "af_bea65389a95dd6fdba7fb966", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.PoolAllele.poolFilter"}}]}

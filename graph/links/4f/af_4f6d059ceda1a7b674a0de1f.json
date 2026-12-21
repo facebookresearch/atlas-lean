@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/scale-dependence-of-gene-environment-interactions/pool-smoother.md"}], "id": "af_4f6d059ceda1a7b674a0de1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.PoolAllele.poolSmoother"}}]}

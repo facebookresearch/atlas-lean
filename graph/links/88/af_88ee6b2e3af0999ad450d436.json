@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/scale-dependence-of-gene-environment-interactions/gaussian-read.md"}], "id": "af_88ee6b2e3af0999ad450d436", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.PoolAllele.gaussian_read"}}]}
