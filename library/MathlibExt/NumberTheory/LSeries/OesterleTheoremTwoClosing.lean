@@ -158,8 +158,8 @@ theorem oesterle_theorem_two_closing {M : ℝ} (hM : 0 < M) {W : Set ℂ} {Ψ' �
     linarith
   have hU1 : 1 ≤ U := by linarith
   -- `J(U) = -J(U*)`
-  obtain ⟨-, hJ, -⟩ := oesterle_fundamental_identity (d := (d : ℝ)) hd0 hM hψs hg hprod hC2 F
-    hFd hFeq hFdec hsymm hzero ⟨W, Ψ', hWo, hsub, hΨ'd, hΨ'eq, hdec⟩ hσ
+  obtain ⟨-, hJ, -⟩ := oesterle_fundamental_identity (d := (d : ℝ)) hd0 hM hprod hC2 F
+    hFeq hFdec hsymm hzero ⟨W, Ψ', hWo, hsub, hΨ'd, hΨ'eq, hdec⟩ hσ
   have hJU := (hJ U hU1).2.2
   have hbr := oesterleIntegral_congr (d := (d : ℝ)) (M := M) (ψ := ψ) (a := 3 / 2) hσ
     (fun s hs => lSeries_sub_partialEuler_eq_lSeries_nonSmooth hg hprod hC2 U hs)

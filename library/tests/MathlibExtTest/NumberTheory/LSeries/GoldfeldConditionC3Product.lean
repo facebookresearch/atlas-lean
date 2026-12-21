@@ -49,9 +49,9 @@ example {d M : ℝ} {ψ g : ℕ → ℂ} {α β α' β' : ℕ → ℂ} (hd : 0 <
       RapidDecayInStrips (fun s => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s) (Set.Ici 1))
     {σ : ℝ} (hσ : 3 / 2 < σ) :
     oesterleIntegral d M ψ (LSeries g) σ = 0 := by
-  obtain ⟨hFd, hFdec, hsymm, hzero⟩ :=
+  obtain ⟨_, hFdec, hsymm, hzero⟩ :=
     MetaMathlibExt.goldfeld_conditionC3_of_mul Λ₁ Λ₂ H ε₁ ε₂ h₁ h₂ hd₁ hd₂ hfe₁ hfe₂ hε hH hz
-  exact (oesterle_fundamental_identity hd hM hψ hg hprod hC2 (fun s => Λ₁ s * Λ₂ s) hFd hFeq
+  exact (oesterle_fundamental_identity hd hM hprod hC2 (fun s => Λ₁ s * Λ₂ s) hFeq
     hFdec hsymm hzero hC4 hσ).1
 
 example : ∀ s : ℂ, (fun _ : ℂ => (0 : ℂ)) (2 - s) * (fun _ : ℂ => (0 : ℂ)) (2 - s) =
