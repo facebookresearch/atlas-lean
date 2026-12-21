@@ -35,10 +35,7 @@ def Repair {X : Type*} (E : X → X → Prop) (u v : X → ℝ) (r : ℝ) :=
 
 /-- **Reachable gaps exactly characterize simultaneous repairs.** For a finite payoff table
 and $r≥0$, a repair exists exactly when every reachable pair $x\leadsto y$ satisfies
-$u_y-u_x≤2r$. Length-zero paths are included. If this holds there is a pointwise least
-feasible table: set each entry to the largest original payoff reachable from it minus $r$.
-This includes entries on directed cycles; checking only the original edges does not suffice.
-The construction applies independently to each player's payoff table.
+$u_y-u_x≤2r$. Length-zero paths are included, and entries on directed cycles are allowed.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares equilibrium and deviation
@@ -72,8 +69,7 @@ theorem feasible_iff {X : Type*} [Finite X] (E : X → X → Prop) (u : X → �
 
 /-- **Least repaired table is a reachable maximum.** Suppose the reachable-gap bound holds,
 and for each vertex $i$, $k_i$ is a reachable maximizer of the original payoff. The corrected
-value $u_{k_i}-r$ is a repair and no other feasible repair is lower at any vertex. In
-particular two maximizer choices give the same corrected value.
+value $u_{k_i}-r$ is a repair and no other feasible repair is lower at any vertex.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, tests single deviations, which motivates
