@@ -143,6 +143,10 @@ theorem reactionVector_mem_linkageClassStoichiometricSubspace
     (fun s => (N.prod r s : ℝ) - N.src r s) ∈ N.linkageClassStoichiometricSubspace θ :=
   Submodule.subset_span ⟨⟨r, hr⟩, rfl⟩
 
+theorem linkageClassStoichiometricSubspace_le (θ : N.linkageGraph.ConnectedComponent) :
+    N.linkageClassStoichiometricSubspace θ ≤ N.stoichiometricSubspace :=
+  Submodule.span_mono fun _ ⟨r, hr⟩ => ⟨r.1, hr⟩
+
 /-- **The stoichiometric subspace is the sum of the linkage-class stoichiometric subspaces**,
 `𝒮 = ∑_θ 𝒮_θ`.
 
