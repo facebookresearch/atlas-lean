@@ -42,7 +42,8 @@ private def close {A} : Extent A → Extent A
   | .ray l b r => .ray [] (l++b++r) []
 
 /-- **Propagate a checkable length certificate through all regular-expression operations.**
-Union prefers any unbounded side and otherwise takes a longer match. Concatenation first
+Union keeps a ray if either side has one. Otherwise it takes a longest available match, the
+right one on equal lengths, or returns `dead` if both sides are empty. Concatenation first
 checks for an empty side. For a star, one nonempty body word suffices to give the pump;
 a body containing no nonempty word instead yields just the empty word.
 
@@ -81,7 +82,8 @@ private theorem catOK {A} (L K : Language A) (x y : Extent A) (hx : valid L x) (
       refine ⟨hx.1,fun n => ?_⟩; simpa [List.append_assoc] using glue _ _ (hx.2 n) base
 
 /-- **Each classifier result certifies its advertised length behavior in the native language.**
-The bounded case provides a matching word at least as long as every match. In the ray
+The `dead` case means that no word matches. The bounded case provides a matching word at least
+as long as every match, so the maximum length is attained. In the ray
 case a nonempty repeated block can be inserted any number of times between the two
 recorded contexts; its length therefore grows without bound. The empty alphabet and
 expressions accepting only the empty word require no separate assumptions.
