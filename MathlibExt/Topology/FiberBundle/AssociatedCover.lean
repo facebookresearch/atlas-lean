@@ -375,11 +375,11 @@ private lemma onto_cosets : Surjective (intoCosets (E := E) H) := by
   change (↑(g⁻¹ * g) : G ⧸ H) = _; rw [inv_mul_cancel]
 
 variable [ContinuousConstSMul G E] in
-/-- **Coset fibers recover intermediate coverings.** Let $p:E\to B$ be a principal
-quotient covering for the discrete group $G$, and $H$ any subgroup, not necessarily
-normal. The space of $H$-orbits of $E$ is homeomorphic over $B$ to the associated
-bundle with discrete fiber the left cosets $G/H$. The orbit of $e$ corresponds to
-$[e,H]$; the class $[e,gH]$ corresponds back to the $H$-orbit of $g^{-1}e$.
+/-- **Coset fibers recover intermediate coverings.** Let a discrete group $G$ act by
+homeomorphisms on $E$, and let $H$ be any subgroup, not necessarily normal. The space of
+$H$-orbits of $E$ is homeomorphic to $(E\times G/H)/G$. The orbit of $e$ corresponds to
+$[e,H]$; the class $[e,gH]$ corresponds back to the $H$-orbit of $g^{-1}e$. The application
+over a principal covering of $B$ is `subgroup_cover`.
 
 Source: This comparison is derived here from the associated permutation cover in
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
