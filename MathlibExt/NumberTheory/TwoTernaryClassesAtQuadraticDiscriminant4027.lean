@@ -112,7 +112,7 @@ private lemma principal {S : Type*} [CommRing S] (w : S) (W : w ^ 2 = w - 1007) 
     have E : (k:S)^2-k+1007=m := by simpa using congrArg (Int.cast : ℤ → S) h
     linear_combination W-E
   · obtain rfl := Set.mem_singleton_iff.mp s; exact mem_span_singleton_self _
-private lemma primeL {K : Type*} [Field K] [NumberField K] (w : 𝓞 K)
+private lemma primeL {K : Type*} [Field K] (w : 𝓞 K)
   (e : A ≃+* 𝓞 K) (F : e QuadraticAlgebra.omega = w) (p : ℕ) (k : ℤ) (pr : p.Prime)
       (h : (k : ZMod p) * (k : ZMod p) = -1007 + k) :
     (L w p k).IsPrime := by
