@@ -15,9 +15,8 @@ public import CSLibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobsDefs
 /-!
 # IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.ParallelMachinesWeightedLateJobsWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+These definitions are used by `CSLibExt.Complexity.NPComplete.ParallelMachinesWeightedLateJobsMemNP`
+and `CSLibExt.Complexity.NPComplete.ParallelMachinesWeightedLateJobsHardness`.
 
 For a fixed number `m ≥ 1` of machines (`m` is not part of the instance): INSTANCE: `m`
 identical parallel machines, each processing at most one job at a time; jobs `1, …, n`, job `i`
