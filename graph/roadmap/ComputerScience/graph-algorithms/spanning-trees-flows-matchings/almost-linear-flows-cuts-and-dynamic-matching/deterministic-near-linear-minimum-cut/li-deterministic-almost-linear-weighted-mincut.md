@@ -8,7 +8,7 @@ The only randomized step of Karger's algorithm is the sampled skeleton. Li deran
 
 ## Depends on
 
-- [Cuts that k-respect a spanning tree](cuts-k-respecting-a-spanning-tree.md)
+- [KRespects](krespects.md)
 - [Steiner minimum cuts of a terminal set](../isolating-cuts-and-steiner-min-cuts/steiner-minimum-cut.md)
 
 ## Proof depends on
