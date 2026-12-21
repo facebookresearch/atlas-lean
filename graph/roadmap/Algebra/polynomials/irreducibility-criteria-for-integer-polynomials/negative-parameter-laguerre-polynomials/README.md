@@ -4,6 +4,7 @@ Here the Laguerre parameter varies with the degree as $-1-n-r$. The two articles
 
 - [Irreducibility of the negative-parameter Laguerre family over the rationals](irreducibility-over-the-rationals.md)
 - [Galois groups of the negative-parameter Laguerre family](galois-groups-and-the-exceptional-pairs.md)
+- [The rightmost Newton slope of a negative-parameter Laguerre polynomial](rightmost-newton-slope.md)
 
 ## Related results
 
