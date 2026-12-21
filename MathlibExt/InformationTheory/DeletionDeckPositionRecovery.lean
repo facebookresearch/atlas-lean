@@ -40,8 +40,7 @@ def column (x : ℕ → Bool) (n j : ℕ) :=
 least three, deck column sums alone identify every original bit. The first column gives
 unequal positive coefficients to the first two bits, so its value determines the first
 bit. Once a bit is known, the next column determines its successor even if the two weights
-there are equal. The length restriction matters: words $01$ and $10$ have identical
-one-column decks. Sequence values outside the word are unconstrained.
+there are equal. Sequence values outside the word are unconstrained.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.1–5.3, pp. 132–133. The textbook's aligned-word setting provides the finite
