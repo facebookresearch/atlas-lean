@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic
 
 /-!
@@ -26,20 +27,38 @@ namespace MathlibExt.Combinatorics.ParallelCheckFlipInteraction
 open Finset
 variable {I J : Type*} [DecidableEq I] [Fintype J]
 
-/-- **Toggled check status.** For a binary word, a batch of coordinate changes reverses
-a parity check exactly when the number of altered incident coordinates is odd. A true
-status means a previously failed check. The incidence set records odd multiplicities if a
-check expression listed some coordinate more than once.
+/-- **Toggled check status.** The status `failed` is kept when `n` is even and reversed when
+`n` is odd. A true status means a failed check. By `status_flip`, this is how the status of a
+parity check at a binary word changes when a batch of coordinates, `n` of them incident to the
+check, is flipped.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.5(3), pp. 161–162. Problem 5.5 defines binary parity checks. This update rule
 describes their syndrome bits after one supplied batch. -/
 def afterBatch (failed : Bool) (n : ℕ) := if n%2=0 then failed else !failed
 
+/-- **Failed status of a parity check at a word.** Over `ZMod 2`, the check `j` with incidence
+set `C j` fails at the word `r` when the sum of `r` over `C j` is nonzero. -/
+def status (C : J → Finset I) (r : I → ZMod 2) (j : J) : Bool := decide (∑ i ∈ C j, r i ≠ 0)
+
+omit [Fintype J] in
+/-- **Flipping a batch toggles each check by the parity of its hits.** Adding the indicator of
+a finite set `S` of coordinates to the word `r` gives, at every check `j`, the status
+`afterBatch (status C r j) (S ∩ C j).card`. -/
+theorem status_flip (C : J → Finset I) (r : I → ZMod 2) (S : Finset I) (j : J) :
+    status C (fun i ↦ r i + if i ∈ S then 1 else 0) j =
+      afterBatch (status C r j) (S ∩ C j).card := by
+  unfold status afterBatch
+  rw [sum_add_distrib, sum_boole, filter_mem_eq_inter, inter_comm, ← ZMod.natCast_mod]
+  generalize ∑ i ∈ C j, r i = v
+  rcases Nat.mod_two_eq_zero_or_one (S ∩ C j).card with h | h <;> rw [h] <;> revert v <;> decide
+
 /-- **Actual and isolated gains.** A positive gain means a reduction in weighted failed
-check mass. The first component measures the real batch update. The second adds the isolated
-single-coordinate gains computed against the old syndrome, even when several flips touch
-the same check. Negative check weights still satisfy the identity but are not a penalty.
+check mass. The first component is the change under the toggle rule `afterBatch`; by
+`gains_word`, when `f` is the status at a binary word it is the actual change after flipping
+the batch. The second adds the isolated single-coordinate gains computed against the old
+statuses, even when several flips touch the same check. Negative check weights still satisfy the
+identity but are not a penalty.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.5(3), pp. 161–162. The source suggests simultaneous changes of suspect symbols.
@@ -47,6 +66,14 @@ The split between actual and separately predicted objective gains is local. -/
 noncomputable def gains (C : J → Finset I) (f : J → Bool) (w : J → ℝ) (S : Finset I) : ℝ × ℝ :=
   (∑ j,((if f j then w j else 0)-(if afterBatch (f j) (S ∩ C j).card then w j else 0)),
     ∑ i ∈ S,∑ j,if i ∈ C j then (if f j then w j else -w j) else 0)
+
+/-- **The first gain at a word is the actual change.** When the statuses are those of the
+parity checks at a binary word `r`, the first component of `gains` is the decrease in weighted
+failed checks caused by flipping the coordinates in `S`. -/
+theorem gains_word (C : J → Finset I) (r : I → ZMod 2) (w : J → ℝ) (S : Finset I) :
+    (gains C (status C r) w S).1 = ∑ j, ((if status C r j then w j else 0) -
+      (if status C (fun i ↦ r i + if i ∈ S then 1 else 0) j then w j else 0)) := by
+  simp only [gains, status_flip]
 
 /-- **Overlap correction for simultaneous flips.** In a finite family of weighted parity
 checks, subtract the actual gain from the sum of predicted individual gains. Each check
