@@ -23,10 +23,14 @@ $q$ atoms is $R=a/b$; the smallest reverse ratio is $S=(1-b)/(1-a)$. In particul
 $b=(1-S)/(1-RS)$ and $a=Rb$, and the two original mass tables are recovered by a linear
 inverse. Atoms absent from both observations need not be assigned a likelihood ratio.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Fact 1.21, p. 29, relates finite cube densities to probabilities. The
-recovery of two unknown contamination fractions and both endpoint laws from two mixtures with
-opposite exclusive atoms is proved here. -/
+Source: G. Blanchard, M. Flaska, G. Handy, S. Pozzi and C. Scott, *Classification with
+asymmetric label noise: consistency and maximal denoising*,
+[arXiv:1303.1208v3](https://arxiv.org/abs/1303.1208v3): the model (1)–(2) with
+$P_0=u$, $P_1=v$, $\pi_0=a$, $\pi_1=1-b$; Lemma 2 and Proposition 8, equation (12), for the
+two least ratios; the remark after Proposition 8 for exclusive atoms; and Theorem 12 with
+equation (14) for the unique recovery of both fractions and both laws. The explicit inverse
+formulas for $u$ and $v$ solve the two mixture equations, as the proof of Theorem 12 does by
+subtracting them; no novelty is claimed for them. -/
 theorem cube_contamination_demixing {n : ℕ} (u v : BoolCube n → ℝ)
     (hu : ∀ x, 0 ≤ u x) (hv : ∀ x, 0 ≤ v x) (U : (∑ x, u x) = 1) (V : (∑ x, v x) = 1)
     (pureU : ∃ x, 0 < u x ∧ v x = 0) (pureV : ∃ x, u x = 0 ∧ 0 < v x)
