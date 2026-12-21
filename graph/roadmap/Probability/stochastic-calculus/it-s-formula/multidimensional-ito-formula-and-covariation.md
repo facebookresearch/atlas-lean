@@ -20,20 +20,26 @@ Example: if $X$ takes values in the simplex and $\sigma\sigma^{\mathsf T}(X_s)=\
 
 ## Depends on
 
+- [Filtrations and stopping times](../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
 - [Multidimensional Brownian motion](../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Localized Itô integral and integrals up to stopping times](../it-integral/localized-ito-integral-and-integrals-up-to-stopp.md)
 - [Itô processes and their quadratic variation](ito-processes-and-their-quadratic-variation.md)
+- [Convergence in measure in the textbook ε-formulation](../../convergence-of-measures/convergence-in-probability/tendsto-in-measure-iff-tendsto-measure-a.md)
+- [Quadratic covariation of semimartingales](semimartingales-with-jumps/quadratic-covariation-of-semimartingales.md)
+- [The successive derivative criterion](../../../Analysis/calculus-in-normed-spaces/smooth-maps/higher-differentiability-in-normed-spaces/the-successive-derivative-criterion.md)
 
 ## Proof depends on
 
+- [Products of progressive processes](../../stochastic-processes/filtrations/products-of-progressive-processes.md)
 - [Itô's formula for Itô processes with locally integrable coefficients](ito-formula-for-ito-processes-time-dependent-loc.md)
 
 ## Expansion
 
-A full proof page must establish the following.
-
-- Item 1 by polarization, $[X^i,X^j]=\frac14\bigl([X^i+X^j]-[X^i-X^j]\bigr)$, from the one-dimensional quadratic variation of Itô processes, together with $[B^k,B^l]_t=\delta_{kl}t$ for independent coordinates.
-- Item 2 by the multivariate second-order Taylor expansion along partitions, after the same localization and truncation steps as in the [one-dimensional localized formula](ito-formula-for-ito-processes-time-dependent-loc.md).
-- The simplex example.
+- The Brownian coordinate covariations $[B^k,B^\ell]_t=\delta_{k\ell}t$.
+- Convergence in probability of the mixed increment sums in item 1 for every sequence of partitions with vanishing mesh, with zero contribution from the drift terms.
+- Progressive measurability and local square integrability of $\partial_i f(X)\sigma^{ik}$, and local integrability of $\partial_i f(X)b^i$ and $\partial_{ij}f(X)(\sigma\sigma^{\mathsf T})_{ij}$.
+- The identity in item 2 for each $f\in C^2(\mathbb R^d)$ on a single event of probability one for all $t\ge0$.
+- Agreement of the second-order term on the simplex with the diffusion part of the Wright–Fisher generator.
 
 ## Sources
 
