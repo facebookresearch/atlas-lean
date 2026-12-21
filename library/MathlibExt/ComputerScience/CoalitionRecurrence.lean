@@ -8,13 +8,24 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import WantedExt.ComputerScience.CoalitionCountsWanted
+public import MathlibExt.ComputerScience.CoalitionCounts
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Range
 public import Mathlib.Data.Finset.Image
 public import Mathlib.Data.Fintype.Fin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+
+/-!
+# Include–exclude recurrence for coalition counts
+
+`CoalitionCounts.coalitionCount_include_exclude_recurrence` identifies each prefix table
+with the counts by weight and size for the listed players. Splitting the powerset on
+membership of the next player allows zero weights. The theorem also proves agreement
+up to a weight cutoff and evaluates the examples with weights `(4, 2, 1)` and `(1, 1, 1)`.
+-/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -49,6 +60,95 @@ public def IsPlayerListing {n : ℕ} (i : Fin n) (j : ℕ → Fin n) : Prop :=
     (∀ s ∈ Finset.univ.erase i, ∃ t : ℕ, t < n - 1 ∧ j t = s) ∧
     ∀ t₁ t₂ : ℕ, t₁ < n - 1 → t₂ < n - 1 → j t₁ = j t₂ → t₁ = t₂
 
+private def countOn {n : ℕ} (w : Fin n → ℕ) (P : Finset (Fin n)) (x c : ℕ) : ℕ :=
+  (P.powerset.filter (fun S => S.card = c ∧ ∑ s ∈ S, w s = x)).card
+
+private lemma countOn_empty {n : ℕ} (w : Fin n → ℕ) :
+    countOn w ∅ = fun x c => if x = 0 ∧ c = 0 then 1 else 0 := by
+  funext x c
+  simp [countOn, Finset.filter_singleton, eq_comm, and_comm]
+  split <;> rfl
+
+private lemma countOn_insert {n : ℕ} (w : Fin n → ℕ) {P : Finset (Fin n)} {p : Fin n}
+    (hp : p ∉ P) : countOn w (insert p P) = includeExcludeStep (w p) (countOn w P) := by
+  funext x c
+  unfold includeExcludeStep countOn
+  rw [Finset.card_eq_sum_ones, Finset.sum_filter, Finset.sum_powerset_insert hp,
+    ← Finset.sum_filter, ← Finset.card_eq_sum_ones]
+  split
+  · apply congrArg (_ + ·)
+    conv_rhs => rw [Finset.card_eq_sum_ones, Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro S hS
+    have h := Finset.notMem_mono (Finset.mem_powerset.mp hS) hp
+    rw [Finset.card_insert_of_notMem h, Finset.sum_insert h]
+    split <;> split <;> omega
+  · apply Nat.add_eq_left.mpr
+    apply Finset.sum_eq_zero
+    intro S hS
+    have h := Finset.notMem_mono (Finset.mem_powerset.mp hS) hp
+    rw [Finset.card_insert_of_notMem h, Finset.sum_insert h, ite_eq_right (by omega)]
+
+private lemma table_prefix {n : ℕ} (w : Fin n → ℕ) {i : Fin n} {j : ℕ → Fin n}
+    (hj : IsPlayerListing i j) (k : ℕ) (hk : k ≤ n - 1) :
+    includeExcludeTable (fun t => w (j t)) k = countOn w (listedPlayers j k) := by
+  induction k with
+  | zero =>
+    rw [show listedPlayers j 0 = ∅ by simp [listedPlayers], countOn_empty]
+    rfl
+  | succ k ih =>
+    have fresh : j k ∉ listedPlayers j k := by
+      intro h
+      obtain ⟨t, ht, heq⟩ := Finset.mem_image.mp h
+      have htk := Finset.mem_range.mp ht
+      exact htk.ne (hj.2.2 t k (by omega) hk heq)
+    have next : listedPlayers j (k + 1) = insert (j k) (listedPlayers j k) := by
+      rw [listedPlayers, Finset.range_add_one, Finset.image_insert, listedPlayers]
+    rw [next, countOn_insert w fresh, ← ih (by omega)]
+    rfl
+
+private lemma table_full {n : ℕ} (w : Fin n → ℕ) {i : Fin n} {j : ℕ → Fin n}
+    (hj : IsPlayerListing i j) (x c : ℕ) :
+    includeExcludeTable (fun t => w (j t)) (n - 1) x c = coalitionCount w i x c := by
+  have hall : listedPlayers j (n - 1) = Finset.univ.erase i := by
+    ext s
+    simp only [listedPlayers, Finset.mem_image, Finset.mem_range]
+    constructor
+    · rintro ⟨t, ht, rfl⟩
+      exact Finset.mem_erase.mpr ⟨hj.1 t ht, Finset.mem_univ _⟩
+    · exact hj.2.1 s
+  rw [table_prefix w hj _ le_rfl, hall]
+  exact ((coalitionCount_spec.1 n w i).1 x c).1.symm
+
+private lemma step_agree (B a : ℕ) (F G : ℕ → ℕ → ℕ)
+    (h : ∀ x c : ℕ, x ≤ B → F x c = G x c) (x c : ℕ) (hx : x ≤ B) :
+    includeExcludeStep a F x c = includeExcludeStep a G x c := by
+  unfold includeExcludeStep
+  rw [h x c hx, h (x - a) (c - 1) ((Nat.sub_le x a).trans hx)]
+
+private lemma trunc_agree (a : ℕ → ℕ) (B k x c : ℕ) (hx : x ≤ B) :
+    includeExcludeTableTrunc a B k x c = includeExcludeTable a k x c := by
+  induction k generalizing x c with
+  | zero => rfl
+  | succ k ih =>
+    change (if x ≤ B then includeExcludeStep (a k) (includeExcludeTableTrunc a B k) x c
+      else 0) = includeExcludeStep (a k) (includeExcludeTable a k) x c
+    rw [ite_eq_left hx]
+    exact step_agree B (a k) _ _ ih x c hx
+
+private lemma first_step (a x c : ℕ) :
+    includeExcludeStep a (fun y d => if y = 0 ∧ d = 0 then 1 else 0) x c =
+      (if (x = 0 ∧ c = 0) ∨ (x = a ∧ c = 1) then 1 else 0) := by
+  grind [includeExcludeStep]
+
+private lemma first_two_steps (x c : ℕ) :
+    includeExcludeStep 2
+        (includeExcludeStep 4 (fun y d => if y = 0 ∧ d = 0 then 1 else 0)) x c =
+      (if (x = 0 ∧ c = 0) ∨ (x = 2 ∧ c = 1) ∨ (x = 4 ∧ c = 1) ∨
+          (x = 6 ∧ c = 2) then 1 else 0) := by
+  rw [includeExcludeStep, first_step, first_step]
+  grind
+
 /-- Include–exclude recurrence for coalition counts by size and weight. The tables
 `includeExcludeTable a` are defined by the boundary condition (the `(0, 0)` entry
 is `1`, all others `0`) and the include–exclude step. For every listing `j` of the
@@ -76,7 +176,7 @@ https://orsj.org/wp-content/or-archives50/pdf/e_mag/Vol.43_01_071.pdf — nonneg
 weights and the update by equal-weight classes below the quota. These passages do not
 state the one-step agreement for arbitrary input tables and cutoffs, or the separate
 `(1, 1, 1)` example. -/
-theorem_wanted coalitionCount_include_exclude_recurrence :
+public theorem coalitionCount_include_exclude_recurrence :
     (∀ (a : ℕ → ℕ) (x c : ℕ),
       includeExcludeTable a 0 x c = (if x = 0 ∧ c = 0 then 1 else 0) ∧
       ∀ k : ℕ,
@@ -116,6 +216,30 @@ theorem_wanted coalitionCount_include_exclude_recurrence :
      ∀ (i : Fin 3) (x c : ℕ),
        coalitionCount w i x c =
          (if x = 0 ∧ c = 0 then 1 else if x = 1 ∧ c = 1 then 2
-          else if x = 2 ∧ c = 2 then 1 else 0))
+          else if x = 2 ∧ c = 2 then 1 else 0)) := by
+  refine ⟨fun _ _ _ => ⟨rfl, fun _ => rfl⟩, ?_, step_agree, trunc_agree, ?_, ?_, ?_⟩
+  · intro n w i j hj
+    exact ⟨fun k hk x c => congrFun (congrFun (table_prefix w hj k hk) x) c,
+      table_full w hj⟩
+  · intro n w i j B hj x c hx
+    rw [trunc_agree _ _ _ _ _ hx, table_full w hj]
+  · intro a x c
+    change includeExcludeStep 1 (includeExcludeStep 2
+      (includeExcludeStep 4 (fun y d => if y = 0 ∧ d = 0 then 1 else 0))) x c = _
+    rw [includeExcludeStep, first_two_steps, first_two_steps]
+    grind (splits := 20)
+  · intro w i x c
+    have hcard : (Finset.univ.erase i).card = 2 := by
+      simp [Finset.card_erase_of_mem]
+    obtain ⟨p, q, hpq, heq⟩ := Finset.card_eq_two.mp hcard
+    rw [((coalitionCount_spec.1 3 w i).1 x c).1]
+    change countOn w (Finset.univ.erase i) x c = _
+    rw [heq, countOn_insert w (show p ∉ ({q} : Finset (Fin 3)) by simp [hpq])]
+    have hq : countOn w {q} = includeExcludeStep 1 (countOn w ∅) :=
+      countOn_insert w (Finset.notMem_empty q)
+    rw [hq, countOn_empty]
+    rw [includeExcludeStep, first_step, first_step]
+    dsimp [w]
+    grind
 
 end CoalitionCounts
