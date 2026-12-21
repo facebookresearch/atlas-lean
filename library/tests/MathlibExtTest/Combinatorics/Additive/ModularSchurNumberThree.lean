@@ -32,3 +32,11 @@ example : modularSchurNumber 3 2 3 = 2 :=
 -- Client: the value remains 2 with a third color, here at arity 2.
 example : modularSchurNumber 3 3 2 = 2 :=
   ((modularSchurNumber_three 3 2 (by decide) (by decide)).2 (by decide)).2 (by decide)
+
+-- The congruence branch of the companion also applies with zero colors.
+example : modularSchurNumber 3 0 4 = 0 :=
+  (modularSchurNumber_three_all_colors 0 4 (by decide)).1 (by decide)
+
+-- The noncongruence branch gives the same value at positive color counts.
+example : modularSchurNumber 3 2 3 = 2 :=
+  ((modularSchurNumber_three_all_colors 2 3 (by decide)).2 (by decide)).2 (by decide)
