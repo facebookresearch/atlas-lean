@@ -456,10 +456,9 @@ private lemma type111 : hasModel (H := Q) (1, 1, 1) := by
 
 /--
 **The eight central extension classes of the Klein four group by a group of order two.**
-For an ordered basis of the quotient and a fixed generator of the kernel, the two lift squares
-and their commutator give three independent bits. The factor sets give distinct classes even
-when their middle groups are isomorphic. There is one elementary abelian group, three abelian
-groups of exponent four, three dihedral groups, and one quaternion group among the eight.
+The factor sets give distinct classes even when their middle groups are isomorphic. There is one
+elementary abelian group, three abelian groups of exponent four, three dihedral groups, and one
+quaternion group among the eight.
 
 Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), v4.03, II, Example 1.18(b) and Remark 1.19, pp. 65–66. Milne describes extension classes by section factor sets up to coboundary. The three-bit formula, enumeration and identifications of the middle groups are derived here.
 -/
