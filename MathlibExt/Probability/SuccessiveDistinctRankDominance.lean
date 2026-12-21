@@ -18,9 +18,8 @@ import Mathlib.Tactic
 /-!
 # Rank dominance under successive and rejective sampling
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Algorithm 2.24, p. 24. Vadhan samples independent uniform oracle positions. The two weighted
-distinct-label designs and their comparison are local.
+Source: the two weighted distinct-label designs are defined here and their comparison is proved
+here.
 -/
 
 @[expose] public section
@@ -35,9 +34,7 @@ sum over the $k!$ draw orders. Each order contributes the product of the recipro
 remaining weights before its successive draws. Multiplication by the product of the
 selected weights then gives the probability of the unordered set.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Algorithm 2.24, p. 24. Vadhan samples independent uniform oracle locations. This order
-factor for weighted draws without repeats is defined here. -/
+Source: defined here. -/
 noncomputable def factor {n k : ℕ} (p : Fin n → ℝ) (s : Fin k → Fin n) : ℝ :=
   ∑ π : Equiv.Perm (Fin k), ∏ i : Fin k,
     ((∑ j, p j) - ∑ j ∈ univ.filter (fun j ↦ j < i), p (s (π j)))⁻¹
@@ -48,9 +45,7 @@ use the product of its label weights for independent draws conditioned to be dis
 up to a common normalization. For successive draws from the remaining labels, also
 include the order factor. The weights of the population need not sum to one.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Algorithm 2.24, p. 24. Vadhan's independent sampling rule does not impose distinctness. The
-two weighted designs are defined here. -/
+Source: defined here. -/
 noncomputable def mass {n k : ℕ} (p : Fin n → ℝ) (s : Fin k → Fin n) (successive : Bool) : ℝ := by
   classical
   exact if StrictMono s then (∏ i, p (s i)) * (if successive then factor p s else 1) else 0
@@ -90,9 +85,7 @@ either case. For every nonnegative score nondecreasing in all $k$ ranks, the mea
 design is at least the mean in the second. The comparison below cross-multiplies the two total
 masses; ties in weight are allowed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Algorithm 2.24, p. 24. Vadhan estimates an average from independent uniform queries. The
-comparison of these two distinct-label laws is proved here. -/
+Source: proved here. -/
 theorem dominates {n k : ℕ} (p : Fin n → ℝ)
     (hp : ∀ j, 0 < p j) (order : Monotone p) (g : (Fin k → Fin n) → ℝ)
     (positive : ∀ s, 0 ≤ g s) (inc : Monotone g) :

@@ -13,7 +13,8 @@ import Mathlib.Tactic
 
 /-! # Rank dominance under successive and rejective sampling
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3, Algorithm 2.24, p. 24. Vadhan samples independent uniform oracle positions. The two weighted distinct-label designs and their comparison are local. -/
+Source: the two weighted distinct-label designs are defined here and their comparison is proved
+here. -/
 
 namespace SuccessiveDistinctRankDominanceTest
 open MathlibExt.Probability.SuccessiveDistinctRankDominance
