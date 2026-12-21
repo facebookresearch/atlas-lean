@@ -29,9 +29,8 @@ May 2021 arXiv edition, Definition 1.2, p. 23, defines the cube parity character
 1.8, p. 25, gives the coefficient formula. For strengths below $1$, nonnegativity of the
 moments is, under the substitution $t_i = \tanh K_i$, the first Griffiths inequality in the
 many-spin form of Kelly and Sherman (S. Friedli and Y. Velenik, *Statistical Mechanics of
-Lattice Systems*, Cambridge University Press, 2017, Theorem 3.49, (3.54), p. 127). The exact
-expansion, nonnegativity when some strength equals $1$, and the strict-positivity criterion are
-proved here. -/
+Lattice Systems*, Cambridge University Press, 2017, Theorem 3.49, (3.54), p. 127). The
+strict-positivity criterion is proved here. -/
 theorem positive_parity_interaction_moments {n k : ℕ} (A : Fin k → Finset (Fin n))
     (t : Fin k → ℝ) (bounds : ∀ i, t i ∈ Set.Icc (0 : ℝ) 1) :
     let W := fun x : BoolCube n => ∏ i,(1+t i*cubeChi n (A i) x)
