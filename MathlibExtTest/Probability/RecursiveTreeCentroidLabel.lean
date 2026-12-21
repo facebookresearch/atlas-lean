@@ -40,7 +40,8 @@ private def compute {n} (t : History n) :=
 private def tied {n} (t : History n) :=
   ((range (n + 1)).filter (fun a ↦ 2 * (subtree t a).card = n + 1)).Nonempty
 
-private instance {n} (t : History n) : Decidable (tied t) := by unfold tied; infer_instance
+private instance instDecidableTied {n} (t : History n) : Decidable (tied t) := by
+  unfold tied; infer_instance
 
 example {n} (t : History n) : compute t = label t := (majority_label t).symm
 
