@@ -73,7 +73,8 @@ private theorem outside (x : Fin 5 → ℤ) (ord : StrictMono x) (D : Fin 5 → 
 /-- **Counts of endpoints and pair prices determine a five-tag order book but not a six-tag one.**
 Each ticket is an unordered pair of distinct tags, with different posted integer prices
 for different tags. One report records the total price of the pair. A separate marginal
-report samples an endpoint by a fair coin and records its name. With five tags, knowing
+report gives, for each tag, the number of tickets containing it (each ticket contributes both of
+its tags). With five tags, knowing
 the resulting price histogram and all named endpoint counts determines every pair count,
 even when different pairs have the same total. Equivalently, any symmetric signed
 difference table with zero diagonal and both reports zero vanishes. For any number of tags,
@@ -83,10 +84,8 @@ tag prices, strictly positive counts on all distinct pairs can differ from two t
 per pair while preserving every endpoint and price count. In the example even itemizing
 every total other than three, five and seven does not distinguish the books.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies the fair endpoint choice independent of
-the ticket. Recovery with two redacted prices and the five-to-six tag transition are proved
-here. -/
+Source: proved here, including the recovery with two redacted prices and the five-to-six tag
+transition. -/
 theorem five_tag_price_book_threshold :
     let read := fun {n : ℕ} (x : Fin n → ℤ) (D : Fin n → Fin n → ℤ) (v : ℤ) =>
       ∑ z : Fin n × Fin n,if z.1<z.2 ∧ x z.1+x z.2=v then D z.1 z.2 else 0
