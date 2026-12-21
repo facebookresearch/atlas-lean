@@ -17,8 +17,8 @@ public import MathlibExt.Computability.Complexity
 # STEINER TREE IN GRAPHS (unit weights) for undirected path graphs: definitions
 
 These definitions are used by the reduction from SAT in
-`CSLibExt.Complexity.NPComplete.SteinerTreeUndirectedPathGraphsHardness` and by the statement of
-membership in NP in `WantedExt.Complexity.NPComplete.SteinerTreeUndirectedPathGraphsWanted`.
+`CSLibExt.Complexity.NPComplete.SteinerTreeUndirectedPathGraphsHardness` and by the proof of
+membership in NP in `CSLibExt.Complexity.NPComplete.SteinerTreeUndirectedPathGraphsMemNP`.
 -/
 
 @[expose] public section
