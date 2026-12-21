@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # Holding times before a walk exits
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, Definition 2.48 and transition rows, pp. 35–36. Vadhan describes hitting times and finite transition rows. This Green matrix identity concerns transient occupation before exit rather than stationarity or a spectral rate. -/
+Source: C. M. Grinstead and J. L. Snell, *Introduction to Probability*, 2nd ed., AMS, 2003, CHANCE
+Project version of 4 July 2006, Chapter 11, §11.2, Definition 11.3 and Theorems 11.4–11.6,
+pp. 418–420.
+How state-dependent holding changes the fundamental matrix is derived here. -/
 
 open MathlibExt.Probability.HeldWalkExitPotentials
 namespace HeldWalkExitPotentialsTest

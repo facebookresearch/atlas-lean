@@ -16,10 +16,10 @@ import Mathlib.Tactic
 /-!
 # Holding times before a walk exits
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and transition rows, pp. 35–36. Vadhan describes hitting times and finite
-transition rows. This Green matrix identity concerns transient occupation before exit rather than
-stationarity or a spectral rate.
+Source: C. M. Grinstead and J. L. Snell, *Introduction to Probability*, 2nd ed., AMS, 2003, CHANCE
+Project version of 4 July 2006, Chapter 11, §11.2, Definition 11.3 and Theorems 11.4–11.6,
+pp. 418–420, for the fundamental matrix $N=(I-Q)^{-1}$ of an absorbing chain, $t=Nc$ and $B=NR$.
+How state-dependent holding changes these is derived here.
 -/
 
 @[expose] public section
@@ -32,9 +32,7 @@ whether to make progress. A waiting step stays at that state; a progress step us
 original transient kernel and its associated exit mechanism. The input array may be
 substochastic because an exit is not another transient visit.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and transition rows, pp. 35–36. Vadhan uses transition rows for finite
-walks. This operation inserts independent holding at state-specific rates before a possible exit.
+Source: this holding operation is defined here.
 -/
 noncomputable def held (P : Matrix I I ℝ) (s : I → ℝ) : Matrix I I ℝ :=
   1-diagonal s+diagonal s*P
@@ -48,9 +46,12 @@ the extra row-sum time is nonnegative, and is zero exactly when every positive o
 in that starting row falls on an unslowed state. The inverse certificate is assumed;
 no transience or probability conclusion for arbitrary signed matrices is claimed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and transition rows, pp. 35–36. The source defines hitting time via a
-probability threshold on a finite graph. Here the time quantity is the mean number of pre-exit
+Source: C. M. Grinstead and J. L. Snell, *Introduction to Probability*, 2nd ed., AMS, 2003, CHANCE
+Project version of 4 July 2006, Chapter 11, §11.2: Theorem 11.4, p. 418, Definition 11.3, p. 419,
+Theorem 11.5, p. 419, and Theorem 11.6, p. 420, introduce the fundamental matrix $N=(I-Q)^{-1}$
+of an absorbing chain, $t=Nc$ and $B=NR$. Here $G$ is a two-sided inverse of $1-P$ as $N$ is of
+$I-Q$, and $GE$ has the form of $NR$. The identities for the held kernel are derived here.
+Here the time quantity is the mean number of pre-exit
 visits represented by a supplied fundamental matrix, not that threshold. -/
 theorem transfer {B : Type*} (P G : Matrix I I ℝ) (E : Matrix I B ℝ) (s : I → ℝ)
     (hs : ∀ i, 0 < s i ∧ s i ≤ 1) (nn : ∀ i j, 0 ≤ G i j)
