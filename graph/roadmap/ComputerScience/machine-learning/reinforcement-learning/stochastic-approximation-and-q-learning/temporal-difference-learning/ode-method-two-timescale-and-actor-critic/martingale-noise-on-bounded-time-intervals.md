@@ -17,14 +17,14 @@ Then almost surely, for every $T>0$, $\Delta(t,T)\to0$ as $t\to\infty$.
 ## Depends on
 
 - [Affine interpolation and vanishing perturbations on bounded time intervals](affine-interpolation-and-window-perturbations.md)
-- [Euclidean space $\mathbb{R}^n$](../../../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
-- [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Euclidean space $\mathbb{R}^n$](../../../../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
+- [Probability measure](../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Conditional expectation given a σ-field](../../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Expected value of a random variable](../../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 
 ## Proof depends on
 
-- [First Borel–Cantelli lemma for outer measures](../../../../../Probability/foundations/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
+- [First Borel–Cantelli lemma for outer measures](../../../../../../Probability/foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
 
 ## Expansion
 

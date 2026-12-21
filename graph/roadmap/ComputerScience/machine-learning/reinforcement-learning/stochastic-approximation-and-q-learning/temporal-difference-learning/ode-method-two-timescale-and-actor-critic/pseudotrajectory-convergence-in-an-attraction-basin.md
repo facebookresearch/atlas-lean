@@ -15,12 +15,12 @@ $X(t_j)\in K$ for every $j$, then $X(t)\to e$ as $t\to\infty$.
 ## Depends on
 
 - [Asymptotic pseudotrajectory of a semiflow](asymptotic-pseudotrajectory.md)
-- [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
-- [Uniform limits of continuous functions are continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md) (definition of uniform convergence)
+- [Compact subset](../../../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Uniform limits of continuous functions are continuous](../../../../../../Topology/uniform-spaces/uniform-limit-theorem.md) (definition of uniform convergence)
 
 ## Proof depends on
 
-- [Sequences in a compact set have convergent subsequences](../../../../../Topology/topological-spaces/tendsto-subseq.md)
+- [Sequences in a compact set have convergent subsequences](../../../../../../Topology/topological-spaces/tendsto-subseq.md)
 
 ## Expansion
 

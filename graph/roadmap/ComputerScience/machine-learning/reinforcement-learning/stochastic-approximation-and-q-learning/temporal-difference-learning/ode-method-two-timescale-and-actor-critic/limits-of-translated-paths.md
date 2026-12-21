@@ -15,14 +15,14 @@ Either condition implies that $\{X_t:t\ge 0\}$ has compact closure in $C(\mathbb
 ## Depends on
 
 - [Asymptotic pseudotrajectory of a semiflow](asymptotic-pseudotrajectory.md)
-- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
-- [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
-- [Uniform continuity of a function on a subset](../../../../../Topology/uniform-spaces/uniform-continuity-real.md)
-- [Uniform limits of continuous functions are continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md) (definition of uniform convergence)
+- [Continuous map between topological spaces](../../../../../../Topology/topological-spaces/continuous-map.md)
+- [Compact subset](../../../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Uniform continuity of a function on a subset](../../../../../../Topology/uniform-spaces/uniform-continuity-real.md)
+- [Uniform limits of continuous functions are continuous](../../../../../../Topology/uniform-spaces/uniform-limit-theorem.md) (definition of uniform convergence)
 
 ## Proof depends on
 
-- [Sequences in a compact set have convergent subsequences](../../../../../Topology/topological-spaces/tendsto-subseq.md)
+- [Sequences in a compact set have convergent subsequences](../../../../../../Topology/topological-spaces/tendsto-subseq.md)
 
 ## Expansion
 

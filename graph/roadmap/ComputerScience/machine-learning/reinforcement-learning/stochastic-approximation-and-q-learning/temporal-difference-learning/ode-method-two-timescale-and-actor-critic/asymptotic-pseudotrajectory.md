@@ -16,8 +16,8 @@ The path is called precompact if the closure of its image in $M$ is compact.
 
 ## Depends on
 
-- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
-- [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Continuous map between topological spaces](../../../../../../Topology/topological-spaces/continuous-map.md)
+- [Compact subset](../../../../../../Topology/compactness/compact-subsets/compact-subset.md)
 
 ## Proof depends on
 
