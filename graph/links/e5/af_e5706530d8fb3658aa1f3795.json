@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/approximation-hardness-of-classical-problems/potential-le-step.md"}], "id": "af_e5706530d8fb3658aa1f3795", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.MaxSAT.Johnson.potential_le_step"}}]}

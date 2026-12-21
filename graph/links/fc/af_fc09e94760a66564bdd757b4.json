@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/weighted-perfect-numbers/not-is-sperfect-prime.md"}], "id": "af_fc09e94760a66564bdd757b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.not_isSPerfect_prime"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/primality-and-modular-arithmetic/miller-rabin-primality-test/card-nonwitnesses-le-quarter-of-prime-po.md"}], "id": "af_c9285186c8711d801e08dd6f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MillerRabin.card_nonwitnesses_le_quarter_of_prime_pow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/tensors-and-cotensors/scalar-leibniz/unadjunct-adjunct.md"}], "id": "af_5c94dae0b718e17fe91c0148", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.ScalarLeibniz.unadjunct_adjunct"}}]}

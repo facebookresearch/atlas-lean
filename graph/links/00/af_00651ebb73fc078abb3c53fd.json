@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/internal-hom/tensor-right.md"}], "id": "af_00651ebb73fc078abb3c53fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.tensorRight"}}]}

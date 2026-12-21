@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/joint-eq-intervene-mul-cpt.md"}], "id": "af_4bac57565cac9113eb60f2f0", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.joint_eq_intervene_mul_cpt"}}]}

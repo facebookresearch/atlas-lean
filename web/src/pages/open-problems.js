@@ -27,7 +27,7 @@ export default function OpenProblems() {
       lead={<>
         Big goals give ATLAS its direction. This page collects them: the north stars we’re pursuing, the sub-goals they
         break into, and, at the finest level, the precise statements still waiting for a proof in Lean
-        (<a href={`${repo}/tree/main/WantedExt`}>WantedExt</a>).
+        (<a href={`${repo}/tree/main/library/WantedExt`}>WantedExt</a>).
       </>}
       header={<Note>Under construction: <Link to="/contribute#set-the-direction">contributions welcome</Link>.</Note>}>
       <Band>
@@ -46,7 +46,7 @@ export default function OpenProblems() {
         <SiteSearch preset="goals" />
         <Note>
           More open problems, and established results still waiting for a Lean proof, are kept as target statements in{' '}
-          <a href={`${repo}/tree/main/WantedExt`}>WantedExt</a>.{' '}
+          <a href={`${repo}/tree/main/library/WantedExt`}>WantedExt</a>.{' '}
           <Link to="/contribute#propose-target">Add an open problem →</Link>
         </Note>
       </Band>

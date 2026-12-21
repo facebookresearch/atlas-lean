@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics/is-mesh-interior.md"}], "id": "af_a9c7e80c07fdb588aed7d723", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.ThreeStrategyMoran.IsMeshInterior"}}]}

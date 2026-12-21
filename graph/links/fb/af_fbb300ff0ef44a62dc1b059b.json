@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/sum-sq-sub-dirichlet-multinomial-real.md"}], "id": "af_fbb300ff0ef44a62dc1b059b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.sum_sq_sub_dirichletMultinomialReal"}}]}

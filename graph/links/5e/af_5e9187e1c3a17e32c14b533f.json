@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/generic-group-model-with-deeply-embedded-program/compile-queries.md"}], "id": "af_5e9187e1c3a17e32c14b533f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.GenericGroup.compile_queries"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/continuation-passing-style-translation/eval-app-lam-iff.md"}], "id": "af_c028bcb529139d52facce67d", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.CPS.eval_app_lam_iff"}}]}

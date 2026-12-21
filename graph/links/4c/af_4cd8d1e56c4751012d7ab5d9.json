@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-column-quasi-iso-reduction/single-boundary-cycles-homology-sequence.md"}], "id": "af_4cd8d1e56c4751012d7ab5d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.singleBoundaryCyclesHomologySequence"}}]}

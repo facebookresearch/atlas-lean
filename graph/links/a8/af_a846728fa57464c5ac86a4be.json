@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cup-pairing/cup-basis-2.md"}], "id": "af_a846728fa57464c5ac86a4be", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.SurfacePolygon.cup_basis"}}]}

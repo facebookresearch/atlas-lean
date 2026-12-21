@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/complex-iwasawa/conj-transpose-mul-k-c.md"}], "id": "af_97e179e3d3a4fb679e15fee3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AutomorphicForm.ComplexIwasawa.conjTranspose_mul_kC"}}]}

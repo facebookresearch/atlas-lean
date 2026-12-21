@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/watts-strogatz-rewiring/ring-lattice.md"}], "id": "af_1583d850c03b3599be548793", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.SmallWorld.ringLattice"}}]}

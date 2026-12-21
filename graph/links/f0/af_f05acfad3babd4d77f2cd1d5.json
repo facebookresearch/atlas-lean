@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/atmosphere-and-climate/saturation-vapour-pressure/has-deriv-at-saturation-pressure.md"}], "id": "af_f05acfad3babd4d77f2cd1d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.hasDerivAt_saturation_pressure"}}]}

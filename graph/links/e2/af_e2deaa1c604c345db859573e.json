@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/score-wald-and-likelihood-ratio-tests/tendsto-in-distribution-wald-statistic.md"}], "id": "af_e2deaa1c604c345db859573e", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.LikelihoodRatioTests.tendstoInDistribution_waldStatistic"}}]}

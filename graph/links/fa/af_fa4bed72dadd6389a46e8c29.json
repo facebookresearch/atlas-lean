@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/std-simplex-radial-boundary/exists-radial-map-weights-eq-zero.md"}], "id": "af_fa4bed72dadd6389a46e8c29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StdSimplexRadialBoundary.exists_radialMap_weights_eq_zero"}}]}

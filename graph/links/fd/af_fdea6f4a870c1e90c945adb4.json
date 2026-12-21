@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/vec-mul-vec-orthonormal-basis-mul.md"}], "id": "af_fdea6f4a870c1e90c945adb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.vecMulVec_orthonormalBasis_mul"}}]}

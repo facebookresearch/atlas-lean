@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/sum-mul-score-win-alloc-eq-sup.md"}], "id": "af_01b7da1a66107bab6c0cf85f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemOptimalAuction.sum_mul_scoreWinAlloc_eq_sup'"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/argmax-vec.md"}], "id": "af_c101f54024c356159945a928", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sequence.HiddenMarkov.argmaxVec"}}]}

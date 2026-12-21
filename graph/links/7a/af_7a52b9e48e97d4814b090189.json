@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/zero-determinant-strategies-in-iterated-games/outcome-dist.md"}], "id": "af_7a52b9e48e97d4814b090189", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.IteratedGameMeanDistribution.outcomeDist"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/udeg-erase.md"}], "id": "af_6217b81dbec7d4e7bbcb5b5c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Hierholzer.udeg_erase"}}]}

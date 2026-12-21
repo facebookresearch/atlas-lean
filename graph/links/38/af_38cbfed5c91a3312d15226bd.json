@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/polynomial-approximation-with-derivatives-in-sev/has-deriv-within-at-eval.md"}], "id": "af_38cbfed5c91a3312d15226bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.hasDerivWithinAt_eval"}}]}

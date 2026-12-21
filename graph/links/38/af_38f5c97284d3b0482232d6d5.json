@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/standard-scoring-rules/expected-increment-lt-of-is-strictly-pro.md"}], "id": "af_38f5c97284d3b0482232d6d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MarketScoringRule.expectedIncrement_lt_of_isStrictlyProper"}}]}

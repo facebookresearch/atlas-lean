@@ -21,7 +21,7 @@ $$\min_{\theta,\, x_s^1, \dots, x_s^E} J(\theta, x_s^1, \dots, x_s^E) \quad \tex
 
 ## Proof depends on
 
-- [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 
 ## Expansion
 

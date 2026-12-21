@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/closure-properties-and-constructions/closure-properties-of-regular-languages/is-path-advance.md"}], "id": "af_a5e0f797458378d994d527b5", "object": [{"location": {"declaration": "Cslib.Language.HomImage.isPath_advance"}}]}

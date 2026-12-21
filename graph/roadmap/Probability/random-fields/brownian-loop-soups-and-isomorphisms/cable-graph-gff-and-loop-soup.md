@@ -20,13 +20,13 @@ where $\beta_e$ is an independent centered Gaussian bridge on $[0, \rho_e]$ pinn
 
 - [Discrete Gaussian free field on a finite graph with Dirichlet boundary](../gaussian-free-field/discrete-gaussian-free-field.md)
 - [Brownian loop measure and Brownian loop soup](brownian-loop-measure-and-loop-soup.md)
-- [Existence of Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 
 ## Proof depends on
 
 - [Discrete Gaussian free field on a finite graph with Dirichlet boundary](../gaussian-free-field/discrete-gaussian-free-field.md)
 - [Brownian loop measure and Brownian loop soup](brownian-loop-measure-and-loop-soup.md)
-- [Existence of Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 
 ## Sources
 

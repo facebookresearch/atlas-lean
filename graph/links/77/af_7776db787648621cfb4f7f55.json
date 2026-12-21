@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/decomp-is-chain.md"}], "id": "af_7776db787648621cfb4f7f55", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.decomp_isChain"}}]}

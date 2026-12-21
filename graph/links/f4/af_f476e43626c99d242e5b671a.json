@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/to-scheme-gen.md"}], "id": "af_f476e43626c99d242e5b671a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.SecretSharing.MonotoneSpanProgram.toScheme_gen"}}]}

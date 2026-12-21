@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/price-ceilings/excess-demand-nonneg-of-le.md"}], "id": "af_958f46641f74bee35381c974", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.PriceCeiling.excessDemand_nonneg_of_le"}}]}

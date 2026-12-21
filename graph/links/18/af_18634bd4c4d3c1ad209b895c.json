@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/energy-sub-interp-le.md"}], "id": "af_18634bd4c4d3c1ad209b895c", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.FiniteElement1D.energy_sub_interp_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/word-models-and-satisfaction/word-holds.md"}], "id": "af_609c3aee485d1eaa7e40dc77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.MSOOverWordsWanted.wordHolds"}}]}

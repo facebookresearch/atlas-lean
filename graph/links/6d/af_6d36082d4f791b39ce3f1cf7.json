@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-augmentation-maps/column-complex-map-comp-augmentation.md"}], "id": "af_6d36082d4f791b39ce3f1cf7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.columnComplexMap_comp_augmentation"}}]}

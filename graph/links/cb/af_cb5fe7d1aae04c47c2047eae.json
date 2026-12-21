@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/pos-and-norm-le-of-mem-spectrum-of-pos.md"}], "id": "af_cb5fe7d1aae04c47c2047eae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Matrix.pos_and_norm_le_of_mem_spectrum_of_pos"}}]}

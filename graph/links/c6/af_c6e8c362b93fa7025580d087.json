@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/sufficient-input-subsets/find-sis-is-some.md"}], "id": "af_c6e8c362b93fa7025580d087", "object": [{"location": {"declaration": "Cslib.MachineLearning.SufficientInputSubsets.findSIS_isSome"}}]}

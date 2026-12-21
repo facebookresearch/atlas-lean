@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/bi-interpretation/is-interpretation-2.md"}], "id": "af_604e9d5ce7250b7138beec5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.InterpretationScheme.Realizes.isInterpretation"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-programs-and-certificates/water-filling-certificate/is-max-on-water-filling.md"}], "id": "af_e246ec7a304870b17a5e320d", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.WaterFillingCertificate.isMaxOn_waterFilling"}}]}

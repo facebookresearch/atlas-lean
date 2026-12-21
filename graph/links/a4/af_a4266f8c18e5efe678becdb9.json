@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/softmax-law.md"}], "id": "af_a4266f8c18e5efe678becdb9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.softmaxLaw"}}]}
