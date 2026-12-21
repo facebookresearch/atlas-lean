@@ -482,8 +482,7 @@ public theorem card_primeFactors_le_fifteen_of_not_mem_primitiveSum {q n : ℕ}
   apply PrimitiveSum.exists_pair
   · rwa [hL]
   -- With no primes in the exponent, the hybrid bound is the ordinary primorial bound.
-  obtain ⟨k, hk, -, hb⟩ := hybrid_bound_prime_divisors 0 id id (by simp)
-    (Set.injOn_id _) (by simp) hsize
+  obtain ⟨k, hk, -, hb⟩ := hybrid_bound_prime_divisors 0 id id (by simp) hsize
   have hk' : k 0 = (q ^ n - 1).primeFactors.card := by simpa using hk
   have hb' : 1 + ∏ i ∈ range (q ^ n - 1).primeFactors.card, Nat.nth Nat.Prime i ≤ q ^ n := by
     simpa [hk'] using hb 0 le_rfl

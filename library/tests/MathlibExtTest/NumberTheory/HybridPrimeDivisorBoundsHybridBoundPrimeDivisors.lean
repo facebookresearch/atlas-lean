@@ -30,7 +30,7 @@ example {x : ℕ} (hx : 1 < x) :
       (∀ i < r, 0 < Nat.nth Nat.Prime i) ∧
       1 + ∏ i ∈ Finset.range r, Nat.nth Nat.Prime i ≤ x := by
   obtain ⟨k, hsum, hpos, hbound⟩ := MetaMathlibExt.hybrid_bound_prime_divisors
-    0 (fun _ => 0) (fun _ => 0) (by simp) (by simp [Set.InjOn]) (by simp) hx
+    0 (fun _ => 0) (fun _ => 0) (by simp) hx
   refine ⟨k 0, ?_, ?_, ?_⟩
   · simpa using hsum
   · simpa using hpos 0 le_rfl
@@ -38,8 +38,7 @@ example {x : ℕ} (hx : 1 < x) :
 
 example : ∃ k : ℕ → ℕ, k 0 = 0 ∧ k 1 = 1 := by
   obtain ⟨k, hsum, hpos, hbound⟩ := MetaMathlibExt.hybrid_bound_prime_divisors
-    1 (fun _ => 3) (fun _ => 1) (by norm_num)
-    (by simp [Set.InjOn]) (by simp) (x := 2) (by decide)
+    1 (fun _ => 3) (fun _ => 1) (by norm_num) (x := 2) (by decide)
   have hsum' : k 0 + k 1 = 1 := by
     simpa [Finset.sum_range_succ, Nat.Prime.primeFactors (by norm_num : Nat.Prime 7)] using hsum
   have hbound' : 1 + ∏ i ∈ Finset.range (k 0),
@@ -68,8 +67,7 @@ example : ∃ k : ℕ → ℕ, k 0 = 0 ∧ k 1 = 1 := by
 example : ∃ k : ℕ → ℕ, k 0 + k 1 = 1 ∧
     ∀ i < k 0, 0 < Nat.nth (fun ρ => ρ.Prime ∧ ¬ Nat.ModEq 2 ρ 1) i := by
   obtain ⟨k, hsum, hpos, _⟩ := MetaMathlibExt.hybrid_bound_prime_divisors
-    1 (fun _ => 2) (fun _ => 1) (by norm_num)
-    (by simp [Set.InjOn]) (by simp) (x := 3) (by decide)
+    1 (fun _ => 2) (fun _ => 1) (by norm_num) (x := 3) (by decide)
   refine ⟨k, ?_, ?_⟩
   · simpa [Finset.sum_range_succ, show (8 : ℕ).primeFactors = {2} from by
       rw [show (8 : ℕ) = 2 ^ 3 from by norm_num,
@@ -82,13 +80,8 @@ example : ∃ k : ℕ → ℕ, k 0 + k 1 + k 2 = 2 := by
     intro i hi
     have hi' : i = 1 ∨ i = 2 := by have := Finset.mem_Icc.mp hi; omega
     rcases hi' with rfl | rfl <;> norm_num [p]
-  have hinj : Set.InjOn p (Finset.Icc 1 2) := by
-    intro i hi j hj hij
-    have hi' : i = 1 ∨ i = 2 := by have := Finset.mem_Icc.mp hi; omega
-    have hj' : j = 1 ∨ j = 2 := by have := Finset.mem_Icc.mp hj; omega
-    rcases hi' with rfl | rfl <;> rcases hj' with rfl | rfl <;> simp_all [p]
   obtain ⟨k, hsum, _, _⟩ := MetaMathlibExt.hybrid_bound_prime_divisors
-    2 p (fun _ => 1) hp hinj (by simp) (x := 2) (by decide)
+    2 p (fun _ => 1) hp (x := 2) (by decide)
   refine ⟨k, ?_⟩
   have hprod : (∏ i ∈ Finset.Icc 1 2, p i ^ 1) = 6 := by decide
   have hcard : (63 : ℕ).primeFactors.card = 2 := by

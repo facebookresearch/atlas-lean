@@ -1,7 +1,7 @@
 # Higher-power stride series for the Dirichlet eta function
 
 Let $q, t \ge 1$ be integers,
-let $p \ge 0$ be an even integer, and let $T_{q,t}(n)$ denote the signed stride sum. Then the
+let $p \in \mathbb{N}$, and let $T_{q,t}(n)$ denote the signed stride sum. Then the
 partial sums
 
 $$\sum_{n=1}^{N} (-1)^{n+1} \frac{n^{p+1} + (n+q)^{p+1}}{(n(n+q))^{p+1}} T_{q,t}(n)$$

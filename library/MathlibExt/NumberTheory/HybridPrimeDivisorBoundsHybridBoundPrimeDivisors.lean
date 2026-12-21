@@ -22,7 +22,8 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 # Hybrid bounds for prime divisors
 
 We prove simultaneous bounds for products of initial primes in congruence classes
-associated with an ordered list of distinct prime factors of an exponent.
+associated with an ordered list of primes (repetitions allowed) and nonnegative
+integer exponents.
 
 Source: Gustav Kjærbye Bagger, *Hybrid Bounds for Prime Divisors*, INTEGERS 26 (2026),
 Article A95, Theorem 1.
@@ -130,24 +131,27 @@ private theorem prime_dvd_prefix (m t : ℕ) (p a : ℕ → ℕ)
   exact ((ZMod.natCast_eq_natCast_iff _ _ ρ).mp
     (by simpa only [Nat.cast_pow, Nat.cast_one] using hzt)).symm
 
-/-- The hybrid bound. Let `n = ∏_{i=1}^m p_i^{a_i}` with distinct primes `p_i` (in any order),
-`x > 1`, and `ω_n = ω(x^n - 1)`. With `p_0 := 1`, let
-`Π^j = {ρ prime : ρ ≡ 1 (mod p_j), ρ ≢ 1 (mod p_s) for j < s ≤ m}` and `r_{i,j}` its `i`-th
-element (`Nat.nth`, `0`-indexed here). The source's
-`x ≥ min_{k_0 + ⋯ + k_m = ω_n} max_{0 ≤ t ≤ m} (1 + ∏_{j ≤ t} ∏_{i ≤ k_j} r_{i,j})^{T(t)}` with
-`T(t) = ∏_{s=1}^t p_s^{-a_s}` is stated equivalently, after raising to the power
-`∏_{s ≤ t} p_s^{a_s}`, as the existence of a composition `k` meeting every bound. The parts `k_j`
-range over `ℕ` (the source writes `k_i ∈ ℤ⁺`; with positive parts the claim fails for
-`n = 3`, `x = 2`, where `x^3 - 1 = 7` and `ω_n = 1` admits no positive composition into two
-parts). The source's factors are all primes, and since `Nat.nth` returns `0` past the end of
-a finite set, the statement requires every factor to be a genuine (positive) element of its
-prime class.
+/-- The hybrid bound. Let `n = ∏_{i=1}^m p_i^{a_i}` with primes `p_1, …, p_m` (in any order,
+repetitions allowed), nonnegative integer exponents `a_1, …, a_m ∈ ℕ`, `x > 1`, and
+`ω_n = ω(x^n - 1)`. With `p_0 := 1`, let
+`Π^j = {ρ prime : ρ ≡ 1 (mod p_j), ρ ≢ 1 (mod p_s) for j < s ≤ m}`; each class `Π^j` may be
+finite or empty (e.g. when a prime repeats), and when it has at least `k_j` elements we write
+`r_{0,j} < ⋯ < r_{k_j - 1, j}` for its first `k_j` elements (`Nat.nth`, `0`-indexed, with an
+empty product equal to `1` when `k_j = 0`). The source writes the bound with `1`-based indexing
+`1 ≤ i ≤ k_j` as
+`x ≥ min_{k_0 + ⋯ + k_m = ω_n} max_{0 ≤ t ≤ m} (1 + ∏_{j ≤ t} ∏_{1 ≤ i ≤ k_j} r_{i,j})^{T(t)}`
+with `T(t) = ∏_{s=1}^t p_s^{-a_s}` over available prefixes (`|Π^j| ≥ k_j`); after raising to the
+power `∏_{s ≤ t} p_s^{a_s}` and indexing `0 ≤ i < k_j`, this is stated equivalently as the
+existence of a composition `k` meeting every bound. The parts `k_j` range over `ℕ` (the source
+writes `k_i ∈ ℤ⁺`; with positive parts the claim fails for `n = 3`, `x = 2`, where `x^3 - 1 = 7`
+and `ω_n = 1` admits no positive composition into two parts). Since `Nat.nth` returns `0` past the
+end of a finite set, the statement requires every factor for `i < k_j` to be a genuine element of
+its prime class `Π^j`.
 
 Source: Gustav Kjærbye Bagger, *Hybrid Bounds for Prime Divisors*, INTEGERS 26 (2026),
 Article A95, Theorem 1 (`integers-2026-A95-thm-1`). -/
 public theorem hybrid_bound_prime_divisors (m : ℕ) (p a : ℕ → ℕ)
-    (hp : ∀ i ∈ Finset.Icc 1 m, (p i).Prime) (hinj : Set.InjOn p (Finset.Icc 1 m))
-    (ha : ∀ i ∈ Finset.Icc 1 m, 0 < a i) {x : ℕ} (hx : 1 < x) :
+    (hp : ∀ i ∈ Finset.Icc 1 m, (p i).Prime) {x : ℕ} (hx : 1 < x) :
     ∃ k : ℕ → ℕ,
       ∑ j ∈ Finset.range (m + 1), k j =
           (x ^ (∏ i ∈ Finset.Icc 1 m, p i ^ a i) - 1).primeFactors.card ∧
@@ -160,8 +164,6 @@ public theorem hybrid_bound_prime_divisors (m : ℕ) (p a : ℕ → ℕ)
                 ∀ s ∈ Finset.Ioc j m, ¬ Nat.ModEq (p s) ρ 1) i ≤
             x ^ ∏ s ∈ Finset.Icc 1 t, p s ^ a s := by
   classical
-  have _ := hinj
-  have _ := ha
   let S := (x ^ (∏ i ∈ Icc 1 m, p i ^ a i) - 1).primeFactors
   let f := last_index m p
   let B := fun j => S.filter (fun ρ => f ρ = j)

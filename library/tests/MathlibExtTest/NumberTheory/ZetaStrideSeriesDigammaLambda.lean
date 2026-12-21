@@ -49,12 +49,12 @@ example (q t : ℕ) (hq : 0 < q) (ht : 0 < t) :
       atTop (𝓝 (∑' n : ℕ, 1 / (2 * (n : ℝ) + 1) ^ (t + 1))) :=
   tendsto_strideSums_dirichletLambda q t hq ht
 
-example (q t p : ℕ) (hq : 0 < q) (ht : 0 < t) (hp : Even p) :
+example (q t p : ℕ) (hq : 0 < q) (ht : 0 < t) :
     Tendsto (fun N : ℕ => ∑ n ∈ Finset.range N,
         (-1 : ℝ) ^ n * (((n : ℝ) + 1) ^ (p + 1) + ((n : ℝ) + 1 + q) ^ (p + 1)) /
           (((n : ℝ) + 1) * ((n : ℝ) + 1 + q)) ^ (p + 1) * strideSignedSum q t (n + 1))
       atTop (𝓝 (∑' n : ℕ, (-1 : ℝ) ^ n / ((n : ℝ) + 1) ^ (p + t + 1))) :=
-  tendsto_strideSignedSum_dirichletEta_add q t p hq ht hp
+  tendsto_strideSignedSum_dirichletEta_add q t p hq ht
 
 -- Independent finite-prefix regression for the odd projection at `q = t = 1`, `a = -1`:
 -- the `n = 0` and `n = 1` combined summands are `3 / 2` and `-5 / 6`, giving prefix `2 / 3`.
