@@ -492,9 +492,9 @@ private lemma standardIso (p n : ℕ) [Fact p.Prime] :
 set_option backward.isDefEq.respectTransparency false in
 /-- **The parameter X/Y identifies the p-adic elliptic point quotient at depths n and 5n.**
 Let $E:y^2=x^3+ax+b$ with $a,b\in\mathbb Z_p$, and for $n\ge1$ let $E^n$ be the identity together
-with the points of $E(\mathbb Q_p)$ with $p^{-n}x/y\in\mathbb Z_p$. Then $x/y$ identifies
-$E^n/E^{5n}$ with the additive quotient of pⁿℤₚ by p⁵ⁿℤₚ, of order p⁴ⁿ. Multiplying a point of exact
-depth n by p increases its depth by exactly one.
+with the points of $E(\mathbb Q_p)$ with $p^{-n}x/y\in\mathbb Z_p$ and $p^{-3n}/y\in\mathbb Z_p$.
+Then $x/y$ identifies $E^n/E^{5n}$ with the additive quotient of pⁿℤₚ by p⁵ⁿℤₚ, of order p⁴ⁿ.
+Multiplying a point of exact depth n by p increases its depth by exactly one.
 
 Source: J. S. Milne, [*Elliptic Curves*, second edition](https://www.jmilne.org/math/Books/EC2.pdf), Chapter II, Theorem 4.1(c), pp. 62–64, and Lemma 5.9 and its application, pp. 67–68. The quotient, cardinality and exact-depth statement are derived here; the formal group of $E$ is taken as known. -/
 public theorem short_weierstrass_five_step_formal_parameter_quotient
