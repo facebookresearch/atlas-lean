@@ -12,6 +12,8 @@ These are the methods of C. Fefferman and E. M. Stein (*Some maximal inequalitie
 - [Sobolev regularity of maximal functions](sobolev-regularity-of-maximal-functions/README.md)
 - [Fractional integration and Riesz potentials](fractional-integration-and-riesz-potentials/README.md)
 - [Level-set bounds for centered maximal averages](level-set-bounds-for-centered-maximal-averages/README.md)
+- [Integral of the derivative on a ray for a compactly supported function](integral-of-the-derivative-on-a-ray-for-a-compactly-supported-function.md)
+- [Polar coordinates for additive Haar measure](polar-coordinates-for-additive-haar-measure.md)
 - [Pointwise recovery from the gradient](pointwise-recovery-from-the-gradient.md)
 - [Maximal averages and integrability failures](maximal-averages-and-integrability-failures/README.md)
 - [Agreement-preserving Lipschitz truncation](agreement-preserving-lipschitz-truncation/README.md)
