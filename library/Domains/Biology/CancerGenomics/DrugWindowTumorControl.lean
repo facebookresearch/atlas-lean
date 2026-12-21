@@ -36,9 +36,10 @@ Problem (P_ε) drops the window and adds the penalty
 This file defines the state, the costs and the admissible and optimal controls of both problems,
 and the adjoint system of (P_ε). The concentration is the Duhamel integral
 `DrugWindowConcentration.drugConcentration M₀ u`, the unique solution of `s' + M₀ s = u`,
-`s(0) = 0`, and the window and penalties are those of `DrugWindowConcentration`. Existence,
-uniqueness and the penalty approximation are deferred to
-`WantedExt.Biology.CancerGenomics.DrugWindowTumorControlWanted`.
+`s(0) = 0`, and the window and penalties are those of `DrugWindowConcentration`.
+`Domains.Biology.CancerGenomics.DrugWindowTumorControlExistsIsOptimal` proves existence of a
+constrained optimal control under condition (6) (`exists_isOptimal`, Theorem 1) and the penalized
+optimality system for continuously differentiable `d` (`exists_isAdjointState`, Theorem 4).
 
 ## Conventions
 

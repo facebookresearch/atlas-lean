@@ -10,9 +10,10 @@ module
 
 import Domains.Biology.CancerGenomics.DrugWindowTumorControlExistsIsOptimal
 import DomainsTest.Biology.CancerGenomics.DrugWindowTumorControl
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
-# Tests for the existence of a drug-window-constrained optimal control
+# Tests for drug-window optimal controls and their adjoints
 
 `exists_isOptimal` is applied to the unit-ball problems of
 `DomainsTest.Biology.CancerGenomics.DrugWindowTumorControl`. With initial density `y₀ ≡ 1`,
@@ -81,5 +82,35 @@ example : ∃ y g u, (ballProblem (fun _ => 0) 1 2).IsOptimal y g u ∧
     (ballProblem_hypotheses (memLp_const 0) one_pos two_pos) late_compatible
   refine ⟨y, g, u, h, le_antisymm ?_ (Problem.cost_nonneg _ (by norm_num [ballProblem]) y u)⟩
   exact (h.2 _ _ _ late_admissible).trans late_cost_zero.le
+
+-- A competing adjoint recovers the same supply, even though each spatial component is only
+-- specified almost everywhere. Its scalar terminal value is fixed pointwise.
+example {n : ℕ} {P : Problem n} (hP : P.Hypotheses) (hd : ContDiff ℝ 1 P.d)
+    {ε : ℝ} (hε : 0 < ε) {y g u} (h : P.IsPenaltyOptimal ε y g u) {q k v}
+    (hv : P.IsAdjointState ε y u q k v) :
+    (∀ᵐ t ∂volume.restrict (Ioo 0 P.T), P.controlCost * u t = v t) ∧ v P.T = 0 := by
+  obtain ⟨p, l, w, _, hu, huniq⟩ := exists_isAdjointState P hP hd hε h
+  obtain ⟨_, _, he⟩ := huniq q k v hv
+  constructor
+  · filter_upwards [hu, ae_restrict_mem measurableSet_Ioo] with t ht hI
+    change u t = w t / P.controlCost at ht
+    rw [he (Ioo_subset_Icc_self hI), ht]
+    field_simp [hP.controlCost_pos.ne']
+  · simpa using hv.2.2 P.T ⟨hP.T_pos.le, le_rfl⟩
+
+-- The concrete zero optimum has an adjoint without assuming one. Every adjoint has the
+-- same initial scalar value, although the control identity constrains only the open interval.
+example {ε : ℝ} (hε : 0 < ε) :
+    let P := ballProblem (fun _ => 0) 1 2
+    ∃! a : ℝ, ∃ p k v, P.IsAdjointState ε (fun _ _ => 0) (fun _ => 0) p k v ∧ v 0 = a := by
+  intro P
+  have hd : ContDiff ℝ 1 P.d := by
+    change ContDiff ℝ 1 (fun s : ℝ => 1 / 5 - s)
+    fun_prop
+  obtain ⟨p, k, v, hv, _, huniq⟩ := exists_isAdjointState P
+    (ballProblem_hypotheses (memLp_const 0) one_pos two_pos) hd hε (late_isPenaltyOptimal hε)
+  refine ⟨v 0, ⟨p, k, v, hv, rfl⟩, ?_⟩
+  rintro _ ⟨q, l, w, hw, rfl⟩
+  exact (huniq q l w hw).2.2 ⟨le_rfl, zero_le_one⟩
 
 end DomainsTest.Biology.CancerGenomics.DrugWindowTumorControlExistsIsOptimal
