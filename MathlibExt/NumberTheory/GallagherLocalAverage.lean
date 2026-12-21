@@ -71,9 +71,10 @@ let $v_p(H)$ count the distinct entries after reduction modulo $p$. As $H$ range
 $M^k$ tuples, the product over $p\mid M$ of $(1-v_p(H)/p)/(1-1/p)^k$ has average one.
 
 Source: K. S. Kedlaya, *Prime k-tuples*, §§1–2, pp. 1–3, MIT 18.785, Spring 2007,
-<https://kskedlaya.org/18.785/k-tuples.pdf>. The notes define the factors and display the local
-occupancy identities (3)–(4) in Gallagher's proof sketch. The finite squarefree-modulus mean
-and the double-counting proof are derived here, not the infinite-product asymptotic. -/
+<https://kskedlaya.org/18.785/k-tuples.pdf>. The notes define the factors and display the
+identities (3)–(4) in Gallagher's proof sketch. The one-prime mean is (3) minus (4) divided by
+$p$. The squarefree-modulus mean is the computation of $A(d)$ that Exercise 5 asks for. The
+infinite-product asymptotic is not formalized here. -/
 public theorem gallagher_local_average (M k : ℕ) [NeZero M] (hM : Squarefree M) :
     (∑ h : Fin k → ZMod M, ∏ p : M.primeFactors,
       (1 - ((univ.image (fun i ↦ ZMod.castHom (Nat.dvd_of_mem_primeFactors p.property)
