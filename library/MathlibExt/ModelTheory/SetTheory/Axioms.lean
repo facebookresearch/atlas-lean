@@ -129,10 +129,12 @@ def replacement (n : ℕ) (φ : language.Formula (Fin (n + 2))) : language.Sente
           (Fin.castSucc (Fin.last (n + 2)))).ex).all.ex
   (premise.imp conclusion).all.alls
 
-/-- Full collection, retaining an arbitrary finite parameter tuple.
+/-- Witness-bounding collection, retaining an arbitrary finite parameter tuple.
 
 This is the fixed first-order statement later derived from ZFC; it is not an additional member of
-`zfc`. Unlike replacement, its premise requires existence rather than a literally unique image. -/
+`zfc`. Unlike replacement, its premise requires existence rather than a literally unique image.
+This helper does not require every member of the bounding set to be an image, unlike the
+bi-entire formulation of collection in Shulman, §2. -/
 def collection (n : ℕ) (φ : language.Formula (Fin (n + 2))) : language.Sentence :=
   let premise : BoundedFormula (n + 1) :=
     ((mem (bvar (Fin.last (n + 1))) (bvar (Fin.castSucc (Fin.last n)))).imp

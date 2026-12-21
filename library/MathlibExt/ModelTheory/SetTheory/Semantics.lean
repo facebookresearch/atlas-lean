@@ -199,7 +199,8 @@ theorem realize_replacement (n : ℕ) (φ : language.Formula (Fin (n + 2))) :
     realize_equal, bvar, FirstOrder.Language.Term.realize_var, Sum.elim_inr,
     Fin.snoc_last, Fin.snoc_castSucc, snoc_three_castAdd, snoc_four_castAdd, ExistsUnique]
 
-/-- Full collection keeps all parameters and bounds one witness for every member of the source. -/
+/-- Witness-bounding collection keeps all parameters and bounds one witness for every member
+of the source. It imposes no converse condition on members of the bounding set. -/
 theorem realize_collection (n : ℕ) (φ : language.Formula (Fin (n + 2))) :
     M ⊨ collection n φ ↔ ∀ params : Fin n → M, ∀ a : M,
       (∀ x : M, Membership x a → ∃ y : M,
