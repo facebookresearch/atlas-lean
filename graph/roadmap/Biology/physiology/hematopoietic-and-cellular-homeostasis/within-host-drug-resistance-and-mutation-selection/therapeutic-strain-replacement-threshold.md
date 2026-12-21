@@ -26,7 +26,7 @@ On the boundary $R_w = R_m > 1$, a line of coexistence equilibria connects the t
 
 - [Two-strain within-host viral drug-resistance model](two-strain-within-host-viral-resistance-model.md)
 - [Basic viral dynamics model and its within-host basic reproductive number](../../../epidemiology/treatment-resistance-and-immune-escape/within-host-viral-dynamics/basic-viral-dynamics-model-and-its-reproductive-number.md)
-- [Mutant selection window and wild-type growth window](../../../pharmacokinetics/mutant-selection-window/mutant-selection-window-and-wild-type-growth-window.md)
+- [Mutant selection window and wild-type growth window](../../../pharmacokinetics/drug-resistance-and-therapy-optimization/mutant-selection-window/mutant-selection-window-and-wild-type-growth-window.md)
 
 ## Proof depends on
 
