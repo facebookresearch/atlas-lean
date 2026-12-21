@@ -21,9 +21,9 @@ realized binary outcome for the potential $(q-1/2)^4+a q^2$. Taking expectation 
 success probability $p$ gives the tangent evaluated at $p$. Both arguments may be endpoints.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Proposition 16.3.1 and Remark 16.3.2, p. 294,
-characterize smooth proper binary scores and give a sufficient condition for strictness.
-This polynomial family and its extension to the closed interval are defined here. -/
+authors' 13 December 2016 edition, Theorem 16.3.5 and equation (16.7), p. 295, build a
+proper score from a convex potential by this tangent construction; here the potential is
+$\varphi(q)=(q-1/2)^4+aq^2$ on the first coordinate. This polynomial family is defined here. -/
 def score (a q : ℝ) (b : Bool) : ℝ :=
   (q - 1 / 2) ^ 4 + a * q ^ 2 + (4 * (q - 1 / 2) ^ 3 + 2 * a * q) * ((if b then 1 else 0) - q)
 
@@ -43,9 +43,11 @@ On distinct reports the advantage is positive even at $a=0$, although the quarti
 has zero second derivative at its midpoint. The identity and inequalities hold on all reals.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Remark 16.3.2, p. 294, gives a sufficient condition
-for a strictly proper smooth score. The exact regret identity, equality cases and strictness
-for this family are proved here. -/
+authors' 13 December 2016 edition, Theorem 16.3.5, p. 295, and its proof show that the
+advantage of the true report for such a tangent score is the gap
+$\varphi(p)-\varphi(q)-(p-q)\varphi'(q)$, and Remark 16.3.6, p. 295, gives strict propriety
+from a strictly convex potential, which covers strictness for $a\ge0$. The explicit expansion
+of the gap, its quartic lower bound and the equality cases are derived here. -/
 theorem calibration (a p q : ℝ) (ha : 0 ≤ a) :
     let d := p - q
     regret a p q = a * d ^ 2 + d ^ 4 / 3 + 6 * d ^ 2 * (q - 1 / 2 + d / 3) ^ 2 ∧
