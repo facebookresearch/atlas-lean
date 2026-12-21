@@ -42,7 +42,7 @@ example : HasDerivWithinAt (fun t ↦ transientPMF 2 1 0 t 1) 2 (Ici 0) 0 := by
 private def sample : Measure ℝ :=
   (ENNReal.ofReal (1 / 3)) • Measure.dirac 0 + (ENNReal.ofReal (2 / 3)) • Measure.dirac (log 2)
 
-private instance : IsProbabilityMeasure sample where
+private instance isProbabilityMeasure_sample : IsProbabilityMeasure sample where
   measure_univ := by
     simp only [sample, add_apply, smul_apply, smul_eq_mul, measure_univ, mul_one]
     rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]; norm_num
