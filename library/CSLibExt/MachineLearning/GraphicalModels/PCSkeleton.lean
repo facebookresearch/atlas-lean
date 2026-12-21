@@ -930,17 +930,18 @@ theorem BayesNet.markovOracle_lawOracle_joint [Fintype α] [Nonempty α] (b : Ba
   intro i j S _ _ _ h
   exact b.condIndep_of_dSeparated h
 
-/-- **Skeleton theorem under faithfulness.** For a Bayesian network $b$ and a probability law $P$ on
-assignments with values in a finite set ($P \ge 0$, $\sum_x P(x) = 1$) that is faithful to the graph
-of $b$, the adjacency phase of the PC algorithm run with the population oracle of $P$ returns the
-skeleton of $b$.
+/-- **Skeleton theorem under faithfulness.** For a Bayesian network $b$ and a real-valued function
+$P$ on assignments with values in a finite set that is faithful to the graph of $b$, the adjacency
+phase of the PC algorithm run with the population oracle of $P$ returns the skeleton of $b$.
+Kalisch and Bühlmann assume $P$ is a probability distribution ($P \ge 0$, $\sum_x P(x) = 1$); the
+statement without those normalization hypotheses is derived here.
 
 Source: M. Kalisch and P. Bühlmann, "Estimating high-dimensional directed acyclic graphs with the
 PC-algorithm", *Journal of Machine Learning Research* 8 (2007), §2.2.1, Proposition 1, for the
 skeleton that their population algorithm (Algorithm 1) returns under faithfulness; the adjacency
 phase here runs a fixed schedule of rounds. -/
 theorem pcAdjacency_lawOracle_of_faithful [Fintype β] {b : BayesNet α n}
-    {P : (Fin n → β) → ℝ} (hP0 : ∀ x, 0 ≤ P x) (hP1 : ∑ x, P x = 1) (h : b.Faithful P) :
+    {P : (Fin n → β) → ℝ} (h : b.Faithful P) :
     (pcAdjacency (lawOracle P)).skeleton = b.skeleton := by
   exact pcAdjacency_skeleton_eq h.markovOracle h.adjacencyFaithful
 
