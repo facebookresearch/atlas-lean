@@ -71,9 +71,8 @@ $\#\{\omega\in L: n\le|\omega|<n+1\}\le C(n+1)$ for every integer $n\ge1$. For e
 $k>2$ there is $C_k>0$ with $\sum_{\omega\in L,\,|\omega|\ge R}|\omega|^{-k}\le C_kR^{2-k}$ for
 every real $R\ge1$.
 
-Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 15,
-Lemma 15.22 and its annulus argument, pp. 8–9,
-<https://math.mit.edu/classes/18.783/2019/LectureNotes15.pdf#page=8>.
+Source: [A. V. Sutherland, *Elliptic Curves* (MIT 18.783, Spring 2019, Lecture 15,
+proof of Lemma 15.22 and Figure 2, pp. 8–9)][sutherland2019lecture15].
 The radial tail rate and the constants from disk packing are derived here. -/
 public theorem complex_lattice_unit_shell_and_eisenstein_tail_bound (L : PeriodPair) :
     (∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n →
