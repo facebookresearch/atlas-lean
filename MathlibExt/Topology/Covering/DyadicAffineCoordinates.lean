@@ -16,18 +16,23 @@ public import Mathlib.Tactic
 public noncomputable section
 open Set Function MetaMathlibExt
 namespace DoublingCircle
+/-- The Baumslag–Solitar group `BaumslagSolitar 1 2`. -/
 abbrev BS :=
   BaumslagSolitar 1 2
 
+/-- The first generator `BaumslagSolitar.of 1 2 0` of `BS`. -/
 abbrev a : BS :=
   BaumslagSolitar.of 1 2 0
 
+/-- The second generator `BaumslagSolitar.of 1 2 1` of `BS`. -/
 abbrev b : BS :=
   BaumslagSolitar.of 1 2 1
 
+/-- The dyadic number $2^j$. -/
 def unit (j : ℤ) :=
   Dyadic.ofIntWithPrec 1 (-j)
 
+/-- The dyadic number $2^j z$. -/
 @[expose]
 def form (j z : ℤ) :=
   unit j * (z : Dyadic)
@@ -77,6 +82,7 @@ lemma exists_form (q : Dyadic) : ∃ j z : ℤ, q = form j z := by
         Dyadic.toRat_inj.mp
           (by rw [Dyadic.toRat_ofOdd_eq_mul_two_pow, rat_form, mul_comm])⟩
 
+/-- The integer $2^{\max(j-k,0)}z$. -/
 def down (j k z : ℤ) :=
   (2 : ℤ) ^ (j - k).toNat * z
 
@@ -88,6 +94,8 @@ lemma common_form (p q : Dyadic) : ∃ j z w : ℤ, p = form j z ∧ q = form j 
   obtain ⟨j, z, rfl⟩ := exists_form p; obtain ⟨k, w, rfl⟩ := exists_form q
   exact ⟨min j k, _, _, down_form (min_le_left ..) _, down_form (min_le_right ..) _⟩
 
+/-- A dyadic offset and an integer level. The group law below composes them as the affine maps
+$x\mapsto\mathrm{offset}+2^{\mathrm{level}}x$. -/
 structure Aff where
   offset : Dyadic
   level : ℤ
@@ -97,6 +105,8 @@ structure Aff where
 lemma Aff.extensional {g h : Aff} (e : g.offset = h.offset) (f : g.level = h.level) : g = h := by
   cases g; cases h; congr
 
+/-- The group law $(q,j)(r,k)=(q+2^jr,\,j+k)$, with identity $(0,0)$ and
+inverse $(-2^{-j}q,\,-j)$. -/
 instance affineGroup : Group Aff where
   one := ⟨0, 0⟩
   mul g h := ⟨g.offset + unit g.level * h.offset, g.level + h.level⟩
@@ -127,10 +137,12 @@ lemma mul_offset (g h : Aff) : (g * h).offset = g.offset + unit g.level * h.offs
 
 lemma mul_level (g h : Aff) : (g * h).level = g.level + h.level := rfl
 
+/-- The element with offset $q$ and level $0$. -/
 @[expose]
 def trans (q : Dyadic) : Aff :=
   ⟨q, 0⟩
 
+/-- The element with offset $0$ and level $j$. -/
 @[expose]
 def rise (j : ℤ) : Aff :=
   ⟨0, j⟩
@@ -166,6 +178,7 @@ lemma rise_conj (k : ℤ) (q : Dyadic) :
 private lemma target_rel : rise 1 * trans 1 ^ (1 : ℕ) * (rise 1)⁻¹ = trans 1 ^ (2 : ℕ) :=
   by rw [pow_one, rise_conj, unit_one, mul_one, pow_two, ← trans_add]; norm_num
 
+/-- The homomorphism from `BS` to `Aff` sending `a` to `trans 1` and `b` to `rise 1`. -/
 def toAff : BS →* Aff :=
   (BaumslagSolitar.existsUnique_hom (m := 1) (n := 2) (x := trans 1) (y := rise 1)
       target_rel).choose

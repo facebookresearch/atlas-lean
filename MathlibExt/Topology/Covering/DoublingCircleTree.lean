@@ -22,16 +22,20 @@ namespace DoublingCircle
 local notation "I" => unitInterval
 local notation "T" => UnitAddCircle
 
+/-- The inclusion $z\mapsto(0,z)$ of the circle as the bottom end of the cylinder $I\times T$. -/
 def bottom : TopCat.of T ⟶ TopCat.of (I × T) :=
   TopCat.ofHom ⟨fun z ↦ (0, z), continuous_const.prodMk continuous_id⟩
 
+/-- The map $z\mapsto(1,2z)$ from the circle to the top end of the cylinder $I\times T$. -/
 def doubled : TopCat.of T ⟶ TopCat.of (I × T) :=
   TopCat.ofHom
     ⟨fun z ↦ (1, 2 • z), continuous_const.prodMk (continuous_id.const_smul (2 : ℕ))⟩
 
+/-- The mapping torus of circle doubling: the coequalizer of `bottom` and `doubled`. -/
 abbrev Base :=
   coequalizer bottom doubled
 
+/-- The quotient map from the cylinder $I\times T$ onto `Base`. -/
 def cylinder : C(I × T, Base) :=
   (coequalizer.π bottom doubled).hom
 
@@ -64,6 +68,7 @@ private lemma read_cyl {s t : I} {z w : T} (hs : s ≠ 0) (ht : t ≠ 0)
   rw [ev, ev, normEnd, ite_eq_right hs, normEnd, ite_eq_right ht] at h
   exact Prod.mk.inj h
 
+/-- A dyadic number as a real number. -/
 def realValue (q : Dyadic) : ℝ :=
   q.toRat
 
@@ -90,6 +95,7 @@ private lemma real_one : realValue 1 = 1 := by
   unfold realValue
   rw [Dyadic.toRat_one, Rat.cast_one]
 
+/-- The real number $2^j$. -/
 def scale (j : ℤ) : ℝ :=
   2 ^ j
 
@@ -110,6 +116,7 @@ private lemma real_move (g : Aff) (p : Dyadic) :
       realValue g.offset + scale g.level * realValue p :=
   by rw [real_add, real_mul, real_unit]; rfl
 
+/-- The point $(x-q)/2^j$ of the circle $\mathbb R/\mathbb Z$. -/
 def phase (q : Dyadic) (j : ℤ) (x : ℝ) : T :=
   (((x - realValue q) / scale j : ℝ) : T)
 
@@ -138,9 +145,12 @@ private lemma time_shift (k : ℤ) (h : ℝ) : time ((k : ℝ) + h) = time h := 
   apply Subtype.ext; change ((k : ℝ) + h) - (⌈(k : ℝ) + h⌉ : ℝ) + 1 = h - (⌈h⌉ : ℝ) + 1
   rw [Int.ceil_intCast_add, Int.cast_add]; ring
 
+/-- The product of `Tree` with the real line. -/
 abbrev Up :=
   Tree × ℝ
 
+/-- The map from `Up` to `Base` sending the point at label $q$ and height $h$, together with $x$,
+to the cylinder point with time $h-\lceil h\rceil+1$ and phase $(x-q)/2^{\lceil h\rceil}$. -/
 def projection (p : Up) : Base :=
   Quotient.liftOn p.1 (fun a ↦ cylinder (time a.2, phase a.1 ⌈a.2⌉ p.2))
     (by
@@ -234,6 +244,7 @@ private lemma projectionQ : IsQuotientMap projection := by
     exact congrArg (fun z : ℝ ↦ (z : T)) (by ring)
   rw [eq]; exact cylinderQ.comp (IsOpenQuotientMap.id.prodMap circle).isQuotientMap
 
+/-- The affine map $x\mapsto\mathrm{offset}+2^{\mathrm{level}}x$ of `g` on the real line. -/
 def moveReal (g : Aff) (x : ℝ) :=
   realValue g.offset + scale g.level * x
 
@@ -244,6 +255,7 @@ lemma real_id (x : ℝ) : moveReal 1 x = x := by
 lemma real_comp (g k : Aff) (x : ℝ) : moveReal (g * k) x = moveReal g (moveReal k x) :=
   by unfold moveReal; rw [mul_offset, mul_level, real_move, uadd]; ring
 
+/-- `Aff` acts on `Up` by `actTree` on the tree factor and by `moveReal` on the real factor. -/
 instance affineAction : MulAction Aff Up where
   smul g p := (actTree g p.1, moveReal g p.2)
   one_smul := fun p ↦ Prod.ext (act_id p.1) (real_id p.2)
@@ -398,6 +410,7 @@ private def deckMap : Aff →* deck projection where
   map_one' := by apply Subtype.ext; apply Homeomorph.ext; exact one_smul Aff
   map_mul' g k := by apply Subtype.ext; apply Homeomorph.ext; exact mul_smul g k
 
+/-- The base point of `Up`: label $0$ and height $0$ in `Tree`, and $0$ in the real line. -/
 def baseLift : Up :=
   (along 0 0, 0)
 
@@ -411,6 +424,7 @@ private def deckAffine : Aff ≃* deck projection := by
     obtain ⟨g, eq⟩ := covering.apply_eq_iff_mem_orbit.mp (deck.proj_smul d baseLift)
     exact ⟨g, covering.isCoveringMap.deck_eq_of_smul_eq (e := baseLift) eq⟩
 
+/-- The isomorphism from `BS` to the deck group of `projection`, through the affine coordinates. -/
 def deckGroup : BS ≃* deck projection :=
   coordinates.trans deckAffine
 
@@ -491,6 +505,8 @@ private lemma opp_marks :
     · rfl
   rw [t, u, inv_rise, inv_trans, neg_neg]; exact ⟨rfl, rfl⟩
 
+/-- The isomorphism from the fundamental group of `Base` at `projection z` to `BS`, through the
+deck group of the covering `projection`. -/
 def groupAt (z : Up) : FundamentalGroup Base (projection z) ≃* BS :=
   (covering.fundamentalGroupEquiv (⟨z, rfl⟩ : projection ⁻¹' {projection z})).trans
     opposite.symm
@@ -535,9 +551,13 @@ private def closed {g : Aff} (p : C(I, Up)) (start : p 0 = baseLift)
   ⟨⟨_, covering.continuous.comp p.continuous⟩, congrArg projection start,
     (congrArg projection finish).trans (covering.map_smul _)⟩
 
+/-- The projection to `Base` of the path from `baseLift` along the real coordinate from
+$0$ to $1$. -/
 def fibreLoop :=
   closed horizontal rfl horEnd
 
+/-- The projection to `Base` of the path from `baseLift` down the tree from height $0$ to
+height $-1$. -/
 def stableLoop :=
   closed descending
     (by change (along 0 (-(0 : ℝ)), (0 : ℝ)) = baseLift; rw [neg_zero]; rfl) downEnd

@@ -21,6 +21,8 @@ public noncomputable section
 open Function Set Topology
 namespace DoublingCircle
 
+/-- Two dyadic numbers are `Near` at level $j$ when their difference is an integer
+multiple of $2^j$. -/
 @[expose]
 def Near (j : ℤ) (p q : Dyadic) : Prop :=
   ∃ z : ℤ, q = p + form j z
@@ -77,9 +79,12 @@ private lemma anchors {p q : Dyadic} {j : ℤ} (h : Near j p q) :
     exact le_min a ((anchor_iff q l).mpr ⟨u, v.trans (e.lower a)⟩)
   exact le_antisymm (le h) (le h.symm)
 
+/-- Pairs of a dyadic label and a real height. -/
 abbrev Lines :=
   Σ _q : Dyadic, ℝ
 
+/-- Two labelled heights are identified when the heights agree and the labels are `Near` at the
+ceiling of the height. -/
 @[expose]
 def branches : Setoid Lines where
   r p q := p.2 = q.2 ∧ Near ⌈p.2⌉ p.1 q.1
@@ -87,17 +92,21 @@ def branches : Setoid Lines where
     ⟨fun _ ↦ ⟨rfl, Near.refl ..⟩, fun {_ _} e ↦ ⟨e.1.symm, e.1 ▸ e.2.symm⟩,
       fun {_ _ _} e f ↦ ⟨e.1.trans f.1, e.2.trans (e.1 ▸ f.2)⟩⟩
 
+/-- The quotient of `Lines` by `branches`. -/
 @[expose]
 def Tree :=
   Quotient branches
 
+/-- The quotient topology on `Tree`. -/
 instance treeTopology : TopologicalSpace Tree :=
   inferInstanceAs (TopologicalSpace (Quotient branches))
 
+/-- The point of `Tree` with label $q$ at height $h$. -/
 @[expose]
 def along (q : Dyadic) (h : ℝ) : Tree :=
   Quotient.mk branches ⟨q, h⟩
 
+/-- The quotient map from `Lines` to `Tree`. -/
 @[expose]
 def chartLines (p : Lines) :=
   along p.1 p.2
@@ -117,6 +126,7 @@ lemma along_same {p q h} (e : Near ⌈h⌉ p q) : along p h = along q h :=
 lemma along_surj (x : Tree) : ∃ q h, x = along q h := by
   obtain ⟨⟨q, h⟩, rfl⟩ := linesQ.surjective x; exact ⟨q, h, rfl⟩
 
+/-- The height of a point of `Tree`. -/
 @[expose]
 def height : Tree → ℝ :=
   Quotient.lift Sigma.snd (fun _ _ e ↦ e.1)
@@ -182,6 +192,7 @@ private lemma shrink1 (x : Tree) : shrink 1 x = along 0 (mid x) := by
   simp only [downTo, Set.Icc.coe_one, sub_self, zero_mul, one_mul, zero_add]
   apply along_same; exact (anchor_in q).symm.lower (Int.ceil_le.mpr (min_le_right ..))
 
+/-- `Tree` is contractible. -/
 instance treeContractible : ContractibleSpace Tree := by
   let f : C(Tree, Tree) := ⟨fun x ↦ along 0 (mid x), (alongC 0).comp midC⟩
   let H : (ContinuousMap.id Tree).Homotopy f :=
@@ -197,9 +208,11 @@ instance treeContractible : ContractibleSpace Tree := by
       map_one_left := fun x ↦ by simp }
   exact (contractible_iff_id_nullhomotopic _).mpr ⟨_, ⟨H.trans K⟩⟩
 
+/-- The points of `Tree` at integer height. -/
 abbrev Vertex :=
   { x : Tree // ∃ j : ℤ, height x = (j : ℝ) }
 
+/-- The vertex with label $p$ at height $j$. -/
 def vertex (p : Dyadic) (j : ℤ) : Vertex :=
   ⟨along p (j : ℝ), j, rfl⟩
 
@@ -213,6 +226,7 @@ private lemma vertex_repr (v : Vertex) : ∃ p j, v = vertex p j := by
   obtain ⟨j, hj⟩ := v.property; obtain ⟨p, h, eq⟩ := along_surj v.val
   rw [eq, height_at] at hj; exact ⟨p, j, Subtype.ext (eq.trans (congrArg (along p) hj))⟩
 
+/-- The graph on `Vertex` joining the vertices with the same label at heights $j$ and $j+1$. -/
 def incidence : SimpleGraph Vertex where
   Adj v
     w :=
@@ -370,6 +384,8 @@ lemma trivalent (p : Dyadic) (j : ℤ) :
     · exact ⟨2, rfl⟩
   exact (Nat.card_congr (Equiv.ofBijective f ⟨inj, sur⟩).symm).trans (Nat.card_fin _)
 
+/-- The action of `g` on `Tree`: the label $p$ goes to
+$\mathrm{offset}+2^{\mathrm{level}}p$, and the height increases by the level. -/
 def actTree (g : Aff) (x : Tree) : Tree :=
   Quotient.liftOn x (fun p ↦ along (g.offset + unit g.level * p.1) ((g.level : ℝ) + p.2))
     (by
@@ -398,6 +414,7 @@ lemma act_comp (g k : Aff) (x : Tree) : actTree (g * k) x = actTree g (actTree k
   rw [act_along, act_along, act_along, mul_level, mul_offset, unit_add, Int.cast_add]
   congr 1 <;> ring
 
+/-- The closed interval $[j,j+1]$. -/
 @[expose]
 def band (j : ℤ) : Set ℝ :=
   Icc (j : ℝ) (j + 1)
@@ -414,6 +431,7 @@ private def segmentData (v : Vertex) : Dyadic × ℤ :=
 private lemma data_v (v : Vertex) : v = vertex (segmentData v).1 (segmentData v).2 :=
   (vertex_repr v).choose_spec.choose_spec
 
+/-- For a chosen label of `v` and its height $j$, the point with that label at height $j-1+t$. -/
 def segment (v : Vertex) (t : unitInterval) :=
   along (segmentData v).1 ((segmentData v).2 - 1 + t.val)
 
@@ -450,6 +468,7 @@ lemma segment_interior {p q : Dyadic} {j k : ℤ} {s t : unitInterval} (hs : 0 <
   · rintro ⟨⟨eq, near⟩, rfl⟩; have eq' : j = k := by omega
     subst k; exact ⟨rfl, near⟩
 
+/-- All the maps `segment v`, as one map on the disjoint union of unit intervals. -/
 def edgeAssembly (e : Σ _ : Vertex, unitInterval) :=
   segment e.1 e.2
 
