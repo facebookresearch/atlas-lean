@@ -27,10 +27,12 @@ On this cone $L(f)=P(f)-N(f)$.
 
 - [Bounded linear operator between normed spaces, and its operator norm](../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): bounds the values of the functional on the interval.
 - [Monotonicity of the integral almost everywhere](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono-ae.md): domination on the interval gives the corresponding bound on the finite-exponent norms.
+- [Splitting an order interval under addition in real $L^p$](lp-order-interval-splitting.md)
+- [Reflection of an order interval in real $L^p$](lp-order-interval-reflection.md)
 
 ## Expansion
 
-Attach the order-interval splitting by the pointwise minimum and the interval reflection used in the proof of Kinnunen’s Theorem 5.2, pp. 121–122.
+Use [Splitting an order interval under addition in real $L^p$](lp-order-interval-splitting.md) for cone additivity and [Reflection of an order interval in real $L^p$](lp-order-interval-reflection.md) for the change of variables in the cone identity. Supply the argument for the negative-part norm estimate, which Kinnunen leaves as an exercise in §5.1, proof of Theorem 5.2, step (11), [p. 121](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=124).
 
 ## Sources
 
