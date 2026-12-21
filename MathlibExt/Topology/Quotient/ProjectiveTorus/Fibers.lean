@@ -33,11 +33,7 @@ For a point of finite complex projective space choose one of its nonvanishing ho
 coordinates. Its actual orbit, with the subspace topology, is a product of circles indexed by
 all other nonvanishing coordinates. The chart reads phases relative to the marked coordinate.
 
-Source: Derived here for the orbit classification posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.8x, printed p. 158.
--/
+Source: Derived here for the orbit classification. -/
 def orbit_chart (p : ℙ ℂ (ι → ℂ)) (a : ι) (ha : a ∈ active p) :
     MulAction.orbit (ι → Circle) p ≃ₜ ((active p \ {a} : Set ι) → Circle) := by
   let t := weights p; let S := active p
@@ -68,11 +64,7 @@ Mark any active coordinate of a complex projective point. Evaluating a stabilizi
 there and at every zero coordinate gives an isomorphism of topological groups onto the product
 of one common circle and the independent circles on the zero coordinates.
 
-Source: Computing the isotropy subgroups is posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.8x, printed p. 158.
-The marked topological group isomorphism is derived here. -/
+Source: Derived here, including the marked topological group isomorphism. -/
 def stabilizer_chart (p : ℙ ℂ (ι → ℂ)) (a : ι) (ha : a ∈ active p) :
     ContinuousMulEquiv (MulAction.stabilizer (ι → Circle) p)
       (Circle × (((active p)ᶜ : Set ι) → Circle)) where

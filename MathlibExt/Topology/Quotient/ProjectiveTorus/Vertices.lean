@@ -27,11 +27,7 @@ In finite complex projective space a point is fixed by every tuple of unit phase
 if its weights form a point mass, or equivalently it is a coordinate line. The assertion also
 includes the one-coordinate case, when the whole projective space is one fixed point.
 
-Source: Derived here from the isotropy classification posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.8x, printed p. 158.
--/
+Source: Derived here from the isotropy classification. -/
 theorem fixed_iff (p : ℙ ℂ (ι → ℂ)) : p ∈ MulAction.fixedPoints (ι → Circle) (ℙ ℂ (ι → ℂ)) ↔
     ∃ a : ι, weights p = StdSimplex.single a := by
   classical

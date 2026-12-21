@@ -56,11 +56,7 @@ The torus acts by independent unit complex multipliers on homogeneous coordinate
 of finite complex projective space have the same normalized squared coordinate norms exactly
 when one is a coordinatewise torus translate of the other, including when some coordinates vanish.
 
-Source: Classifying these orbits is posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.8x, printed p. 158.
--/
+Source: Derived here. -/
 theorem orbit_test (p q : ℙ ℂ (ι → ℂ)) : weights p = weights q ↔
     p ∈ MulAction.orbit (ι → Circle) q := by
   constructor
@@ -77,11 +73,7 @@ Quotienting finite complex projective space by independent coordinate phases giv
 standard simplex on the coordinate set. The marked homeomorphism sends each orbit to its
 normalized squared coordinate norms, and the projection is an open quotient map.
 
-Source: Identifying this orbit space is posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.8x, printed p. 158.
--/
+Source: Derived here. -/
 def simplex_quotient : Quotient (MulAction.orbitRel (ι → Circle) (ℙ ℂ (ι → ℂ))) ≃ₜ StdSimplex ℝ ι :=
   let f : C(ℙ ℂ (ι → ℂ), StdSimplex ℝ ι) := ⟨weights,continuous_weights⟩
   (Homeomorph.Quotient.congrRight (r' := Setoid.ker f) fun p q => (orbit_test p q).symm).trans

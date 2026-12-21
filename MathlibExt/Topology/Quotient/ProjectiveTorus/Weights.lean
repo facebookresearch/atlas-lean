@@ -72,11 +72,7 @@ For a complex projective point with a nonzero finite coordinate vector, normaliz
 coordinate norms by their sum gives a point of the real standard simplex. A coordinate has
 positive weight precisely when the corresponding homogeneous coordinate does not vanish.
 
-Source: Derived here for the orbit-space identification posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.8x, printed p. 158.
--/
+Source: Derived here for the orbit-space identification. -/
 theorem support_read (v : ι → ℂ) (hv : v ≠ 0) (i : ι) :
     0 < (weights (mk ℂ v hv)).weights i ↔ v i ≠ 0 := by
   rw [weights_mk,div_pos_iff_of_pos_right (mass_pos hv),sq_pos_iff,norm_ne_zero_iff]

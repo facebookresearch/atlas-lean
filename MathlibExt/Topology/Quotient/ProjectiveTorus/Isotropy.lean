@@ -48,11 +48,7 @@ lemma same_assembly (t : StdSimplex ℝ ι) (g h : ι → Circle) : assemble t g
 A tuple of unit phases fixes a complex projective point exactly when its entries agree on
 the positive-weight support. Entries outside that support are entirely unrestricted.
 
-Source: Computing the isotropy groups is posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.8x, printed p. 158.
--/
+Source: Derived here. -/
 theorem isotropy (p : ℙ ℂ (ι → ℂ)) (g : ι → Circle) : g ∈ MulAction.stabilizer (ι → Circle) p ↔
     ∃ c : Circle, ∀ i, 0 < (weights p).weights i → g i = c := by
   rw [MulAction.mem_stabilizer_iff]; obtain ⟨h,e⟩ := representation p
@@ -66,11 +62,7 @@ the phased square roots. This is a continuous closed quotient map. Two inputs re
 same point exactly when their weights agree and their phases on its support differ by one
 common phase; no relation on phases at zero coordinates is imposed.
 
-Source: Derived here for the orbit and isotropy problems posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.8x, printed p. 158.
--/
+Source: Derived here for the orbit and isotropy problems. -/
 theorem reconstruction :
     let f := fun u : StdSimplex ℝ ι × (ι → Circle) => assemble u.1 u.2
     IsQuotientMap f ∧ IsClosedMap f ∧ ∀ u v, f u = f v ↔ u.1 = v.1 ∧

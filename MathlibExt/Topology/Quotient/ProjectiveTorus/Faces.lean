@@ -66,11 +66,7 @@ with this exact support are homeomorphic to the simplex weights positive precise
 times one circle for each member of $S$ other than $a$. The first component records the
 weights; the second records the phases of the homogeneous ratios $z_j/z_a$.
 
-Source: Derived here for the orbit and isotropy classifications posed as an exercise in
-O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.8x, printed p. 158.
--/
+Source: Derived here for the orbit and isotropy classifications. -/
 def face_chart (S : Set ι) (a : ι) (ha : a ∈ S) :
     (weights ⁻¹' stratum S) ≃ₜ (stratum S × ((S \ {a} : Set ι) → Circle)) where
   toFun p := (⟨weights p.val,p.property⟩,fun j => relative a j.val p.val)
