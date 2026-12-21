@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-sigma-protocols/zero-knowledge-proofs/stat-hvzk.md"}], "id": "af_b309c25dad1d3b97b90c3ec8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Identification.SigmaProtocol.StatHVZK"}}]}

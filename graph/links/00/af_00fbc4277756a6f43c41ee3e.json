@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/gaussian-real-real-ioi-eq-erf.md"}], "id": "af_00fbc4277756a6f43c41ee3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.gaussianReal_real_Ioi_eq_erf"}}]}

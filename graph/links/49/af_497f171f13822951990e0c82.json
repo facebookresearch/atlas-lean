@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/differential-privacy/is-dp-const.md"}], "id": "af_497f171f13822951990e0c82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.DifferentialPrivacy.isDP_const"}}]}

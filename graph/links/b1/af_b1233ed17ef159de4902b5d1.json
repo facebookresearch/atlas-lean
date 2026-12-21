@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/is-regex-denoted.md"}], "id": "af_b1233ed17ef159de4902b5d1", "object": [{"location": {"declaration": "Cslib.Language.KleeneConverse.IsRegexDenoted"}}]}

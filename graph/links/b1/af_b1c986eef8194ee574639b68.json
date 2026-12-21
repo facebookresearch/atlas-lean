@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/valuation-le-one-of-is-integral-at.md"}], "id": "af_b1c986eef8194ee574639b68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.valuation_Δ_le_one_of_isIntegralAt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/regular-subgraphs/has-regular-subgraph.md"}], "id": "af_aeec2f627675366aa84640a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.RegularSubgraphEdgeThresholdErdosProblem182Wanted.HasRegularSubgraph"}}]}

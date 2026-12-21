@@ -9,7 +9,7 @@ The upper bound uses the boosting construction of Moran and Yehudayoff with the 
 ## Depends on
 
 - [Partial concept classes and their VC and Littlestone dimensions](partial-concept-class.md)
-- [Labelled sample compression scheme](../../../sample-compression-schemes/labelled-sample-compression-scheme.md)
+- [Labelled sample compression scheme](../../../sample-complexity-dimensions-compression-and-occam-bounds/sample-compression-schemes/labelled-sample-compression-scheme.md)
 
 ## Proof depends on
 

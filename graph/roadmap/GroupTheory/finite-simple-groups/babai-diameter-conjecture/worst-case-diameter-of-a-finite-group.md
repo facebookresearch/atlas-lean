@@ -10,7 +10,7 @@ with $\mathrm{diam}(G) = 0$ when $|G| = 1$. Since $G$ is finite, the collection 
 
 ## Depends on
 
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
+- [Regular Cayley graph](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 - [Word distance of a finite subset of a group](../../../Geometry/geometric-group-theory/actions-and-coarse-geometry/hilbert-space-compression/word-dist.md)
 
 ## Proof depends on

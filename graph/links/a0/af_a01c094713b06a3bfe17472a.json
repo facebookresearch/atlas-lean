@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/regret-matching-diagonal-play.md"}], "id": "af_a01c094713b06a3bfe17472a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CyclicRecommendation.regretMatching_diagonalPlay"}}]}

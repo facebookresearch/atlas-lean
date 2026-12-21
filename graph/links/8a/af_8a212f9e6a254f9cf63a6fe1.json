@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/delta-chain/mem-to-nat-list-iff-not-mem-range-eval-o.md"}], "id": "af_8a212f9e6a254f9cf63a6fe1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategoryGenRel.DeltaChain.Admissible.mem_toNatList_iff_not_mem_range_evalOrderHom"}}]}

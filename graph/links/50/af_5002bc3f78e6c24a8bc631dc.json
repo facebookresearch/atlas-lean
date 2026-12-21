@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/exists-cast-eq-zpow-mul-unit.md"}], "id": "af_5002bc3f78e6c24a8bc631dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.exists_cast_eq_zpow_mul_unit"}}]}

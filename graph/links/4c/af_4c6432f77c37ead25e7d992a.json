@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/multi-tape-automata/is-universal-prefix.md"}], "id": "af_4c6432f77c37ead25e7d992a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MultiTapeInfiniteWordsWanted.IsUniversalPrefix"}}]}

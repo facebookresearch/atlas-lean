@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/the-joints-problem/joints-order-three-halves.md"}], "id": "af_71171a67026c37e2f6e62d04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.JointsThreeHalvesAIMCombinatoricsProblem250Wanted.jointsOrderThreeHalves"}}]}

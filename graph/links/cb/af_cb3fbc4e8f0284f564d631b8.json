@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/oblivious-sweep/padded-decision.md"}], "id": "af_cb3fbc4e8f0284f564d631b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ObliviousSweep.padded_decision"}}]}

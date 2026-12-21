@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/2-satisfiability/decide2-sat.md"}], "id": "af_f5c8f993bb3159c8c8f4c94c", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.TwoSAT.decide2SAT"}}]}

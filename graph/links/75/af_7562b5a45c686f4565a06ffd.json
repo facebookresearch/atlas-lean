@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/holds-weak-nat-iff-to-ws1-s.md"}], "id": "af_7562b5a45c686f4565a06ffd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.MonadicOrder.Formula.holds_weak_nat_iff_toWS1S"}}]}
