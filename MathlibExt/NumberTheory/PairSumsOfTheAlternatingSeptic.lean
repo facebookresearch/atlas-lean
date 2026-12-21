@@ -1887,7 +1887,7 @@ open Classical in
 /-- **The twenty-one pair sums of the alternating septic.**
 The sums of distinct pairs of roots of $X⁷-56X+48$ are distinct rational conjugates of degree
 21. Their common minimal polynomial factors modulo 5 into three septics; modulo 23 its
-irreducible factor degrees are 1, 1, 2, 2, 3, 6, 6. Neither reduction has repeated factors.
+irreducible factor degrees are 1, 1, 2, 2, 3, 6, 6.
 
 Source: K. Conrad, [*Recognizing Galois groups Sₙ and Aₙ*](https://kconrad.math.uconn.edu/blurbs/galoistheory/galoisSnAn.pdf),
 Example 2.7, p. 4. The pair-sum minimal polynomial and both factorizations are derived here. -/
