@@ -39,7 +39,9 @@ variable {V E : Type*}
 /-- **Edge labels used by a subgraph.** The labels are edges of the ambient graph, so
 incidence vectors have the same coordinates as the matching polytope.
 
-Source: Abreu, Costa, do Nascimento and Patuzzi, [§1, p. 2](https://arxiv.org/pdf/1701.06210v2#page=2), characteristic vectors. -/
+Source: N. Abreu, L. Costa, C. H. do Nascimento and L. Patuzzi, *On the vertex degrees of the
+skeleton of the matching polytope of a graph*, arXiv:1701.06210v2 (2017),
+[§1, p. 2](https://arxiv.org/pdf/1701.06210v2#page=2), characteristic vectors. -/
 @[expose] public def labels {G : SimpleGraph V} (M : G.Subgraph) : Set G.edgeSet :=
     {e | e.val ∈ M.edgeSet}
 
@@ -47,7 +49,10 @@ Source: Abreu, Costa, do Nascimento and Patuzzi, [§1, p. 2](https://arxiv.org/p
 belonging to exactly one of the two sets. Isolated ambient vertices and common edges
 contribute no components; a single differing edge contributes one.
 
-Source: Abreu et al., [Theorems 1.1–1.2, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3), symmetric difference of matchings. -/
+Source: N. Abreu, L. Costa, C. H. do Nascimento and L. Patuzzi, *On the vertex degrees of the
+skeleton of the matching polytope of a graph*, arXiv:1701.06210v2 (2017),
+[Theorems 1.1–1.2, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3), symmetric difference of
+matchings. -/
 @[expose] public def difference (H : SimpleGraph E) (A B : Set E) := H.induce {e | ¬(e ∈ A ↔ e ∈ B)}
 
 private abbrev D (A B : Set E) := {e : E // ¬(e ∈ A ↔ e ∈ B)}
@@ -68,7 +73,10 @@ open Classical in
 parameter, and one on the second side takes one minus that parameter. On all other labels
 the common incidence coordinate is retained. For matchings the graph used here is the line graph.
 
-Source: Abreu et al., [Theorem 1.1, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3); cube parametrization derived here. -/
+Source: N. Abreu, L. Costa, C. H. do Nascimento and L. Patuzzi, *On the vertex degrees of the
+skeleton of the matching polytope of a graph*, arXiv:1701.06210v2 (2017),
+[Theorem 1.1, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3); cube parametrization derived here.
+-/
 public def mix (H : SimpleGraph E) (A B : Set E) :
     ((difference H A B).ConnectedComponent → ℝ) →ᵃ[ℝ] (E → ℝ) where
   toFun t e := if h : ¬(e ∈ A ↔ e ∈ B) then
@@ -109,7 +117,9 @@ private lemma endpointB (H : SimpleGraph E) (A B : Set E) : mix H A B 0 = flag B
 /-- **Component parameters are unique.** Every component contains a differing label, so
 one such coordinate recovers its parameter, possibly after subtracting it from one.
 
-Source: Abreu et al., [§1, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3); injectivity of the component construction. -/
+Source: N. Abreu, L. Costa, C. H. do Nascimento and L. Patuzzi, *On the vertex degrees of the
+skeleton of the matching polytope of a graph*, arXiv:1701.06210v2 (2017),
+[§1, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3); injectivity of the component construction. -/
 public theorem mix_injective (H : SimpleGraph E) (A B : Set E) : Injective (mix H A B) := by
   intro s t he; funext c; induction c using ConnectedComponent.ind with
   | h i =>
@@ -313,7 +323,10 @@ private lemma recover {G : SimpleGraph V} {M N : G.Subgraph} (hm : M.IsMatching)
 minimal convex face at the midpoint of their incidence vectors: a convex extreme subset
 contains this midpoint if and only if it contains both endpoints in the polytope.
 
-Source: Abreu et al., [Theorem 1.1, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3); minimal-face formulation derived here. -/
+Source: N. Abreu, L. Costa, C. H. do Nascimento and L. Patuzzi, *On the vertex degrees of the
+skeleton of the matching polytope of a graph*, arXiv:1701.06210v2 (2017),
+[Theorem 1.1, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3); minimal-face formulation derived
+here. -/
 @[expose] public def face {G : SimpleGraph V} (M N : G.Subgraph) :=
     (matchingPolytope G).minimalConvexFace ((2:ℝ)⁻¹ • (edgeIncidence G M + edgeIncidence G N))
 
@@ -334,7 +347,10 @@ private lemma midpoint_tight [Finite V] {G : SimpleGraph V} {M N : G.Subgraph} (
 free per connected component of the edge-supported symmetric difference. All choices occur,
 independently. For identical matchings the index type is empty and this is a single point.
 
-Source: Abreu et al., [Theorems 1.1–1.2, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3); full face and cube statement derived here. -/
+Source: N. Abreu, L. Costa, C. H. do Nascimento and L. Patuzzi, *On the vertex degrees of the
+skeleton of the matching polytope of a graph*, arXiv:1701.06210v2 (2017),
+[Theorems 1.1–1.2, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3); full face and cube statement
+derived here. -/
 public theorem face_eq_cube [Finite V] {G : SimpleGraph V} {M N : G.Subgraph} (hm :
     M.IsMatching) (hn : N.IsMatching) : face M N = mix G.lineGraph (labels M) (labels N) ''
       (Set.univ.pi (fun _ => Icc (0 : ℝ) 1)) := by
@@ -365,7 +381,9 @@ public theorem face_eq_cube [Finite V] {G : SimpleGraph V} {M N : G.Subgraph} (h
 common edges to one and unused edges to zero. At every incident pair of differing edges,
 their total must equal one. Those conditions are sufficient as well as necessary.
 
-Source: Abreu et al., [§1, pp. 2–3](https://arxiv.org/pdf/1701.06210v2#page=2); face equations derived here. -/
+Source: N. Abreu, L. Costa, C. H. do Nascimento and L. Patuzzi, *On the vertex degrees of the
+skeleton of the matching polytope of a graph*, arXiv:1701.06210v2 (2017),
+[§1, pp. 2–3](https://arxiv.org/pdf/1701.06210v2#page=2); face equations derived here. -/
 public theorem mem_face_iff [Finite V] {G : SimpleGraph V} {M N : G.Subgraph} (hm :
     M.IsMatching) (hn : N.IsMatching) (x : G.edgeSet → ℝ) : x ∈ face M N ↔
       x ∈ matchingPolytope G ∧ (∀ e, (e ∈ labels M ↔ e ∈ labels N) → x e = edgeIncidence G M e) ∧
@@ -390,7 +408,10 @@ private lemma box_direction (I : Type*) [Finite I] : (affineSpan ℝ (box I)).di
 affine span is the number of components of the edge-supported difference. No isolated
 ambient vertices are counted, and there is no subtraction of one.
 
-Source: Abreu et al., [Theorem 1.1, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3); dimension formula derived from the cube. -/
+Source: N. Abreu, L. Costa, C. H. do Nascimento and L. Patuzzi, *On the vertex degrees of the
+skeleton of the matching polytope of a graph*, arXiv:1701.06210v2 (2017),
+[Theorem 1.1, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3); dimension formula derived from the
+cube. -/
 public theorem face_dimension [Finite V] {G : SimpleGraph V} {M N : G.Subgraph} (hm :
     M.IsMatching) (hn : N.IsMatching) : Module.finrank ℝ (affineSpan ℝ (face M N)).direction =
       Nat.card (difference G.lineGraph (labels M) (labels N)).ConnectedComponent := by
@@ -421,7 +442,10 @@ private lemma extreme_image {I J : Type*} (F : (I → ℝ) →ᵃ[ℝ] (J → �
 of zero-one parameters. Each chooses all edges of one matching or of the other on every
 component, independently; common edges stay in every vertex.
 
-Source: Abreu et al., [§1, pp. 2–3](https://arxiv.org/pdf/1701.06210v2#page=3); all componentwise recombinations derived here. -/
+Source: N. Abreu, L. Costa, C. H. do Nascimento and L. Patuzzi, *On the vertex degrees of the
+skeleton of the matching polytope of a graph*, arXiv:1701.06210v2 (2017),
+[§1, pp. 2–3](https://arxiv.org/pdf/1701.06210v2#page=3); all componentwise recombinations derived
+here. -/
 public theorem face_vertices [Finite V] {G : SimpleGraph V} {M N : G.Subgraph} (hm :
     M.IsMatching) (hn : N.IsMatching) : (face M N).extremePoints ℝ =
       mix G.lineGraph (labels M) (labels N) '' (Set.univ.pi fun _ => ({0, 1} : Set ℝ)) := by
@@ -443,7 +467,9 @@ private def boolCorner (I : Type*) : (I → Bool) ≃ corners I where
 there are exactly `2^c` extreme points. In particular identical endpoints yield one vertex,
 not an empty face.
 
-Source: Abreu et al., [Theorem 1.1, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3); full vertex count derived here. -/
+Source: N. Abreu, L. Costa, C. H. do Nascimento and L. Patuzzi, *On the vertex degrees of the
+skeleton of the matching polytope of a graph*, arXiv:1701.06210v2 (2017),
+[Theorem 1.1, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3); full vertex count derived here. -/
 public theorem vertex_count [Finite V] {G : SimpleGraph V} {M N : G.Subgraph} (hm :
     M.IsMatching) (hn : N.IsMatching) : Nat.card ((face M N).extremePoints ℝ) =
       2 ^ Nat.card (difference G.lineGraph (labels M) (labels N)).ConnectedComponent := by
@@ -460,7 +486,9 @@ vectors span a one-dimensional minimal face exactly when the differing edges are
 through shared endpoints. The empty difference is not connected, so no separate distinctness
 hypothesis is needed. This is a criterion for polytope adjacency, not for shortest paths.
 
-Source: Abreu, Costa, do Nascimento and Patuzzi, [*On the vertex degrees of the skeleton of the matching polytope of a graph*, Thms. 1.1–1.2, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3). -/
+Source: N. Abreu, L. Costa, C. H. do Nascimento and L. Patuzzi, *On the vertex degrees of the
+skeleton of the matching polytope of a graph*, arXiv:1701.06210v2 (2017),
+[Thms. 1.1–1.2, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3). -/
 public theorem adjacent_iff [Finite V] {G : SimpleGraph V} {M N : G.Subgraph} (hm :
     M.IsMatching) (hn : N.IsMatching) : Module.finrank ℝ (affineSpan ℝ (face M N)).direction = 1 ↔
       (difference G.lineGraph (labels M) (labels N)).Connected := by
@@ -492,7 +520,9 @@ segment joining them is an extreme subset of the matching polytope if and only i
 difference is connected through edge incidences. This uses geometric extremality in the
 ambient matching polytope, not a combinatorial definition of adjacency.
 
-Source: Abreu et al., [Theorem 1.1, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3), adjacency in the skeleton. -/
+Source: N. Abreu, L. Costa, C. H. do Nascimento and L. Patuzzi, *On the vertex degrees of the
+skeleton of the matching polytope of a graph*, arXiv:1701.06210v2 (2017),
+[Theorem 1.1, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3), adjacency in the skeleton. -/
 public theorem segment_extreme_iff [Finite V] {G : SimpleGraph V} {M N : G.Subgraph} (hm :
     M.IsMatching) (hn : N.IsMatching)
       (distinct : edgeIncidence G M ≠ edgeIncidence G N) : IsExtreme ℝ (matchingPolytope G)
@@ -528,7 +558,9 @@ public theorem segment_extreme_iff [Finite V] {G : SimpleGraph V} {M N : G.Subgr
 graph on their symmetric difference and count its connected components. This calculation
 uses adjacency tests and finite reachability, without constructing real vectors or faces.
 
-Source: Abreu et al., [Theorems 1.1–1.2, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3); finite component counter. -/
+Source: N. Abreu, L. Costa, C. H. do Nascimento and L. Patuzzi, *On the vertex degrees of the
+skeleton of the matching polytope of a graph*, arXiv:1701.06210v2 (2017),
+[Theorems 1.1–1.2, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3); finite component counter. -/
 @[expose] public def componentCount [Fintype V] [DecidableEq V] (G :
     SimpleGraph V) [DecidableRel G.Adj] (A B : Finset G.edgeSet) : ℕ := by
   let S := {e : G.edgeSet | ¬(e ∈ A ↔ e ∈ B)}
@@ -541,7 +573,10 @@ Source: Abreu et al., [Theorems 1.1–1.2, p. 3](https://arxiv.org/pdf/1701.0621
 sets are precisely the labels of two matchings, the computed number is the affine dimension
 of their minimal face. A count of one therefore recognizes a polytope edge.
 
-Source: Abreu et al., [Theorem 1.1, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3); counted-component refinement derived here. -/
+Source: N. Abreu, L. Costa, C. H. do Nascimento and L. Patuzzi, *On the vertex degrees of the
+skeleton of the matching polytope of a graph*, arXiv:1701.06210v2 (2017),
+[Theorem 1.1, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3); counted-component refinement derived
+here. -/
 public theorem componentCount_eq [Fintype V] [DecidableEq V] {G :
     SimpleGraph V} [DecidableRel G.Adj] (A B : Finset G.edgeSet) {M N : G.Subgraph}
       (hm : M.IsMatching) (hn : N.IsMatching) (ha : (A : Set G.edgeSet) =
@@ -628,7 +663,9 @@ face exactly when the edge symmetric difference is nonempty and all vertices inc
 edges are mutually reachable in that difference. Isolated vertices of the ambient graph
 are not included in the connectivity requirement.
 
-Source: Abreu et al., [Theorem 1.1, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3), connected symmetric difference. -/
+Source: N. Abreu, L. Costa, C. H. do Nascimento and L. Patuzzi, *On the vertex degrees of the
+skeleton of the matching polytope of a graph*, arXiv:1701.06210v2 (2017),
+[Theorem 1.1, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3), connected symmetric difference. -/
 public theorem adjacent_iff_support [Finite V] {G : SimpleGraph V} {M N : G.Subgraph} (hm :
     M.IsMatching) (hn : N.IsMatching) : Module.finrank ℝ (affineSpan ℝ (face M N)).direction = 1 ↔
     let H := M.spanningCoe ∆ N.spanningCoe
@@ -656,7 +693,9 @@ public theorem adjacent_iff_support [Finite V] {G : SimpleGraph V} {M N : G.Subg
 component alternates relative to the first matching: of two different difference edges at
 one vertex, exactly one belongs to the first matching. Consequently branching cannot occur.
 
-Source: Abreu et al., [Theorem 1.2 and the note after it, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3). -/
+Source: N. Abreu, L. Costa, C. H. do Nascimento and L. Patuzzi, *On the vertex degrees of the
+skeleton of the matching polytope of a graph*, arXiv:1701.06210v2 (2017),
+[Theorem 1.2 and the note after it, p. 3](https://arxiv.org/pdf/1701.06210v2#page=3). -/
 public theorem alternating {G : SimpleGraph V} {M N : G.Subgraph} (hm : M.IsMatching) (hn :
     N.IsMatching) : (M.spanningCoe ∆ N.spanningCoe).IsAlternating M.spanningCoe := by
   intro u v w ne uv uw
@@ -668,7 +707,9 @@ public theorem alternating {G : SimpleGraph V} {M N : G.Subgraph} (hm : M.IsMatc
 not merely a generator in a convex-hull presentation. In a nontrivial convex decomposition
 every zero or one coordinate forces the same coordinate on both sides.
 
-Source: Abreu et al., [§1, pp. 2–3](https://arxiv.org/pdf/1701.06210v2#page=3), vertices of the matching polytope. -/
+Source: N. Abreu, L. Costa, C. H. do Nascimento and L. Patuzzi, *On the vertex degrees of the
+skeleton of the matching polytope of a graph*, arXiv:1701.06210v2 (2017),
+[§1, pp. 2–3](https://arxiv.org/pdf/1701.06210v2#page=3), vertices of the matching polytope. -/
 public theorem incidence_extreme {G : SimpleGraph V} {M : G.Subgraph} (hm : M.IsMatching) :
     edgeIncidence G M ∈ (matchingPolytope G).extremePoints ℝ := by
   refine ⟨point_mem hm, ?_⟩; intro x hx y hy line; obtain ⟨a, b, ha, hb, sum, eq⟩ := line; funext e
