@@ -9,7 +9,7 @@ One can equivalently ask for $u$ to be the imaginary part of a local holomorphic
 
 ## Depends on
 
-- [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): the function of one variable $t\mapsto u(a+tb)$ is tested on the open set of parameters for which $a+tb\in U$.
+- [Is Harmonic On](../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md): the function of one variable $t\mapsto u(a+tb)$ is tested on the open set of parameters for which $a+tb\in U$.
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the differentiability assumption on the real-valued function is of order two over the real scalars.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): holomorphy of the local representative means differentiability over the complex scalars.
 
