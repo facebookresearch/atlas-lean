@@ -62,11 +62,12 @@ def extract (qs : List Nat) (seen : List Bool) : Tree (List Bool) :=
   | [] => .guess seen.reverse
   | i::is => .read (fun w => w[i]?.getD false) (extract is (false::seen)) (extract is (true::seen))
 
-/-- **Identifying a uniformly unknown $k$-bit label needs worst-case depth exactly $k$.**
-More generally a depth-$d$ tree identifies at most $2^d$ labels correctly from any finite
-set of candidates, since each correct one occurs at a distinct leaf. The fixed coordinate
-queries recover every word of length $k$ at depth $k$, including the empty label at zero.
-The lower bound allows adaptive queries; it does not concern testing a possibly corrupt code.
+/-- **A depth-$d$ tree identifies at most $2^d$ labels of a finite set; reading the $k$
+coordinates in order identifies every $k$-bit list at depth $k$.** From any finite set of
+candidates, a depth-$d$ tree identifies at most $2^d$ labels correctly, since each correct one
+occurs at a distinct leaf. The fixed coordinate queries recover every word of length $k$ at
+depth $k$, including the empty label at zero. The bound allows adaptive queries; it does not
+concern testing a possibly corrupt code.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §19.3.3, Definition 19.10, p. 391; Chapter 11, decision-tree model, p. 211,
