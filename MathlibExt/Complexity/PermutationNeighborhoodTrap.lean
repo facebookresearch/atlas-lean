@@ -21,10 +21,8 @@ import Mathlib.Tactic
 @[expose] public section
 namespace PermTrap
 
-/-- **Permutations whose entire image of the source set stays inside a target.**
-A permutation contributes one directed outgoing edge per vertex. Vertices are sampled
-without replacement within a single permutation. Only the different permutations in a tuple
-are independent; coincidences between them are allowed.
+/-- **Permutations mapping a source set into a target.** The permutations $p$ of $A$ whose image
+of $S$ lies in $T$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 7 exercises, Exercise 12 and its hint, p. 134,
