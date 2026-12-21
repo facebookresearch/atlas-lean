@@ -137,7 +137,7 @@ open Classical in
 /-- **The number of leave-one-coordinate-out errors equals the outdegree.** For a realized
 Boolean labeling and an orientation of its one-inclusion graph, hiding each coordinate in
 turn causes one mistake per outgoing edge. Thus any bound on outdegree bounds this error
-count, without an assumption on the distribution of coordinates.
+count.
 
 Source: Aden-Ali et al., [§3, Definitions 3.2–3.3 and Algorithm 1](https://arxiv.org/pdf/2212.09270#page=9),
 for the graph, outdegree and prediction rule of Haussler, Littlestone and Warmuth. The exact
