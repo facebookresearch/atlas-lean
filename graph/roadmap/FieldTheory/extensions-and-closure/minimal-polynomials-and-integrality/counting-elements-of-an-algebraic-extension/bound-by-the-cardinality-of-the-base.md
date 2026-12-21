@@ -11,4 +11,3 @@ Here $|L|$ counts elements of the underlying set, not the rank of $L$ as a modul
 ## Sources
 
 - The Stacks Project, [Lemma 9.8.9 (Tag 09GK)](https://stacks.math.columbia.edu/tag/09GK), statement revision `611da6686f6e84cb98fe2176cba2d33e8c702d0f`, for this upper bound when both rings are **fields**. The more general claim for integral domains under the stated hypotheses is the pinned theorem.
-- Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, [Algebra.IsAlgebraic.lift_cardinalMk_le_max](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Algebraic/Cardinality.lean#L49 "Algebra.IsAlgebraic.lift_cardinalMk_le_max").
