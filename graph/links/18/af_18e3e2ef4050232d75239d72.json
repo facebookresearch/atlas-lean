@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/symbolic-protocol-analysis-and-intruder-models/strand-spaces/subterm-encrypt-iff.md"}], "id": "af_18e3e2ef4050232d75239d72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.StrandSpaces.Term.subterm_encrypt_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/small-progress-measures-for-parity-games-a-coste/costed-prog-check.md"}], "id": "af_920c72dcd052bd39e19c4c0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.ProgressMeasure.costedProgCheck"}}]}

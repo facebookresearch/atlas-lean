@@ -17,3 +17,5 @@ Graph-theoretic models of social and information networks: degree statistics and
 - [Pivot Side](pivot-side.md)
 - [Complex network structure, robustness, and cascades](complex-network-structure-and-cascades/README.md)
 - [Majority Dynamics](minority-becomes-majority-of-not-forbidd.md)
+- [Excess degree laws of degree distributions](excess-degree-law/README.md)
+- [Watts–Strogatz and Newman–Watts rewiring](watts-strogatz-rewiring/README.md)

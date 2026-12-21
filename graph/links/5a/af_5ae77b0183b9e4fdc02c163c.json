@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/private-information-retrieval/tuple-law.md"}], "id": "af_5ae77b0183b9e4fdc02c163c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PrivateInformationRetrieval.IndexedScheme.tupleLaw"}}]}

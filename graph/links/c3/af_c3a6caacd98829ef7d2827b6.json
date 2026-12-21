@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/oeis-a115257/poly-p.md"}], "id": "af_c3a6caacd98829ef7d2827b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA115257Wanted.polyP"}}]}

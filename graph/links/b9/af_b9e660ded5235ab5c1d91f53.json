@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/max-supp-over-2.md"}], "id": "af_b9e660ded5235ab5c1d91f53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.DclSystem.maxSuppOver"}}]}

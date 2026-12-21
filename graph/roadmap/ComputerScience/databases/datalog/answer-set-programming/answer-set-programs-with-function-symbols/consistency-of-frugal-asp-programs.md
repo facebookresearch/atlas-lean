@@ -20,7 +20,8 @@ For normal programs with function symbols that have only finite answer sets, con
 
 ## Expansion
 
-For item 1, enumerate finite sets of ground atoms and test each for being an answer set; a frugal consistent program has a finite answer set, so the search stops. For item 2, take the Turing machine simulation used for the $\Sigma^0_2$-hardness of non-proliferation but fix the input word by ground facts instead of generating all inputs. The resulting program has a single finite answer set if the machine halts on that input and no answer set otherwise, so it is always frugal and non-proliferous, and its consistency is the halting problem. The difficulty is that even for such programs no bound on the size of the answer set is known in advance.
+- Prove that it is decidable whether a given finite set of ground atoms is an answer set of a given finite normal program with function symbols (used without proof in Gerlach, Carral and Hecher, proof of Theorem 4).
+- Prove that from a Turing machine $M$ and an input word $w$ one can compute a frugal and non-proliferous normal program that has a single finite answer set if $M$ halts on $w$ and no answer set otherwise (stated without proof in Gerlach, Carral and Hecher, proof of Theorem 5 and Appendix C.1).
 
 ## Sources
 

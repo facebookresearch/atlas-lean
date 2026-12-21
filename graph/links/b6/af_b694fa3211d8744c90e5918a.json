@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/approval-based-committee-elections/check-jr-eq-true-iff.md"}], "id": "af_b694fa3211d8744c90e5918a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.checkJR_eq_true_iff"}}]}

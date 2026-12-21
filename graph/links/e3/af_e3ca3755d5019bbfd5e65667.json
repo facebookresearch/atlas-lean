@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multiple-merger-coalescents/cannings-models/sum-to-real-law.md"}], "id": "af_e3ca3755d5019bbfd5e65667", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.Cannings.CanningsModel.sum_toReal_law"}}]}

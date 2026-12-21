@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/pcf-and-computational-adequacy/ctx-approx-iff-app-approx.md"}], "id": "af_880305d0a525b623b25d2d5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.PCF.Tm.ctxApprox_iff_appApprox"}}]}

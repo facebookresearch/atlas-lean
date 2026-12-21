@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/signal-processing/first-order-complementary-filter-responses/first-order-filters-half-power-iff.md"}], "id": "af_cd5adeca35b06e05ee8fdc64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ControlTheory.firstOrderFilters_half_power_iff"}}]}

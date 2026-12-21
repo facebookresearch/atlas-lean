@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/sharp-threshold/kst-cross-prob-tendsto-zero-of-theta-zer.md"}], "id": "af_9f800a25473942816a038d1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.kst_crossProb_tendsto_zero_of_theta_zero"}}]}

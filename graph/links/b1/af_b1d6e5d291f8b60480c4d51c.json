@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/singly-linked-list/insert-after-contents.md"}], "id": "af_b1d6e5d291f8b60480c4d51c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SinglyLinkedList.insertAfter_contents"}}]}

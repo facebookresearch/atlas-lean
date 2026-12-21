@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/structured-population-models-and-demography/matrix-population-models/is-stage-chain.md"}], "id": "af_e8154ecd0e76f9a82b363224", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.OccupancyTimes.IsStageChain"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/contiguous-column-coherent-biclustering/can-prepend.md"}], "id": "af_a92b0f2191b01db11961f434", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.CCC.canPrepend"}}]}

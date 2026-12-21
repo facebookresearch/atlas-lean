@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/proper-scoring-rules/expected-score-ne-top.md"}], "id": "af_bbbfe2970c814575cbdb238b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ProperScoring.ERealScoringRule.expectedScore_ne_top"}}]}

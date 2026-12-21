@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/dvd-encode.md"}], "id": "af_33b0d7e7f2884f25604760a9", "object": [{"location": {"declaration": "Cslib.CodingTheory.CRC.dvd_encode"}}]}

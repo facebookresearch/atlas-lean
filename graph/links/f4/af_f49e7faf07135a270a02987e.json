@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/additive-number-theory/geometric-progression-free-sets-of-hurwitz-quate/hurwitz-norm-sq-nat.md"}], "id": "af_f49e7faf07135a270a02987e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.hurwitz_normSq_nat"}}]}

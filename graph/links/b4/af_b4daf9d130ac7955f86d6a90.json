@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/discrete-key-renewal-theorem-and-the-ladder-heig/is-renewal-solution-renewal-seq.md"}], "id": "af_b4daf9d130ac7955f86d6a90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Renewal.isRenewalSolution_renewalSeq"}}]}

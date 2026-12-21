@@ -63,7 +63,7 @@ example (h : ℝ) (kB : BoltzmannConstant) (s : ConfigSpace (Fin 2)) :
 example (h : ℝ) (kB : BoltzmannConstant) (T : Temperature) (s : ConfigSpace (Fin 2)) :
     0 < (canonicalEnsemble edge h).probability kB T s := by
   rw [← isingProb_eq_probability]
-  exact isingProb_pos edge _ h s
+  exact div_pos (Real.exp_pos _) (isingZ_pos edge _ h)
 
 -- Physlib's canonical probabilities of the Ising ensemble sum to one.
 example (h : ℝ) (kB : BoltzmannConstant) (T : Temperature) :

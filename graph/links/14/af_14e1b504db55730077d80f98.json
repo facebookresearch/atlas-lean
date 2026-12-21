@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/approximate-point-spectrum/is-approximate-eigenvalue.md"}], "id": "af_14e1b504db55730077d80f98", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.NormalApproximateSpectrum.IsApproximateEigenvalue"}}]}

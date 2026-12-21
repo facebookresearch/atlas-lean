@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/single-sink-edge-installation/well-formed.md"}], "id": "af_1318f6aaa2f0e2b620bfc2ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.SingleSinkEdgeInstallation.WellFormed"}}]}

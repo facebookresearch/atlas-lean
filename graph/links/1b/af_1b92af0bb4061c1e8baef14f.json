@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/brownian-continuous-modification-ae-dyad.md"}], "id": "af_1b92af0bb4061c1e8baef14f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.brownianContinuousModification_ae_dyadicModulus"}}]}

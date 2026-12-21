@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/probabilistic-analysis-tools/measure-real-fair-runs-forall-cut-weight.md"}], "id": "af_5a498cb417f0fd502f064189", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MaxCut.measureReal_fairRuns_forall_cutWeight_le_le"}}]}

@@ -43,10 +43,10 @@ Expanders are sparse graphs that behave like random graphs. Two measures appear 
 
 ## Related topics
 
-- [Graph Laplacians and Cheeger's inequality](../../../algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/README.md): spectral expansion: Cheeger's inequality ties $\lambda_2$ to edge expansion.
+- [Graph Laplacians and Cheeger's inequality](../../../algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/README.md): spectral expansion: Cheeger's inequality ties $\lambda_2$ to edge expansion.
 - [Interlacing families of polynomials](../../../../Algebra/zeros-of-polynomials/interlacing-families-of-polynomials/README.md): the method behind bipartite Ramanujan graphs of every degree.
 - [Zig-zag product and explicit expanders](../zig-zag-product-and-explicit-expanders/README.md): how constant-degree spectral expanders are built from one small expander by squaring and zig-zag products.
-- [Conductance and Cheeger's inequality](../../../algebraic-graph-theory/part-02/conductance-and-cheeger-s-inequality/README.md): the combinatorial face of spectral expansion, edge expansion bounded by the second Laplacian eigenvalue.
+- [Conductance and Cheeger's inequality](../../../algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/conductance-and-cheeger-s-inequality/README.md): the combinatorial face of spectral expansion, edge expansion bounded by the second Laplacian eigenvalue.
 - [Random walks on finite groups](../../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/random-walks-on-finite-groups/README.md): Cayley graphs, whose random walks mix fast exactly when the graph is a spectral expander.
 - [Mixing times of Markov chains](../../../../Probability/markov-chains/mixing-times-and-card-shuffling/mixing-times-of-markov-chains/README.md): the spectral gap $1 - \lambda$ controls the mixing time of the random walk.
 - [Explicit sum-product expanders over prime fields](../../../../Combinatorics/additive-combinatorics/sumsets-inverse-theorems/explicit-sum-product-expanders-over-prime-fields/README.md): explicit expansion from arithmetic combinatorics.

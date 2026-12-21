@@ -13,7 +13,7 @@ and a minimum-cost flow is a feasible flow attaining it. The maximum $s$-$t$ flo
 ## Depends on
 
 - [Feasible flow](../../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/is-feasible-flow.md)
-- [Oriented incidence matrix of a multigraph](../../../../../GraphTheory/algebraic-graph-theory/part-01/oriented-incidence-matrices/oriented-incidence.md)
+- [Oriented incidence matrix of a multigraph](../../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/oriented-incidence-matrices/oriented-incidence.md)
 
 ## Sources
 

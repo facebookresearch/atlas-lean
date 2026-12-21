@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/unit-ball-graphs/induce.md"}], "id": "af_a6ea2dcd0e9589c56061f242", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.UnitBall.IsUnitBallGraph.induce"}}]}

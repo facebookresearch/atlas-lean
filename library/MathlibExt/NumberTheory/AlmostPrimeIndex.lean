@@ -10,14 +10,20 @@ module
 
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Nat.Nth
+public import Mathlib.Data.Set.Card
 public import Mathlib.NumberTheory.AlmostPrime
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import MathlibExt.NumberTheory.PrimeCounting.LandauAlmostPrimeAsymptotic
 import MathlibExt.NumberTheory.PrimeCounting.AlmostPrimeUniformUpperBound
+import MathlibExt.NumberTheory.PrimeCounting.PrimeReciprocalBounds
+import MathlibExt.NumberTheory.RobinKanekoLagariasExistsBoundMulProdSqLtExpEulerMascheroniMulLogLog
 
 /-!
 # Almost primes of almost prime index
@@ -33,6 +39,14 @@ For convergence take `a = 1/4` and apply Cauchy condensation to two enumerations
 rate take `a = 1/16`: each term with innermost index in `[2^m, 2^(m+1))` is then at most a
 constant times `2^(-m) m^(-15/8)` for large `m`. Interpolating the shell size with the
 Erdős–Sárközy count costs `m^(4/5)` and leaves the summable majorant `m^(-43/40)`.
+
+With only one fixed count `j`, the sum is instead bounded below by a positive constant times
+`k^(j-1)` (`tsum_inv_almostPrimeIndexSet_pair_lower_bound`). Group the indices by their
+largest prime `q`. Write `x(q)` for the reciprocal mass of the primes in `(N,q]`, for a fixed
+large `N`. Each of the other `k-1` prime factors contributes at least `x(q)` to the weighted
+sum before correcting for multiplicity. Landau's estimate supplies another `j-1` powers of
+`x(q)`. Summing over `q` gives a factorial moment of order `(k-1)+(j-1)`, while multiplicity
+costs at most `(k-1)!` because the largest prime was fixed first.
 -/
 
 namespace MetaMathlibExt
@@ -542,5 +556,730 @@ public theorem tsum_inv_almostPrimeIndexSet_triple_isBigO {k₁ k₂ : ℕ} (hk�
   exact hbound.trans (by
     rw [mul_comm A]
     exact mul_le_mul_of_nonneg_right hs (by dsimp [A]; positivity))
+
+namespace AlmostPrimeIndex
+
+open Asymptotics Real
+
+private noncomputable abbrev L (x : ℝ) := log (log x)
+private noncomputable abbrev N (k : ℕ) (x : ℝ) : ℝ := almostPrimeCounting k ⌊x⌋₊
+private noncomputable abbrev weight (k : ℕ) (x : ℝ) := L x ^ (k - 1) / (k - 1).factorial
+private noncomputable abbrev mainTerm (ks : List ℕ) (x : ℝ) :=
+  x / log x ^ ks.length * (ks.map fun k => weight k x).prod
+
+private lemma member_pos {k : ℕ} {ks : List ℕ} (hk : 1 ≤ k) :
+    ∀ i ∈ almostPrimeIndexSet k ks, 0 < i := by
+  cases ks with
+  | nil => exact fun i hi => Nat.pos_of_ne_zero hi.1
+  | cons j js =>
+    rintro _ ⟨i, _, _, rfl⟩
+    exact Nat.pos_of_ne_zero (Nat.nth_mem_of_infinite (infinite_almostPrimes hk) _).1
+
+private lemma count_nil (k : ℕ) {x : ℝ} (hx : 0 ≤ x) :
+    (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet k [] ∧ (n : ℝ) ≤ x} : ℝ) = N k x := by
+  have he : {n : ℕ | n ∈ almostPrimeIndexSet k [] ∧ (n : ℝ) ≤ x} =
+      ↑((Finset.Icc 1 ⌊x⌋₊).filter (Nat.IsAlmostPrime k)) := by
+    ext n
+    simp only [almostPrimeIndexSet_nil, Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_filter,
+      Finset.mem_Icc, Nat.le_floor_iff hx]
+    exact ⟨fun h => ⟨⟨Nat.pos_of_ne_zero h.1.1, h.2⟩, h.1⟩, fun h => ⟨h.2, h.1.2⟩⟩
+  rw [he, Set.ncard_coe_finset]
+  rfl
+
+/-- Counting a one-based image amounts to counting the indices up to the outer count. -/
+private lemma count_cons {k j : ℕ} (hk : 1 ≤ k) (hj : 1 ≤ j) (js : List ℕ)
+    {x : ℝ} (hx : 0 ≤ x) :
+    Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet k (j :: js) ∧ (n : ℝ) ≤ x} =
+      Set.ncard {i : ℕ | i ∈ almostPrimeIndexSet j js ∧ (i : ℝ) ≤ N k x} := by
+  rw [cons_image (member_pos hj)]
+  conv_rhs => rw [← Set.ncard_image_of_injective _ (enum_strictMono hk).injective]
+  congr 1
+  ext n
+  have hiff (i : ℕ) (hi : i ∈ almostPrimeIndexSet j js) :
+      (enum k i : ℝ) ≤ x ↔ (i : ℝ) ≤ N k x := by
+    have hp := member_pos hj i hi
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hp.ne'
+    rw [← Nat.le_floor_iff hx, N, Nat.cast_le, almostPrimeCounting_eq_count, enum]
+    rw [← not_iff_not, not_le, not_le, ← Nat.succ_le_iff, Nat.lt_succ_iff,
+      Nat.count_le_iff_le_nth (infinite_almostPrimes hk)]
+  constructor
+  · rintro ⟨⟨i, hi, rfl⟩, hn⟩
+    exact ⟨i, ⟨hi, (hiff i hi).mp hn⟩, rfl⟩
+  · rintro ⟨i, ⟨hi, hn⟩, rfl⟩
+    exact ⟨⟨i, hi, rfl⟩, (hiff i hi).mpr hn⟩
+
+/-- Relative error of order `1 / log log x`, including the scale in the error term. -/
+private def Approx (f g : ℝ → ℝ) : Prop :=
+  (fun x => f x - g x) =O[atTop] fun x => g x / L x
+
+private lemma limitL : Tendsto L atTop atTop := tendsto_log_atTop.comp tendsto_log_atTop
+
+namespace Approx
+
+variable {f g u v : ℝ → ℝ}
+
+private lemma equiv (h : Approx f g) : f ~[atTop] g := by
+  have hsmall : (fun x => (L x)⁻¹) =o[atTop] (fun _ => (1 : ℝ)) :=
+    (isLittleO_one_iff ℝ).mpr limitL.inv_tendsto_atTop
+  unfold Approx at h
+  exact h.trans_isLittleO (by
+    simpa [div_eq_mul_inv] using (isBigO_refl g atTop).mul_isLittleO hsmall)
+
+private lemma refl (f : ℝ → ℝ) : Approx f f :=
+  isBigO_of_le _ (fun x => by simp only [sub_self, norm_zero]; exact norm_nonneg _)
+
+private lemma trans (h : Approx f g) (h' : Approx g v) : Approx f v := by
+  have hg : (fun x => g x / L x) =O[atTop] fun x => v x / L x := by
+    simp only [div_eq_mul_inv]
+    exact h'.equiv.isBigO.mul (isBigO_refl _ _)
+  unfold Approx at *
+  exact ((h.trans hg).add h').congr_left (fun _ => by ring)
+
+private lemma mul (h : Approx f g) (h' : Approx u v) :
+    Approx (fun x => f x * u x) (fun x => g x * v x) := by
+  have hu := h'.equiv.isBigO
+  unfold Approx at *
+  have a := (h.mul hu).congr_right (g₂ := fun x => g x * v x / L x) (fun x => by ring)
+  have b := ((isBigO_refl g atTop).mul h').congr_right
+    (g₂ := fun x => g x * v x / L x) (fun x => by ring)
+  exact (a.add b).congr_left (fun x => by ring)
+
+private lemma inv (h : Approx f g) (hg : ∀ᶠ x in atTop, 0 < g x) :
+    Approx (fun x => (f x)⁻¹) (fun x => (g x)⁻¹) := by
+  have hf := h.equiv.eventually_pos hg
+  have hi := h.equiv.inv.isBigO
+  unfold Approx at *
+  apply ((h.neg_left.mul hi).mul (isBigO_refl (fun x => (g x)⁻¹) atTop)).congr'
+  · filter_upwards [hg, hf] with x hx hy
+    simp only [Pi.inv_apply]; field_simp; ring
+  · filter_upwards [hg] with x hx
+    simp only [Pi.inv_apply]; field_simp
+
+private lemma pow (h : Approx f g) (n : ℕ) :
+    Approx (fun x => f x ^ n) (fun x => g x ^ n) := by
+  induction n with
+  | zero => simpa using refl (fun _ => 1)
+  | succ n ih => simpa only [pow_succ] using ih.mul h
+
+end Approx
+
+private lemma logs_small : ∀ᶠ x : ℝ in atTop, L x ^ 2 ≤ log x := by
+  have h := (isLittleO_log_rpow_rpow_atTop 2 (by norm_num : (0 : ℝ) < 1)).comp_tendsto
+    tendsto_log_atTop
+  filter_upwards [h.bound zero_lt_one, tendsto_log_atTop.eventually_ge_atTop 0] with x hx hl
+  simpa [Function.comp_def, L, Real.rpow_ofNat, abs_of_nonneg hl] using hx
+
+/-- Arguments between `x / log² x` and `x` may replace `x` in either logarithm. -/
+private lemma logs {y : ℝ → ℝ}
+    (hy : ∀ᶠ x in atTop, x / log x ^ 2 ≤ y x ∧ y x ≤ x) :
+    Approx (fun x => log (y x)) log ∧ Approx (fun x => L (y x)) L ∧
+      ∀ᶠ x in atTop, 0 < L (y x) ∧ L x ≤ 2 * L (y x) := by
+  have h : ∀ᶠ x in atTop, 0 < L (y x) ∧ L x ≤ 2 * L (y x) ∧
+      |log (y x) - log x| ≤ 2 * (log x / L x) ∧ |L (y x) - L x| ≤ log 2 := by
+    filter_upwards [hy, logs_small, limitL.eventually_ge_atTop 4,
+      tendsto_log_atTop.eventually_gt_atTop 0, eventually_gt_atTop 0] with x hx h1 h2 h3 h4
+    have hp : 0 < y x := lt_of_lt_of_le (by positivity) hx.1
+    have hu := log_le_log hp hx.2
+    have hl := log_le_log (by positivity : 0 < x / log x ^ 2) hx.1
+    rw [log_div h4.ne' (by positivity), log_pow, Nat.cast_ofNat] at hl
+    change log x - 2 * L x ≤ log (y x) at hl
+    have hhalf : log x / 2 ≤ log (y x) := by nlinarith
+    have hpos : 0 < log (y x) := by linarith
+    have hll := log_le_log (by positivity : 0 < log x / 2) hhalf
+    rw [log_div h3.ne' (by norm_num)] at hll
+    have hlog2 := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
+    have hll' := log_le_log hpos hu
+    change L x - log 2 ≤ L (y x) at hll
+    change L (y x) ≤ L x at hll'
+    refine ⟨by linarith, by linarith, ?_, by rw [abs_of_nonpos (by linarith)]; linarith⟩
+    rw [abs_of_nonpos (sub_nonpos.mpr hu)]
+    have : L x ≤ log x / L x := by rw [le_div_iff₀ (by linarith : 0 < L x)]; nlinarith
+    linarith
+  refine ⟨IsBigO.of_bound 2 ?_, IsBigO.of_bound (log 2) ?_, h.mono fun x hx => ⟨hx.1, hx.2.1⟩⟩
+  · filter_upwards [h] with x hx
+    rw [Real.norm_eq_abs, Real.norm_eq_abs]
+    exact hx.2.2.1.trans (by gcongr; exact le_abs_self _)
+  · filter_upwards [h, limitL.eventually_gt_atTop 0] with x hx hp
+    simpa [div_self hp.ne'] using hx.2.2.2
+
+private lemma change_scale {α : Type*} [Preorder α] {f g l : α → ℝ} {y : ℝ → α}
+    (h : (fun n => f n - g n) =O[atTop] fun n => g n / l n) (hy : Tendsto y atTop atTop)
+    (hl : ∀ᶠ x in atTop, 0 < l (y x) ∧ L x ≤ 2 * l (y x)) :
+    Approx (fun x => f (y x)) (fun x => g (y x)) := by
+  apply (h.comp_tendsto hy).trans
+  apply IsBigO.of_bound 2
+  filter_upwards [hl, limitL.eventually_gt_atTop 0] with x hx hp
+  simp only [Function.comp_apply, norm_div, Real.norm_of_nonneg hp.le, Real.norm_of_nonneg hx.1.le]
+  rw [← mul_div_assoc, div_le_div_iff₀ hx.1 hp]
+  linarith [mul_le_mul_of_nonneg_left hx.2 (norm_nonneg (g (y x)))]
+
+private lemma product_approx {y : ℝ → ℝ} (h : Approx (fun x => L (y x)) L) (ks : List ℕ) :
+    Approx (fun x => (ks.map fun i => weight i (y x)).prod)
+      (fun x => (ks.map fun i => weight i x).prod) := by
+  induction ks with
+  | nil => exact Approx.refl (fun _ => 1)
+  | cons i ks ih =>
+    have hw := (h.pow (i - 1)).mul (Approx.refl (fun _ => ((i - 1).factorial : ℝ)⁻¹))
+    simpa only [List.map_cons, List.prod_cons, weight, div_eq_mul_inv] using hw.mul ih
+
+private lemma single {k : ℕ} (hk : 1 ≤ k) : Approx (N k) (mainTerm [k]) := by
+  have hf : ∀ᶠ x : ℝ in atTop, x / log x ^ 2 ≤ (⌊x⌋₊ : ℝ) ∧ (⌊x⌋₊ : ℝ) ≤ x := by
+    filter_upwards [eventually_ge_atTop 2, tendsto_log_atTop.eventually_ge_atTop 2] with x hx hl
+    refine ⟨?_, Nat.floor_le (by linarith)⟩
+    calc
+      _ ≤ x / 2 := by gcongr; nlinarith
+      _ ≤ _ := by linarith [Nat.lt_floor_add_one x]
+  obtain ⟨hlog, hL, hl⟩ := logs hf
+  have he : Approx (fun x : ℝ => (⌊x⌋₊ : ℝ)) id := by
+    apply IsBigO.of_bound 1
+    filter_upwards [hf, limitL.eventually_gt_atTop 0, tendsto_log_atTop.eventually_gt_atTop 0,
+      eventually_gt_atTop 0] with x hx hp hq hx'
+    rw [id, Real.norm_eq_abs, abs_of_nonpos (sub_nonpos.mpr hx.2),
+      Real.norm_of_nonneg (by positivity : 0 ≤ x / L x), one_mul]
+    have : 1 ≤ x / L x := (one_le_div hp).mpr ((log_le_self hq.le).trans (log_le_self hx'.le))
+    linarith [Nat.lt_floor_add_one x]
+  have hmain := (he.mul (hlog.inv (tendsto_log_atTop.eventually_gt_atTop 0))).mul
+    (product_approx hL [k])
+  have hcount := change_scale (f := fun n : ℕ => (almostPrimeCounting k n : ℝ))
+    (g := fun n => n / log n * weight k n) (l := fun n => L n)
+    (almostPrimeCounting_sub_isBigO k hk) tendsto_nat_floor_atTop hl
+  apply hcount.trans
+  unfold mainTerm
+  simpa only [List.length_cons, List.length_nil, List.map_cons, List.map_nil,
+    List.prod_cons, List.prod_nil, mul_one, zero_add, pow_one, div_eq_mul_inv, id] using hmain
+
+private lemma count_bounds {k : ℕ} (hk : 1 ≤ k) :
+    ∀ᶠ x in atTop, x / log x ^ 2 ≤ N k x ∧ N k x ≤ x := by
+  have h := (single hk).equiv.isLittleO.bound (by norm_num : (0 : ℝ) < 1 / 2)
+  filter_upwards [h, limitL.eventually_ge_atTop 1, eventually_gt_atTop 0,
+    tendsto_log_atTop.eventually_ge_atTop (2 * ((k - 1).factorial : ℝ))] with x hx hl hp hq
+  have hf : 0 < ((k - 1).factorial : ℝ) := by positivity
+  have hr : 0 < log x := by linarith
+  simp only [Pi.sub_apply, mainTerm, List.length_cons, List.length_nil, List.map_cons,
+    List.map_nil, List.prod_cons, List.prod_nil, mul_one, zero_add, pow_one, weight] at hx
+  rw [Real.norm_eq_abs, Real.norm_of_nonneg (by positivity)] at hx
+  constructor
+  · calc
+      _ ≤ 1 / 2 * (x / log x * (L x ^ (k - 1) / (k - 1).factorial)) := by
+        have he : 2 * ((k - 1).factorial : ℝ) ≤ log x * L x ^ (k - 1) :=
+          hq.trans (le_mul_of_one_le_right hr.le (one_le_pow₀ hl))
+        field_simp
+        linarith
+      _ ≤ _ := by linarith [(abs_le.mp hx).1]
+  · apply le_trans _ (Nat.floor_le hp.le)
+    rw [N, Nat.cast_le, almostPrimeCounting_eq_card_filter]
+    exact (Finset.card_filter_le _ _).trans (by simp)
+
+private lemma count_tendsto {k : ℕ} (hk : 1 ≤ k) : Tendsto (N k) atTop atTop := by
+  apply tendsto_atTop.2
+  intro b
+  obtain ⟨m, hm⟩ := exists_nat_gt b
+  filter_upwards [eventually_ge_atTop (enum k m : ℝ), eventually_ge_atTop 0] with x hx hx'
+  have hle := (Nat.le_floor_iff hx').mpr hx
+  have hmono : almostPrimeCounting k (enum k m) ≤ almostPrimeCounting k ⌊x⌋₊ := by
+    rw [almostPrimeCounting_eq_card_filter, almostPrimeCounting_eq_card_filter]
+    exact Finset.card_le_card (Finset.filter_subset_filter _ (Finset.Ioc_subset_Ioc_right hle))
+  rw [count_enum hk] at hmono
+  exact hm.le.trans (Nat.cast_le.mpr hmono)
+
+private lemma iterate {k : ℕ} {ks : List ℕ} (hpos : ∀ i ∈ k :: ks, 1 ≤ i) :
+    Approx (fun x => (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet k ks ∧ (n : ℝ) ≤ x} : ℝ))
+      (mainTerm (k :: ks)) := by
+  induction ks generalizing k with
+  | nil =>
+    have h := single (hpos k List.mem_cons_self)
+    unfold Approx at *
+    exact h.congr' ((eventually_ge_atTop 0).mono fun _ hx => by simp only [count_nil k hx]) .rfl
+  | cons j js ih =>
+    obtain ⟨hk, hj⟩ := List.forall_mem_cons.mp hpos
+    have hj' := hj j List.mem_cons_self
+    obtain ⟨hlog, hL, hl⟩ := logs (count_bounds hk)
+    have htail := ih hj
+    have hcomp := change_scale (α := ℝ) (l := L) (g := mainTerm (j :: js))
+      (f := fun x => (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet j js ∧ (n : ℝ) ≤ x} : ℝ))
+      htail (count_tendsto hk) hl
+    have hmain := ((single hk).mul ((hlog.inv (tendsto_log_atTop.eventually_gt_atTop 0)).pow
+      (j :: js).length)).mul (product_approx hL (j :: js))
+    have hm : Approx (fun x => mainTerm (j :: js) (N k x)) (mainTerm (k :: j :: js)) := by
+      have e : mainTerm (k :: j :: js) = fun x => mainTerm [k] x * (log x)⁻¹ ^ (j :: js).length *
+          ((j :: js).map fun i => weight i x).prod := by
+        funext x
+        simp only [mainTerm, List.length_cons, List.length_nil, List.map_cons, List.map_nil,
+          List.prod_cons, List.prod_nil, pow_succ, div_eq_mul_inv, mul_inv, inv_pow]
+        ring
+      rw [e]
+      simpa only [mainTerm, div_eq_mul_inv, inv_pow] using hmain
+    have h := hcomp.trans hm
+    unfold Approx at *
+    exact h.congr' ((eventually_ge_atTop 0).mono fun _ hx => by
+      simp only [count_cons hk hj' js hx]) .rfl
+
+end AlmostPrimeIndex
+
+open Asymptotics in
+/-- **Counting almost primes of iterated almost prime index.** Let $m \ge 1$, let
+$k_1, \dots, k_m$ be positive integers, let $N_{k_1 \cdots k_m}$ be the almost prime index set
+(for $m = 1$ the $k_1$-almost primes, and for $m \ge 2$ the $k_1$-almost primes whose index in
+increasing order, counted from $1$, lies in $N_{k_2 \cdots k_m}$), and for real $x$ let
+$N_{k_1 \cdots k_m}(x)$ be the number of its elements $n \le x$. Writing
+$M(x) = \frac{x}{(\log x)^m} \prod_{i=1}^m \frac{(\log \log x)^{k_i - 1}}{(k_i - 1)!}$, we have
+$N_{k_1 \cdots k_m}(x) - M(x) = O(M(x) / \log \log x)$ as $x \to \infty$.
+
+The paper's displayed exponent $k_1 + \cdots + k_{m-1} k_m - m$ is a typo for
+$k_1 + \cdots + k_{m-1} + k_m - m$, as its equivalent product form shows.
+
+Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
+INTEGERS 24 (2024), Article A99, Theorem 4 (`integers-2024-A99-thm-4`). -/
+public theorem almostPrimeIndexSet_count_asymptotic {k : ℕ} {ks : List ℕ}
+    (hpos : ∀ i ∈ k :: ks, 1 ≤ i) :
+    (fun x : ℝ => (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet k ks ∧ (n : ℝ) ≤ x} : ℝ) -
+        x / Real.log x ^ (ks.length + 1) *
+          ((k :: ks).map fun i => Real.log (Real.log x) ^ (i - 1) / (i - 1).factorial).prod)
+      =O[atTop] fun x => x / Real.log x ^ (ks.length + 1) *
+          ((k :: ks).map fun i => Real.log (Real.log x) ^ (i - 1) / (i - 1).factorial).prod /
+          Real.log (Real.log x) :=
+  AlmostPrimeIndex.iterate hpos
+
+open Asymptotics in
+/-- **Counting almost primes of almost prime index.** Let $j, k \ge 1$ be integers and, for real
+$x$, let $N_{jk}(x)$ be the number of $j$-almost primes $n \le x$ whose index in the increasing
+enumeration of the $j$-almost primes, counted from $1$, is a $k$-almost prime. Writing
+$M(x) = \frac{x \, (\log \log x)^{j+k-2}}{(\log x)^2 \, (j-1)! \, (k-1)!}$, we have
+$N_{jk}(x) - M(x) = O(M(x) / \log \log x)$ as $x \to \infty$.
+
+Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
+INTEGERS 24 (2024), Article A99, Theorem 3 (`integers-2024-A99-thm-3`). -/
+public theorem almostPrimeIndexSet_pair_count_asymptotic {j k : ℕ} (hj : 1 ≤ j)
+    (hk : 1 ≤ k) :
+    (fun x : ℝ => (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet j [k] ∧ (n : ℝ) ≤ x} : ℝ) -
+        x / Real.log x ^ 2 * Real.log (Real.log x) ^ (j + k - 2) /
+          ((j - 1).factorial * (k - 1).factorial))
+      =O[atTop] fun x => x / Real.log x ^ 2 * Real.log (Real.log x) ^ (j + k - 2) /
+          ((j - 1).factorial * (k - 1).factorial) / Real.log (Real.log x) := by
+  have h := almostPrimeIndexSet_count_asymptotic (k := j) (ks := [k])
+    (by simpa using And.intro hj hk)
+  have he : j - 1 + (k - 1) = j + k - 2 := by omega
+  simp only [List.length_cons, List.length_nil, zero_add, one_add_one_eq_two, List.map_cons,
+    List.map_nil, List.prod_cons, List.prod_nil, mul_one] at h
+  have weights (u : ℝ) : u ^ (j - 1) / (j - 1).factorial * (u ^ (k - 1) / (k - 1).factorial) =
+      u ^ (j + k - 2) / ((j - 1).factorial * (k - 1).factorial) := by
+    rw [div_mul_div_comm, ← pow_add, he]
+  simp only [weights] at h
+  simpa only [mul_div_assoc] using h
+
+namespace AlmostPrimeIndex
+
+open Filter Topology Finset Real
+
+/-! ### Moments of the prime reciprocal sum -/
+
+private noncomputable def primeMass (n : ℕ) : ℝ := ∑ p ∈ n.primesLE, 1 / (p : ℝ)
+
+private lemma primeMass_mono : Monotone primeMass := fun _ _ h ↦
+  sum_le_sum_of_subset_of_nonneg (Nat.primesLE_mono h) (fun _ _ _ ↦ by positivity)
+
+private lemma primeMass_bounds : ∃ D : ℝ, ∀ᶠ n : ℕ in atTop,
+    |primeMass n - log (log n)| ≤ D := by
+  exact ⟨|meisselMertensConstant| + 1, (tendsto_sum_primesLE_one_div_sub_log_log.abs.eventually
+    (ge_mem_nhds (by linarith)))⟩
+
+private lemma primeMass_atTop : Tendsto primeMass atTop atTop := by
+  obtain ⟨D, hD⟩ := primeMass_bounds
+  refine tendsto_atTop.2 fun b ↦ ?_
+  filter_upwards [hD, (tendsto_log_atTop.comp (tendsto_log_atTop.comp
+    tendsto_natCast_atTop_atTop)).eventually_ge_atTop (b + D)] with n hn h
+  change b + D ≤ log (log n) at h
+  linarith [(abs_le.mp hn).1]
+
+/-- Tail integral of `x ^ m * exp (-x)`, given recursively by integration by parts. -/
+private noncomputable def gammaTail : ℕ → ℝ → ℝ
+  | 0, x => exp (-x)
+  | m + 1, x => x ^ (m + 1) * exp (-x) + (m + 1 : ℝ) * gammaTail m x
+
+private lemma gammaTail_zero (m : ℕ) : gammaTail m 0 = m.factorial := by
+  induction m with
+  | zero => simp [gammaTail]
+  | succ m ih => simp [gammaTail, ih, Nat.factorial_succ]
+
+private lemma gammaTail_atTop (m : ℕ) : Tendsto (gammaTail m) atTop (𝓝 0) := by
+  induction m with
+  | zero => exact tendsto_exp_neg_atTop_nhds_zero
+  | succ m ih =>
+    simpa [gammaTail] using
+      (tendsto_pow_mul_exp_neg_atTop_nhds_zero (m + 1)).add (ih.const_mul (m + 1 : ℝ))
+
+private lemma gammaTail_deriv (m : ℕ) (x : ℝ) :
+    HasDerivAt (gammaTail m) (-(x ^ m * exp (-x))) x := by
+  have he := (hasDerivAt_id' x).neg.exp
+  induction m with
+  | zero => simpa [gammaTail] using he
+  | succ m ih =>
+    have h := (((hasDerivAt_id' x).pow (m + 1)).mul he).add (ih.const_mul (m + 1 : ℝ))
+    convert h using 1
+    · ext y; simp [gammaTail]
+    · simp; ring
+
+private lemma gammaTail_step (m : ℕ) {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) (hb : b ≤ a + 1) :
+    gammaTail m a - gammaTail m b ≤ b ^ m * exp (1 - b) * (b - a) := by
+  obtain ⟨x, hx, h⟩ := exists_hasDerivAt_eq_slope (gammaTail m) (fun t ↦ -(t ^ m * exp (-t)))
+    hab (fun y _ ↦ (gammaTail_deriv m y).continuousAt.continuousWithinAt)
+    (fun y _ ↦ gammaTail_deriv m y)
+  rw [eq_div_iff (sub_pos.mpr hab).ne'] at h
+  calc
+    _ = x ^ m * exp (-x) * (b - a) := by linarith
+    _ ≤ _ := by
+      have hx₀ := ha.trans hx.1.le
+      have h₁ : -x ≤ 1 - b := by linarith [hx.1]
+      have h₂ := hx.2.le
+      have hb₀ := ha.trans hab.le
+      gcongr
+
+/-- The increments of `primeMass` are `1 / p` at primes and zero elsewhere. Summing the
+mean value bound over these increments produces a factorial, uniformly in the moment. -/
+private lemma prime_moment {N : ℕ} {D : ℝ}
+    (hD : ∀ n ≥ N, |primeMass n - log (log n)| ≤ D) (m : ℕ) :
+    ∃ T ≥ N, (m.factorial : ℝ) / 2 ≤ exp (1 + D + primeMass N) *
+      ∑ q ∈ T.primesLE \ N.primesLE, (primeMass q - primeMass N) ^ m * (1 / (q * log q)) := by
+  let x (n : ℕ) := primeMass n - primeMass N
+  let C := exp (1 + D + primeMass N)
+  let f (q : ℕ) := x q ^ m * (1 / (q * log q))
+  have hx : Tendsto x atTop atTop := by
+    refine tendsto_atTop.2 fun b ↦ ?_
+    filter_upwards [primeMass_atTop.eventually_ge_atTop (b + primeMass N)] with n hn
+    exact le_sub_iff_add_le.mpr hn
+  have hm : (0 : ℝ) < m.factorial := by positivity
+  obtain ⟨T, hT, hsmall⟩ := ((eventually_ge_atTop N).and (((gammaTail_atTop m).comp hx).eventually
+    (gt_mem_nhds (show 0 < (m.factorial : ℝ) / 2 by positivity)))).exists
+  have hsum (t : ℕ) (ht : N ≤ t) : gammaTail m 0 - gammaTail m (x t) ≤
+      C * ((∑ q ∈ t.primesLE, f q) - ∑ q ∈ N.primesLE, f q) := by
+    induction t, ht using Nat.le_induction with
+    | base => simp [x]
+    | succ n hn ih =>
+      have hnot : n + 1 ∉ n.primesLE := by simp [Nat.mem_primesLE]
+      rw [Nat.primesLE_succ]
+      split_ifs with hp
+      · rw [sum_insert hnot]
+        have hq : (1 : ℝ) < ↑(n + 1) := by exact_mod_cast hp.one_lt
+        have hlog := log_pos hq
+        have hstep : x (n + 1) = 1 / ((n + 1 : ℕ) : ℝ) + x n := by
+          simp only [x, primeMass, Nat.primesLE_succ, ite_eq_left hp, sum_insert hnot]
+          ring
+        have hinc : x (n + 1) - x n = 1 / ((n + 1 : ℕ) : ℝ) := by rw [hstep]; ring
+        have h := gammaTail_step m (sub_nonneg.mpr (primeMass_mono hn) : 0 ≤ x n)
+          (show x n < x (n + 1) by rw [hstep, lt_add_iff_pos_left]; positivity)
+          (by linarith [one_div_le_one_div_of_le zero_lt_one hq.le])
+        have hexp : exp (1 - x (n + 1)) ≤ C / log (n + 1 : ℕ) := by
+          rw [le_div_iff₀ hlog, ← exp_log hlog, ← exp_add]
+          apply exp_le_exp.mpr
+          dsimp only [x]
+          linarith [(abs_le.mp (hD (n + 1) (by omega))).1]
+        have hb : gammaTail m (x n) - gammaTail m (x (n + 1)) ≤ C * f (n + 1) := by
+          rw [hinc] at h
+          have hx₀ := sub_nonneg.mpr (primeMass_mono (show N ≤ n + 1 by omega))
+          change 0 ≤ x (n + 1) at hx₀
+          refine h.trans ?_
+          calc
+            _ ≤ x (n + 1) ^ m * (C / log (n + 1 : ℕ)) * (1 / ((n + 1 : ℕ) : ℝ)) := by gcongr
+            _ = _ := by dsimp only [f]; rw [div_mul_eq_div_div]; ring
+        linarith
+      · have heq : x (n + 1) = x n := by
+          simp only [x, primeMass, Nat.primesLE_succ, ite_eq_right hp]
+        rwa [heq]
+  refine ⟨T, hT, ?_⟩
+  rw [sum_sdiff_eq_sub (Nat.primesLE_mono hT)]
+  change _ ≤ C * ((∑ q ∈ T.primesLE, f q) - ∑ q ∈ N.primesLE, f q)
+  refine le_trans ?_ (hsum T hT)
+  rw [gammaTail_zero]
+  change gammaTail m (x T) < _ at hsmall
+  linarith
+
+/-! ### Products with a prescribed largest prime factor -/
+
+/-- Products of exactly `k` primes at most `q`, allowing repetitions. -/
+private def smoothProducts (q : ℕ) : ℕ → Finset ℕ
+  | 0 => {1}
+  | k + 1 => (smoothProducts q k ×ˢ q.primesLE).image fun z ↦ z.1 * z.2
+
+private lemma smooth_spec {q k a : ℕ} (ha : a ∈ smoothProducts q k) :
+    Nat.IsAlmostPrime k a ∧ ∀ p : ℕ, p.Prime → p ∣ a → p ≤ q := by
+  induction k generalizing a with
+  | zero =>
+    simp only [smoothProducts, mem_singleton] at ha
+    subst a
+    exact ⟨Nat.isAlmostPrime_zero_iff.mpr rfl, fun p hp h ↦ (hp.not_dvd_one h).elim⟩
+  | succ k ih =>
+    obtain ⟨⟨b, r⟩, h, rfl⟩ := mem_image.mp ha
+    obtain ⟨hb, hr⟩ := mem_product.mp h
+    obtain ⟨hrq, hrp⟩ := Nat.mem_primesLE.mp hr
+    refine ⟨(ih hb).1.mul hrp.isAlmostPrime_one, fun p hp hd ↦ ?_⟩
+    rcases hp.dvd_mul.mp hd with h | h
+    · exact (ih hb).2 p hp h
+    · exact (Nat.le_of_dvd hrp.pos h).trans hrq
+
+/-- Inserting one prime counts a product at most once per distinct prime factor. -/
+private lemma smooth_step (q k : ℕ) (w : ℕ → ℝ) (hw : ∀ a, 0 ≤ w a) :
+    ∑ a ∈ smoothProducts q k, ∑ p ∈ q.primesLE, w (a * p) ≤
+      (k + 1 : ℝ) * ∑ a ∈ smoothProducts q (k + 1), w a := by
+  let s := smoothProducts q k ×ˢ q.primesLE
+  let g (z : ℕ × ℕ) := z.1 * z.2
+  have hmap : ∀ z ∈ s, g z ∈ smoothProducts q (k + 1) := fun z hz ↦ mem_image_of_mem g hz
+  rw [← sum_product' (f := fun a p ↦ w (a * p)),
+    ← sum_fiberwise_of_maps_to hmap (fun z ↦ w (g z)), mul_sum]
+  refine sum_le_sum fun a ha ↦ ?_
+  let t := s.filter (fun z ↦ g z = a)
+  have hinj : Set.InjOn Prod.snd (↑t : Set (ℕ × ℕ)) := by
+    rintro ⟨b, p⟩ h ⟨c, r⟩ h' (he : p = r)
+    subst r
+    obtain ⟨hb, hba⟩ := mem_filter.mp h
+    have hp := Nat.prime_of_mem_primesLE (mem_product.mp hb).2
+    exact Prod.ext (Nat.mul_right_cancel hp.pos (hba.trans (mem_filter.mp h').2.symm)) rfl
+  have hsub : t.image Prod.snd ⊆ a.primeFactors := by
+    intro p hp
+    obtain ⟨⟨b, r⟩, h, rfl⟩ := mem_image.mp hp
+    obtain ⟨hb, he⟩ := mem_filter.mp h
+    refine Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primesLE (mem_product.mp hb).2,
+      ?_, (smooth_spec ha).1.1⟩
+    rw [← he]
+    exact dvd_mul_left _ _
+  have hcard : t.card ≤ k + 1 := by
+    rw [← card_image_iff.mpr hinj, ← (smooth_spec ha).1.2, ArithmeticFunction.cardFactors_apply]
+    exact (card_le_card hsub).trans (List.toFinset_card_le _)
+  calc
+    _ = ∑ _z ∈ t, w a := sum_congr rfl fun z hz ↦ congrArg w (mem_filter.mp hz).2
+    _ = (t.card : ℝ) * w a := by simp
+    _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (hw a)
+
+private noncomputable def logWeight (n : ℕ) : ℝ := 1 / (n * log n)
+
+private lemma logWeight_nonneg (n : ℕ) : 0 ≤ logWeight n :=
+  div_nonneg zero_le_one (mul_nonneg (Nat.cast_nonneg _) (log_natCast_nonneg _))
+
+/-- The loss from replacing `log n` by `log (n * p)` costs at most eight units of
+prime reciprocal mass, independently of the number of factors of `n`. -/
+private lemma insert_prime {q n : ℕ} (hq : 1 < q) (hn : q ≤ n) :
+    (primeMass q - 8) * logWeight n ≤ ∑ p ∈ q.primesLE, logWeight (n * p) := by
+  have hn' : (1 : ℝ) < n := by exact_mod_cast hq.trans_le hn
+  have hl := log_pos hn'
+  have hn₀ : (0 : ℝ) < n := by linarith
+  have hs : (∑ p ∈ q.primesLE, log p / p) / log n ≤ 8 := by
+    rw [div_le_iff₀ hl]
+    exact (Nat.sum_primesLE_log_div_le q).trans (by gcongr)
+  calc
+    _ ≤ (primeMass q - (∑ p ∈ q.primesLE, log p / p) / log n) * logWeight n :=
+      mul_le_mul_of_nonneg_right (by linarith) (logWeight_nonneg _)
+    _ = ∑ p ∈ q.primesLE, (1 / (p : ℝ) - log p / p / log n) * logWeight n := by
+      rw [← sum_mul, sum_sub_distrib, div_eq_mul_inv _ (log n), sum_mul]
+      simp only [primeMass, div_eq_mul_inv]
+    _ ≤ _ := by
+      refine sum_le_sum fun p hp ↦ ?_
+      have hp₀ : (0 : ℝ) < p := by exact_mod_cast (Nat.prime_of_mem_primesLE hp).pos
+      have hp₁ := log_natCast_nonneg p
+      simp only [logWeight, Nat.cast_mul, log_mul hn₀.ne' hp₀.ne']
+      field_simp
+      nlinarith [sq_nonneg (log p)]
+
+private lemma smooth_weight {q : ℕ} (hq : q.Prime) {x : ℝ}
+    (hx : 0 ≤ x) (hbound : x ≤ primeMass q - 8) (k : ℕ) :
+    x ^ k * logWeight q ≤ k.factorial * ∑ a ∈ smoothProducts q k, logWeight (a * q) := by
+  induction k with
+  | zero => simp [smoothProducts]
+  | succ k ih =>
+    rw [pow_succ', mul_assoc, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ]
+    calc
+      _ ≤ x * (k.factorial * ∑ a ∈ smoothProducts q k, logWeight (a * q)) := by gcongr
+      _ = k.factorial * ∑ a ∈ smoothProducts q k, x * logWeight (a * q) := by
+        rw [← mul_sum, mul_left_comm]
+      _ ≤ k.factorial * ∑ a ∈ smoothProducts q k, ∑ p ∈ q.primesLE,
+          logWeight (a * p * q) := by
+        refine mul_le_mul_of_nonneg_left (sum_le_sum fun a ha ↦ ?_) (by positivity)
+        have ha₁ := Nat.pos_of_ne_zero (smooth_spec ha).1.1
+        refine (mul_le_mul_of_nonneg_right hbound (logWeight_nonneg _)).trans
+          ((insert_prime hq.one_lt (Nat.le_mul_of_pos_left q ha₁)).trans ?_)
+        exact le_of_eq (sum_congr rfl fun p _ ↦ by rw [mul_right_comm])
+      _ ≤ _ := by
+        rw [mul_comm (k + 1 : ℝ), mul_assoc]
+        exact mul_le_mul_of_nonneg_left (smooth_step q k (fun a ↦ logWeight (a * q))
+          (fun _ ↦ logWeight_nonneg _)) (by positivity)
+
+/-! ### Passage to the enumerated sequence -/
+
+/-- Landau's lower bound at the enumerated value. First get `enum j i ≤ i ^ 2` to
+compare the two logarithms without losing a power of the iterated logarithm. -/
+private lemma enum_estimate {j : ℕ} (hj : 1 ≤ j) :
+    ∃ B : ℝ, 0 < B ∧ ∀ᶠ i : ℕ in atTop,
+      log (log i) ^ (j - 1) * logWeight i ≤ B * (1 / (enum j i : ℝ)) := by
+  obtain ⟨C, hC, h⟩ := (landau_almostPrimeCounting_isEquivalent j hj).symm.isBigO.exists_pos
+  let A : ℝ := C * (j - 1).factorial
+  have hA : 0 < A := by dsimp [A]; positivity
+  have he := enum_strictMono hj
+  have ht := tendsto_natCast_atTop_atTop (R := ℝ)
+  have ho := isLittleO_log_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 2)
+  refine ⟨2 * A, by positivity, ?_⟩
+  filter_upwards [he.tendsto_atTop.eventually h.bound,
+    (ht.comp he.tendsto_atTop).eventually (ho.bound (inv_pos.mpr hA)),
+    (tendsto_log_atTop.comp (tendsto_log_atTop.comp ht)).eventually_ge_atTop 1,
+    eventually_ge_atTop 2] with i hi hsmall hi₁ hi₂
+  let n : ℝ := enum j i
+  have hni : (i : ℝ) ≤ n := Nat.cast_le.mpr (he.id_le i)
+  have hi' : (1 : ℝ) < i := by exact_mod_cast (by omega : 1 < i)
+  have hli := log_pos hi'
+  have hn : 0 < n := by linarith
+  have hln := log_pos (hi'.trans_le hni)
+  change 1 ≤ log (log i) at hi₁
+  have hll : log (log i) ≤ log (log n) := by gcongr
+  have hll' := hi₁.trans hll
+  have hmain : n * log (log n) ^ (j - 1) ≤ i * (A * log n) := by
+    rw [count_enum hj, Real.norm_of_nonneg (Nat.cast_nonneg _)] at hi
+    have hden : 0 < ((j - 1).factorial : ℝ) * log n := by positivity
+    rw [show (i : ℝ) * (A * log n) = C * i * ((j - 1).factorial * log n) by dsimp [A]; ring,
+      ← div_le_iff₀ hden]
+    exact (le_abs_self _).trans hi
+  have hs : A * log n ≤ √n := by
+    change ‖log n‖ ≤ A⁻¹ * ‖n ^ (1 / 2 : ℝ)‖ at hsmall
+    rw [← sqrt_eq_rpow, Real.norm_of_nonneg hln.le, Real.norm_of_nonneg (sqrt_nonneg _),
+      ← div_eq_inv_mul, le_div_iff₀ hA, mul_comm] at hsmall
+    exact hsmall
+  have hsqrt : √n ≤ i := by
+    apply le_of_mul_le_mul_right _ (sqrt_pos.mpr hn)
+    rw [mul_self_sqrt hn.le]
+    exact (le_mul_of_one_le_right hn.le (one_le_pow₀ hll')).trans
+      (hmain.trans (mul_le_mul_of_nonneg_left hs (Nat.cast_nonneg _)))
+  have hlog : log n ≤ 2 * log i := by
+    have hl := log_le_log (sqrt_pos.mpr hn) hsqrt
+    rw [log_sqrt hn.le] at hl
+    linarith
+  change _ ≤ 2 * A * (1 / n)
+  rw [logWeight]
+  have hi₀ : (0 : ℝ) < i := by linarith
+  field_simp
+  calc
+    _ ≤ n * log (log n) ^ (j - 1) := by
+      rw [mul_comm n]
+      exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (zero_le_one.trans hi₁) hll _) hn.le
+    _ ≤ i * (A * log n) := hmain
+    _ ≤ i * (A * (2 * log i)) := by gcongr
+    _ = _ := by ring
+
+private lemma largest_prime_le {q k a p : ℕ} (ha : a ∈ smoothProducts q k)
+    (hq : q.Prime) (hp : p.Prime) (hd : p ∣ a * q) : p ≤ q := by
+  rcases hp.dvd_mul.mp hd with h | h
+  · exact (smooth_spec ha).2 p hp h
+  · exact Nat.le_of_dvd hq.pos h
+
+/-- Products belonging to different largest primes are disjoint. Within each block,
+the strict monotonicity of the one-based enumeration preserves distinct indices. -/
+private lemma blocks_le_tsum {j : ℕ} (hj : 1 ≤ j) (k : ℕ) (Q : Finset ℕ)
+    (hQ : ∀ q ∈ Q, q.Prime) :
+    ∑ q ∈ Q, ∑ a ∈ smoothProducts q k, (1 : ℝ) / enum j (a * q) ≤
+      ∑' n : almostPrimeIndexSet j [k + 1], (1 : ℝ) / n := by
+  let S := Q.sigma fun q ↦ smoothProducts q k
+  let g (z : Σ _q : ℕ, ℕ) := z.2 * z.1
+  have hg : ∀ z ∈ S, Nat.IsAlmostPrime (k + 1) (g z) := by
+    intro z hz
+    obtain ⟨hq, ha⟩ := mem_sigma.mp hz
+    exact (smooth_spec ha).1.mul (hQ _ hq).isAlmostPrime_one
+  have hinj : Set.InjOn g (↑S : Set (Σ _q : ℕ, ℕ)) := by
+    rintro ⟨q, a⟩ hz ⟨p, b⟩ hw (he : a * q = b * p)
+    obtain ⟨hq, ha⟩ := mem_sigma.mp hz
+    obtain ⟨hp, hb⟩ := mem_sigma.mp hw
+    have hq' := hQ _ hq
+    have hp' := hQ _ hp
+    have heq : q = p := le_antisymm
+      (largest_prime_le hb hp' hq' (he ▸ dvd_mul_left q a))
+      (largest_prime_le ha hq' hp' (he.symm ▸ dvd_mul_left p b))
+    subst p
+    rw [Nat.mul_right_cancel hq'.pos he]
+  let e : S → almostPrimeIndexSet j [k + 1] := fun z ↦ ⟨enum j (g z), by
+    rw [cons_image (j := k + 1) (L := []) (fun _ hi ↦ Nat.pos_of_ne_zero hi.1)]
+    exact ⟨g z, hg z z.property, rfl⟩⟩
+  have hei : Function.Injective e := fun z w h ↦ Subtype.ext (hinj z.property w.property
+    ((enum_strictMono hj).injective (congrArg Subtype.val h)))
+  have hs := summable_inv_almostPrimeIndexSet (k := j) (L := [k + 1]) hj (by simp) (by simp)
+  refine le_trans ?_ (hs.sum_le_tsum (S.attach.image e) (fun _ _ ↦ by positivity))
+  rw [sum_image hei.injOn]
+  change _ ≤ ∑ z ∈ S.attach, (1 : ℝ) / enum j (g z.val)
+  rw [sum_attach S (fun z ↦ (1 : ℝ) / enum j (g z)), sum_sigma]
+
+private lemma pair_bound {j : ℕ} (hj : 1 ≤ j) :
+    ∃ c : ℝ, 0 < c ∧ ∀ k : ℕ, c * ((k + 1 : ℕ) : ℝ) ^ (j - 1) ≤
+      ∑' n : almostPrimeIndexSet j [k + 1], (1 : ℝ) / n := by
+  obtain ⟨B, hB, henum⟩ := enum_estimate hj
+  obtain ⟨D, hD⟩ := primeMass_bounds
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (hD.and (henum.and
+    (primeMass_atTop.eventually_ge_atTop (max D 8))))
+  obtain ⟨hND, hN₈⟩ := max_le_iff.mp (hN N le_rfl).2.2
+  let C := exp (1 + D + primeMass N)
+  have hC : 0 < C := exp_pos _
+  refine ⟨1 / (2 * C * B), by positivity, fun k ↦ ?_⟩
+  obtain ⟨T, -, hT⟩ := prime_moment (N := N) (D := D) (fun n hn ↦ (hN n hn).1) (k + (j - 1))
+  let Q := T.primesLE \ N.primesLE
+  have hQ (q : ℕ) (hq : q ∈ Q) := Nat.prime_of_mem_primesLE (mem_sdiff.mp hq).1
+  let F (q : ℕ) := (primeMass q - primeMass N) ^ (k + (j - 1)) * logWeight q
+  have hblock (q : ℕ) (hq : q ∈ Q) : F q ≤
+      k.factorial * B * ∑ a ∈ smoothProducts q k, (1 : ℝ) / enum j (a * q) := by
+    have hqN : N ≤ q := le_of_not_gt fun h ↦ (mem_sdiff.mp hq).2
+      (Nat.mem_primesLE.mpr ⟨h.le, hQ q hq⟩)
+    let x := primeMass q - primeMass N
+    have hx : 0 ≤ x := sub_nonneg.mpr (primeMass_mono hqN)
+    have hx' : x ≤ log (log q) := by
+      dsimp only [x]; linarith [(abs_le.mp (hN q hqN).1).2]
+    calc
+      F q = x ^ (j - 1) * (x ^ k * logWeight q) := by dsimp only [F, x]; rw [pow_add]; ring
+      _ ≤ x ^ (j - 1) * (k.factorial * ∑ a ∈ smoothProducts q k, logWeight (a * q)) :=
+        mul_le_mul_of_nonneg_left (smooth_weight (hQ q hq) hx (by dsimp [x]; linarith) k)
+          (by positivity)
+      _ = k.factorial * ∑ a ∈ smoothProducts q k, x ^ (j - 1) * logWeight (a * q) := by
+        rw [← mul_sum, mul_left_comm]
+      _ ≤ _ := by
+        rw [mul_assoc, mul_sum _ _ B]
+        refine mul_le_mul_of_nonneg_left (sum_le_sum fun a ha ↦ ?_) (by positivity)
+        have hqa := Nat.le_mul_of_pos_left q (Nat.pos_of_ne_zero (smooth_spec ha).1.1)
+        have hq₀ : (0 : ℝ) < q := by exact_mod_cast (hQ q hq).pos
+        have hl := log_pos (show (1 : ℝ) < q by exact_mod_cast (hQ q hq).one_lt)
+        have hx'' : x ≤ log (log (a * q : ℕ)) := hx'.trans (by gcongr)
+        exact (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hx hx'' _) (logWeight_nonneg _)).trans
+          ((hN _ (hqN.trans hqa)).2.1)
+  have hfac : (k.factorial : ℝ) * ((k + 1 : ℕ) : ℝ) ^ (j - 1) ≤
+      (k + (j - 1)).factorial := by exact_mod_cast Nat.factorial_mul_pow_le_factorial
+  have hsum := sum_le_sum hblock
+  rw [← mul_sum] at hsum
+  have htotal := hsum.trans (mul_le_mul_of_nonneg_left (blocks_le_tsum hj k Q hQ)
+    (by positivity))
+  have h := (div_le_div_of_nonneg_right hfac (by norm_num : (0 : ℝ) ≤ 2)).trans
+    (hT.trans (mul_le_mul_of_nonneg_left htotal hC.le))
+  have hf : (0 : ℝ) < k.factorial := by positivity
+  apply le_of_mul_le_mul_left _ (show 0 < C * (k.factorial * B) by positivity)
+  rw [← mul_assoc C] at h
+  refine le_trans (le_of_eq ?_) h
+  field_simp
+
+end AlmostPrimeIndex
+
+/-- **Lower bound for reciprocal sums over almost primes of almost prime index.** A $k$-almost
+prime is a positive integer with exactly $k$ prime factors counted with multiplicity. For positive
+integers $j$ and $k$ let $N_{jk}$ be the set of $j$-almost primes whose index in the increasing
+enumeration of the $j$-almost primes (starting at $1$) is a $k$-almost prime. Fix an integer
+$j \ge 1$. There is a real constant $c > 0$ such that
+$$
+\sum_{n \in N_{jk}} \frac{1}{n} \ge c \, k^{j-1}
+$$
+for all sufficiently large $k$. Moreover, if $j \ge 2$, then $\sum_{n \in N_{jk}} 1/n \to \infty$
+as $k \to \infty$.
+
+Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
+INTEGERS 24 (2024), Article A99, Theorem 8 (`integers-2024-A99-thm-8`). -/
+public theorem tsum_inv_almostPrimeIndexSet_pair_lower_bound {j : ℕ} (hj : 1 ≤ j) :
+    (∃ c : ℝ, 0 < c ∧ ∀ᶠ k : ℕ in atTop,
+      c * (k : ℝ) ^ (j - 1) ≤ ∑' n : almostPrimeIndexSet j [k], (1 : ℝ) / n) ∧
+    (2 ≤ j → Tendsto (fun k : ℕ => ∑' n : almostPrimeIndexSet j [k], (1 : ℝ) / n) atTop atTop) := by
+  obtain ⟨c, hc, h⟩ := pair_bound hj
+  have hev : ∀ᶠ k : ℕ in atTop, c * (k : ℝ) ^ (j - 1) ≤
+      ∑' n : almostPrimeIndexSet j [k], (1 : ℝ) / n := by
+    filter_upwards [eventually_gt_atTop 0] with k hk
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
+    exact h k
+  refine ⟨⟨c, hc, hev⟩, fun hj₂ ↦ tendsto_atTop_mono' atTop hev ?_⟩
+  exact Tendsto.const_mul_atTop hc ((tendsto_pow_atTop (by omega : j - 1 ≠ 0)).comp
+    tendsto_natCast_atTop_atTop)
 
 end MetaMathlibExt

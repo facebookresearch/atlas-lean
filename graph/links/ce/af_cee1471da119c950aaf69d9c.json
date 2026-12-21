@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/pole-placement/exists-norm-exp-add-mul-le.md"}], "id": "af_cee1471da119c950aaf69d9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.exists_norm_exp_add_mul_le"}}]}

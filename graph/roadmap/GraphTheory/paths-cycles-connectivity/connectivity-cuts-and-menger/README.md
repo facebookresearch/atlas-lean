@@ -12,3 +12,4 @@ Vertex and edge connectivity, bridges, minimum cuts and their cactus representat
 - [Linkages, separators and weak Menger duality](linkage-separator/README.md)
 - [Splicing paths in the proof of Menger's theorem](menger-splice/README.md)
 - [A connected graph has at most $n - 1$ bridges](ncard-is-bridge-add-one-le.md)
+- [Sparse connectivity certificates from unions of forests](forest-union-certificate/README.md)

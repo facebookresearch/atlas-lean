@@ -18,7 +18,6 @@ Applied Mathematics 38 (1980), 364-372, doi:10.1137/0138030.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MatrixDominationDefs
 
@@ -41,24 +40,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states membership in `Cslib.Complexity.NP`. The reduction from SAT,
+`satDec_polyManyOneRed_matrixDomination`, is proved in
+`CSLibExt.Complexity.NPComplete.MatrixDominationHardness`.
 -/
 
 /-- **MATRIX DOMINATION belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem_wanted matrixDomination_mem_NP :
     matrixDominationDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MATRIX DOMINATION.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Yannakakis and Gavril (1980) (abstract), who prove EDGE
-DOMINATING SET NP-complete for bipartite graphs of maximum degree 3; MATRIX DOMINATION is that
-problem on the biadjacency matrix (derived). -/
-public theorem_wanted satDec_polyManyOneRed_matrixDomination :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec matrixDominationDec
 
 end MetaMathlibExt.Complexity.NPComplete.MatrixDomination

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/frobenius-density/deg-one-count-of-not-prime.md"}], "id": "af_8da64cb0ae00334f5b1743a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FrobeniusDensity.degOneCount_of_not_prime"}}]}

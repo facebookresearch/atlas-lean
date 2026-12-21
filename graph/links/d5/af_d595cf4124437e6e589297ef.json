@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/full-conformal-prediction/measure-mem-full-conformal-set-le.md"}], "id": "af_d595cf4124437e6e589297ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FullConformal.measure_mem_fullConformalSet_le"}}]}

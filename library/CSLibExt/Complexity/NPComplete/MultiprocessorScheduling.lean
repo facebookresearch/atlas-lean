@@ -10,8 +10,8 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MultiprocessorSchedulingDefs
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Karp.BinPacking
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.BinPacking
 import CSLibExt.Computability.Complexity.Karp.EqualCardinalityPartition
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -274,9 +274,10 @@ private theorem exists_assign_of_sum_eq :
     · rw [ite_eq_right hk, zero_add]
       simp only [B', Function.update_of_ne (Ne.symm hk)]
 
--- An assignment whose loads are at most `D` and a packing into `m` bins of capacity `D` give
--- each other.
-private theorem exists_load_le_iff (ls : List ℕ) {m : ℕ} (D : ℕ) :
+/-- **Bin packing by assignment of positions.** A list of natural numbers fits into `m` bins
+of capacity `D` if and only if each position can be assigned to a bin so that the entries assigned
+to each bin sum to at most `D`. Empty bins are allowed. -/
+public theorem exists_load_le_iff (ls : List ℕ) {m : ℕ} (D : ℕ) :
     (∃ c : Fin ls.length → Fin m, ∀ k,
         ∑ t ∈ Finset.univ.filter (fun t => c t = k), ls.get t ≤ D) ↔
       BinPackingFeasible (ls, D, m) := by

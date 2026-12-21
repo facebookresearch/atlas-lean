@@ -23,3 +23,5 @@ Graphs drawn in the plane and on the square lattice, crossing numbers, Euler's f
 - [Hamiltonian cycle in a cubic bipartite three-connected planar graph](barnette-hamiltonian-cycle.md)
 - [Exponential average degree forces a complete minor](mader-clique-minor-of-average-degree.md)
 - [Polygonal drawings and crossing numbers](polygonal-drawing/README.md)
+- [The Harary–Hill conjecture for good drawings](harary-hill-crossing-number/README.md)
+- [The Harary–Hill lower bound for good drawings of complete graphs](hill-conjecture-for-complete-graph-crossing-numb/README.md)

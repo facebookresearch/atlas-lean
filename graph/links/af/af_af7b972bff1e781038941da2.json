@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/ring-equiv-tensor/restrict-scalars-monoidal-of-ring-equiv.md"}], "id": "af_af7b972bff1e781038941da2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.restrictScalarsMonoidalOfRingEquiv"}}]}

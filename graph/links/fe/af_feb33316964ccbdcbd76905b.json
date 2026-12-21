@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/root-graft-at.md"}], "id": "af_feb33316964ccbdcbd76905b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.root_graftAt"}}]}

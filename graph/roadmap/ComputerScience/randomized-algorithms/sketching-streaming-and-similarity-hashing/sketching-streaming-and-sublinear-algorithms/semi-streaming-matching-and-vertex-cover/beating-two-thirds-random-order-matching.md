@@ -23,7 +23,7 @@ Run Bernstein's algorithm, which builds in the first $o(1)$ fraction of the stre
 
 - [Bernstein's (2/3 - eps)-approximate matching in random-order semi-streams](random-order-streaming-two-thirds-matching.md)
 - [Every graph contains a (beta, beta^-)-EDCS, and it has O(n beta) edges](../../../../graph-algorithms/spanning-trees-flows-matchings/almost-linear-flows-cuts-and-dynamic-matching/dynamic-matching-against-adaptive-adversaries/edcs-existence-and-sparsity.md)
-- [Augmenting path](../../../../../GraphTheory/matchings-and-flows/berge-s-lemma/is-augmenting-walk.md)
+- [Augmenting path](../../../../../GraphTheory/matchings-and-flows/maximum-matchings-blossoms-and-gallai-edmonds/berge-s-lemma/is-augmenting-walk.md)
 
 ## Sources
 

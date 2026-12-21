@@ -18,7 +18,7 @@ graphs is defined by finitely many forbidden minors.
 [Kneser–Lovász theorem](graph-coloring/part-01/kneser-graphs/README.md) that the Kneser graph $K(n, k)$ has chromatic
 number $n - 2k + 2$, and the weak perfect graph theorem.
 [Algebraic graph theory](algebraic-graph-theory/README.md) has
-[Kirchhoff's matrix-tree theorem](algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/README.md), and the
+[Kirchhoff's matrix-tree theorem](algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/README.md), and the
 pentagon has [Shannon capacity](graph-invariants-and-labelings/shannon-capacity-of-a-graph/README.md) $\sqrt{5}$.
 [Matchings and flows](matchings-and-flows/README.md) has the existence of stable matchings in the
 [stable marriage problem](matchings-and-flows/stable-marriage-problem/README.md), Kőnig's theorem and the
@@ -41,5 +41,4 @@ cycles, and [Fleischner's theorem](paths-cycles-connectivity/fleischner-s-theore
 - [Graph families and operations](graph-families-and-operations/README.md)
 - [Random graphs and graph limits](random-graphs/README.md)
 - [Social and complex networks](social-networks/README.md)
-- [Unsorted yet](not-yet-classified/README.md)
 - [Graphs, subgraphs and homomorphisms](graphs-subgraphs-homomorphisms/README.md)

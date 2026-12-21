@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/galois-categories/finite-tale-maps-through-a-prescribed-separable/alg-hom-mem-separable-closure.md"}], "id": "af_fe2d5a33965a1a6a61c77cee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.FiniteEtale.algHom_mem_separableClosure"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/local-distributed-algorithms/inv-le-uniform-on-smallest.md"}], "id": "af_9fd60053c58aa18a7c127f3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.LubyMIS.inv_le_uniformOn_smallest"}}]}
