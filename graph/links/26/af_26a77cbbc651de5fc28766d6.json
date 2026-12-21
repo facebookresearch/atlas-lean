@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/lie-rinehart-algebras/is-zero-h1-iff.md"}], "id": "af_26a77cbbc651de5fc28766d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LieRinehartAlgebra.Equiv.isZero_h1_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/fisher-s-decomposition-of-genetic-variance/cov-full-sibs-multi-eq.md"}], "id": "af_97a8e8c24c7b6a711e7a3718", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.FisherMultilocus.covFullSibsMulti_eq"}}]}

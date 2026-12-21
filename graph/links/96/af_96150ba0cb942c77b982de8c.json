@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/encoding-converters-for-the-cook-levin-reduction/stk.md"}], "id": "af_96150ba0cb942c77b982de8c", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.ToCanonical.Stk"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/unbounded-fan-in-circuits/eval-to-circuit.md"}], "id": "af_ccc99f6240ece500317d4c2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.eval_toCircuit"}}]}

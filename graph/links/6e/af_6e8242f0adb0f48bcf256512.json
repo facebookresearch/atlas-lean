@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/mem-carrier.md"}], "id": "af_6e8242f0adb0f48bcf256512", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DyadicCellLocalization.Cell.mem_carrier"}}]}

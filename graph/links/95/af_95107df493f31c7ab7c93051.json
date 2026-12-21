@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/the-weak-rank-principle/eval-rank-system.md"}], "id": "af_95107df493f31c7ab7c93051", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.WeakRank.eval_rankSystem"}}]}

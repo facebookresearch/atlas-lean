@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/left-mul-vec-step.md"}], "id": "af_7ff959712d329d76f53ed535", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.Splitting.left_mulVec_step"}}]}

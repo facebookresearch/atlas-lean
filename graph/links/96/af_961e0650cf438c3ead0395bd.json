@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cauchy-step-lengths/discrete-topology-iff-cauchy-steps-event.md"}], "id": "af_961e0650cf438c3ead0395bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Metric.discreteTopology_iff_cauchy_steps_eventually_nonincreasing"}}]}

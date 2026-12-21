@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generative-classifiers/naive-bayes-classifiers/posterior-true-eq-sigmoid.md"}], "id": "af_2307d29320b0af72b0039194", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.NaiveBayes.Params.posterior_true_eq_sigmoid"}}]}

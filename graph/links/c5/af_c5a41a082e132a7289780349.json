@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/gluing-objects-along-subobjects/types-quotient-chart.md"}], "id": "af_c5a41a082e132a7289780349", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.GlueData.typesQuotientChart"}}]}

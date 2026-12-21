@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/capacity-of-catalan-words/word-capacity-eq-zero-iff.md"}], "id": "af_b0312ef4b8cac62f484dd8ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.wordCapacity_eq_zero_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/signal-processing/fixed-point-fir-filters/error-bound-for-a-fixed-point-fir-filter.md"}], "id": "af_f34a433cfdd0fe53709c6318", "object": [{"location": {"declaration": "CSLibExt.Algorithms.Numerical.FixedPointFIR.fixed_point_fir_error_bound"}}]}

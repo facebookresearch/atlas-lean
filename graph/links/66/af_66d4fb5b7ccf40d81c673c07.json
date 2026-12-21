@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/synchronous-maximum-propagation/max-step-iterate-eq-sup.md"}], "id": "af_66d4fb5b7ccf40d81c673c07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.MaxPropagation.maxStep_iterate_eq_sup"}}]}

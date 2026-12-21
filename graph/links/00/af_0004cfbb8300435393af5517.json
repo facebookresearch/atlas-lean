@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/mcdiarmid-s-inequality/has-subgaussian-mgf-sub-integral-of-boun.md"}], "id": "af_0004cfbb8300435393af5517", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hasSubgaussianMGF_sub_integral_of_bounded_differences"}}]}

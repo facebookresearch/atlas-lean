@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/repetitions-in-words/repeats-and-reconstruction-from-reads/has-distinct-factors.md"}], "id": "af_8c5168e3ec211d17ed54333e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ShotgunReads.HasDistinctFactors"}}]}
