@@ -18,6 +18,7 @@ and $m'(t)=-2\|(H-m(t)I)w_t\|^2$ for $t>0$. The direction of the heat flow has t
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Heat evolution for a nonpositive self-adjoint operator](spectral-heat-evolution.md)
 - [Weak convergence gives convergence under every functional](../../../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/forall-tendsto-of-tendsto-weak-space.md)
+- [Positive mass in every neighbourhood](../../../../../MeasureTheory/measures/regular-measures/support-membership-by-positive-mass-in-every-nei/positive-mass-in-every-neighbourhood.md)
 
 ## Proof depends on
 
