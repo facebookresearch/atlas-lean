@@ -18,14 +18,23 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace OnoPeriods
 open Polynomial Finset
+/-- The index type of the three primes $23,47,71$. -/
 public abbrev I := Fin 3
+/-- The three primes: `p 0 = 23`, `p 1 = 47`, `p 2 = 71`. -/
 public def p : I → ℕ := ![23,47,71]
+/-- Each `p i` is prime. -/
 public instance primeFact (i : I) : Fact (p i).Prime := ⟨(by decide +kernel : ∀ i:I,(p i).Prime) i⟩
+/-- The residues modulo `p i`, the field $\mathbb F_{p_i}$. -/
 public abbrev R (i : I) := ZMod (p i)
+/-- Half of $p_i-1$, the number of nonzero squares modulo $p_i$. -/
 public def half (i : I) := (p i-1)/2
+/-- The nonzero squares modulo `p i`. -/
 public def residues (i : I) := (Finset.univ.erase (0 : R i)).image (fun a:R i => a^2)
+/-- `set i false` is the set of nonzero squares modulo `p i`, and `set i true` the set of
+nonsquares (the nonzero residues that are not squares). -/
 public def set (i : I) (bar : Bool) :=
   if bar then (Finset.univ.erase 0) \ residues i else residues i
+/-- `ch i z a` is $z^a$, with the residue $a$ represented by its value in $[0,p_i)$. -/
 public def ch (i : I) (z : ℂ) (a : R i) := z^a.val
 private lemma addC (i : I) (z : ℂ) (h : IsPrimitiveRoot z (p i)) (a b : R i) : ch i z
     (a+b)=ch i z a*ch i z b := by
@@ -48,6 +57,8 @@ private lemma allSum (i : I) (z : ℂ) (h : IsPrimitiveRoot z (p i)) : ∑ t:R i
   fin_cases i <;> exact e
 private def ind (i : I) (t : R i) : ℤ := if t∈residues i then 1 else 0
 private noncomputable def ev (i : I) (z : ℂ) (v : R i → ℤ) := ∑ t:R i,(v t:ℂ)*ch i z t
+/-- The quadratic period $\theta=\sum_{r}z^r$, the sum over the nonzero squares $r$ modulo
+`p i`. -/
 public noncomputable def theta (i : I) (z : ℂ) := ∑ t∈residues i,ch i z t
 private lemma lin (i : I) (z : ℂ) (x y : ℤ) : ev i z (fun t => (if t=0 then x else 0)+y*ind i
     t)=(x:ℂ)+y*theta i z := by
@@ -61,6 +72,7 @@ private lemma shift (i : I) (z : ℂ) (h : IsPrimitiveRoot z (p i)) (v : R i →
 private lemma unif (i : I) (z : ℂ) (h : IsPrimitiveRoot z (p i)) (v : R i → ℤ) (hv : ∀ t,
     v t = v 0) : ev i z v=0 := by
   unfold ev; simp_rw [hv]; rw [←Finset.mul_sum,allSum _ _ h,mul_zero]
+/-- The constant $(p_i+1)/4$ of the quadratic equation satisfied by `theta`. -/
 public def c (i : I) := (p i+1)/4
 private lemma thetaEq (i : I) (z : ℂ)
     (h : IsPrimitiveRoot z (p i)) : theta i z^2+theta i z+c i=0 := by
@@ -88,11 +100,18 @@ private def row71 : Array (ℤ×ℤ) := #[(1,0),(1,1),(-8,1),(-14,-2),(-5,-5),(1
     (-40,9),(-52,2),(-47,-3),(-38,-6),(-26,-8),(-12,-8),(-5,-7),(-2,-7),(4,-8),(18,-8),
     (32,-6),(44,-3),(54,2),(49,9),(21,13),(-11,11),(-27,6),(-31,2),(-30,-2),(-18,-5),
     (0,-5),(12,-2),(9,1),(0,1),(-1,0)]
+/-- The table of coordinate pairs $(x_j,y_j)$ of the coefficients on $1,\theta$, for
+$j\le$ `half i` (zero beyond the table). -/
 public def coeffs (i : I) (j : ℕ) := ((![row23,row47,row71]:I → Array (ℤ×ℤ)) i).getD j (0,0)
 private def xy (i : I) (bar : Bool) (j : ℕ) := let (x,y):=coeffs i j
   if bar then (x-y,-y) else (x,y)
+/-- The candidate polynomial $\sum_{j\le h}(x_j+y_j\theta)X^j$, with $h$ = `half i` and
+$(x_j,y_j)$ from `coeffs`; for `bar = true` the pair is replaced by its conjugate
+$(x_j-y_j,-y_j)$, the image under $\theta\mapsto-1-\theta$. -/
 public noncomputable def candidate (i : I) (z : ℂ) (bar : Bool) : ℂ[X] := ∑ j∈range (half i+1),
   C (((xy i bar j).1:ℂ)+(xy i bar j).2*theta i z)*X^j
+/-- The product $\prod_r(1-z^{-r}X)$ over `set i bar`: the nonzero squares for
+`bar = false` and the nonsquares for `bar = true`. -/
 public noncomputable def factor
     (i : I) (z : ℂ) (bar : Bool) : ℂ[X] := ∏ r∈set i bar,(1-C (ch i z (-r))*X)
 private def vbase (i : I) (b : Bool) (j : ℕ) (t : R i) := (if t=0 then (xy i b j).1 else 0)+(xy i b
@@ -220,6 +239,7 @@ private lemma norm (i : I) (z : ℂ) (h : IsPrimitiveRoot z (p i)) : factor i z 
     · have L : p i-1<p i := by have := (Fact.out : (p i).Prime).pos; omega
       apply lt_of_le_of_lt (natDegree_sum_le_of_forall_le _ _ ?_) L
       intro j hj; simp only [natDegree_X_pow]; have:=mem_range.mp hj; omega
+/-- The maximal absolute coordinates `4`, `19`, `54` of the three tables. -/
 public def height : I → ℕ := ![4,19,54]
 end OnoPeriods
 open OnoPeriods Polynomial
