@@ -25,8 +25,9 @@ place. The possible increments of its two support counts are $a,b$. Crossing the
 opponent on a ballot also crosses its nearer opponent and costs two swaps altogether.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, §13.5, p. 220, defines pairwise victory.
-This restricted adjacent-promotion model is defined here. -/
+authors' 13 December 2016 edition, §13.5, p. 220, gives the pairwise winner criterion; the
+Chapter 13 notes, p. 229, describe Dodgson's rule, which counts adjacent transpositions within
+ballots. -/
 def Feasible (u v x y a b : ℕ) := ∃ s t i j k l : ℕ,
   s ≤ u ∧ t ≤ v ∧ i ≤ x ∧ j ≤ i ∧ k ≤ y ∧ l ≤ k ∧ a=s + i + l ∧ b=t + j + k
 
@@ -56,7 +57,8 @@ In particular the individual deficits alone need not sum to the correct cost. Th
 is forced by ballots that put the needed opponent two positions above the target.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, §13.5, p. 220, describes pairwise contests.
+authors' 13 December 2016 edition, §13.5, p. 220, describes pairwise contests; the Chapter 13
+notes, p. 229, describe Dodgson's rule, which counts adjacent transpositions within ballots.
 The quota cost and attaining increments are proved here. -/
 theorem minimum_cost (u v x y a b : ℕ) (ha : a ≤ u + x + y) (hb : b ≤ v + x + y) :
     let A := max a (b - (v + y)); let B := max b (a - (u + x))
