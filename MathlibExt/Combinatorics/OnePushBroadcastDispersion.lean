@@ -27,8 +27,10 @@ namespace MathlibExt.Combinatorics.OnePushBroadcastDispersion
 open Finset
 variable {I B : Type*} [Fintype I] [DecidableEq I] [Fintype B] [DecidableEq B]
 
-/-- **One-round independent sender mass.** Each sender reaches exactly one target,
-with an individual finite address distribution. Distinct senders choose independently.
+/-- **One-round independent sender mass.** For an assignment $x$ of one target to each sender,
+`mass p x` is the product $\prod_i p_i(x_i)$. When each $p_i$ is nonnegative and sums to one, as
+`misses` assumes, it is the probability of $x$ when the senders choose their targets independently,
+sender $i$ according to $p_i$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1.1, Definition 4.3 and random neighbor choices, p. 82. Vadhan considers random choices of
