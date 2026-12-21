@@ -14,9 +14,10 @@ import Mathlib.Tactic
 /-!
 # When another independent trial cannot improve a binary decision
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, pp. 22–23. Vadhan describes using repeated trials for error reduction. The exact absence
-of gain at certain horizons for unequal bit laws is established here.
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*, Vol. 7,
+Nos. 1–3 (2011), 1–336, §2.2.3, pp. 22–23. Vadhan describes using repeated trials for error
+reduction. The exact absence of gain at certain horizons for unequal bit laws is established here.
 -/
 
 @[expose] public section
@@ -30,9 +31,11 @@ $q$; the other hypothesis weights a success by the additional factor $e^a$ and a
 failure by $e^{-b}$. When those two new masses sum to one, this recursion gives the
 optimal error mass in reference-law units: at a leaf, choose the heavier hypothesis.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, pp. 22–23. Vadhan studies amplification by independent trials. This likelihood recursion
-allows the two outcomes to contribute different amounts of evidence. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §2.2.3, pp. 22–23. Vadhan studies amplification by independent
+trials. This likelihood recursion allows the two outcomes to contribute different amounts of
+evidence. -/
 noncomputable def error (a b : ℕ) (q : ℝ) : ℕ → ℤ → ℝ
   | 0, z => min 1 (exp (z : ℝ))
   | n+1, z => q * error a b q n (z+a) + (1-q) * error a b q n (z-b)
@@ -110,9 +113,11 @@ trials, one more leaves optimal error unchanged exactly if $a+b$ divides $(n+1)b
 at every other horizon the optimal error is strictly smaller. Neither hypothesis is
 deterministic, and the result uses no majority rule.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, pp. 22–23. Vadhan motivates replication as error reduction. The silent horizons below
-concern the exact Bayes test of these asymmetric simple hypotheses. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §2.2.3, pp. 22–23. Vadhan motivates replication as error
+reduction. The silent horizons below concern the exact Bayes test of these asymmetric simple
+hypotheses. -/
 theorem silent (a b n : ℕ) (ha : 0 < a) (hb : 0 < b) (asym : a ≠ b) :
     let U := exp (a:ℝ); let V := exp (-(b:ℝ)); let q := (1-V)/(U-V)
     0<q ∧ q<1 ∧ q*U+(1-q)*V=1 ∧
