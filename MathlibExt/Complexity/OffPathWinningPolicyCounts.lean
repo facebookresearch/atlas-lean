@@ -78,7 +78,7 @@ def stats : Game → Nat × Nat × Bool
 
 /-- **The winning-policy count includes every off-path choice and is positive exactly at truth.**
 The number returned by the recursion is the actual cardinality of the subtype of full
-winning policies. In particular, existence alone does not determine its multiplicity.
+winning policies.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §4.3, TQBF recursion and perfect-information strategies, pp. 81–83,
