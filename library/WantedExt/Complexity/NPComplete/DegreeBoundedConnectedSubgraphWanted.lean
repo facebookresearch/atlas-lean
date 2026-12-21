@@ -25,6 +25,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.DegreeBoundedConnectedSubgraphDefs
+public import CSLibExt.Complexity.NPComplete.DegreeBoundedConnectedSubgraphSatDecPolyManyOneRedDegreeBoundedConnectedSubgraph
 
 @[expose] public section
 
@@ -55,14 +56,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 certificate checkable in polynomial time. -/
 public theorem_wanted degreeBoundedConnectedSubgraph_mem_NP :
     degreeBoundedConnectedSubgraphDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to DEGREE-BOUNDED CONNECTED SUBGRAPH.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT26]; Yannakakis (1978),
-Theorem 9; Yannakakis (1981). -/
-public theorem_wanted satDec_polyManyOneRed_degreeBoundedConnectedSubgraph :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec degreeBoundedConnectedSubgraphDec
 
 end MetaMathlibExt.Complexity.NPComplete.DegreeBoundedConnectedSubgraph
