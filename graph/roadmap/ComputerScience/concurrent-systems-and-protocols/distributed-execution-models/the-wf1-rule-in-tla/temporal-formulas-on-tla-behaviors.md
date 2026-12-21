@@ -13,6 +13,10 @@ The notation $\Diamond\langle A\rangle_v$ abbreviates $\neg\Box[\neg A]_v$: some
 - [Actions in TLA](actions-in-tla.md)
 - [Subscripted actions in TLA](subscripted-actions-in-tla.md)
 
+## Proof depends on
+
+None.
+
 ## Related topics
 
 - [Satisfaction at a position of a run](../../../../Logic/temporal-logic/linear-temporal-logic/satisfies-at-2.md)

@@ -17,6 +17,10 @@ It requires infinitely many $A$ steps that change $v$ if, from some index onward
 - [Enabledness of a TLA action](enabledness-of-a-tla-action.md)
 - [Temporal formulas on TLA behaviors](temporal-formulas-on-tla-behaviors.md)
 
+## Proof depends on
+
+None.
+
 ## Related topics
 
 - [Weak and strong fairness](../weak-and-strong-fairness.md)

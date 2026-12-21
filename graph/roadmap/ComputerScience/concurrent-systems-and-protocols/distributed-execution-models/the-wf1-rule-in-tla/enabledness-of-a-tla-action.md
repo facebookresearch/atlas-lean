@@ -12,6 +12,10 @@ The target $t$ ranges over the entire state space $\mathrm{St}$.
 
 - [Actions in TLA](actions-in-tla.md)
 
+## Proof depends on
+
+None.
+
 ## Related topics
 
 - [Action Class Enabled](../action-class-enabled.md)

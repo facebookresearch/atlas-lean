@@ -27,6 +27,10 @@ The rule is sound: if the first two implications hold on all pairs of states and
 - [Leads-to in TLA](leads-to-in-tla.md)
 - [Weak fairness in TLA](weak-fairness-in-tla.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - L. Lamport, [*The Temporal Logic of Actions*](https://lamport.azurewebsites.net/pubs/lamport-actions.pdf), author's copy accepted by ACM TOPLAS in December 1993, §§2.5–2.6 and 3.3 for validity, §5.6, Figure 5, p. 17, for WF1 and p. 18 for its soundness argument.

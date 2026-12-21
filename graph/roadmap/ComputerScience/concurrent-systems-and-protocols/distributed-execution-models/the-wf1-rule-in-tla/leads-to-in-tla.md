@@ -12,6 +12,10 @@ On a behavior, each index $i$ satisfying $F$ must have an index $j\ge i$ satisfy
 
 - [Temporal formulas on TLA behaviors](temporal-formulas-on-tla-behaviors.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - L. Lamport, [*The Temporal Logic of Actions*](https://lamport.azurewebsites.net/pubs/lamport-actions.pdf), author's copy accepted by ACM TOPLAS in December 1993, §3.2.3 and §5.6, Figure 4.
