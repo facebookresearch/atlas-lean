@@ -58,14 +58,12 @@ theorem conditional (u v a : ℝ) :
     (max (u+a) v+max u (v+a))/2-(u+v+a)/2=gain a (u-v) := by
   dsimp [gain]; simp only [abs,max_def]; split_ifs <;> linarith
 
-/-- **A distinguished edge guarantees half its weight in expected improvement.**
+/-- **A distinguished edge guarantees half its weight.**
 In a finite nonnegatively weighted star, let the distinguished edge have weight $a$.
 Let $G$ be the average of `gain a (rest w c)` over all sign vectors $c$ of the other
 neighbors. Then $G$ equals half the average of the maximum of $a$ and the absolute signed
-load, and $G\ge a/2$. Read with `conditional`, $G$ is the expected gain of choosing the
-center last over an independent center when the other neighbors take fair independent sides;
-the theorem proves the averaged identity, not this link to cuts. $G$ equals $a/2$ exactly when $a$
-dominates the sum of all remaining weights. Zero weights and an empty remaining family are
+load, and $G\ge a/2$. $G$ equals $a/2$ exactly when $a$ dominates the sum of all remaining
+weights. Zero weights and an empty remaining family are
 included.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
