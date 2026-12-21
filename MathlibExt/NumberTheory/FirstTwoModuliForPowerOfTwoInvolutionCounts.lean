@@ -395,7 +395,7 @@ the dyadic factors $2,4,2^e$ with $e\ge3$ contribute one, two and four respectiv
 The sharp minima refine the existence question in the exercise.
 
 Source: The underlying problem is posed as an exercise in William Stein,
-*Elementary Number Theory: Primes, Congruences, and Secrets*,
+*Elementary Number Theory: Primes, Congruences, and Secrets*, version of January 23, 2017,
 [Exercise 2.26, p. 47](https://wstein.org/ent/ent.pdf#page=54). -/
 public theorem the_first_two_moduli_with_each_of_twelve_square_root_counts :
     (∀ j:Fin 12,0<first j ∧ first j<second j ∧ 2^(j.val+1)≤roots (first j) ∧
