@@ -31,10 +31,7 @@ variable {E : Type*} [Fintype E]
 /-- **Span of a pair of ranks.** For $g:\mathbb N\to\mathbb R$ and ranks $a,b$, the span is
 $\sum_{a\le i<b} g(i)$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, variance expansion, pp.
-68–69. The source averages observations. Here the difference between the two alternatives in a
-sampling stratum determines its quadratic risk. -/
+Source: Derived here. -/
 noncomputable def span (g : ℕ → ℝ) (a b : ℕ) := ∑ i ∈ Ico a b,g i
 
 /-- **Odd prefix cuts force the cost of adjacent pairs.** Pair up the $2n$ ranks, listing each pair
@@ -43,10 +40,7 @@ of gaps at ranks $0,2,\ldots,2n-2$, for nonnegative gaps. Indeed each even-index
 of odd size, which no perfect pairing can match entirely internally. Gap nonnegativity lets the
 square of each span pay for all such crossed gaps without double charging a squared span.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, variance expansion, pp.
-68–69. The textbook studies directly sampled oracle means. The scalar matching lower bound here
-determines the best paired sampling design for sorted values. -/
+Source: Derived here. -/
 theorem optimum (n : ℕ) (l r : E → Fin (2 * n)) (ord : ∀ e, l e < r e) (g : ℕ → ℝ)
     (pos : ∀ i, 0 ≤ g i) (cover : ∀ k : Fin (2 * n),
       (∑ e,((if l e=k then 1 else 0)+(if r e=k then 1 else 0):ℕ))=1) :
@@ -101,9 +95,9 @@ $\sum_s p(s)z(s,e)z(s,j)=[e=j]$ for all $e,j$. Then for every $d:E\to\mathbb R$,
 of $\sum_e z(s,e)d(e)$ is $0$, and the weighted sum of its square is $\sum_e d(e)^2$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, variance expansion, pp.
-68–69. Vadhan uses pairwise independence in a variance bound. Here the exact variance connects
-the matching objective to one-per-pair estimation. -/
+§3.5.4, proof of Proposition 3.28, pp. 68–69, expands a variance as a double sum whose cross
+terms vanish under pairwise independence; the identity here is that expansion for weights
+satisfying the two hypotheses. -/
 theorem risk [DecidableEq E] {S : Type*} [Fintype S] (p : S → ℝ) (z : S → E → ℝ) (d : E → ℝ)
     (center : ∀ e, (∑ s, p s * z s e) = 0)
     (orth : ∀ e j, (∑ s, p s * (z s e * z s j)) = if e = j then 1 else 0)
