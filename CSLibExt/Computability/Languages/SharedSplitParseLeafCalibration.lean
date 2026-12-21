@@ -36,9 +36,11 @@ terminal occurrences. The mass tally is local. Defined here. -/
 def mass {I : Type*} : Tree I → Rat
   | .leaf w => w | .fork _ l r => mass l+mass r
 
-/-- **Sampling follows the shared left probability at each occurrence of a fork type.**
-The incoming mass is distributed to the two ordered branches; all resulting terminal
-masses must agree with their recorded targets.
+/-- **Matching a tree with shared left coefficients.** At a fork labelled $i$ the incoming mass
+$v$ is split into the weights $v\,p_i$ and $v(1-p_i)$ on the two ordered branches, and every
+resulting terminal mass must equal its recorded target. The masses and coefficients are arbitrary
+rationals; reading this as sampling, with $p_i$ the probability of the left branch, requires a
+nonnegative incoming mass and a table with values in $[0,1]$.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, full binary parse shapes, p. 15,
@@ -47,9 +49,10 @@ binary branching. This sampling semantics is local. Defined here. -/
 def Matches {I : Type*} (p : I → Rat) (v : Rat) : Tree I → Prop
   | .leaf w => v=w | .fork i l r => Matches p (v*p i) l ∧ Matches p (v*(1-p i)) r
 
-/-- **A positive-mass occurrence contributes its observed conditional left fraction.**
-The pairs in the inventory retain their parameter names. A zero-mass subtree adds
-no constraint at its own root.
+/-- **An occurrence of nonzero total mass contributes its observed left fraction.**
+The pairs in the inventory retain their parameter names. A subtree of total mass zero adds no
+constraint at its own root. Under the nonnegativity assumption of `fit`, nonzero total mass is
+the same as positive total mass.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, full binary parse shapes, p. 15,
