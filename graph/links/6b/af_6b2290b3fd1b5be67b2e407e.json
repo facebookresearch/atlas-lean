@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/persistent-whole-entry-input-snapshot/keyed-initial.md"}], "id": "af_6b2290b3fd1b5be67b2e407e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.EntrySnapshotPermutation.keyed_initial"}}]}

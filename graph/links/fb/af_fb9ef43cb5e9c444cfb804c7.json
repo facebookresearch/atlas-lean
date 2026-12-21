@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/event-rate-nonneg.md"}], "id": "af_fb9ef43cb5e9c444cfb804c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SupercriticalPowerLawMutants.Landscape.eventRate_nonneg"}}]}

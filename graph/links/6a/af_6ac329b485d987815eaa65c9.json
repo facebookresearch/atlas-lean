@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/complements-and-transversals-of-subgroups/factor-tuple-partial-prod.md"}], "id": "af_6ac329b485d987815eaa65c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subgroup.RightTransversal.factorTuple_partialProd"}}]}

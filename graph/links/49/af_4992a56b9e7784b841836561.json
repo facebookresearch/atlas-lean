@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/random-coding-bound-and-gallager-s-exponent/exists-injective-le-two-mul.md"}], "id": "af_4992a56b9e7784b841836561", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.RandomCodingBound.exists_injective_le_two_mul"}}]}

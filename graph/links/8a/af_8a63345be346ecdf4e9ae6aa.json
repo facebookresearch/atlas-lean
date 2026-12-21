@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/discrete-key-renewal-theorem-and-the-ladder-heig/eq-sum-renewal-seq.md"}], "id": "af_8a63345be346ecdf4e9ae6aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Renewal.IsRenewalSolution.eq_sum_renewalSeq"}}]}

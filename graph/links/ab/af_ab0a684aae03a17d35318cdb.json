@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/rich-lines-and-the-szemer-di-trotter-bound/consecutive-pairs-length.md"}], "id": "af_ab0a684aae03a17d35318cdb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.SzemerediTrotter.IncidenceAlgebra.consecutivePairs_length"}}]}

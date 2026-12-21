@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/wirtinger-inequality-icc.md"}], "id": "af_18b439d9796297da25255934", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.wirtinger_inequality_Icc"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/support-enumeration/enc-matrix-map-rat-cast.md"}], "id": "af_bb156bb5e5dfd37a4724bc63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SupportSystemEncoding.encMatrix_map_ratCast"}}]}

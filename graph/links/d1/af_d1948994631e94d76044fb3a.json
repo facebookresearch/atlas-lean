@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/iterated-hamming-products/rate-product-lower.md"}], "id": "af_d1948994631e94d76044fb3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.EliasProduct.rate_product_lower"}}]}

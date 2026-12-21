@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/edge-pullback/pullback-edges-comp.md"}], "id": "af_a1b474e199165412fb02ba5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategory.pullbackEdges_σ_comp"}}]}

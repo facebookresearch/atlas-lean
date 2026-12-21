@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/mendelian-randomization/allele-score-estimate-self.md"}], "id": "af_8c1b2f6bfe839a2e7959402e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.SummarizedAlleleScore.alleleScoreEstimate_self"}}]}

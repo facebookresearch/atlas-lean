@@ -16,7 +16,7 @@ The proof has two independent parts: [COST-PARAMETRIC LINEAR PROGRAMMING belongs
 - [COST-PARAMETRIC LINEAR PROGRAMMING belongs to NP for every fixed `q > 0`](cost-parametric-linear-programming-fixed-2.md)
 - [SAT reduces to COST-PARAMETRIC LINEAR PROGRAMMING for every fixed `q > 0`](sat-dec-poly-many-one-red-cost-parametri.md)
 - [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

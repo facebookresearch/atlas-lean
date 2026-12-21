@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/markov-chain-sampling-of-rna-plane-trees/is-path.md"}], "id": "af_ce8f66e262272a4efbd74b21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.RnaGibbsRelaxationWanted.IsPath"}}]}

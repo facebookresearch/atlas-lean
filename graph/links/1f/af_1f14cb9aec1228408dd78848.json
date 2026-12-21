@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/counting-satisfying-assignments-of-a-bdd/count-models-congr.md"}], "id": "af_1f14cb9aec1228408dd78848", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.countModels_congr"}}]}

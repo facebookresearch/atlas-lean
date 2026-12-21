@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/flow-in-porous-media/single-phase-reservoir-inventory/porevolume-identified.md"}], "id": "af_743d1cb323f73917b54231e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Resource.ReservoirBalance.porevolume_identified"}}]}

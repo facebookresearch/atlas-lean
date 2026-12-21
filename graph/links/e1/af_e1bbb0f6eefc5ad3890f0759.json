@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/payoffs-in-the-two-state-offer-game/seller-trade-wealth-eq.md"}], "id": "af_e1bbb0f6eefc5ad3890f0759", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.ValueOfInformation.sellerTradeWealth_eq"}}]}

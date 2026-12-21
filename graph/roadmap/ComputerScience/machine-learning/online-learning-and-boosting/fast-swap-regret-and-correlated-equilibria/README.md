@@ -10,6 +10,7 @@
 - [Has Expected External Regret](has-expected-external-regret.md)
 - [Has Expected Swap Regret](has-expected-swap-regret.md)
 - [TreeSwap: swap regret from external regret on a tree of restarts](treeswap-algorithm.md)
+- [TreeSwap path mixture lemma, expected form](tree-swap-has-expected-swap-regret.md)
 - [Number of levels](num-levels.md)
 - [Block size](block-size.md)
 - [Horizon](horizon.md)

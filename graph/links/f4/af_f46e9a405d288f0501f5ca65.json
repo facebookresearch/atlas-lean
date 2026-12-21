@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/michaelis-constant.md"}], "id": "af_f46e9a405d288f0501f5ca65", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.MichaelisMenten.michaelisConstant"}}]}

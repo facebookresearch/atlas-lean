@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dgcategory-cyclic-bar-models/path-factors-append-last.md"}], "id": "af_371febeef3f87239f0a4c267", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DGCategoryCyclicBarModels.pathFactors_append_last"}}]}

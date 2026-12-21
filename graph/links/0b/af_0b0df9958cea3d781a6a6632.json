@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/search-schemes-for-approximate-pattern-matching/error-distributions.md"}], "id": "af_0b0df9958cea3d781a6a6632", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.SearchSchemes.errorDistributions"}}]}

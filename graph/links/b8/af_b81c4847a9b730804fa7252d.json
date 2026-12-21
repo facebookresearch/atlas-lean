@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/correlated-equilibria/is-closed-set-of-is-correlated-eq.md"}], "id": "af_b81c4847a9b730804fa7252d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CorrelatedEquilibrium.isClosed_setOf_isCorrelatedEq"}}]}
