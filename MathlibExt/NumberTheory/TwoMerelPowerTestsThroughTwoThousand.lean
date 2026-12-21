@@ -495,8 +495,16 @@ $40,19,9,5$. Both tests hold at $211,281,691,1511,1871$. At seven test $M_1,M_3$
 for being seventh powers: the counts are $37,3,5,0$. Only $M_3$ is a seventh power
 at $337,631,659,1303,1723$; at 337 the invariants are 29 and 105.
 
-Source: Frank Calegari, *Persiflage: Math Blog Posts*,
-[§93, “Schaefer and Stubley on class groups”, pp. 189–191](https://www.math.uchicago.edu/~fcale/papers/blog.pdf#page=189). -/
+Source: L. Merel, *L'accouplement de Weil entre le sous-groupe de Shimura et le sous-groupe
+cuspidal de $J_0(p)$*, J. reine angew. Math. 477 (1996), DOI 10.1515/crll.1996.477.71, §5.2,
+Corollaire 6 (also Introduction, Théorème 2, and Corollaire 1 for $q=5$), for $M_1$ and its
+$p$-th power criterion; Merel's $p$ and $q$ are $N$ and $p$ here. F. Calegari, *Persiflage: Math
+Blog Posts* (a compilation of posts 2012–2024; no version stated),
+[§93, “Schaefer and Stubley on class groups”, pp. 189–191](https://www.math.uchicago.edu/~fcale/papers/blog.pdf#page=189)
+(post of 29 October 2017), Theorems 93.2 ($p=5$) and 93.3 ($p=7$), for the higher invariants
+$M_n$, the two tests and the example $N=337$. As reported there, $M_n$ is due to Lecouturier and
+to K. Schaefer and E. Stubley, *Class groups of Kummer extensions via cup products in Galois
+cohomology*, Trans. Amer. Math. Soc. 372 (2019), no. 10, 6927–6980 (not read; unverified). -/
 public theorem fifth_and_seventh_power_tests_for_merel_invariants_through_two_thousand :
     (∀ N≤2000,eligible 5 N ↔ ∃ i,q5 i=N) ∧ (∀ N≤2000,eligible 7 N ↔ ∃ i,q7 i=N) ∧
     Function.Injective q5 ∧ Function.Injective q7 ∧
