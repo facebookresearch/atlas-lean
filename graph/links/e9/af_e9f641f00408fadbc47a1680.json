@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/indian-buffet-process/empty-columns-factor-eq.md"}], "id": "af_e9f641f00408fadbc47a1680", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.IndianBuffet.emptyColumnsFactor_eq"}}]}

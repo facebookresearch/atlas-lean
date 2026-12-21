@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/inventory-transport-and-spatial-models/singly-constrained-spatial-interaction-models/normalized-demand-nonneg.md"}], "id": "af_ce480eb04b65697eb91b1068", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UrbanDemand.normalizedDemand_nonneg"}}]}

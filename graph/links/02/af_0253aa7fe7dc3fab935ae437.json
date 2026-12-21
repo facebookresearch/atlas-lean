@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-condition-on-infinite-sequences/parity-odd-iff-not-parity-even.md"}], "id": "af_0253aa7fe7dc3fab935ae437", "object": [{"location": {"declaration": "Cslib.ωSequence.parityOdd_iff_not_parityEven"}}]}

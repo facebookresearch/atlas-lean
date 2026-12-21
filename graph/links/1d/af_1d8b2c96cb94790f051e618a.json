@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/ext-chart-at-coe-symm-apply.md"}], "id": "af_1d8b2c96cb94790f051e618a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RiemannSphere.extChartAt_coe_symm_apply"}}]}

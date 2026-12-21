@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-biochemical-dynamics/stochastic-simulation-algorithms/prefix-succ.md"}], "id": "af_8ba52b72084cf872a5fee879", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.CRNGridChoice.prefix_succ"}}]}

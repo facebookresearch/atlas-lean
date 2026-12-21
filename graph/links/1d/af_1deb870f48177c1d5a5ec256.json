@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/reciprocal-lattices-and-brillouin-zones/transpose-mul-smul-cross-columns.md"}], "id": "af_1deb870f48177c1d5a5ec256", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.transpose_mul_smul_crossColumns"}}]}

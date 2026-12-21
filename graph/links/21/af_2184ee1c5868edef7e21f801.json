@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/total-progeny-and-the-hitting-time-theorem/hitting-weight-poisson-one.md"}], "id": "af_2184ee1c5868edef7e21f801", "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.hittingWeight_poisson_one"}}]}

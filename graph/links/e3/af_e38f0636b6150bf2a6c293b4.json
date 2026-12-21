@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/conversion-aware-weak-call-by-value-safety-for-p/safety.md"}], "id": "af_e38f0636b6150bf2a6c293b4", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Typing.safety"}}]}

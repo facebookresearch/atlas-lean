@@ -20,12 +20,12 @@ Because $X(K) \subseteq X(\mathbb{A}_K)^f$, emptiness of $X(\mathbb{A}_K)^f$ (i.
 
 ## Depends on
 
-- [Torsors and first cohomology](../../../../AlgebraicGeometry/grothendieck-topologies/etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md)
+- [Torsors and first cohomology](../../../../AlgebraicGeometry/grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md)
 - [Manin's Brauer–Manin pairing and Brauer–Manin set](../brauer-manin-obstruction/brauer-manin-pairing.md)
 
 ## Proof depends on
 
-- [Torsors and first cohomology](../../../../AlgebraicGeometry/grothendieck-topologies/etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md)
+- [Torsors and first cohomology](../../../../AlgebraicGeometry/grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md)
 
 ## Sources
 

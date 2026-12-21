@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/prophet-inequalities/integral-max-le-threshold-add-excess.md"}], "id": "af_e6ed5749648c0b16d46b2da5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.integral_max_le_threshold_add_excess"}}]}

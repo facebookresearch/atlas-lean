@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/strict-concave-on-pfo-uptake.md"}], "id": "af_32e9c3add5b986ddceea0685", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.PseudoFirstOrderSorption.strictConcaveOn_pfoUptake"}}]}
