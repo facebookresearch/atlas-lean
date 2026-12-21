@@ -58,8 +58,8 @@ value at the marked point.
 
 Source: Derived here, using the covering homotopy property, Proposition 1.30, p. 60, of A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition, PDF
-dated 26 October 2022, for the null statement posed as an exercise there in §1.B, Exercise 2, p. 96.
--/
+dated 26 October 2022, for the null statement posed as an exercise there in §1.B, Exercise 2, p. 96
+(not read; unverified). -/
 public theorem null_iff_lift [ContractibleSpace E] (e : p ⁻¹' {f a}) :
     f.Nullhomotopic ↔ ∃ l : C(A, E), p.comp l = f :=
   ⟨lift_of_null p hp f a e, fun ⟨_, h⟩ ↦ lift_null p f h⟩
@@ -72,8 +72,8 @@ the map is freely nullhomotopic if and only if its induced fundamental-group map
 
 Source: Derived here, using the lifting criterion, Proposition 1.33, pp. 61–62, of A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition, PDF
-dated 26 October 2022, for the null statement posed as an exercise there in §1.B, Exercise 2, p. 96.
--/
+dated 26 October 2022, for the null statement posed as an exercise there in §1.B, Exercise 2, p. 96
+(not read; unverified). -/
 public theorem null_iff [ContractibleSpace E] [PathConnectedSpace A] [LocallyPathConnectedSpace A]
     (e : p ⁻¹' {f a}) : f.Nullhomotopic ↔ FundamentalGroup.map f a = 1 := by
   constructor
@@ -130,8 +130,8 @@ contractible universal cover and fundamental group $G$ is nullhomotopic.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition, PDF
-dated 26 October 2022, §1.B, Exercise 2, p. 96; the geometric definition of $K(G, 1)$ is on p. 87.
--/
+dated 26 October 2022, §1.B, Exercise 2, p. 96; the geometric definition of $K(G, 1)$ is on p. 87
+(not read; unverified). -/
 public theorem cw_null [ContractibleSpace E] [T2Space A] [ConnectedSpace A]
     [CWComplex (univ : Set A)] [PathConnectedSpace Y] {G : Type*} [Group G]
     (y : Y) (group : FundamentalGroup Y y ≃* G) (kill : ∀ h : FundamentalGroup A a →* G, h = 1) :
