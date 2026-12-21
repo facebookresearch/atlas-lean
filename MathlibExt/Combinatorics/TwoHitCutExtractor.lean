@@ -15,6 +15,7 @@ import Mathlib.Tactic
 # Balanced pair reports across a hidden cut
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3,
 §6.1.1, pp. 167–168. Vadhan describes independent bits with a single common unknown bias. The
 finite two-mark condition and its optimal throughput are proved here.
 -/
@@ -33,6 +34,7 @@ For a reporting rule on pairs of positions, count the pairs $i<j<k$ whose output
 the specified bit. An abstention contributes nothing.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3,
 §6.1.1, pp. 167–168. Vadhan describes unbiased bit extraction. This count for a fixed pair-report
 rule is defined here. -/
 def triangleCount (f : ℕ → ℕ → Option Bool) (k : ℕ) (b : Bool) : ℕ :=
@@ -50,6 +52,7 @@ agree; the same holds for the pairs wholly after it, counted in reverse order. A
 whole triangle balances too, the crossing pairs then balance by subtraction.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3,
 §6.1.1, pp. 167–168. Vadhan describes the equal-bias independent coin model. The two-mark cut
 condition is defined here. -/
 def fair (N : ℕ) (f : ℕ → ℕ → Option Bool) : Prop :=
@@ -110,6 +113,7 @@ cut can return either specified bit on at most $n(n-1)$ pairs. A single rule att
 the bound for both bits simultaneously for every cut.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3,
 §6.1.1, pp. 167–168. Vadhan describes extracting a bit from independent trials of one bias. The
 sharp two-mark cut bound is proved here. -/
 theorem throughput (n : ℕ) :

@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Balanced pair reports across a hidden cut
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, pp. 167–168. Vadhan describes independent bits with a single common unknown bias. The finite two-mark condition and its optimal throughput are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, *Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3, §6.1.1, pp. 167–168. Vadhan describes independent bits with a single common unknown bias. The finite two-mark condition and its optimal throughput are proved here. -/
 
 namespace TwoHitCutExtractorTest
 open MathlibExt.Combinatorics.TwoHitCutExtractor
