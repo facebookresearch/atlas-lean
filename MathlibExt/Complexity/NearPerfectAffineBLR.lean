@@ -34,8 +34,11 @@ Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/21
 May 2021 edition, Theorem 6.44, pp. 159–160, gives an affine-correlation guarantee for
 derandomized BLR. Exercises 6.32–6.33, p. 168, ask for sharpenings including near-perfect
 acceptance. The source's test draws the offset from an arbitrary $\varepsilon$-biased density;
-only offsets uniform on a finite seed are treated here. The explicit regime $2t^2\ge1+e$ and
-the stated squared-correlation bound are proved here. -/
+only offsets uniform on a finite seed are treated here. Exercise 6.33 asks to show this bound
+for acceptance probability $1-\delta$ near $1$: some $\gamma^*$ has
+$|\hat f(\gamma^*)|\ge\sqrt{1-2\delta-\varepsilon}/\sqrt{1-\varepsilon}$, which is the conclusion
+here with $t=1-2\delta$. The exercise gives no explicit threshold; this theorem assumes
+$2t^2\ge1+e$. -/
 theorem near_perfect_affine_blr {n : ℕ} {R : Type*} [Fintype R] [Nonempty R]
     (f : BoolCube n → ℝ) (sg : ∀ x, f x = 1 ∨ f x = -1) (y : R → BoolCube n)
     (e t : ℝ) (ep : 0 ≤ e) (small : e < 1)
