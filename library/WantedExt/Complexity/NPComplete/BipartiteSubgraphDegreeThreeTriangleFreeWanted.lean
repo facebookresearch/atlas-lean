@@ -102,11 +102,6 @@ noncomputable def bipartiteSubgraphDegreeThreeTriangleFreeDec :
   | some i => decide (WellFormed i ∧ BipartiteSubgraphDegreeThreeTriangleFreeFeasible i)
   | none => false
 
-/-- **BIPARTITE SUBGRAPH on triangle-free graphs of maximum degree 3 belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted bipartiteSubgraphDegreeThreeTriangleFree_mem_NP :
-    bipartiteSubgraphDegreeThreeTriangleFreeDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to BIPARTITE SUBGRAPH on triangle-free graphs of maximum degree 3.** The
 reduction is polynomial-time and preserves the decision on every bit string.
 
