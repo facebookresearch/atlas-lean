@@ -49,9 +49,9 @@ spaces. At length $n$ its shadow is exactly the binary words, of cardinality $2^
 reconstructed compact set is infinite although every coordinate image is finite. The
 homeomorphism records each bit in its corresponding real coordinate.
 
-Source: Binary-prefix example derived here to distinguish stagewise finite from uniformly
-bounded finite shadows in the compact Vietoris comparison. D. Hofmann, R. Neves and P. Nora,
-[*Limits in categories of Vietoris coalgebras*](https://arxiv.org/pdf/1612.03318v2),
+Source: Binary-prefix example derived here to distinguish stagewise finite from uniformly bounded
+finite shadows in the compact Vietoris comparison. D. Hofmann, R. Neves and P. Nora, [*Limits in
+categories of Vietoris coalgebras*](https://arxiv.org/pdf/1612.03318v2), arXiv:1612.03318v2 (2017),
 Theorem 3.39, p. 17, states the general preservation theorem. -/
 theorem binary_shadows : ∃ K : Compacts L,
     (∃ e : (ℕ → Bool) ≃ₜ K, ∀ b n (j : Fin n), (e b).val.val n j = bit(b j.val)) ∧

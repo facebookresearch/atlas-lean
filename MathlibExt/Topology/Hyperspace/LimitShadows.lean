@@ -50,9 +50,10 @@ $n$, the set has at most $n$ points if and only if each of its coordinate images
 $n$ points. The same bound is required at every stage. This test does not require a topology,
 compactness, or surjective transition maps.
 
-Source: Finite-witness consequence derived here for the compatible families described in
-D. Hofmann, R. Neves and P. Nora, [*Limits in categories of Vietoris coalgebras*](https://arxiv.org/pdf/1612.03318v2),
-Theorem 3.39, p. 17, on compact Vietoris limits. -/
+Source: Finite-witness consequence derived here for the compatible families described in D. Hofmann,
+R. Neves and P. Nora, [*Limits in categories of Vietoris
+coalgebras*](https://arxiv.org/pdf/1612.03318v2), arXiv:1612.03318v2 (2017), Theorem 3.39, p. 17, on
+compact Vietoris limits. -/
 theorem capacity (S : Set L) (n : ℕ) : S.encard ≤ n ↔ ∀ i, (π(i) '' S).encard ≤ n := by
   refine ⟨fun h i ↦ (encard_image_le _ _).trans h,fun h ↦ ?_⟩
   by_contra! lt
@@ -86,9 +87,10 @@ A compact set in a nonempty directed inverse limit of Hausdorff spaces is connec
 only if all its coordinate images are connected. Here connected sets must be nonempty.
 No compactness or connectedness of the ambient spaces is required.
 
-Source: Connectedness test derived here in the setting of D. Hofmann, R. Neves and P. Nora,
-[*Limits in categories of Vietoris coalgebras*](https://arxiv.org/pdf/1612.03318v2),
-Theorem 3.39, p. 17, on preservation of codirected limits by the compact Vietoris functor. -/
+Source: Connectedness test derived here in the setting of D. Hofmann, R. Neves and P. Nora, [*Limits
+in categories of Vietoris coalgebras*](https://arxiv.org/pdf/1612.03318v2), arXiv:1612.03318v2
+(2017), Theorem 3.39, p. 17, on preservation of codirected limits by the compact Vietoris functor.
+-/
 theorem connected (K : Compacts L) : IsConnected (K : Set L) ↔
     ∀ i, IsConnected ((shadows f K).val i : Set (X i)) := by
   have cp (i : ι) : Continuous π(i) := (continuous_apply i).comp continuous_subtype_val
@@ -120,9 +122,9 @@ connected subsets of the limit is homeomorphic to the compatible compact familie
 members are all connected. The comparison still sends a continuum to its actual coordinate
 images, with the subspace topologies on both sides.
 
-Source: Restriction derived here from the compact Vietoris theorem of Zenor, as reported by
-D. Hofmann, R. Neves and P. Nora, [*Limits in categories of Vietoris coalgebras*](https://arxiv.org/pdf/1612.03318v2),
-Theorem 3.39, p. 17. -/
+Source: Restriction derived here from the compact Vietoris theorem of Zenor, as reported by D.
+Hofmann, R. Neves and P. Nora, [*Limits in categories of Vietoris
+coalgebras*](https://arxiv.org/pdf/1612.03318v2), arXiv:1612.03318v2 (2017), Theorem 3.39, p. 17. -/
 theorem continuum_model [InverseSystem (fun i j (h : i ≤ j) x ↦ f h x)] :
     ∃ e : {K : Compacts L // IsConnected (K : Set L)} ≃ₜ
         {A : Sh // ∀ i, IsConnected (A.val i : Set (X i))},

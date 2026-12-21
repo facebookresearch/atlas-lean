@@ -36,8 +36,8 @@ Send a compact subset of the space of compatible threads to its family of coordi
 The images are compact, and every transition map takes the later image onto the earlier one.
 The empty compact set gives the family of empty images.
 
-Source: The compact Vietoris comparison of D. Hofmann, R. Neves and P. Nora,
-[*Limits in categories of Vietoris coalgebras*](https://arxiv.org/pdf/1612.03318v2), §3.3,
+Source: The compact Vietoris comparison of D. Hofmann, R. Neves and P. Nora, [*Limits in categories
+of Vietoris coalgebras*](https://arxiv.org/pdf/1612.03318v2), arXiv:1612.03318v2 (2017), §3.3,
 Corollary 3.37 and Theorem 3.39, pp. 16–17. -/
 @[expose]
 def shadows (K : Compacts L) : Sh := by
@@ -70,9 +70,10 @@ In a directed inverse limit of spaces, every open neighborhood of a compact set 
 single-stage cylinder that still contains that set. Its base is open in the corresponding
 factor. No compactness of the ambient factors or surjectivity of transition maps is needed.
 
-Source: Compact-set refinement derived here in the compatible-tuple description of
-D. Hofmann, R. Neves and P. Nora, [*Limits in categories of Vietoris coalgebras*](https://arxiv.org/pdf/1612.03318v2),
-Theorem 3.29 and Remark 3.30, p. 15, on projections of compact Hausdorff limits. -/
+Source: Compact-set refinement derived here in the compatible-tuple description of D. Hofmann, R.
+Neves and P. Nora, [*Limits in categories of Vietoris
+coalgebras*](https://arxiv.org/pdf/1612.03318v2), arXiv:1612.03318v2 (2017), Theorem 3.29 and Remark
+3.30, p. 15, on projections of compact Hausdorff limits. -/
 theorem compact_cylinder (K : Compacts L) {U : Set L} (hu : IsOpen U) (sub : (K : Set L) ⊆ U) :
     ∃ (i : ι) (V : Set (X i)), IsOpen V ∧ (K : Set L) ⊆ π(i) ⁻¹' V ∧ π(i) ⁻¹' V ⊆ U := by
   let V (i : ι) := ⋃₀ {W : Set (X i) | IsOpen W ∧ π(i) ⁻¹' W ⊆ U}
@@ -96,9 +97,10 @@ A thread belongs to the closure of an arbitrary set of threads if and only if it
 each stage belongs to the closure of the corresponding image. The index is nonempty and
 directed. No separation axiom or compactness assumption is required.
 
-Source: Closure criterion derived here in the directed limit setting of D. Hofmann, R. Neves
-and P. Nora, [*Limits in categories of Vietoris coalgebras*](https://arxiv.org/pdf/1612.03318v2),
-Theorem 3.29 and Remark 3.30, p. 15, which concern images of compact Hausdorff limits. -/
+Source: Closure criterion derived here in the directed limit setting of D. Hofmann, R. Neves and P.
+Nora, [*Limits in categories of Vietoris coalgebras*](https://arxiv.org/pdf/1612.03318v2),
+arXiv:1612.03318v2 (2017), Theorem 3.29 and Remark 3.30, p. 15, which concern images of compact
+Hausdorff limits. -/
 theorem closure_test (S : Set L) (x : L) : x ∈ closure S ↔ ∀ i, π(i) x ∈ closure (π(i) '' S) := by
   refine ⟨fun hx i ↦ mem_closure_image (cproj f i).continuousAt hx,?_⟩
   intro hp; apply mem_closure_iff.mpr; intro U hu hx
@@ -119,9 +121,9 @@ private lemma recover (K : Compacts L) {x : L} : x ∈ K ↔ ∀ i, π(i) x ∈ 
 A compact subset of a directed inverse limit of Hausdorff spaces is contained in another
 compact subset precisely when inclusion holds on all their coordinate images.
 
-Source: Order readout derived here from the compact Vietoris comparison of Zenor, as reported
-by D. Hofmann, R. Neves and P. Nora, [*Limits in categories of Vietoris coalgebras*](https://arxiv.org/pdf/1612.03318v2),
-Theorem 3.39, p. 17. -/
+Source: Order readout derived here from the compact Vietoris comparison of Zenor, as reported by D.
+Hofmann, R. Neves and P. Nora, [*Limits in categories of Vietoris
+coalgebras*](https://arxiv.org/pdf/1612.03318v2), arXiv:1612.03318v2 (2017), Theorem 3.39, p. 17. -/
 theorem shadow_order (K H : Compacts L) : K ≤ H ↔ ∀ i, (shadows f K).val i ≤ (shadows f H).val i :=
   ⟨fun h _ ↦ image_mono h,fun h _ hx ↦ (recover f H).mpr fun i ↦ h i ((recover f K).mp hx i)⟩
 
@@ -210,10 +212,10 @@ set to its coordinate images; its inverse consists of precisely those compatible
 whose coordinates lie in the prescribed compact sets. The factors need not be compact and
 the ambient transition maps need not be onto.
 
-Source: Classical theorem of Zenor as reported in D. Hofmann, R. Neves and P. Nora,
-[*Limits in categories of Vietoris coalgebras*](https://arxiv.org/pdf/1612.03318v2),
-Theorem 3.39, p. 17; Corollary 3.37, p. 16 gives the compact Hausdorff case, and Theorem 3.29
-and Remark 3.30, p. 15 identify the coordinate images of compact Hausdorff limits. -/
+Source: Classical theorem of Zenor as reported in D. Hofmann, R. Neves and P. Nora, [*Limits in
+categories of Vietoris coalgebras*](https://arxiv.org/pdf/1612.03318v2), arXiv:1612.03318v2 (2017),
+Theorem 3.39, p. 17; Corollary 3.37, p. 16 gives the compact Hausdorff case, and Theorem 3.29 and
+Remark 3.30, p. 15 identify the coordinate images of compact Hausdorff limits. -/
 theorem reconstruction : ∃ e : Compacts L ≃ₜ Sh, (∀ K, e K = shadows f K) ∧
     ∀ (A : Sh) (x : L), x ∈ e.symm A ↔ ∀ i, π(i) x ∈ A.val i := by
   let E : Compacts L ≃ Sh :=
