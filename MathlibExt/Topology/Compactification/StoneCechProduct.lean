@@ -29,9 +29,7 @@ Hausdorff space of ultrafilters on $D$. The homeomorphism sends the canonical im
 to the principal ultrafilter at $d$.
 
 Source: Classical discrete ultrafilter model, obtained from Mathlib's two compact Hausdorff
-extension properties. O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§19x, p. 102, defines compactifications; its one-point theorem is not this identification. -/
+extension properties. -/
 @[expose]
 def discreteModel (D : Type*) [TopologicalSpace D] [DiscreteTopology D] :
     StoneCech D ≃ₜ Ultrafilter D :=
@@ -57,10 +55,7 @@ An ultrafilter on $D\times E$ gives ultrafilters on $D$ and on $E$ by pushing it
 the two projections. For discrete $D,E$ this is the comparison from the compactification of
 the product to the product of the Stone–Čech compactifications in their ultrafilter models.
 
-Source: Coordinate map defined here from Mathlib's pushforward. For the general notion of a
-compactification see O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§19x, p. 102. -/
+Source: Coordinate map defined here from Mathlib's pushforward. -/
 @[expose]
 def marginals (w : Ultrafilter (D × E)) : Ultrafilter D × Ultrafilter E :=
   (w.map Prod.fst, w.map Prod.snd)
@@ -85,9 +80,7 @@ marginals and containing $R$ if and only if every rectangle $A\times B$, with $A
 $B\in q$, meets $R$. No countability or freeness hypothesis is needed.
 
 Source: Derived here from Mathlib's ultrafilter extension principle and rectangle basis of the
-product filter. O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§19x, p. 102, supplies compactification context only. -/
+product filter. -/
 theorem rectangle_iff (p : Ultrafilter D) (q : Ultrafilter E) (R : Set (D × E)) :
     (∃ w, marginals w = (p,q) ∧ R ∈ w) ↔ ∀ A ∈ p, ∀ B ∈ q, ∃ a ∈ A, ∃ b ∈ B, (a,b) ∈ R := by
   constructor
@@ -113,10 +106,7 @@ If the first marginal is principal at $d$, the only joint ultrafilter with secon
 $q$ is the image of $q$ by $y\mapsto(d,y)$. With a principal second marginal at $e$, the unique
 joint ultrafilter with first marginal $p$ is the image of $p$ by $x\mapsto(x,e)$.
 
-Source: The fiber formulas follow from Mathlib's product-filter formulas with a pure factor.
-O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§19x, p. 102, gives compactification context only. -/
+Source: The fiber formulas follow from Mathlib's product-filter formulas with a pure factor. -/
 theorem principal_fibers :
     (∀ (d : D) (q : Ultrafilter E), marginals ⁻¹' {(pure d,q)} = {q.map (Prod.mk d)}) ∧
     (∀ (p : Ultrafilter D) (e : E), marginals ⁻¹' {(p,pure e)} = {p.map (fun x ↦ (x,e))}) := by
@@ -159,9 +149,7 @@ least one factor is finite. The finite case includes an empty factor. The compar
 written in the marked ultrafilter model, where each unit point is a principal ultrafilter.
 
 Source: The finite-factor criterion in the discrete setting is derived here from the rectangle
-test. O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§19x, p. 102, gives the definition of a compactification, not a theorem about products. -/
+test. -/
 theorem product_criterion : Continuous (marginals (D := D) (E := E)) ∧
     Surjective (marginals (D := D) (E := E)) ∧
     (IsHomeomorph (marginals (D := D) (E := E)) ↔ Finite D ∨ Finite E) := by
@@ -187,9 +175,7 @@ to its Stone–Čech compactification. Under the homeomorphisms from the discret
 compactifications to ultrafilters, this map takes the two marginals. In particular the actual
 canonical comparison is a homeomorphism exactly when one of $D,E$ is finite.
 
-Source: Derived here by the Stone–Čech universal property. O. Viro, O. Ivanov, N. Netsvetaev and
-V. Kharlamov, [*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§19x, p. 102, gives general compactification context. -/
+Source: Derived here by the Stone–Čech universal property. -/
 theorem canonical [TopologicalSpace D] [DiscreteTopology D]
     [TopologicalSpace E] [DiscreteTopology E] :
     let f := stoneCechExtend <| (continuous_stoneCechUnit.comp
