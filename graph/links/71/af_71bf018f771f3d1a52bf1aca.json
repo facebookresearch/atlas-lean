@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/universal-hitting-sets-of-words/is-de-bruijn-arc.md"}], "id": "af_71bf018f771f3d1a52bf1aca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.UniversalHittingSet.IsDeBruijnArc"}}]}

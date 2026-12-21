@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/exists-lt-of-lt-blocker-score.md"}], "id": "af_01cab1447f00ed8b31b8f14f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleMindedBlocker.exists_lt_of_lt_blockerScore"}}]}

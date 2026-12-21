@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/hermitian-objects-and-specified-adjoints/ext.md"}], "id": "af_64feb14e8ee7995914df2ea0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.HermitianDuality.HermitianObject.Hom.ext"}}]}

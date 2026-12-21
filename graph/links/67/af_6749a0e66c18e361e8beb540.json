@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/deficiency-one-theory-of-reaction-networks/sum-linkage-class-field.md"}], "id": "af_6749a0e66c18e361e8beb540", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ComplexBalanced.ReactionNetwork.sum_linkageClassField"}}]}

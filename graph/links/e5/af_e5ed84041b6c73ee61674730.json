@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/ancestral-lineage-counting-and-tavar-s-formula/block-counting-eigenvalue.md"}], "id": "af_e5ed84041b6c73ee61674730", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.KingmanBlockCounting.blockCountingEigenvalue"}}]}

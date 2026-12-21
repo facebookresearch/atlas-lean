@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/ctl-star-formula-substitution/replace-state-subformula-of-ne.md"}], "id": "af_e2846fb2196743ee685477ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CTLStar.StateFormula.replaceStateSubformula_of_ne"}}]}

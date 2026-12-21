@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/social-distancing-game/is-distancing-nash.md"}], "id": "af_0c041bd98171e3059d2b3123", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SocialDistancingGame.DistancingGameParams.IsDistancingNash"}}]}

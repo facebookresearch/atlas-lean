@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/equalizing-of-omwu-step-eq.md"}], "id": "af_efeabac49ebaf83006521ecd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.OptimisticHedge.equalizing_of_omwuStep_eq"}}]}

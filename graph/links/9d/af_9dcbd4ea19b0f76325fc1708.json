@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/zero-extension/zero-extend.md"}], "id": "af_9dcbd4ea19b0f76325fc1708", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.zeroExtend"}}]}

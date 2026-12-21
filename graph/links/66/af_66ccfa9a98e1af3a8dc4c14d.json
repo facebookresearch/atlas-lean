@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-10/to-cycle-sub.md"}], "id": "af_66ccfa9a98e1af3a8dc4c14d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.BoxOverlayChain.toCycle_sub"}}]}

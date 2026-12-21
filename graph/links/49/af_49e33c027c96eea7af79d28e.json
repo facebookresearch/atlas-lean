@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/edge-list-of.md"}], "id": "af_49e33c027c96eea7af79d28e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Hierholzer.edgeListOf"}}]}

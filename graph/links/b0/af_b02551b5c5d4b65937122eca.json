@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/computable-reduction-of-context-free-grammars/nt-list.md"}], "id": "af_b02551b5c5d4b65937122eca", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.ntList"}}]}

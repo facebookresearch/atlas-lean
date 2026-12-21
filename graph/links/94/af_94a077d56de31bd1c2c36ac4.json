@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/enclosure-radiation/radiosity-matrix-mul-vec-eq-iff.md"}], "id": "af_94a077d56de31bd1c2c36ac4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.EnclosureRadiation.radiosityMatrix_mulVec_eq_iff"}}]}

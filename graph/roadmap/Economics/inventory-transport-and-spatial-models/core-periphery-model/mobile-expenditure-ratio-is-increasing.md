@@ -17,7 +17,7 @@ In [Krugman's core–periphery model](krugman-core-periphery-model.md), for $\la
 - [The natural state space of the core–periphery model](natural-state-space.md)
 - [The symmetric steady state of the core–periphery model](symmetric-steady-state.md)
 - [Constant mobile expenditure in the core–periphery model](constant-mobile-expenditure.md)
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Sources
 

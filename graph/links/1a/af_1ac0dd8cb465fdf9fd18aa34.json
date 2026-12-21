@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/factorization-of-the-observed-law-over-c-compone/latents-into-mono.md"}], "id": "af_1ac0dd8cb465fdf9fd18aa34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.latentsInto_mono"}}]}

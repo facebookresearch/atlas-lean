@@ -37,7 +37,7 @@
 ## Selection in stages and the cost of substitution
 
 - [Successive viability selection stages compose multiplicatively](successive-viability-selection-stages-compose-mu.md)
-- [Logarithmic substitution cost and a reproductive budget in haploid selection](haldane-s-dilemma-and-substitutional-load.md)
+- [Cost of a gene substitution under haploid selection](cost-of-a-gene-substitution-under-haploid-selection.md)
 
 ## Two-locus selection and recombination
 

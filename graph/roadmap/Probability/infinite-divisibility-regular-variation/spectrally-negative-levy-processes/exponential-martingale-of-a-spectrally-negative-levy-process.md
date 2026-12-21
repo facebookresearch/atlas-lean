@@ -13,4 +13,4 @@ Let $X$ be a [spectrally negative Lévy process](spectrally-negative-levy-proces
 ## Sources
 
 - A. Kuznetsov, A. E. Kyprianou and V. Rivero, "The theory of scale functions for spectrally negative Lévy processes", arXiv:1104.1280v1 [math.PR], 2011, <https://arxiv.org/abs/1104.1280v1>, Section 2.1, paragraph "Exponential change of measure", equation (2.2) (the right-hand side is a martingale by stationary independent increments and (1.2)).
-- R. L. Loeffen, "On optimality of the barrier strategy in de Finetti's dividend problem for spectrally negative Lévy processes", *Annals of Applied Probability* 18(5):1669–1680, 2008, <https://doi.org/10.1214/07-AAP504>, Section 3 (the exponential martingale defining the change of measure before relation (1)).
+- R. L. Loeffen, "On optimality of the barrier strategy in de Finetti's dividend problem for spectrally negative Lévy processes", *Annals of Applied Probability* 18(5):1669–1680, 2008, <https://doi.org/10.1214/07-AAP504>, Section 3 (the exponential martingale defining the change of measure after relation (1)).

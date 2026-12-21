@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/knot-theory/knots-links-and-ambient-isotopy/unlink.md"}], "id": "af_77023a9cb045674bec2a156d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.LinkingWanted.KnotTheory.unlink"}}]}

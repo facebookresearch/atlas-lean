@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/pencil-puzzles-and-latin-square-completion/corral-bag/corral-dec.md"}], "id": "af_3bc52260b10cb98088d6565e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.Corral.corralDec"}}]}

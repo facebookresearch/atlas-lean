@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/syzygies-and-resolutions/projective-hilbert-growth/val-le-of-strict-mono.md"}], "id": "af_abfe3cfd06390d57f349376e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ProjectiveHilbertGrowth.val_le_of_strictMono"}}]}

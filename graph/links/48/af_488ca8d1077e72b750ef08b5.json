@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/global-stability-of-multigroup-sir-epidemics/sir-field.md"}], "id": "af_488ca8d1077e72b750ef08b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.TwoGroupSIRContactThreshold.sirField"}}]}

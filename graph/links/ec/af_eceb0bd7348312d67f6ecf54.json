@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/replicable-learning/replicable-algorithms-with-shared-seed.md"}], "id": "af_eceb0bd7348312d67f6ecf54", "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.SeededSampleAlgorithm.IsReplicable"}}]}

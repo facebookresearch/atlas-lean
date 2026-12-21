@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/rectangular-subgame-payoffs/intervals.md"}], "id": "af_d8068535e88256d796a1038a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.RectangularSubgamePayoffs.intervals"}}]}

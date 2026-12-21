@@ -15,7 +15,7 @@
 - [Stoichiometric subspace](../../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
 - [Deficiency of a chemical reaction network](../../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/deficiency.md)
 - [Weakly reversible reaction network](../../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
-- [Sign-vector criterion for unique complex balancing equilibria of generalized mass action systems](../../../monomial-dependency-of-mass-action-systems/generalized-mass-action-systems/sign-vector-criterion-for-unique-complex-balancing-equilibria-of-generalized-mass-action-systems.md)
+- [Sign-vector criterion for unique complex balancing equilibria of generalized mass action systems](../../../mass-action-systems/monomial-dependency-of-mass-action-systems/generalized-mass-action-systems/sign-vector-criterion-for-unique-complex-balancing-equilibria-of-generalized-mass-action-systems.md)
 
 ## Expansion
 

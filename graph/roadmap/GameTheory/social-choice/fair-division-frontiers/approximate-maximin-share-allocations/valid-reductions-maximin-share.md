@@ -12,8 +12,7 @@ Fix a remaining agent $j$ and an optimal $n$-partition for $j$. For $\{g_1\}$: r
 
 ## Proof depends on
 
-- [Reduction to ordered instances for maximin share approximation](ordered-instance-reduction-mms.md)
-- [The maximin share is at most the proportional share](maximin-share-at-most-proportional-share.md)
+None.
 
 ## Sources
 

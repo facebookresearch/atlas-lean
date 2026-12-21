@@ -4,7 +4,7 @@ Let $\varphi$ be a CNF formula, $\tau$ a partial assignment and $s \ge 1$. A lit
 
 ## Depends on
 
-- [CNF formula](../../../Logic/propositional-logic/conjunctive-normal-form/cnf.md)
+- [CNF formula](../../../Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/cnf.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-complex/cokernel-triangle-sequence-short-exact.md"}], "id": "af_48eccb0627c48c728334745d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.cokernelTriangleSequence_shortExact"}}]}

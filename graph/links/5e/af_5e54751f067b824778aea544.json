@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/lattices-and-point-patterns/crystallography/bravais-lattices-and-lattice-relabeling/mem-lattice-iff.md"}], "id": "af_5e54751f067b824778aea544", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.mem_lattice_iff"}}]}

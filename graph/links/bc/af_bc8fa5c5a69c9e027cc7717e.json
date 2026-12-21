@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/integral-root-enumeration/polynomial.md"}], "id": "af_bc8fa5c5a69c9e027cc7717e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "IntegerRootSearch.polynomial"}}]}

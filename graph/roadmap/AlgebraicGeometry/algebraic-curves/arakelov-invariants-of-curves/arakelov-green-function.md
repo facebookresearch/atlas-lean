@@ -1,7 +1,7 @@
 # Arakelov $(1,1)$-form and Arakelov–Green function
 
 Let $X$ be a compact connected Riemann surface of
-[genus](../jacobians-of-compact-riemann-surfaces/genus.md) $g \ge 1$. The space
+[genus](../jacobians-and-compactified-jacobians/jacobians-of-compact-riemann-surfaces/genus.md) $g \ge 1$. The space
 $H^0(X, \Omega^1_X)$ of holomorphic differentials carries the hermitian inner product
 $(\omega, \eta) \mapsto \frac{i}{2} \int_X \omega \wedge \overline{\eta}$. For an orthonormal basis
 $(\omega_1, \ldots, \omega_g)$ of it, the **Arakelov $(1,1)$-form** is
@@ -32,7 +32,7 @@ $$-\log \lVert dz \rVert_{\mathrm{Ar}}(a) = \lim_{b \to a} \bigl( \mathrm{gr}_X(
 
 ## Depends on
 
-- [Genus of a compact Riemann surface](../jacobians-of-compact-riemann-surfaces/genus.md)
+- [Genus of a compact Riemann surface](../jacobians-and-compactified-jacobians/jacobians-of-compact-riemann-surfaces/genus.md)
 
 ## Proof depends on
 

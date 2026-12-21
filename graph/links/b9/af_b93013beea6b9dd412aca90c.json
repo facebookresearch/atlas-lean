@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/finite-stage-subgroups/exists-stage-homology-subgroup.md"}], "id": "af_b93013beea6b9dd412aca90c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "HomologicalComplex.exists_stage_homology_subgroup"}}]}

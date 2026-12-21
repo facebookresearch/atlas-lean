@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/gene-dropping-and-identity-by-descent/gene-drop-allele.md"}], "id": "af_a472022915e48b713bbde9d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.Kinship.Pedigree.geneDropAllele"}}]}

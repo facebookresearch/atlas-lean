@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/amenable-groups/nonempty-left-invariant-mean-iff.md"}], "id": "af_d5562cc76e6eb55720a32bb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.nonempty_leftInvariantMean_iff"}}]}

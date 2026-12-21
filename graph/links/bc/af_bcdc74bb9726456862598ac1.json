@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/tree-width/not-has-treewidth-at-most-zero-of-adj.md"}], "id": "af_bcdc74bb9726456862598ac1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.not_hasTreewidthAtMost_zero_of_adj"}}]}

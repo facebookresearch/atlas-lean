@@ -20,7 +20,7 @@ Bridge the probability and derivative to the existing Bernoulli influence API. I
 
 ## Related results
 
-The [damped $p$-biased KKL inequality](../../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/a-damped-kkl-inequality-under-p-biased-measures/fpe-damped-var-log-gain.md) is a related Fourier estimate. The transfer from this estimate to a bound uniform in the graph density uses the derivative and symmetry argument; the two inequalities are not equivalent statements.
+The [damped $p$-biased KKL inequality](../../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/a-damped-kkl-inequality-under-p-biased-measures/fpe-damped-var-log-gain.md) is a related Fourier estimate. The transfer from this estimate to a bound uniform in the graph density uses the derivative and symmetry argument; the two inequalities are not equivalent statements.
 
 ## Sources
 

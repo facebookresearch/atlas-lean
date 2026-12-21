@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/form-lang.md"}], "id": "af_4956eef9e25425d5472b30a2", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.formLang"}}]}

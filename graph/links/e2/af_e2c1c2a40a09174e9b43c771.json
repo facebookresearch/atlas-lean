@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/testing-and-runtime-verification/bounded-exhaustive-checking/enum-prod.md"}], "id": "af_e2c1c2a40a09174e9b43c771", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Testing.BoundedExhaustive.enumProd"}}]}

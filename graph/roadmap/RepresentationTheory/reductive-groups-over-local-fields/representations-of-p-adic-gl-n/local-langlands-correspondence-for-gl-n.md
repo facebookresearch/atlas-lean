@@ -6,7 +6,7 @@ of irreducible admissible (equivalently, irreducible smooth) representations of 
 and $\mathcal{G}_n(F)$ the set of isomorphism classes of $n$-dimensional Frobenius-semisimple
 complex Weil–Deligne representations of $W_F$. The local Artin map
 $\mathrm{rec}_F \colon F^\times \to \mathrm{Gal}(F^{\mathrm{ab}}/F)$ of
-[local class field theory](../../../NumberTheory/p-adic-numbers/local-class-field-theory.md), under
+[local class field theory](../../../NumberTheory/p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), under
 which uniformizers act on the maximal unramified extension as the arithmetic Frobenius, is
 injective, and the map $W_F^{\mathrm{ab}} \to \mathrm{Gal}(F^{\mathrm{ab}}/F)$ induced by the
 inclusion of the Weil group is injective with the same image. So there is a unique isomorphism of
@@ -51,7 +51,7 @@ positive characteristic and is not part of this statement.
 - [Essentially square-integrable representations of GLₙ](essentially-square-integrable-representations-of-gl-n.md)
 - [Weil group of a p-adic field](../../../NumberTheory/algebraic-number-theory/galois-representations/weil-deligne-representations/weil-group-of-a-p-adic-field.md), for the Weil group
 - [Weil–Deligne representations](../../../NumberTheory/algebraic-number-theory/galois-representations/weil-deligne-representations/weil-deligne-representations.md), for Frobenius-semisimple Weil–Deligne representations and their tensor products, determinants and contragredients
-- [Local class field theory](../../../NumberTheory/p-adic-numbers/local-class-field-theory.md), for the local Artin map $\mathrm{rec}_F$ of a finite extension of $\mathbb{Q}_p$; $\mathrm{Art}_F$ is $x \mapsto \mathrm{rec}_F(x)^{-1}$, pointwise inversion (not the inverse map), read in the Weil group, so that uniformizers correspond to geometric Frobenius elements
+- [Local class field theory](../../../NumberTheory/p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), for the local Artin map $\mathrm{rec}_F$ of a finite extension of $\mathbb{Q}_p$; $\mathrm{Art}_F$ is $x \mapsto \mathrm{rec}_F(x)^{-1}$, pointwise inversion (not the inverse map), read in the Weil group, so that uniformizers correspond to geometric Frobenius elements
 - [L- and ε-factors of pairs for GLₙ and of Weil–Deligne representations](l-and-epsilon-factors-of-pairs.md)
 
 ## Proof depends on
@@ -88,8 +88,10 @@ positive characteristic and is not part of this statement.
   and $\varepsilon$-factors of pairs).
 - P. Scholze, "The local Langlands correspondence for GL_n over p-adic fields", Invent. Math. 192
   (2013), arXiv:1010.1540 (version 1): Theorem 1.2 (c)–(d).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   constructs, at the completions of number fields, a map from irreducible representations of the
   groups $\mathrm{GL}_n$ to Weil–Deligne representations satisfying a restricted list of laws, not
   the full correspondence (`UpperTheory.Zero.LLC.recTExists`).

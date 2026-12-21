@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/reedy-model-structures-and-factorizations/trivial-fibration-iff-chosen.md"}], "id": "af_4bc081b0fc6e1ce52bef9a74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ReedyModel.trivialFibration_iff_chosen"}}]}

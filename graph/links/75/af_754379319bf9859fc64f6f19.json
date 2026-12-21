@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-informatics-and-molecular-design/molecular-string-representations/val-bounds.md"}], "id": "af_754379319bf9859fc64f6f19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Cheminformatics.ValenceMolecularGraph.BondOrder.val_bounds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/identifiability-of-causal-quantities/backdoor-criterion.md"}], "id": "af_42984e6f49fd631028512d7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.BackdoorCriterion"}}]}

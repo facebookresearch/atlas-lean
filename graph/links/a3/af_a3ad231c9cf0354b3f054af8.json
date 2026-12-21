@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/byzantine-generals-problem/om-interactive-consistency.md"}], "id": "af_a3ad231c9cf0354b3f054af8", "object": [{"location": {"declaration": "Cslib.Distributed.Byzantine.OralMessages.om_interactive_consistency"}}]}

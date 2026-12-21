@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/counting-stable-matchings/is-stable-matching-cyclic-profile-three.md"}], "id": "af_80eb4e025bff4125b3a52a2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.StableMatchingSequences.isStableMatching_cyclicProfileThree"}}]}
