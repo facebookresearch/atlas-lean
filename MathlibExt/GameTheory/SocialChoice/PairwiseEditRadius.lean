@@ -82,8 +82,7 @@ theorem robust {C : Type*} (w : I → ℝ) (hw : ∀ i, 0 ≤ w i) (S : C → Fi
 
 /-- **Exact unweighted edit count.** With $N$ voters and $s$ supporting one candidate over a
 fixed rival, the fewest edits allowing a tie or loss is $\max(0,s-\lfloor N/2\rfloor)$.
-When the initial margin is not positive, no edit is necessary. For an odd electorate the first
-failure is a strict loss.
+When the initial margin is not positive, no edit is necessary.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.5(3), p. 220, uses pairwise comparisons.
