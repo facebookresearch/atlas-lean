@@ -34,14 +34,13 @@ frequency has the same conditional mean fertility $\bar F$.
 
 - [Selection map](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
 
-## Expansion
+## Proof depends on
 
-Positivity and the probability-vector hypotheses make each normalization
-finite and positive. Sum $P_k(i)$ over $i$, then sum $J$ or $J^F$ over the
-appropriate index. This proves normalization and both marginal formulas.
-The neutral and common-kernel specializations follow by cancellation.
-Fertility depends on the completed mating, so weighting by $F$ occurs
-after the mate-choice probabilities are normalized.
+- [Positivity of mean fitness on the simplex](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/mean-fitness-pos.md)
+- [Haploid selection preserves nonnegative frequencies](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select-nonneg.md)
+- [Haploid selection preserves total frequency one](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/sum-select.md)
+- [Multiplying a finite sum by a constant](../../../../Algebra/big-operators/finite-sums-and-products-in-rings/mul-sum.md)
+- [Sum over a union of pairwise disjoint finite sets](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-bi-union.md)
 
 ## Sources
 
