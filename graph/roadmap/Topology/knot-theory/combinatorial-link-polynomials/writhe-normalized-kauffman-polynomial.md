@@ -22,12 +22,14 @@ is invariant under all three Reidemeister moves and satisfies $\widehat{J}_D(q) 
 
 - [Oriented link diagram, crossing sign, and writhe](oriented-link-diagram-and-crossing-sign.md)
 - [Kauffman bracket state-sum polynomial](kauffman-bracket-polynomial.md)
-- [Reidemeister moves and Reidemeister's theorem](reidemeister-moves-and-theorem.md)
+- [Oriented Reidemeister moves](oriented-reidemeister-moves.md)
+- [Isotopy of parametrized links](../knots-links-and-ambient-isotopy/isotopic-2.md)
 
 ## Proof depends on
 
 - [Regular-isotopy invariance and framing behavior of the Kauffman bracket](kauffman-bracket-regular-isotopy-invariance.md)
-- [Reidemeister moves and Reidemeister's theorem](reidemeister-moves-and-theorem.md)
+- [Crossing counts and writhe under Reidemeister moves](reidemeister-crossing-counts-and-writhe.md)
+- [Reidemeister's theorem for oriented links](reidemeister-theorem-for-oriented-links.md)
 
 ## Sources
 
