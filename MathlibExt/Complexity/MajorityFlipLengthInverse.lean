@@ -17,7 +17,8 @@ namespace MathlibExt.Probability
 open Set
 
 /-- **Three unsigned majority-change readings identify an unrecorded starting panel size.**
-Start with $2k+1$ iid binary votes, $k\ge2$. Add two fresh votes of the same bias;
+Start with $2k+1$ iid binary votes with common probability $0<p<1$ of a positive vote, $k\ge2$.
+Add two fresh votes of the same bias;
 read whether majority changes in either direction. A common positive gain scales
 these change probabilities at three successive starting sizes. The readings identify
 the size and gain, and identify the bias up to complement. They remain informative at
