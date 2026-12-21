@@ -24,10 +24,10 @@ natural number; the charge is natural-number valued too. Repeated entries add th
 When the total mass is positive, dividing by it over the rationals or reals gives an
 expectation.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §12.1, pp. 221–222 and §12.5, average-case protocols, p. 230,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is the unnormalized finite version
-of the average protocol-cost definition. -/
+This is the unnormalized finite version of the average protocol-cost definition of the source.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, §12.1, pp. 221–222; §12.5, p. 230)][arora2007complexity]. -/
 def sumCost {X Y : Type*} (s : List ((X × Y) × Nat)) (f : X × Y → Nat) :=
   (s.map (fun p => p.2*f p.1)).sum
 
@@ -37,10 +37,10 @@ each speaking node partition the surviving sample list by the announced bit and 
 corresponding child. The partition uses the row for a
 row-speaker node and the column for a column-speaker node; empty branches contribute zero.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §12.1, pp. 221–222 and §12.5, average-case protocols, p. 230,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This computes a truncated weighted
-transcript cost by tree traversal. -/
+This computes a truncated weighted transcript cost by tree traversal.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, §12.1, pp. 221–222; §12.5, p. 230)][arora2007complexity]. -/
 def debit {X Y : Type*} : Nat → Protocol X Y → List ((X × Y) × Nat) → Nat
   | 0,_,_ | _+1,.output _,_ => 0
   | k+1,.alice f l r,s => (s.map Prod.snd).sum + debit k l (s.filter (fun p => !f p.1.1)) +
@@ -56,11 +56,11 @@ remaining contribution is exactly the weighted sum of the positive excess length
 These are equalities of natural numbers and need no positivity assumption. No independence of
 the two parties' inputs or optimality of this protocol is assumed.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §12.1, pp. 221–222 and §12.5, average-case protocols, p. 230,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source averages the number of bits
-sent under a joint input distribution. The active-mass recursion and cutoff identity are
-established here. -/
+The source averages the number of bits sent under a joint input distribution. The active-mass
+recursion and cutoff identity are established here.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, §12.1, pp. 221–222; §12.5, p. 230)][arora2007complexity]. -/
 theorem accounting {X Y : Type*} (p : Protocol X Y) (s : List ((X × Y) × Nat)) (k : Nat) :
     let len := fun z : X × Y => (p.transcript z.1 z.2).length
     debit k p s=sumCost s (fun z => min k (len z)) ∧ debit p.depth p s=sumCost s len ∧
