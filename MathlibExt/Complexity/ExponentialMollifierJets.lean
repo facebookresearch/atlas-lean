@@ -42,8 +42,8 @@ bounded and is nonzero somewhere.
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 11.40(a–d), p. 380, which asks for the parity and
 nonnegativity, the polynomial form of the derivatives on $(-1,1)$, smoothness, the normalization,
-and the finiteness and positivity of $\|\tilde b^{(k)}\|_\infty$. The exact support $(-1,1)$ is
-derived here. -/
+a density supported on $(-1,1)$, and the finiteness and positivity of
+$\|\tilde b^{(k)}\|_\infty$. -/
 theorem exponential_mollifier_jets :
     let b := fun x : ℝ => expNegInvGlue (1-x^2)
     let c := ∫ x : ℝ, b x
