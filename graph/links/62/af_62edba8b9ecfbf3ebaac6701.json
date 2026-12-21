@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/arithmetic-circuits-for-matrix-multiplication/block-encoder.md"}], "id": "af_62edba8b9ecfbf3ebaac6701", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.blockEncoder"}}]}

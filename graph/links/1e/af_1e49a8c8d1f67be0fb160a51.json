@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/generalized-amplitude-damping/achievable.md"}], "id": "af_1e49a8c8d1f67be0fb160a51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.QuantumInfo.GeneralizedAmplitudeDamping.Parameters.Achievable"}}]}

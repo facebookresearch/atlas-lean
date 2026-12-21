@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/matching-polytope/exists-perm-matrix-is-max-on.md"}], "id": "af_b155672256a9b3b48401a08c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SquareAssignment.exists_permMatrix_isMaxOn"}}]}

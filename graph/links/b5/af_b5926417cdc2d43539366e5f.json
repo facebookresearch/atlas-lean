@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/symmetric-functions-q-analogues/standard-young-tableaux-and-the-hook-length-form/hook-length.md"}], "id": "af_b5926417cdc2d43539366e5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.YoungTableaux.HookLength.hookLength"}}]}

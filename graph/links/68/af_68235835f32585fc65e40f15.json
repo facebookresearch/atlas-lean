@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/hopf-ker/counit-k.md"}], "id": "af_68235835f32585fc65e40f15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HopfAlgebra.HopfKerHopf.counitK"}}]}

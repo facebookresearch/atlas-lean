@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/bar-augmentation-via-balanced-pairings/balanced-pairing.md"}], "id": "af_c90b16ee23c74e6aab9cb15a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.BalancedPairing"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/distributional-derivatives/action-of-a-differential-operator-on-distributions.md"}], "id": "af_89e3530862ab3c04075ea625", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "Distribution.lineDerivCLM", "relation": "variant"}]}, "org.autoform": {"not_ready": true}}}

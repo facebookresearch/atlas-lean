@@ -1,0 +1,5 @@
+# Presheaves of modules over a ring presheaf — definition
+
+For a ring presheaf $R$ on a category $C$, a presheaf $M$ of $R$-modules assigns to each object $U$ a module $M(U)$ over the ring of sections $R(U)$. For $f:V\to U$ the restriction $M(U)\to M(V)$ is linear after restricting the scalars of $M(V)$ along $R(f)$. Restriction along an identity is the identity, and restriction along a composite is successive restriction.
+
+Source: Mathlib, [`PresheafOfModules`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Category/ModuleCat/Presheaf.lean#L43 "PresheafOfModules").

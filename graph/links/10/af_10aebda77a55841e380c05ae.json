@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/ordinal-utility-representation/exists-utility-iff.md"}], "id": "af_10aebda77a55841e380c05ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.PreferenceRelation.exists_utility_iff"}}]}

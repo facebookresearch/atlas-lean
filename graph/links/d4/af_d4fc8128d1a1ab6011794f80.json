@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-interleaving/colimit-iso-hom-eq-colimit-map.md"}], "id": "af_d4fc8128d1a1ab6011794f80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredInterleaving.colimitIso_hom_eq_colimitMap"}}]}

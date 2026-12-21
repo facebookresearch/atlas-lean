@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exact-filtered-colimits/has-exact-colimits-of-shape-of-add-comm.md"}], "id": "af_acdb6381b6e992b25e5cdd78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.hasExactColimitsOfShape_of_addCommGrp"}}]}

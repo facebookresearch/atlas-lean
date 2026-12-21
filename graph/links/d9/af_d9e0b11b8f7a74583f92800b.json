@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/congruence-closure/cong-closure-on.md"}], "id": "af_d9e0b11b8f7a74583f92800b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.GroundCongruence.CongClosureOn"}}]}

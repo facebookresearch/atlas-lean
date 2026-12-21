@@ -24,7 +24,7 @@ Swapping $|x\rangle$ with the accumulator $|y\rangle$ and subtracting the $M_m$ 
 
 - [Quantum read-only memory (QROM) unary-iteration table lookup](qrom-unary-iteration-table-lookup.md)
 - [Gidney $4n - 4$ $T$-gate ripple-carry quantum adder](gidney-4n-t-ripple-carry-quantum-adder.md)
-- [Reversible modular multiplication by a constant unit](../../../ComputerScience/quantum-algorithms/reversible-modular-multiplication-by-a-constant-unit.md)
+- [Reversible modular multiplication by a constant unit](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/reversible-modular-multiplication-by-a-constant-unit.md)
 
 ## Proof depends on
 

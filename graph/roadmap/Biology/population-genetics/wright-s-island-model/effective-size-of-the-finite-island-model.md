@@ -54,7 +54,7 @@ The following is derived here and is not stated in this form by the source.
   $(\bar F(t + 1) - \bar F(t))/(1 - \bar F(t)) = (1 - F_{ST}(t))/(2dN)$, which is Whitlock and Barton's (7)–(9)
   for this model.
 - For $0 < m \le (d - 1)/d$ every entry of $A$ is positive, so by the
-  [Perron–Frobenius theorem](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
+  [Perron–Frobenius theorem](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
   $\lambda$ is a simple eigenvalue larger than the modulus of the other, with an eigenvector $y$ of positive
   entries, and $(h_0(t), h_1(t)) = A^t (1, 1)^{\top} = c\lambda^t y + o(\lambda^t)$ with $c > 0$. Hence the
   three ratios converge to $1 - \lambda$, and $F_{ST}(t) \to 1 - y_0/(y_0/d + (1 - 1/d) y_1)$, which is
@@ -79,7 +79,7 @@ The following is derived here and is not stated in this form by the source.
 ## Proof depends on
 
 - [Identity-by-descent recursion of the finite island model](identity-recursion-of-the-finite-island-model.md)
-- [Perron–Frobenius theorem for primitive nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
+- [Perron–Frobenius theorem for primitive nonnegative matrices](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/molecular-symmetry-and-vibrational-modes/finrank-symmetric-matrices.md"}], "id": "af_512c8385951a15e887db1a76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Symmetry.finrank_symmetricMatrices"}}]}
