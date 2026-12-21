@@ -33,8 +33,7 @@ public def bilkentFormEquiv (q r : bilkentTernaryTriple) : Prop :=
 public def bilkentEvenForms : Fin 5 → bilkentTernaryTriple :=
   ![(1,0,X^2-1),(X,1,X),(X,-1,X),(X-1,0,X+1),(X+1,0,X-1)]
 
-/-- The reduction inequalities and discriminant equation. Primitivity follows automatically
-here: any common nonunit divisor would have its square dividing the squarefree discriminant. -/
+/-- The reduction inequalities and discriminant equation. -/
 public def bilkentEvenReduced (q : bilkentTernaryTriple) : Prop :=
   q.1.Monic ∧ q.2.1.degree<q.1.degree ∧ q.1.degree≤q.2.2.degree ∧ q.2.1^2-4*q.1*q.2.2=1-X^2
 
