@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/ranked-labeled-histories-of-coalescent-trees/same-shape-law.md"}], "id": "af_a4efafdf02bcafac7949a80d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.KingmanHorton.SameShapeLaw"}}]}

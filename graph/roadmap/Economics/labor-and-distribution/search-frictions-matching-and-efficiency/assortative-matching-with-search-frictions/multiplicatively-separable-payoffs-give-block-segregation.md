@@ -14,7 +14,7 @@ every type $x \in C_j$ has matching set $M(x) = C_j$. In particular $y \in M(x)$
 ## Proof depends on
 
 - [Acceptance sets are upper intervals with an indifferent threshold partner](acceptance-sets-are-upper-intervals.md): $A(x) = [a(x), 1]$, with $f(x, a(x)) = V(x)$ if $a(x) > 0$ and $f(x, 0) \ge V(x)$ if $a(x) = 0$, and $M(x) = \{ y : y \ge a(x),\ x \ge a(y) \}$.
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): for the existence of a threshold on each block.
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): for the existence of a threshold on each block.
 
 *Preliminaries.* $\gamma_2(y) = f(x_0, y)/\gamma_1(x_0)$ for any fixed $x_0$, so $\gamma_2$ is continuous and positive, as $f$ is. The unmatched density is positive, $u = \delta l / (\delta + \rho \int_{M(x)} u) > 0$, and $u \le l \le \bar l$. For a Borel set $S$ put
 

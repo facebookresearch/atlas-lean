@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/markov-properties-and-structure-learning/bayes-ball/bayes-ball-complete.md"}], "id": "af_5de53b82b2fa7f77250c2d31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.bayesBall_complete"}}]}

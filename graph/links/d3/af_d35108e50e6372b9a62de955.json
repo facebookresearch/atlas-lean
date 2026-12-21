@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/cake-cutting-and-the-robertson-webb-model/measure-real-trisection-piece.md"}], "id": "af_d35108e50e6372b9a62de955", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.SelfridgeConway.measureReal_trisection_piece"}}]}

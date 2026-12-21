@@ -16,7 +16,7 @@ The proof has two independent parts: [MULTIPROCESSOR SCHEDULING WITH SPEED FACTO
 - [MULTIPROCESSOR SCHEDULING WITH SPEED FACTORS belongs to NP](part-01/multiprocessor-scheduling-speed-factors-4-2.md)
 - [SAT reduces to MULTIPROCESSOR SCHEDULING WITH SPEED FACTORS](part-01/sat-dec-poly-many-one-red-multiprocessor.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

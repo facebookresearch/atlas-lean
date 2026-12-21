@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homology-zero-comparison/range-boundary-linear-map.md"}], "id": "af_d284858558a225b3e9613ef2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.FaceValues.range_boundaryLinearMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binomial-heap/find-min.md"}], "id": "af_f77d3ca62e6ea510195f309b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinomialHeap.findMin"}}]}

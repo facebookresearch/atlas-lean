@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-the-cell-one-hot-family/clause-run.md"}], "id": "af_69e0e500875508962cc27dfa", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.OneHot.clause_run"}}]}

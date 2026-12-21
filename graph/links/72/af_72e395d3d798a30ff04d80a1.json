@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/eulerian-circuits/degree-eq-ncard-inc.md"}], "id": "af_72e395d3d798a30ff04d80a1", "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.degree_eq_ncard_inc"}}]}

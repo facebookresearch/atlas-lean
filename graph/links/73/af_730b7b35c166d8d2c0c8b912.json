@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/approximation-for-scheduling/list-scheduling-on-identical-machines/sum-le.md"}], "id": "af_730b7b35c166d8d2c0c8b912", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Scheduling.IsScheduleOf.sum_le"}}]}

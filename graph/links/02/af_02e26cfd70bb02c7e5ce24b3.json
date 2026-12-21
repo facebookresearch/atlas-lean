@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/genus-one-place-gate-and-the-point-class-equival/divisor-sum.md"}], "id": "af_02e26cfd70bb02c7e5ce24b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.divisorSum"}}]}

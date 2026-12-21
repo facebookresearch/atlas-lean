@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/derived-stacks/derived-prestack-mapping/mapping-bifunctor.md"}], "id": "af_39a7c7102f1bd8b4ce11ec18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedPrestackMapping.mappingBifunctor"}}]}

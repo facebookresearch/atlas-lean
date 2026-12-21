@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/trimmed-piece-eq-piece-of-not-lt.md"}], "id": "af_793ad04e3f597b453ab7abcd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.SelfridgeConway.trimmedPiece_eq_piece_of_not_lt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/constant-depth-circuit-lower-bounds/smolensky-s-theorem-mod-q-is-not-in-ac0-p.md"}], "id": "af_803c0fd7f3a121627104fb50", "object": [{"location": {"declaration": "Cslib.Complexity.Classes.modDec_notMem_ac0Mod"}}]}

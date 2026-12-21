@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/housing-markets/three-agent-market-strict-core-ssubset-w.md"}], "id": "af_6279cb06fc4acb2010e9c878", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.HousingMarket.threeAgentMarket_strictCore_ssubset_weakCore"}}]}

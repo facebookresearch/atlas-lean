@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/stable-marriage-problem/is-stable-matching-iff.md"}], "id": "af_18d6a6386693ec863fff25bb", "object": [{"location": {"declaration": "MetaMathlibExt.StableMatchingSequences.isStableMatching_iff"}}]}

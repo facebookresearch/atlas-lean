@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/looped-vertex-nim/wins-of-heavy.md"}], "id": "af_93760b06c24361a6e6c7c15e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LoopedVertexNim.wins_of_heavy"}}]}

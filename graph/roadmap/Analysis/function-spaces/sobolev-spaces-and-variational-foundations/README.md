@@ -24,10 +24,12 @@ Domain theory of Sobolev spaces $W^{k,p}(U)$: boundary regularity, $W^{k,p}_0(U)
 - [Mollifier Rescaled](mollifier-rescaled.md)
 - [Mollifier Domain](mollifier-domain.md)
 - [Mollification](mollification.md)
-- [Almost-everywhere limits of Sobolev two-point controls](almost-everywhere-limits-of-sobolev-two-point-controls.md)
+- [Composition and truncation](composition-and-truncation/README.md)
+- [Sobolev capacity](sobolev-capacity/README.md)
 
 ## Sources
 
 - [L. C. Evans, *Partial Differential Equations*, 2nd ed., AMS, 2010](https://doi.org/10.1090/gsm/019), Chapter 5.
 - [H. Brezis, *Functional Analysis, Sobolev Spaces and Partial Differential Equations*, Springer, 2011](https://doi.org/10.1007/978-0-387-70914-7), Chapter 9.
 - [E. M. Stein, *Singular Integrals and Differentiability Properties of Functions*, Princeton Univ. Press, 1970](https://doi.org/10.1515/9781400883882), Chapter VI.
+- [Almost-everywhere limits of Sobolev two-point controls](almost-everywhere-limits-of-sobolev-two-point-controls.md)

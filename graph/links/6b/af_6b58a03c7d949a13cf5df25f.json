@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/real-trees-coded-by-functions/abs-tree-dist-sub-le.md"}], "id": "af_6b58a03c7d949a13cf5df25f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.TreeCoding.abs_treeDist_sub_le"}}]}

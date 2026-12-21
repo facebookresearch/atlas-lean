@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/fisher-s-exact-test/is-valid-pvalue-allelic-pvalue.md"}], "id": "af_eabc2d4cc35048824e0490e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.AssociationTests.Calibration.isValidPValue_allelicPValue"}}]}

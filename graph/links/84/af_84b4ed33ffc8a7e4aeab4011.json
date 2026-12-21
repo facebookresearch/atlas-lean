@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/card-fiber-of-surjective.md"}], "id": "af_84b4ed33ffc8a7e4aeab4011", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.card_fiber_of_surjective"}}]}
