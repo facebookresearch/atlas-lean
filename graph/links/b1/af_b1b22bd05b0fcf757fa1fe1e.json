@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/cyclic-hochschild-comparison/to-hochschild-comp-connes-b.md"}], "id": "af_b1b22bd05b0fcf757fa1fe1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.cyclicCohomology.toHochschild_comp_connesB"}}]}

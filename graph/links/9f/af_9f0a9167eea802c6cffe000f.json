@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/adic-derived-contracts/cochain-unit.md"}], "id": "af_9f0a9167eea802c6cffe000f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AdicDerivedContracts.cochainUnit"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/derived-brackets-of-differential-batalin-vilkovi/d-bracket.md"}], "id": "af_b6c94d6b4ab2b7b71694dd6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGBVAlgebra.d_bracket"}}]}

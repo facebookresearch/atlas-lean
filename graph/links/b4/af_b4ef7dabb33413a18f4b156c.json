@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/two-dimensional-automata/universal.md"}], "id": "af_b4ef7dabb33413a18f4b156c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.TwoDimensionalAutomataWanted.universal"}}]}

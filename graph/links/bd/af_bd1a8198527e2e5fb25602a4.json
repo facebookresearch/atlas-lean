@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/big-operators/sub-mul-le-average-of-le-of-le.md"}], "id": "af_bd1a8198527e2e5fb25602a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.sub_mul_le_average_of_le_of_le"}}]}

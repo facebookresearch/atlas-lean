@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/random-access-machines/ram-step-sticky.md"}], "id": "af_d7b91878d0e1a92caf7cc6fa", "object": [{"location": {"declaration": "Cslib.Decidability.ramStep_sticky"}}]}

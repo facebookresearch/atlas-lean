@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/tableau-syntax-and-trees/is-branch.md"}], "id": "af_d34349d67010b0c4c2645560", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PL.Tableau.Tree.IsBranch"}}]}

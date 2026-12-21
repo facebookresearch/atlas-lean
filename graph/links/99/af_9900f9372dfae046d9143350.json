@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjunctions-with-parameters/function-unit/unit-inverse-uncurried.md"}], "id": "af_9900f9372dfae046d9143350", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FunctionUnitAdjunction.unitInverse_uncurried"}}]}

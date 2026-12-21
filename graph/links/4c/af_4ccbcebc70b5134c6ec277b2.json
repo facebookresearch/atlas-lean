@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binomial-heap/find-min-eq-none-iff.md"}], "id": "af_4ccbcebc70b5134c6ec277b2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinomialHeap.findMin_eq_none_iff"}}]}

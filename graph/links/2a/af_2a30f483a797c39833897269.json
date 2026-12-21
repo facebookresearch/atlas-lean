@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-descent/mirror-descent-exists-le.md"}], "id": "af_2a30f483a797c39833897269", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.MirrorDescent.mirror_descent_exists_le"}}]}

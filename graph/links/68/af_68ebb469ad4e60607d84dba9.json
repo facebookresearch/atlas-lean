@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/adjacent-descents-and-the-shuffle-cut/descent-positions.md"}], "id": "af_68ebb469ad4e60607d84dba9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.descentPositions"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/exists-endemic-of-sum.md"}], "id": "af_67fd1fa28d4c3be75665ea73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MultigroupAdaptiveSIS.Params.exists_endemic_of_sum"}}]}

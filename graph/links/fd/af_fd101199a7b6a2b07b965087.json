@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/computable-reduction-of-context-free-grammars/primrec-reduce.md"}], "id": "af_fd101199a7b6a2b07b965087", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.primrec_reduce"}}]}

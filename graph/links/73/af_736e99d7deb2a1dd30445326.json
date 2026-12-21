@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/local-spectral-high-dimensional-expanders/subfaces.md"}], "id": "af_736e99d7deb2a1dd30445326", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.PureWeightedComplexOfRank.subfaces"}}]}

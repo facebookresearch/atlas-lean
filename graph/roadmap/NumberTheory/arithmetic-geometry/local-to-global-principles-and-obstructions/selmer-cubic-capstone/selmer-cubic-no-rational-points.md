@@ -20,7 +20,7 @@ has no solution $(x, y, z) \in \mathbb{Z}^3 \setminus \{(0, 0, 0)\}$; equivalent
 
 - [Smoothness and Jacobian of Selmer's cubic](selmer-cubic-smoothness-and-genus-one.md)
 - [Everywhere local solubility of Selmer's cubic](selmer-cubic-local-solubility.md)
-- [Dirichlet's unit theorem: the logarithmic image of the units is a full lattice](../../../algebraic-number-theory/discriminants-ramification/dirichlet-unit-theorem.md)
+- [Dirichlet's unit theorem: the logarithmic image of the units is a full lattice](../../../algebraic-number-theory/discriminants-ramification/units-of-number-fields/dirichlet-unit-theorem.md)
 - [The class group of a number field is finite](../../../algebraic-number-theory/number-fields-embeddings/class-group-finite.md)
 
 ## Sources

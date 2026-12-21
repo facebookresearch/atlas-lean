@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/support/is-full-subsingleton-iff.md"}], "id": "af_be221238a8911b7fdb2d814b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.isFull_subsingleton_iff"}}]}

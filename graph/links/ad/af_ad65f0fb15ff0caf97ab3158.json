@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-laws-with-a-fixed-mean-constraint/reference-value.md"}], "id": "af_ad65f0fb15ff0caf97ab3158", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.FixedLogMean.reference_value"}}]}

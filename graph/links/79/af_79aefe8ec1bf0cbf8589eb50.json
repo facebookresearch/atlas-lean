@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/scale-and-speed-of-one-dimensional-diffusions/speed-measure.md"}], "id": "af_79aefe8ec1bf0cbf8589eb50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Diffusion.speedMeasure"}}]}

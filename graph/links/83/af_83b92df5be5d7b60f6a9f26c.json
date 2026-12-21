@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/bernoulli-escape-code/prefix-free.md"}], "id": "af_83b92df5be5d7b60f6a9f26c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.BernoulliEscape.prefix_free"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/cyclic-cochains/hochschild-coboundary-zero-eq-zero-iff.md"}], "id": "af_bfe795bc948c8dfab4049ab3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.hochschildCoboundary_zero_eq_zero_iff"}}]}

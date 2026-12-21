@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/support-aeval-x-add-c-subset.md"}], "id": "af_6ca6d0582105b641fcec7438", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.support_aeval_X_add_C_subset"}}]}

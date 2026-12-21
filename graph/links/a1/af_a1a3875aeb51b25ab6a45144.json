@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/comma-slice-and-arrow-categories/diagram/lift-diagram-functor.md"}], "id": "af_a1a3875aeb51b25ab6a45144", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Over.liftDiagramFunctor"}}]}

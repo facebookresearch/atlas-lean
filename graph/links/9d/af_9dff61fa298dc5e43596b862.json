@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/gotoh-affine-gap-alignment/affine-score-aux-eq-alignment-score.md"}], "id": "af_9dff61fa298dc5e43596b862", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.affineScoreAux_eq_alignmentScore"}}]}

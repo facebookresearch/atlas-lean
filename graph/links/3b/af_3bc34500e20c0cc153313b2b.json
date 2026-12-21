@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/decidable-and-recognizable-predicates-on-single/mk-injective.md"}], "id": "af_3bc34500e20c0cc153313b2b", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.mk₁_injective"}}]}

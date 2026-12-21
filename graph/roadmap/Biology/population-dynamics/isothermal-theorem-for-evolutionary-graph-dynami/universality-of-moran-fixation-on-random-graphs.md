@@ -9,7 +9,6 @@ Run the Moran process on a weighted directed graph $G_n = (V_n, W_n)$ with $n$ v
 ## Depends on
 
 - [Is Fixation Function](is-fixation-function.md)
-- [Isothermal theorem, "if" direction](average-fixation-eq-moran-fixation.md)
 - [Fixation probability of the Moran process](../../population-genetics/moran-model/moran-fixation.md)
 
 ## Proof sketch

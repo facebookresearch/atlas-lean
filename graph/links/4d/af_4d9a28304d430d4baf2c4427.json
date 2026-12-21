@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/sigma/sigma-map.md"}], "id": "af_4d9a28304d430d4baf2c4427", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Topology.CWComplex.sigmaMap"}}]}

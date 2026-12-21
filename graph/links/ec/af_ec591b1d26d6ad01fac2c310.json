@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/best-responses-to-the-history-of-play/is-max-on-univ-smul-add-iff.md"}], "id": "af_ec591b1d26d6ad01fac2c310", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CumulativeBestResponse.isMaxOn_univ_smul_add_iff"}}]}

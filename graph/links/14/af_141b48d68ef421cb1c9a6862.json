@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/intersecting-families/bollob-s-s-set-pairs-inequality/card-le-choose.md"}], "id": "af_141b48d68ef421cb1c9a6862", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SetFamily.BollobasSetPairs.card_le_choose"}}]}

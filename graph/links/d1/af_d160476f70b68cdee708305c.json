@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/monge-kantorovich-existence-theorem/mem-couplings-iff.md"}], "id": "af_d160476f70b68cdee708305c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.OptimalTransportWanted.Analysis.mem_couplings_iff"}}]}

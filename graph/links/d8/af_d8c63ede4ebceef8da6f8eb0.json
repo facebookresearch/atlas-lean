@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/convenience-kinetics/activation-factor.md"}], "id": "af_d8c63ede4ebceef8da6f8eb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ConvenienceRateLawWanted.activationFactor"}}]}

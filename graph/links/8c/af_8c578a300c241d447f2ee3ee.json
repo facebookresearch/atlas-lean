@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/car-following-threshold/gain-threshold-all-frequencies.md"}], "id": "af_8c578a300c241d447f2ee3ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CarFollowingGain.gain_threshold_all_frequencies"}}]}

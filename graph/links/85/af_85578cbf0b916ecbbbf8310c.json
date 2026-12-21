@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/coalescents/total-merger-rate-mono.md"}], "id": "af_85578cbf0b916ecbbbf8310c", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaCoalescent.totalMergerRate_mono"}}]}

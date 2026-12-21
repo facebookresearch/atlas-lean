@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/exists-dual-function-eq-primal-value-of.md"}], "id": "af_93fd5c4771588970038f6400", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LagrangeDuality.exists_dualFunction_eq_primalValue_of_slater"}}]}

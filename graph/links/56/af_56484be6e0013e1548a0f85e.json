@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/order-polynomials/order-polynomial-value-eq-sum-finset.md"}], "id": "af_56484be6e0013e1548a0f85e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Poset.OrderPolynomial.orderPolynomialValue_eq_sum_finset"}}]}

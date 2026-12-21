@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/poisson-laws-and-binomial-thinning/snd-comp-prod-binomial-kernel.md"}], "id": "af_10455bc4f38493e1c7f0470d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.snd_compProd_binomialKernel"}}]}

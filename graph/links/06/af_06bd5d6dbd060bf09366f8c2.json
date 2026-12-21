@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/hardy-weinberg-law/diseq-dist-eq-zero-iff.md"}], "id": "af_06bd5d6dbd060bf09366f8c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.XChromosomalHWE.diseqDist_eq_zero_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/non-unital-completion/coe-non-unital-alg-hom-smul.md"}], "id": "af_8becf1246dc553dbebbd057a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniformSpace.Completion.coeNonUnitalAlgHom_smul"}}]}

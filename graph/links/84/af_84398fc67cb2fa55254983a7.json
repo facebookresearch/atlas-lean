@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/picking-sequence/bundle-allocation.md"}], "id": "af_84398fc67cb2fa55254983a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.PickingSequence.bundle_allocation"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-spaces/the-standard-simplex/mem-range-weights-iff.md"}], "id": "af_3e9abb09c72a46ad51e6d364", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.StdSimplexHull.mem_range_weights_iff"}}]}

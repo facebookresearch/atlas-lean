@@ -19,7 +19,7 @@ The sharp sufficient slope for the entire smooth graph is $\sqrt3$, including eq
 
 The small-slope criterion uses two estimates on compact arclength intervals: Usov's bound on the turn of a geodesic on a convex graph (Petrunin–Zamora Barrera, Theorem 15.24), and the strict lower bound for the turn of a regular arc with a repeated position (Exercise 3.22(b)).
 
-- [Length as the integral of speed](../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md) (applied to the unit tangent in these two estimates)
+- [Length as the integral of speed](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md) (applied to the unit tangent in these two estimates)
 
 ## Sources
 
