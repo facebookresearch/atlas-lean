@@ -769,12 +769,6 @@ private theorem site_unique {σ β : Type*} {t : RadixTrie σ β} (ht : t.Valid)
       obtain rfl := List.inj_on_of_nodup_map hd he hf hh
       exact ih e he _ child child'
 
-/-- A single whole-edge path label cannot address two different subtrees in the compressed
-row-suffix trie built from a finite matrix. -/
-theorem nodeAt_unique [DecidableEq α] (A : Fin R → Fin C → α) {p : List (Symbol R α)} {u v}
-    (hu : NodeAt A p u) (hv : NodeAt A p v) : u = v :=
-  site_unique (RadixTrie.Valid.buildFrom (inputs A)) [] p u v hu hv
-
 private theorem shrink (A : Fin R → Fin C → α) {x y : Rectangle R} (hy : Coherent A y)
     (hc : 2 ≤ x.rowIds.card) (hs : x.rowIds ⊆ y.rowIds) (hp : x.first < x.stop)
     (hl : y.first ≤ x.first) (hr : x.stop ≤ y.stop) : Coherent A x :=
