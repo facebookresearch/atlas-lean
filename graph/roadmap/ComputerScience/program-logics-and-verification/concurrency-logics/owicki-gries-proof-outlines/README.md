@@ -1,5 +1,28 @@
 # Proof outlines and interference freedom
 
+A component proof outline pairs an optional annotated command with a state
+postcondition. A terminated component has no command and retains its
+postcondition. The pair does not include a proof of local correctness.
+
+## Idea
+
+Local correctness checks one outline at a time. Interference freedom
+checks what the actions of each live component do to the postcondition
+and command assertions of each other component.
+
+## Statements
+
+- [Component proof outline](component-proof-outline.md)
+- [Annotated commands](annotated-commands.md)
+- [First annotation](first-annotation.md)
+- [Assertions in an annotated command](assertions-in-an-annotated-command.md)
+- [Atomic actions of an annotated command](atomic-actions-of-an-annotated-command.md)
+- [Local correctness of an outline](local-correctness-of-an-outline.md)
+- [Non-interference with an assertion](non-interference-with-an-assertion.md)
+- [Interference freedom of proof outlines](interference-freedom-of-proof-outlines.md)
+
+## Remarks
+
 An *annotated command* over a state set $\Sigma$ is built from annotated basic actions $\{r\}\,\mathbf{basic}\ f$, sequencing,
 annotated conditionals $\{r\}\,\mathbf{if}\ b\ \mathbf{then}\ c_1\ \mathbf{else}\ c_2$, annotated loops $\{r\}\,\mathbf{while}\ b\ \{\mathit{inv}\}\ \mathbf{do}\ c$ and
 annotated atomic regions $\{r\}\,\mathbf{await}\ b\ \mathbf{then}\ C$, with assertions $r, \mathit{inv}, b \subseteq \Sigma$. Its *assertions* are all the
@@ -15,11 +38,6 @@ $(r \cap b, C)$ for its annotated atomic regions.
   - $\vdash \{r\}\,\mathbf{while}\ b\ \{\mathit{inv}\}\ \mathbf{do}\ c\ \ q$ if $r \subseteq \mathit{inv}$, $\mathit{inv} \cap b \subseteq \mathrm{pre}(c)$, $\vdash c\ \mathit{inv}$ and $\mathit{inv} \setminus b \subseteq q$;
   - $\vdash \{r\}\,\mathbf{await}\ b\ \mathbf{then}\ C\ \ q$ if the partial-correctness triple $\{r \cap b\}\, C\, \{q\}$ is valid for the sequential, unannotated body $C$;
   - $\vdash c\ q'$ if $\vdash c\ q$ and $q \subseteq q'$.
-- A proof outline $(c', q')$ does not interfere with an assertion $p$ if for every atomic action $(r, a)$ of $c'$ the
-  partial-correctness triple $\{p \cap r\}\, a\, \{p\}$ is valid.
-- Proof outlines $(c_1, q_1), \dots, (c_n, q_n)$, where a terminated component has no command, are *interference free* if
-  for all $i \ne j$ such that component $j$ has a command, $(c_j, q_j)$ does not interfere with $q_i$ nor, when component $i$ has a
-  command, with any assertion of $c_i$.
 
 ## Sources
 

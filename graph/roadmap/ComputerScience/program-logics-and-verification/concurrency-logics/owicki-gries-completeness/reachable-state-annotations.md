@@ -11,7 +11,7 @@ The **reachability outline** $A_i$ puts $r_{\ell,i}$ at each such entry, using t
 ## Depends on
 
 - [History instrumentation of parallel components](history-instrumentation.md)
-- [Proof outlines and interference freedom](../proof-outlines-and-interference-freedom.md)
+- [Component proof outline](../owicki-gries-proof-outlines/component-proof-outline.md)
 - [Component step](../component-step.md)
 - [Parallel step](../parallel-step.md)
 - [Reachable configurations](../reachable.md)

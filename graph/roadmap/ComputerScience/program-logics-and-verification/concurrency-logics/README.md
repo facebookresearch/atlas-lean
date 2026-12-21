@@ -7,7 +7,7 @@
 - [Validity descends along extension](valid-of-dvd.md)
 - [Mul Frame](mul-frame.md)
 - [Frame-preserving updates](frame-preserving-updates.md)
-- [Proof outlines and interference freedom](proof-outlines-and-interference-freedom.md)
+- [Proof outlines and interference freedom](owicki-gries-proof-outlines/README.md)
 - [Soundness of rely-guarantee reasoning](soundness-of-rely-guarantee-reasoning.md)
 - [Rely-guarantee trace model](rely-guarantee-trace-semantics/README.md)
 - [Trace model of rely-guarantee reasoning](trace-model-of-rely-guarantee-reasoning.md)
