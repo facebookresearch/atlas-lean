@@ -16,7 +16,7 @@ If $\mathcal A$ is acyclic, it has a cover in which every $\mathcal A_i$ is isol
 
 ## Proof depends on
 
-- Muller, §3.2, Lemma 1 (pp. 4–5): if a freezing equals its own upper cluster algebra, it is a cluster localization. Proposition 3 and Corollary 1 (p. 6) give equality with the upper algebra on any algebra already covered by isolated ones.
+- Muller, §3.2, Lemma 1 (pp. 4–5): if a freezing equals its own upper cluster algebra, it is a cluster localization. Apply [An isolated cover gives equality with the upper cluster algebra](equality-from-an-isolated-cover.md) to the freezing once it has an isolated cover.
 - [Ideal of a ring](../../commutative-rings/ideal.md) and the proof of Proposition 4 (p. 7): in a nonisolated acyclic seed there is a sink $i$ with an incident arrow from $j$. The normalized exchange relation at $i$ gives $(x_i,x_j)=\mathcal A$, and the two single-variable freezings have acyclic seeds of smaller rank.
 - Muller, §3.3 (p. 5) and Proposition 4 (p. 7): covers compose. The rank induction starts with zero exchange matrices, in particular in ranks zero and one.
 

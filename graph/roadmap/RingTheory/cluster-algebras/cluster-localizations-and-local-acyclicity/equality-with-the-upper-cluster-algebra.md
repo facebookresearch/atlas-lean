@@ -20,7 +20,7 @@ If $\mathcal A$ is acyclic or locally acyclic, then $\mathcal A=\mathcal U$. No 
 ## Proof depends on
 
 - Muller, §2.2 (p. 3): the Laurent phenomenon for normalized coefficients gives $\mathcal A\subseteq\mathcal U$. For the reverse inclusion, Lemma 1 (p. 4) embeds $\mathcal U$ into the upper algebra of each chart. Proposition 2 and Lemma 2 (p. 5) recover the cluster algebra as the intersection of a cover and allow equality to be checked there.
-- Muller, Proposition 3 and Corollary 1 (p. 6): when the exchange matrix is zero, mutation at each index only exchanges one variable with a coefficient multiple of its inverse. The isolated charts equal their upper algebras.
+- [An isolated cover gives equality with the upper cluster algebra](equality-from-an-isolated-cover.md) gives the equality when an isolated cover is already known.
 - [Covering an acyclic cluster algebra by isolated cluster algebras](isolated-cover-of-an-acyclic-seed.md), for applying the isolated-cover criterion when an acyclic seed is given rather than a cover.
 
 ## Expansion
