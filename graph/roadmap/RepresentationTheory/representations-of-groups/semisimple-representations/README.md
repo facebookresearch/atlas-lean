@@ -1,6 +1,9 @@
 # Semisimple representations
 
-- [Semisimple representation](semisimple-representation.md)
+For complete reducibility, see the
+[direct-sum characterisation of semisimple modules](../../../Algebra/modules/simple-and-semisimple-modules/decomposition.md)
+and the [equivalence with modules over the group algebra](../representations-as-modules-over-monoid-algebras/equivalence-with-the-module-category.md).
+
 - [Maschke's theorem: invariant complements](maschke-invariant-complement.md)
 - [Maschke's theorem: the group algebra is semisimple](maschke-group-algebra-semisimple.md)
 - [Converse of Maschke's theorem](maschke-converse.md)
