@@ -4,7 +4,7 @@ Let $p$ be prime and let $R$ be a commutative ring with identity in which $p$ is
 
 ## Idea
 
-Knowing that two Witt vectors with the same ghosts coincide does not say which ghost sequences occur. When $p$ is a unit in the coefficient ring, one can take any sequence of ghost values and recover the Witt coordinates one at a time, by a recursion that divides by powers of $p$. The two substitution identities tell the two halves of the story: taking ghosts gives back the prescribed sequence, and decoding gives back the original vector. The recursion and both substitutions require that $d$ be a unit in $R$. The formula for the variables instead assumes $d\ne0$ and characteristic zero in $R$.
+Knowing that two Witt vectors with the same ghosts coincide does not say which ghost sequences occur. When $p$ is a unit in the coefficient ring, one can take any sequence of ghost values and recover the Witt coordinates one at a time, by a recursion that divides by powers of $p$. The two substitution identities tell the two halves of the story: taking ghosts gives back the prescribed sequence, and decoding gives back the original vector. The recursion and both substitutions hold with $p$ replaced by any natural number $d$ that is a unit in $R$; the formula for the variables instead assumes $d\ne0$ and characteristic zero in $R$.
 
 ## Statements
 
