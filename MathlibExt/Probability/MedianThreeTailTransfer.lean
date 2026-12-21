@@ -34,7 +34,7 @@ majority for binary decisions. This order statistic lets the same three repetiti
 two real cutoffs without converting the reports to one binary answer. -/
 def middle (a b c : ℝ) := max (min a b) (min (max a b) c)
 
-/-- **Exact improvement on each side of a closed accuracy interval.** Take three
+/-- **Exact outside probability of a median of three.** Take three
 independent reports with the same finite real-valued law. For interval endpoints $l\le u$,
 write $L,U$ for the single-report probabilities strictly below $l$ and strictly above $u$.
 The median's outside probability is the sum of $3z^2-2z^3$ at these two masses. If both
@@ -44,8 +44,9 @@ atoms at the endpoints is assumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Proposition 2.22, pp. 22–23; §2.3.1, Computational Problem 2.23, p. 24. Vadhan proves
-error reduction for Boolean majority. This result computes both tails exactly for three real
-reports; the interval may be asymmetric and the tightness statement is proved here. -/
+error reduction for Boolean majority. This result computes the total outside probability
+exactly for three real reports; the interval may be asymmetric and the tightness statement is
+proved here. -/
 theorem outside {I : Type*} [Fintype I] (p x : I → ℝ) (nn : ∀ i, 0 ≤ p i)
     (norm : ∑ i, p i = 1) (l u : ℝ) (ord : l ≤ u) :
     let avg := fun f : I → ℝ ↦ ∑ i,p i*f i
