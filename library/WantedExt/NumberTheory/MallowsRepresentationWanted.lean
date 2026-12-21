@@ -14,7 +14,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.NumberTheory.Real.Irrational
 public import MathlibExt.Combinatorics.InfiniteWord.WordFactorComplexity
 public import MathlibExt.NumberTheory.ContinuedFractions.LagrangePeriodic
-public import MathlibExt.NumberTheory.MallowsTree
+public import MathlibExt.NumberTheory.MallowsRepresentation
 public import MathlibExt.NumberTheory.SternBrocotRepresentation
 
 /-!
@@ -146,47 +146,6 @@ theorem mallowsLabel_small :
     mallowsLabel [] = ((1, 2), (2, 3)) ∧ mallowsLabel [.M] = ((4, 7), (3, 5)) ∧
       mallowsLabel [.R] = ((3, 4), (4, 5)) := by
   decide
-
-/-- **Letter chosen at a Mallows-tree vertex.** Let a vertex of the Mallows tree have gap
-$(a, b)$ and label $\langle p, q \rangle$, the pair of fractions that Mallows' insertion rule
-inserts between $a$ and $b$. For a real number $\alpha$, the letter chosen at this vertex is $L$
-if $\alpha < p$; otherwise it is $M$ if $\alpha < q$, and $R$ if $\alpha \ge q$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 4. -/
-noncomputable def mallowsChoose (α : ℝ) (I : (ℕ × ℕ) × (ℕ × ℕ)) : MallowsLetter :=
-  if α < natPairToReal (mallowsInsert I.1 I.2).1 then .L
-  else if α < natPairToReal (mallowsInsert I.1 I.2).2 then .M else .R
-
-/-- **Gaps along the Mallows path of a real number.** Fractions $n/m$ are written as pairs
-$(n, m)$ of natural numbers. For a gap $(a, b)$ let $\langle p, q\rangle$ be the pair that
-Mallows' insertion rule inserts in $(a, b)$. For a real number $\alpha$, the gaps
-$I_0, I_1, \dots$ are defined by $I_0 = (0/1, 1/1)$ and, if $I_i = (a, b)$, by
-$I_{i+1} = (a, p)$ when $\alpha < p$, $I_{i+1} = (p, q)$ when $p \le \alpha < q$, and
-$I_{i+1} = (q, b)$ when $\alpha \ge q$. In the paper's notation, $I_i$ is the gap of the vertex
-$\mathrm{pf}_{i+1}(\alpha)$ of the Mallows tree visited at step $i + 1$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 4. -/
-noncomputable def mallowsInterval (α : ℝ) : ℕ → (ℕ × ℕ) × (ℕ × ℕ)
-  | 0 => ((0, 1), (1, 1))
-  | i + 1 => mallowsChild (mallowsInterval α i) (mallowsChoose α (mallowsInterval α i))
-
-/-- **Mallows representation.** For a real number $\alpha$, the Mallows representation
-$M(\alpha) = M_1(\alpha) M_2(\alpha) \cdots$ is the infinite word over $\{L, M, R\}$ that records
-the path of $\alpha$ down the Mallows tree. Fractions are written as numerator–denominator pairs.
-Start with the gap between $0/1$ and $1/1$. At step $i \ge 1$, if the current gap lies between
-$a = n_1/m_1$ and $b = n_2/m_2$, let $(p, q)$ be the pair that Mallows' rule inserts into it:
-$p = (n_1 + n_2)/(m_1 + m_2)$ and $q = (n_1 + 2n_2)/(m_1 + 2m_2)$ if $n_1$ is even, and
-$p = (2n_1 + n_2)/(2m_1 + m_2)$ and $q = (n_1 + n_2)/(m_1 + m_2)$ if $n_1$ is odd. Then
-$M_i(\alpha) = L$ and the next gap is $(a, p)$ if $\alpha < p$; $M_i(\alpha) = M$ and the next
-gap is $(p, q)$ if $p \le \alpha < q$; and $M_i(\alpha) = R$ and the next gap is $(q, b)$
-otherwise.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 4. -/
-noncomputable def mallowsRep (α : ℝ) (i : ℕ) : MallowsLetter :=
-  mallowsChoose α (mallowsInterval α i)
 
 /-- **The first Mallows letter below one half.** For every real number $\alpha < 1/2$, the first
 letter $M_1(\alpha)$ of the Mallows representation of $\alpha$ is $L$.
@@ -929,16 +888,6 @@ public theorem_wanted mallowsRep_ae_properties :
       IsPositivelyPoissonStable (mallowsRep α)) ∧
     ∀ᵐ α ∂(MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)), Irrational α →
       ∀ w : List MallowsLetter, InfiniteWord.IsFactor w (mallowsRep α)
-
-/-- **Factor complexity of almost every Mallows representation.** For almost every irrational
-$\alpha \in (0, 1)$, with respect to Lebesgue measure, the factor complexity of the Mallows
-representation $M(\alpha)$ satisfies $p_{M(\alpha)}(n) = 3^n$ for every $n \ge 0$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Corollary 5 (`integers-2025-A78-cor-5`). -/
-public theorem_wanted mallowsRep_ae_factorComplexity :
-    ∀ᵐ α ∂(MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)), Irrational α →
-      ∀ n, wordFactorComplexity (mallowsRep α) n = 3 ^ n
 
 /-- **Words without bounded gaps in almost every Mallows representation.** For Lebesgue-almost
 every $\alpha \in (0, 1)$, if $\alpha$ is irrational, then there is a finite word $w$ over
