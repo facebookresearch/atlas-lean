@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
 public import MathlibExt.Combinatorics.SimpleGraph.SpectralExpander
+public import MathlibExt.LinearAlgebra.Matrix.Centering
 import Mathlib.Tactic
 
 /-!
@@ -35,7 +36,10 @@ private abbrev W := (i : I) → A i
 private abbrev Mat := Matrix (W A) (W A) ℝ
 private noncomputable abbrev J (i : I) : Matrix (A i) (A i) ℝ :=
   fun _ _ ↦ (Fintype.card (A i) : ℝ)⁻¹
-private noncomputable abbrev H (i : I) := 1 - J A i
+private noncomputable def H (i : I) : Matrix (A i) (A i) ℝ := Matrix.centering (A i)
+omit [Fintype I] [DecidableEq I] in
+private lemma H_def (i : I) : H A i = 1 - J A i := by
+  ext x y; simp [H, J, Matrix.centering, Matrix.one_apply]
 private abbrev box (M : (i : I) → Matrix (A i) (A i) ℝ) : Mat A := fun x y ↦ ∏ i, M i (x i) (y i)
 
 /-- **Refresh one coordinate.** For a finite index set and finite coordinate alphabets
@@ -78,7 +82,7 @@ private lemma rf (k : I) : refresh A k = box A (R A k) := by
   ext x y; apply prod_congr rfl; intro i _; by_cases h : i = k <;> simp [R, h, J, Matrix.one_apply]
 private lemma sf (S : Finset I) : sector A S = box A (E A S) := by
   ext x y; apply prod_congr rfl; intro i _
-  by_cases h : i ∈ S <;> simp [E, H, h, J, Matrix.one_apply]
+  by_cases h : i ∈ S <;> simp [E, H_def, h, J, Matrix.one_apply]
 omit [∀ i, DecidableEq (A i)] in
 private lemma bm (M N : (i : I) → Matrix (A i) (A i) ℝ) :
     box A M * box A N = box A (fun i ↦ M i * N i) := by
@@ -98,7 +102,7 @@ private lemma refresh_sector (k : I) (S : Finset I) : refresh A k * sector A S =
     if k ∈ S then 0 else sector A S := by
   rw [rf, sf, bm]; split_ifs with h
   · ext x y; apply prod_eq_zero (mem_univ k)
-    simp [R, E, h, H, mul_sub, jj]
+    simp [R, E, h, H_def, mul_sub, jj]
   · apply congrArg (box A); funext i; by_cases hi : i = k
     · subst i; simp [R, E, h, jj]
     · simp [R, hi]
@@ -117,16 +121,16 @@ theorem resolution : (∑ S : Finset I, sector A S) = 1 ∧ ∀ S T : Finset I,
     change _ = ∏ i, (1 : Matrix (A i) (A i) ℝ) (x i) (y i)
     have split i : (1 : Matrix (A i) (A i) ℝ) (x i) (y i) =
         H A i (x i) (y i) + J A i (x i) (y i) := by
-      simp [H, Matrix.sub_apply]
+      simp [H_def, Matrix.sub_apply]
     simp_rw [split]; rw [prod_add, powerset_univ]; apply sum_congr rfl; intro S _
     have setEq : (univ.filter fun i ↦ i ∉ S) = univ \ S := by ext; simp
-    simp [sector, prod_ite, H, J, Matrix.one_apply, setEq]
+    simp [sector, prod_ite, H_def, J, Matrix.one_apply, setEq]
   · intro S T; rw [sf, sf, bm]; split_ifs with e
     · subst T; apply congrArg (box A); funext i
-      by_cases h : i ∈ S <;> simp [E, h, H, sub_mul, mul_sub, jj]
+      by_cases h : i ∈ S <;> simp [E, h, H_def, sub_mul, mul_sub, jj]
     · obtain ⟨i, hi⟩ : ∃ i, ¬(i ∈ S ↔ i ∈ T) := by simpa [Finset.ext_iff] using e
       ext x y; apply prod_eq_zero (mem_univ i)
-      by_cases hs : i ∈ S <;> by_cases ht : i ∈ T <;> simp_all [E, H, mul_sub, sub_mul, jj]
+      by_cases hs : i ∈ S <;> by_cases ht : i ∈ T <;> simp_all [E, H_def, mul_sub, sub_mul, jj]
 
 /-- **A scan step acts as a scalar on each interaction sector.** With finite nonempty
 coordinate alphabets and decidable equalities, let $p$ be real weights summing to one (signs
@@ -161,7 +165,7 @@ theorem product_mode (S : Finset I) (g : (i : I) → A i → ℝ) (hg : ∀ i �
   intro f; rw [sf]; funext x; simp only [mulVec, dotProduct, box, f, ← prod_mul_distrib]
   rw [← Fintype.prod_sum (fun i a ↦ E A S i (x i) a * (if i ∈ S then g i a else 1))]
   apply prod_congr rfl; intro i _; by_cases h : i ∈ S
-  · simp [E, H, J, h, Matrix.one_apply, sub_mul, ite_mul, sum_sub_distrib, ← mul_sum, hg i h]
+  · simp [E, H_def, J, h, Matrix.one_apply, sub_mul, ite_mul, sum_sub_distrib, ← mul_sum, hg i h]
   · simp [E, J, h, Fintype.card_ne_zero]
 
 /-- **Matrix powers of the scan.** In a finite product of finite nonempty alphabets with
