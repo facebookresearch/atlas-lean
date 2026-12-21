@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependency-reasoning/step-2.md"}], "id": "af_7f1922d8e46cd3f62a6a2973", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.FDChase.InfiniteRun.step"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/cross.md"}], "id": "af_1c29cc8761a88d2461bfaf62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.PermutationMoments.cross"}}]}

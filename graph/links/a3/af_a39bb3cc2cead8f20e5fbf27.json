@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/multiple-sequence-alignment/gap-heuristic-goal.md"}], "id": "af_a39bb3cc2cead8f20e5fbf27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.POAGapHeuristic.gapHeuristic_goal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/polynomial-almost-pairwise/message-eval.md"}], "id": "af_744da08d42ce9cf8d338b2e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.PolynomialAlmostPairwise.message_eval"}}]}

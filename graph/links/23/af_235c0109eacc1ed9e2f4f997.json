@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/monoid-actions-and-one-object-categories/coinvariants/cocone.md"}], "id": "af_235c0109eacc1ed9e2f4f997", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ActionCategory.CoefficientFamily.cocone"}}]}

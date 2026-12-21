@@ -19,7 +19,7 @@ Thus a single extension covers both the interior and a neighborhood of its bound
 
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): the boundary is closed and bounded in Euclidean space, hence compact.
 - [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md): extract a finite subcover of boundary neighborhoods; compatibility on overlaps is a separate input.
-- [Holomorphic coefficient sheaf condition](../../../../AlgebraicGeometry/not-yet-classified/harmonic-holomorphic-modules/holomorphic-coefficient-sheaf-condition.md): once uniqueness on the common hypersurface patches gives agreement on the overlaps, glue the local functions into one holomorphic function on a neighborhood of the boundary.
+- [Holomorphic coefficient sheaf condition](../../../../AlgebraicGeometry/hodge-theory/harmonic-bundles-and-nonabelian-hodge-theory/harmonic-holomorphic-modules/holomorphic-coefficient-sheaf-condition.md): once uniqueness on the common hypersurface patches gives agreement on the overlaps, glue the local functions into one holomorphic function on a neighborhood of the boundary.
 - [Hartogs extension theorem](hartogs-extension.md): write the collar as $U'\setminus K$ inside a connected neighborhood of the closure, with compact core $K$. The source uses connectedness of the boundary and boundedness to absorb any bounded complementary components into the core so that its complement in the neighborhood is connected. Hartogs then fills the compact core without changing the boundary values.
 
 ## Expansion

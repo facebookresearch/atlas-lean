@@ -4,7 +4,7 @@ Let $N > 1$, let $K$ be an imaginary quadratic field whose discriminant $D$ is o
 $4N$, let $H$ be its Hilbert class field, and let $x$ be a
 [Heegner point of discriminant $D$](galois-and-atkin-lehner-action-on-heegner-points.md) on $X_0(N)$. Put
 $c = (x) - (\infty)$ and $d = (x) - (0)$, let $\sigma \in \operatorname{Gal}(H/K)$ correspond to the ideal class $\mathcal{A}$, and
-let $T_m$ be the [Hecke correspondences](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md).
+let $T_m$ be the [Hecke correspondences](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md).
 For $m \ge 1$ prime to $N$, Gross and Zagier compute the sum, over the archimedean places $v$ of $H$, of Néron's local
 symbols $\langle c, T_m d^\sigma \rangle_v$: Chapter II, Proposition (4.2) when $r_{\mathcal{A}}(m) = 0$, and Proposition (5.8)
 in general (with the local symbol extended as in Chapter II, §5, when the divisors meet). The result is a limit, as
@@ -28,7 +28,7 @@ which has a page yet and which stay cited inputs here:
 ## Depends on
 
 - [Galois and Atkin–Lehner action on Heegner points](galois-and-atkin-lehner-action-on-heegner-points.md), for the Heegner points of discriminant $D$ and the action of $\operatorname{Gal}(H/K)$
-- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for the $T_m$
+- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for the $T_m$
 - [Theta series of an ideal class](../../modular-forms-q-series/rankin-method-and-holomorphic-projection/theta-series-of-an-ideal-class.md), for $r_{\mathcal{A}}$
 
 ## Proof depends on

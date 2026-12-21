@@ -56,7 +56,7 @@ above. Then $g$ equals its mean almost everywhere if and only if $\int fg=0$ for
 continuous real function $f$ with $\int f=0$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
-Exercise 8.10, p. 76, hint p. 431. -/
+Exercise 8.10, p. 76, hint p. 431 (not read; unverified). -/
 theorem ae_eq_mean_iff_zero_mean_continuous_tests [HasOuterApproxClosed X]
     {g : X → ℝ} (hg : Integrable g μ) :
     (g =ᵐ[μ] fun _ ↦ ∫ y, g y ∂μ) ↔
@@ -104,7 +104,7 @@ continuous real $f$ of integral zero has integral zero, then $g$ equals a consta
 everywhere for Lebesgue measure on the unit interval.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
-Exercise 8.10, p. 76, hint p. 431. -/
+Exercise 8.10, p. 76, hint p. 431 (not read; unverified). -/
 theorem exists_ae_const_of_zero_mean_interval_tests {g : I → ℝ} (hg : AEMeasurable g volume)
     (hb : ∃ B : ℝ, ∀ x, |g x| ≤ B)
     (h : ∀ f : I → ℝ, Continuous f → (∫ x, f x) = 0 → (∫ x, f x * g x) = 0) :

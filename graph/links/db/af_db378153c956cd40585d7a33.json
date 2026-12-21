@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/score-wald-and-likelihood-ratio-tests/continuous-cdf-beta-measure.md"}], "id": "af_db378153c956cd40585d7a33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.NestedMixtureLRT.continuous_cdf_betaMeasure"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/edmonds-karp-maximal.md"}], "id": "af_e9720850ab03527152298a4a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EdmondsKarp.edmondsKarp_maximal"}}]}

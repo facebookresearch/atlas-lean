@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/historical-powersort-invariant-for-the-open-scan/scan-power-forest-inv.md"}], "id": "af_66b06479924bc64e3fcbf03f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.ScanPowerForestInv"}}]}

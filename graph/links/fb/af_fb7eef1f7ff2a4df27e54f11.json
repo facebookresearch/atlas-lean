@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/coordinate-query-split.md"}], "id": "af_fb7eef1f7ff2a4df27e54f11", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.coordinate_query_split"}}]}

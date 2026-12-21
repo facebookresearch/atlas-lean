@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generative-classifiers/naive-bayes-classifiers/likelihood-le-mle-2.md"}], "id": "af_0c263a9ae1fe2da8f9fbee80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.NaiveBayes.MultParams.likelihood_le_mle"}}]}

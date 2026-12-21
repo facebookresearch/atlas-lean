@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/foldable-codes-and-binary-tower-commitments/coefficient-polynomial.md"}], "id": "af_aee763b5a49e44ac18889ddd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.BaseFold.coefficientPolynomial"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/functorial-reedy-factorization/middle-map-comp.md"}], "id": "af_5d210a74fc43fa02ad59ce7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.FunctorialConstruction.middle_map_comp"}}]}

@@ -15,7 +15,7 @@ In particular $R_A(z)$ is Hilbert–Schmidt and compact. This assertion does not
 ## Proof depends on
 
 - [Operators determined by square-integrable kernels](../operators-and-kernel-norms.md): the finite square integral bounds the operator and gives compactness.
-- [Tonelli's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md): On the two order regions in (9.28), each product integral is bounded by $\|u_a\|_2^2\|u_b\|_2^2/|W(u_b,u_a)|^2$.
+- [Tonelli's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md): On the two order regions in (9.28), each product integral is bounded by $\|u_a\|_2^2\|u_b\|_2^2/|W(u_b,u_a)|^2$.
 
 ## Sources
 

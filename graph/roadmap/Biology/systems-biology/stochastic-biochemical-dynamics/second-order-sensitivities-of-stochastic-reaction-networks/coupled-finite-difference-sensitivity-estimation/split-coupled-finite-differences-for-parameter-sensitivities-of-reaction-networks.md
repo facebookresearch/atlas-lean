@@ -39,7 +39,7 @@ The shared stream $Y_{k,1}$ fires reactions in both copies simultaneously at the
 
 ## Proof depends on
 
-- [Gronwall inequality in integral form](../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Gronwall inequality in integral form](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Sources
 

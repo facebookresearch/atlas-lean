@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/bayesian-alphabet-marker-effect-priors/segment-gaussian.md"}], "id": "af_865aeececa9051522d3d8332", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.BayesABPriors.segmentGaussian"}}]}

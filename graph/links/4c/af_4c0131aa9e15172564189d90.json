@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/filtered-original-lower-colimit/stage-cover.md"}], "id": "af_4c0131aa9e15172564189d90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.FilteredOriginalLowerColimit.stage_cover"}}]}

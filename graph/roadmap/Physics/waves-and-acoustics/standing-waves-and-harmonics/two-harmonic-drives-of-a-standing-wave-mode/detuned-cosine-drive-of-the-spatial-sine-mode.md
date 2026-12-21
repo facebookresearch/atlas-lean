@@ -17,7 +17,7 @@ $$u(x,t)=\tfrac13\sin(x)\,[\cos(t)-\cos(2t)].$$
 ## Proof depends on
 
 - [Duhamel's formula for the forced wave equation on the line](../../../../Analysis/partial-differential-equations/wave-equation-on-the-line/duhamel-s-formula-for-the-forced-wave-equation-on-the-line.md): the spatial change $y=x/2$ converts speed two to speed one.
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the spatial integration in (2.5.14) leaves $\tfrac12\sin x\int_0^t\sin(2(t-s))\cos s\,ds$. In this integral the product is $\tfrac12[\sin(2t-s)+\sin(2t-3s)]$, giving the stated difference of cosines.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the spatial integration in (2.5.14) leaves $\tfrac12\sin x\int_0^t\sin(2(t-s))\cos s\,ds$. In this integral the product is $\tfrac12[\sin(2t-s)+\sin(2t-3s)]$, giving the stated difference of cosines.
 
 ## Sources
 

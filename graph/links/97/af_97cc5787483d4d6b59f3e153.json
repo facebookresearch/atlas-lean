@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/replicable-private-and-universal-learning/learning-curve.md"}], "id": "af_97cc5787483d4d6b59f3e153", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.UniversalLearning.learningCurve"}}]}

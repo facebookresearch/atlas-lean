@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/monotone-chain-convex-hull-algorithm/chain-scan.md"}], "id": "af_d0796043bd96060af0b10c89", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.chainScan"}}]}

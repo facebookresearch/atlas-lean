@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/sums-of-squares/representations-by-squares-and-triangular-number/coeff-square-theta-series.md"}], "id": "af_9cf0a93b6ddf07a277071e2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.coeff_squareThetaSeries"}}]}

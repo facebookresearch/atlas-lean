@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/kinetic-crowd-evacuation-with-contagion/velocity.md"}], "id": "af_a4a378d364a0c07ea4113c73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.KineticCrowdContagion.Model.velocity"}}]}

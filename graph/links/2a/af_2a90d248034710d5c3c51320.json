@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/toric-and-tropical-geometry/cox-quotient-geometry/chart-lift.md"}], "id": "af_2a90d248034710d5c3c51320", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CoxQuotientGeometry.chartLift"}}]}

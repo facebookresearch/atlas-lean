@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/pushouts-along-a-biproduct-inclusion/biprod-inr-corner-retraction.md"}], "id": "af_219d122309e9087180ba2c32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IsPushout.biprodInrCornerRetraction"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/asset-and-portfolio-returns/sum-portfolio-weight-eq-one.md"}], "id": "af_639ce9a4978bcb679dd2bc63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.PortfolioReturn.sum_portfolioWeight_eq_one"}}]}

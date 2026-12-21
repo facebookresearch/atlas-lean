@@ -11,7 +11,7 @@ A plane domain $U$ is simply connected if and only if every holomorphic function
 
 - [The global square-root property yields a Riemann map on a proper plane domain](disc-map-from-the-square-root-property.md): in the reverse direction a proper domain is biholomorphic to a disc; the whole plane is already simply connected.
 - [Exponential sheaf sequence and the first Chern class](../../../../../AlgebraicGeometry/hodge-theory/algebraic-cycles-and-lefschetz/exponential-sheaf-sequence-and-first-chern-class.md): its logarithm statement applies with $X=\mathbb C$: on a simply connected open $U$, a nowhere-zero holomorphic $F$ has a holomorphic logarithm $L$ on all of $U$.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): $g=\exp(L/2)$ is the required holomorphic square root.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): $g=\exp(L/2)$ is the required holomorphic square root.
 - [Contractible space](../../../../../Topology/algebraic-topology/homotopy-theory/contractibility-and-local-contractibility/contractible-space.md) and [Homeomorphism](../../../../../Topology/topological-spaces/homeomorphism.md): the disc and the whole plane contract by straight-line scaling; in the proper case transport the contraction back through the biholomorphism.
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/nucleolus-and-ntu-games/mem-proper-coalitions.md"}], "id": "af_ba3566b5433209baa9ec3e26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Nucleolus.mem_properCoalitions"}}]}

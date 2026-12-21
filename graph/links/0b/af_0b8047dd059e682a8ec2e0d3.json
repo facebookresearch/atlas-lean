@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/tajima-s-d/tajima-chebyshev-test.md"}], "id": "af_0b8047dd059e682a8ec2e0d3", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.tajimaChebyshevTest"}}]}

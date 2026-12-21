@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/quasimaps/quasimap-picard-degrees/tensor-line.md"}], "id": "af_b6133fa8c6e4a2c97889e20e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.QuasimapPicardDegrees.TensorLine"}}]}

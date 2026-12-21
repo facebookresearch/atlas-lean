@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-underlying-type-colimit/underlying-type-colimit-cocone.md"}], "id": "af_878edb69d2bed57fc2b316cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.underlyingTypeColimitCocone"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/infinite-volume-random-cluster-measures/burton-keane/bc3-adj-closed.md"}], "id": "af_dd508e84a68d14ec643df04a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Walls.bc3_AdjClosed"}}]}

@@ -35,10 +35,6 @@ open MathlibExt.AlgebraicGeometry.ArithmeticModelHermitianMetrics
 open MathlibExt.AlgebraicGeometry.HermitianModelRestrictions
 open MathlibExt.AlgebraicGeometry.ArithmeticModelCurveDegrees
 
-/-- Pull back the full model metric by its native complexified scheme and line maps. -/
-public def_wanted hermitianPullback {Y Z : Scheme.{0}} (f : Y ⟶ Z) {L : Z.Modules}
-    (H : HermitianLine L) : HermitianPullback f H
-
 /-- The source archimedean normalization is fixed on every ground-field scalar. -/
 public def_wanted complexPointExtension {K : Type} [Field K] {A : AdelicField K}
     {X : Over (Spec (.of K))} (v : A.places) (N : StandardArchimedeanPlace (A := A) v)

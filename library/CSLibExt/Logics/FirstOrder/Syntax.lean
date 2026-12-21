@@ -14,7 +14,7 @@ module
 public import Mathlib.ModelTheory.Semantics
 
 /-!
-# First-order syntax operations for proof calculi
+# Instantiation, substitution and renaming of first-order formulas
 
 Operations on Mathlib's first-order syntax (`FirstOrder.Language.BoundedFormula`) that a
 proof calculus needs:

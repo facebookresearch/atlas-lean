@@ -27,7 +27,7 @@ Attach local two-sided separation for regular piecewise smooth arcs and the inte
 
 ## Related topics
 
-- [Analytic grid index equals discrete cell multiplicity](../../../not-yet-classified/admissible-grid/part-05/has-discrete-residue-formula-2.md): the grid formula starts with selected square cells and an already reduced boundary. Here the curves of a general piecewise smooth boundary must be oriented.
+- [Analytic grid index equals discrete cell multiplicity](../admissible-grid/part-05/has-discrete-residue-formula-2.md): the grid formula starts with selected square cells and an already reduced boundary. Here the curves of a general piecewise smooth boundary must be oriented.
 
 ## Sources
 

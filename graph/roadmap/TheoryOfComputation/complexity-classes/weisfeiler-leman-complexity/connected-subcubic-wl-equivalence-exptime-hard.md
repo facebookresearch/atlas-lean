@@ -1,11 +1,11 @@
 # Connected subcubic WL equivalence is EXPTIME-hard
 
-For every language $L$ in the exponential-time class of the [finite multitape model](../time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md), there is a polynomial-time many-one reduction in that model from $L$ to the [connected subcubic WL equivalence language](connected-subcubic-wl-equivalence-language.md): there are a machine of the model and natural numbers $c$ and $d$ such that, on every bit word $w$ of length $\ell$, the machine halts within $c(\ell+1)^d$ steps with an output word $v$, and $w$ is in $L$ exactly when $v$ is in the connected subcubic WL equivalence language.
+For every language $L$ in the exponential-time class of the [finite multitape model](../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md), there is a polynomial-time many-one reduction in that model from $L$ to the [connected subcubic WL equivalence language](connected-subcubic-wl-equivalence-language.md): there are a machine of the model and natural numbers $c$ and $d$ such that, on every bit word $w$ of length $\ell$, the machine halts within $c(\ell+1)^d$ steps with an output word $v$, and $w$ is in $L$ exactly when $v$ is in the connected subcubic WL equivalence language.
 
 ## Depends on
 
 - [The connected subcubic WL equivalence language](connected-subcubic-wl-equivalence-language.md)
-- [Finite multitape computations with full-tape binary output](../time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md)
+- [Finite multitape computations with full-tape binary output](../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md)
 
 ## Expansion
 

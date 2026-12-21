@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-archimedean-metric-of-a-complex-weierstrass/covolume-of-tau-upper-half-plane.md"}], "id": "af_9f3faa8b9b1cdae0ba8b795c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.covolume_ofTau_upperHalfPlane"}}]}

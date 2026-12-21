@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/logistic-and-delayed-growth/logistic-piecewise-constant/tendsto-exact-step.md"}], "id": "af_adb0f05b00de5083ff842b2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.LogisticPiecewiseConstant.tendsto_exactStep"}}]}

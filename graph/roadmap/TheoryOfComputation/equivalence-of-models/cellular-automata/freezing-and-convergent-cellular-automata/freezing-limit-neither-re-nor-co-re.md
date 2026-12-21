@@ -22,8 +22,8 @@ The proof fixes a computable bijection $\phi:\mathbb N\to\mathbb N^2$ and the ha
 ## Proof depends on
 
 - [Limits of freezing tile-assembly automata encode recursively enumerable sets](freezing-limits-encode-enumerable-sets.md)
-- [The halting problem is recognizable by multi-stack machines](../../../computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
-- [The halting problem is not co-recognizable by multi-stack machines](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-co-recognizable-halting.md)
+- [The halting problem is recognizable by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
+- [The halting problem is not co-recognizable by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-co-recognizable-halting.md)
 
 ## Sources
 

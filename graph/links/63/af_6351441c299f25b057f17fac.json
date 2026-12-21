@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/min-entropy-leakage/information-theoretic-channels/nonempty-output.md"}], "id": "af_6351441c299f25b057f17fac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.QuantitativeInformationFlow.FiniteChannel.nonempty_output"}}]}
