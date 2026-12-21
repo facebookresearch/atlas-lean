@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-subdivision/de-casteljau-eq-sum.md"}], "id": "af_cfed41ea65c3615e038f4dda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "bernsteinPolynomial.deCasteljau_eq_sum"}}]}

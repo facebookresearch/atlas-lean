@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/donaldson-thomas-theory/affine-critical-functions/critical-ideal.md"}], "id": "af_1f95989d053fd3ab40d4cafc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineCriticalFunctions.criticalIdeal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/abelian-schemes/neron-models/base-change-map.md"}], "id": "af_e7cb2fc15dce757ef0c82951", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NeronModels.baseChangeMap"}}]}

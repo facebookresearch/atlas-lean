@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exact/is-iso-cokernel-desc.md"}], "id": "af_0727aeed201ee7c20207d2b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.Exact.isIso_cokernel_desc"}}]}

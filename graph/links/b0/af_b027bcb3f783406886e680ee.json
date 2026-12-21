@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/convex-support/is-iso-chart-restriction.md"}], "id": "af_b027bcb3f783406886e680ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.ConvexSupport.isIso_chart_restriction"}}]}

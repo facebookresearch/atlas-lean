@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/a-unit-witness-from-a-cofibrant-approximant-with/whisker-right-lift-weak-of-copair.md"}], "id": "af_8e4475b42c02317078429538", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.UnitApproximant.whiskerRight_lift_weak_of_copair"}}]}

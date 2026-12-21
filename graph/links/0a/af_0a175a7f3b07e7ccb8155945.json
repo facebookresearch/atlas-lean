@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/cell.md"}], "id": "af_0a175a7f3b07e7ccb8155945", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.SplayForest.Cell"}}]}

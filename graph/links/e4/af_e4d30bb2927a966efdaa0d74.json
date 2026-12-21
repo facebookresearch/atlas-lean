@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/hermitian-matrices-and-singular-values/eigenvalues-smul-nonneg.md"}], "id": "af_e4d30bb2927a966efdaa0d74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.IsSymmetric.eigenvalues_smul_nonneg"}}]}

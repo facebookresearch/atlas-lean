@@ -10,7 +10,7 @@ Let $F$ be a proper [filter](prime-filters-of-a-heyting-algebra.md) in a Heyting
 
 ## Proof depends on
 
-- [Zorn's lemma](../../../../Order/ordered-sets/zorns-lemma.md)
+- [Zorn's lemma](../../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md)
 
 ## Sources
 

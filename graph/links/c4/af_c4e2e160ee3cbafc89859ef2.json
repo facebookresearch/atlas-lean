@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/metric-tensors-miller-indices-and-interplanar-sp/to-miller-bravais-dir-q-sum.md"}], "id": "af_c4e2e160ee3cbafc89859ef2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.toMillerBravaisDirQ_sum"}}]}

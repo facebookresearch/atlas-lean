@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/places-of-a-number-field/loc-sub.md"}], "id": "af_13ceb70759ea82c2c228d4a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.NumberFieldLocalRing.locSub"}}]}

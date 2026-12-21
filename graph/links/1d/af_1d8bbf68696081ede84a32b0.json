@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/hoare-style-program-logics-and-verification-conditions/hoare-logic-metatheory/forward-verification/forward-composition.md"}], "id": "af_1d8bbf68696081ede84a32b0", "object": [{"location": {"declaration": "Cslib.StrongestPostcondition.sp_seq_choice_test"}}]}

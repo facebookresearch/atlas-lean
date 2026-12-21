@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/fock-space/norm-sq-fock-kernel.md"}], "id": "af_1f4edfb6f24c8c961da538f2", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.FockSpace.norm_sq_fockKernel"}}]}

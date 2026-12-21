@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/greedy-nim/unique-max-winning-reduction.md"}], "id": "af_2d23dac8c721f14c2e744fc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GreedyNim.unique_max_winning_reduction"}}]}

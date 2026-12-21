@@ -13,15 +13,15 @@ Throughout, $u$ is $C^2$ in the open quadrant, and $u,u_x,u_t$ extend continuous
 
 ## Depends on
 
-- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
 - [Chain rule for Jacobian matrices](../../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): apply the chain rule in the characteristic coordinates $x+ct$ and $x-ct$.
-- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): in the coordinates $\xi=x+ct$, $\eta=x-ct$, the pure second derivatives cancel in $u_{tt}-c^2u_{xx}$; the mixed derivatives agree and add to give $-4c^2u_{\xi\eta}$ (Ivrii, Proposition 2.4.1, (2.4.2), p. 53).
-- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md): a zero derivative along a characteristic coordinate means constancy in that coordinate.
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): in the coordinates $\xi=x+ct$, $\eta=x-ct$, the pure second derivatives cancel in $u_{tt}-c^2u_{xx}$; the mixed derivatives agree and add to give $-4c^2u_{\xi\eta}$ (Ivrii, Proposition 2.4.1, (2.4.2), p. 53).
+- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): a zero derivative along a characteristic coordinate means constancy in that coordinate.
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): integrate the initial velocity, which is $c(F'-G')$ on the positive half-line.
 
 ## Sources

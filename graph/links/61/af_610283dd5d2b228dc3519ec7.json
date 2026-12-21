@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/rectangle-sum-eq-zero.md"}], "id": "af_610283dd5d2b228dc3519ec7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.IsExactPotential.rectangleSum_eq_zero"}}]}

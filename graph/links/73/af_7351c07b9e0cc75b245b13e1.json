@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/work-span-model-and-brent-s-theorem/depth-lt-of-mem.md"}], "id": "af_7351c07b9e0cc75b245b13e1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.Brent.depth_lt_of_mem"}}]}

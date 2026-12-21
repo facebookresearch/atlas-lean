@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/positive-truncation/positive-stupid-trunc-inclusion-eq-inver.md"}], "id": "af_b20e58cc048556f34d90eade", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.positiveStupidTruncInclusion_eq_inverse_comp"}}]}

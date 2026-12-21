@@ -15,7 +15,7 @@ In the integral the homogeneous solution is normalized at the integration time $
 - [Fundamental matrix of a linear system](../fundamental-matrix-linear-system.md): the principal matrix is the homogeneous evolution with identity initial matrix; its columns correspond to the coordinate initial data.
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the scalar equation uses ordinary time derivatives through order $n$.
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): continuity of the coefficient and forcing functions is in the time variable.
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): integration from $t_0$ to $t$ uses the indicated orientation.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): integration from $t_0$ to $t$ uses the indicated orientation.
 
 ## Proof depends on
 

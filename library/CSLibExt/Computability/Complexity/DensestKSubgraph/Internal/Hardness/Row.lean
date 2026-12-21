@@ -68,7 +68,13 @@ def prog : Lab → TM2.Stmt Γ Lab Bool
   | .next => incr .j EmitSS.U .head
   | .done => .halt
 
-private theorem embeds : Embeds emb redirect EmitEdge.prog prog := by
+/-- The row program with a return point just before advancing the column. -/
+def emitProg (stop : Bool) (l : Lab) : TM2.Stmt Γ Lab Bool :=
+  match l with
+  | .next => if stop then .halt else prog l
+  | _ => prog l
+
+private theorem embeds (stop : Bool) : Embeds emb redirect EmitEdge.prog (emitProg stop) := by
   intro l
   cases l with
   | code | frame | write => exact Or.inl rfl
@@ -114,18 +120,19 @@ private def inEdge (i j : ℕ) (out : List Bool) : (k : EmitEdge.K) → List (Em
   | .output => out
   | _ => []
 
-private theorem row_true (i j left : ℕ) (r out : List Bool) (v : Bool) :
-    ∃ w, RunLe prog (716 * (i + j) + 620) ⟨some .copyI, v, st r i j left out⟩
+/-- Emit one edge, preserving both unary endpoints, the bit tape and the row counter. -/
+theorem row_true (stop : Bool) (i j left : ℕ) (r out : List Bool) (v : Bool) :
+    ∃ w, RunLe (emitProg stop) (716 * (i + j) + 620) ⟨some .copyI, v, st r i j left out⟩
       ⟨some .next, w, st r i j left (delimit (bitEncode (i, j)) ++ out)⟩ := by
   let S := st r i j left out
   let S₂ := update S (K.edge (.local .A)) (cnt EmitSS.U i)
   let S₃ := update S₂ (K.edge .second) (cnt EmitSS.U j)
-  have r₁ : Run prog (2 * i + 2) ⟨some .copyI, v, S⟩ ⟨some .copyJ, false, S₂⟩ := by
-    exact copy_run (M := prog) (l₁ := .copyI) (l₂ := .restoreI)
+  have r₁ : Run (emitProg stop) (2 * i + 2) ⟨some .copyI, v, S⟩ ⟨some .copyJ, false, S₂⟩ := by
+    exact copy_run (M := emitProg stop) (l₁ := .copyI) (l₂ := .restoreI)
       (next := .copyJ) rfl rfl (by decide) (by decide) (by decide) i 0 v S rfl rfl rfl
-  have r₂ : Run prog (2 * j + 2) ⟨some .copyJ, false, S₂⟩
+  have r₂ : Run (emitProg stop) (2 * j + 2) ⟨some .copyJ, false, S₂⟩
       ⟨some (.emit (.code false (.emit .hv))), false, S₃⟩ := by
-    exact copy_run (M := prog) (l₁ := .copyJ) (l₂ := .restoreJ)
+    exact copy_run (M := emitProg stop) (l₁ := .copyJ) (l₂ := .restoreJ)
       (next := .emit (.code false (.emit .hv))) rfl rfl (by decide) (by decide) (by decide)
       j 0 false S₂ rfl rfl rfl
   obtain ⟨w, T, hr, ho, ha, hs, hh, ht, hx, hO, hb, hf⟩ :=
@@ -137,7 +144,7 @@ private theorem row_true (i j left : ℕ) (r out : List Bool) (v : Bool) :
     cases k with
     | second | buffer | output => rfl
     | «local» k => cases k <;> rfl
-  obtain ⟨R, r₃, hR, hFrame⟩ := runLe_embed redirect embeds hr hA
+  obtain ⟨R, r₃, hR, hFrame⟩ := runLe_embed redirect (embeds stop) hr hA
   have hfinal : R = st r i j left (delimit (bitEncode (i, j)) ++ out) := by
     funext k
     cases k with
@@ -184,7 +191,10 @@ theorem run (i j : ℕ) (bs rest out : List Bool) (v : Bool) :
         ⟨some .next, w, st (bs ++ rest) i j bs.length out'⟩ := by
       cases b with
       | false => exact ⟨false, RunLe.refl _ _⟩
-      | true => exact row_true _ _ _ _ _ _
+      | true =>
+        have eq : emitProg false = prog := by funext l; cases l <;> rfl
+        rw [← eq]
+        exact row_true false _ _ _ _ _ _
     have hr₃ := run_inc i j bs.length (bs ++ rest) out' w
     obtain ⟨w', last⟩ := ih (j + 1) out' w
     have he : j + 1 + bs.length = j + (b :: bs).length := by simp; omega

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/kinetic-energy-and-power-of-a-force/spring-work.md"}], "id": "af_fd33a230b1b4bc3fd939db72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.PowerPorts.spring_work"}}]}

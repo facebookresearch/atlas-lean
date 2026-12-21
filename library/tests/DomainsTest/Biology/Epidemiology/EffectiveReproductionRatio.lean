@@ -41,14 +41,11 @@ private theorem initial_ratio (S : ℝ) (hS : 0 ≤ S) :
         ((!![0, S / 2, S / 4; 0, 0, 0; 0, 0, 0] : Matrix (Fin 3) (Fin 3) ℝ) -
           !![1, 0, 0; -(1 / 2), 3, 0; -(1 / 2), 0, 1]).IsHurwitz) := by
   have h := effectiveDailyReproductionRatio
-    (1 / 2) (1 / 2) (1 / 2) (1 / 2) 1 1 1 1 2 1 1 1 1 2 S
+    (1 / 2) (1 / 2) (1 / 2) (1 / 2) 1 1 1 1 S
     (fun t => Real.exp (-t) + 1)
     (fun t => ((1 / 2) * Real.exp (-t) + 1 / 2)⁻¹)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) hS
-    (by norm_num) (by norm_num)
-    (by intro t ht; norm_num)
-    (by intro t ht; norm_num)
     (by intro t ht; positivity)
     (by intro t ht; positivity) 0 (by norm_num)
   convert h using 1 <;> norm_num <;> ring_nf
@@ -98,14 +95,11 @@ private theorem positive_time_subthreshold :
     R0 F V = u / (8 * d) + u / 16 ∧ (F - V).IsHurwitz := by
   dsimp only
   have h := effectiveDailyReproductionRatio
-    (1 / 2) (1 / 2) (1 / 2) (1 / 2) 1 1 1 1 2 1 1 1 1 2 1
+    (1 / 2) (1 / 2) (1 / 2) (1 / 2) 1 1 1 1 1
     (fun t => Real.exp (-t) + 1)
     (fun t => ((1 / 2) * Real.exp (-t) + 1 / 2)⁻¹)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num)
-    (by intro t ht; norm_num)
-    (by intro t ht; norm_num)
     (by intro t ht; positivity)
     (by intro t ht; positivity) 1 (by norm_num)
   let u : ℝ := Real.exp (-1) + 1

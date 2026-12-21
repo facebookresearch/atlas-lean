@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/basic/satisfies-rule.md"}], "id": "af_63614ebbe806d741f989e82d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DeRhamSource.Stacks.DeRham.DifferentialDescent.SourceDeRham.SatisfiesRule"}}]}

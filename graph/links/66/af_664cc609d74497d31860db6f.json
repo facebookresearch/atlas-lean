@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/friedman-folk-theorem.md"}], "id": "af_664cc609d74497d31860db6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FriedmanFolkTheorem.friedman_folk_theorem"}}]}

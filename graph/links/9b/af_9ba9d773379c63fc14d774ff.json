@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/gastrointestinal-physiology/gastrointestinal-bioelectric-fields/tikhonov-penalty.md"}], "id": "af_9ba9d773379c63fc14d774ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PenalizedGastricSourceReconstructionWanted.tikhonovPenalty"}}]}

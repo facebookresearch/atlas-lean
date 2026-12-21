@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/principal-component-analysis/singular-seq.md"}], "id": "af_4a26152a74710fdaee81ea2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.EckartYoungFrobenius.singularSeq"}}]}

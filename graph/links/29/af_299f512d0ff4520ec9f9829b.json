@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/differential-privacy/histogram-adj-iff-eq-or-add-single.md"}], "id": "af_299f512d0ff4520ec9f9829b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Privacy.histogramAdj_iff_eq_or_add_single"}}]}

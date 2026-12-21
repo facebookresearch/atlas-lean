@@ -18,7 +18,7 @@ The infimum runs over real $u\in W^{1,p}(\mathbb R^n)$ for which some open $U\su
 
 ## Depends on
 
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md): capacity is defined by an infimum in the extended nonnegative reals.
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): capacity is defined by an infimum in the extended nonnegative reals.
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
 - [Weak derivative](../../../function-spaces/sobolev-embedding-theorem/is-weak-deriv.md)
 - [Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
@@ -26,11 +26,11 @@ The infimum runs over real $u\in W^{1,p}(\mathbb R^n)$ for which some open $U\su
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
-- [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md): the infimum for the center is at most the infimum over the smaller class of tests for the ball.
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): the infimum for the center is at most the infimum over the smaller class of tests for the ball.
 
 ## Expansion
 

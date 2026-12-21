@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/minimum-test-set/path-distinguishers-dec.md"}], "id": "af_25219988cbee361b742f99af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.PathDistinguishers.pathDistinguishersDec"}}]}

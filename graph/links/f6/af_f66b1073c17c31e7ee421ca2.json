@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/is-unit-det-kernel-matrix-add.md"}], "id": "af_f66b1073c17c31e7ee421ca2", "object": [{"location": {"declaration": "Cslib.MachineLearning.GaussianProcessRegression.isUnit_det_kernelMatrix_add"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/backbones-of-random-currents/bbe-backbone-toggle-disconnects.md"}], "id": "af_fef0f7800e7eafa59024692d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Ising.bbe_backbone_toggle_disconnects"}}]}

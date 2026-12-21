@@ -109,9 +109,6 @@ successor state named in its table. The state bound of $c$ is one more than the 
 it is a strict upper bound on the states of $c$. -/
 def stateBound (c : Code k) : ℕ := c.states.sup id + 1
 
-theorem lt_stateBound (c : Code k) {q : ℕ} (h : q ∈ c.states) : q < c.stateBound :=
-  Nat.lt_succ_of_le (Finset.le_sup (f := id) h)
-
 /-- **A number as a bounded state.** For natural numbers $N$ and $q$, this is $q$ as an element
 of $\{0, \dots, N - 1\}$ if $q < N$, and no value otherwise. -/
 def finState (N q : ℕ) : Option (Fin N) := if h : q < N then some ⟨q, h⟩ else none
@@ -149,7 +146,7 @@ theorem isRelabelling_toFinTM (c : Code k) : IsRelabelling Fin.val c.toFinTM c.t
       | none => rfl
       | some q' =>
         have hq' : q' ∈ c.states := c.next_act_mem_states hq
-        simp [finState, c.lt_stateBound hq']
+        simpa [finState, stateBound] using Finset.le_sup (f := id) hq'
     simp only [finTr, relabelAction, hs]
 
 /-- **Computation by a code is finite-state computation.** Let $c$ be a code with $k$ work tapes,

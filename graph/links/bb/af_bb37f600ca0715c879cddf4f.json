@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/constant-operators/constant-endomorphism-map.md"}], "id": "af_bb37f600ca0715c879cddf4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.ContinuousMap.constantEndomorphismMap"}}]}

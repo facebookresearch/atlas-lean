@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/non-unital-cyclic/tendsto-state-gnsmap-approximate-unit.md"}], "id": "af_d119b529a02e18853d05e340", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveContinuousLinearMap.tendsto_stateGNSMap_approximateUnit"}}]}

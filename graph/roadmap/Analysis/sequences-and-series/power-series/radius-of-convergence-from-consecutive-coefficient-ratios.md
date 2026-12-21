@@ -14,15 +14,15 @@ Here $L=\infty$ means the moduli eventually exceed every finite bound. The formu
 
 ## Depends on
 
-- [Modulus of a complex number](../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md): coefficient magnitudes.
+- [Modulus of a complex number](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md): coefficient magnitudes.
 - [Convergence to a real limit](../limits-of-real-sequences/limit.md): the limit of successive absolute coefficient ratios.
-- [Convergence of a series in order](../convergence/riemann-rearrangement-theorem/ordered-has-sum.md): the series of nonnegative real terms defining $R$ converges when its partial sums have a finite limit.
-- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md): take the supremum in the extended nonnegative reals, so an unbounded set of admissible radii gives infinite radius.
+- [Convergence of a series in order](../convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md): the series of nonnegative real terms defining $R$ converges when its partial sums have a finite limit.
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md): take the supremum in the extended nonnegative reals, so an unbounded set of admissible radii gives infinite radius.
 
 ## Proof depends on
 
 - [Tail of a geometric series](../convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): in the convergent part of the ratio test, a geometric tail with ratio less than one majorizes the absolute terms.
-- [Terms of a convergent series tend to zero](../convergence/riemann-rearrangement-theorem/ordered-has-sum-tendsto-zero.md): for fixed $r>0$, the ratio of successive terms $b_n=|a_n|r^n$ is eventually $r|a_{n+1}/a_n|$. If its limit is greater than one or is infinite, some $q>1$ satisfies $b_{n+1}\ge q b_n$ eventually; the positive tail cannot tend to zero.
+- [Terms of a convergent series tend to zero](../convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum-tendsto-zero.md): for fixed $r>0$, the ratio of successive terms $b_n=|a_n|r^n$ is eventually $r|a_{n+1}/a_n|$. If its limit is greater than one or is infinite, some $q>1$ satisfies $b_{n+1}\ge q b_n$ eventually; the positive tail cannot tend to zero.
 
 ## Sources
 

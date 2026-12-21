@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/computable-reduction-of-context-free-grammars/mem-nullable-deletions-iff.md"}], "id": "af_70b3cac9420c483223c41484", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.mem_nullableDeletions_iff"}}]}

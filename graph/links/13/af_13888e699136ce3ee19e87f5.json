@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/inventory-transport-and-spatial-models/cumulative-opportunity-accessibility/threshold-opportunity-sum-le-total.md"}], "id": "af_13888e699136ce3ee19e87f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TransportAccessibility.thresholdOpportunitySum_le_total"}}]}

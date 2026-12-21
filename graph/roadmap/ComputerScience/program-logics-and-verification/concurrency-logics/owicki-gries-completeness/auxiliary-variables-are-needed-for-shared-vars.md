@@ -18,11 +18,15 @@ It is derivable once the auxiliary-variable rule is added, as Apt, de Boer and O
 
 ## Proof depends on
 
+
 - [Owicki–Gries proof system with auxiliary variables](owicki-gries-system-with-auxiliary-variables.md)
+- [The final adaptation premise fails for two shared assignments](old-premise-fails-for-shared-assignments.md)
 
 ## Expansion
 
-Validity holds because each assignment is atomic: running $x := x + 2$ first leaves $x = 0$, and running it second leaves $x = 2$. The source's proof of underivability uses two facts about OLD (the other adaptation rules are derivable from it, and consecutive OLD steps merge into one), so a derivation may be assumed to end with PSV on proofs of $\{p_1\}\,x := x + 2\,\{q_1\}$ and $\{p_2\}\,x := 0\,\{q_2\}$ followed by one OLD step; instantiating that step's premise at $x = 2$, $y = 4$ and using local correctness and two of the interference-freedom conditions yields a contradiction. The source states no interpretation explicitly; its argument uses that $4$ is neither $0$ nor $2$, which the integer interpretation fixed above provides. Missing prerequisites, which have no pages: de Gouw and Rot's Lemma 2, that the adaptation rules invariance, substitution, $\exists$-introduction and consequence are derivable with OLD, and their Lemma 3, that consecutive applications of OLD can be replaced by one; the latter rests on Olderog's adaptation-completeness lemma (their Lemma 1), which this page does not consult. The source leaves open whether OLD is adaptation complete for parallel programs.
+Validity follows from the two possible orders of the atomic assignments: if the reset runs last, the final value of $x$ is $0$; if the increment runs last, the final value is $2$. For underivability, the remaining reduction is to show that a purported derivation can be taken to end with PSV on proofs of $\{p_1\}\,x:=x+2\,\{q_1\}$ and $\{p_2\}\,x:=0\,\{q_2\}$, followed by a single OLD step. The linked lemma rules out that final OLD step: at $x=2$ and $y=4$, local correctness and two interference checks contradict the required assertion. The source does not specify an interpretation here; the standard integers fixed in the statement ensure that $4$ is neither $0$ nor $2$.
+
+The reduction still needs de Gouw and Rot's Lemma 2, which derives invariance, substitution, existential introduction, and consequence from OLD, and Lemma 3, which replaces consecutive OLD applications by one. Their argument for the latter relies on Olderog's adaptation result for finitely based state transformers (their Lemma 1), whose proof they cite rather than reproduce. The paper leaves open whether OLD is adaptation complete for the parallel programs under consideration.
 
 ## Sources
 

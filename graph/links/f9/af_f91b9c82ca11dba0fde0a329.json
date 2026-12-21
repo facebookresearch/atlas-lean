@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/oeis-a091591/twin-primes-between-squares.md"}], "id": "af_f91b9c82ca11dba0fde0a329", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA091591Wanted.twinPrimesBetweenSquares"}}]}

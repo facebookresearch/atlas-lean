@@ -16,7 +16,7 @@ The proof has two independent parts: [MULTIPLE-DEPOT VEHICLE SCHEDULING belongs 
 - [MULTIPLE-DEPOT VEHICLE SCHEDULING belongs to NP](multiple-depot-vehicle-scheduling-mem-np.md)
 - [SAT reduces to MULTIPLE-DEPOT VEHICLE SCHEDULING](sat-dec-poly-many-one-red-multiple-depot.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

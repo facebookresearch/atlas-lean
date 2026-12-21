@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/poisson-integral-formula-on-a-disc/poisson-extension-eq-poisson-integral-of.md"}], "id": "af_f65020f88f2aa885944eacb6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.poissonExtension_eq_poissonIntegral_of_mem_ball"}}]}

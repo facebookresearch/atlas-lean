@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/asset-and-portfolio-returns/portfolio-return-eq-weighted.md"}], "id": "af_9f86acd70b98dea8e474c693", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.PortfolioReturn.portfolioReturn_eq_weighted"}}]}
