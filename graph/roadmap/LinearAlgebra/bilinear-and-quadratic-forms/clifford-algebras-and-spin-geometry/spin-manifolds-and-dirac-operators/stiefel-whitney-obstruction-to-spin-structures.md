@@ -39,7 +39,7 @@ A proof requires establishing the following algebraic-topology prerequisites bef
 
 ## Sources
 
-- H. B. Lawson and M.-L. Michelsohn, [*Spin Geometry*](https://doi.org/10.1515/9781400883912), Princeton University Press, 1989, Ch. II (pp. 77–165).
+- H. B. Lawson and M.-L. Michelsohn, [*Spin Geometry*](https://doi.org/10.1515/9781400883912), Princeton University Press, 1989, Ch. II (pp. 77–165) (not read; unverified).
 - T. Friedrich, [*Dirac Operators in Riemannian Geometry*](https://doi.org/10.1090/gsm/025), Graduate Studies in Mathematics 25, AMS, 2000, Ch. 2.
 - A. Haefliger, *Sur l'extension du groupe structural d'un espace fibré*, Comptes Rendus Acad. Sci. Paris 243 (1956), 558–560.
 - K. Wernli, [*Lecture notes on spin geometry*](https://arxiv.org/pdf/1911.09766v1), arXiv:1911.09766v1 (2019), §2.3, Definition 2.3.14, Theorems 2.3.15–2.3.16 and (2.86), pp. 66–67, for the obstruction cocycle and the action by sign cocycles.
