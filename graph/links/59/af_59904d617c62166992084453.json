@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/cluster-algebras/cluster-algebras-of-rank-two/is-skew-symmetrizable-rank-two-matrix.md"}], "id": "af_59904d617c62166992084453", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ClusterAlgebra.isSkewSymmetrizable_rankTwoMatrix"}}]}

@@ -14,11 +14,11 @@ Define sample-compression schemes and their generalization bounds, and the 1-NN 
 
 ## Depends on
 
-- [Littlestone-Warmuth compression bound in the realizable setting](../../pac-learning/sample-compression-schemes/realizable-compression-bound.md)
+- [Littlestone-Warmuth compression bound in the realizable setting](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-compression-schemes/realizable-compression-bound.md)
 
 ## Proof depends on
 
-- [Littlestone-Warmuth compression bound in the realizable setting](../../pac-learning/sample-compression-schemes/realizable-compression-bound.md)
+- [Littlestone-Warmuth compression bound in the realizable setting](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-compression-schemes/realizable-compression-bound.md)
 
 ## Sources
 

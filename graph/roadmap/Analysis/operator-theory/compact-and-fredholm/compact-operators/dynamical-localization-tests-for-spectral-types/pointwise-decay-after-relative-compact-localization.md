@@ -8,21 +8,21 @@ If $K$ is bounded on the whole Hilbert space, the conclusion holds for every $\p
 
 ## Depends on
 
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [The unitary exponential of a self-adjoint operator](../../../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
-- [Projection-valued measures on a Hilbert space](../../../spectral-theory/projection-valued-measures.md)
+- [Projection-valued measures on a Hilbert space](../../../spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md)
 - [Absolute continuity of a vector measure with respect to another](../../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/absolute-continuity-of-measures/absolutely-continuous.md)
-- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../../not-yet-classified/finite-rank-closure/is-compact-operator-iff-mem-topological.md)
+- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../finite-rank-closure/is-compact-operator-iff-mem-topological.md)
 
 ## Proof depends on
 
-- [Spectral integration against a projection-valued measure](../../../spectral-theory/spectral-integration-against-a-pvm.md): a matrix coefficient of the orbit is the Fourier transform of its finite complex coefficient measure.
-- [Finite complex coefficient measure of a PVM](../../../../not-yet-classified/scalar-measure/scalar-measure.md): for every Lebesgue-null $B$ and absolutely continuous vector $v$, $E(B)v=0$, so each coefficient $\langle h,E(B)v\rangle$ vanishes.
+- [Spectral integration against a projection-valued measure](../../../spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md): a matrix coefficient of the orbit is the Fourier transform of its finite complex coefficient measure.
+- [Finite complex coefficient measure of a PVM](../../../spectral-theory/spectral-measures-and-integrals/scalar-measure/scalar-measure.md): for every Lebesgue-null $B$ and absolutely continuous vector $v$, $E(B)v=0$, so each coefficient $\langle h,E(B)v\rangle$ vanishes.
 - [Radon–Nikodym theorem for finite signed measures](../../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/with-density-rn-deriv-eq.md): apply the signed-measure density formula to the real and imaginary parts of the finite coefficient measure.
 - [The Radon–Nikodym derivative of a finite signed measure is integrable](../../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/integrable-rn-deriv.md): both signed densities are integrable, so their complex combination has an integrable absolute value.
 - [Compact operators send weakly null sequences to norm null sequences](../../complete-continuity-of-compact-operators/tendsto-apply-of-is-compact-operator-of-2.md): Fourier decay of all coefficients gives weak convergence to zero along every sequence $t_j\to+\infty$. Apply the compact product $K(A-iI)^{-1}$, not $K$ alone, to the orbit of $(A-iI)P^{\rm ac}\psi$.
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): the absolutely continuous subspace reduces $A$, so the latter initial vector remains absolutely continuous; the resolvent commutes with $U(t)$. For bounded $K$, approximate general data by domain vectors and use unitarity uniformly in time.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): the absolutely continuous subspace reduces $A$, so the latter initial vector remains absolutely continuous; the resolvent commutes with $U(t)$. For bounded $K$, approximate general data by domain vectors and use unitarity uniformly in time.
 
 ## Expansion
 

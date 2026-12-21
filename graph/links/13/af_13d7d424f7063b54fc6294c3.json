@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equations-with-length/satisfiable-ordinary.md"}], "id": "af_13d7d424f7063b54fc6294c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.WordEquationsWithLength.satisfiable_ordinary"}}]}

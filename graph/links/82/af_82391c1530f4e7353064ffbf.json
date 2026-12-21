@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/markov-properties-and-structure-learning/bayes-ball/ball-loop.md"}], "id": "af_82391c1530f4e7353064ffbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.ballLoop"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/volume-unit-ellipsoid-pos.md"}], "id": "af_bc95fde602e06068f6e57b7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.EllipsoidMethod.volume_unitEllipsoid_pos"}}]}

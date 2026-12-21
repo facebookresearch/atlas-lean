@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/coefficient/coefficient-hom-ext.md"}], "id": "af_459836cd18b809aab44a48b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KaehlerDifferential.coefficient_hom_ext"}}]}

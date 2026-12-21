@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/intuitionistic-many-valued-and-substructural-logics/undecidable-substructural-calculi/logic-inclusions.md"}], "id": "af_4c48698cec32919d49086c0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.PositiveRelevant.logic_inclusions"}}]}

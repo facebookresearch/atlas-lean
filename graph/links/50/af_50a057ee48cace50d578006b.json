@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/shortest-paths-under-independent-edge-retention/edge-law.md"}], "id": "af_50a057ee48cace50d578006b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ShortestPathCount.edgeLaw"}}]}

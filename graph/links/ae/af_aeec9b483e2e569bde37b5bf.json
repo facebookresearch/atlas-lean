@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/eulerian-circuits/edges-cons.md"}], "id": "af_aeec9b483e2e569bde37b5bf", "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.IndexedWalk.edges_cons"}}]}

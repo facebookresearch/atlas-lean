@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/existential-abstraction-of-labelled-transition-s/exists-abs-can-reach.md"}], "id": "af_1a71e3e5d89e03b66c7d8273", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.existsAbs_canReach"}}]}

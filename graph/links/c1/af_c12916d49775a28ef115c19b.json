@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/quotients-by-finite-locally-free-relations/glue-aux/mk-core.md"}], "id": "af_c12916d49775a28ef115c19b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.GlueData.MkCore"}}]}

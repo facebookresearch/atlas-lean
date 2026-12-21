@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/left-right-cayley-complex-codes/cell-flip-left.md"}], "id": "af_f54c18dcb2f7db84d1d783a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LeftRightCayleyComplex.RootedSquare.cell_flipLeft"}}]}

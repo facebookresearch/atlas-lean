@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/invariant-laws-and-extensions/is-extreme-invariant.md"}], "id": "af_5609c1c999809c68701c735e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.IsExtremeInvariant"}}]}

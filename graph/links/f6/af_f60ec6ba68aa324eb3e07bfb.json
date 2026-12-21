@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/coxeter-matrices-and-coxeter-systems/group-amul-equiv-perm.md"}], "id": "af_f60ec6ba68aa324eb3e07bfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CoxeterMatrix.groupAMulEquivPerm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bit-blasting-word-equations-to-the-verified-dpll/decidable-bounded-word-eq.md"}], "id": "af_603a6e6268ce5e8164a92261", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.decidableBoundedWordEq"}}]}

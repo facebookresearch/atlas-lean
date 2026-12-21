@@ -20,8 +20,8 @@ Key special cases include:
 
 - [Adelic Galois representation of an elliptic curve](../adelic-galois-representations/adelic-galois-representation-of-elliptic-curve.md)
 - [Complex points of $X_0(N)$ as cyclic $N$-isogenies](../../heegner-points-on-x0-n/complex-points-of-x0-n-as-cyclic-isogenies.md)
-- [Congruence subgroup Γ₀(N)](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
-- [Congruence subgroup Γ₁(N)](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
+- [Congruence subgroup Γ₀(N)](../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
+- [Congruence subgroup Γ₁(N)](../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
 
 ## Proof depends on
 

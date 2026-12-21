@@ -14,7 +14,7 @@ The even modes are absent and each odd coefficient is negative.
 
 - [Hinged unit beam released from rest](hinged-unit-beam-released-from-rest.md)
 - [Simply supported beam mode](../beam-modes-simply-supported-mode-and-clamped-fre/beam-mode.md)
-- [Convergence of a series in order](../../../../Analysis/sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
+- [Convergence of a series in order](../../../../Analysis/sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md)
 
 ## Proof depends on
 

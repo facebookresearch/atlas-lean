@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/critical-point-of-the-random-cluster-model/moments-of-the-hamming-distance-to-an-event/hamming-moment.md"}], "id": "af_6898021bb5fac87c590eaf1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.BeffaraDC.hammingMoment"}}]}

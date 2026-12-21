@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/balls-into-bins/max-load.md"}], "id": "af_bff12e5436a0ba8a7e355534", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Combinatorics.BallsIntoBins.maxLoad"}}]}

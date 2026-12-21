@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/inseparable-compl-iff.md"}], "id": "af_e38aa55521dd73a570c74c91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.SentenceFragments.inseparable_compl_iff"}}]}

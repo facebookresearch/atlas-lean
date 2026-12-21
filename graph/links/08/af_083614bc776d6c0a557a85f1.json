@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/simulated-annealing-gibbs-stationarity-and-hajek/accept.md"}], "id": "af_083614bc776d6c0a557a85f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Sampling.SimulatedAnnealing.accept"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/counting-solutions-of-congruences/filter-range-dvd-mul-eq-image-mul-of-cop.md"}], "id": "af_8863e5203e80a4553050b22e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.filter_range_dvd_mul_eq_image_mul_of_coprime"}}]}

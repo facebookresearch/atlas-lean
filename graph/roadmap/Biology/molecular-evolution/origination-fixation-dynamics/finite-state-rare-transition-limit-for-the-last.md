@@ -34,7 +34,7 @@ A proof page must establish:
 - for (c), a bound on the expected time spent in $T$ per excursion, uniform for small $\varepsilon$ (row sums of $(-Q_{\varepsilon,TT})^{-1}$ converge to those of $(-Q_{0,TT})^{-1}$), and tightness of the number of excursions up to time $t/\varepsilon$, so that real time and trace time differ by $o(1/\varepsilon)$ in probability;
 - convergence of the trace chains with generators $S_\varepsilon/\varepsilon$ to the chain with generator $\bar q$ from convergence of the generators on a finite state space.
 
-The related discrete-time result for two time scales is [Möhle's lemma](../../../Probability/markov-chains/finite-markov-chains/mohle-s-separation-of-timescales-lemma-for-finit.md).
+The related discrete-time result for two time scales is [Möhle's lemma](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/mohle-s-separation-of-timescales-lemma-for-finit.md).
 
 ## Sources
 

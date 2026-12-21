@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/common-knowledge-and-the-agreement-theorem/knows-subset.md"}], "id": "af_13dfffbcd95c747b5af5e0df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.InteractiveEpistemology.knows_subset"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-03/isosceles-free-subsets-of-point-sets/planar-power-saving.md"}], "id": "af_97e4f88f3a355d4a24a4edcd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.ErdosProblem1207Wanted.planarPowerSaving"}}]}

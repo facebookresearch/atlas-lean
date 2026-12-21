@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/finite-cartier-character-models/character-coefficient.md"}], "id": "af_b247c53f19d125dcb38b09e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FiniteCartierCharacterModels.character_coefficient"}}]}

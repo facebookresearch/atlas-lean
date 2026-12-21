@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/exists-is-max-on-anonymous-feasible.md"}], "id": "af_70f0d6ccb2ef17eae33b0ff9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.exists_isMaxOn_anonymousFeasible"}}]}

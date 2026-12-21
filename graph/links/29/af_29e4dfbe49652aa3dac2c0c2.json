@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/zhang-lower-bound/kzh-crossing-to-one-of-union.md"}], "id": "af_29e4dfbe49652aa3dac2c0c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.kzh_crossing_to_one_of_union"}}]}

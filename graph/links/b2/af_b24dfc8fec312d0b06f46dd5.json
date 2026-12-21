@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/shapley-value-of-facts/boolean-query-value.md"}], "id": "af_b24dfc8fec312d0b06f46dd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.ShapleyValueOfFacts.booleanQueryValue"}}]}

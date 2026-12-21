@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/convergence-of-measures/distances-between-probability-measures/hellinger-distance/hellinger-dist-comm.md"}], "id": "af_621c90f97d01a8dec8c1ee8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.HellingerDistance.hellingerDist_comm"}}]}

@@ -20,7 +20,7 @@ The source introduces a countable set $\mathit{Var} = \{p_1, p_2, \dots\}$ of pr
 ## Proof depends on
 
 - [Validity of storing-free PRSPDL formulas over ∗-separated models is Π¹₁-hard](storing-free-prspdl-validity-is-pi-1-1-hard.md)
-- [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Sources
 

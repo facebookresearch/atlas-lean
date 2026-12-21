@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/dilogarithm-identities/continuous-on-rogers-dilog.md"}], "id": "af_0ef1807c4a6e7d4ec7887919", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.continuousOn_rogersDilog"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pairing-cell-reader/rank-cell-index-val.md"}], "id": "af_a190731ab5384488d66811d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Subcomplex.PairingCore.rankCell_index_val"}}]}

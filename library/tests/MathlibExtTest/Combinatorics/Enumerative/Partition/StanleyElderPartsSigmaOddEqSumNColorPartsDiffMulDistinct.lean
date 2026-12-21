@@ -11,11 +11,11 @@ module
 import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderPartsSigmaOddEqSumNColorPartsDiffMulDistinct
 
 /-!
-# Tests for the signed n-color partition convolution
+# Tests for the signed n-color partition convolutions
 
-We independently compute the convolution at weights three and four and recover their odd-divisor
-sums. Mixed colors of equal size remain distinct, while repeated colored parts contribute to the
-signed totals.
+We compute the odd-divisor sum at weights three and four and the full divisor sum at weights
+one and four. Mixed colors of equal size remain distinct, while repeated colored parts count
+only on the unrestricted side.
 
 ## References
 
@@ -66,6 +66,17 @@ example : (sigmaOdd 3 : ℤ) = 4 :=
 
 example : (sigmaOdd 4 : ℤ) = 1 :=
   (sigmaOdd_eq_sum_nColor_partsDiff_mul_distinct 4 (by decide)).trans convolution_four
+
+-- At weight four the signed total over distinct partitions alone is negative:
+-- four singletons and four pairs. The convolution recovers all divisors, not just odd ones.
+example : (ArithmeticFunction.sigma 1 4 : ℤ) = 7 := by
+  rw [sigma_eq_sum_nColor_distinctPartsDiff 4 (by decide)]
+  decide +kernel
+
+-- At the lower endpoint only the empty complementary partition contributes.
+example : (ArithmeticFunction.sigma 1 1 : ℤ) = 1 := by
+  rw [sigma_eq_sum_nColor_distinctPartsDiff 1 (by decide)]
+  decide +kernel
 
 end StanleyElderPartsSigmaOddEqSumNColorPartsDiffMulDistinct
 end MathlibExtTest.Combinatorics.Enumerative.Partition

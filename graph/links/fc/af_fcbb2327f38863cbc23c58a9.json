@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/picking-sequence/prefix-count-eq-card-filter.md"}], "id": "af_fcbb2327f38863cbc23c58a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.PickingSequence.prefixCount_eq_card_filter"}}]}

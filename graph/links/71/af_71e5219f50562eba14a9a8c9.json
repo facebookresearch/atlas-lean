@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-01/unit-hydrograph/discrete-convolution.md"}], "id": "af_71e5219f50562eba14a9a8c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.discreteConvolution"}}]}

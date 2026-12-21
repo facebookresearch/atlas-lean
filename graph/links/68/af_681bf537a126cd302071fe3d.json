@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/finite-ownership-algebra-for-typing-transport/lift-insert.md"}], "id": "af_681bf537a126cd302071fe3d", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.lift_insert"}}]}

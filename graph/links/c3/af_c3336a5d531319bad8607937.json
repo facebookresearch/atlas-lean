@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/integration/log-step-sum-le-sum-deriv.md"}], "id": "af_c3336a5d531319bad8607937", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.Integration.logStep_sum_le_sum_deriv"}}]}

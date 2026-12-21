@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/multigrid-methods/base-mul-vec-v-cycle.md"}], "id": "af_3fcbe89344f6ffc29f44a230", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.MultigridHierarchy.base_mulVec_vCycle"}}]}

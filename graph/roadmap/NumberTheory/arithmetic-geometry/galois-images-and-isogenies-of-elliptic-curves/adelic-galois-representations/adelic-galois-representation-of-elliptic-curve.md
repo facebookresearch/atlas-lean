@@ -18,14 +18,14 @@ is the **adelic Galois representation** of $E/K$ (defined up to conjugation in $
 
 ## Depends on
 
-- [The mod-$p$ Galois representation](../../../../AlgebraicGeometry/elliptic-curves/galois-action-on-torsion-points/gal-rep.md)
-- [The Tate module of an elliptic curve away from the characteristic is ℤ_ℓ × ℤ_ℓ](../../../../AlgebraicGeometry/elliptic-curves/galois-action-on-torsion-points/nonempty-basis-tate-module.md)
-- [Néron–Ogg–Shafarevich criterion, easy direction](../../../../AlgebraicGeometry/elliptic-curves/good-reduction-torsion-unramified.md)
+- [The mod-$p$ Galois representation](../../../../AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
+- [The Tate module of an elliptic curve away from the characteristic is ℤ_ℓ × ℤ_ℓ](../../../../AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/galois-action-on-torsion-points/nonempty-basis-tate-module.md)
+- [Néron–Ogg–Shafarevich criterion, easy direction](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/good-reduction-torsion-unramified.md)
 
 ## Proof depends on
 
-- [The mod-$p$ Galois representation](../../../../AlgebraicGeometry/elliptic-curves/galois-action-on-torsion-points/gal-rep.md)
-- [The Tate module of an elliptic curve away from the characteristic is ℤ_ℓ × ℤ_ℓ](../../../../AlgebraicGeometry/elliptic-curves/galois-action-on-torsion-points/nonempty-basis-tate-module.md)
+- [The mod-$p$ Galois representation](../../../../AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
+- [The Tate module of an elliptic curve away from the characteristic is ℤ_ℓ × ℤ_ℓ](../../../../AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/galois-action-on-torsion-points/nonempty-basis-tate-module.md)
 
 ## Sources
 

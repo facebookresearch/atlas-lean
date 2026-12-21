@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/undecidability-of-overlap-and-ambiguity-for-bina/is-ambiguous-binary-cfg-iff.md"}], "id": "af_5c1e59b667a21f340f80e689", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.isAmbiguous_binaryCFG_iff"}}]}

@@ -16,7 +16,7 @@ Here $|A|$ is Lebesgue measure and $\operatorname{dist}(x,B)=\inf_{z\in B}|x-z|$
 
 ## Proof depends on
 
-- [Intermediate value theorem](../../../real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): For $x\notin B(x_0,2r_0)$, the path from the current center toward $x$ crosses the current sphere; the last-exit recursion is Kinnunen’s construction for this far case.
+- [Intermediate value theorem](../../../real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): For $x\notin B(x_0,2r_0)$, the path from the current center toward $x$ crosses the current sphere; the last-exit recursion is Kinnunen’s construction for this far case.
 - [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the set of crossing times is compact, so the last crossing supplies the next center; its new radius is $|x-x_{i+1}|/(4c_J)$.
 - [Volumetric covering bound for Euclidean balls](../../../banach-spaces/geometry-of-banach-spaces/metric-and-nonlinear-geometry/euclidean-ball-net.md): In the far-case recursion the later centers avoid the earlier balls, giving a packing bound for balls through a common point. The near-center case needs a separate construction.
 

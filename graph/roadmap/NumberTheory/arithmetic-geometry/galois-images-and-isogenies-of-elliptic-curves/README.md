@@ -11,7 +11,7 @@ A graduate-to-frontier roadmap for Galois representations, torsion, and isogenie
 ## Related existing topics
 
 - [Mazur's torsion theorem](../mazur-s-torsion-theorem/README.md)
-- [Galois action on torsion points](../../../AlgebraicGeometry/elliptic-curves/galois-action-on-torsion-points/README.md)
-- [Isogenies of elliptic curves](../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/README.md)
+- [Galois action on torsion points](../../../AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/galois-action-on-torsion-points/README.md)
+- [Isogenies of elliptic curves](../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogenies-of-elliptic-curves/README.md)
 - [Birch and Swinnerton-Dyer conjecture](../birch-and-swinnerton-dyer-conjecture/README.md)
 - [Modular forms](../../modular-forms-q-series/modular-forms/README.md)

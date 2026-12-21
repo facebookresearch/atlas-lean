@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/shapley-formula-fin-two.md"}], "id": "af_08f4cc1cf7c65c7a4de8a510", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyTwoPlayer.shapleyFormula_fin_two"}}]}

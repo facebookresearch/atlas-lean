@@ -30,7 +30,7 @@ public import CSLibExt.Complexity.NPComplete.JointReplenishmentDefs
 namespace MetaMathlibExt.Complexity.NPComplete.JointReplenishment
 
 /-!
-# JOINT REPLENISHMENT (FINITE HORIZON) is NP-complete
+# SAT reduces to JOINT REPLENISHMENT (FINITE HORIZON)
 
 INSTANCE: `T` periods `0, …, T - 1`; `N` items, item `i` with a demand `d_{i,t} ∈ ℤ₀⁺` in each
 period `t`, a holding cost `h_i ∈ ℤ₀⁺` per unit and period, and a minor ordering cost
@@ -53,15 +53,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.JointReplenishmentMemNP`.
 -/
-
-/-- **JOINT REPLENISHMENT (FINITE HORIZON) belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted jointReplenishment_mem_NP :
-    jointReplenishmentDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to JOINT REPLENISHMENT (FINITE HORIZON).** The reduction is polynomial-time and
 preserves the decision on every bit string.

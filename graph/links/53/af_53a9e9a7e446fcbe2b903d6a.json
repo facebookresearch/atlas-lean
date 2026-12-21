@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/kendall-s-tau-for-a-truncated-gaussian-copula/is-copula-law.md"}], "id": "af_53a9e9a7e446fcbe2b903d6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.TruncatedGaussianCopula.IsCopulaLaw"}}]}

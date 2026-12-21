@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-up-to-protocol-equivalence/part-02/tree-equiv-recv-endpoint-iff.md"}], "id": "af_9725fe5a7d8d6ce7087e56c2", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Protocol.treeEquiv_recvEndpoint_iff"}}]}
