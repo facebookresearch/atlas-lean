@@ -10,7 +10,7 @@ $$
 
 ## Depends on
 
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Probability measure](../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 
