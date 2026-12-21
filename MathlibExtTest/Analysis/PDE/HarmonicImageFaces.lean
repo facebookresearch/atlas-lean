@@ -13,19 +13,6 @@ import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
 
 open Metric Set Real InnerProductSpace HarmonicImageFaces
 
--- Jiří Lebl, Basic Analysis II, v6.3, §10.6, Exercise 10.6.6, p. 133, https://www.jirka.org/ra/.
--- The plane is ℂ with its real metric. Apply the harmonic circle-mean identity, not the
--- holomorphic maximum-modulus theorem.
-example {U : Set ℂ} (hU : IsOpen U) (hc : IsPreconnected U) {g : ℂ → ℝ}
-    (hg : HarmonicOnNhd g U) {p : ℂ} (hp : p ∈ U) (hm : IsMaxOn g U p) :
-    EqOn g (fun _ => g p) U := by
-  refine submean_max hU hc hg.continuousOn hp hm (fun c h _ => ?_)
-  obtain ⟨δ, hd, hb⟩ := Metric.isOpen_iff.mp hU c h
-  refine ⟨δ, hd, fun r hr => ?_⟩
-  have hs : closedBall c |r| ⊆ U := by
-    rw [abs_of_pos hr.1]; exact (closedBall_subset_ball hr.2).trans hb
-  exact (hg.mono hs).circleAverage_eq.symm.le
-
 -- The maximum norm has flat faces. This nonconstant harmonic map stays in one face of
 -- its closed unit ball and attains its largest norm at every point of the open disk.
 example : ∃ f : ℂ → ℝ × ℝ, HarmonicOnNhd f (ball 0 1) ∧

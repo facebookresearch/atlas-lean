@@ -11,14 +11,14 @@ public import Mathlib.Analysis.Complex.Harmonic.MeanValue
 public import Mathlib.Analysis.Normed.Affine.AddTorsorBases
 public import Mathlib.Analysis.Convex.StrictConvexSpace
 import Mathlib.Analysis.LocallyConvex.Separation
+import MathlibExt.Analysis.PDE.PlanarHarmonicMaximumPrinciple
 import Mathlib.Analysis.Normed.Module.HahnBanach
 
 /-!
 # The faces reached by a planar harmonic map
 
-A continuous function satisfying the circle submean inequality cannot attain a maximum at an
-interior point of a connected domain without being constant. Applied to scalar projections,
-this forces the image of a harmonic map into every supporting hyperplane it touches. In finite
+The planar harmonic maximum principle `eqOn_of_isMaxOn_complex`, applied to scalar projections,
+forces the image of a harmonic map into every supporting hyperplane it touches. In finite
 dimension an affinely spanning harmonic image lies in the interior of its own convex hull.
 -/
 
@@ -27,61 +27,6 @@ public section
 open Set Metric Real InnerProductSpace
 
 namespace HarmonicImageFaces
-
-private theorem circle_strict {g : ℂ → ℝ} {c : ℂ} {r m : ℝ} (hr : 0 ≤ r)
-    (hc : ContinuousOn g (sphere c r)) (hle : ∀ z ∈ sphere c r, g z ≤ m)
-    {w : ℂ} (hw : w ∈ sphere c r) (hlt : g w < m) : circleAverage g c r < m := by
-  have hs : circleMap c r '' Ioc 0 (2 * π) = sphere c r := by
-    simpa only [abs_of_nonneg hr] using image_circleMap_Ioc c r
-  obtain ⟨t, ht, rfl⟩ := hs ▸ hw
-  have hi := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt two_pi_pos
-    (hc.comp (continuous_circleMap c r).continuousOn (fun θ _ => circleMap_mem_sphere c hr θ))
-    (continuousOn_const (c := m)) (fun θ _ => hle _ (circleMap_mem_sphere c hr θ))
-    ⟨t, Ioc_subset_Icc_self ht, hlt⟩
-  calc circleAverage g c r < circleAverage (fun _ => m) c r := by
-         simpa only [circleAverage_def, smul_eq_mul, Function.comp_apply] using
-           mul_lt_mul_of_pos_left hi (inv_pos.mpr two_pi_pos)
-    _ = m := circleAverage_const ..
-
-/-- **An attained maximum propagates under the circle submean inequality.**
-Let $U$ be a connected open subset of the complex plane. Suppose $g:U\to\mathbb R$ is
-continuous and attains its maximum at $p\in U$. At every maximizer $c\in U$, suppose $g(c)$
-is at most its circle average for all sufficiently small positive radii. Then $g=g(p)$
-throughout $U$.
-
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6,
-Exercise 10.6.6, p. 133. The exercise assumes harmonicity; the submean form is proved here. -/
-theorem submean_max {U : Set ℂ} (hU : IsOpen U) (hconn : IsPreconnected U) {g : ℂ → ℝ}
-    (hc : ContinuousOn g U) {p : ℂ} (hp : p ∈ U) (hmax : IsMaxOn g U p)
-    (hm : ∀ c ∈ U, g c = g p → ∃ δ > 0, ∀ r ∈ Ioo 0 δ, g c ≤ circleAverage g c r) :
-    EqOn g (fun _ => g p) U := by
-  let A := {z ∈ U | g z = g p}
-  have ho : IsOpen A := by
-    apply Metric.isOpen_iff.mpr; intro c hcA
-    obtain ⟨δ, hδ, hsub⟩ := Metric.isOpen_iff.mp hU c hcA.1
-    obtain ⟨ε, hε, hmean⟩ := hm c hcA.1 hcA.2
-    refine ⟨min δ ε, lt_min hδ hε, fun w hw => ?_⟩
-    have hwδ : w ∈ ball c δ := (ball_subset_ball (min_le_left δ ε)) hw
-    refine ⟨hsub hwδ, ?_⟩
-    rcases (hmax (hsub hwδ) : g w ≤ g p).lt_or_eq with hl | he
-    · let r := dist w c
-      have hr : 0 < r := dist_pos.mpr (fun e => hl.ne (e ▸ hcA.2))
-      have hd : closedBall c r ⊆ U := (closedBall_subset_ball (mem_ball.mp hwδ)).trans hsub
-      have hsp := sphere_subset_closedBall.trans hd
-      have hlt := circle_strict hr.le (hc.mono hsp) (fun z hz => hmax (hsp hz))
-        (show w ∈ sphere c r from rfl) hl
-      exact (hlt.not_ge (hcA.2 ▸ hmean r ⟨hr, (lt_min_iff.mp (mem_ball.mp hw)).2⟩)).elim
-    · exact he
-  let B := U ∩ g ⁻¹' Iio (g p)
-  have hb : IsOpen B := hc.isOpen_inter_preimage hU isOpen_Iio
-  have hdis : Disjoint A B := Set.disjoint_left.mpr fun z hz hb =>
-    (show g z < g p from hb.2).ne hz.2
-  have hcover : U ⊆ A ∪ B := fun z hz => by
-    rcases (hmax hz : g z ≤ g p).lt_or_eq with h | h
-    · exact Or.inr ⟨hz, h⟩
-    · exact Or.inl ⟨hz, h⟩
-  have h := hconn.subset_left_of_subset_union ho hb hdis hcover ⟨p, hp, hp, rfl⟩
-  exact fun z hz => (h hz).2
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {U : Set ℂ} {f : ℂ → F}
 
@@ -94,14 +39,8 @@ Source: proved here. -/
 theorem supporting_face (hU : IsOpen U) (hconn : IsPreconnected U) (hf : HarmonicOnNhd f U)
     (φ : F →L[ℝ] ℝ) {m : ℝ} (hb : ∀ z ∈ U, φ (f z) ≤ m) {p : ℂ} (hp : p ∈ U)
     (he : φ (f p) = m) : EqOn (φ ∘ f) (fun _ => m) U := by
-  have hg := hf.comp_CLM φ
-  have h := submean_max hU hconn hg.continuousOn hp (fun z hz => (hb z hz).trans_eq he.symm)
-    (fun c hc _ => by
-      obtain ⟨δ, hd, hsub⟩ := Metric.isOpen_iff.mp hU c hc
-      refine ⟨δ, hd, fun r hr => ?_⟩
-      have hh : closedBall c |r| ⊆ U := by
-        rw [abs_of_pos hr.1]; exact (closedBall_subset_ball hr.2).trans hsub
-      exact (hg.mono hh).circleAverage_eq.symm.le)
+  have h := MathlibExt.Analysis.PDE.PlanarHarmonicMaximumPrinciple.eqOn_of_isMaxOn_complex hU
+    hconn (hf.comp_CLM φ) hp (fun z hz => (hb z hz).trans_eq he.symm)
   simpa only [Function.comp_apply, he] using h
 
 /-- **An attained norm maximum forces constancy in a strictly convex target.**
