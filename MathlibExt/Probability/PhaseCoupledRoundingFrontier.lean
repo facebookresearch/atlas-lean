@@ -27,8 +27,9 @@ namespace MathlibExt.Probability.PhaseCoupledRoundingFrontier
 open Finset
 
 /-- **Centered risk of two rounding indicators.** Give the phase $N$ equally likely
-values, with $N>0$. Two rounding decisions are one on $A$ and $B$, respectively. The
-risk is the variance of their sum, not the sum of the individual mean-square errors.
+values. Two rounding decisions are one on $A$ and $B$, respectively. When $N>0$ and
+$A,B\subseteq\{0,\dots,N-1\}$, the risk is the variance of their sum, not the sum of the
+individual mean-square errors.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, uniform sampling, p. 24; §2.5, Problem 2.2, p. 41. Vadhan discusses uniform discrete
