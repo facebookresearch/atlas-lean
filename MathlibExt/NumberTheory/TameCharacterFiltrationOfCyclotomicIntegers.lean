@@ -85,8 +85,7 @@ private noncomputable abbrev ord {K : Type*} [Field K] [Algebra (Z p) K] (z : K)
 private lemma castP {K : Type*} [Field K] [Algebra (Z p) K] {z : K} (π : ord (p := p) z)
     (P : π ^ d p = -(p : ord (p := p) z)) : π.val ^ d p = -(p : K) := by
   have h := congrArg (ord (p:=p) z).val P; rw [map_pow,map_neg,map_natCast] at h; exact h
-private lemma genOrder {K : Type*} [Field K] [Algebra (Z p) K] [Algebra (F p) K]
-    [IsScalarTower (Z p) (F p) K] [IsTorsionFree (Z p) K]
+private lemma genOrder {K : Type*} [Field K] [Algebra (Z p) K] [IsTorsionFree (Z p) K]
     (z : K) (Z0 : IsPrimitiveRoot z p) (π : ord (p := p) z)
     (P : π ^ d p = -(p : ord (p := p) z)) (U : ∃ y : ord (p := p) z, z - 1 =
         (π : K) + π.val ^ 2 * y.val) :
