@@ -21,10 +21,9 @@ namespace LeafDepthParser
 Start the root at a chosen depth. Each child increases that depth by one. The list is
 nonempty even for the tree consisting of one terminal-producing variable.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§3.8.1, binary parse-tree argument, pp. 125–127,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The text counts
-leaves using levels; this records their ordered levels instead. -/
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (29 August 2024,
+§3.8.1, pp. 125–127)][maheshwari2024toc]. The text counts leaves using levels; this records their
+ordered levels instead. -/
 def levels : BinaryTree Unit → Nat → List Nat
   | .nil,d => [d] | .node _ l r,d => levels l (d+1) ++ levels r (d+1)
 
@@ -34,10 +33,9 @@ nonempty input, a first depth equal to the expected one makes a leaf; a larger f
 two children, each parsed with the predecessor fuel; and a shallower depth fails. Failure and a
 successful parse with leftover entries are distinct outcomes.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§3.8.1, binary parse-tree argument, pp. 125–127,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This parser
-reconstructs only the ordered binary shape, not production labels. -/
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (29 August 2024,
+§3.8.1, pp. 125–127)][maheshwari2024toc]. This parser reconstructs only the ordered binary shape,
+not production labels. -/
 def readOne : Nat → Nat → List Nat → Option (BinaryTree Unit × List Nat)
   | 0,_,_ => none | _+1,_,[] => none
   | n+1,d,k::ks => if k=d then some (.nil,ks) else if d<k then do
@@ -52,11 +50,10 @@ the front of a stream is recovered with the exact remaining suffix when its leaf
 is available as fuel. In particular two trees with the same ordered profile are equal.
 This is a statement about shape: different grammar rules can label the same shape.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§3.8.1, binary parse-tree argument, pp. 125–127,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The source uses
-binary branching to bound yield size. Reconstruction and the prefix parsing property are
-obtained here for the resulting unlabeled shapes. -/
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (29 August 2024,
+§3.8.1, pp. 125–127)][maheshwari2024toc]. The source uses binary branching to bound yield size.
+Reconstruction and the prefix parsing property are obtained here for the resulting unlabeled
+shapes. -/
 theorem reconstruct (t : BinaryTree Unit) (d : Nat) :
     (∀ n xs u rest, readOne n d xs=some (u,rest) → xs=levels u d++rest) ∧
     (∀ n ≥ (levels t d).length, ∀ extra, readOne n d (levels t d++extra)=some (t,extra)) ∧
