@@ -16,13 +16,12 @@ import Mathlib.Tactic
 namespace InformationTheory
 open Finset
 
-/-- **Posterior count risk for an urn with a uniform prior on its unknown total.**
-A sample without replacement contains $s$ successes and $f$ failures; $r$ objects remain.
-Under a flat prior on the original success total, candidate remaining count $j$ receives
-weight proportional to $\binom{s+j}{j}\binom{f+r-j}{r-j}$. Write $A=s+1$, $B=f+1$ and
-$T=A+B$. The posterior mean of the remaining count is $rA/T$, and its variance is
-$rAB(T+r)/(T^2(T+1))$. That variance is the minimum squared prediction risk; moving the
-prediction away from the posterior mean adds exactly its squared displacement.
+/-- **Mean and squared risk for an explicit weight family on a remaining count.**
+For natural numbers $s$, $f$ and $r$, give each $j\in\{0,\dots,r\}$ the weight
+$w_j=\binom{s+j}{j}\binom{f+r-j}{r-j}$, and write $E$ for the average with weights $w_j/Z$,
+where $Z=\sum_j w_j>0$. Write $A=s+1$, $B=f+1$ and $T=A+B$. The mean of $j$ under $E$ is
+$m=rA/T$. With $V=rAB(T+r)/(T^2(T+1))$, every $d$ has $E[(j-d)^2]=V+(d-m)^2$, so $V$ is the
+least value of $E[(j-d)^2]$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise I.50, p. 186 (sampling without replacement).
