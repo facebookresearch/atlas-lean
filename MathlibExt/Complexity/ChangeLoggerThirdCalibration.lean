@@ -42,9 +42,7 @@ ticks. The theorem proves the statement about the explicit map, not this model. 
 regression compares interior loggers that match the mean and both pair readings but differ
 on three consecutive reported changes, without connecting these counts to the map.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, describes independent finite-coordinate
-sampling. The noisy transition-log calibration is derived here. -/
+Source: the noisy transition-log calibration is derived here. -/
 theorem change_logger_third_calibration (a b A B f F g G : ℝ)
     (p : a ∈ Ioo (0 : ℝ) 1 ∧ b ∈ Ioo (0 : ℝ) 1)
     (q : A ∈ Ioo (0 : ℝ) 1 ∧ B ∈ Ioo (0 : ℝ) 1) (live : g ≠ 0 ∧ G ≠ 0) :
