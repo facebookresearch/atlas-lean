@@ -20,7 +20,7 @@ namespace VietorisLimitTest
 private def collapse {i j : ℕ} (_h : i ≤ j) : C(ℝ, ℝ) :=
   if i = j then ContinuousMap.id ℝ else ContinuousMap.const ℝ 0
 
-private instance : InverseSystem (fun i j (h : i ≤ j) (x : ℝ) ↦ collapse h x) where
+private instance collapseSystem : InverseSystem (fun i j (h : i ≤ j) (x : ℝ) ↦ collapse h x) where
   map_self x := by simp [collapse]
   map_map := by
     intro k j i h g x; by_cases e : k = j; · subst j; simp [collapse]
@@ -46,7 +46,7 @@ example : ¬ Surjective (collapse (show 0 ≤ 1 by decide)) ∧
 -- arrows between distinct objects, diagonal and antidiagonal pairs have identical shadows.
 private inductive Vertex | left | right deriving DecidableEq
 
-private instance : Preorder Vertex where
+private instance vertexPreorder : Preorder Vertex where
   le := Eq
   le_refl := Eq.refl
   le_trans _ _ _ := Eq.trans
@@ -84,7 +84,7 @@ example {ι : Type*} [Preorder ι] [Nonempty ι] [IsDirectedOrder ι] {X : ι �
 private def trunc {i j : ℕ} (h : i ≤ j) : C(Fin j → ℝ, Fin i → ℝ) :=
   ⟨fun v k ↦ v (Fin.castLE h k),continuous_pi fun k ↦ continuous_apply (Fin.castLE h k)⟩
 
-private instance : InverseSystem (fun i j (h : i ≤ j) (v : Fin j → ℝ) ↦ trunc h v) :=
+private instance truncSystem : InverseSystem (fun i j (h : i ≤ j) (v : Fin j → ℝ) ↦ trunc h v) :=
   ⟨fun _ _ ↦ rfl,fun _ _ _ _ _ _ ↦ rfl⟩
 
 local notation "P" => InverseLimit.carrier (fun i j (h : i ≤ j) v ↦ trunc h v)
