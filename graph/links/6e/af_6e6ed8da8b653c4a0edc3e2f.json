@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/minkowski-sums/carrier.md"}], "id": "af_6e6ed8da8b653c4a0edc3e2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.MinkowskiPolygons.carrier"}}]}

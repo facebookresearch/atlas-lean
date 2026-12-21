@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sir-model-with-leaky-vaccine-reinfection/biased-susc.md"}], "id": "af_23652216f250db1ccb63be11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.WaningImmunityRecurrentVaccination.Model.biasedSusc"}}]}

@@ -10,6 +10,7 @@ Lebesgue measure on the real line and Euclidean space: the characterisations of 
 - [Support of Lebesgue measure on a closed interval](support-volume-restrict-icc.md)
 - [Sets of finite Lebesgue measure contain no half-line](sets-of-finite-lebesgue-measure/README.md)
 - [Three-term progressions in sets of positive measure](arithmetic-progressions-in-sets-of-positive-measure/README.md)
+- [The Erdős similarity problem for the dyadic geometric sequence](dyadic-geometric-sequence-not-measure-universal/README.md)
 - [Null Set Translate Overlap](ae-measure-inter-preimage-sub-eq-zero.md)
 - [Finite covers of compact null sets by small balls and cubes](compact-null-cover/README.md)
 - [Optimal covers of rectangles by equal open cubes](open-cube-cover-count/README.md)

@@ -1,4 +1,4 @@
-# Lefschetz Decomposition Wanted
+# Lefschetz decomposition criterion for t-structure cohomology objects
 
 Deligne's Lefschetz criterion: a bounded object with a hard Lefschetz
 degree-two morphism admits a finite decomposition into its cohomology

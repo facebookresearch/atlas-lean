@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/electrical-dimensions/dim-scale-conductance-dim.md"}], "id": "af_47339fa0f4ca1851db21bbc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.ElectricalDimensions.dimScale_conductanceDim"}}]}

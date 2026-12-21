@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-shift/is-split-chain-shift-iff.md"}], "id": "af_cdcd07e69a5b5202da3a9a4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.isSplit_chainShift_iff"}}]}

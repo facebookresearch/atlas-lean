@@ -207,51 +207,6 @@ private theorem legal_iff {M : Set ℕ} {r a b c q : ℕ} (h : Board M r a b c) 
 
 /-! ### Game basics -/
 
-private theorem p_not_n {M : Set ℕ} (hP : IsSylverPPosition M) : ¬ IsSylverNPosition M := by
-  induction hP using IsSylverPPosition.rec
-    (motive_2 := fun M _ => ¬ IsSylverPPosition M) with
-  | intro h1 hm ih =>
-    intro hN
-    cases hN with
-    | one_mem h => exact h1 h
-    | move hq hp => exact ih _ hq hp
-  | one_mem h1 =>
-    intro hp
-    cases hp with
-    | intro hn _ => exact hn h1
-  | move hq hp ih =>
-    intro hparent
-    cases hparent with
-    | intro _ hm => exact ih (hm _ hq)
-
-private theorem p_of_closure_eq {M M' : Set ℕ} (hP : IsSylverPPosition M)
-    (heq : AddSubmonoid.closure M = AddSubmonoid.closure M') : IsSylverPPosition M' := by
-  refine IsSylverPPosition.rec
-    (motive_1 := fun M _ => ∀ M', AddSubmonoid.closure M = AddSubmonoid.closure M' →
-      IsSylverPPosition M')
-    (motive_2 := fun M _ => ∀ M', AddSubmonoid.closure M = AddSubmonoid.closure M' →
-      IsSylverNPosition M') ?_ ?_ ?_ hP M' heq
-  · intro M h1 hm ih M' heq
-    refine .intro ?_ ?_
-    · intro h1'
-      exact h1 (Nat.one_mem_closure_iff.mp (heq.symm ▸ AddSubmonoid.subset_closure h1'))
-    · intro q hq
-      have hqM : q ∈ sylverLegalMoves M := by
-        change q ∉ AddSubmonoid.closure M
-        rw [heq]
-        exact hq
-      apply ih q hqM (insert q M')
-      simp only [Set.insert_eq, AddSubmonoid.closure_union, heq]
-  · intro M h1 M' heq
-    exact .one_mem (Nat.one_mem_closure_iff.mp (heq ▸ AddSubmonoid.subset_closure h1))
-  · intro M q hq hp ih M' heq
-    apply IsSylverNPosition.move (q := q)
-    · change q ∉ AddSubmonoid.closure M'
-      rw [← heq]
-      exact hq
-    · apply ih (insert q M')
-      simp only [Set.insert_eq, AddSubmonoid.closure_union, heq]
-
 private theorem closure_eq_of_board {M M' : Set ℕ} {r a b c : ℕ} (h : Board M r a b c)
     (h' : Board M' r a b c) : AddSubmonoid.closure M = AddSubmonoid.closure M' := by
   ext n
@@ -268,7 +223,7 @@ private theorem PB.of {M : Set ℕ} {r a b c : ℕ} (h : Board M r a b c)
 private theorem PB.p {M : Set ℕ} {r a b c : ℕ} (hpb : PB r a b c) (h : Board M r a b c) :
     IsSylverPPosition M := by
   obtain ⟨M', h', hP⟩ := hpb
-  exact p_of_closure_eq hP (closure_eq_of_board h' h)
+  exact hP.of_closure_eq (closure_eq_of_board h' h)
 
 private theorem child_n {M : Set ℕ} {q : ℕ} (hP : IsSylverPPosition M)
     (hq : q ∈ sylverLegalMoves M) : IsSylverNPosition (insert q M) := by
@@ -311,13 +266,13 @@ private theorem not_p_small {M : Set ℕ} {r a b c q : ℕ} (v : Valid r a b c) 
   intro hP
   have q123 : q = 1 ∨ q = 2 ∨ q = 3 := by omega
   rcases q123 with rfl | rfl | rfl
-  · exact p_not_n hP (.one_mem (Set.mem_insert ..))
+  · exact hP.not_isSylverNPosition (.one_mem (Set.mem_insert ..))
   · obtain ⟨_, hh⟩ := play_b v h (q := 2) (by decide) (by omega)
     have legal : 3 ∈ sylverLegalMoves (insert 2 M) := by
       rw [legal_iff hh]
       rintro ⟨k1, -, k3⟩
       rcases hr with rfl | rfl <;> omega
-    refine p_not_n hP (.move legal (two_three ?_ ?_ (mem_insert_closure 3 _)))
+    refine hP.not_isSylverNPosition (.move legal (two_three ?_ ?_ (mem_insert_closure 3 _)))
     · simp [one]
     · exact AddSubmonoid.closure_mono (Set.subset_insert _ _) (mem_insert_closure 2 M)
   · have hh : Board (insert 3 M) r (min a (min (3 + b) (3 * 3))) (min b (2 * 3)) 3 ∨
@@ -327,14 +282,14 @@ private theorem not_p_small {M : Set ℕ} {r a b c q : ℕ} (v : Valid r a b c) 
       · exact .inr (play_a v h (by decide) (by omega)).2
     have legal : 2 ∈ sylverLegalMoves (insert 3 M) := by
       rcases hh with hh | hh <;> rw [legal_iff hh] <;> rintro ⟨-, k2, -⟩ <;> omega
-    refine p_not_n hP (.move legal (two_three ?_ (mem_insert_closure 2 _) ?_))
+    refine hP.not_isSylverNPosition (.move legal (two_three ?_ (mem_insert_closure 2 _) ?_))
     · simp [one]
     · exact AddSubmonoid.closure_mono (Set.subset_insert _ _) (mem_insert_closure 3 M)
 
 private theorem not_both {M M' : Set ℕ} {q : ℕ} (hP : IsSylverPPosition M)
     (hq : q ∈ sylverLegalMoves M) (hP' : IsSylverPPosition M')
     (heq : AddSubmonoid.closure (insert q M) = AddSubmonoid.closure M') : False :=
-  p_not_n (p_of_closure_eq hP' heq.symm) (child_n hP hq)
+  (hP'.of_closure_eq heq.symm).not_isSylverNPosition (child_n hP hq)
 
 -- Strategy stealing: after a legal move `E ≠ 1` from a P-position `M`, some winning reply `v`
 -- exists, and `M ∪ {v}` does not generate `E`.
@@ -431,7 +386,7 @@ private theorem n_pair_even {w e : ℕ} (hw : 5 ≤ w) (hwo : Odd w) (re : e % 4
 -- For odd `w ≥ 5`, no position with the thresholds of `{4, w}` is a P-position.
 private theorem not_p_pair {M : Set ℕ} {r w : ℕ} (hr : r = 1 ∨ r = 3) (rw : w % 4 = r)
     (hw : 5 ≤ w) (h : Board M r w (2 * w) (3 * w)) : ¬ IsSylverPPosition M := fun hP =>
-  p_not_n (p_of_closure_eq hP (closure_eq_of_board h (board_pair hr rw))) (n_pair hw
+  (hP.of_closure_eq (closure_eq_of_board h (board_pair hr rw))).not_isSylverNPosition (n_pair hw
     (odd_of_mod hr rw))
 
 -- For odd `w ≥ 5` and `e ≡ 2 (mod 4)` with `e < 2 w`, no position with the thresholds
@@ -439,7 +394,7 @@ private theorem not_p_pair {M : Set ℕ} {r w : ℕ} (hr : r = 1 ∨ r = 3) (rw 
 private theorem not_p_pair_even {M : Set ℕ} {r w e : ℕ} (hr : r = 1 ∨ r = 3) (rw : w % 4 = r)
     (hw : 5 ≤ w) (re : e % 4 = 2) (he : e < 2 * w) (h : Board M r w e (w + e)) :
     ¬ IsSylverPPosition M := fun hP =>
-  p_not_n (p_of_closure_eq hP (closure_eq_of_board h (board_pair_even hr rw re he.le)))
+  (hP.of_closure_eq (closure_eq_of_board h (board_pair_even hr rw re he.le))).not_isSylverNPosition
     (n_pair_even hw (odd_of_mod hr rw) re he)
 
 /-! ### Rows of maximal height
@@ -489,7 +444,7 @@ private theorem chain (c : ℕ) (hc : c % 4 = 3) :
         rw [legal_iff hM]
         rintro ⟨-, -, k⟩
         omega
-      exact p_not_n hP (.move legal (p_of_closure_eq hQ (closure_eq_of_board hbQ hh)))
+      exact hP.not_isSylverNPosition (.move legal (hQ.of_closure_eq (closure_eq_of_board hbQ hh)))
     -- Steal the move `E = c + b - 8`.
     have hEl : c + b - 8 ∈ sylverLegalMoves ({4, c, b, c + b - 4} : Set ℕ) := by
       rw [legal_iff hM]
@@ -560,7 +515,7 @@ private theorem chain (c : ℕ) (hc : c % 4 = 3) :
       rw [legal_iff hM]
       rintro ⟨-, k, -⟩
       omega
-    refine p_not_n hP (.move legal (two_three ?_ (mem_insert_closure _ _) ?_))
+    refine hP.not_isSylverNPosition (.move legal (two_three ?_ (mem_insert_closure _ _) ?_))
     · simp
     · exact AddSubmonoid.subset_closure (by simp)
   -- Steal the move `E = 3 c - 8`.
@@ -730,7 +685,7 @@ private theorem notS (hr : r = 1 ∨ r = 3) (hS4 : S % 4 = r) (hSL : S < L)
   have hr' : 4 - r = 1 ∨ 4 - r = 3 := by omega
   have h' : Board {4, w, S} r S (2 * w) w :=
     (board_odd_odd hr hS4 rw hSw (by omega)).congr rfl (by omega) rfl
-  have := huS w (odd_of_mod hr' rw) hw5 (p_of_closure_eq hPM (closure_eq_of_board h h'))
+  have := huS w (odd_of_mod hr' rw) hw5 (hPM.of_closure_eq (closure_eq_of_board h h'))
   omega
 
 -- If no odd `y ≥ 5` other than `S` makes `{4, L, y}` a P-position, where `S < L`, then for `w` in
@@ -743,7 +698,7 @@ private theorem notL (hr : r = 1 ∨ r = 3) (rL : L % 4 = 4 - r) (hSL : S < L)
   intro hPM
   have h' : Board {4, L, w} r w (2 * w) L :=
     (board_odd_odd hr rw rL (by omega) hLw).congr rfl (by omega) rfl
-  have := huL w (odd_of_mod hr rw) hw5 (p_of_closure_eq hPM (closure_eq_of_board h h'))
+  have := huL w (odd_of_mod hr rw) hw5 (hPM.of_closure_eq (closure_eq_of_board h h'))
   omega
 
 -- The thresholds left by a winning move `w` in the class of `S`, with `5 ≤ w < S`, from thresholds
@@ -919,7 +874,7 @@ private theorem bounds {S L : ℕ} (hSo : Odd S) (hLo : Odd L) (hS : 7 < S) (hSL
         intro n hn
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hn ⊢
         tauto
-    exact p_not_n (p_of_closure_eq hP heq) (n_pair (by omega) hSo)
+    exact (hP.of_closure_eq heq).not_isSylverNPosition (n_pair (by omega) hSo)
   rw [legal_iff (board_pair hr hr4)] at hLlegal
   have hLr : L % 4 = 4 - r ∧ L < 3 * S := by
     by_contra hcon
@@ -957,7 +912,7 @@ private theorem bounds {S L : ℕ} (hSo : Odd S) (hLo : Odd L) (hS : 7 < S) (hSL
       · rwa [e]
       · rwa [e]
     · obtain ⟨hM, hN⟩ := child hr hr4 rL hSL hL3 hP rb hbS hcS
-      exact (p_not_n (hpb.p hM) hN).elim
+      exact (IsSylverPPosition.not_isSylverNPosition (hpb.p hM) hN).elim
     · obtain ⟨a, ra, haS, hba, hLa, hpa⟩ :=
         dich hr hr4 rL hS hSL hL3 hP huS huL rb (by omega) hbS rc hbc hSc hcS hpb hcL
       have ha8 := win_bad hr ra rL rb hba hLa

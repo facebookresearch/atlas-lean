@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/key-encapsulation-and-hybrid-encryption/pub-cpa-exp-hybrid.md"}], "id": "af_92283796570069077513c563", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.KEM.pubCpaExp_hybrid"}}]}

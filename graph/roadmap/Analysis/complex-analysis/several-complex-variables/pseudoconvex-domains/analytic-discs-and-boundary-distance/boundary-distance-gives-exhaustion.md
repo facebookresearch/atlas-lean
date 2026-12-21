@@ -6,9 +6,9 @@ All distances use the Euclidean norm $\|z\|=(\sum_{j=1}^n|z_j|^2)^{1/2}$; $\rho(
 
 ## Depends on
 
-- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-plurisubharmonic.md)
+- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/model-metrics-and-local-chern-currents/hermitian-local-chern-models/is-plurisubharmonic.md)
 - [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
-- [Real logarithm](../../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 - [Compact space](../../../../../Topology/topological-spaces/compact-space.md)
 
 ## Proof depends on

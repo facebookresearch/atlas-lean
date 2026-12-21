@@ -21,7 +21,7 @@ where $t$ is the travel time to $q$ on this branch and $T(E)$ is the period.
 - [The period as the energy derivative of the action](period-as-the-energy-derivative-of-action.md)
 - [Angle measured from the left turning point](phase-from-the-left-turning-point.md)
 - [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
-- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 - [Coordinate Derivative](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/coordinate-derivative.md)
 
 ## Proof depends on
@@ -33,7 +33,10 @@ where $t$ is the travel time to $q$ on this branch and $T(E)$ is the period.
 
 ## Expansion
 
-Attach the moving-turning-point derivative in (8.73) and the time-of-flight quadrature (6.47) used in (8.73), §8.4, p. 244.
+- Prove that on the part of the orbit of energy $E$ with $p > 0$ the momentum is $p = \sqrt{2(E - U(q))}$ (stated without proof in Teschl, 2012, Section 8.4, (8.72)).
+- Prove that $\partial_I S(I, q) = K'(I)\int_{q_-(K(I))}^{q}\frac{ds}{\sqrt{2(K(I) - U(s))}}$ (stated without proof in Teschl, 2012, Section 8.4, (8.73)).
+- Prove that $K'(I) = 1/I'(E)$ for $E = K(I)$ (stated without proof in Teschl, 2012, Section 8.4, the sentence after (8.73)).
+- Prove that a solution of $\ddot x = -U'(x)$ with energy $E$ and positive velocity takes time $\int_{x_0}^{x}\frac{d\xi}{\sqrt{2(E - U(\xi))}}$ to move from $x_0$ to $x$ (stated without proof in Teschl, 2012, Section 6.7, (6.47)).
 
 ## Sources
 

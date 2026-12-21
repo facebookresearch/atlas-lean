@@ -13,7 +13,7 @@ then $K_n$ tends to zero in operator norm. In particular this holds for $k_n(x,y
 - [Continuous functions on the unit interval](../kernel-space.md)
 - [Continuous kernels on the unit square](../kernel-type.md)
 - [Integral operator with a continuous kernel](../kernel-operator.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on

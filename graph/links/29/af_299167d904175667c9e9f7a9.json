@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/revelation-principle/revelation-principle-dominant-strategy.md"}], "id": "af_299167d904175667c9e9f7a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.revelationPrinciple_dominantStrategy"}}]}

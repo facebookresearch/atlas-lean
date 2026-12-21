@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/multiple-sequence-alignment/exists-is-msalignment.md"}], "id": "af_ab01fa851fcee02731ad0f5f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.exists_isMSAlignment"}}]}

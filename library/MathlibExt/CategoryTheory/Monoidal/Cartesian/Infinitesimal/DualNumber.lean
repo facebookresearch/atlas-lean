@@ -103,10 +103,6 @@ theorem hom_ext {T : C} {x y : T ⟶ dualNumberObj R} (h₁ : x ≫ fstHom R = y
     (h₂ : x ≫ sndHom R = y ≫ sndHom R) : x = y := by
   rw [← mk_fstHom_sndHom x, ← mk_fstHom_sndHom y, h₁, h₂]
 
-/-- Restricting `a + b ε` along `q : T' ⟶ T` restricts both coefficients. -/
-theorem comp_mk {T T' : C} (q : T' ⟶ T) (a b : T ⟶ R) : q ≫ mk a b = mk (q ≫ a) (q ≫ b) :=
-  comp_lift _ _ _
-
 end Coefficients
 
 section Ring
@@ -246,7 +242,8 @@ def inl : R ⟶ dualNumberObj R :=
 variable {R} in
 /-- The scalar inclusion sends `r` to `r + 0 ε`. -/
 theorem comp_inl {T : C} (r : T ⟶ R) : r ≫ inl R = mk r 0 := by
-  rw [inl, comp_mk, Category.comp_id, AddMonObj.comp_zero]
+  rw [inl, show r ≫ mk (𝟙 R) 0 = mk (r ≫ 𝟙 R) (r ≫ 0) from comp_lift _ _ _,
+    Category.comp_id, AddMonObj.comp_zero]
 
 /-- The scalar inclusion `r ↦ (r, 0)` is a ring morphism. -/
 instance : IsRingHom (inl R) :=

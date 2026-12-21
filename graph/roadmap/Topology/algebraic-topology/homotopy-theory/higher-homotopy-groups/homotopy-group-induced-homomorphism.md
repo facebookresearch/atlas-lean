@@ -1,27 +1,19 @@
-# A based continuous map $f\colon (X, x_0) \to (Y, y_0)$ induces group homomorphisms $f_*\colon \pi_n(X, x_0) \to \pi_n(Y, y_0)$, $f_*[\alpha] = [f \circ \alpha]$, functorially: $(g \circ f)_* = g_* \circ f_*$ and $(\mathrm{id})_* = \mathrm{id}$
+# Functoriality of the positive homotopy groups
 
-Let $n \ge 1$ and let $I = [0,1]$. Let $X, Y$ be topological spaces with points $x_0 \in X$, $y_0 \in Y$, and let $f\colon X \to Y$ be a continuous map with $f(x_0) = y_0$. For a map $\alpha\colon (I^n, \partial I^n) \to (X, x_0)$, the class $[f \circ \alpha] \in \pi_n(Y, y_0)$ depends only on the class $[\alpha] \in \pi_n(X, x_0)$. The resulting map
+Fix an integer $n\ge 1$ and let $I=[0,1]$. To each pointed topological space $(X,x_0)$ assign its [homotopy group](homotopy-group.md) $\pi_n(X,x_0)$. A representative $\alpha\colon I^n\to X$ is continuous and sends the boundary $\partial I^n$ to $x_0$. Its class $[\alpha]$ is taken up to [homotopy relative to the boundary](homotopy-relative-subset.md).
 
-$$f_*\colon \pi_n(X, x_0) \to \pi_n(Y, y_0), \qquad f_*[\alpha] = [f \circ \alpha],$$
+Every [continuous map](../../../topological-spaces/continuous-map.md) $f\colon (X,x_0)\to (Y,y_0)$ between pointed spaces with $f(x_0)=y_0$ induces a well-defined [group homomorphism](../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
 
-is a group homomorphism.
+$$f_*\colon \pi_n(X,x_0)\to\pi_n(Y,y_0),\qquad f_*[\alpha]=[f\circ\alpha].$$
 
-These homomorphisms are functorial. If $g\colon Y \to Z$ is continuous with $g(y_0) = z_0$, then $(g \circ f)_* = g_* \circ f_*\colon \pi_n(X, x_0) \to \pi_n(Z, z_0)$. Moreover, $(\mathrm{id}_X)_*$ is the identity map of $\pi_n(X, x_0)$.
+This assignment is functorial. For a continuous map $g\colon Y\to Z$ to a pointed space $(Z,z_0)$ with $g(y_0)=z_0$, we have $(g\circ f)_*=g_*\circ f_*$. Also $(\mathrm{id}_X)_*$ is the identity on $\pi_n(X,x_0)$.
 
 ## Proof sketch
 
-If $\alpha$ is a map $(I^n, \partial I^n) \to (X, x_0)$, then $f \circ \alpha$ is continuous and sends $\partial I^n$ to $y_0$. If $F$ is a homotopy rel $\partial I^n$ from $\alpha$ to $\alpha'$, then $f \circ F$ is a homotopy rel $\partial I^n$ from $f\alpha$ to $f\alpha'$, so $f_*$ is well defined. The sum in $\pi_n$ is defined by placing $\alpha$ on the half of the cube where $s_1 \le 1/2$ and $\beta$ on the other half. Hence $f \circ (\alpha + \beta) = (f \circ \alpha) + (f \circ \beta)$ holds as an equality of maps, so $f_*$ is a homomorphism. Functoriality follows from $(g \circ f) \circ \alpha = g \circ (f \circ \alpha)$ and $\mathrm{id}_X \circ \alpha = \alpha$.
-
-## Expansion
-
-A good expansion of this node links each result it uses: For $n \ge 1$, concatenation in the first coordinate is well defined on homotopy classes rel $\partial I^n$ of maps $(I^n, \partial I^n) \to (X, x_0)$ and makes $\pi_n(X, x_0)$ a group, with the class of the constant map as identity and $[f(1 - s_1, s_2, \dots, s_n)]$ as inverse of $[f]$; Homotopy relative to a subset $A$: a homotopy $H\colon X \times [0,1] \to Y$ between continuous maps of topological spaces with $H(a,t) = H(a,0)$ for all $a \in A$ and $t \in [0,1]$.
-
-## Depends on
-
-- [Continuous map between topological spaces](../../../topological-spaces/continuous-map.md)
-- [Multiplication-preserving maps and group homomorphisms](../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
-- [Homotopy group π_n(X, x_0), n ≥ 1: the homotopy classes of maps (I^n, ∂I^n) → (X, x_0), with the sum given by concatenation in the first coordinate](homotopy-group.md)
+Postcomposition with $f$ sends the boundary value $x_0$ to $y_0$ and [preserves homotopies fixed on the boundary](../../map-of-eq-2.md), so it gives a [map on classes](../../map-of-eq-3.md). It [commutes with concatenation](../../map-of-eq-trans-at.md) because it acts separately on the two halves of the cube. For the [cubical group law](homotopy-group-group-structure.md), the product $[\alpha]\cdot[\beta]$ runs $\beta$ first and $\alpha$ second. Hence $f_*$ [preserves products](../../map-of-eq-monoid-hom.md). It also preserves the first-coordinate sum, since $a+b=b\cdot a$ for any two classes $a,b$ in either group. The functor laws follow from associativity and the identity laws for composition of maps.
 
 ## Sources
 
-- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002.
+- ATLAS, [`PointedTopCat.homotopyGroupFunctor` and `PointedTopCat.homotopyGroupFunctor_map_mk`](https://github.com/facebookresearch/atlas-lean/blob/ef71538492ad303b6c7319de238b025a49db8e66/library/MathlibExt/Topology/Homotopy/HomotopyGroupFunctor.lean#L49-L60).
+- ATLAS, [postcomposition on cubes and their homotopy classes](https://github.com/facebookresearch/atlas-lean/blob/ef71538492ad303b6c7319de238b025a49db8e66/library/MathlibExt/Topology/Homotopy/HomotopyGroupTrivial.lean#L59-L127).
+- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §4.1 (not read; unverified).

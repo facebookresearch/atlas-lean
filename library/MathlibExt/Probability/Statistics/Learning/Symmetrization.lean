@@ -195,12 +195,6 @@ theorem measurableSet_lt_ghostSupDeviation {Z : Type*} [MeasurableSpace Z] {M n 
     MeasurableSet {p : (Fin n → Z) × (Fin n → Z) | c < ghostSupDeviation f p.1 p.2} := by
   exact measurableSet_lt measurable_const (measurable_ghostSupDeviation f hf)
 
-theorem ghostSample_map_fst {Z : Type*} [MeasurableSpace Z] (μ : Measure Z)
-    [IsProbabilityMeasure μ] (n : ℕ) :
-    ((Measure.pi fun _ : Fin n => μ).prod (Measure.pi fun _ : Fin n => μ)).map Prod.fst =
-      Measure.pi fun _ : Fin n => μ := by
-  simp [Measure.map_fst_prod]
-
 theorem ghostSample_map_snd {Z : Type*} [MeasurableSpace Z] (μ : Measure Z)
     [IsProbabilityMeasure μ] (n : ℕ) :
     ((Measure.pi fun _ : Fin n => μ).prod (Measure.pi fun _ : Fin n => μ)).map Prod.snd =

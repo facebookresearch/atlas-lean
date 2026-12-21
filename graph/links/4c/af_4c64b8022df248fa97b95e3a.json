@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/basic/le-frobenius-of-not-mem.md"}], "id": "af_4c64b8022df248fa97b95e3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddSubmonoid.IsNumericalSemigroup.le_frobenius_of_notMem"}}]}

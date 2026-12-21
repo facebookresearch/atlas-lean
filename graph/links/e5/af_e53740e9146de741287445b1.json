@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/non-closure-of-context-free-languages/not-forall-is-context-free-compl.md"}], "id": "af_e53740e9146de741287445b1", "object": [{"location": {"declaration": "Cslib.Language.not_forall_isContextFree_compl"}}]}

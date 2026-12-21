@@ -102,20 +102,21 @@ private theorem frequencyVector_eq_count {n : ℕ} (u : List (Fin n × ℤ))
   have h := foldl_eq_add_count 0 u hins i
   simpa [frequencyVector] using h
 
-/-- **Insertion-only correspondence.** Let `u` be an insertion-only turnstile stream over
-`[n]` and `p > 0` real. Then the frequency vector `x` of `u` is the frequency vector of the
-stream of elements: each coordinate agrees with `AMS.freq`; its support size `‖x‖₀` is
-`F₀`, the number of distinct elements; and `‖x‖ₚᵖ` is `Fₚ`, the real-exponent frequency
-moment `∑ i, (freq i) ^ p` (H. Jowhari, M. Sağlam and G. Tardos, PODS 2011,
-arXiv:1012.4889, Section 1, notation; the distinct-elements case is D. M. Kane, J. Nelson
-and D. P. Woodruff, PODS 2010). -/
-public theorem insertionOnly_correspondence {n : ℕ} {p : ℝ} (hp : 0 < p)
+/-- **Insertion-only correspondence.** Let `u` be an insertion-only turnstile stream over `[n]`
+and `p : ℝ`. Then the frequency vector `x` of `u` is the frequency vector of the stream of
+elements: each coordinate agrees with `AMS.freq`; its support size `‖x‖₀` is `F₀`, the number of
+distinct elements; and `momentPow x p = ∑ i, (AMS.freq i) ^ p` (using `a ^ 0 = 1` and `0 ^ p = 0`
+for `p ≠ 0`, which for `p > 0` is the norm-power `‖x‖ₚᵖ = Fₚ`, while at `p = 0` it equals `n`,
+distinct from `F₀`).
+Sources: H. Jowhari, M. Sağlam and G. Tardos, PODS 2011, arXiv:1012.4889, Section 1, Definition 1
+(which restricts the norm formula to `p > 0` and treats zero separately); D. M. Kane, J. Nelson
+and D. P. Woodruff, PODS 2010, Section 1 (distinct count `F₀`). The sum identity for arbitrary
+real `p` is derived here. -/
+public theorem insertionOnly_correspondence {n : ℕ} {p : ℝ}
     (u : List (Fin n × ℤ)) (hins : IsInsertionOnly u) :
     (∀ i : Fin n, (frequencyVector u i : ℝ) = AMS.freq (u.map Prod.fst) i) ∧
       supportSize (frequencyVector u) = (u.map Prod.fst).toFinset.card ∧
       momentPow (frequencyVector u) p = ∑ i, (AMS.freq (u.map Prod.fst) i) ^ p := by
-  -- The equalities below hold for every real `p`; `hp` is part of the interface.
-  have _ := hp
   have hcount : ∀ i : Fin n, frequencyVector u i = ((u.map Prod.fst).count i : ℤ) :=
     fun i => frequencyVector_eq_count u hins i
   have hcoord : ∀ i : Fin n, (frequencyVector u i : ℝ) = AMS.freq (u.map Prod.fst) i := by

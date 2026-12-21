@@ -206,12 +206,16 @@ theorem gaussianInput_mem_inputFeasible {P : ℝ} (hP : 0 ≤ P) :
 /-! ### Random-variable bridge -/
 
 /-- The joint law of `(X, X + Z)`, for an input `X` independent of the noise `Z ~ N(0, N)`, is the
-channel joint law of the input law. -/
+channel joint law of the input law. The Gaussian law of `Z` makes the underlying measure a
+probability measure, so this is not assumed separately. -/
 theorem map_prod_add_eq_compProd_awgnKernel {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {X Z : Ω → ℝ} (hX : Measurable X)
+    {μ : Measure Ω} {X Z : Ω → ℝ} (hX : Measurable X)
     (hZ : Measurable Z) (hind : IndepFun X Z μ) {N : ℝ≥0}
     (hZlaw : μ.map Z = gaussianReal 0 N) :
     μ.map (fun ω => (X ω, X ω + Z ω)) = μ.map X ⊗ₘ awgnKernel N := by
+  -- The law of `Z` is a probability measure, hence so is `μ`.
+  have : IsProbabilityMeasure μ :=
+    (Measure.isProbabilityMeasure_map_iff hZ.aemeasurable).mp (hZlaw ▸ inferInstance)
   have hprod := (indepFun_iff_map_prod_eq_prod_map_map hX.aemeasurable hZ.aemeasurable).1 hind
   have hg : Measurable fun p : ℝ × ℝ => (p.1, p.1 + p.2) := by fun_prop
   have hmap : μ.map (fun ω => (X ω, X ω + Z ω)) =

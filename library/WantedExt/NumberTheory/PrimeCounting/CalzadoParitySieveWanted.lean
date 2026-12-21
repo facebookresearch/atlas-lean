@@ -23,7 +23,10 @@ public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 
 Statement-only records for the sieve lemmas of Calzado's INTEGERS 26 (2026)
 paper that are stated over explicit objects: the sifting bounds for the shifted primes
-`{p + a : p ≤ x}` with `a` even and nonzero (Lemmas 4 and 6).
+`{p + a : p ≤ x}` with `a` even and nonzero (Lemma 6).
+
+The absolute bound `MetaMathlibExt.calzado_shifted_primes_sifted_multiple_le` is proved in
+`MathlibExt.NumberTheory.PrimeCounting.CalzadoShiftedPrimes`.
 
 For the shifted primes, `S(A, P, z)` is the number of primes `n ≤ x` such that
 `n + a` has no prime factor `q < z` (divisibility in `ℤ`), and `S(A_ℓ, P, z)`
@@ -36,25 +39,6 @@ open Filter Topology
 namespace MetaMathlibExt
 
 @[expose] public section
-
-open Classical in
-/-- **Upper bound for sifted shifted primes divisible by a large prime.** Let $a$ be a nonzero
-even integer. For real $x$ and a prime $\ell$ let $S_\ell(x)$ be the number of primes $n \le x$
-such that $\ell$ divides $n + a$ and no prime $q < x^{1/5}$ divides $n + a$. There is a constant
-$C$ such that for all sufficiently large $x$ and every prime $\ell$ with
-$x^{1/5} < \ell \le x^{1/2}$, $S_\ell(x) \le C x / (\varphi(\ell) (\log x)^2)$, where $\varphi$ is
-Euler's totient function.
-
-Source: Angel Calzado, *A Bombieri-Vinogradov Result to Address the Parity
-Problem*, INTEGERS 26 (2026), Article A117, Lemma 4
-(`integers-2026-A117-lem-4`). -/
-public theorem_wanted calzado_shifted_primes_sifted_multiple_le (a : ℤ) (ha : Even a)
-    (ha0 : a ≠ 0) :
-    ∃ C : ℝ, ∀ᶠ x : ℝ in atTop, ∀ ℓ : ℕ, ℓ.Prime →
-      x ^ ((1 : ℝ) / 5) < (ℓ : ℝ) → (ℓ : ℝ) ≤ x ^ ((1 : ℝ) / 2) →
-      (((Finset.range (⌊x⌋₊ + 1)).filter (fun n : ℕ => n.Prime ∧ (ℓ : ℤ) ∣ (n : ℤ) + a ∧
-          ∀ q : ℕ, q.Prime → (q : ℝ) < x ^ ((1 : ℝ) / 5) → ¬ (q : ℤ) ∣ (n : ℤ) + a)).card : ℝ)
-        ≤ C * x / ((Nat.totient ℓ : ℝ) * Real.log x ^ 2)
 
 open Classical in
 /-- **Order of magnitude of the sifted shifted primes.** Let $a$ be a nonzero even integer, and

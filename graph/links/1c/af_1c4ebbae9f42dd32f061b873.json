@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/search-complete-of-invariant.md"}], "id": "af_1c4ebbae9f42dd32f061b873", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.IndexedIntervalTree.search_complete_of_invariant"}}]}

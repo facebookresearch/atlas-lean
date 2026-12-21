@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/producer-theory/profit-function/profit-fn-eq.md"}], "id": "af_3d5c8f655ba28f0e9182600b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Producer.IsProfitMax.profitFn_eq"}}]}

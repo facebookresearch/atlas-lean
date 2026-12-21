@@ -20,7 +20,7 @@ Only the integrated averages are asserted to be monotone. No value of a represen
 
 - [Operators determined by square-integrable kernels](operators-and-kernel-norms.md): $Tf(s)=\int K(s,t)f(t)dt$ is a compact Hilbert–Schmidt operator. The diagonal in the product square is null; changing $K$ there leaves the operator and every square integral in the statement unchanged.
 - [Dyadic interval](../../../harmonic-analysis/real-variable-methods/dyadic-maximal-function/dyadic-interval.md): use the $2^n$ intervals of length $2^{-n}$ partitioning $[0,1)$ and disregard the endpoint $1$. The normalized indicators $e_I=\mathbf1_I/\sqrt{|I|}$ are an orthonormal basis for the range of $P_n$, and the ranges are nested.
-- [Trace-class operators on an arbitrary Hilbert space](../../spectral-theory/trace-class-operators.md): for a positive compact operator its extended trace is the sum of its nonnegative eigenvalues with multiplicity. Finiteness gives trace class since the operator equals its absolute value. The basis-sum computation below also gives independence of the orthonormal basis, even for an infinite positive trace.
+- [Trace-class operators on an arbitrary Hilbert space](../../spectral-theory/trace-class-and-traces/trace-class-operators.md): for a positive compact operator its extended trace is the sum of its nonnegative eigenvalues with multiplicity. Finiteness gives trace class since the operator equals its absolute value. The basis-sum computation below also gives independence of the orthonormal basis, even for an infinite positive trace.
 
 ## Proof depends on
 

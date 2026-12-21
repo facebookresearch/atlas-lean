@@ -16,7 +16,7 @@ Both signs are positive because $dS_2=Q\cdot dP+p\cdot dq$.
 
 ## Proof depends on
 
-- [Partial derivative function of a differentiable function](../../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-eq-fderiv-apply-of-differe.md)
+- [Partial derivative function of a differentiable function](../../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-eq-fderiv-apply-of-differe.md)
 
 ## Expansion
 

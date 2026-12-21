@@ -2,11 +2,11 @@
 
 Let $A$ be a complex
 [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
-$g \ge 1$ with a [polarization](../../polarization.md) $L$. For an
-[abelian subvariety](../../quotient-by-an-abelian-subvariety.md) $B$ of $A$ let $\deg_L B$ be its
+$g \ge 1$ with a [polarization](../../rigidity-line-bundles-and-duality/polarization.md) $L$. For an
+[abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md) $B$ of $A$ let $\deg_L B$ be its
 degree for $L$, the self-intersection number $(L|_B^{\dim B})$ of the restriction of $L$ to $B$
 (the number $(D^{\dim B})$ of Riemann–Roch in [line bundles on abelian
-varieties](../../line-bundles-on-abelian-varieties.md), item 2, for $L|_B = \mathcal{O}(D)$), a
+varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), item 2, for $L|_B = \mathcal{O}(D)$), a
 positive integer as $L|_B$ is ample. For $B$ of codimension $t \ge 1$ put
 
 $$x(B) = \Bigl(\frac{\deg_L B}{\deg_L A}\Bigr)^{1/t}.$$
@@ -28,10 +28,10 @@ the lower bound from $\deg_{L_\sigma} B \ge 1$ and the upper bound from $x \le x
 
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties
-- [Polarization](../../polarization.md)
-- [Quotient of an abelian variety by an abelian subvariety](../../quotient-by-an-abelian-subvariety.md),
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
+- [Quotient of an abelian variety by an abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
-- [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for the
+- [Line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), for the
   intersection numbers $(D^{\dim B})$
 - [Base change of an abelian variety along a field extension](../../stable-faltings-height/field-base-change.md),
   for $A_\sigma$

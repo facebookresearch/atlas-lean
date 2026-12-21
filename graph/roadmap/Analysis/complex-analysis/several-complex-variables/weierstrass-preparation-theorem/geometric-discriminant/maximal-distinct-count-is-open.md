@@ -8,12 +8,12 @@ Let $U'\subseteq\mathbb C^{n-1}$ be a domain, $D\subseteq\mathbb C$ a bounded do
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
 - [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Product topology](../../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md): boundary accumulation is tested with both the parameter and the fiber point varying.
-- [Multiplicity of a root of $f = w$](../../../entire-functions/tur-n-s-three-value-problem/root-mult.md)
+- [Multiplicity of a root of $f = w$](../../../entire-functions/value-distribution-and-zeros/tur-n-s-three-value-problem/root-mult.md)
 
 ## Proof depends on
 
 - [Constancy of the total zero count when zeros cannot escape the bounded fiber](total-number-of-zeros-in-the-fiber.md): the finite positive total count bounds the geometric count, so its maximum is attained.
-- [Argument principle on a closed disc](../../../cauchy-theory/argument-principle/argument-principle-closed-ball-general.md): on disjoint small circles about the $m$ roots at the maximizing parameter, the normalized integrals remain positive integers with their original values. Each circle therefore retains at least one distinct root; maximality gives exactly $m$ in total.
+- [Argument principle on a closed disc](../../../cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-closed-ball-general.md): on disjoint small circles about the $m$ roots at the maximizing parameter, the normalized integrals remain positive integers with their original values. Each circle therefore retains at least one distinct root; maximality gives exactly $m$ in total.
 
 ## Sources
 

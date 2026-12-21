@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/binary-reed-solomon-image/relative-min-dist.md"}], "id": "af_a6c308415b14df791d25ec4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.BinaryReedSolomon.relative_minDist"}}]}

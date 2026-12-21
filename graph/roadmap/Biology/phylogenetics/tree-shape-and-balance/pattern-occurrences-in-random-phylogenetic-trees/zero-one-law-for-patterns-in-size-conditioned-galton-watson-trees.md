@@ -13,7 +13,7 @@ with $T_n\supset\tau$ the fringe containment above.
 
 ## Proof depends on
 
-- [Second Borel–Cantelli lemma](../../../../Probability/foundations/borel-cantelli-lemmas/second-borel-cantelli-lemma/measure-limsup-eq-one.md)
+- [Second Borel–Cantelli lemma](../../../../Probability/foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/second-borel-cantelli-lemma/measure-limsup-eq-one.md)
 
 ## Expansion
 

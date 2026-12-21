@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/probabilistic-analysis-tools/measure-real-abs-avg-cut-weight-sub-ge-l.md"}], "id": "af_d428f66c7abfe47c6e74e505", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MaxCut.measureReal_abs_avg_cutWeight_sub_ge_le"}}]}
