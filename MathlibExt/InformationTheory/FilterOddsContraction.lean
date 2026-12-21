@@ -26,8 +26,10 @@ the same observation and does not depend on the observation multiplier.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Definition 6.4, p. 110 (hidden Markov models).
-Proved here: the exact binary log-odds derivative bound and its attaining odds.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> The bound and its sharp
+constant are the two-state case of Birkhoff's contraction formula for the Hilbert projective
+metric: G. Birkhoff, *Extensions of Jentzsch's theorem*, Trans. Amer. Math. Soc. 85 (1957),
+219–227 (not read; unverified). The attaining odds are computed directly in the proof. -/
 public theorem filter_odds_contraction (a b c d : ℝ) (ha : 0 < a) (hb : 0 < b)
     (hc : 0 < c) (hd : 0 < d) (obs : ℝ) :
     let F := fun x : ℝ => obs+log (a+b*exp x)-log (c+d*exp x)
