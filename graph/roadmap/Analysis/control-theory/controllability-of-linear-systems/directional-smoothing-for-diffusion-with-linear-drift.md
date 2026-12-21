@@ -43,6 +43,13 @@ The inverse is of the **whole** graded matrix $M$ on $E$, not just its diagonal 
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Norm of the exponential is bounded by the exponential of the norm](../../operator-algebras/exponential-limits-and-the-lie-trotter-formula/norm-exp-le-exp-norm.md)
 
+## Expansion
+
+A good expansion links pages for:
+
+- Minimum steering energy for a possibly singular controllability Gramian.
+- The Fourier multiplier norm in a reachable direction and the small-time limit of the Gramian on its graded layers.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=195), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §5.2, Theorem 5.2.2(iii), printed pp. 184–186, for the unitary Fourier normalization. The main result is derived here.
