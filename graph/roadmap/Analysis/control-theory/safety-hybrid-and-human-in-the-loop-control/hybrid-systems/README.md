@@ -1,6 +1,7 @@
 # Hybrid systems
 
 - [Barrier certificates for discrete-time systems](barrier-certificates-for-discrete-time-systems.md)
+- [A discrete barrier for arbitrary disturbances](discrete-barrier-for-arbitrary-disturbances.md)
 - [Soundness of the discrete dynamic-logic fragment of dL](soundness-of-the-discrete-dynamic-logic-fragment-of-dl.md)
 - [Hybrid programs and differential dynamic logic semantics](hybrid-programs-and-differential-dynamic-logic-semantics.md)
 - [Soundness of differential dynamic logic including differential invariants](soundness-of-differential-dynamic-logic-including-differenti.md)
