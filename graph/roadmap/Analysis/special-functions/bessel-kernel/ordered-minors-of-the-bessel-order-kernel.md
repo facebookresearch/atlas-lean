@@ -39,4 +39,6 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=214), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §7.5, (7.52)–(7.53), printed p. 202, for the convention used here: the second-kind Bessel function given by the integral of $e^{-x\cosh s}\cosh(vs)$ over $s>0$, there at order $v=d/2-1$, where $d$ is the spatial dimension. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=214), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §7.5, (7.52)–(7.53), printed p. 202, for the convention used here: the second-kind Bessel function given by the integral of $e^{-x\cosh s}\cosh(vs)$ over $s>0$, there at order $v=d/2-1$, where $d$ is the spatial dimension.
+
+- A. Belton, D. Guillot, A. Khare and M. Putinar, *Totally positive kernels, Pólya frequency functions, and their transforms*, J. Anal. Math. **150** (2023), 83–158, doi:10.1007/s11854-022-0259-7. Proposition 7.4(2), arXiv:2006.16213v5, p. 32 (proof p. 34), gives strict positivity of the ordered minors because the exponential-moment measure has infinite support. The two-by-two inequality is the second-order case.
