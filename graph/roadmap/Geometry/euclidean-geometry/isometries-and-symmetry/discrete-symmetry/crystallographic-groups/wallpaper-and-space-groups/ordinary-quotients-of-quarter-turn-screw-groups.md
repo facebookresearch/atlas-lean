@@ -10,10 +10,10 @@ Write $\Gamma=\langle x,y,z\rangle$ and $\Gamma'=\langle x^4,y^4,z\rangle$, and 
 
 ## Expansion
 
-1. **The free quotient and its least torus cover.** The projection onto $X'$ is an ordinary universal Riemannian covering of a closed orientable flat three-manifold with nonabelian fundamental group $\Gamma'$. Its full translation subgroup is $L$, and the least degree of an ordinary cover of $X'$ by a three-torus is four.
-2. **A cube with interior identifications.** The projection onto $X$ is not a covering. A finite $\Delta$-complex for $X$ has one simplex per orbit of flags of the side-two cubic tiling, not one three-cell obtained by pairing the outer faces of a cube.
-3. **The two fundamental groups of the full action.** The images of fixed-point elements kill all three generators in the ordinary fundamental group, so $\pi_1(X)=1$; the fundamental group of the global quotient orbifold is instead $\Gamma$.
-4. **The ordinary manifold and its homology.** Every point of $X$ has spherical link. The underlying space is a closed orientable three-manifold, with integral singular homology $\mathbb Z,0,0,\mathbb Z$ in degrees zero through three and zero above degree three.
+1. **The free quotient and its least torus cover.** Verify freeness for $\Gamma'$ and use the local orbit neighborhoods to identify the projection onto $X'$ as an ordinary universal Riemannian covering of a closed orientable flat three-manifold with nonabelian fundamental group $\Gamma'$. Identify $L$ as the full translation subgroup, exhibit the four-sheeted torus cover, and rule out all covers of smaller degree by a three-torus.
+2. **A cube with interior identifications.** Prove that the projection onto $X$ is not a covering. Construct its finite $\Delta$-complex with one simplex for each $\Gamma$-orbit of strictly nested flags of cells of the side-two cubic tiling. Show that identifying only the outer faces of a single cube misses identifications in its interior.
+3. **The two fundamental groups of the full action.** Establish the surjection from $\Gamma$ to the ordinary fundamental group of $X$ and show that the images of fixed-point elements kill all three generators, giving $\pi_1(X)=1$. Separately identify the fundamental group of the global quotient orbifold with $\Gamma$.
+4. **The ordinary manifold and its homology.** Use the local stabilizer quotients to identify the links as quotients of the unit sphere by finite rotation groups, and prove those quotients are spheres. Deduce that $X$ is a closed orientable three-manifold and that its integral singular homology is $\mathbb Z$ in degrees zero and three and zero in every other nonnegative degree.
 
 ## Why the quotients differ
 
@@ -46,11 +46,15 @@ The face-pairing calculation in Paulin's worked solution concerns a different sp
 
 ## Proof depends on
 
+
 - [Orientation from the linear part of a Euclidean isometry](is-orientation-preserving-isom.md)
 - [Burnside’s lemma for a uniform fixed-point count](../../../../../../GroupTheory/permutation-groups/finite-permutation-groups/card-add-mul-card-sub-one-eq-card-orbits.md)
 - [Classification of compact surfaces](../../../../../../Topology/manifolds-geometric-topology/classification-of-surfaces/classification-of-surfaces.md)
 - [First homology as abelianization](../../../../../../Topology/algebraic-topology/homology-cohomology/hurewicz-theorem/hurewicz-h1-abelianization.md)
 - [Poincaré duality for closed oriented manifolds](../../../../../../Topology/algebraic-topology/orientation-duality/poincare-duality-theorem.md)
+- [Orbit projections are open](orbit-projection-is-open.md)
+- [Finite group actions on Hausdorff spaces are discontinuous](finite-actions-are-discontinuous.md)
+- [The local orbit space is a quotient by the point stabilizer](local-quotient-by-point-stabilizer.md)
 
 ## Sources
 
