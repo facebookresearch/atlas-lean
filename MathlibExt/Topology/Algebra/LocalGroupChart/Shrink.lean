@@ -30,12 +30,8 @@ space there is an open identity neighborhood on which the restricted homeomorphi
 inverse both respect products, and its image is open as well. The original neighborhoods need
 not be open.
 
-Source: The restriction for topological groups is posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28′4x, Problem 28.20x, printed
-p. 154 (definition p. 153). The prescribed source neighborhood and weaker algebraic and continuity
-assumptions are derived here. -/
+Source: Derived here, with a prescribed source neighborhood and weaker algebraic and continuity
+assumptions. -/
 theorem shrink (hu : U ∈ 𝓝 1) (hv : V ∈ 𝓝 1) (e : U ≃ₜ V)
     (law : preserves (· * ·) (· * ·) e) {D : Set G} (hd : D ∈ 𝓝 1) :
     ∃ W : Set G, IsOpen W ∧ 1 ∈ W ∧ W ⊆ D ∧ ∃ sub : W ⊆ U, ∃ Z ∈ 𝓝 (1 : H), IsOpen Z ∧ Z ⊆ V ∧

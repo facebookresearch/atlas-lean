@@ -39,10 +39,7 @@ $L$. Its inverse preserves sums whose two summands and sum lie in the image exac
 $(U+U-U)\cap L$ contains no nonzero element. Injectivity of the quotient on $U$ alone is the
 weaker test using $U-U$ instead when $U$ contains zero.
 
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28′4x, Problems 28.19x–20x, printed
-p. 154. -/
+Source: Derived here. -/
 theorem window_laws [TopologicalSpace G] {V : Set (G ⧸ L)} (e : U ≃ₜ V)
     (read : ∀ x : U, (e x).val = (x.val : G ⧸ L)) :
     preserves (· + ·) (· + ·) e ∧
@@ -63,11 +60,7 @@ variable [TopologicalSpace G] [SeparatelyContinuousAdd G]
 On an open subset of an abelian topological group where projection modulo a subgroup is
 injective, the restriction is a homeomorphism onto its image in the quotient topology.
 
-Source: Derived here for the chart criteria in connection with O. Viro, O. Ivanov, N. Netsvetaev
-and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28′4x, Problems 28.19x–20x, printed
-p. 154. -/
+Source: Derived here for the chart criteria. -/
 def quotient_chart (ho : IsOpen U) (hi : InjOn ((↑) : G → G ⧸ L) U) :
     U ≃ₜ ((↑) : G → G ⧸ L) '' U :=
   let f := U.domRestrict ((↑) : G → G ⧸ L)

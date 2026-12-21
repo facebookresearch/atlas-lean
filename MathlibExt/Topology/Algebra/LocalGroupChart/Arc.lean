@@ -28,10 +28,7 @@ For a positive period $T$ and $0<r\le T/2$, the phase image of $(-r,r)$ is the s
 centered open arc of angular radius $2\pi r/T$. Its inverse sends a point $z$ of that image
 to $T\arg(z)/(2\pi)$, with the principal argument measured in radians.
 
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28′4x, Problem 28.19x, printed
-p. 154; it uses Mathlib's centered arc and principal argument. -/
+Source: Derived here; it uses Mathlib's centered arc and principal argument. -/
 theorem centered_read {T r : ℝ} (hT : 0 < T) (hr : 0 < r) (hi : r + r ≤ T) :
     let e := circle_chart hT hr hr hi
     phase T '' Ioo (-r) r = Circle.centeredArc ((2 * π / T) * r) ∧
@@ -68,10 +65,7 @@ in the additive real line and multiplicative unit circle. The phase homeomorphis
 sums formed inside its source, but its inverse does not preserve all products formed inside
 its target.
 
-Source: Posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28′4x, Problem 28.19x, printed
-p. 154 (definition p. 153). The particular window is derived here. -/
+Source: Derived here, including the particular window. -/
 theorem circle_example :
     let W := Ioo (-(1 / 2 : ℝ)) (1 / 2)
     let V := phase 1 '' W
