@@ -37,4 +37,6 @@ A good expansion links:
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=29), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §1.4.3, Example 1.4.7, (1.4.14)–(1.4.15), printed p. 19, for Cauchy–Riemann and harmonicity of the components; §6.4.1, printed p. 228, for the remark that the annular harmonic problem uses conditions on both circles and keeps all separated terms.
-- The main result is derived here.
+- I. Chalendar and J. R. Partington, *Phase retrieval on circles and lines*, Canad. Math. Bull. **67** (2024), 927–935, doi:10.4153/S0008439524000304. For the filled-hole clause, Theorem 2.16(1) in §2.4 of arXiv:2403.16255v3 gives uniqueness up to a unimodular factor from two nested circles in the disc. Multiplying both functions by a common power of the coordinate covers a pole at zero.
+
+The main result here is the classification of the annular partners without the filled-hole assumption. The main result is derived here.
