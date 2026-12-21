@@ -21,8 +21,9 @@ Source: Salil P. Vadhan,
 published December 2012 version, §2.3.4, Definition 2.37 and random coloring, pp. 31–32, for
 coloring the vertices with independent fair bits; §3.5.4, second moments, pp. 68–69, for expanding
 the square of a sum into a double sum over pairs. The cited pages do not contain the joint
-monochromatic triple counts. The calculations here concern three-vertex constraints under random
-vertex colors, not edge-color Ramsey existence or a worst-case triangle bound. -/
+monochromatic triple counts or the single-triple count, which are derived here. The calculations
+here concern three-vertex constraints under random vertex colors, not edge-color Ramsey existence
+or a worst-case triangle bound. -/
 
 @[expose] public section
 namespace MathlibExt.Combinatorics.MonochromeTripleColorRisk
@@ -73,8 +74,9 @@ Source: Salil P. Vadhan,
 published December 2012 version, §2.3.4, Definition 2.37 and random coloring, pp. 31–32, for
 coloring the vertices with independent fair bits; §3.5.4, second moments, pp. 68–69, for expanding
 the square of a sum into a double sum over pairs. The cited pages do not contain the joint
-monochromatic triple counts. These calculations use joint three-vertex constraints, not a
-deterministic lower bound on monochrome triangles in an edge coloring. -/
+monochromatic triple counts or the single-triple count, which are derived here. These
+calculations use joint three-vertex constraints, not a deterministic lower bound on monochrome
+triangles in an edge coloring. -/
 theorem moments (S : T → Finset V) (size : ∀ t, (S t).card = 3) (w : T → ℝ) :
     let n := Fintype.card V
     let pair := fun t u ↦ (if Disjoint (S t) (S u) then 4 else 2)*2^(n-(S t ∪ S u).card)
