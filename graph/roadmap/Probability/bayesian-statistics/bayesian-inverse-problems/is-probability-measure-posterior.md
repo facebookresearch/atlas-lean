@@ -1,7 +1,9 @@
 # The posterior is a probability measure
 
-If $\exp(-\Phi)$ is $\mu_0$-integrable and $Z = \int \exp(-\Phi) \, d\mu_0 > 0$, the posterior
-$Z^{-1} \exp(-\Phi) \, \mu_0$ has total mass one.
+If $Z = \int \exp(-\Phi) \, d\mu_0 > 0$, the posterior $Z^{-1} \exp(-\Phi) \, \mu_0$ has total
+mass one. Since $Z$ is read as $0$ when $\exp(-\Phi)$ is not $\mu_0$-integrable (see
+[the normalising constant](normalizer.md)), $Z > 0$ forces integrability; the source uses
+$0 < Z < \infty$, and integrability is derived here.
 
 ## Sources
 

@@ -66,16 +66,22 @@ noncomputable def normalizer (μ₀ : Measure U) (Φ : U → ℝ) : ℝ :=
 
 /-- **Posterior measure of a potential.** The measure with density `exp(-Φ(u)) / Z` with respect
 to the prior `μ₀` (Dashti and Stuart, arXiv:1302.6989v4, equations (3.6) and (4.1a)). It is a
-probability measure when `0 < Z` and `exp(-Φ)` is integrable
-(`isProbabilityMeasure_posterior`). -/
+probability measure when `0 < Z` (`isProbabilityMeasure_posterior`); this forces `exp(-Φ)` to be
+integrable. -/
 noncomputable def posterior (μ₀ : Measure U) (Φ : U → ℝ) : Measure U :=
   μ₀.withDensity fun u ↦ ENNReal.ofReal (Real.exp (-Φ u) / normalizer μ₀ Φ)
 
-/-- **The posterior is a probability measure.** If `exp(-Φ)` is `μ₀`-integrable and the
-normalising constant is positive, then `posterior μ₀ Φ` has total mass one. -/
+/-- **The posterior is a probability measure.** If the normalising constant is positive, then
+`posterior μ₀ Φ` has total mass one. The normalising constant `Z = ∫ exp(-Φ) dμ₀` is read as `0`
+when `exp(-Φ)` is not `μ₀`-integrable (`normalizer`), so `Z > 0` forces integrability; the source
+uses `0 < Z < ∞`, and integrability is derived here. -/
 theorem isProbabilityMeasure_posterior {μ₀ : Measure U} {Φ : U → ℝ}
-    (hint : Integrable (fun u ↦ Real.exp (-Φ u)) μ₀) (hZ : 0 < normalizer μ₀ Φ) :
+    (hZ : 0 < normalizer μ₀ Φ) :
     IsProbabilityMeasure (posterior μ₀ Φ) := by
+  have hint : Integrable (fun u ↦ Real.exp (-Φ u)) μ₀ := by
+    by_contra h
+    rw [normalizer, integral_undef h] at hZ
+    exact lt_irrefl 0 hZ
   constructor
   rw [posterior, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
     ← ofReal_integral_eq_lintegral_ofReal (hint.div_const _)
@@ -344,9 +350,9 @@ private lemma integrable_exp_of_integrable_mul {μ₀ : Measure E} {M₁ M₂ : 
 finite-dimensional unknown, a prior probability measure `μ₀` and a potential `Φ(u; y)` that is
 continuous in `u`, bounded below by `-M₁(‖u‖)` and Lipschitz in `y` with constant `M₂(‖u‖)` on
 `‖y‖ ≤ r` (`M₂` nondecreasing), and with `exp(M₁(‖u‖))` integrable, there is `z > 0` with
-`z ≤ Z(y)` for all `‖y‖ ≤ r`. Since the hypotheses also make `exp(-Φ(·; y))`
-integrable, `isProbabilityMeasure_posterior` then shows that each posterior is a probability
-measure: Dashti and Stuart (arXiv:1302.6989v4), Theorem 4.3, with `X' = X` finite-dimensional. -/
+`z ≤ Z(y)` for all `‖y‖ ≤ r`. Since each `Z(y)` is then positive,
+`isProbabilityMeasure_posterior` shows that each posterior is a probability measure: Dashti and
+Stuart (arXiv:1302.6989v4), Theorem 4.3, with `X' = X` finite-dimensional. -/
 theorem exists_pos_le_normalizer {Y : Type*} [SeminormedAddCommGroup Y]
     (μ₀ : Measure E) [IsProbabilityMeasure μ₀] (Φ : E → Y → ℝ) (M₁ M₂ : ℝ → ℝ) {r : ℝ}
     (hr : 0 ≤ r) (hcont : ∀ y, Continuous fun u ↦ Φ u y) (hM₂ : Monotone M₂)
