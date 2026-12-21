@@ -86,7 +86,7 @@ private lemma gu (a : Gˣ) : ∃ r : ℤ, (a.val : ℂ) = ↑(j ^ r) := by
   · use 1; rw [h]; simp [j, toComplex_def]
   · use 3; rw [h]; simp [j, toComplex_def, pow_succ]
 
-private lemma clearUnit {p : ℕ} [Fact p.Prime] {z : ℂˣ} (hz : z ∈ unitsAt p) :
+private lemma clearUnit {p : ℕ} {z : ℂˣ} (hz : z ∈ unitsAt p) :
     ∃ n N : ℕ, ∃ a : G, ↑z * (p : ℂ) ^ n = (a : ℂ) ∧ a ∣ (p : G) ^ N := by
   obtain ⟨⟨n, a, ha⟩, ⟨m, b, hb⟩⟩ := hz
   refine ⟨n, n + m, a, ha.symm, b, ?_⟩; apply toComplex_injective
@@ -98,7 +98,7 @@ private lemma associatedCast {a b : G} (h : Associated a b) :
   obtain ⟨u, e⟩ := h.symm
   obtain ⟨i, hi⟩ := gu u; use i; rw [← e, toComplex_mul, hi, mul_comm]
 
-private lemma primeUnit {p : ℕ} [Fact p.Prime] (a : G) (h : a ≠ 0) (d : a ∣ (p : G)) :
+private lemma primeUnit {p : ℕ} (a : G) (h : a ≠ 0) (d : a ∣ (p : G)) :
     ofG a h ∈ unitsAt p := by
   obtain ⟨b, hb⟩ := d; constructor
   · use 0, a; simp [ofG]
@@ -134,7 +134,7 @@ private lemma combine (a b c : ℂˣ) (l i k n m o : ℤ) :
     _ = (a ^ (l - n) * a ^ n) * (b ^ (i - m) * b ^ m) * (c ^ (k - o) * c ^ o) := by ac_rfl
     _ = _ := by simp only [← zpow_add, sub_add_cancel]
 
-private lemma oneWord (p : ℕ) [Fact p.Prime] (d : G) (hd : Prime d) (k : ℕ)
+private lemma oneWord (p : ℕ) (d : G) (hd : Prime d) (k : ℕ)
     (h : Associated (p : G) (d ^ k)) (y : ℂˣ) (hy : y ∈ unitsAt p) :
     ∃ a : A, word (ofG d hd.ne_zero) 1 a = y := by
   let q := ofG d hd.ne_zero
@@ -152,7 +152,7 @@ private lemma oneWord (p : ℕ) [Fact p.Prime] (d : G) (hd : Prime d) (k : ℕ)
   simpa only [word, Prod.fst, Prod.snd, mul_pow, one_zpow, mul_one, zpow_mul, zpow_natCast,
     q] using H
 
-private lemma twoWord (p : ℕ) [Fact p.Prime] (d e : G) (hd : Prime d) (he : Prime e)
+private lemma twoWord (p : ℕ) (d e : G) (hd : Prime d) (he : Prime e)
     (h : (p : G) = d * e) (y : ℂˣ) (hy : y ∈ unitsAt p) :
     ∃ a : A, word (ofG d hd.ne_zero) (ofG e he.ne_zero) a = y := by
   obtain ⟨n, N, a, ha, da⟩ := clearUnit hy
