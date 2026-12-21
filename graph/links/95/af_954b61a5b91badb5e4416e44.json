@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/affine-variable-change-affine-y.md"}], "id": "af_954b61a5b91badb5e4416e44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.affineVariableChange_affineY"}}]}

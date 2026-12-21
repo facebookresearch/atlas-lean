@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/molecular-timing-of-copy-number-gains/tendsto-integral-age-posterior.md"}], "id": "af_83b6060cb65ea3d1d0140352", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.BetaBinomialAncestorDating.tendsto_integral_agePosterior"}}]}

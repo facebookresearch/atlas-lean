@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/state-separating-proofs/run-program.md"}], "id": "af_53f20e241d2ed3f5a509581f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.StatePackages.runProgram"}}]}

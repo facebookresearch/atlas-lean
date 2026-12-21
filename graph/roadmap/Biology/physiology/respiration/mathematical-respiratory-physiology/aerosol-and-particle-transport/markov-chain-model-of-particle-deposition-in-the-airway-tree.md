@@ -26,7 +26,7 @@ from computational fluid dynamics.
 
 Statement prerequisites:
 
-- [Finite-state Markov chain with a given transition matrix](../../../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md), for the finite chain specified by these transition probabilities and the initial state
+- [Finite-state Markov chain with a given transition matrix](../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md), for the finite chain specified by these transition probabilities and the initial state
 
 ## Sources
 

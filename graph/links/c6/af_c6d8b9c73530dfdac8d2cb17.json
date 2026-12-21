@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/distribution-sensitive-bst-bounds/splay-sequential-access.md"}], "id": "af_c6d8b9c73530dfdac8d2cb17", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SplayTree.sequential_access_linear"}}]}

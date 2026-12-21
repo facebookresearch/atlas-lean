@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/quantified-propositional-formulas/lift-sub-succ.md"}], "id": "af_b60ee22639f2eae942e5533a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.QuantifiedPL.Formula.liftSub_succ"}}]}

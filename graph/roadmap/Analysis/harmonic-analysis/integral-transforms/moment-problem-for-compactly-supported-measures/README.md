@@ -9,9 +9,10 @@ theory is the motivating example.
 - [Compactly supported measures from resolvent samples at infinity](compact-measures-from-resolvent-samples-at-infinity.md)
 - [Moment bounds confine the support](measure-lt-abs-eq-zero-of-integral-pow-l.md)
 - [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md)
+- [Late samples of a planar wave determine both circular means about the receiver](circular-means-from-late-planar-wave-samples.md)
 
 ## Related topics
 
 - [Hausdorff moment problem](../hausdorff-moment-problem/README.md)
 - [Stieltjes moment problem](../stieltjes-moment-problem/README.md)
-- [Wigner's semicircle law](../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/README.md)
+- [Wigner's semicircle law](../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/README.md)

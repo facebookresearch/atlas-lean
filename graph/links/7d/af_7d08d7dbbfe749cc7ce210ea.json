@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/automatability-of-proof-systems/degree-monomials.md"}], "id": "af_7d08d7dbbfe749cc7ce210ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.FiniteSolutionSetRichnessWanted.degreeMonomials"}}]}

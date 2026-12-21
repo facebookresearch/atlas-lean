@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/laplace-linear-limit-pow.md"}], "id": "af_8290154756a840c435be6aba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.laplace_linearLimit_pow"}}]}

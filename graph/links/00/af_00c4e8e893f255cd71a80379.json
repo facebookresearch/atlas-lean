@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/breadth-first-search/path-to-time-of-not-reachable.md"}], "id": "af_00c4e8e893f255cd71a80379", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BreadthFirstSearch.BFSForest.pathTo?_time_of_not_reachable"}}]}

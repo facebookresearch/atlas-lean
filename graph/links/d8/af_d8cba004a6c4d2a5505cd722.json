@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/reed-muller-majority-logic/majority-logic-decode.md"}], "id": "af_d8cba004a6c4d2a5505cd722", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedMuller.majorityLogicDecode"}}]}

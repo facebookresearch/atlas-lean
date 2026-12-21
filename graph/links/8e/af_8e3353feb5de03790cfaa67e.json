@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/many-to-many-strong-substitutability/is-substitutable.md"}], "id": "af_8e3353feb5de03790cfaa67e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ManyToManyMatching.IsStronglySubstitutable.isSubstitutable"}}]}

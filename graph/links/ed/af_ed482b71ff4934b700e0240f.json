@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/one-period-binomial-pricing-by-replication/delta-hedge.md"}], "id": "af_ed482b71ff4934b700e0240f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.BinomialOneStepPricing.deltaHedge"}}]}

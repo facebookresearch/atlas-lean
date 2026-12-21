@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/class-set-hecke/finite-idele-quad-units.md"}], "id": "af_2dd279a7865c26e101123868", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionAlgebra.finiteIdeleQuadUnits"}}]}

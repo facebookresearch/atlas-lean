@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/emptiness-of-b-chi-automata/exists-ne-nil-m-tr-iff-trans-gen.md"}], "id": "af_504a90526678c7df0bb00cc5", "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.exists_ne_nil_mTr_iff_transGen"}}]}

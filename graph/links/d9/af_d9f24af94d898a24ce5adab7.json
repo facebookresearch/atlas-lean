@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/slow-nim/slow-anim-legal-seq-iff-count-p-le.md"}], "id": "af_d9f24af94d898a24ce5adab7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.slowANimLegalSeq_iff_countP_le"}}]}

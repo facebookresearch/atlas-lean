@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/bilinear-systems-and-their-growth-rate/growth-rate.md"}], "id": "af_07ca37c9a59ecd60a5265644", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BilinearGrowth.System.growthRate"}}]}

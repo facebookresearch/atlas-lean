@@ -4,7 +4,7 @@ Multiplicative ElGamal is not CCA secure: the adversary submits two distinct mes
 
 ## Proof sketch
 
-Use the homomorphism with an encryption of $z$ under randomness $0$; the modified ciphertext differs from the challenge because $z \ne 1$.
+The proof first identifies the modified ciphertext as a valid encryption, then applies ElGamal decryption correctness. It does not require the general homomorphism theorem. The modified ciphertext differs from the challenge because $z \ne 1$.
 
 ## Depends on
 
@@ -12,7 +12,7 @@ Use the homomorphism with an encryption of $z$ under randomness $0$; the modifie
 
 ## Proof depends on
 
-- [Multiplicative homomorphism of ElGamal](elgamal-homomorphism.md)
+- [Correctness of ElGamal](../decrypt-encrypt.md)
 
 ## Sources
 

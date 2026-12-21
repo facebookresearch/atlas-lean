@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/stein-s-lemma-and-james-stein-estimation/integral-james-stein-factor-pi-gaussian.md"}], "id": "af_e3e90477d676dae1f0dbc706", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.integral_jamesStein_factor_pi_gaussianReal"}}]}

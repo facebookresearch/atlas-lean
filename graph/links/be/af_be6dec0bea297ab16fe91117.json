@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting/normalize-hom-comp-hom.md"}], "id": "af_be6dec0bea297ab16fe91117", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.normalize_hom_comp_hom"}}]}

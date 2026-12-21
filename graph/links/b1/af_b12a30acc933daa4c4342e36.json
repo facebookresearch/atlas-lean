@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/exists-is-complete-partial-efxpredicate.md"}], "id": "af_b12a30acc933daa4c4342e36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.ThreeAgentEFX.exists_isComplete_partialEFXPredicate"}}]}

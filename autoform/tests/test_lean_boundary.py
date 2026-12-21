@@ -1,7 +1,7 @@
 """Process and import boundaries that a review can miss.
 
 Within autoform_cli/, only lean_probe.py looks programs up on PATH or starts a
-process other than Git or taskkill, so every Lean and Lake run gets its
+process other than Git, so every Lean and Lake run gets its
 timeouts, output caps and descendant cleanup. lean_probe.py imports nothing
 from autoform_cli, so any module can import it without a cycle. It loads
 autoform_cli/_process.py by path, from beside itself, so that file imports only
@@ -20,9 +20,6 @@ from collections import Counter
 from pathlib import Path
 
 _RUNNER = "autoform_cli/lean_probe.py"
-# Programs any module may start, named by the literal first element of the argument list.
-# taskkill stops a Git command's process tree on Windows (claims.py).
-_ANY_MODULE = {"git", "taskkill"}
 
 
 def _starts_a_process(name: str) -> bool:
@@ -122,10 +119,10 @@ def test_only_lean_probe_starts_programs_other_than_git(repo_root: Path) -> None
         found += [
             f"{where}:{line}: {name}({program or '...'})"
             for line, name, program in _process_starts(path, where)
-            if name == "shutil.which" or program not in _ANY_MODULE
+            if name == "shutil.which" or program != "git"
         ]
     assert not found, (
-        f"only {_RUNNER} may search PATH or start a program other than git or taskkill;"
+        f"only {_RUNNER} may search PATH or start a program other than git;"
         ' elsewhere, name the program as a literal, as in ["git", ...]:\n' + "\n".join(found)
     )
 
@@ -152,8 +149,8 @@ def test_autoform_cli_loads_process_helpers_from_beside_itself(repo_root: Path, 
     program = (
         "import sys\n"
         "import autoform_cli.__main__\n"  # every startup import, not just lean_probe's
-        # and what the render, check, site check and dashboard handlers import
-        "import autoform_cli.ui.render, autoform_cli.ui.dashboard, autoform_cli.ui.site_check\n"
+        # and what the render and check handlers import
+        "import autoform_cli.ui.render\n"
         "from autoform_cli import lean_probe\n"
         "print(lean_probe._process_helpers.__file__)\n"
         "print('_process' in sys.modules)\n"

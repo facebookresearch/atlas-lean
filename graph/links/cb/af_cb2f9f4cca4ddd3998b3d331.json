@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/automata-over-data-and-structures/register-automata-over-algebras/tree.md"}], "id": "af_cb2f9f4cca4ddd3998b3d331", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BottomUpRegisterAutomataWanted.BottomUpRegisterAutomaton.Tree"}}]}

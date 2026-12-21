@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/min-weight.md"}], "id": "af_8932ff160dca65070fe53b71", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.minWeight"}}]}
