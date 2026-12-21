@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/circuit-layers/unroll-parallel.md"}], "id": "af_6ad42bbfbb85e9a326da9cf2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.ParallelBits.unroll_parallel"}}]}

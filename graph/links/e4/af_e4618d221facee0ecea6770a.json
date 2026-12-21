@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/depth-and-regular-sequences/depth-self-eq-of-ring-equiv.md"}], "id": "af_e4618d221facee0ecea6770a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.depth_self_eq_of_ringEquiv"}}]}

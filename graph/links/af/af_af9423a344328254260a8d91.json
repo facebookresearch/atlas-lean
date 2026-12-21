@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/competitive-framework/to-strategy.md"}], "id": "af_af9423a344328254260a8d91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.CompetitiveFramework.StateMachine.toStrategy"}}]}

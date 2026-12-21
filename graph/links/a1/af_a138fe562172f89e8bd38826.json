@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/muller-rabin-and-streett-games/outcome-consistent.md"}], "id": "af_a138fe562172f89e8bd38826", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.Arena.outcome_consistent"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-covering-and-domination/cliques-independent-sets-and-bicliques/clique-independent-set-and-vertex-cover/part-03/clique-iff.md"}], "id": "af_200d134074bfea5d6afd4b79", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.KGVerify.clique_iff"}}]}

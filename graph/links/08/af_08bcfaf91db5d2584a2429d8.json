@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/hermite-interpolation-error.md"}], "id": "af_08bcfaf91db5d2584a2429d8", "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.exists_hermite_interpolation_error_eq"}}]}

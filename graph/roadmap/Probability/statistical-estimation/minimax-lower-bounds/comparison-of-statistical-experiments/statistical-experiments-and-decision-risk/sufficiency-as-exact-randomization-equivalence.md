@@ -30,7 +30,7 @@ For $(2) \implies (1)$, let $\bar{P} = \sum_{j \in J} c_j P_{\theta_j}$ be an eq
 - [Halmos–Savage countable domination lemma](dominated-experiment-countable-domination.md)
 - [Halmos–Savage factorization, necessity](../../../sufficient-statistics-and-the-factorization-theo/exists-factorization-of-is-sufficient-co.md)
 - [Factorization implies sufficiency](../../../sufficient-statistics-and-the-factorization-theo/is-sufficient-of-with-density.md)
-- [Existence of regular conditional distributions (kernel form)](../../../../foundations/regular-conditional-distributions/exists-regular-conditional-distribution.md)
+- [Existence of regular conditional distributions (kernel form)](../../../../foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/exists-regular-conditional-distribution.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-01/diameters-of-simple-rational-polytopes/face-move-distance-comparison.md"}], "id": "af_f50d5cd9209b443e9940622a", "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.FaceMoveDistanceWanted.face_move_connected_and_dist_le"}}]}

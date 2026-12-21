@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-functions/operations-preserving-convexity/affine-prod.md"}], "id": "af_78de6e72e26413008806a81e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.AffineProductLogConcave.affineProd"}}]}

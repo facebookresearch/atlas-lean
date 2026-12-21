@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-program-constraints/not-higher-self.md"}], "id": "af_dc5a56fa0d0d480dd367a711", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.PSST.Machine.not_higher_self"}}]}

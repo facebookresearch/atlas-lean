@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/isotropy-pfister-and-round-forms/round-quadratic-forms/map-isometry-equiv.md"}], "id": "af_66f126635660d3832858e1cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuadraticMap.IsRound.map_isometryEquiv"}}]}

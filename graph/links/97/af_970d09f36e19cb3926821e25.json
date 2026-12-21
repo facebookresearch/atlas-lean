@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/chomsky-normal-form/cnf-grammar-language-of-reduced.md"}], "id": "af_970d09f36e19cb3926821e25", "object": [{"location": {"declaration": "Cslib.Language.cnfGrammar_language_of_reduced"}}]}

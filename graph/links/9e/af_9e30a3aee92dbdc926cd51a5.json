@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coherent-cone-free-span/cone-vertex-free-cocone.md"}], "id": "af_9e30a3aee92dbdc926cd51a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.CoherentWeight.coneVertexFreeCocone"}}]}

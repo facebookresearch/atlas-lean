@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/renewal-limits-nonlattice-constants-versus-latti/not-tendsto-scaled-tail.md"}], "id": "af_493379958243f6fa57e66e81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Renewal.LatticeConstants.not_tendsto_scaled_tail"}}]}

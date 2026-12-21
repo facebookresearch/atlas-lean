@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/descartes-rule-of-signs/exists-sign-variations-eq-roots-count-p.md"}], "id": "af_ffc414b6a65f249015e73c76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.exists_signVariations_eq_roots_countP_pos_add_two_mul"}}]}

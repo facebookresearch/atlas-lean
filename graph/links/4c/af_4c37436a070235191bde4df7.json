@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/ws1s-syntax-semantics-and-g-del-numbering/eval.md"}], "id": "af_4c37436a070235191bde4df7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.WS1S.WS1STerm.eval"}}]}

@@ -15,15 +15,15 @@ $$\operatorname{trop}(\zeta_{0, e^{-s}}) = (s, 0) \in R_3, \qquad \operatorname{
 
 ## Depends on
 
-- [Berkovich affine line and projective line](../berkovich-spaces/berkovich-affine-and-projective-line.md)
-- [Berkovich classification of points (Types I–IV) on the projective line](../berkovich-spaces/classification-of-points-on-berkovich-projective-line.md)
-- [Minimal canonical skeleton of a punctured Berkovich curve](../skeletons-and-semistable-models/minimal-skeleton-of-a-berkovich-curve.md)
+- [Berkovich affine line and projective line](../affinoid-algebras-and-berkovich-spaces/berkovich-spaces/berkovich-affine-and-projective-line.md)
+- [Berkovich classification of points (Types I–IV) on the projective line](../affinoid-algebras-and-berkovich-spaces/berkovich-spaces/classification-of-points-on-berkovich-projective-line.md)
+- [Minimal canonical skeleton of a punctured Berkovich curve](../formal-models-and-semistable-skeletons/skeletons-and-semistable-models/minimal-skeleton-of-a-berkovich-curve.md)
 - [Tropicalization map from Berkovich analytification](tropicalization-map-from-berkovich-analytification.md)
 - [Worked capstone: tropicalization of the plane line $x + y + 1 = 0$](plane-line-tropicalization-capstone.md)
 
 ## Proof depends on
 
-- [Minimal canonical skeleton of a punctured Berkovich curve](../skeletons-and-semistable-models/minimal-skeleton-of-a-berkovich-curve.md)
+- [Minimal canonical skeleton of a punctured Berkovich curve](../formal-models-and-semistable-skeletons/skeletons-and-semistable-models/minimal-skeleton-of-a-berkovich-curve.md)
 - [Faithful tropicalization of Berkovich curve skeletons](faithful-tropicalization-of-berkovich-curve-skeletons.md)
 - [Worked capstone: exact balancing of the tropical plane line](plane-line-exact-balancing-verification.md)
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/is-satencoded.md"}], "id": "af_4135c0e73cd69290dcd67064", "object": [{"location": {"declaration": "Cslib.CookLevin.IsSATEncoded"}}]}

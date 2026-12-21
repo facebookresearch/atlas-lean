@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/not-yet-classified/internal-energy-monotonic/internal-energy-strict-mono.md"}], "id": "af_acc4fa415f54820eec0b9c74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.internalEnergy_strictMono"}}]}
