@@ -45,7 +45,8 @@ Either endpoint may receive zero mass.
 Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
 Exercise 2.24, p. 54, second part, asks for an optimal row law using two points and a pure
-optimal column. The endpoint specialization and the displayed integral bounds are derived here. -/
+optimal column. §2.7, (2.18), p. 48, gives the double-integral payoff in which the bounds are
+written. Putting the two support points at the endpoints $0$ and $1$ is derived here. -/
 theorem exists_endpoint_pure_saddle (A : ℝ → ℝ → ℝ)
     (hc : ContinuousOn (Function.uncurry A) ((Icc (0 : ℝ) 1) ×ˢ Icc 0 1))
     (hx : ∀ y ∈ Icc (0 : ℝ) 1, ConvexOn ℝ (Icc (0 : ℝ) 1) (fun x => A x y))
