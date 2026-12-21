@@ -50,8 +50,7 @@ Press, 2015, DOI 10.1017/CBO9781316339831 (not read; unverified),
 [§20.2, printed p. 453](https://www.math.cmu.edu/~af1p/Book.pdf#page=463), for the tree
 model, and [§20.5, pp. 474, 476](https://www.math.cmu.edu/~af1p/Book.pdf#page=484) for the
 cutting literature and its coalescent connection. The section and page numbers are not
-verified against this edition. Meir–Moon, *Cutting down recursive
-trees* (not read; unverified). The split formulas and estimates below are derived here;
+verified against this edition. The split formulas and estimates below are derived here;
 no coalescent branch lengths or second-order fluctuation law are claimed.
 -/
 
