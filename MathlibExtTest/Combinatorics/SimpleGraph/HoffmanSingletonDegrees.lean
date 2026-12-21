@@ -58,7 +58,7 @@ example : ¬MetaMathlibExt.IsMooreGraph (cycleGraph 4) 2 := by
 -- A star has unique common neighbors for distinct nonadjacent pairs, but the
 -- metric/girth assumptions must not be weakened to those local counts alone.
 private abbrev claw := starGraph (0 : Fin 4)
-private instance : DecidableRel claw.Adj := fun x y => inferInstanceAs
+private instance instDecidableRelClawAdj : DecidableRel claw.Adj := fun x y => inferInstanceAs
   (Decidable (x ≠ y ∧ (x = 0 ∨ y = 0)))
 example : (∀ a b : Fin 4, claw.Adj a b → ¬∃ v, claw.Adj a v ∧ claw.Adj b v) ∧
     (∀ a b : Fin 4, a ≠ b → ¬claw.Adj a b → ∃! v, claw.Adj a v ∧ claw.Adj b v) ∧
