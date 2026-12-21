@@ -109,8 +109,7 @@ private lemma table (a b c : F) (d : ℕ) :
     revert a b c; decide +kernel
 
 open scoped Classical in
-/-- **Eight residue classes determine the Jacobi symbol of the split cubic over 𝔽₃.**
-Let $g$ be nonconstant, monic and coprime to $f=T^3-T$ over $\mathbf F_3$. The Jacobi symbol
+/-- Let $g$ be nonconstant, monic and coprime to $f=T^3-T$ over $\mathbf F_3$. The Jacobi symbol
 $(f/g)$ multiplies the quadratic characters of $f$ in the prime residue fields of $g$,
 with multiplicity. It is $(-1)^{\deg g}$ times the character of $g(0)g(1)g(2)$.
 The symbol is $+1$ exactly when either $\deg g$ is even and $g\equiv1,\ T^2+1,\ T^2+T+2$ or
