@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/i-sup-indep-iff-finrank-i-sup-eq-sum.md"}], "id": "af_2615c9094d0b195b6eecced0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Submodule.iSupIndep_iff_finrank_iSup_eq_sum"}}]}

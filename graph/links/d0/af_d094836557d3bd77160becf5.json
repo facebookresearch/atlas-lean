@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/original-attach-cells-finite-cocone/finite-cocone-root.md"}], "id": "af_d094836557d3bd77160becf5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.AttachCells.finiteCocone_root"}}]}

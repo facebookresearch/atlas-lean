@@ -13,7 +13,7 @@ $$
 ## Proof depends on
 
 - [Jordan curve separation in the plane](../../../../../../Topology/not-yet-classified/jordan-curve-separation.md)
-- [A cut edge is an edge whose deletion increases the number of connected components](../../../../../../GraphTheory/paths-cycles-connectivity/bridges-and-bridgeless-graphs/is-bridge-iff-nat-card-connected-compone.md)
+- [A cut edge is an edge whose deletion increases the number of connected components](../../../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/bridges-and-bridgeless-graphs/is-bridge-iff-nat-card-connected-compone.md)
 
 ## Expansion
 

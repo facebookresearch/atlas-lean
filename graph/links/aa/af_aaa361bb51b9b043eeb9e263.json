@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regret-and-empirical-equilibria/dirac-play.md"}], "id": "af_aaa361bb51b9b043eeb9e263", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalDeviations.diracPlay"}}]}

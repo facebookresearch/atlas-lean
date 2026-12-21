@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/tensor-monad-naturality/tensor-monad-regular-right-module-hom.md"}], "id": "af_b258f5f966cd5538c24d456e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.tensorMonadRegularRightModuleHom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/sq-sum-abs-le-sum-sq-div-and-eq-iff.md"}], "id": "af_4e87e9a68759770d211c5109", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.sq_sum_abs_le_sum_sq_div_and_eq_iff"}}]}

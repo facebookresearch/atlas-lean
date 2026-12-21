@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/robinson-s-iterative-method-the-bracket-gap-clos/is-robinson-play.md"}], "id": "af_079d8b4f2f9acd9af677eb83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FictitiousPlay.IsRobinsonPlay"}}]}

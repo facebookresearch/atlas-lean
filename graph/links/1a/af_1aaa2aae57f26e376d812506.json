@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-saturated-orbit-jordan/joc-cycle-edge-card.md"}], "id": "af_1aaa2aae57f26e376d812506", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.joc_cycle_edge_card"}}]}

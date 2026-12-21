@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/subgroup-embedding/subnormal-subgroups/good-subnormal-inter-good.md"}], "id": "af_22cfebbaf796dd01773e4409", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.GoodSubnormalIntersectionKourovka8Problem74Wanted.goodSubnormalInterGood"}}]}

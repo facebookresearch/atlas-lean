@@ -7,7 +7,7 @@ flux is $J_N(s)=2Nu\pi_N(s)$ by linearity.
 The fixation probability must describe the actual background, or else
 this is a stated single-mutant approximation, not an interference theorem.
 
-For the canonical [diffusion fixation function](../population-genetics/diffusion-theory/wright-fisher-diffusion/kimura-fixation.md),
+For the canonical [diffusion fixation function](../population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md),
 $\pi_N(s)=u_{2Ns}(1/(2N))$, the **finite-$N$ diffusion expression** is
 
 $$\frac{J_N(s)}u=2N\frac{1-e^{-2s}}{1-e^{-4Ns}}\quad(s\ne0),
@@ -28,7 +28,7 @@ $(1-e^{-2s})/(2s)$ when $s\ne0$.
 
 ## Depends on
 
-- [Kimura fixation function](../population-genetics/diffusion-theory/wright-fisher-diffusion/kimura-fixation.md)
+- [Kimura fixation function](../population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md)
 
 ## Background
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/additive-number-theory/erdos-problem283/conjecture.md"}], "id": "af_8f7258ba2cc956fc616b4ec0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem283Wanted.conjecture"}}]}

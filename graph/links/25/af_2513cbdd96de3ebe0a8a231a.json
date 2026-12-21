@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/extreme-cell/extreme-cell-not-mem-of-left.md"}], "id": "af_2513cbdd96de3ebe0a8a231a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.extremeCell_not_mem_of_left"}}]}

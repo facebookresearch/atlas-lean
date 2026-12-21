@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/adic-and-derived-completion/adic-completion-maps/quotient-map-factor.md"}], "id": "af_c134a0cee606cadeab9f19dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.AdicCompletionMaps.quotientMap_factor"}}]}

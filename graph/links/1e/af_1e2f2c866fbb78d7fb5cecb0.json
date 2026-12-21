@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/tate-curve/tate-origin-x.md"}], "id": "af_1e2f2c866fbb78d7fb5cecb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TateCurve.tateOriginX"}}]}

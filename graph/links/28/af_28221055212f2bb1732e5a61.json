@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/normalization-by-evaluation-and-binders/normalization-by-evaluation/normalize-tm-idem.md"}], "id": "af_28221055212f2bb1732e5a61", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.normalizeTm_idem"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/congestion-control/feasible-eq-i-inter.md"}], "id": "af_9870e21bc41017e76c53ec25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.RateNetwork.feasible_eq_iInter"}}]}

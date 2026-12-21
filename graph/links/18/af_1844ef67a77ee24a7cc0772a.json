@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/signal-processing/fixed-point-fir-filters/fixed-point-firword-refinement/word-overflow.md"}], "id": "af_1844ef67a77ee24a7cc0772a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Numerical.FixedPointFIRWordRefinement.wordOverflow"}}]}
