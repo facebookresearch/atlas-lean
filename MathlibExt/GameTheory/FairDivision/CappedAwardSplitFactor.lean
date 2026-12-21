@@ -70,7 +70,7 @@ theorem split_bound {I J : Type*} [Fintype I] [Nonempty I] [Fintype J] (c : I �
         mul_le_mul_of_nonneg_left qv mn]
 
 /-- **Attainment of the claim-splitting factor.** In a unit estate with $m$ outsider claims
-of one and one parent claim of $k≥1$, the original common cap is $1/(m+1)$. Splitting the
+of one and one parent claim of $k≥1$, the cap $1/(m+1)$ attains the estate. Splitting the
 parent into $k$ unit claims permits the common cap $1/(m+k)$. The resulting group award
 is exactly $k(m+1)/(m+k)$ times the original award, including when there are no outsiders.
 
