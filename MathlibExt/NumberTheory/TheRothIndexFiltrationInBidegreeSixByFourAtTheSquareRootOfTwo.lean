@@ -75,6 +75,240 @@ private def tab {a b : ℕ} (v : Array ℤ) (d : ℤ) : Matrix (Fin a) (Fin b) �
 
 private def fromLimbs (t : List ℕ) : ℕ := t.foldl (fun a b ↦ (a <<< 60) + b) 0
 
+/-! ### Packed certificate tables
+
+The tables below store exact rational matrices used as certificates. A table with entry width
+$w$ bits, offset $o$ and denominator $d$ stores the entry in row $i$, column $j$ as the field
+$d\cdot(\text{entry})-o$ at bit position $wj$ of the integer for row $i$; long rows are written
+as lists of 60-bit limbs, most significant first. Each table is determined by `jet`, `wt`,
+`basisP` and the row selection `sel`, and the kernel re-checks it against them below. The
+generator in the next comment regenerates all eight tables and, with `--check`, compares them
+with this file. -/
+
+/-
+Generator for the packed tables below (Python 3, standard library only). Copy the lines between
+the two fence lines into a file `gen.py`. Then `python3 gen.py` prints the Lean definitions of
+the eight tables, and `python3 gen.py --check FILE` compares them with the tables in FILE.
+
+```python
+#!/usr/bin/env python3
+"""Generate the packed tables of the Roth index module in bidegree six by four.
+
+The module is
+`MathlibExt/NumberTheory/TheRothIndexFiltrationInBidegreeSixByFourAtTheSquareRootOfTwo.lean`.
+Its private tables `allJBits`, `triBits`, `backBits`, `afterJBits`, `threeBits`, `takeCBits`,
+`projBits` and `unseenBits` store exact rational matrices. Lean's kernel re-checks every table
+when the module builds; this script records where they come from. Each one is determined by the
+module's public definitions `jet`, `wt` and `basisP` and its row selection `sel`:
+
+* `allJ` (70 x 35) is `jet`;
+* `tri` (35 x 35) is the square submatrix of `jet` on the rows `sel`;
+* `back` (35 x 35) is the inverse of `tri`;
+* `afterJ` (70 x 35) is `jet * back`;
+* `three` (35 x 3) is `basisP`;
+* `unseen` (35 x 35) is `(1 - Dg 12) * tri`, where `Dg 12` is the diagonal 0/1 matrix keeping
+  the selected rows of weight below 12;
+* `proj` (35 x 35) is `back * unseen`, the projection onto the span of the columns of `three`;
+* `takeC` (3 x 35) is the unique matrix with `three * takeC = proj` (so `takeC * three = 1`).
+
+A table with entry width w bits, offset o and denominator d stores the entry in row i, column j
+as the field `entry * d - o` at bit position `w * j` of the row's integer. Rows are written as
+`fromLimbs` lists of 60-bit limbs, most significant first, or as a plain integer.
+
+Usage (after copying this script out of the module's comment block into gen.py):
+    python3 gen.py            print the Lean definitions of the eight tables
+    python3 gen.py --check F  compare the tables written in the Lean file F with the generated
+                              ones (exit status 1 on a difference)
+
+Only the Python standard library is used.
+"""
+
+import re
+import sys
+from fractions import Fraction
+from math import comb
+
+ROWS, COLS = 70, 35
+
+SEL = [0, 1, 10, 11, 2, 3, 20, 21, 12, 13, 4, 5, 30, 31, 22, 23, 14, 15, 40, 41, 6, 7, 32, 33,
+       24, 25, 50, 51, 16, 17, 42, 43, 8, 9, 35]
+
+# name -> (entry width, offset, denominator), as in the module's table readers
+FORMATS = {
+    "allJ": (10, 0, 1),
+    "tri": (10, 0, 1),
+    "back": (15, -15360, 4096),
+    "afterJ": (15, -10240, 4096),
+    "three": (12, -1280, 1),
+    "takeC": (11, -8, 512),
+    "proj": (17, -40320, 256),
+    "unseen": (9, 0, 1),
+}
+
+
+def wt(r):
+    """Weight 2i+3j of row r, with i = r // 10 and j = (r // 2) % 5."""
+    return 2 * (r // 10) + 3 * (r // 2 % 5)
+
+
+def jet():
+    """The module's `jet`: rational coordinates of the Taylor coefficients at (√2, √2)."""
+    m = [[Fraction(0)] * COLS for _ in range(ROWS)]
+    for r in range(ROWS):
+        i, j = r // 10, r // 2 % 5
+        for c in range(COLS):
+            a, b = c // 5, c % 5
+            if i <= a and j <= b and (a + b - i - j) % 2 == r % 2:
+                m[r][c] = Fraction(comb(a, i) * comb(b, j) * 2 ** ((a + b - i - j) // 2))
+    return m
+
+
+def basis_p():
+    """The module's `basisP`: three coefficient vectors in the monomials X^a Y^b."""
+    m = [[Fraction(0)] * 3 for _ in range(COLS)]
+    for c in range(COLS):
+        a, b = c // 5, c % 5
+        for t in range(2):
+            if (a + b) % 2 == t:
+                m[c][t] = Fraction(2 * comb(6, a) * comb(4, b) * (-1) ** (6 - a)
+                                   * 2 ** ((10 - a - b) // 2))
+        if a % 2 == 0 and b % 2 == 0:
+            m[c][2] = Fraction(comb(3, a // 2) * comb(2, b // 2) * (-2) ** (5 - (a + b) // 2))
+    return m
+
+
+def mul(x, y):
+    return [[sum((x[i][k] * y[k][j] for k in range(len(y))), Fraction(0))
+             for j in range(len(y[0]))] for i in range(len(x))]
+
+
+def identity(n):
+    return [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+
+
+def transpose(x):
+    return [list(col) for col in zip(*x)]
+
+
+def inverse(x):
+    """Inverse of a square rational matrix by Gauss-Jordan elimination."""
+    n = len(x)
+    a = [row[:] + e for row, e in zip(x, identity(n))]
+    for col in range(n):
+        piv = next(r for r in range(col, n) if a[r][col] != 0)
+        a[col], a[piv] = a[piv], a[col]
+        p = a[col][col]
+        a[col] = [v / p for v in a[col]]
+        for r in range(n):
+            if r != col and a[r][col] != 0:
+                f = a[r][col]
+                a[r] = [v - f * w for v, w in zip(a[r], a[col])]
+    return [row[n:] for row in a]
+
+
+def tables():
+    j = jet()
+    tri = [j[s] for s in SEL]
+    back = inverse(tri)
+    after = mul(j, back)
+    three = basis_p()
+    keep = [Fraction(int(wt(s) < 12)) for s in SEL]
+    unseen = [[(1 - keep[i]) * tri[i][c] for c in range(COLS)] for i in range(COLS)]
+    proj = mul(back, unseen)
+    # three has full column rank, so three * takeC = proj determines takeC
+    tt = transpose(three)
+    take_c = mul(mul(inverse(mul(tt, three)), tt), proj)
+    assert mul(tri, back) == identity(COLS)
+    assert mul(three, take_c) == proj
+    assert mul(take_c, three) == identity(3)
+    return {"allJ": j, "tri": tri, "back": back, "afterJ": after, "three": three,
+            "takeC": take_c, "proj": proj, "unseen": unseen}
+
+
+def pack(name, m):
+    """The row integers of table `name` in the module's packed format."""
+    w, off, den = FORMATS[name]
+    rows = []
+    for row in m:
+        v = 0
+        for k, x in enumerate(row):
+            f = x * den - off
+            assert f.denominator == 1 and 0 <= f.numerator < 2 ** w, (name, x)
+            v += f.numerator << (w * k)
+        rows.append(v)
+    return rows
+
+
+def limbs(v):
+    out = []
+    while v:
+        out.append(v & (2 ** 60 - 1))
+        v >>= 60
+    return out[::-1]
+
+
+def lean_row(v):
+    """One row, as a plain integer or a `fromLimbs` list wrapped at 100 characters."""
+    if v < 2 ** 60:
+        return str(v)
+    lines, cur = [], "fromLimbs ["
+    parts = [str(x) for x in limbs(v)]
+    for k, x in enumerate(parts):
+        piece = x + ("]" if k == len(parts) - 1 else ",")
+        if len(cur) + len(piece) + 5 > 100:
+            lines.append(cur.rstrip())
+            cur = "  "
+        cur += piece + " "
+    lines.append(cur.rstrip())
+    return "\n      ".join(lines)
+
+
+def emit():
+    for name, m in tables().items():
+        print(f"private def {name}Bits : Array ℕ :=")
+        print("  #[" + ",\n    ".join(lean_row(v) for v in pack(name, m)) + "]")
+        print()
+
+
+def read_table(text, name):
+    """The row integers of `<name>Bits` as written in the Lean source."""
+    m = re.search(rf"private def {name}Bits : Array ℕ :=\s*#\[(.*?)\]\s*\n\s*\nprivate def",
+                  text, re.S)
+    if m is None:
+        raise SystemExit(f"{name}Bits not found")
+    rows = []
+    for item in re.finditer(r"fromLimbs \[([0-9,\s]*)\]|(\d+)", m.group(1)):
+        if item.group(1) is not None:
+            v = 0
+            for x in item.group(1).replace(" ", "").replace("\n", "").split(","):
+                v = (v << 60) + int(x)
+            rows.append(v)
+        else:
+            rows.append(int(item.group(2)))
+    return rows
+
+
+def check(path):
+    text = open(path, encoding="utf-8").read()
+    bad = 0
+    for name, m in tables().items():
+        ok = read_table(text, name) == pack(name, m)
+        print(f"{name}Bits: {'matches' if ok else 'DIFFERS'}")
+        bad += not ok
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--check":
+        sys.exit(check(sys.argv[2]))
+    if len(sys.argv) == 1:
+        emit()
+    else:
+        raise SystemExit(__doc__)
+```
+-/
+
+/-- The entries of `jet` (width 10, offset 0, denominator 1); checked by `actualJ`. -/
 private def allJBits : Array ℕ :=
    #[fromLimbs [35184388866056, 17592194433040, 8796097216520, 4398054899716, 2199027449858,
     4398048608257],
@@ -160,6 +394,8 @@ private def allJBits : Array ℕ :=
 private def allJ : Matrix (Fin 70) (Fin 35) ℚ := fun i j ↦
   ((((allJBits[i.val]! >>> (10 * j.val)) % 1024 : ℕ) : ℤ) + (0) : ℤ) / (1 : ℚ)
 
+/-- The rows `sel` of `jet`, a square matrix (width 10, offset 0, denominator 1); checked
+by `rows`. -/
 private def triBits : Array ℕ :=
    #[fromLimbs [35184388866056, 17592194433040, 8796097216520, 4398054899716, 2199027449858,
     4398048608257],
@@ -210,6 +446,8 @@ private def triBits : Array ℕ :=
 private def tri : Matrix (Fin 35) (Fin 35) ℚ := fun i j ↦
   ((((triBits[i.val]! >>> (10 * j.val)) % 1024 : ℕ) : ℤ) + (0) : ℤ) / (1 : ℚ)
 
+/-- The inverse of `tri` (width 15, offset −15360, denominator 4096); checked by `tb` and
+`bt`. -/
 private def backBits : Array ℕ :=
    #[fromLimbs [15393666121216, 468390854424280576, 468390854424281600, 540451472052075520,
     540452296643853312, 360304463149284352, 540451678277618560, 540453739678415872,
@@ -320,6 +558,8 @@ private def backBits : Array ℕ :=
 private def back : Matrix (Fin 35) (Fin 35) ℚ := fun i j ↦
   ((((backBits[i.val]! >>> (15 * j.val)) % 32768 : ℕ) : ℤ) + (-15360) : ℤ) / (4096 : ℚ)
 
+/-- The product `jet * back` (width 15, offset −10240, denominator 4096); checked by
+`changeC`. -/
 private def afterJBits : Array ℕ :=
    #[fromLimbs [10995451832320, 360298965641472000, 360298965641472000, 360298965641472000,
     360298965641472000, 360298965641472000, 360298965641472000, 360298965641472000,
@@ -535,6 +775,7 @@ private def afterJBits : Array ℕ :=
 private def afterJ : Matrix (Fin 70) (Fin 35) ℚ := fun i j ↦
   ((((afterJBits[i.val]! >>> (15 * j.val)) % 32768 : ℕ) : ℤ) + (-10240) : ℤ) / (4096 : ℚ)
 
+/-- The entries of `basisP` (width 12, offset −1280, denominator 1); checked by `actualP`. -/
 private def threeBits : Array ℕ :=
   #[20943209792, 21480604928, 22016951744, 21480342784, 21345862928, 21479294208, 21480079872,
     21477721344, 21480080256, 21479884032, 22285387488, 21484012800, 20674775712, 21482046720,
@@ -545,6 +786,8 @@ private def threeBits : Array ℕ :=
 private def three : Matrix (Fin 35) (Fin 3) ℚ := fun i j ↦
   ((((threeBits[i.val]! >>> (12 * j.val)) % 4096 : ℕ) : ℤ) + (-1280) : ℤ) / (1 : ℚ)
 
+/-- The unique matrix with `three * takeC = proj`, a left inverse of `three` (width 11,
+offset −8, denominator 512); checked by `extractC` and `rebuild`. -/
 private def takeCBits : Array ℕ :=
    #[fromLimbs [262208, 36046397799139329, 563225032720416, 18023198899569664, 576742399145967632,
     9011599449784832, 288388774579159048],
@@ -556,6 +799,8 @@ private def takeCBits : Array ℕ :=
 private def takeC : Matrix (Fin 3) (Fin 35) ℚ := fun i j ↦
   ((((takeCBits[i.val]! >>> (11 * j.val)) % 2048 : ℕ) : ℤ) + (-8) : ℤ) / (512 : ℚ)
 
+/-- The projection `back * unseen` onto the span of the columns of `three` (width 17,
+offset −40320, denominator 256); checked by `rebuild` and `reverseProjection`. -/
 private def projBits : Array ℕ :=
    #[fromLimbs [2709281208612868, 1062892805660084456, 22166323531591689, 144201775272956848,
     44332647063171091, 792806708819797872, 88665294126366759, 432691913032748736,
@@ -1312,6 +1557,8 @@ private theorem rebuild : three * takeC = proj := by
   · exact rebuildAt33 j
   · exact rebuildAt34 j
 
+/-- The matrix `(1 - Dg 12) * tri`: the rows of `tri` of weight at least 12 (width 9,
+offset 0, denominator 1); checked by `complementE`. -/
 private def unseenBits : Array ℕ :=
   #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0,
