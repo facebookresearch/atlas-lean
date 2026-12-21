@@ -13,11 +13,16 @@ The source also proves the same for the fragments without $\wedge$ and without $
 
 ## Proof depends on
 
-None.
+- [Recursive inseparability](../../../model-theory/undecidable-theories/recursively-inseparable.md): disjointness and the absence of a decidable separator for two sets of natural numbers.
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md): closure of decidability under computable preimages for types with primitive recursive encodings.
+- [Syntactic inclusion of ACT in ACTω](act-subset-omega.md): the upper bound $\mathbf{ACT} \subseteq \mathbf{ACT}_\omega$ for the corollary.
 
 ## Expansion
 
-The proof encodes deterministic Turing machines through the totality property of context-free grammars, following Buszkowski's $\Pi^0_1$-hardness proof for $\mathbf{ACT}_\omega$. For a machine $M$ and input $x$ it builds a sequent $S(M, x)$ such that: if $M$ gets stuck on $x$ in a fixed trivial cycle, $S(M, x)$ is derivable in $\mathbf{ACT}$ (circular behavior has a circular, hence finitary, proof using the fixed-point rule for the star); and if $M$ halts on $x$, $S(M, x)$ is not derivable in $\mathbf{ACT}_\omega$. The set $\mathcal{C}$ of pairs on which the machine trivially cycles and the set $\mathcal{H}$ of pairs on which it halts are recursively inseparable. Any $\mathcal{L}$ between the two logics separates $\{(M, x) : S(M, x) \in \mathcal{L}\}$, which contains $\mathcal{C}$ and is disjoint from $\mathcal{H}$, so it cannot be decidable. A good expansion links pages for Buszkowski's encoding (Lemma 7 of the source: $S(M, x)$ is derivable in $\mathbf{ACT}_\omega$ iff $M$ does not halt on $x$) and for the recursive inseparability of $\mathcal C$ and $\mathcal H$ (Proposition 1).
+Two results remain for a common coding of deterministic Turing machine–input pairs $(M, x)$ by natural numbers:
+
+- Recursive inseparability of $\mathcal{C}$, the set of codes for which $M$ enters a fixed trivial cycle on $x$, and $\mathcal{H}$, the set of codes for which $M$ halts on $x$.
+- A computable map from pair codes to sequents $S(M, x)$ such that $S(M, x)$ is derivable in $\mathbf{ACT}$ whenever $M$ enters the fixed trivial cycle on $x$, and $S(M, x)$ is not derivable in $\mathbf{ACT}_\omega$ whenever $M$ halts on $x$.
 
 ## Sources
 
