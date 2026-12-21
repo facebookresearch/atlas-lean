@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/tiling-solitaire-and-other-combinatorial-puzzles/flood-it/board.md"}], "id": "af_53d52ccb010147d385a05644", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.FloodIt.board"}}]}

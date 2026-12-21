@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/single-machine-sequencing/immediate-predecessor.md"}], "id": "af_24596785cc28cb445b6af292", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ChainsUnitTaskTardiness.ImmediatePredecessor"}}]}

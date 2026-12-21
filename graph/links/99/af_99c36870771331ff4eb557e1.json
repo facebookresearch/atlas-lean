@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/list-decoding-bounds/list-decoding/low-monomials.md"}], "id": "af_99c36870771331ff4eb557e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.GuruswamiSudan.lowMonomials"}}]}

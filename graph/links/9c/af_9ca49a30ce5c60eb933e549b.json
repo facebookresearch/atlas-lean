@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/tensor-model/continuous-map-is-model.md"}], "id": "af_9ca49a30ce5c60eb933e549b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.continuousMap_isModel"}}]}

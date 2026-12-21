@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-matrices/sum-range-eq-sum-fin-ite.md"}], "id": "af_3efc08e605e62524756c190d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sum_range_eq_sum_fin_ite"}}]}

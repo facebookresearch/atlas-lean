@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/turan-problems-for-cliques/motzkin-straus/simplex-edge-mass.md"}], "id": "af_ba7b33cebbfeebdacc695aae", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.simplexEdgeMass"}}]}

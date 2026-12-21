@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/is-valid-pvalue-permutation-pvalue.md"}], "id": "af_7309bbb788263ae57a888e69", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.isValidPValue_permutationPValue"}}]}

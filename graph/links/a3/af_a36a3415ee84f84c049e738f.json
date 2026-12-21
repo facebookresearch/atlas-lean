@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/integral-root-enumeration/polynomial-surjective.md"}], "id": "af_a36a3415ee84f84c049e738f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "IntegerRootSearch.polynomial_surjective"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/delivery-van-routing/well-formed.md"}], "id": "af_d22c8b7be74f757d5b5cd857", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DeliveryVanRouting.WellFormed"}}]}

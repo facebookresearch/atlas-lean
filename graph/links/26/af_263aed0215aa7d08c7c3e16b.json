@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/ramification-groups-in-the-lower-numbering/residue-aut-hom-surjective.md"}], "id": "af_263aed0215aa7d08c7c3e16b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.residueAutHom_surjective"}}]}

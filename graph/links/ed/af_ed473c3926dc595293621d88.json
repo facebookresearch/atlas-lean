@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/freivalds-algorithm/freivalds-trial-law-sound.md"}], "id": "af_ed473c3926dc595293621d88", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.freivaldsTrialLaw_sound"}}]}

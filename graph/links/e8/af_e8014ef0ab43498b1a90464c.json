@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/enlargement/enlargement-short-complex-short-exact.md"}], "id": "af_e8014ef0ab43498b1a90464c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.enlargementShortComplex_shortExact"}}]}

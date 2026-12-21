@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/equal-share-exchange/utility-eq-cobb-douglas.md"}], "id": "af_0dc5d43c88b4a8e5c8444caa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Exchange.EqualShare.utility_eq_cobbDouglas"}}]}
