@@ -24,8 +24,9 @@ output are combined by OR; an empty group therefore gives false.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 14 exercises, Exercise 1, p. 265 and §14.1, p. 256,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This gives the finite lookup
-construction used here for one direction of the exercise. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The source poses, as an exercise, that
+over a finite field arithmetic circuits have the same power up to constant factors as Boolean
+circuits; this definition is used for the arithmetic-to-Boolean direction. -/
 def wires {Q : Type*} [Fintype Q] [DecidableEq Q] (op : Q → Q → Q) (a b : Q → Bool) (z : Q) :=
   decide (∃ p : Q × Q, op p.1 p.2=z ∧ a p.1=true ∧ b p.2=true)
 
@@ -36,8 +37,9 @@ registers. Its operation table is fixed independently of the register contents.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 14 exercises, Exercise 1, p. 265 and §14.1, p. 256,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This supplies a register presentation
-of finite-alphabet binary gates. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The source defines algebraic circuits
+and poses their equivalence with Boolean circuits over a finite field as an exercise; this
+register presentation of finite-alphabet binary gates is defined here. -/
 structure Gate (Q : Type*) where
   op : Q → Q → Q
   dst : Nat
