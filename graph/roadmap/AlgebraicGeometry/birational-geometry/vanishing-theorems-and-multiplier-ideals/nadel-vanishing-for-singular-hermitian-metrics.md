@@ -60,11 +60,12 @@ associated with the [multiplier ideal](multiplier-ideal-of-a-q-divisor.md) $\mat
 
 ## Proof depends on
 
-- [L² estimates for the ∂̄ operator](../l2-extension-and-currents/l2-estimates-for-the-dbar-operator.md), for Hörmander's $L^2$
-  estimates: Corollary 5.3 on small balls, for the exactness of the resolution and the coherence of
-  $\mathcal{I}(\varphi)$, and, on $X$, Theorem 5.2 with a variable lower bound of the curvature,
-  extended to singular metrics by regularization (Demailly, §5.A), for the vanishing of the
-  cohomology of the global sections
+- [L² estimate for a singular metric with a uniform curvature bound](../l2-extension-and-currents/singular-metric-l2-estimate.md),
+  for local exactness and the coherence of $\mathcal{I}(\varphi)$ via Corollary 5.3 on small balls;
+  the factor in the squared norm is $e^{-2\varphi}$ in this page's notation
+- [L² estimate for a positive line bundle](../l2-extension-and-currents/positive-line-bundle-l2-estimate.md),
+  for Theorem 5.2 with a variable lower bound of the curvature, extended to singular metrics by
+  regularization, for the vanishing of the cohomology of the global sections
 - [Multiplier ideal of an effective Q-divisor](multiplier-ideal-of-a-q-divisor.md), for its analytic
   description (Lazarsfeld, Proposition 1.8), which identifies $\mathcal{I}(\sum_j a_j \log|g_j|)$
   with the analytic sheaf of $\mathcal{J}(D)$
