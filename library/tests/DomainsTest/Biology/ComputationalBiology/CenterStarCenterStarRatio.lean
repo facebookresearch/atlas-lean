@@ -27,15 +27,12 @@ namespace DomainsTest.Biology.ComputationalBiology.CenterStarCenterStarRatio
 open WantedExt.Biology.ComputationalBiology.CenterStarWanted
 
 example {α : Type*} [DecidableEq α] (s : Option α → Option α → ℝ)
-    (hgap : s none none = 0)
     (hdiag : ∀ x : Option α, s x x = 0)
     (htria : ∀ x y z : Option α, s x z ≤ s x y + s y z)
     (hsymm : ∀ x y : Option α, s x y = s y x)
     (X : Fin 2 → List α)
     (hD_le : ∀ (U V : List α) (A : PairAlignment α),
       IsPairAlignmentOf A U V → pairDist s U V ≤ alignValue s A)
-    (hD_att : ∀ U V : List α, ∃ A : PairAlignment α,
-      IsPairAlignmentOf A U V ∧ pairDist s U V = alignValue s A)
     (c : Fin 2)
     (hcenter : ∀ i : Fin 2, centerTotal s X (X c) ≤ centerTotal s X (X i))
     (Ac : MSAlignment α 2)
@@ -47,8 +44,8 @@ example {α : Type*} [DecidableEq α] (s : Option α → Option α → ℝ)
       msaValue s Astar ≤ msaValue s A')
     (hpos : 0 < msaValue s Astar) :
     msaValue s Ac = msaValue s Astar := by
-  have hratio := (centerStar_ratio s hgap hdiag htria hsymm 2 (by decide)
-    X hD_le hD_att c hcenter Ac hac hproj Astar hastar hopt hpos).1
+  have hratio := (centerStar_ratio s hdiag htria hsymm 2 (by decide)
+    X hD_le c hcenter Ac hproj Astar hastar hpos).1
   norm_num at hratio
   apply le_antisymm _ (hopt Ac hac)
   simpa using (div_le_iff₀ hpos).mp hratio

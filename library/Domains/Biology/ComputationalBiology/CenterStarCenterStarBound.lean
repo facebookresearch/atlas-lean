@@ -28,11 +28,12 @@ import Mathlib.Tactic.Ring
 For `k` strings and a pairwise scoring `s` on `Option α` (`none` is a gap)
 with zero self-costs (`s x x = 0`, in particular `s none none = 0`), the triangle inequality,
 and symmetry, let the center `X c` be an input string minimizing the total optimal-pairwise
-distance `∑ⱼ D(X c, Xⱼ)` over the inputs (Gusfield's selection rule) and let `Ac` be a multiple
-alignment whose projection onto the rows `c` and `i` is an optimal pairwise alignment of `X c` and
-`X i` for every `i`, as for the center-star alignment built by merging optimal pairwise alignments
-to `X c` (Lemma 3.1). With `V` the sum-of-pairs value and `A*` an optimal multiple alignment,
-`k * V(Ac) ≤ 2 * (k - 1) * V(A*)`, i.e. `V(Ac) / V(A*) ≤ 2 * (k - 1) / k < 2`.
+distance `∑ⱼ D(X c, Xⱼ)` over the inputs (Gusfield's selection rule) and let `Ac` be any multiple
+alignment whose induced pairwise cost between rows `c` and `i` equals `D(X c, X i)` for every `i`
+(`hproj`; in the special case of Gusfield's Lemma 3.1, `Ac` is built by merging optimal pairwise
+alignments to `X c`). With `V` the sum-of-pairs value and any valid multiple alignment `A*` of `X`
+(in particular an optimal one), `k * V(Ac) ≤ 2 * (k - 1) * V(A*)`, i.e.
+`V(Ac) / V(A*) ≤ 2 * (k - 1) / k < 2` when `V(A*) > 0`.
 
 This file defines pairwise alignments (`PairAlignment`), their value (`alignValue`), row erasure
 (`erasesTo`), pairwise validity (`IsPairAlignmentOf`), the optimal pairwise value (`pairDist`),
@@ -397,25 +398,23 @@ private theorem sum_all_eq_two_unordered {k : ℕ} (d : Fin k → Fin k → ℝ)
   simp [hself] at hsplit
   linarith [hsplit, hfull]
 
--- The `DecidableEq` instance is part of the pinned statement signature.
-set_option linter.unusedDecidableInType false in
+omit [DecidableEq α] in
 /-- **Center-star approximation** (Gusfield 1993, Theorem 3.1): hypotheses are
-a gap scoring with `s none none = 0` (`hgap`) and zero self-costs `s x x = 0` for every
-`x : Option α` (`hdiag`), the triangle inequality
-(`htria`), explicit symmetry (`hsymm`), at least two strings (`hk`), the
-`pairDist` characterization (`hD_le`, `hD_att`), a center index `c : Fin k`
+a gap scoring with zero self-costs `s x x = 0` for every `x : Option α` (`hdiag`, which covers
+`s none none = 0`), the triangle inequality (`htria`), explicit symmetry (`hsymm`), at least two
+strings (`hk`), the `pairDist` characterization (`hD_le`, `hD_att`), a center index `c : Fin k`
 whose input string minimizes the center total over the inputs,
 `∑ j, D (X c) (X j) ≤ ∑ j, D (X i) (X j)` for every `i : Fin k` (`hcenter`, Gusfield's selection
-rule), a multiple alignment `Ac` of `X` (`hac`) whose projection onto the center row `c` and
-each row `i` is an optimal pairwise alignment, `inducedValue s Ac c i = D (X c) (X i)` for every
-`i` (`hproj`, the center-star property of Gusfield's Lemma 3.1), and an optimal alignment `Astar`
-valid for `X` and minimal (`hopt`). Conclusion: `k * V(Ac) ≤ 2 * (k - 1) * V(Astar)`. The star
+rule), an alignment `Ac` whose induced pairwise cost satisfies
+`inducedValue s Ac c i = D (X c) (X i)` for every `i` (`hproj`; `Ac` itself is not required to
+erase to `X`), and any alignment `Astar` whose rows erase to `X` (`hstar`; optimality is not
+assumed, with optimal alignments as a special case). Conclusion:
+`k * V(Ac) ≤ 2 * (k - 1) * V(Astar)`. The star
 bound `V_{ij}(Ac) ≤ D (X c) (X i) + D (X c) (X j)` is not assumed; it follows from `hproj` and the
 triangle inequality.
 
 Source: Gusfield (1993), Theorem 3.1 (via Lemma 3.1). -/
 theorem centerStar_bound (s : Option α → Option α → ℝ)
-    (hgap : s none none = 0)
     (hdiag : ∀ x : Option α, s x x = 0)
     (htria : ∀ x y z : Option α, s x z ≤ s x y + s y z)
     (hsymm : ∀ x y : Option α, s x y = s y x)
@@ -428,17 +427,10 @@ theorem centerStar_bound (s : Option α → Option α → ℝ)
     (c : Fin k)
     (hcenter : ∀ i : Fin k, centerTotal s X (X c) ≤ centerTotal s X (X i))
     (Ac : MSAlignment α k)
-    (hac : msErasesTo Ac X)
     (hproj : ∀ i, inducedValue s Ac c i = pairDist s (X c) (X i))
     (Astar : MSAlignment α k)
-    (hastar : msErasesTo Astar X)
-    (hopt : ∀ A' : MSAlignment α k, msErasesTo A' X →
-      msaValue s Astar ≤ msaValue s A') :
+    (hastar : msErasesTo Astar X) :
     (k : ℝ) * msaValue s Ac ≤ 2 * ((k : ℝ) - 1) * msaValue s Astar := by
-  have _ : DecidableEq α := by assumption
-  have _ := hgap
-  have _ := hac
-  have _ := hopt
   have hstar : ∀ i j : Fin k, inducedValue s Ac i j ≤
       pairDist s (X c) (X i) + pairDist s (X c) (X j) := by
     intro i j

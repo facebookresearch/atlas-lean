@@ -47,11 +47,11 @@ private theorem hp3_pEx :
 private theorem hden_pEx : (1 - pEx 0) + pEx 3 ≠ 0 := by
   norm_num [pEx]
 
-private theorem concrete_equalizer_score {q : Fin 4 → ℝ} (hq : IsStrategy q) {v : Fin 4 → ℝ}
+private theorem concrete_equalizer_score {q : Fin 4 → ℝ} {v : Fin 4 → ℝ}
     (hv : IsStationary (markovMatrix pEx q) v) :
     v ⬝ᵥ payoffY 3 0 5 1 = 2 := by
   have h := equalizer_score (R := 3) (S := 0) (T := 5) (P := 1)
-    (by norm_num : (3 : ℝ) ≠ 1) isStrategy_pEx hp2_pEx hp3_pEx hden_pEx hq hv
+    (by norm_num : (3 : ℝ) ≠ 1) hp2_pEx hp3_pEx hden_pEx hv
   have hvalue : ((1 - pEx 0) * 1 + pEx 3 * 3) / ((1 - pEx 0) + pEx 3) = 2 := by
     norm_num [pEx]
   simpa only [hvalue] using h
