@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/braun-tree-arrays/array-update-spec.md"}], "id": "af_691acadf3730a464132576ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BraunTree.array_update_spec"}}]}

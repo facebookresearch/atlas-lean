@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/exists-tail-submodule.md"}], "id": "af_25f92853fbbc151ba2b359d8", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CourantFischer.exists_tail_submodule"}}]}

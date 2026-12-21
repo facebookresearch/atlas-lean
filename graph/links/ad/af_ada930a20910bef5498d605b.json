@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/rational-maps-and-birational-maps/divisor-dynamics/selected-tensor.md"}], "id": "af_ada930a20910bef5498d605b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DivisorDynamics.selectedTensor"}}]}

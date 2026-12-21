@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/featherweight-java-type-soundness/args-cast-stuck.md"}], "id": "af_28f81453c54d215959fe61c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.FeatherweightJava.ArgsCastStuck"}}]}

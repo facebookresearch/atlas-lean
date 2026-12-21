@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/paired-blind-trials/fifty-blind.md"}], "id": "af_dceb65c68da33db289282f2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ComplexityTheory.PairedTrials.fifty_blind"}}]}

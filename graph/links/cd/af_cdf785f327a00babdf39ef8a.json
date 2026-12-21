@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/watts-strogatz-rewiring/newman-watts-shortcuts.md"}], "id": "af_cdf785f327a00babdf39ef8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.SmallWorld.newmanWatts_shortcuts"}}]}

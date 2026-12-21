@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/luby-s-maximal-independent-set-algorithm/luby-key-lt-iff.md"}], "id": "af_551cf9a3b41d3b1d0dcdf42f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.LubyMIS.lubyKey_lt_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/vec-mul-gadget-matrix.md"}], "id": "af_777f2e1f47ab4a3f3762f810", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Lattice.vecMul_gadgetMatrix"}}]}

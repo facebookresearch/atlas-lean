@@ -1,6 +1,6 @@
 # Fixation probability under serial dilution
 
-Consider the [serial-dilution model](selection-coefficient-under-serial-dilution.md): a batch culture with resource $R$ grows to saturation, is diluted by the factor $D > 1$ by keeping each cell independently with probability $1/D$, and new mutations arise at cell divisions during exponential growth. A beneficial mutant with relative growth rate $\gamma$ and relative lag $\omega$ against the background on which it arose has selection coefficient $s = \gamma \ln D - \omega$.
+Consider the [serial-dilution model](selection-coefficient-under-serial-dilution.md): a batch culture with resource $R$ grows to saturation, is diluted by the factor $D > 1$ by keeping each cell independently with probability $1/D$, and new mutations arise at cell divisions during exponential growth. For a mutant with growth rate $r_2$ and lag $L_2$ that arises on a background with growth rate $r_1$ and lag $L_1$, write $\gamma = (r_2 - r_1)/r_1$ for its relative growth rate and $\omega = (L_2 - L_1)\, r_1$ for its relative lag. Its selection coefficient against that background is taken in the two-strain approximation $s = \gamma \ln D - \omega$ (Lin, Manhart and Amir, Materials and Methods, Eq. (3)), which holds when the two growth rates differ little, $|\gamma| \ll 1$. Below, beneficial means $s>0$ in this approximation.
 
 **Strong-selection weak-mutation regime.** When mutations arise and fix or are lost one at a time (small bottleneck $N_0 \approx R/D$), the fixation probability of a single new beneficial mutant with $0 < s \ll 1$ is
 
@@ -28,5 +28,5 @@ The prefactor differs from Haldane's $2s$ because a mutation arising during expo
 
 ## Sources
 
-- J. Lin, M. Manhart and A. Amir, "Evolution of microbial growth traits under serial dilution", Genetics (2020), <https://doi.org/10.1534/genetics.120.303149>, PMCID PMC7337084. Section on fixation of new mutations, Equations 5 and 6 and Figure 2.
+- J. Lin, M. Manhart and A. Amir, "Evolution of microbial growth traits under serial dilution", Genetics (2020), <https://doi.org/10.1534/genetics.120.303149>, PMCID PMC7337084. Materials and Methods (*Model of population dynamics*), Equation 3; section on fixation of new mutations, Equations 5 and 6 and Figure 2.
 - P. J. Gerrish and R. E. Lenski, "The fate of competing beneficial mutations in an asexual population", Genetica 102/103 (1998), 127–144, <https://doi.org/10.1023/A:1017067816551>.

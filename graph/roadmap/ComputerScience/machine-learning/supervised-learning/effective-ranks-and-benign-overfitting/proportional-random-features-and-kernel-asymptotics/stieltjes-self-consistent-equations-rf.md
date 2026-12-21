@@ -12,13 +12,13 @@ For $\operatorname{Im}(\xi) > C$ sufficiently large, there is a unique analytic 
 
 ## Depends on
 
-- [Stieltjes transform of a probability measure](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md)
+- [Stieltjes transform of a probability measure](../../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md)
 - [Gaussian Hermite activation parameters for random features](hermite-activation-decomposition-parameters.md)
 
 ## Proof depends on
 
-- [Stieltjes transform of a probability measure](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md)
-- [Marchenko–Pastur distribution and its Stieltjes transform](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/marchenko-pastur-distribution.md)
+- [Stieltjes transform of a probability measure](../../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md)
+- [Marchenko–Pastur distribution and its Stieltjes transform](../../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/marchenko-pastur-distribution.md)
 
 ## Sources
 

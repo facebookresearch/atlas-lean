@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/is-valuation-language-from.md"}], "id": "af_d19b84d2a794fc8e11d12a9f", "object": [{"location": {"declaration": "Cslib.Language.isValuation_languageFrom"}}]}

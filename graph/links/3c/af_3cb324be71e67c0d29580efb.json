@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/well-separated-pair-decompositions/is-geometric-spanner-iff-exists-walk.md"}], "id": "af_3cb324be71e67c0d29580efb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.isGeometricSpanner_iff_exists_walk"}}]}

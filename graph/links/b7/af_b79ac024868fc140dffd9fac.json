@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/encode-from-cols-one-inl.md"}], "id": "af_b79ac024868fc140dffd9fac", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.encode_fromCols_one_inl"}}]}

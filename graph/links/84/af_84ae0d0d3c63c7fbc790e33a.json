@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/microcrypt-and-quantum-one-wayness/input-length.md"}], "id": "af_84ae0d0d3c63c7fbc790e33a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.OneWayPuzzleWanted.NonuniformAdversary.input_length"}}]}

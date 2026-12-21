@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/is-additive-iff-char-fun-eq-sum-singleto.md"}], "id": "af_9e52c1f3a9daf517d1488bb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.isAdditive_iff_charFun_eq_sum_singleton"}}]}

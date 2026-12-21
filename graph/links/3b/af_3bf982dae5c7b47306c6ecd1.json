@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/copointed-endofunctors-and-their-inverse-towers/interchange-iso.md"}], "id": "af_3bf982dae5c7b47306c6ecd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.InvertiblyCopointedEndofunctor.interchangeIso"}}]}

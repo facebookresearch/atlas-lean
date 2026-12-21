@@ -30,8 +30,8 @@ The source does not prove the well-posedness in item 1, the derivative values in
 
 The source's claims beyond the statement above.
 
-- "In the regions F, G and H, the high vaccination does not play a major role in the elimination of the disease because the carrying capacity $A$ is small compared with the number of *Infected* individuals that are being generated." (Section 4.3)
-- "F and G: The equilibrium $E_{2}^{p}$ is unstable and all initial conditions are in a region conducive to the disappearance of the disease." and "H: No endemic equilibria exist. The equilibria $E_{0}^{p}$ and $E_{1}^{p}$ repel Lebesgue almost all trajectories towards the origin." (Section 7, simulations of Figure 5 with $A = 1.1$, $\beta = 1.3$, $m = \sigma = g = 0.35$)
+- In regions F, G and H, high vaccination contributes little to eliminating the disease, since $A$, the carrying capacity, is small next to the count of *Infected* individuals being produced (Section 4.3).
+- In F and G, $E_{2}^{p}$ is unstable and every initial condition lies in a region that leads to the disease dying out; in H there is no endemic equilibrium, and $E_{0}^{p}$ and $E_{1}^{p}$ push Lebesgue-almost every trajectory towards the origin (Section 7, simulations of Figure 5 with $A = 1.1$, $\beta = 1.3$, $m = \sigma = g = 0.35$)
 
 ## Sources
 

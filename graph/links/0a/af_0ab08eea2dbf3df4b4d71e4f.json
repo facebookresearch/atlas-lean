@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/composite-selection-scores/bayes-factor-pos.md"}], "id": "af_0ab08eea2dbf3df4b4d71e4f", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.SelectionScan.CompositeModel.bayesFactor_pos"}}]}

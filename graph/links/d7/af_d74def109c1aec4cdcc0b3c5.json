@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/bounded-multiplication/mul-zero-at-infty-clm-apply.md"}], "id": "af_d74def109c1aec4cdcc0b3c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BoundedContinuousFunction.mulZeroAtInftyCLM_apply"}}]}

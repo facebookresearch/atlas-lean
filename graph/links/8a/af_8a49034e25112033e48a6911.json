@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/non-closure-of-context-free-languages/exists-is-context-free-compl-not-is-cont.md"}], "id": "af_8a49034e25112033e48a6911", "object": [{"location": {"declaration": "Cslib.Language.exists_isContextFree_compl_not_isContextFree"}}]}

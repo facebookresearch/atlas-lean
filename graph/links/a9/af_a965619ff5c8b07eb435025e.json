@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/move-mem-winning-region.md"}], "id": "af_a965619ff5c8b07eb435025e", "object": [{"location": {"declaration": "Cslib.Games.ParityGame.move_mem_winningRegion"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/polya-urn-real-zero-left.md"}], "id": "af_130ecf9fa0e5b256d67f0550", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.polyaUrnReal_zero_left"}}]}

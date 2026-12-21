@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/kleinberg-s-impossibility-theorem-for-clustering/consistent.md"}], "id": "af_f995b8c2cebc81bfe3fabb4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Clustering.Consistent"}}]}

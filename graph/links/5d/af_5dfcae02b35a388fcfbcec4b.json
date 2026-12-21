@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/tree-capture-time/capture-time-iff.md"}], "id": "af_5dfcae02b35a388fcfbcec4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.TreeCapture.capture_time_iff"}}]}

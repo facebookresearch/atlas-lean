@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/sum-dirichlet-marginal-prod.md"}], "id": "af_f3f8fba73e465f652300a6cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.sum_dirichletMarginal_prod"}}]}
