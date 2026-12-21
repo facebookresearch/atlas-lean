@@ -113,20 +113,18 @@ private theorem decompose (p q : I → ℝ) (k : ℕ) (a : I) :
 
 /-- **An observed inclusion gain limits exchanges into an entire lower-ratio band.**
 Take positive product weights $p,q$ on a finite set and independent size-$k$ panels
-$S,T$, respectively, with $2≤k$ below the roster size. Suppose label $a$ maximizes
+$S,T$, respectively. Suppose label $a$ maximizes
 $p_i/q_i$ and its inclusion probability has a known positive gain $G$ under $p$.
-On at least two designated labels $j$ the ratio $p_j/q_j$ is at most
+On a set of designated labels $j$ the ratio $p_j/q_j$ is at most
 $(1-δ)p_a/q_a$ with $δ>0$. When $a$ lies in $S$ but not $T$, draw one label uniformly
 from $T$ outside $S$. The joint chance that this draw lands in the designated band is
 at most $G/δ$. The formula uses unnormalized panel masses on both sides.
-The proof does not use $2≤k$, $k$ below the roster size, or the two-label count;
-they record the intended regime.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3, Algorithm 2.24, p. 24. Vadhan describes independent uniform queries. The shared exchange
 budget across several disadvantaged labels is proved here. -/
-theorem shift {k : ℕ} (_two : 2 ≤ k) (_room : k < Fintype.card I) (p q : I → ℝ)
-    (pp : ∀ i, 0 < p i) (pq : ∀ i, 0 < q i) (a : I) (B : Finset I) (_many : 2 ≤ B.card)
+theorem shift {k : ℕ} (p q : I → ℝ)
+    (pp : ∀ i, 0 < p i) (pq : ∀ i, 0 < q i) (a : I) (B : Finset I)
     (top : ∀ j, p j * q a ≤ p a * q j) (δ : ℝ) (pos : 0 < δ)
     (band : ∀ j ∈ B, p j * q a ≤ (1 - δ) * (p a * q j)) :
     let L := (univ : Finset I).powersetCard k

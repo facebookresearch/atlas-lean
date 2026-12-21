@@ -18,9 +18,9 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 namespace ProductPanelRatioShiftTest
 open MathlibExt.Probability.ProductPanelRatioShift
 
-example := shift (I := Fin 3) (k := 2) (by decide) (by decide)
+example := shift (I := Fin 3) (k := 2)
   ![(3 : ℝ), 2, 1] ![(1 : ℝ), 2, 3] (by intro i; fin_cases i <;> norm_num)
-  (by intro i; fin_cases i <;> norm_num) 0 {1, 2} (by decide)
+  (by intro i; fin_cases i <;> norm_num) 0 {1, 2}
   (by intro i; fin_cases i <;> norm_num) (2 / 3) (by norm_num) (by
     intro i hi; fin_cases i
     · norm_num at hi
