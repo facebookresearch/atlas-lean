@@ -47,4 +47,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=200), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §7.4, (7.38), printed p. 199, for the free evolution as the Fourier multiplier $e^{-itp^2}$. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=200), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §7.4, (7.38), printed p. 199, for the free evolution as the Fourier multiplier $e^{-itp^2}$.
+
+- M. Ozawa, *Realization of measurement and the standard quantum limit*, in *Squeezed and Nonclassical Light* (1989), §2.1, (9), (12), (15)–(18); arXiv:1505.01083v1, pp. 2–3. In units $ℏ=1$ and mass $1/2$, with zero initial means, the real part of the initial width is $a=ω/(2|μ-ν|^2)$ and its imaginary part is $b=2ξa$ in Ozawa’s notation. The position variance, its unique focusing time and value, the minimum uncertainty product and the direction of narrowing follow in these variables.
+
+The formulas here use this choice of units and width convention.
