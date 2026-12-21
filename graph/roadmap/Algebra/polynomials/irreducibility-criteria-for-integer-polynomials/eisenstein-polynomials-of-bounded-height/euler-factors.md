@@ -10,18 +10,18 @@ Each product is subtracted from one. The extra totient factor in the second sum 
 
 ## Depends on
 
-- [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
-- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
+- [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
+- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
 
 ## Proof depends on
 
-- [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
-- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
+- [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
+- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
 - [The count in a monic divisibility class](monic-class-count.md)
 - [The count in a divisibility class with variable leading coefficient](general-class-count.md)
-- [Jordan's totient of order one is Euler's totient](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/part-01/jordan-s-totient-function/jordan-totient-one-apply.md), to identify the order-one Jordan totient with Euler’s totient.
-- [Jordan's totient function is multiplicative](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/part-01/jordan-s-totient-function/is-multiplicative-jordan-totient.md), at order one.
-- [Jordan's totient at primes](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/part-01/jordan-s-totient-function/jordan-totient-prime.md), at order one, for the totient at a prime.
+- [Jordan's totient of order one is Euler's totient](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/jordan-s-totient-function/jordan-totient-one-apply.md), to identify the order-one Jordan totient with Euler’s totient.
+- [Jordan's totient function is multiplicative](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/jordan-s-totient-function/is-multiplicative-jordan-totient.md), at order one.
+- [Jordan's totient at primes](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/jordan-s-totient-function/jordan-totient-prime.md), at order one, for the totient at a prime.
 
 ## Expansion
 

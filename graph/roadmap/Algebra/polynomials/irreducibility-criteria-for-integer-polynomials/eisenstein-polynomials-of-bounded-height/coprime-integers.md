@@ -8,16 +8,16 @@ The implied constant is absolute, uniform in $s$ and $H$.
 
 ## Depends on
 
-- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
-- [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
+- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
+- [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
 
 ## Proof depends on
 
-- [Möbius inversion formula for divisor sums](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
-- [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
-- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
-- [Möbius sum for Jordan's totient](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/part-01/jordan-s-totient-function/jordan-totient-eq-sum-moebius.md), for the divisor sum at order one.
-- [Jordan's totient of order one is Euler's totient](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/part-01/jordan-s-totient-function/jordan-totient-one-apply.md), to identify the order-one Jordan totient with Euler’s totient.
+- [Möbius inversion formula for divisor sums](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
+- [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
+- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
+- [Möbius sum for Jordan's totient](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/jordan-s-totient-function/jordan-totient-eq-sum-moebius.md), for the divisor sum at order one.
+- [Jordan's totient of order one is Euler's totient](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/jordan-s-totient-function/jordan-totient-one-apply.md), to identify the order-one Jordan totient with Euler’s totient.
 
 ## Expansion
 

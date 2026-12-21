@@ -10,7 +10,7 @@ Here $\varphi$ is the totient and $\omega(s)$ counts distinct prime factors. All
 
 - [Divisibility classes for the coefficient sieve](divisibility-classes.md)
 - [Counting integers coprime to a modulus in a symmetric interval](coprime-integers.md)
-- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
+- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
 
 ## Proof depends on
 

@@ -14,9 +14,9 @@ None; the statement uses only $\omega$ and $\tau$, which it defines.
 
 ## Proof depends on
 
-- [Dirichlet's asymptotic for the divisor summatory function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/part-01/residues-of-rounded-quotients-n-k/divisor-summatory-asymptotic.md), for the divisor summatory estimate used in degree two.
+- [Dirichlet's asymptotic for the divisor summatory function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/residues-of-rounded-quotients-n-k/divisor-summatory-asymptotic.md), for the divisor summatory estimate used in degree two.
 - [Abel summation by parts](../../../../Combinatorics/riordan-arrays-transforms/sequence-transforms/hypersequences/sum-mul-eq-hypersequence-one-mul-add-sum.md)
-- [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
+- [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
 
 ## Expansion
 
