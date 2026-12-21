@@ -8,6 +8,7 @@ The smooth real remainder and all of its derivatives of orders one and two vanis
 
 ## Depends on
 
+- [Levi form on the complex tangent of an oriented boundary](../levi-form-on-a-boundary/oriented-boundary-levi-form.md)
 - [Is Local Defining Function](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/is-local-defining-function.md): use a smooth real defining function with nonzero differential.
 - [Complex Hessian](../complex-hessian.md): for this side use a defining function $r<0$ inside. The Levi form is its Hermitian Hessian restricted to $\sum_j r_{z_j}(p)v_j=0$; Lebl uses entries $r_{\bar z_j z_k}$, the transpose of the indexed entries on the linked page.
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
@@ -15,6 +16,7 @@ The smooth real remainder and all of its derivatives of orders one and two vanis
 
 ## Proof depends on
 
+- [A local biholomorphism preserving the interior preserves Levi inertia](../levi-form-on-a-boundary/boundary-biholomorphism-preserves-inertia.md)
 - [Two holomorphic corrections to the normal coordinate of a hypersurface](../../regularity-of-holomorphic-functions-of-several-v/two-holomorphic-corrections-to-the-normal-coordinate-of-a-hypersurface.md)
 - [Implicit function theorem](../../../../real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): after translating and aligning the real normal with the imaginary normal coordinate, solve the defining equation as a graph with zero linear part. Reapply the implicit function theorem after correcting the normal coordinate.
 - [Taylor's theorem with little-o remainder in several variables](../../../../real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/taylor-is-little-o-multivariable.md): supplies the second-order Taylor expansion of the smooth graph.
@@ -22,7 +24,7 @@ The smooth real remainder and all of its derivatives of orders one and two vanis
 
 ## Expansion
 
-Attach the initial graph representation (Proposition 2.3.3, pp. 65–66) and invariance of the Levi inertia under a local biholomorphism (Theorem 2.3.8, p. 72).
+Attach the initial graph representation of Proposition 2.3.3, pp. 65–66.
 
 ## Sources
 

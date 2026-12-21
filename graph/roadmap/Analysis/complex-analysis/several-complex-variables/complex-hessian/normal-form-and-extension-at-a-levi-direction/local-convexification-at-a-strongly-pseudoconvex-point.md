@@ -4,6 +4,7 @@ Let $U\subseteq\mathbb C^n$ be open with smooth boundary. If $U$ is strongly pse
 
 ## Depends on
 
+- [Levi form on the complex tangent of an oriented boundary](../levi-form-on-a-boundary/oriented-boundary-levi-form.md)
 - [Has Smooth Boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/has-smooth-boundary.md)
 - [Is Local Defining Function](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/is-local-defining-function.md)
 - [Real Hessian](../real-hessian.md)
