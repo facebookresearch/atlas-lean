@@ -358,23 +358,27 @@ public theorem nemhauserTrotter_minWeight {w x : V → ℝ}
     rw [← sum_mul, show (∑ v : R, wr v) = ∑ v ∈ R, w v from sum_coe_sort R w] at le
     rw [sm]; linarith
 
-omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
-/-- **Vertex-cover budget after Nemhauser–Trotter reduction.** For a finite simple graph
-there are disjoint sets $A$ and $R$ such that, for every $k$, a cover of size at most $k$
-exists exactly when all three of the following hold: $|A|\le k$, $|R|\le 2(k-|A|)$, and the
-graph induced on $R$ has a cover of size at most $k-|A|$.
+/-- **Vertex-cover budget after Nemhauser–Trotter reduction.** Let $x$ be a half-integral optimum
+of the unit-cost vertex-cover relaxation of a finite simple graph, and let $A$ and $R$ be its
+one-valued and half-valued vertices. Then $A$ and $R$ are disjoint, and for every $k$ a cover of
+size at most $k$ exists exactly when all three of the following hold: $|A|\le k$,
+$|R|\le 2(k-|A|)$, and the graph induced on $R$ has a cover of size at most $k-|A|$.
 
 Source: M. R. Fellows, J. Guo, H. Moser and R. Niedermeier, *A Generalization of Nemhauser
 and Trotter's Local Optimization Theorem*, [§1, NT-Theorem and discussion, p. 410](https://arxiv.org/pdf/0902.2149#page=2),
 crediting Nemhauser and Trotter for the reduction and Chen et al. for the two-times-budget bound. -/
-public theorem nemhauserTrotter_kernel [Finite V] : ∃ A R : Finset V, Disjoint A R ∧ ∀ k : ℕ,
+public theorem nemhauserTrotter_kernel {x : V → ℝ}
+    (opt : IsOptimalFractionalCover (G.edgeFinset.image Sym2.toFinset) (fun _ => 1) x)
+    (halfInt : ∀ v, x v = 0 ∨ x v = 1 / 2 ∨ x v = 1) :
+    let A := univ.filter fun v => x v = 1
+    let R := univ.filter fun v => x v = 1 / 2
+    Disjoint A R ∧ ∀ k : ℕ,
     (∃ C : Finset V, G.IsVertexCover ↑C ∧ C.card ≤ k) ↔
       A.card ≤ k ∧ R.card ≤ 2 * (k - A.card) ∧
         ∃ D : Finset R, (G.induce (R : Set V)).IsVertexCover ↑D ∧ D.card ≤ k - A.card := by
   classical
-  let := Fintype.ofFinite V
-  obtain ⟨x, opt, halfInt⟩ := exists_halfIntegral_optimal_vertexCover G (fun _ => 1)
-  let A := level x 1; let R := level x (1 / 2); let H := G.induce (R : Set V)
+  intro A R
+  let H := G.induce (R : Set V)
   obtain ⟨eq, lb⟩ := nemhauserTrotter_minWeight G opt halfInt
   obtain ⟨C, hc, cm⟩ := get_min G (fun _ => 1)
   obtain ⟨D, hd, dm⟩ := get_min H (fun _ => 1)
@@ -384,7 +388,7 @@ public theorem nemhauserTrotter_kernel [Finite V] : ∃ A R : Finset V, Disjoint
   simp only [coverWeight, sum_const, nsmul_eq_mul, mul_one] at eq lb
   have add : C.card = A.card + D.card := by exact_mod_cast eq
   have bound : R.card ≤ 2 * D.card := by exact_mod_cast lb
-  refine ⟨A, R, ?_, fun k => ?_⟩
+  refine ⟨?_, fun k => ?_⟩
   · apply Finset.disjoint_left.mpr; intro v a r
     have := (mem_filter.mp a).2; have := (mem_filter.mp r).2; linarith
   constructor

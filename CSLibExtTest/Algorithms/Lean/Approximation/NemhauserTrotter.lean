@@ -114,6 +114,9 @@ example : IsOptimalFractionalCover (twoEdges.edgeFinset.image Sym2.toFinset)
 example : ∃ A R : Finset (Fin 0), A.card = 0 ∧ R.card = 0 ∧
     ∃ D : Finset R, ((⊥ : SimpleGraph (Fin 0)).induce (R : Set (Fin 0))).IsVertexCover ↑D ∧
       D.card = 0 := by
-  obtain ⟨A, R, _, h⟩ := nemhauserTrotter_kernel (⊥ : SimpleGraph (Fin 0))
+  -- On no vertices the zero vector is a half-integral optimum of the relaxation.
+  obtain ⟨_, h⟩ := nemhauserTrotter_kernel (⊥ : SimpleGraph (Fin 0)) (x := fun _ => 0)
+    ⟨(fractionalCover_edgeFinset_iff _).mpr ⟨fun v => v.elim0, fun u => u.elim0⟩,
+      fun _ _ => by simp [dotProduct]⟩ (fun v => v.elim0)
   obtain ⟨a, r, D, hd, d⟩ := (h 0).mp ⟨∅, by simp, by simp⟩
-  exact ⟨A, R, by omega, by omega, D, hd, by omega⟩
+  refine ⟨_, _, Nat.le_zero.mp a, ?_, D, hd, ?_⟩ <;> omega
