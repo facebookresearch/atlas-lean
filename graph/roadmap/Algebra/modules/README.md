@@ -14,6 +14,7 @@ Modules over rings and semirings: linear maps and equivalences, submodules and t
 - [Range of a linear map as a subspace of its target](range-linear-map.md)
 - [Kernel of a linear map as a submodule of its source](kernel-linear-map.md)
 - [Quotient module](quotient-module.md)
+- [Quotient modules and isomorphism theorems](quotient-modules-and-isomorphism-theorems/README.md)
 - [First isomorphism theorem for modules](first-isomorphism-theorem-modules.md)
 - [Torsion submodule](torsion-submodule.md)
 - [Structure theorem for finitely generated modules over a principal ideal domain, invariant factor form](structure-theorem-invariant-factor-form.md)
