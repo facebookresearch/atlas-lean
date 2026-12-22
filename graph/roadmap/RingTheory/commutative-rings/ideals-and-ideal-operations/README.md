@@ -20,3 +20,8 @@ Ideals and the ideals they generate, sums, products, intersections and colon ide
 - [Quotient ring of a commutative ring by an ideal](quotient-ring.md)
 - [The map of quotient rings induced by a ring homomorphism](induced-map-of-quotient-rings.md)
 - [Quotient rings and their universal property](quotient-rings-and-their-universal-property/README.md)
+- [The coordinatewise ideal in a product of semirings](the-coordinatewise-ideal-in-a-product-of-semirin/README.md)
+- [Finite sums in a left ideal](finite-sums-in-a-left-ideal/README.md)
+- [Every nonunit belongs to a maximal ideal](every-nonunit-belongs-to-a-maximal-ideal/README.md)
+- [Radical ideals are exactly those with reduced quotient](radical-ideals-are-exactly-those-with-reduced-qu/README.md)
+- [The nilpotency index of an element](the-nilpotency-index-of-an-element/README.md)
