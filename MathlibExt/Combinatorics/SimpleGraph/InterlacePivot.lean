@@ -308,7 +308,7 @@ Sources:
   exchange and its exact principal-nullity identity for finite matrices. Here the edge case on a
   finite subset of a possibly infinite graph follows by restricting to that subset and the two
   endpoints.
-- M. J. Tsatsomeros, [Theorem 3.1, p. 4](https://arxiv.org/pdf/math/9807132v1#page=4),
+- M. J. Tsatsomeros, [Theorem 3.1, p. 3](https://arxiv.org/pdf/math/9807132v1#page=4),
   characterizes the principal pivot transform over the complex numbers by exchanging the
   selected input and output coordinates; Brijder and Hoogeboom use the field version. -/
 public theorem principalNullity_edgePivot [DecidableEq V] {a b : V} (h : G.Adj a b) (S : Finset V) :
