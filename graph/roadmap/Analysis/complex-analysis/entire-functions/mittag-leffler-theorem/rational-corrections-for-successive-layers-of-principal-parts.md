@@ -16,15 +16,15 @@ Then $\sum_{n\ge1}(h_n-R_n)$ converges uniformly absolutely on compact subsets o
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): the compact sets exhaust $U$; every compact subset is contained in some stage.
 - [Interior of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md): each compact stage lies in the interior of the next.
 - [Chordal distance on the Riemann sphere](../../../../Dynamics/complex-dynamics/fatou-components-of-rational-maps/chordal-dist.md): the components and allowed poles of the corrections are taken in the Riemann sphere, including infinity.
-- [Rational Functions](../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/rational-functions.md): the corrections are rational functions on the sphere, holomorphic throughout the given open set.
-- [Meromorphic function on a region](../../cauchy-theory/isolated-singularities/meromorphic-function-on-a-region.md): meromorphy is local, so it applies on each component of the open set $U$.
-- [Isolated singularity, removable singularity, pole and essential singularity](../../cauchy-theory/isolated-singularities/isolated-singularity-and-its-types.md): for the poles of the extension and its principal part at each $p$.
+- [Rational Functions](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/holonomic-d-modules-and-regular-riemann-hilbert/regular-singular-connections/rational-functions.md): the corrections are rational functions on the sphere, holomorphic throughout the given open set.
+- [Meromorphic function on a region](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/meromorphic-function-on-a-region.md): meromorphy is local, so it applies on each component of the open set $U$.
+- [Isolated singularity, removable singularity, pole and essential singularity](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/isolated-singularity-and-its-types.md): for the poles of the extension and its principal part at each $p$.
 
 ## Proof depends on
 
 - [Every infinite subset of a compact space has a limit point](../../../../Topology/compactness/compact-implies-limit-point-compact.md): each $S_n$ is finite: infinitely many distinct points in $K_n$ would accumulate in $K_n\subset U$.
 - [The principal part is analytic away from its pole](principal-part-analytic-at.md): the finite sum $h_n$ is holomorphic on a neighborhood of $K_{n-1}$ because its poles are in $S_n$. The prescribed-pole Runge theorem on $K_{n-1}$ supplies $R_n$ with the stated error.
-- [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): if a compact subset of $U\setminus S$ lies in $K_j$, all terms after $j$ have absolute values bounded there by the summable tail $2^{-n}$. The finite initial sum has no poles on that compact set.
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): if a compact subset of $U\setminus S$ lies in $K_j$, all terms after $j$ have absolute values bounded there by the summable tail $2^{-n}$. The finite initial sum has no poles on that compact set.
 - [Locally uniform limits of holomorphic functions are holomorphic](../../cauchy-theory/locally-uniform-limit-of-holomorphic.md): at $p\in S_j$, take a neighborhood inside $\operatorname{int}K_{j+1}$ meeting $S$ only at $p$. The tail starting at $j+2$ converges there to a holomorphic function. In the finite initial sum, subtracting $P_p$ removes the sole singular term, so the prescribed principal part is unchanged.
 
 ## Expansion
