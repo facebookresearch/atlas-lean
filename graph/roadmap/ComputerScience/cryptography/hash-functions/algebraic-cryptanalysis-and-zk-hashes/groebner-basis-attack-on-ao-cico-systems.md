@@ -39,7 +39,7 @@ Each active S-box relation is bijective on $\mathbb{F}_p$ (since $\gcd(\alpha, p
 
 ## Sources
 
-- A. Aly, T. Ashur, E. Ben-Sasson, S. Dhooghe, and A. Szepieniec, "Design of Symmetric-Key Primitives for Advanced Cryptographic Protocols", *IACR Transactions on Symmetric Cryptology* 2020(3), 2020, Section 5 ([DOI 10.46586/tosc.v2020.i3.1-45](https://doi.org/10.46586/tosc.v2020.i3.1-45)).
-- L. Grassi, D. Khovratovich, C. Rechberger, A. Roy, and M. Schofnegger, "Poseidon: A New Hash Function for Zero-Knowledge Proof Systems", *USENIX Security Symposium 2021*, Section 4 ([USENIX Security 2021](https://www.usenix.org/conference/usenixsecurity21/presentation/grassi)).
+- A. Aly, T. Ashur, E. Ben-Sasson, S. Dhooghe, and A. Szepieniec, "Design of Symmetric-Key Primitives for Advanced Cryptographic Protocols", *IACR Transactions on Symmetric Cryptology* 2020(3), 2020, Sections 4.2.3 and 6.1 and Appendix A ([DOI 10.46586/tosc.v2020.i3.1-45](https://doi.org/10.46586/tosc.v2020.i3.1-45)).
+- L. Grassi, D. Khovratovich, C. Rechberger, A. Roy, and M. Schofnegger, "Poseidon: A New Hash Function for Zero-Knowledge Proof Systems", *USENIX Security Symposium 2021*, Section 5.5.2 ([USENIX Security 2021](https://www.usenix.org/conference/usenixsecurity21/presentation/grassi)).
 - A. Bariant, C. Bouvier, G. Leurent, and L. Perrin, "Algebraic Attacks against Some Arithmetization-Oriented Primitives", *IACR Transactions on Symmetric Cryptology* 2022(3), 2022, Sections 3–5 ([DOI 10.46586/tosc.v2022.i3.73-101](https://doi.org/10.46586/tosc.v2022.i3.73-101)).
 - C. Bouvier et al., "New Design Techniques for Efficient Arithmetization-Oriented Hash Functions: Anemoi Permutations and Jive Compression Mode", *CRYPTO 2023*, LNCS 14083, Springer, 2023, Section 6 ([DOI 10.1007/978-3-031-38548-3_17](https://doi.org/10.1007/978-3-031-38548-3_17)).
