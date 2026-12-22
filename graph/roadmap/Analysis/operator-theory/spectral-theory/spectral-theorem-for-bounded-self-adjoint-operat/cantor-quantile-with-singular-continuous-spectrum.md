@@ -7,6 +7,7 @@ Let $C$ be the middle-thirds Cantor set in $[0,1]$ and $F$ the Cantor staircase,
 - [Multiplication operator on $L^2$](../../integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm.md): the monotone real function $Q$ is measurable and takes values in $[0,1]$. The real multiplier makes its bounded multiplication operator self-adjoint.
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md): the generalized inverse is used because the staircase is constant on gaps.
 - [Absolutely continuous, singular continuous and pure point spectral subspaces](../spectrum-of-self-adjoint-operators/spectral-subspaces-of-the-three-measure-types.md)
+- [The ternary Cantor set as an intersection](../../../../Topology/descriptive-set-theory/cantor-s-ternary-set/the-ternary-cantor-set-as-an-intersection.md)
 
 ## Proof depends on
 
