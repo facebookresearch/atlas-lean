@@ -12,6 +12,7 @@ A vector $v$ and its scalar spectral measure give coordinates on the part of the
 - [Spectral theorem for bounded self-adjoint operators, multiplication form](bounded-self-adjoint-spectral-multiplica.md)
 - [Spectral multiplicity of the reciprocal quadratic multiplier](spectral-multiplicity-of-the-reciprocal-quadratic-multiplier.md)
 - [A singular continuous unitary evolution that returns in operator norm](norm-returns-of-a-singular-continuous-unitary-group.md)
+- [A Cantor quantile multiplier with purely singular continuous spectrum](cantor-quantile-with-singular-continuous-spectrum.md)
 - [Changing the generator of a cyclic spectral model](changing-the-cyclic-generator.md)
 - [Spectral basis size in two dimensions](spectral-basis-size-in-two-dimensions/README.md)
 - [When squaring preserves a single spectral coordinate](when-squaring-preserves-a-single-spectral-coordinate.md)
