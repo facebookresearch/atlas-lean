@@ -455,7 +455,7 @@ private lemma automorphism_coords [Nonempty W] (nat : G.HasNaturalLexAut H) :
 /-- **Automorphism count for a fiber-preserving lexicographic product.** In a finite product
 with nonempty inner graph and natural automorphisms, the automorphism count is the base
 automorphism count times the inner automorphism count to the power of the number of base
-vertices. Each choice gives a distinct automorphism.
+vertices.
 
 Sources:
 - Sabidussi (1959, 1961), via Árnadóttir et al.,
