@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/automatic-sequences/dumont-thomas-numeration/expansion-prefix.md"}], "id": "af_5c45710946510128c83a3aef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsLetterAdmissibleSequence.expansion_prefix"}}]}

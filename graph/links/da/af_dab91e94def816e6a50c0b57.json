@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/averaging-recursions-with-divergent-gains/tendsto-zero-of-averaging.md"}], "id": "af_dab91e94def816e6a50c0b57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.tendsto_zero_of_averaging"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/king-interior-connectivity/mci-king-adj.md"}], "id": "af_e3104551881c985bcebb80a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.mci_kingAdj"}}]}

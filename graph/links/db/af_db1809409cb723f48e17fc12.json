@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/neutral-sfs-birth.md"}], "id": "af_db1809409cb723f48e17fc12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.FounderMutationSFS.neutralSFS_birth"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/simulated-annealing-gibbs-stationarity-and-hajek/arc.md"}], "id": "af_7577f6b84ac6c68fa5317e50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Sampling.SimulatedAnnealing.Arc"}}]}

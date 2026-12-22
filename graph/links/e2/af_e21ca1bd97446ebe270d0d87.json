@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/original-attach-cells-finite-cocone-cells/cocone-cell-boundary.md"}], "id": "af_e21ca1bd97446ebe270d0d87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.AttachCells.coconeCell_boundary"}}]}

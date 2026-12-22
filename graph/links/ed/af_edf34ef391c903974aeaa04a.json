@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/linear-quadratic-elliptic-optimal-control/control-to-state.md"}], "id": "af_edf34ef391c903974aeaa04a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.EllipticOptimalControl.controlToState"}}]}

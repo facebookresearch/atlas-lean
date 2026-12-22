@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/simultaneous-minimum-and-maximum/min-max-time.md"}], "id": "af_9c5b5916e0aef89a7e032f07", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.minMax_time"}}]}

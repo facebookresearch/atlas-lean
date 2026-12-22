@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/comma-slice-and-arrow-categories/under-point-records/hom-equiv-symm-right.md"}], "id": "af_5be7f9301335f36860f3a2c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.UnderPointRecords.homEquiv_symm_right"}}]}

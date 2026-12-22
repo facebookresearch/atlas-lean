@@ -18,7 +18,7 @@ Define the row-sum norm $\alpha := \max_{1 \le i \le d} \sum_{j=1}^d C_{ij}$ and
 - [Systematic-scan Gibbs sampler](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/gibbs-sweep.md)
 - [Detailed balance for a Gibbs update](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/gibbs-detailed-balance.md)
 - [Dobrushin interdependence matrix and contraction constant](../../../../../StatisticalMechanics/ensembles-and-thermodynamic-limit/dobrushin-and-pirogov-sinai/dobrushin-interdependence-matrix.md)
-- [Bubley-Dyer path coupling theorem](../../../mixing-time-bounds/coupling-and-total-variation-mixing/path-coupling-theorem.md)
+- [Bubley-Dyer path coupling theorem](../../../mixing-times-and-card-shuffling/mixing-time-bounds/coupling-and-total-variation-mixing/path-coupling-theorem.md)
 - [Maximal couplings realize statistical distance](../../../../foundations/statistical-distance-and-couplings/maximal-coupling-theorem.md)
 - [Wasserstein distance of order $p$](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
 
@@ -27,9 +27,9 @@ Define the row-sum norm $\alpha := \max_{1 \le i \le d} \sum_{j=1}^d C_{ij}$ and
 - [Systematic-scan Gibbs sampler](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/gibbs-sweep.md)
 - [Dobrushin interdependence matrix and contraction constant](../../../../../StatisticalMechanics/ensembles-and-thermodynamic-limit/dobrushin-and-pirogov-sinai/dobrushin-interdependence-matrix.md)
 - [Dobrushin's uniqueness theorem for Gibbs specifications](../../../../../StatisticalMechanics/ensembles-and-thermodynamic-limit/dobrushin-and-pirogov-sinai/dobrushin-uniqueness-theorem.md)
-- [Bubley-Dyer path coupling theorem](../../../mixing-time-bounds/coupling-and-total-variation-mixing/path-coupling-theorem.md)
+- [Bubley-Dyer path coupling theorem](../../../mixing-times-and-card-shuffling/mixing-time-bounds/coupling-and-total-variation-mixing/path-coupling-theorem.md)
 - [Maximal couplings realize statistical distance](../../../../foundations/statistical-distance-and-couplings/maximal-coupling-theorem.md)
-- [Markovian couplings bound total-variation mixing](../../../mixing-time-bounds/coupling-and-total-variation-mixing/markovian-coupling-bound.md)
+- [Markovian couplings bound total-variation mixing](../../../mixing-times-and-card-shuffling/mixing-time-bounds/coupling-and-total-variation-mixing/markovian-coupling-bound.md)
 
 ## Sources
 

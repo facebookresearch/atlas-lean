@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/quantitative-games/eve-ensures.md"}], "id": "af_8e11fa3ef1d3558d455980da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.MatrixMultiplication.Arena.EveEnsures"}}]}

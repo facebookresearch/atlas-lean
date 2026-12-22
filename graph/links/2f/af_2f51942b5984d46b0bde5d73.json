@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/isomorphisms-of-dialgebras/inverse-compatible.md"}], "id": "af_2f51942b5984d46b0bde5d73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Dialgebra.inverse_compatible"}}]}

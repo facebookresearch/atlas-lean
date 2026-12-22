@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/binary-symmetric-channel-capacity-computation/bsc-joint-apply-uniform.md"}], "id": "af_e297c6886b411cde3b5a94a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.bscJoint_apply_uniform"}}]}

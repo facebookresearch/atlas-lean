@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/pos-def-kernel-matrix-add.md"}], "id": "af_a4be042fe109da4c71b28254", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GaussianProcessRegression.posDef_kernelMatrix_add"}}]}

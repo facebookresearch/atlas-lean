@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/tree-shape-and-balance/tree-balance-indices/colless-index-eq-zero-iff-2.md"}], "id": "af_a9a2f592d3cbd571a4b20c22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.TreeCount.RootedBinaryTree.collessIndex_eq_zero_iff"}}]}

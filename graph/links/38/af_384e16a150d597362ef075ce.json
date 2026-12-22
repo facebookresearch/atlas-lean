@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/topological-sorting/failure-remainder.md"}], "id": "af_384e16a150d597362ef075ce", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TopologicalSort.failure_remainder"}}]}

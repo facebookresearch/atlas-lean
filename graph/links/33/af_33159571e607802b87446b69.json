@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/linear-extensions-of-posets/card-strict-surjections-succ-eq-sum-maxi.md"}], "id": "af_33159571e607802b87446b69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FinPoset.card_strictSurjections_succ_eq_sum_maximal"}}]}

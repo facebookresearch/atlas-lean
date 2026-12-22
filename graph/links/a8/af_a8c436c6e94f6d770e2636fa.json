@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/ordered-algebraic-structures/ordered-rings-and-fields/ordered-fields-and-semifields/le-two-mul-of-mul-sub-le.md"}], "id": "af_a8c436c6e94f6d770e2636fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.le_two_mul_of_mul_sub_le"}}]}

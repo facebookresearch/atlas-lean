@@ -28,7 +28,7 @@
 
 ## The Poisson likelihood of the spectrum
 
-- [Likelihood of independent Poisson counts](../../../Probability/statistical-estimation/likelihood-and-maximum-likelihood-estimators/README.md#likelihood-of-independent-poisson-counts)
+- [Likelihood of independent Poisson counts](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/README.md#likelihood-of-independent-poisson-counts)
 - [Derivative of the Poisson log-likelihood](has-fderiv-at-poisson-log-lik.md)
 - [Score equations](score-eq-zero-of-is-max-on.md)
 - [Profile maximum in the mutation parameter](poisson-log-lik-le-profile.md)

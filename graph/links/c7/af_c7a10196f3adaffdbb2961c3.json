@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/functional-scores-enrichment-and-networks/site-score-one.md"}], "id": "af_c7a10196f3adaffdbb2961c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.MiRNADuplexScore.siteScore_one"}}]}

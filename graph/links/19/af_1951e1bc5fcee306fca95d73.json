@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/least-recently-used-cache/mem-get-entries-iff.md"}], "id": "af_1951e1bc5fcee306fca95d73", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LruCache.mem_get_entries_iff"}}]}

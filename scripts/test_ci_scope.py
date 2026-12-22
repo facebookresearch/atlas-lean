@@ -31,10 +31,11 @@ SKIPPED = [
     "blueprint/links/Algebra.jsonl",
     # The wiki's folder after its move.
     "graph/roadmap/Algebra/README.md",
-    "graph/links/Algebra.jsonl",
+    "graph/links/a1/af_a1a1a1a1a1a1a1a1a1a1a1a1.json",
+    "graph/taxonomy.json",
+    "graph/taxonomy/MathlibExt/Algebra/Group.json",
+    "graph/references/toth2021menon.bib",
     "graph/README.md",
-    "scripts/taxonomy.json",
-    "scripts/wiki-sync.json",
     "scripts/card-moves.jsonl",
     "scripts/card-moves.d/20261126T000000Z-moved-pages.jsonl",
     "scripts/mathgraph-map.jsonl",
@@ -47,13 +48,15 @@ SKIPPED = [
     ".claude/skills/atlas-merge-queue",
 ]
 BUILT = [
-    "MathlibExt/Algebra/Group.lean",
-    "WantedExt/Foo.lean",
+    "library/MathlibExt/Algebra/Group.lean",
+    "library/WantedExt/Foo.lean",
     "docs/Example.lean",
     "scripts/checks/check_axioms.sh",
     "scripts/ci_scope.py",
     "scripts/README.md",
     "scripts/taxonomy.jsonl",
+    "scripts/taxonomy.json",
+    "docs/references.bib",
     "scripts/card-moves.d/nested/20261126T000000Z-moved-pages.jsonl",
     "scripts/card-moves.d/20261126T000000Z-moved-pages.json",
     "scripts/card-moves.d/README.md",
@@ -89,8 +92,14 @@ ENGINE = [
 
 # Lean sources of the libraries: the build reads them, the tool tests do not.
 LEAN = [
+    "library/MathlibExt/Algebra/Group.lean",
+    "library/WantedExt/Foo.lean",
+    "library/tests/DomainsTest/Biology/X.lean",
+    # Outside the libraries' folders, or where they were before library/: Lake builds none of them, and the
+    # build's checks refuse each.
+    "library/MathlibExtTest/Misplaced.lean",
+    "library/Other/Stray.lean",
     "MathlibExt/Algebra/Group.lean",
-    "WantedExt/Foo.lean",
     "DomainsTest/Biology/X.lean",
 ]
 # The suites of scripts/test_scripts.sh that ATLAS_TOOL_TESTS=skip leaves out, and those that always run.
@@ -101,6 +110,7 @@ TOOL_TESTS = [
     "scripts/checks test_public_reference_workflow.py",
     "scripts/checks test_bump_cache_workflow.py",
     "scripts/graph test_graph_folder.py",
+    "scripts/graph test_fragments.py",
     "scripts/graph test_control_board.py",
     "scripts/checks test_check_quoted_passages.py",
     "scripts/bump/test_pinned_bump.py",
@@ -114,7 +124,11 @@ ALWAYS = [
     "scripts/landing test_preflight.py",
     "scripts/landing test_merge_areas.py",
     "scripts/landing test_merge_tasks.py",
+    "scripts/checks test_docs.py",
 ]
+# A suite's line in test_scripts.sh: a unittest discovery in a folder, or a script it runs.
+SUITE = re.compile(r'\s*(?:PYTHONPATH=\S+\s+)?python3 (?:-m unittest discover\s+-s "\$REPO_ROOT/([\w/]+)" '
+                   r'-p \'?([\w*.]+)\'?( -v)?|"\$REPO_ROOT/([\w/.]+)")')
 TOOL_TESTS_ENV = ("${{ (github.event_name == 'pull_request' && steps.scope.outputs.tool_tests == 'false') "
                   "&& 'skip' || 'run' }}")
 
@@ -197,7 +211,7 @@ class NeedsBuildTests(unittest.TestCase):
             # A pull request that only moves pages: its roadmap files, its annotations and its fragment of the move
             # ledger are graph data, which the site-script tests read and the build and the tool tests do not.
             self.assertEqual(decide(b"graph/roadmap/Algebra/old.md", b"graph/roadmap/Algebra/groups/old.md",
-                                    b"graph/links/Algebra.jsonl",
+                                    b"graph/links/a1/af_a1a1a1a1a1a1a1a1a1a1a1a1.json",
                                     b"scripts/card-moves.d/20261126T000000Z-moved-pages.jsonl"),
                              "build=false\ntool_tests=false\nsite_tests=true\nautoform_tests=false\n")
             # Anything else below the folder of fragments is no fragment: nested, or not a .jsonl file.
@@ -238,6 +252,18 @@ def decide_step(name: str = "changes", step_name: str = "Decide", workflow: str 
     return textwrap.dedent("\n".join(body))
 
 
+def suites_of_test_scripts() -> tuple[str, str, list[str], list[str]]:
+    """scripts/test_scripts.sh's text, its block that ATLAS_TOOL_TESTS=skip leaves out, and the suites outside that
+    block and in it."""
+    text = (ROOT / "scripts/test_scripts.sh").read_text(encoding="utf-8")
+    gated = text.split('\nif [[ "$tool_tests" == run ]]; then\n', 1)[1].split("\nelse\n", 1)[0]
+
+    def suites(block: str) -> list[str]:
+        joined = block.replace("\\\n", " ")
+        return [f"{m[1]} {m[2]}" if m[1] else m[4] for m in re.finditer(r"(?m)^" + SUITE.pattern, joined)]
+    return text, gated, suites(text.replace(gated, "")), suites(gated)
+
+
 class NeedsSiteTestsTests(unittest.TestCase):
     def test_lean_and_documentation_skip_the_site_tests(self):
         for path in LEAN + ["README.md", "docs/graph/rules.md", ".agents/skills/atlas-graph-pr/SKILL.md"]:
@@ -255,10 +281,13 @@ class NeedsSiteTestsTests(unittest.TestCase):
         text = (ROOT / "scripts/graph/test_blueprint_taxonomy.py").read_text(encoding="utf-8")
         test = text.split("def test_extracted_declarations_are_published_in_their_source_field", 1)[1]
         cases = test.split("cases = {", 1)[1].split("}", 1)[0]
-        modules = {module + ".lean" for module in re.findall(r'"([A-Za-z]+/[\w/]+)": "', cases)}
-        self.assertEqual(len(modules), 4)
-        self.assertEqual(modules, {p for p in ci_scope.SITE_TEST_READS if p.endswith(".lean")})
-        self.assertTrue(all(ci_scope.library_source(p) for p in modules))
+        modules = set(re.findall(r'"([A-Za-z]+/[\w/]+)": "', cases))
+        # A module's file is under its library's folder: library/<name>, or library/tests/<name> for a test library.
+        files = {("library/tests/" if module.split("/")[0].endswith("Test") else "library/") + module + ".lean"
+                 for module in modules}
+        self.assertEqual(len(files), 4)
+        self.assertEqual(files, {p for p in ci_scope.SITE_TEST_READS if p.endswith(".lean")})
+        self.assertTrue(all(ci_scope.library_source(p) for p in files))
 
 
 class WorkflowTests(unittest.TestCase):
@@ -306,27 +335,18 @@ class WorkflowTests(unittest.TestCase):
         self.assertFalse((ROOT / ".github/workflows/autoform.yml").exists())  # no second, optional job runs them
 
     def test_the_tool_tests_are_exactly_these_suites(self):
-        text = (ROOT / "scripts/test_scripts.sh").read_text(encoding="utf-8")
-        gated = text.split('\nif [[ "$tool_tests" == run ]]; then\n', 1)[1].split("\nelse\n", 1)[0]
-        rest = text.replace(gated, "")
-
-        suite = re.compile(r'\s*(?:PYTHONPATH=\S+\s+)?python3 (?:-m unittest discover\s+-s "\$REPO_ROOT/([\w/]+)" '
-                           r'-p \'?([\w*.]+)\'?( -v)?|"\$REPO_ROOT/([\w/.]+)")')
-
-        def suites(block: str) -> list[str]:
-            joined = block.replace("\\\n", " ")
-            return [f"{m[1]} {m[2]}" if m[1] else m[4] for m in re.finditer(r"(?m)^" + suite.pattern, joined)]
-        self.assertEqual(suites(gated), TOOL_TESTS)
+        text, gated, always, tool_tests = suites_of_test_scripts()
+        self.assertEqual(tool_tests, TOOL_TESTS)
         # These must run outside the block; a suite in neither list runs too, until it is shown to read only
         # scripts, workflows and the pins and is moved into the block.
-        self.assertEqual([name for name in ALWAYS if name not in suites(rest)], [])
+        self.assertEqual([name for name in ALWAYS if name not in always], [])
         # And nothing outside the block depends on the variable: no `else` branch or second gate holds a suite.
         self.assertEqual((text.count("tool_tests"), text.count("ATLAS_TOOL_TESTS")), (4, 4))
         self.assertTrue(text.endswith('\nelse\n  echo "skipped [scripts]: the tool tests (ATLAS_TOOL_TESTS=skip)."\nfi\n\n'
                                       'echo "ok [scripts]: repository policy regression tests passed."\n'))
         # The skipped block holds those suites and nothing else: another command there would be skipped unseen.
         lines = [line for line in gated.replace("\\\n", " ").splitlines() if line.strip()]
-        self.assertEqual([line for line in lines if not suite.fullmatch(line)], [])
+        self.assertEqual([line for line in lines if not SUITE.fullmatch(line)], [])
         self.assertIn('tool_tests="${ATLAS_TOOL_TESTS-run}"\ncase "$tool_tests" in\n  run|skip) ;;\n', text)
         for value in ("", "yes", "Skip"):
             with self.subTest(value=value):
@@ -334,6 +354,14 @@ class WorkflowTests(unittest.TestCase):
                                         env=dict(os.environ, ATLAS_TOOL_TESTS=value))
                 self.assertEqual(result.returncode, 2)
                 self.assertIn("ATLAS_TOOL_TESTS must be run or skip", result.stderr)
+
+    def test_a_change_to_the_docs_alone_runs_the_docs_checks(self):
+        # Such a pull request skips the tool tests, so the docs' own checks (scripts/checks/test_docs.py) run outside
+        # them: a doc naming a data file the cutover retired fails that pull request's preflight.
+        self.assertFalse(ci_scope.needs_tool_tests(["docs/contributing/sources.md"]))
+        _, _, always, tool_tests = suites_of_test_scripts()
+        self.assertIn("scripts/checks test_docs.py", always)
+        self.assertNotIn("scripts/checks test_docs.py", tool_tests)
 
     def test_every_landing_test_is_one_of_these_suites(self):
         # test_scripts.sh names each suite, and its suites are exactly these (above): a test file added to

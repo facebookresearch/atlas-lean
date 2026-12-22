@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-08/step-aux-walk-s-cons-nil.md"}], "id": "af_13477ab1fb7699153c3bb218", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.ColVerify.stepAux_walkS_cons_nil"}}]}

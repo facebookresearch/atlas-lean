@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/random-strong-extractor/failure-le.md"}], "id": "af_5ac6f1dae40a2c0371734653", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.RandomStrongExtractor.failure_le"}}]}

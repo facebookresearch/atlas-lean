@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-08/shear-reduction/single-mode-flow-navier-stokes.md"}], "id": "af_13f149b2e4b05cdcf56240f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ShearReduction.singleModeFlow_navierStokes"}}]}

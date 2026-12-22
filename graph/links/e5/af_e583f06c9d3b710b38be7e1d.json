@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-average-le-birkhoff-average.md"}], "id": "af_e583f06c9d3b710b38be7e1d", "object": [{"location": {"declaration": "MathlibExt.Probability.BirkhoffErgodicL1.birkhoffAverage_le_birkhoffAverage"}}]}

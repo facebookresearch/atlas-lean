@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/determinantal-and-rayleigh-laws/map-star-generating-polynomial.md"}], "id": "af_493001c72184f67882627487", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryCylinderLaw.map_star_generatingPolynomial"}}]}
