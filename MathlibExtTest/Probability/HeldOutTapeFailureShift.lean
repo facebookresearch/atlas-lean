@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Conditional held-out risk after a common tape passes
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.2, Proposition 3.5, p. 53; §2.3.1, uniform sampling, p. 24. Vadhan gives a sufficient condition for fixing one tape correct on every input. The held-out audit without replacement and dispersion threshold are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.2, Proposition 3.5, p. 53; §2.3.1, uniform sampling, p. 24. Vadhan gives a sufficient condition for fixing one tape correct on every input. The dispersion threshold is proved here. -/
 
 open MathlibExt.Probability.HeldOutTapeFailureShift
 namespace HeldOutTapeFailureShiftTest

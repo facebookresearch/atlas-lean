@@ -17,8 +17,7 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.2, Proposition 3.5, p. 53; §2.3.1, uniform sampling, p. 24. Vadhan gives a sufficient condition
-for fixing one tape correct on every input. The held-out audit without replacement and dispersion
-threshold are proved here.
+for fixing one tape correct on every input. The dispersion threshold is proved here.
 -/
 
 @[expose] public section
@@ -49,8 +48,8 @@ testing of one input.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.2, Proposition 3.5, p. 53; §2.3.1, uniform sampling, p. 24. Vadhan gives a sufficient
-condition for one tape to work throughout an input length. The pass-conditioned held-out formula
-and dispersion criterion are proved here. -/
+condition for one tape to work throughout an input length. The dispersion criterion is proved
+here. -/
 theorem shift (p : S → ℝ) (bad : S → Finset I) (norm : ∑ s, p s = 1) (size : 2 ≤ Fintype.card I) :
     let N : ℝ := Fintype.card I; let K := fun s ↦ ((bad s).card:ℝ); let m := ∑ s,p s*K s
     let v := ∑ s,p s*(K s-m)^2; let rate := passFail p bad/((N-1)*(N-m))
