@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/non-unital-gelfand/character-apply-star-of-nonunital.md"}], "id": "af_d095eac60080c5dea5b59837", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeakDual.character_apply_star_of_nonunital"}}]}

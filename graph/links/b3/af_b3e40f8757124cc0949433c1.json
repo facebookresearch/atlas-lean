@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/recursive-independence-testing/relevant-2.md"}], "id": "af_b3e40f8757124cc0949433c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.RecursiveIndependence.MarginalEdge.relevant"}}]}

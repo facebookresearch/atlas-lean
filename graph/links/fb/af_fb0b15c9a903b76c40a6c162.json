@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/cdf-gaussian-real-std-eq-erf.md"}], "id": "af_fb0b15c9a903b76c40a6c162", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.cdf_gaussianReal_std_eq_erf"}}]}

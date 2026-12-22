@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/two-compartment-pump-leak-model/passive.md"}], "id": "af_e2c790dabb689f96e61012ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PassiveDonnanEquilibriumWanted.Passive"}}]}

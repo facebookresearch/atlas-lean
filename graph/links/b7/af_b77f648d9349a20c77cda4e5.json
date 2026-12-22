@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/suffix-transition.md"}], "id": "af_b77f648d9349a20c77cda4e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SubsphereRegression.FixedStream.suffix_transition"}}]}

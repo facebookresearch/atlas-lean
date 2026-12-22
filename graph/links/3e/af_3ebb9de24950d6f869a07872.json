@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/c0-direct-sum/graded-single-to-non-unital-star-alg-hom.md"}], "id": "af_3ebb9de24950d6f869a07872", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarC0Sum.gradedSingle_toNonUnitalStarAlgHom"}}]}

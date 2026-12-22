@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/geometric-cotangent-complex/affine-degree-iso.md"}], "id": "af_505ad58b6a79a48df113bba3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeometricCotangentComplex.affineDegreeIso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/infinite-pcp-of-erasing.md"}], "id": "af_a50d5ce42a658358f14526f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.Post.infinitePCP_of_erasing"}}]}

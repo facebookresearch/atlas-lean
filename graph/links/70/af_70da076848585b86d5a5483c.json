@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/edit-distance/exists-inverse.md"}], "id": "af_70da076848585b86d5a5483c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EditScript.exists_inverse"}}]}

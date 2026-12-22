@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/slow-nim/exact-slow-nim-mrule-kept-legal.md"}], "id": "af_921d117e0e50bda88086868f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.exactSlowNimMRuleKept_legal"}}]}

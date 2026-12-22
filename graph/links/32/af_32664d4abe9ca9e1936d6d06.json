@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/lists-and-multisets/multiplicities-and-repetitions-in-multisets/exists-is-mode.md"}], "id": "af_32664d4abe9ca9e1936d6d06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Multiset.exists_isMode"}}]}

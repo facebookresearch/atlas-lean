@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/kraus-equivalence/exists-unitary-between-of-kraus-eq.md"}], "id": "af_2950b72cf49ea93d2712f39f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.exists_unitaryBetween_of_kraus_eq"}}]}

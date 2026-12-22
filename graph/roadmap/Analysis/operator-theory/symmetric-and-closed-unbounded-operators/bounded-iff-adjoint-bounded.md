@@ -5,13 +5,13 @@ Let $A$ be a densely defined operator on a separable complex Hilbert space $\mat
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Hilbert space](../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 
 ## Proof depends on
 
-- [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/hilbert-adjoint-operator.md): boundedness of the adjoint of an everywhere-defined bounded operator.
+- [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md): boundedness of the adjoint of an everywhere-defined bounded operator.
 - [Closedness of the adjoint, and the closure as the double adjoint](adjoint-is-closed-and-closure-is-double-adjoint.md)
 
 ## Expansion

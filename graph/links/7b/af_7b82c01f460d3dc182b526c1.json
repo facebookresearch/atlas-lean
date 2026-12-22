@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/basic-feasible-solutions/exists-basic-optimal.md"}], "id": "af_7b82c01f460d3dc182b526c1", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LPBasic.exists_basic_optimal"}}]}

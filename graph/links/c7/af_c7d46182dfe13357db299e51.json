@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/housing-markets/pair-weakly-blocks-rotation.md"}], "id": "af_c7d46182dfe13357db299e51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.HousingMarket.pair_weaklyBlocks_rotation"}}]}

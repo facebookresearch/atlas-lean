@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-complex-homology/is-iso-to-cycles-of-is-zero-cycles.md"}], "id": "af_8e35ffcf0ee813a5cbaf2f03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.isIso_toCycles_of_isZero_cycles"}}]}

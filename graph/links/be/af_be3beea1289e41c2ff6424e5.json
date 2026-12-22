@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/finite-rank-closure/rank-one-mem-finite-rank-submodule.md"}], "id": "af_be3beea1289e41c2ff6424e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductSpace.rankOne_mem_finiteRankSubmodule"}}]}

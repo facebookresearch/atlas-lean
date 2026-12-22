@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/trapezoidal-decompositions-of-planar-free-space/vtrap.md"}], "id": "af_169370ea5888c9295fbbf24f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.VerticalCells.VTrap"}}]}
