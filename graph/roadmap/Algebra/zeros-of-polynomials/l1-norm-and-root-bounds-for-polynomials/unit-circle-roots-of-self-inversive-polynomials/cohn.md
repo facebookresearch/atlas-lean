@@ -10,13 +10,13 @@ For $z\ne0$ this is $z^{n-1}\overline{P'(1/\overline z)}$. The number of zeros o
 
 - [Self-inversive polynomials](self-inversive.md)
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
+- [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
 
 ## Proof depends on
 
 - [The symmetry across the unit circle](reciprocal-pairs.md)
 - [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
-- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
+- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md)
 
 ## Expansion
 
@@ -28,7 +28,7 @@ A good expansion links:
 - a page for the bound $\operatorname{Re}\,z/(z-\zeta)<1/2$ when $|\zeta|=1$ and $|z|<1$;
 - a page for the identity $\operatorname{Re}\big(z/(z-\alpha)+z/(z-1/\overline\alpha)\big)=1$ when $|z|=1$ and $0<|\alpha|<1$;
 - a page for the fact that $(nP-zP')/P$ has positive real part on every circle $|z|=r$ with $r<1$ close enough to $1$;
-- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md) and [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md).
+- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md) and [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md).
 
 ## Sources
 

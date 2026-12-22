@@ -14,7 +14,7 @@ then $P'$ has $n-\ell-1$ zeros in $|z|<1$ and $\ell$ in $|z|>1$, counted with mu
 
 - [A dominant term in the reflected derivative](dominant-coefficient.md)
 - [The symmetry across the unit circle](reciprocal-pairs.md)
-- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
+- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md)
 - [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
 - [A nonvanishing derivative excludes a double root](../../taylor-expansion-and-double-roots/not-sq-dvd-of-derivative-eval-ne-zero.md)
 - [Double root criterion](../../taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md)

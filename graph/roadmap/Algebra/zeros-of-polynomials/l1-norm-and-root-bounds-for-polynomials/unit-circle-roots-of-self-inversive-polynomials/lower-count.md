@@ -13,7 +13,7 @@ Then at least $n-2\ell$ roots of $P$ lie on the unit circle. This is a lower bou
 ## Proof depends on
 
 - [The paired terms on the circle form a real cosine](paired-phase.md)
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Expansion
 

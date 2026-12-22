@@ -5,7 +5,7 @@ Let $P(z)=\sum_{k=0}^n a_kz^k$ be self-inversive over $\mathbb C$, of degree $n\
 ## Depends on
 
 - [Self-inversive polynomials](self-inversive.md)
-- [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
+- [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
 
 ## Proof depends on
 

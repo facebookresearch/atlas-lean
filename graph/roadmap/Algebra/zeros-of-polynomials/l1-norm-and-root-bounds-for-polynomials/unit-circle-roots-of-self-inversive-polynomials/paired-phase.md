@@ -9,7 +9,7 @@ The variable here is the real angle $t$; the formula does not require a choice o
 ## Depends on
 
 - [Self-inversive polynomials](self-inversive.md)
-- [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
+- [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
 
 ## Proof depends on
 

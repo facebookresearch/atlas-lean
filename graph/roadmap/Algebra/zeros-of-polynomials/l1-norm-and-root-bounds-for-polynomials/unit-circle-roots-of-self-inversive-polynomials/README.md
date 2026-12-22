@@ -21,7 +21,7 @@ For a self-inversive complex polynomial, zeros off the unit circle come in refle
 
 ## Related results
 
-- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md) compares zeros inside the disk, and [Double root criterion](../../taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md) detects a multiple zero at a specified point.
+- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md) compares zeros inside the disk, and [Double root criterion](../../taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md) detects a multiple zero at a specified point.
 
 ## Sources
 

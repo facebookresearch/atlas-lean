@@ -13,7 +13,7 @@ Suppose $|a_{n-\ell}|>\dfrac{n}{2(n-2\ell)}S_\ell$. In the reflected derivative 
 ## Proof depends on
 
 - [The symmetry across the unit circle](reciprocal-pairs.md)
-- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
+- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md)
 
 ## Expansion
 
