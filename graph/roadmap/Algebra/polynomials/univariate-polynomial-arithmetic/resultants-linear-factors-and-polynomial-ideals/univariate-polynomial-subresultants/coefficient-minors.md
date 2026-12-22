@@ -19,10 +19,12 @@ In particular the polynomial is zero or has degree at most $d$. The coefficient 
 
 - [The subresultant determinant of two univariate polynomials](shifted-determinant.md)
 - [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
+- [Truncating the last column of a subresultant determinant](truncate-subresultant-column.md)
 
 ## Expansion
 
-The column argument in §2, p. 2, needs the rules for adding a multiple of another column without changing the determinant and for expanding linearly in the last column. These rules remove the powers above $d$ before the individual coefficients are read.
+
+The [last-column truncation lemma](truncate-subresultant-column.md) removes all powers above $d$ without changing the determinant. The proof still needs the shifted-determinant construction and the last-column linearity step that identifies the coefficient at each $X^k$, for $0\le k\le d$, with $\det M_k$.
 
 ## Sources
 

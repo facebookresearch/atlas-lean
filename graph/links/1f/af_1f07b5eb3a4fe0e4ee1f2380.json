@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/palindromes-lcp-arrays-and-multipattern-matching/predecessor-height.md"}], "id": "af_1f07b5eb3a4fe0e4ee1f2380", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixArray.predecessorHeight"}}]}

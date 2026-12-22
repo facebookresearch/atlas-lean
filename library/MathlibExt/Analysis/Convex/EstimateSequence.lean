@@ -318,9 +318,11 @@ theorem estimateSequence_lambda_le {f : E → ℝ} {L μ : ℝ} {α γ : ℕ →
 
 /-- **Optimal rate of Nesterov's scheme started at `γ 0 = L`.**
 Let `f` be differentiable and `μ`-strongly convex on a real Hilbert space with `L`-Lipschitz
-gradient, `0 ≤ μ ≤ L`, `L > 0`, and let `x⋆` minimise `f`. If the sequences follow Nesterov's
+gradient, `0 ≤ μ`, `L > 0`, and let `x⋆` minimise `f`. If the sequences follow Nesterov's
 scheme (2.2.6) (`IsNesterovScheme`) started with `γ 0 = L`, then for every `k`,
 `f (x k) - f x⋆ ≤ L min {(1 - √(μ / L)) ^ k, 4 / (k + 2) ^ 2} ‖x 0 - x⋆‖ ^ 2`.
+The first step of the scheme from `γ 0 = L` forces `μ ≤ L`, which the source assumes; this is
+derived here.
 
 This is the inequality of Theorem 2.2.2 of Yu. Nesterov, *Introductory Lectures on Convex
 Programming, Volume I: Basic course* (lecture notes, July 2, 1998). With `μ = 0` it is the
@@ -328,12 +330,22 @@ Programming, Volume I: Basic course* (lecture notes, July 2, 1998). With `μ = 0
 complexity bound `3 L ‖x 0 - x⋆‖ ^ 2 / (32 (k + 1) ^ 2)` of Theorem 2.1.6 there (valid for
 `2 k + 1 ≤ n` in dimension `n`). -/
 theorem estimateSequence_optimal_rate {f : E → ℝ} {L μ : ℝ} {α γ : ℕ → ℝ} {x y v : ℕ → E}
-    (hS : IsNesterovScheme f L μ α γ x y v) (hL : 0 < L) (hμ : 0 ≤ μ) (hμL : μ ≤ L)
+    (hS : IsNesterovScheme f L μ α γ x y v) (hL : 0 < L) (hμ : 0 ≤ μ)
     (hf : StrongConvexOn Set.univ μ f) (hdiff : Differentiable ℝ f)
     (hsmooth : LipschitzWith ⟨L, hL.le⟩ (gradient f)) (hγ0 : γ 0 = L)
     {xstar : E} (hmin : ∀ z, f xstar ≤ f z) (k : ℕ) :
     f (x k) - f xstar ≤ L * min ((1 - √(μ / L)) ^ k) (4 / ((k : ℝ) + 2) ^ 2) *
       ‖x 0 - xstar‖ ^ 2 := by
+  -- From `γ 0 = L`, the first step gives `α 0 μ = L (α 0 ^ 2 + α 0 - 1) ≤ α 0 L`.
+  have hμL : μ ≤ L := by
+    have h1 := hS.gamma_succ 0
+    have h2 := hS.alpha_sq 0
+    have ha := hS.alpha_pos 0
+    have hb := hS.alpha_le_one 0
+    rw [hγ0] at h1
+    have h3 : α 0 * μ ≤ α 0 * L := by
+      nlinarith [mul_nonneg hL.le (mul_nonneg (sub_nonneg.2 hb) (by linarith : 0 ≤ 1 + α 0))]
+    exact le_of_mul_le_mul_left h3 ha
   have hrate := estimateSequence_rate hS hL hμ hf hdiff xstar k
   obtain ⟨hl1, hl2⟩ := estimateSequence_lambda_le hS hL hμ (hγ0 ▸ hμL) k
   set lam := ∏ i ∈ Finset.range k, (1 - α i)

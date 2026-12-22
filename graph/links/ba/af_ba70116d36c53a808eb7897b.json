@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/line-cohomology/evaluation-iso-apply-cycle.md"}], "id": "af_ba70116d36c53a808eb7897b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.ProjectiveLine.evaluationIso_apply_cycle"}}]}

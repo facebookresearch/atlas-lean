@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/vaccination-attitude-switching-in-sir-models/to-params-scaled.md"}], "id": "af_eb162cc896c2e0a10864aada", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.VaccinationAttitudeSwitching.toParams_scaled"}}]}

@@ -233,10 +233,6 @@ theorem exists_proc_eq_le_of_ne_zero :
                 rw [this, Pi.zero_apply] at hr
                 omega
 
-theorem globalTime_apply (X : Set (Fin tr.length)) (q : P) :
-    globalTime tr X q = X.toFinite.toFinset.sup fun a => (timestamps tr).getD a 0 q :=
-  Finset.sup_apply _ _ _
-
 theorem le_globalTime {X : Set (Fin tr.length)} {a : Fin tr.length} (ha : a ∈ X) :
     (timestamps tr).getD a 0 ≤ globalTime tr X :=
   Finset.le_sup (f := fun a : Fin tr.length => (timestamps tr).getD a 0)
@@ -261,7 +257,7 @@ theorem exists_mem_le_globalTime {X : Set (Fin tr.length)}
     (hne : globalTime tr X q ≠ 0) :
     ∃ e ∈ X, tr[e].proc = q ∧ globalTime tr X q ≤ (timestamps tr).getD e 0 q := by
   have hpos : ⊥ < globalTime tr X q := Nat.pos_of_ne_zero hne
-  obtain ⟨b, hb, hle⟩ := (Finset.le_sup_iff hpos).1 (globalTime_apply X q).le
+  obtain ⟨b, hb, hle⟩ := (Finset.le_sup_iff hpos).1 (Finset.sup_apply _ _ _).le
   rw [Set.Finite.mem_toFinset] at hb
   obtain ⟨e, ee, he, hep, hrel, hle'⟩ := exists_proc_eq_le_of_ne_zero (tr := tr) b q (by omega)
   have helen : e < tr.length := (List.getElem?_eq_some_iff.mp he).1

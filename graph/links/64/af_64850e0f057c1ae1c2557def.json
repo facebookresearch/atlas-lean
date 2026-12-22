@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/motivic-homotopy-theory/motivic-power-operations/motivic-power-coefficients/q-shift.md"}], "id": "af_64850e0f057c1ae1c2557def", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MotivicPowerCoefficients.qShift"}}]}

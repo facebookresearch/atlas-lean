@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-and-observation-congruence-in/restriction-empty-weakly-bisimilar.md"}], "id": "af_325a47e928234d6d5be04d01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.restriction_empty_weaklyBisimilar"}}]}

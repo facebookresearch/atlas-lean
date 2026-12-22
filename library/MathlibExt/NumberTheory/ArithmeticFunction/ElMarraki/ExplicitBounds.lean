@@ -21,6 +21,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.ArithmeticFunction.ElMarraki.Props
+import MathlibExt.NumberTheory.ArithmeticFunction.BalazardBordelles.Tools
 
 /-!
 # El Marraki (1995) explicit Mertens bounds (Sections 4 and 5)
@@ -41,6 +42,8 @@ arbitrary-power induction:
   $|M(x)| = O_k(x / (\log x)^k)$ for every $k \in \mathbb{N}$ from any explicit
   zero-free-region PNT estimate of El Marraki's form (3.3).
 -/
+
+open MetaMathlibExt.BalazardBordelles (abs_mertensSum_le_three_tenths)
 
 namespace MetaMathlibExt.ElMarraki
 
@@ -1418,118 +1421,6 @@ public theorem el_marraki_thm3_cor
         _ ≤ 362.7 * x / (Real.log x) ^ 2 :=
             div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hdiv hx_pos.le) (sq_nonneg _)
 
-private lemma moebius_mul_four_eq_zero (k : ℕ) : μ (4 * k) = 0 := by
-  unfold ArithmeticFunction.moebius
-  have hns : ¬ Squarefree (4 * k) := by
-    intro hsq
-    have hdvd : 2 * 2 ∣ 4 * k := ⟨k, by ring⟩
-    exact (by decide : ¬ IsUnit (2 : ℕ)) (hsq 2 hdvd)
-  simp [hns]
-
-private lemma moebius_two_mul_odd {m : ℕ} (hm : m % 2 = 1) : μ (2 * m) = -μ m := by
-  have hcop : Nat.Coprime 2 m := Nat.coprime_two_left.mpr (Nat.odd_iff.mpr hm)
-  rw [ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime hcop,
-    ArithmeticFunction.moebius_apply_prime Nat.prime_two]
-  ring
-
-/-- Exact `n ↔ 2n` odd-integer cancellation for the Mertens function:
-`M(N) = ∑_{N/2 < n ≤ N, n odd} μ(n)`. -/
-private lemma sum_moebius_eq_odd_upper (N : ℕ) :
-    ∑ n ∈ Finset.Icc 1 N, (μ n : ℝ) =
-      ∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1), (μ n : ℝ) := by
-  have hsplit := (Finset.sum_filter_add_sum_filter_not (Finset.Icc 1 N)
-    (fun n : ℕ => n % 2 = 1) (fun n : ℕ => (μ n : ℝ))).symm
-  have heven : ∑ n ∈ (Finset.Icc 1 N).filter (fun n => ¬ n % 2 = 1), (μ n : ℝ) =
-      -∑ m ∈ (Finset.Icc 1 (N / 2)).filter (fun m => m % 2 = 1), (μ m : ℝ) := by
-    have hbij : ∑ n ∈ (Finset.Icc 1 N).filter (fun n => ¬ n % 2 = 1), (μ n : ℝ) =
-        ∑ m ∈ Finset.Icc 1 (N / 2), (μ (2 * m) : ℝ) := by
-      symm
-      refine Finset.sum_nbij (fun m => 2 * m) ?_ ?_ ?_ ?_
-      · intro m hm
-        simp only [Finset.mem_Icc, Finset.mem_filter] at hm ⊢
-        omega
-      · intro a _ b _ h; dsimp at h; omega
-      · intro n hn
-        simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc] at hn
-        refine ⟨n / 2, ?_, by dsimp; omega⟩
-        simp only [Finset.mem_coe, Finset.mem_Icc]
-        omega
-      · intro m _; rfl
-    rw [hbij, ← Finset.sum_filter_add_sum_filter_not (Finset.Icc 1 (N / 2))
-      (fun m : ℕ => m % 2 = 1) (fun m : ℕ => (μ (2 * m) : ℝ))]
-    have hzero : ∑ m ∈ (Finset.Icc 1 (N / 2)).filter (fun m => ¬ m % 2 = 1), (μ (2 * m) : ℝ) = 0 :=
-      by
-      refine Finset.sum_eq_zero fun m hm => ?_
-      simp only [Finset.mem_filter] at hm
-      have h4 : 2 * m = 4 * (m / 2) := by omega
-      rw [h4, moebius_mul_four_eq_zero, Int.cast_zero]
-    have hneg : ∑ m ∈ (Finset.Icc 1 (N / 2)).filter (fun m => m % 2 = 1), (μ (2 * m) : ℝ) =
-        -∑ m ∈ (Finset.Icc 1 (N / 2)).filter (fun m => m % 2 = 1), (μ m : ℝ) := by
-      rw [← Finset.sum_neg_distrib]
-      refine Finset.sum_congr rfl fun m hm => ?_
-      simp only [Finset.mem_filter] at hm
-      rw [moebius_two_mul_odd hm.2, Int.cast_neg]
-    rw [hzero, add_zero, hneg]
-  have hsub : (Finset.Icc 1 (N / 2)).filter (fun m => m % 2 = 1) ⊆
-      (Finset.Icc 1 N).filter (fun n => n % 2 = 1) := by
-    intro m hm
-    simp only [Finset.mem_filter, Finset.mem_Icc] at hm ⊢
-    omega
-  have hsdiff : (Finset.Icc 1 N).filter (fun n => n % 2 = 1) \
-      (Finset.Icc 1 (N / 2)).filter (fun m => m % 2 = 1) =
-      (Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1) := by
-    ext n
-    simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_Icc, Finset.mem_Ioc]
-    omega
-  have hsd := Finset.sum_sdiff hsub (f := fun n : ℕ => (μ n : ℝ))
-  rw [hsdiff] at hsd
-  linarith
-
-private theorem abs_M_le_three_tenths {x : ℝ} (hx : 40 ≤ x) : |mertensSum x| ≤ 0.3 * x := by
-  unfold mertensSum
-  set N : ℕ := ⌊x⌋₊ with hN_def
-  rw [sum_moebius_eq_odd_upper N]
-  have habs_le : ∀ n : ℕ, |(μ n : ℝ)| ≤ 1 := fun n => by
-    by_cases hsqf : Squarefree n
-    · rw [ArithmeticFunction.moebius_apply_of_squarefree hsqf]
-      push_cast; rw [abs_pow, abs_neg, abs_one, one_pow]
-    · have h0 : μ n = 0 := by unfold ArithmeticFunction.moebius; simp [hsqf]
-      simp [h0]
-  have hcard : ((Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1)).card ≤ N / 4 + 2 := by
-    have hinj : Set.InjOn (fun n : ℕ => n / 2)
-        ↑((Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1)) := by
-      intro a ha b hb heq
-      simp only [Finset.mem_coe, Finset.mem_filter] at ha hb
-      dsimp at heq; omega
-    have hmap : ((Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1)).image (fun n => n / 2) ⊆
-        Finset.Icc ((N / 2) / 2) (N / 2) := by
-      intro k hk
-      simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_Ioc] at hk
-      obtain ⟨n, ⟨⟨hn1, hn2⟩, _⟩, rfl⟩ := hk
-      simp only [Finset.mem_Icc]; omega
-    have hc1 := Finset.card_le_card hmap
-    rw [Finset.card_image_of_injOn hinj, Nat.card_Icc] at hc1
-    omega
-  have hsum_le : |∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1), (μ n : ℝ)| ≤
-      (((Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1)).card : ℝ) := by
-    calc |∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1), (μ n : ℝ)|
-        ≤ ∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1), |(μ n : ℝ)| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _n ∈ (Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1), (1 : ℝ) :=
-          Finset.sum_le_sum fun n _ => habs_le n
-      _ = _ := by simp
-  have hN_le_x : (N : ℝ) ≤ x := Nat.floor_le (by linarith)
-  have hcard_r : (((Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1)).card : ℝ) ≤
-      (N : ℝ) / 4 + 2 := by
-    have h1 : (((Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1)).card : ℝ) ≤
-        ((N / 4 + 2 : ℕ) : ℝ) := by exact_mod_cast hcard
-    have h2 : ((N / 4 : ℕ) : ℝ) ≤ (N : ℝ) / 4 := by
-      have : 4 * (N / 4) ≤ N := Nat.mul_div_le N 4
-      have h3 : (4 : ℝ) * ((N / 4 : ℕ) : ℝ) ≤ (N : ℝ) := by exact_mod_cast this
-      linarith
-    push_cast at h1; linarith
-  linarith
-
 /-! ### Capstone Chain 2: Unconditional Rung 3 → Rung 4 (Section 5) → Rung 1 Ladder -/
 
 
@@ -1840,7 +1731,7 @@ public theorem mertens_all_powers_of_el_marraki_pnt {B R v0 : ℝ} (hB : 0 < B) 
     | zero =>
       refine ⟨0.3, by norm_num, max 40 (Real.exp (Real.exp 2)), le_max_right _ _, fun x hx => ?_⟩
       simp only [mul_zero, pow_zero, mul_one, div_one]
-      exact abs_M_le_three_tenths (le_trans (le_max_left _ _) hx)
+      exact abs_mertensSum_le_three_tenths (le_trans (le_max_left _ _) hx)
     | succ j ih =>
       rcases j with _ | j'
       · refine el_marraki_section5_step (α := 0) (A := 0.3) (B := B) (R := R)
@@ -1848,7 +1739,7 @@ public theorem mertens_all_powers_of_el_marraki_pnt {B R v0 : ℝ} (hB : 0 < B) 
           (by norm_num) hB hR (fun _ => le_rfl) ?_ hrho
         intro u hu
         simp only [mul_zero, pow_zero, mul_one, div_one]
-        exact abs_M_le_three_tenths (le_trans (le_max_left _ _) hu)
+        exact abs_mertensSum_le_three_tenths (le_trans (le_max_left _ _) hu)
       · obtain ⟨A, hA, u0, _, hM⟩ := ih
         exact el_marraki_section5_step hA hB hR (fun h => absurd h (Nat.succ_ne_zero j')) hM hrho
   obtain ⟨A, hA, u0, _, hM⟩ := hsec5 (k + 1)

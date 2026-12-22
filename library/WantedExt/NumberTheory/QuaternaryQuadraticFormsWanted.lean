@@ -199,25 +199,6 @@ public theorem_wanted phi_sq_phi_sq_ten_add_five_phi_sq_two_phi_sq_five
         - 16 * q ^ 3 * ((𝔣 (q ^ 4)) ^ 5 * 𝔣 (q ^ 10) * (𝔣 (q ^ 40)) ^ 2
           / (𝔣 (q ^ 2) * (𝔣 (q ^ 8)) ^ 2 * 𝔣 (q ^ 20)))
 
-/-- **A theta identity for $12\varphi(q)^2\varphi(q^{10})^2 + 12\varphi(q^2)^2\varphi(q^5)^2$.**
-Let $q$ be a complex number with $|q| < 1$. Write $\varphi(x) = \sum_{n \in \mathbb{Z}} x^{n^2}$
-for Ramanujan's theta function and $f_k = \prod_{m \ge 1} (1 - q^{km})$. Then
-$$
-12\varphi(q)^2\varphi(q^{10})^2 + 12\varphi(q^2)^2\varphi(q^5)^2 = \varphi(q)^4 + 5\varphi(q^5)^4 +
-4\varphi(q^2)^4 + 20\varphi(q^{10})^4 - \varphi(-q)^4 - 5\varphi(-q^5)^4 +
-32q f_2^2 f_{10}^2 + 64q^2 f_4^2 f_{20}^2.
-$$
-
-Source: K. R. Vasuki and P. Nagendra, *On Certain Quaternary Quadratic Forms*, INTEGERS 25
-(2025), Article A24, Lemma 3.2. -/
-public theorem_wanted twelve_phi_sq_phi_sq_ten_add_twelve_phi_sq_two_phi_sq_five
-    (q : ℂ) (hq : ‖q‖ < 1) :
-    12 * (φ q) ^ 2 * (φ (q ^ 10)) ^ 2 + 12 * (φ (q ^ 2)) ^ 2 * (φ (q ^ 5)) ^ 2 =
-      (φ q) ^ 4 + 5 * (φ (q ^ 5)) ^ 4 + 4 * (φ (q ^ 2)) ^ 4 + 20 * (φ (q ^ 10)) ^ 4
-        - (φ (-q)) ^ 4 - 5 * (φ (-q ^ 5)) ^ 4
-        + 32 * q * (𝔣 (q ^ 2)) ^ 2 * (𝔣 (q ^ 10)) ^ 2
-        + 64 * q ^ 2 * (𝔣 (q ^ 4)) ^ 2 * (𝔣 (q ^ 20)) ^ 2
-
 /-- **Eisenstein-series formula for $\varphi(q)^2\varphi(q^{15})^2$.** Let $q$ be
 a complex number with $|q| < 1$. Write $\varphi(x) = \sum_{n \in \mathbb{Z}} x^{n^2}$ for
 Ramanujan's theta function, $f_k = \prod_{m \ge 1} (1 - q^{km})$, and $P_k = P(q^k)$, where
@@ -281,28 +262,6 @@ public theorem_wanted phi_sq_three_mul_phi_sq_five_eisenstein (q : ℂ) (hq : �
           + 20 * q ^ 4 * 𝔣 (q ^ 4) * 𝔣 (q ^ 12) * 𝔣 (q ^ 20) * 𝔣 (q ^ 60)
           - 4 * q * 𝔣 (q ^ 3) * 𝔣 (q ^ 5) * 𝔣 (q ^ 6) * 𝔣 (q ^ 10)
           - 8 * q ^ 2 * 𝔣 (q ^ 6) * 𝔣 (q ^ 10) * 𝔣 (q ^ 12) * 𝔣 (q ^ 20))
-
-/-- **Eisenstein-series formula for $\varphi(q)\varphi(q^3)\varphi(q^5)\varphi(q^{15})$.** Let $q$
-be a complex number with $|q| < 1$. Write $\varphi(x) = \sum_{n \in \mathbb{Z}} x^{n^2}$ for
-Ramanujan's theta function, $f_k = \prod_{m \ge 1} (1 - q^{km})$, and $P_k = P(q^k)$, where
-$P(x) = 1 - 24 \sum_{m \ge 1} m x^m / (1 - x^m)$ is the weight-two Eisenstein series. Then
-$$
-\varphi(q)\varphi(q^3)\varphi(q^5)\varphi(q^{15}) = -\tfrac{1}{48}(P_1 - 2P_2 + 3P_3 + 4P_4 -
-5P_5 - 6P_6 + 10P_{10} + 12P_{12} - 15P_{15} - 20P_{20} + 30P_{30} - 60P_{60}) +
-\tfrac{3}{2} q f_1 f_3 f_5 f_{15} + q^2 f_2 f_6 f_{10} f_{30} + 6q^4 f_4 f_{12} f_{20} f_{60}.
-$$
-
-Source: K. R. Vasuki and P. Nagendra, *On Certain Quaternary Quadratic Forms*, INTEGERS 25
-(2025), Article A24, Lemma 4.6. -/
-public theorem_wanted phi_mul_phi_three_mul_phi_five_mul_phi_fifteen_eisenstein
-    (q : ℂ) (hq : ‖q‖ < 1) :
-    φ q * φ (q ^ 3) * φ (q ^ 5) * φ (q ^ 15) =
-      -(1 / 48) * (𝐏 q - 2 * 𝐏 (q ^ 2) + 3 * 𝐏 (q ^ 3) + 4 * 𝐏 (q ^ 4) - 5 * 𝐏 (q ^ 5)
-          - 6 * 𝐏 (q ^ 6) + 10 * 𝐏 (q ^ 10) + 12 * 𝐏 (q ^ 12) - 15 * 𝐏 (q ^ 15)
-          - 20 * 𝐏 (q ^ 20) + 30 * 𝐏 (q ^ 30) - 60 * 𝐏 (q ^ 60))
-        + 3 / 2 * q * 𝔣 q * 𝔣 (q ^ 3) * 𝔣 (q ^ 5) * 𝔣 (q ^ 15)
-        + q ^ 2 * 𝔣 (q ^ 2) * 𝔣 (q ^ 6) * 𝔣 (q ^ 10) * 𝔣 (q ^ 30)
-        + 6 * q ^ 4 * 𝔣 (q ^ 4) * 𝔣 (q ^ 12) * 𝔣 (q ^ 20) * 𝔣 (q ^ 60)
 
 end
 

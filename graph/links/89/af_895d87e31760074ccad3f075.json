@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/unitization/matrix-fst-matrix-unitization-map.md"}], "id": "af_895d87e31760074ccad3f075", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.matrixFst_matrixUnitizationMap"}}]}

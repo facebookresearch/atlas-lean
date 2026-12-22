@@ -221,11 +221,6 @@ theorem IsCensoringHorizon.unique {pC : PMF (Fin k)} {h h' : Fin k} (hh : IsCens
 theorem measurable_censoredObsMap : Measurable (censoredObsMap (k := k)) :=
   measurable_of_countable _
 
-/-- The mass of a set of observations is the mass of its preimage. -/
-theorem censoredObsLaw_apply (μ : Measure (Fin k × Fin k)) (s : Set (Fin k × Bool)) :
-    censoredObsLaw μ s = μ (censoredObsMap ⁻¹' s) :=
-  Measure.map_apply measurable_censoredObsMap (Set.toFinite s).measurableSet
-
 /-- An observed event at `j` means `T = j ≤ C`. -/
 theorem censoredObsMap_preimage_true (j : Fin k) :
     censoredObsMap ⁻¹' {(j, true)} = ({j} : Set (Fin k)) ×ˢ {c | j ≤ c} := by
@@ -250,26 +245,29 @@ theorem censoredObsMap_preimage_false (j : Fin k) :
 /-- The observed event mass of `Censoring` is a mass of the observed-data law. -/
 theorem obsEventMass_eq_censoredObsLaw (μ : Measure (Fin k × Fin k)) (j : Fin k) :
     obsEventMass μ j = (censoredObsLaw μ).real {(j, true)} := by
-  rw [obsEventMass, measureReal_def, measureReal_def, censoredObsLaw_apply,
-    censoredObsMap_preimage_true,
-    obsEvent_set_eq]
+  rw [obsEventMass, measureReal_def, measureReal_def, censoredObsLaw,
+    Measure.map_apply measurable_censoredObsMap (Set.toFinite _).measurableSet,
+    censoredObsMap_preimage_true, obsEvent_set_eq]
 
 /-- The observed at-risk mass of `Censoring` is a mass of the observed-data law. -/
 theorem obsAtRiskMass_eq_censoredObsLaw (μ : Measure (Fin k × Fin k)) (j : Fin k) :
     obsAtRiskMass μ j = (censoredObsLaw μ).real {x | j ≤ x.1} := by
-  rw [obsAtRiskMass, measureReal_def, measureReal_def, censoredObsLaw_apply]
+  rw [obsAtRiskMass, measureReal_def, measureReal_def, censoredObsLaw,
+    Measure.map_apply measurable_censoredObsMap (Set.toFinite _).measurableSet]
   rfl
 
 /-- Observed events under independent censoring: `P(X = j, δ = 1) = P(T = j) P(C ≥ j)`. -/
 theorem censoredObsLaw_indepLaw_true (pT pC : PMF (Fin k)) (j : Fin k) :
     censoredObsLaw (indepLaw pT pC) {(j, true)} = pT j * pC.toMeasure {c | j ≤ c} := by
-  rw [censoredObsLaw_apply, censoredObsMap_preimage_true, indepLaw, Measure.prod_prod,
+  rw [censoredObsLaw, Measure.map_apply measurable_censoredObsMap (Set.toFinite _).measurableSet,
+    censoredObsMap_preimage_true, indepLaw, Measure.prod_prod,
     pT.toMeasure_apply_singleton j (measurableSet_singleton j)]
 
 /-- Observed censorings under independent censoring: `P(X = j, δ = 0) = P(T > j) P(C = j)`. -/
 theorem censoredObsLaw_indepLaw_false (pT pC : PMF (Fin k)) (j : Fin k) :
     censoredObsLaw (indepLaw pT pC) {(j, false)} = pT.toMeasure {t | j < t} * pC j := by
-  rw [censoredObsLaw_apply, censoredObsMap_preimage_false, indepLaw, Measure.prod_prod,
+  rw [censoredObsLaw, Measure.map_apply measurable_censoredObsMap (Set.toFinite _).measurableSet,
+    censoredObsMap_preimage_false, indepLaw, Measure.prod_prod,
     pC.toMeasure_apply_singleton j (measurableSet_singleton j)]
 
 /-- Beyond the censoring horizon nobody is under observation: `P(C ≥ j) = 0` for `j > h`. -/

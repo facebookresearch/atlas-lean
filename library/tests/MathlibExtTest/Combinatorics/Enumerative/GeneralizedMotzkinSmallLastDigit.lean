@@ -43,7 +43,7 @@ example : 2 * generalizedMotzkin 1 1 12 ≡ 2 [ZMOD 5] := by
   have hM : generalizedMotzkin 1 1 2 = 2 :=
     congrArg (fun values : List ℤ => values[2]!) generalizedMotzkin_one_one_values
   have h := generalizedMotzkin_digit_below_prime_minus_two 1 1 5 2 2 12
-    (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide)
   rw [hT, hM] at h
   exact h.trans (by decide)
 
@@ -54,7 +54,7 @@ example : 2 * generalizedMotzkin 1 1 0 ≡ 2 [ZMOD 5] := by
   have hM : generalizedMotzkin 1 1 0 = 1 :=
     congrArg (fun values : List ℤ => values[0]!) generalizedMotzkin_one_one_values
   have h := generalizedMotzkin_digit_below_prime_minus_two 1 1 5 0 0 0
-    (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide)
   rw [hT] at h
   nth_rw 2 [hM] at h
   exact h

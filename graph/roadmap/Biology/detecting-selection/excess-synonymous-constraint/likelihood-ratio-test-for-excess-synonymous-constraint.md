@@ -27,7 +27,7 @@ of windows tested.
 - [Codon as a triple of nucleotides](../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/codon.md)
 - [Codons differing at exactly one position](../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/is-single-change.md)
 - [Site likelihood of a phylogenetic tree](../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood.md)
-- [Chi-square distribution](../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md)
+- [Chi-square distribution](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md)
 - [HKY85 rate matrix](../../phylogenetics/substitution-models/time-reversible-nucleotide-substitution-models/hky-rate.md)
 - [Muse–Gaut codon rate matrix](mg94-rate.md)
 - [F3x4 codon frequencies](f3x4-freq.md)
@@ -56,4 +56,4 @@ and Figure 1B place in the global fit on the full alignment.
 - R. S. Sealfon, M. F. Lin, I. Jungreis, M. Y. Wolf, M. Kellis, P. C. Sabeti, "FRESCo: finding
   regions of excess synonymous constraint in diverse viruses", Genome Biology 16 (2015) 38,
   <https://doi.org/10.1186/s13059-015-0603-7> (PMC4376164): Results, Figures 1B and 2C,
-  Materials and methods, and Additional file 8 (description of the codon model).
+  Materials and methods, and Additional file 8 (description of the codon model) (not read; unverified).

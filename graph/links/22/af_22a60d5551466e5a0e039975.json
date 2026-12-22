@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/dyadic-truncation-of-finite-distributions/two-pow-dyadic-precision-le.md"}], "id": "af_22a60d5551466e5a0e039975", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DyadicTruncation.two_pow_dyadicPrecision_le"}}]}

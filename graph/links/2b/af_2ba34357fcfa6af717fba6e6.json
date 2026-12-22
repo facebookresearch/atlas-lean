@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/critical-point-of-the-random-cluster-model/zhang-s-argument-with-harris-inequality/zih-center-shift.md"}], "id": "af_2ba34357fcfa6af717fba6e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.zih_centerShift"}}]}

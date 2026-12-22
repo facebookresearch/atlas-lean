@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/combinatorial-nullstellensatz/exists-ne-common-zero.md"}], "id": "af_5f5b13bb8b0ff50482f0cd87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.CombinatorialNullstellensatz.exists_ne_common_zero"}}]}

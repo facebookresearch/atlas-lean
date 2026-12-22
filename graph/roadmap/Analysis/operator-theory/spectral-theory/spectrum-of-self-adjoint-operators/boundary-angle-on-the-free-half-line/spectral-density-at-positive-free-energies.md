@@ -29,4 +29,4 @@ Attach the Stieltjes inversion for the weighted-integrable, not necessarily fini
 
 ## Related topics
 
-- [Stieltjes inversion formula](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-perron-inversion-and-weak-convergence.md): the linked inversion formula assumes a finite measure; it is not the general inversion theorem for this half-line spectral measure.
+- [Stieltjes inversion formula](../../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-perron-inversion-and-weak-convergence.md): the linked inversion formula assumes a finite measure; it is not the general inversion theorem for this half-line spectral measure.

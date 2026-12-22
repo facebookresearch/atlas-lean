@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/grade-involution-hom-to-alg-hom.md"}], "id": "af_9e3a68b95ec607019c736c59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GradedAlgebra.gradeInvolutionHom_toAlgHom"}}]}

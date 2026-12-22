@@ -26,7 +26,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
-# The inverse theorem for the extremal restricted signed sumset of positive integers
+# Inverse theorems for extremal restricted signed sumsets of nonnegative integers
 
 Let $4 \le h \le k - 1$ and let $A = \{a_1 < \dots < a_k\}$ be positive integers with
 $|h^{\wedge}_{\pm} A| = 2hk - h^2 + 1$. Write $A_{h+1} = \{a_1, \dots, a_{h+1}\}$ and
@@ -54,6 +54,13 @@ that copy. Those are counted by a second induction: below the copy lie the sums 
 previous step shifted down by $p$, and two more, either both in the last window of width $2e$
 or one there and one below it.
 
+When the least element is zero, the threshold for the first $h+1$ terms changes from
+$(h+1)^2$ to $h(h+1)+1$. The same union and gap arguments apply. In the short case
+$k=h+1$, a positive tail $c,c+e,\dots$ of step $e>0$ with $c\ne e$ gives at least
+eight distinct restricted signed sums of two elements already on $\{0,c,c+e\}$.
+Each extension from $n$ to $n+1$ for $n\ge 2$ adds at least $2n+2$ to the count,
+ruling out equality.
+
 ## References
 
 * Mohan, Raj Kumar Mistri, and Ram Krishna Pandey, *Some Direct and Inverse Problems for the
@@ -78,6 +85,15 @@ Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Pr
 Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, notation `A'`. -/
 public def tailFinset {k : ℕ} (a : Fin k → ℤ) : Finset ℤ :=
   (Finset.univ.filter fun i : Fin k => 0 < (i : ℕ)).image a
+
+/-- **Zero-based integer interval.** For a natural number $k$, the integer interval $[0, k-1]$ is
+the set $\{0, 1, \dots, k-1\}$ of integers $i$ with $0 \le i < k$; it is empty when $k = 0$.
+
+Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
+Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, interval
+notation (not read; unverified). -/
+public def zeroInterval (k : ℕ) : Finset ℤ :=
+  (Finset.range k).image (fun i : ℕ => (i : ℤ))
 
 end
 
@@ -198,15 +214,15 @@ private theorem apF_notMem_apT (hac : a < c) (he : 0 < e) (n : ℕ) : apF c e n 
 private theorem card_apT (hac : a < c) (he : 0 < e) (n : ℕ) : (apT a c e n).card = n + 1 := by
   rw [apT, Finset.card_insert_of_notMem (a_notMem_apP hac he n), card_apP he]
 
-private theorem sum_nonneg_of_subset_apT (ha : 0 < a) (hac : a < c) (he : 0 < e) {n : ℕ}
+private theorem sum_nonneg_of_subset_apT (ha : 0 ≤ a) (hac : a < c) (he : 0 < e) {n : ℕ}
     {S : Finset ℤ} (hS : S ⊆ apT a c e n) : 0 ≤ ∑ y ∈ S, y :=
   Finset.sum_nonneg fun y hy => by
     rcases Finset.mem_insert.mp (hS hy) with rfl | h
-    · exact ha.le
+    · exact ha
     · exact (hac.trans_le (ge_of_mem_apP he h)).le |> fun h' => by linarith
 
 /-- A nonempty subset of the progression sums to at least `c`. -/
-private theorem sum_ge_of_nonempty_subset_apP (ha : 0 < a) (hac : a < c) (he : 0 < e) {n : ℕ}
+private theorem sum_ge_of_nonempty_subset_apP (ha : 0 ≤ a) (hac : a < c) (he : 0 < e) {n : ℕ}
     {S : Finset ℤ} (hS : S ⊆ apP c e n) (hne : S.Nonempty) : c ≤ ∑ y ∈ S, y := by
   obtain ⟨y, hy⟩ := hne
   have hpos : ∀ z ∈ S, 0 ≤ z := fun z hz => by
@@ -216,7 +232,7 @@ private theorem sum_ge_of_nonempty_subset_apP (ha : 0 < a) (hac : a < c) (he : 0
 
 /-- Every element of the `n`-fold restricted signed sumset of the `(n+1)`-element set
 `apT a c e n` is at least `-apS c e n`. -/
-private theorem ge_neg_apS_of_mem (ha : 0 < a) (hac : a < c) (he : 0 < e) {n : ℕ} {z : ℤ}
+private theorem ge_neg_apS_of_mem (ha : 0 ≤ a) (hac : a < c) (he : 0 < e) {n : ℕ} {z : ℤ}
     (hz : z ∈ restrictedSignedSumset n (apT a c e n)) : -apS c e n ≤ z := by
   obtain ⟨B, hBA, hB, N, hNB, rfl⟩ := support_of_mem_rss hz
   have hN : ∑ y ∈ N, y ≤ ∑ y ∈ B, y :=
@@ -480,7 +496,7 @@ private theorem new2_mem (hac : a < c) (he : 0 < e) (n : ℕ) :
 
 /-- When `c - a ≥ (2n+1) e`, the element `a - apS (n+1)` is not in the shifted copy
 `h^∧_± apT (n+1) - apF (n+1)`. -/
-private theorem new2_notMem_shift (ha : 0 < a) (hac : a < c) (he : 0 < e) {n : ℕ}
+private theorem new2_notMem_shift (ha : 0 ≤ a) (hac : a < c) (he : 0 < e) {n : ℕ}
     (hn : 1 ≤ n) (hreg : (2 * (n : ℤ) + 1) * e ≤ c - a) {x : ℤ}
     (hx : x ∈ restrictedSignedSumset (n + 1) (apT a c e (n + 1))) :
     x - apF c e (n + 1) ≠ a - apS c e (n + 1) := by
@@ -516,8 +532,8 @@ private theorem new2_notMem_shift (ha : 0 < a) (hac : a < c) (he : 0 < e) {n : �
     obtain ⟨t, ht0, hta, hsumN⟩ : ∃ t : ℤ, 0 ≤ t ∧ t ≤ a ∧
         ∑ y ∈ N, y = t + ∑ y ∈ N.erase a, y := by
       by_cases haN : a ∈ N
-      · exact ⟨a, ha.le, le_rfl, (Finset.add_sum_erase N _ haN).symm⟩
-      · exact ⟨0, le_rfl, ha.le, by rw [zero_add, Finset.erase_eq_of_notMem haN]⟩
+      · exact ⟨a, ha, le_rfl, (Finset.add_sum_erase N _ haN).symm⟩
+      · exact ⟨0, le_rfl, ha, by rw [zero_add, Finset.erase_eq_of_notMem haN]⟩
     have hsumD : ∑ y ∈ (B.erase a) \ (N.erase a), y + ∑ y ∈ N.erase a, y =
         ∑ y ∈ B.erase a, y := Finset.sum_sdiff hN'B'
     by_cases hD : ((B.erase a) \ (N.erase a)).Nonempty
@@ -544,7 +560,7 @@ private theorem new2_notMem_shift (ha : 0 < a) (hac : a < c) (he : 0 < e) {n : �
       linarith
 
 /-- The low part grows by at least two from one step to the next. -/
-private theorem card_lowPart_succ (ha : 0 < a) (hac : a < c) (he : 0 < e) {n : ℕ} (hn : 2 ≤ n) :
+private theorem card_lowPart_succ (ha : 0 ≤ a) (hac : a < c) (he : 0 < e) {n : ℕ} (hn : 2 ≤ n) :
     (lowPart a c e n).card + 2 ≤ (lowPart a c e (n + 1)).card := by
   set I := (lowPart a c e n).image (fun x => x - apF c e (n + 1)) with hI
   have hIcard : I.card = (lowPart a c e n).card :=
@@ -620,12 +636,11 @@ private theorem card_lowPart (ha : 0 < a) (hac : a < c) (he : 0 < e) {n : ℕ} (
     2 * n + 3 ≤ (lowPart a c e n).card := by
   induction n, hn using Nat.le_induction with
   | base => exact card_lowPart_two hac he ha
-  | succ n hn ih => have := card_lowPart_succ ha hac he hn; omega
+  | succ n hn ih => have := card_lowPart_succ ha.le hac he hn; omega
 
 /-- The sumset of `apT (n+1)` contains the copy shifted by `apF n` and the low part. -/
-private theorem card_rss_apT_succ (ha : 0 < a) (hac : a < c) (he : 0 < e) {n : ℕ}
-    (hn : 2 ≤ n) :
-    (restrictedSignedSumset n (apT a c e n)).card + (2 * n + 3) ≤
+private theorem card_rss_apT_succ (ha : 0 ≤ a) (hac : a < c) (he : 0 < e) {n : ℕ} :
+    (restrictedSignedSumset n (apT a c e n)).card + (lowPart a c e n).card ≤
       (restrictedSignedSumset (n + 1) (apT a c e (n + 1))).card := by
   set C := (restrictedSignedSumset n (apT a c e n)).image (fun x => x + apF c e n)
   have hCcard : C.card = (restrictedSignedSumset n (apT a c e n)).card :=
@@ -646,8 +661,7 @@ private theorem card_rss_apT_succ (ha : 0 < a) (hac : a < c) (he : 0 < e) {n : �
     Finset.union_subset hCsub (Finset.filter_subset _ _)
   have hc := Finset.card_le_card hsub
   rw [Finset.card_union_of_disjoint hdisj, hCcard] at hc
-  have := card_lowPart ha hac he hn
-  omega
+  exact hc
 
 /-- The five-element case from Theorem 10. -/
 private theorem card_rss_apT_four (ha : 0 < a) (hac : a < c) (he : 0 < e) :
@@ -707,11 +721,85 @@ private theorem card_rss_apT_ge (ha : 0 < a) (hac : a < c) (he : 0 < e) {n : ℕ
   induction n, hn using Nat.le_induction with
   | base => simpa using card_rss_apT_four ha hac he
   | succ n hn ih =>
-    have hstep := card_rss_apT_succ ha hac he (show 2 ≤ n by omega)
+    have hstep := card_rss_apT_succ ha.le hac he (n := n)
+    have hlow := card_lowPart ha hac he (show 2 ≤ n by omega)
     obtain ⟨ih1, ih2⟩ := ih
     refine ⟨by nlinarith, fun heq => ih2 ?_⟩
     have : (restrictedSignedSumset n (apT a c e n)).card ≤ (n + 1) ^ 2 := by nlinarith
     omega
+
+/-! ### A zero followed by a progression
+
+For positive `c` and `e` with `c ≠ e`, the two-fold sumset has at least eight elements.
+The low part starts at six or more, so the strict surplus over `n(n+1)+1` persists. -/
+
+private theorem six_le {S : Finset ℤ} {x₀ x₁ x₂ x₃ x₄ x₅ : ℤ} (h₀ : x₀ ∈ S)
+    (h₁ : x₁ ∈ S) (h₂ : x₂ ∈ S)
+    (h₃ : x₃ ∈ S) (h₄ : x₄ ∈ S)
+    (h₅ : x₅ ∈ S) (hd : [x₀, x₁, x₂, x₃, x₄, x₅].Nodup) :
+    6 ≤ S.card := by
+  refine card_ge_of_list hd fun x hx => ?_
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
+
+private theorem card_lowPart_zero_two (hc : 0 < c) (he : 0 < e) (hne : c ≠ e) :
+    6 ≤ (lowPart 0 c e 2).card := by
+  have r0 := lowPart_two_mem hc he ![0, -1, -1, -1] (by decide) (by decide) (by simp; omega)
+  have r1 := lowPart_two_mem hc he ![1, 0, -1, -1] (by decide) (by decide) (by simp; omega)
+  have r2 := lowPart_two_mem hc he ![1, -1, 0, -1] (by decide) (by decide) (by simp; omega)
+  have r3 := lowPart_two_mem hc he ![1, -1, -1, 0] (by decide) (by decide) (by simp; omega)
+  have r4 := lowPart_two_mem hc he ![0, 1, -1, -1] (by decide) (by decide) (by simp; omega)
+  have r5 := lowPart_two_mem hc he ![0, -1, 1, -1] (by decide) (by decide) (by simp; omega)
+  -- The fourth and fifth witnesses coincide exactly when `c = 2e`.
+  by_cases h : c = 2 * e
+  · have r := lowPart_two_mem hc he ![1, 1, 0, -1] (by decide) (by decide) (by simp; omega)
+    refine six_le r0 r1 r2 r3 r r5 ?_
+    simp [List.nodup_cons]; omega
+  · refine six_le r0 r1 r2 r3 r4 r5 ?_
+    simp [List.nodup_cons]; omega
+
+private theorem card_rss_zero_two (hc : 0 < c) (he : 0 < e) (hne : c ≠ e) :
+    8 ≤ (restrictedSignedSumset 2 (apT 0 c e 2)).card := by
+  have hmono : StrictMono ![0, c, c + e] := by
+    refine Fin.strictMono_iff_lt_succ.mpr fun i => ?_
+    fin_cases i <;> simp <;> omega
+  have hset : orderedFinset ![0, c, c + e] = apT 0 c e 2 := by
+    ext x
+    rw [apT, apP_succ, apP_succ]
+    simp [orderedFinset, Fin.exists_fin_succ, apP, apF]
+    grind
+  have mem (u : Fin 3 → ℤ) (hu : ∀ i, u i = -1 ∨ u i = 0 ∨ u i = 1)
+      (hcount : ∑ i, |u i| = 2) : u 1 * c + u 2 * (c + e) ∈
+        restrictedSignedSumset 2 (apT 0 c e 2) := by
+    rw [← hset]
+    simpa [Fin.sum_univ_three] using
+      mem_restrictedSignedSumset_of_fin_coefficients hmono.injective u hu hcount
+  have r0 := mem ![1, 1, 0] (by decide) (by decide)
+  have r1 := mem ![1, 0, 1] (by decide) (by decide)
+  have r2 := mem ![0, -1, 1] (by decide) (by decide)
+  have r3 := mem ![0, 1, 1] (by decide) (by decide)
+  simp at r0 r1 r2 r3
+  refine card_restrictedSignedSumset_ge_twice_length (xs := [c, c + e, e, c + (c + e)]) ?_ ?_ ?_
+  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
+      List.nodup_nil, and_true, not_false_eq_true]
+    omega
+  · intro x hx; simp at hx; omega
+  · intro x hx
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+    rcases hx with rfl | rfl | rfl | rfl <;> assumption
+
+private theorem card_rss_zero_strict (hc : 0 < c) (he : 0 < e) (hne : c ≠ e)
+    {n : ℕ} (hn : 2 ≤ n) :
+    n * (n + 1) + 1 < (restrictedSignedSumset n (apT 0 c e n)).card := by
+  have low (m : ℕ) (hm : 2 ≤ m) : 2 * m + 2 ≤ (lowPart 0 c e m).card := by
+    induction m, hm using Nat.le_induction with
+    | base => exact card_lowPart_zero_two hc he hne
+    | succ m hm ih => have := card_lowPart_succ le_rfl hc he hm; omega
+  induction n, hn using Nat.le_induction with
+  | base => exact card_rss_zero_two hc he hne
+  | succ n hn ih =>
+    have := card_rss_apT_succ le_rfl hc he (n := n)
+    nlinarith [low n hn]
 
 end
 
@@ -802,7 +890,7 @@ variable {h : ℕ}
 
 /-- Every element of `h^∧_± A_{h+1}` is its maximum `∑ A_{h+1} - a₀` or at most
 `∑ A_{h+1} - a₁`. -/
-private theorem rss_initial_cases (ha : StrictMono a) (hpos : ∀ i, 0 < a i) (hk : h + 1 ≤ k)
+private theorem rss_initial_cases (ha : StrictMono a) (hpos : ∀ i, 0 ≤ a i) (hk : h + 1 ≤ k)
     (h1 : 1 ≤ h) {z : ℤ} (hz : z ∈ restrictedSignedSumset h (initialSegment a (h + 1))) :
     z = ∑ y ∈ initialSegment a (h + 1), y - a ⟨0, by omega⟩ ∨
       z ≤ ∑ y ∈ initialSegment a (h + 1), y - a ⟨1, by omega⟩ := by
@@ -818,7 +906,7 @@ private theorem rss_initial_cases (ha : StrictMono a) (hpos : ∀ i, 0 < a i) (h
   have hsumB : ∑ y ∈ B, y + w = ∑ y ∈ I, y := by
     have h1 := Finset.sum_sdiff hBI (f := fun y => y)
     rw [hw, Finset.sum_singleton] at h1; linarith
-  have hpos' : ∀ y ∈ I, 0 < y := fun y hy => by
+  have hpos' : ∀ y ∈ I, 0 ≤ y := fun y hy => by
     obtain ⟨i, -, rfl⟩ := mem_initialSegment'.mp hy; exact hpos i
   have hge1 : ∀ y ∈ I, y ≠ a ⟨0, by omega⟩ → a ⟨1, by omega⟩ ≤ y := by
     intro y hy hy0
@@ -826,9 +914,11 @@ private theorem rss_initial_cases (ha : StrictMono a) (hpos : ∀ i, 0 < a i) (h
     have : (i : ℕ) ≠ 0 := fun h0 => hy0 (congrArg a (Fin.ext h0))
     exact ha.monotone (show (⟨1, by omega⟩ : Fin k) ≤ i from by
       change 1 ≤ (i : ℕ); omega)
-  have hN0 : 0 ≤ ∑ y ∈ N, y := Finset.sum_nonneg fun y hy => (hpos' y (hBI (hNB hy))).le
+  have hN0 : 0 ≤ ∑ y ∈ N, y := Finset.sum_nonneg fun y hy => hpos' y (hBI (hNB hy))
   have ha01 : 0 < a ⟨0, by omega⟩ + a ⟨1, by omega⟩ := by
-    have := hpos ⟨0, by omega⟩; have := hpos ⟨1, by omega⟩; linarith
+    have := hpos ⟨0, by omega⟩
+    have := ha (show (⟨0, by omega⟩ : Fin k) < ⟨1, by omega⟩ from Nat.zero_lt_one)
+    linarith
   by_cases hw0 : w = a ⟨0, by omega⟩
   · by_cases hN : N = ∅
     · left; subst hN; simp; linarith
@@ -838,7 +928,7 @@ private theorem rss_initial_cases (ha : StrictMono a) (hpos : ∀ i, 0 < a i) (h
         intro h; rw [h, ← hw0] at hy; exact hwB (hNB hy)
       have hy1 := hge1 y (hBI (hNB hy)) hyne
       have hyN : y ≤ ∑ y ∈ N, y :=
-        Finset.single_le_sum (fun x hx => (hpos' x (hBI (hNB hx))).le) hy
+        Finset.single_le_sum (fun x hx => hpos' x (hBI (hNB hx))) hy
       linarith
   · right
     have := hge1 w hwI hw0
@@ -920,15 +1010,13 @@ private theorem union_subset_rss (k h : ℕ) (a : Fin k → ℤ) :
   · exact rss_mono (initial_subset k a _)
   · exact rs_subset_rss.trans (rss_mono (tail_subset k a))
 
-/-- The chain of inequalities in the paper's proof of Theorem 5. If
-`|h^∧_± A_{h+1}| ≥ (h+1)^2` and `|h^∧_± A| = 2hk - h^2 + 1`, then `h^∧_± A` is the union and
-`|h^∧ A'| = h(k-1) - h^2 + 1`. -/
-private theorem union_eq_of_card (ha : StrictMono a) (hpos : ∀ i, 0 < a i) (hh : 1 ≤ h)
-    (hk : h + 2 ≤ k)
+/-- If the total cardinality equals a lower bound `m` for the initial segment plus
+`2h(k-1-h)`, the union fills the signed sumset and the tail attains its lower bound. -/
+private theorem union_eq_of_card (ha : StrictMono a) (hpos : ∀ i, 0 ≤ a i) (hh : 1 ≤ h)
+    (hk : h + 2 ≤ k) {m : ℤ}
     (heq : ((restrictedSignedSumset h (orderedFinset a)).card : ℤ) =
-      2 * (h : ℤ) * k - (h : ℤ) ^ 2 + 1)
-    (hX : ((h + 1 : ℕ) : ℤ) ^ 2 ≤
-      ((restrictedSignedSumset h (initialSegment a (h + 1))).card : ℤ)) :
+      m + 2 * (h : ℤ) * (k - 1 - (h : ℤ)))
+    (hX : m ≤ ((restrictedSignedSumset h (initialSegment a (h + 1))).card : ℤ)) :
     restrictedSignedSumset h (orderedFinset a) =
         restrictedSumset h ((tailFinset a).image (-·)) ∪
           restrictedSignedSumset h (initialSegment a (h + 1)) ∪
@@ -943,7 +1031,8 @@ private theorem union_eq_of_card (ha : StrictMono a) (hpos : ∀ i, 0 < a i) (hh
   have hTne : (tailFinset a).Nonempty := by
     rw [← Finset.card_pos, hTcard]; omega
   have hpos' : ∀ y ∈ tailFinset a, 0 < y := fun y hy => by
-    obtain ⟨i, -, rfl⟩ := mem_tailFinset'.mp hy; exact hpos i
+    obtain ⟨i, hi, rfl⟩ := mem_tailFinset'.mp hy
+    exact lt_of_le_of_lt (hpos ⟨0, by omega⟩) (ha hi)
   have hYpos : ∀ z ∈ Y, 0 < z := by
     intro z hz
     obtain ⟨B, hBT, hB, rfl⟩ := support_of_mem_rs hz
@@ -996,8 +1085,6 @@ private theorem union_eq_of_card (ha : StrictMono a) (hpos : ∀ i, 0 < a i) (hh
   have hUcard := Finset.card_le_card hU
   have hk1 : ((k - 1 : ℕ) : ℤ) = (k : ℤ) - 1 := by omega
   rw [hk1] at hYlb hZlb
-  have hXc : ((h + 1 : ℕ) : ℤ) ^ 2 = (h : ℤ) ^ 2 + 2 * h + 1 := by push_cast; ring
-  rw [hXc] at hX
   have hcZXY : ((Z ∪ X ∪ Y).card : ℤ) + 1 ≥ ((Z ∪ X).card : ℤ) + Y.card := by
     have : ((Z ∪ X ∪ Y).card : ℤ) + ((Z ∪ X) ∩ Y).card = ((Z ∪ X).card : ℤ) + Y.card := by
       exact_mod_cast hc2
@@ -1017,7 +1104,7 @@ private theorem union_eq_of_card (ha : StrictMono a) (hpos : ∀ i, 0 < a i) (hh
 
 /-- The element `a₀ + a₂ + ⋯ + a_{h-1} + a_{h+1}` forces `a_{h+1} - a_h = a₁ - a₀` when
 `h^∧_± A` is the union. -/
-private theorem gap_eq_of_union (ha : StrictMono a) (hpos : ∀ i, 0 < a i) (hh : 2 ≤ h)
+private theorem gap_eq_of_union (ha : StrictMono a) (hpos : ∀ i, 0 ≤ a i) (hh : 2 ≤ h)
     (hk : h + 2 ≤ k)
     (hU : restrictedSignedSumset h (orderedFinset a) ⊆
       restrictedSumset h ((tailFinset a).image (-·)) ∪
@@ -1054,8 +1141,8 @@ private theorem gap_eq_of_union (ha : StrictMono a) (hpos : ∀ i, 0 < a i) (hh 
       Finset.sum_erase_eq_sub h1I]
     ring
   simp only [Finset.sum_empty, mul_zero, sub_zero] at hxmem
-  have hxpos : 0 < ∑ y ∈ B, y := by
-    refine Finset.sum_pos (fun y hy => ?_) (Finset.card_pos.mp (by rw [hBcard]; omega))
+  have hxpos : 0 ≤ ∑ y ∈ B, y := by
+    refine Finset.sum_nonneg fun y hy => ?_
     obtain ⟨i, rfl⟩ := mem_orderedFinset'.mp (hBsub hy)
     exact hpos i
   have h10 : a ⟨0, by omega⟩ < a ⟨1, by omega⟩ := ha (show (⟨0, by omega⟩ : Fin k) <
@@ -1068,8 +1155,8 @@ private theorem gap_eq_of_union (ha : StrictMono a) (hpos : ∀ i, 0 < a i) (hh 
       have : ∑ y ∈ B', y < 0 := by
         refine Finset.sum_neg (fun y hy => ?_) (Finset.card_pos.mp (by rw [hB']; omega))
         obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp (hB'T hy)
-        obtain ⟨i, -, rfl⟩ := mem_tailFinset'.mp hx
-        have := hpos i; linarith
+        obtain ⟨i, hi, rfl⟩ := mem_tailFinset'.mp hx
+        exact neg_neg_of_pos (lt_of_le_of_lt (hpos ⟨0, by omega⟩) (ha hi))
       linarith
     · rcases rss_initial_cases ha hpos (by omega) (by omega) hX with h1 | h1
       · linarith
@@ -1164,11 +1251,14 @@ end
 
 /-! ### The case `k = h + 1` -/
 
+private def prefixBound (h : ℕ) (x : ℤ) : ℤ :=
+  if x = 0 then (h : ℤ) * (h + 1) + 1 else ((h + 1 : ℕ) : ℤ) ^ 2
+
 /-- Under (d) or (e) with `k = h + 1`, the point-and-progression theorem applies. -/
 private theorem ap_of_tail_ap_eq_succ {h k : ℕ} (hh : 4 ≤ h) (hkh : k = h + 1) {a : Fin k → ℤ}
-    (ha : StrictMono a) (hpos : ∀ i, 0 < a i)
+    (ha : StrictMono a) (hpos : ∀ i, 0 ≤ a i)
     (heq : ((restrictedSignedSumset h (orderedFinset a)).card : ℤ) =
-      2 * (h : ℤ) * k - (h : ℤ) ^ 2 + 1)
+      prefixBound h (a ⟨0, by omega⟩) + 2 * (h : ℤ) * (k - 1 - (h : ℤ)))
     {b d : ℤ} (hd : 0 < d) (hS : (tailFinset a : Set ℤ).IsAPOfLengthWith (k - 1) b d) :
     ∃ d, IsIndexedAP a d := by
   subst hkh
@@ -1192,64 +1282,51 @@ private theorem ap_of_tail_ap_eq_succ {h k : ℕ} (hh : 4 ≤ h) (hkh : k = h + 
     · rintro (rfl | ⟨j, hj, rfl⟩)
       · exact ⟨_, rfl⟩
       · exact ⟨⟨j + 1, by omega⟩, hf j (by omega)⟩
-  have hcard : (restrictedSignedSumset h
-      (insert (a ⟨0, by omega⟩) ((Finset.range h).image fun j : ℕ => b + j * d))).card =
-        (h + 1) ^ 2 := by
-    rw [← hset]
-    have : ((restrictedSignedSumset h (orderedFinset a)).card : ℤ) = ((h + 1) ^ 2 : ℕ) := by
-      rw [heq]; push_cast; ring
-    exact_mod_cast this
-  obtain ⟨hb3, hd2⟩ := (card_rss_apT_ge (hpos _) hab hd hh).2 hcard
+  change orderedFinset a = apT (a ⟨0, by omega⟩) b d h at hset
+  rw [hset] at heq
+  have hcard : ((restrictedSignedSumset h (apT (a ⟨0, by omega⟩) b d h)).card : ℤ) =
+      prefixBound h (a ⟨0, by omega⟩) := by
+    rw [heq]; push_cast; ring
+  have hfirst : b = a ⟨0, by omega⟩ + d := by
+    rcases (hpos ⟨0, by omega⟩).eq_or_lt with hz | hp
+    · rw [← hz] at hab hcard ⊢
+      simp only [prefixBound, ite_true, zero_add] at hcard ⊢
+      by_contra hne
+      have hlt := card_rss_zero_strict hab hd hne (show 2 ≤ h by omega)
+      have he : (restrictedSignedSumset h (apT 0 b d h)).card = h * (h + 1) + 1 := by
+        exact_mod_cast hcard
+      exact hlt.ne he.symm
+    · simp only [prefixBound, ite_eq_right hp.ne'] at hcard
+      obtain ⟨hb3, hd2⟩ := (card_rss_apT_ge hp hab hd hh).2 (by exact_mod_cast hcard)
+      linarith
   refine ⟨d, isIndexedAP_of_formula hd (by omega) fun n hn => ?_⟩
   rcases n with _ | n
   · simp
-  · rw [hf n hn, hb3, hd2]; push_cast; ring
+  · rw [hf n hn, hfirst]; push_cast; ring
 
-/-- **Inverse theorem for the extremal restricted signed sumset of positive integers.** Let $h$
-and $k$ be natural numbers with $4 \le h \le k - 1$, and let
-$A = \{a_1 < a_2 < \cdots < a_k\}$ be a set of $k$ positive integers. Write
-$A_{h+1} = \{a_1, \dots, a_{h+1}\}$, $A' = \{a_2, \dots, a_k\}$ and $-A' = \{-x : x \in A'\}$.
-Suppose that the restricted signed sumset $h^{\wedge}_{\pm} A$ has exactly $2hk - h^2 + 1$
-elements and that at least one of the following holds:
-(a) there is $d > 0$ with $a_{i+1} = a_i + d$ for all $1 \le i < k$;
-(b) $A_{h+1} = \{b + nd : 0 \le n \le h\}$ for some integers $b$ and $d > 0$;
-(c) $h^{\wedge}_{\pm} A_{h+1}$ has at least $(h+1)^2$ elements and $4 \le h \le k - 3$;
-(d) $h^{\wedge}_{\pm} A = h^{\wedge}(-A') \cup h^{\wedge}_{\pm} A_{h+1} \cup h^{\wedge} A'$, where
-$h^{\wedge}$ is the restricted sumset, and $A' = \{b + nd : 0 \le n < k - 1\}$ for some
-integers $b$ and $d > 0$;
-(e) $h^{\wedge}_{\pm} A_{h+1}$ has at least $(h+1)^2$ elements and
-$A' = \{b + nd : 0 \le n < k - 1\}$ for some integers $b$ and $d > 0$.
-Then $A = a_1 \cdot \{1, 3, \dots, 2k - 1\} = \{(2i - 1) a_1 : 1 \le i \le k\}$.
+/-! ### The common inverse argument -/
 
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Theorem 5. -/
-public theorem eq_scaled_oddProgression_of_extremal
+private theorem indexedAP_of_extremal
     (h k : ℕ) (hh : 4 ≤ h) (hk : h ≤ k - 1) (a : Fin k → ℤ)
-    (ha : StrictMono a) (hpos : ∀ i, 0 < a i)
+    (ha : StrictMono a) (hpos : ∀ i, 0 ≤ a i)
     (heq : ((restrictedSignedSumset h (orderedFinset a)).card : ℤ) =
-      2 * (h : ℤ) * k - (h : ℤ) ^ 2 + 1)
+      prefixBound h (a ⟨0, by omega⟩) + 2 * (h : ℤ) * (k - 1 - (h : ℤ)))
     (hcase :
       (∃ d, IsIndexedAP a d) ∨
       (∃ b d, 0 < d ∧ (initialSegment a (h + 1) : Set ℤ).IsAPOfLengthWith (h + 1) b d) ∨
       (((restrictedSignedSumset h (initialSegment a (h + 1))).card : ℤ) ≥
-          ((h + 1 : ℕ) : ℤ) ^ 2 ∧ 4 ≤ h ∧ h ≤ k - 3) ∨
+          prefixBound h (a ⟨0, by omega⟩) ∧ 4 ≤ h ∧ h ≤ k - 3) ∨
       (restrictedSignedSumset h (orderedFinset a) =
           restrictedSumset h ((tailFinset a).image (-·)) ∪
             restrictedSignedSumset h (initialSegment a (h + 1)) ∪
             restrictedSumset h (tailFinset a) ∧
         ∃ b d, 0 < d ∧ (tailFinset a : Set ℤ).IsAPOfLengthWith (k - 1) b d) ∨
       (((restrictedSignedSumset h (initialSegment a (h + 1))).card : ℤ) ≥
-          ((h + 1 : ℕ) : ℤ) ^ 2 ∧
+          prefixBound h (a ⟨0, by omega⟩) ∧
         ∃ b d, 0 < d ∧ (tailFinset a : Set ℤ).IsAPOfLengthWith (k - 1) b d)) :
-    orderedFinset a = scaleFinset
-      (a ⟨0, Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 3) (Nat.le_trans hh hk))
-        (Nat.sub_le k 1)⟩) (oddProgression k) := by
+    ∃ d, IsIndexedAP a d := by
   have hk1 : h + 1 ≤ k := by omega
   have hkcast : ((k - 1 : ℕ) : ℤ) = (k : ℤ) - 1 := by omega
-  suffices hAP : ∃ d, IsIndexedAP a d by
-    obtain ⟨d, hd⟩ := hAP
-    exact eq_scaled_of_ap (by omega) hd
-      ((card_restrictedSignedSumset_ap_ge h k (by omega) hk1 a d ha (hpos _) hd).2.mp heq)
   -- With `k ≥ h + 2`, an arithmetic progression `A'` and the union, `A` is a progression.
   have finish_tail : ∀ {b d : ℤ}, 0 < d →
       (tailFinset a : Set ℤ).IsAPOfLengthWith (k - 1) b d → h + 2 ≤ k →
@@ -1293,13 +1370,21 @@ public theorem eq_scaled_oddProgression_of_extremal
         have ei : a (i.castLE hk1) = a ⟨i, by omega⟩ := rfl
         have ej : a (j.castLE hk1) = a ⟨j, by omega⟩ := rfl
         rw [ei, ej, hi, hj, ← hij]; push_cast; ring
-      have hX := (card_restrictedSignedSumset_ap_h_add_one h (by omega) a' d ha'
-        (fun i => hpos _) hap').1
-      have hXset : orderedFinset a' = initialSegment a (h + 1) := orderedFinset_castLE' hk1
-      rw [hXset] at hX
-      have hX' : ((h + 1 : ℕ) : ℤ) ^ 2 ≤
+      have hX' : prefixBound h (a ⟨0, by omega⟩) ≤
           ((restrictedSignedSumset h (initialSegment a (h + 1))).card : ℤ) := by
-        split_ifs at hX <;> linarith
+        rw [← orderedFinset_castLE' hk1]
+        rcases (hpos ⟨0, by omega⟩).eq_or_lt with hz | hp
+        · simp only [prefixBound, ← hz, ite_true]
+          rw [card_restrictedSignedSumset_ap_zero h (h + 1) hh (by omega) a' d ha'
+            (fun i => hpos _) hz.symm hap']
+          push_cast; exact le_of_eq (by ring)
+        · have hpos' : ∀ i, 0 < a' i := fun i =>
+            hp.trans_le (ha.monotone (show (⟨0, by omega⟩ : Fin k) ≤ i.castLE hk1 from
+              Nat.zero_le _))
+          have hX := (card_restrictedSignedSumset_ap_h_add_one h (by omega) a' d ha'
+            hpos' hap').1
+          simp only [prefixBound, ite_eq_right hp.ne']
+          split_ifs at hX <;> linarith
       obtain ⟨hUeq, hYcard⟩ := union_eq_of_card ha hpos (by omega) hk2 heq hX'
       have hgap := gap_eq_of_union ha hpos (by omega) hk2 hUeq.subset
       by_cases hk3 : k = h + 2
@@ -1345,5 +1430,112 @@ public theorem eq_scaled_oddProgression_of_extremal
     · have hk2 : h + 2 ≤ k := by omega
       obtain ⟨hUeq, -⟩ := union_eq_of_card ha hpos (by omega) hk2 heq hX
       exact finish_tail hd hS hk2 hUeq.subset
+
+/-- **Inverse theorem for the extremal restricted signed sumset of positive integers.** Let $h$
+and $k$ be natural numbers with $4 \le h \le k - 1$, and let
+$A = \{a_1 < a_2 < \cdots < a_k\}$ be a set of $k$ positive integers. Write
+$A_{h+1} = \{a_1, \dots, a_{h+1}\}$, $A' = \{a_2, \dots, a_k\}$ and $-A' = \{-x : x \in A'\}$.
+Suppose that the restricted signed sumset $h^{\wedge}_{\pm} A$ has exactly $2hk - h^2 + 1$
+elements and that at least one of the following holds:
+(a) there is $d > 0$ with $a_{i+1} = a_i + d$ for all $1 \le i < k$;
+(b) $A_{h+1} = \{b + nd : 0 \le n \le h\}$ for some integers $b$ and $d > 0$;
+(c) $h^{\wedge}_{\pm} A_{h+1}$ has at least $(h+1)^2$ elements and $4 \le h \le k - 3$;
+(d) $h^{\wedge}_{\pm} A = h^{\wedge}(-A') \cup h^{\wedge}_{\pm} A_{h+1} \cup h^{\wedge} A'$, where
+$h^{\wedge}$ is the restricted sumset, and $A' = \{b + nd : 0 \le n < k - 1\}$ for some
+integers $b$ and $d > 0$;
+(e) $h^{\wedge}_{\pm} A_{h+1}$ has at least $(h+1)^2$ elements and
+$A' = \{b + nd : 0 \le n < k - 1\}$ for some integers $b$ and $d > 0$.
+Then $A = a_1 \cdot \{1, 3, \dots, 2k - 1\} = \{(2i - 1) a_1 : 1 \le i \le k\}$.
+
+Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
+Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Theorem 5. -/
+public theorem eq_scaled_oddProgression_of_extremal
+    (h k : ℕ) (hh : 4 ≤ h) (hk : h ≤ k - 1) (a : Fin k → ℤ)
+    (ha : StrictMono a) (hpos : ∀ i, 0 < a i)
+    (heq : ((restrictedSignedSumset h (orderedFinset a)).card : ℤ) =
+      2 * (h : ℤ) * k - (h : ℤ) ^ 2 + 1)
+    (hcase :
+      (∃ d, IsIndexedAP a d) ∨
+      (∃ b d, 0 < d ∧ (initialSegment a (h + 1) : Set ℤ).IsAPOfLengthWith (h + 1) b d) ∨
+      (((restrictedSignedSumset h (initialSegment a (h + 1))).card : ℤ) ≥
+          ((h + 1 : ℕ) : ℤ) ^ 2 ∧ 4 ≤ h ∧ h ≤ k - 3) ∨
+      (restrictedSignedSumset h (orderedFinset a) =
+          restrictedSumset h ((tailFinset a).image (-·)) ∪
+            restrictedSignedSumset h (initialSegment a (h + 1)) ∪
+            restrictedSumset h (tailFinset a) ∧
+        ∃ b d, 0 < d ∧ (tailFinset a : Set ℤ).IsAPOfLengthWith (k - 1) b d) ∨
+      (((restrictedSignedSumset h (initialSegment a (h + 1))).card : ℤ) ≥
+          ((h + 1 : ℕ) : ℤ) ^ 2 ∧
+        ∃ b d, 0 < d ∧ (tailFinset a : Set ℤ).IsAPOfLengthWith (k - 1) b d)) :
+    orderedFinset a = scaleFinset
+      (a ⟨0, Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 3) (Nat.le_trans hh hk))
+        (Nat.sub_le k 1)⟩) (oddProgression k) := by
+  have hAP : ∃ d, IsIndexedAP a d := by
+    apply indexedAP_of_extremal h k hh hk a ha (fun i => (hpos i).le)
+    · rw [heq, prefixBound, ite_eq_right (hpos _).ne']; push_cast; ring
+    · simpa only [prefixBound, ite_eq_right (hpos _).ne'] using hcase
+  obtain ⟨d, hd⟩ := hAP
+  exact eq_scaled_of_ap (by omega) hd
+    ((card_restrictedSignedSumset_ap_ge h k (by omega) (by omega) a d ha (hpos _) hd).2.mp heq)
+
+/-- **Inverse theorem for the extremal restricted signed sumset of sets containing zero.** Let
+$h$ and $k$ be natural numbers with $4 \le h \le k - 1$, and let
+$A = \{a_0 < a_1 < \cdots < a_{k-1}\}$ be a set of $k$ nonnegative integers with $a_0 = 0$.
+Write $A_h = \{a_0, \dots, a_h\}$, $A' = \{a_1, \dots, a_{k-1}\}$ and
+$-A' = \{-x : x \in A'\}$. Suppose that the restricted signed sumset $h^{\wedge}_{\pm} A$ has
+exactly $2hk - h(h+1) + 1$ elements and that at least one of the following holds:
+(a) there is $d > 0$ with $a_{i+1} = a_i + d$ for all $0 \le i < k - 1$;
+(b) $A_h = \{b + nd : 0 \le n \le h\}$ for some integers $b$ and $d > 0$;
+(c) $h^{\wedge}_{\pm} A_h$ has at least $h(h+1) + 1$ elements and $4 \le h \le k - 3$;
+(d) $h^{\wedge}_{\pm} A = h^{\wedge}(-A') \cup h^{\wedge}_{\pm} A_h \cup h^{\wedge} A'$, where
+$h^{\wedge}$ is the restricted sumset, and $A' = \{b + nd : 0 \le n < k - 1\}$ for some
+integers $b$ and $d > 0$;
+(e) $h^{\wedge}_{\pm} A_h$ has at least $h(h+1) + 1$ elements and
+$A' = \{b + nd : 0 \le n < k - 1\}$ for some integers $b$ and $d > 0$.
+Then $A = a_1 \cdot \{0, 1, \dots, k - 1\} = \{i a_1 : 0 \le i < k\}$.
+
+Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
+Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Theorem 6
+(not read; unverified). -/
+public theorem eq_scaled_zeroInterval_of_extremal
+    (h k : ℕ) (hh : 4 ≤ h) (hk : h ≤ k - 1) (a : Fin k → ℤ)
+    (ha : StrictMono a) (hnonneg : ∀ i, 0 ≤ a i)
+    (hzero : a ⟨0, Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 3)
+      (Nat.le_trans hh hk)) (Nat.sub_le k 1)⟩ = 0)
+    (heq : ((restrictedSignedSumset h (orderedFinset a)).card : ℤ) =
+      2 * (h : ℤ) * k - (h : ℤ) * (h + 1) + 1)
+    (hcase :
+      (∃ d, IsIndexedAP a d) ∨
+      (∃ b d, 0 < d ∧ (initialSegment a (h + 1) : Set ℤ).IsAPOfLengthWith (h + 1) b d) ∨
+      (((restrictedSignedSumset h (initialSegment a (h + 1))).card : ℤ) ≥
+          (h : ℤ) * (h + 1) + 1 ∧ 4 ≤ h ∧ h ≤ k - 3) ∨
+      (restrictedSignedSumset h (orderedFinset a) =
+          restrictedSumset h ((tailFinset a).image (-·)) ∪
+            restrictedSignedSumset h (initialSegment a (h + 1)) ∪
+            restrictedSumset h (tailFinset a) ∧
+        ∃ b d, 0 < d ∧ (tailFinset a : Set ℤ).IsAPOfLengthWith (k - 1) b d) ∨
+      (((restrictedSignedSumset h (initialSegment a (h + 1))).card : ℤ) ≥
+          (h : ℤ) * (h + 1) + 1 ∧
+        ∃ b d, 0 < d ∧ (tailFinset a : Set ℤ).IsAPOfLengthWith (k - 1) b d)) :
+    orderedFinset a = scaleFinset
+      (a ⟨1, Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le (Nat.succ_lt_succ (Nat.zero_lt_succ 2))
+        (Nat.le_trans hh hk)) (Nat.sub_le k 1)⟩) (zeroInterval k) := by
+  have hAP : ∃ d, IsIndexedAP a d := by
+    apply indexedAP_of_extremal h k hh hk a ha hnonneg
+    · rw [heq, prefixBound, ite_eq_left hzero]; ring
+    · simpa only [prefixBound, ite_eq_left hzero] using hcase
+  obtain ⟨d, hd⟩ := hAP
+  have hfirst : a ⟨1, by omega⟩ = d := by
+    rw [hd.2 ⟨0, by omega⟩ ⟨1, by omega⟩ rfl, hzero, zero_add]
+  rw [hfirst]
+  ext y
+  simp only [mem_orderedFinset', scaleFinset, zeroInterval, Finset.mem_image, Finset.mem_range]
+  have hf := ap_formula hd (by omega)
+  constructor
+  · rintro ⟨i, rfl⟩
+    refine ⟨i, ⟨i, i.isLt, rfl⟩, ?_⟩
+    simpa [hzero, mul_comm] using (hf i i.isLt).symm
+  · rintro ⟨_, ⟨n, hn, rfl⟩, rfl⟩
+    exact ⟨⟨n, hn⟩, by rw [hf n hn, hzero, zero_add, mul_comm]⟩
 
 end MetaMathlibExt

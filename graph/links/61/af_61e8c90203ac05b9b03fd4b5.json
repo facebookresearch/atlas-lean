@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/historical/simplicial-restriction.md"}], "id": "af_61e8c90203ac05b9b03fd4b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.ReedyR4DegreeStagePreflight.simplicialRestriction"}}]}

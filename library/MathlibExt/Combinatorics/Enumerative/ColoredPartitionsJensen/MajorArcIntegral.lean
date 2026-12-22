@@ -184,8 +184,6 @@ theorem tauL_mem_slitPlane {y : ℝ} (hy : 0 < y) (θ : ℝ) : tauL y θ ∈ sli
 
 theorem continuous_tauL (y : ℝ) : Continuous (tauL y) := by unfold tauL; fun_prop
 
-theorem norm_tauL (y θ : ℝ) : ‖tauL y θ‖ = √(y ^ 2 + θ ^ 2) := Complex.norm_add_mul_I y θ
-
 theorem le_norm_tauL (y θ : ℝ) : |y| ≤ ‖tauL y θ‖ := by
   simpa using Complex.abs_re_le_norm (tauL y θ)
 
@@ -478,7 +476,8 @@ private theorem norm_sSer_sub_iArc_le {A m y s : ℝ} (hA : 0 ≤ A) (hs : 1 < s
   have hL : ‖∫ θ in Ioi y, vInt A m y s (-θ)‖ ≤ E * (y ^ (1 - s) / (s - 1)) := by
     refine norm_integral_Ioi_le hy hs (Real.exp_pos _).le fun θ hθ => ?_
     have h := norm_vInt_le_off m hA hy s (θ := -θ) (by nlinarith)
-    have hn : ‖tauL y (-θ)‖ = ‖tauL y θ‖ := by rw [norm_tauL, norm_tauL, neg_sq]
+    have hn : ‖tauL y (-θ)‖ = ‖tauL y θ‖ := by
+      rw [tauL, tauL, Complex.norm_add_mul_I, Complex.norm_add_mul_I, neg_sq]
     rwa [hn] at h
   have hR : ‖∫ θ in Ioi y, vInt A m y s θ‖ ≤ E * (y ^ (1 - s) / (s - 1)) :=
     norm_integral_Ioi_le hy hs (Real.exp_pos _).le fun θ hθ => norm_vInt_le_off m hA hy s
@@ -565,7 +564,7 @@ theorem norm_vInt_edge {A y : ℝ} (m : ℝ) (hA : 0 ≤ A) (hy : 0 < y) (s : �
     ‖vInt A m y s θ‖ ≤ (√2 * y) ^ (-s) * Real.exp (A / (2 * y) + m * y) := by
   have h := norm_vInt_le_off m hA hy s hθ.ge
   have hn : ‖tauL y θ‖ = √2 * y := by
-    rw [norm_tauL, hθ, show y ^ 2 + y ^ 2 = (√2 * y) ^ 2 by
+    rw [tauL, Complex.norm_add_mul_I, hθ, show y ^ 2 + y ^ 2 = (√2 * y) ^ 2 by
       rw [mul_pow, Real.sq_sqrt (by norm_num)]; ring, Real.sqrt_sq (by positivity)]
   rwa [hn] at h
 

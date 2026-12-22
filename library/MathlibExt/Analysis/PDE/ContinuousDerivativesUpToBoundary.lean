@@ -35,8 +35,8 @@ continuous on $U$. The order-$j$ partial for a list of $j$ coordinate indices is
 order-$j$ Fréchet derivative evaluated on the corresponding coordinate vectors; order zero
 is the function itself. No derivatives on the exterior or across the boundary are required.
 
-Source: [J. K. Hunter, *Notes on Partial Differential Equations*
-(18 June 2014, §1.2, pp. 1–2, and §1.8, multi-index notation)][hunter2014pde]. -/
+Source: J. K. Hunter, *Notes on Partial Differential Equations*, University of California, Davis lecture notes, 18 June 2014
+(18 June 2014, §1.2, pp. 1–2, and §1.8, multi-index notation) (not read; unverified). -/
 def ContDiffUpToBoundary (k : ℕ) (f : (Fin n → ℝ) → ℝ) (U : Set (Fin n → ℝ)) : Prop :=
   IsOpen U ∧ Bornology.IsBounded U ∧ ContinuousOn f (closure U) ∧ ContDiffOn ℝ k f U ∧
     ∀ j ≤ k, ∀ axes : Fin j → Fin n, UniformContinuousOn
@@ -48,8 +48,8 @@ this property as well.
 
 The independence of the ambient Lean representative is proved here.
 
-Source: [J. K. Hunter, *Notes on Partial Differential Equations*
-(18 June 2014, §1.2, pp. 1–2)][hunter2014pde]. -/
+Source: J. K. Hunter, *Notes on Partial Differential Equations*, University of California, Davis lecture notes, 18 June 2014
+(18 June 2014, §1.2, pp. 1–2) (not read; unverified). -/
 theorem ContDiffUpToBoundary.congr (hf : ContDiffUpToBoundary k f U)
     (h : EqOn f g (closure U)) : ContDiffUpToBoundary k g U := by
   obtain ⟨ho, hb, hc, hd, hu⟩ := hf
@@ -64,8 +64,8 @@ boundary through order $k$, take any order $j\le k$ and any list of $j$ coordina
 Extending that partial derivative by its limit within $U$ gives a continuous function on
 $\overline U$ that agrees with the partial derivative on $U$.
 
-Source: [J. K. Hunter, *Notes on Partial Differential Equations*
-(18 June 2014, §1.2, p. 2, extension of the partial derivatives to the closure)][hunter2014pde]. -/
+Source: J. K. Hunter, *Notes on Partial Differential Equations*, University of California, Davis lecture notes, 18 June 2014
+(18 June 2014, §1.2, p. 2, extension of the partial derivatives to the closure) (not read; unverified). -/
 theorem ContDiffUpToBoundary.continuousOn_extendFrom_partial (hf : ContDiffUpToBoundary k f U)
     {j : ℕ} (hj : j ≤ k) (axes : Fin j → Fin n) :
     let p := fun x ↦ iteratedFDerivWithin ℝ j f U x (fun i ↦ Pi.single (axes i) 1)

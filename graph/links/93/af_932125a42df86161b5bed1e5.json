@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-02/acyclic-colourings/is-acyclic-coloring.md"}], "id": "af_932125a42df86161b5bed1e5", "extensions": {"org.atlas-wiki": {}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.AcyclicChromaticMaxDegreeErdosProblem797Wanted.IsAcyclicColoring"}}]}

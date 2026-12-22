@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/banach-ne-as-babu-ka-theorem/sharp-is-closed-range.md"}], "id": "af_1aea61a30484034543c6d130", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BanachNecasBabuska.sharp_isClosed_range"}}]}

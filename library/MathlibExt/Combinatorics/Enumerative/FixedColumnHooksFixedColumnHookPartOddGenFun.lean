@@ -88,38 +88,6 @@ private theorem sum_rectangles (r w : ℕ) (q : ℚ⟦X⟧) :
     apply Subtype.ext
     simpa only [Multiset.sort_eq] using congrArg (fun l : List ℕ => (↑l : Multiset ℕ)) h
 
-private theorem coeff_box_stable (r n : ℕ) (f : ℚ⟦X⟧) :
-    coeff n (f * gaussBinom (X ^ 2) (r + n) n) =
-      coeff n (f * (qPochFin (X ^ 2) r)⁻¹) := by
-  let I : Ideal ℚ⟦X⟧ := Ideal.span {(X : ℚ⟦X⟧) ^ (n + 1)}
-  let F := Ideal.Quotient.mk I
-  have hx : F X ^ (n + 1) = 0 := by
-    rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]
-    exact Ideal.subset_span (Set.mem_singleton _)
-  have htail : F (qPochFin (X ^ 2) (r + n)) = F (qPochFin (X ^ 2) n) := by
-    induction r with
-    | zero => simp
-    | succ i ih =>
-      rw [Nat.succ_add, qPochFin_succ, map_mul, ih, map_sub, map_one, ← pow_mul,
-        map_pow, pow_eq_zero_of_le (show n + 1 ≤ 2 * (i + n + 1) by omega) hx,
-        sub_zero, mul_one]
-  have hg := gaussBinom_mul_qPochFin_mul_qPochFin ((X : ℚ⟦X⟧) ^ 2) (r + n) n (by omega)
-  simp only [Nat.add_sub_cancel] at hg
-  have hu (j : ℕ) := PowerSeries.mul_inv_cancel (qPochFin ((X : ℚ⟦X⟧) ^ 2) j)
-    (by simp [qPochFin, map_prod])
-  have he : F (gaussBinom (X ^ 2) (r + n) n) = F ((qPochFin (X ^ 2) r)⁻¹) := by
-    have e := congrArg F hg
-    rw [map_mul, map_mul, htail] at e
-    have hn := map_mul_eq_one F (hu n)
-    have hr := map_mul_eq_one F (hu r)
-    apply left_inv_eq_right_inv _ hr
-    apply (IsUnit.of_mul_eq_one _ hn).mul_right_cancel
-    rwa [one_mul, mul_right_comm]
-  have e : F (f * gaussBinom (X ^ 2) (r + n) n) = F (f * (qPochFin (X ^ 2) r)⁻¹) := by
-    rw [map_mul, map_mul, he]
-  have hd := Ideal.mem_span_singleton.mp (Ideal.Quotient.eq.mp e)
-  simpa only [map_sub, sub_eq_zero] using X_pow_dvd_iff.mp hd n (by omega)
-
 private def smalls (n : ℕ) : ℕ → Finset (Multiset ℕ)
   | 0 => {0}
   | j + 1 => ((range (n + 1)) ×ˢ smalls n j).image
@@ -644,7 +612,8 @@ private theorem count_series (n m k a d D j : ℕ) (h : ℤ)
   intro t _
   rw [coeff_smalls_stable]
   rw [mul_right_comm _ (gaussBinom (X ^ 2) (d + t + n) n),
-    mul_right_comm _ (gaussBinom (X ^ 2) (d + t + n) n), coeff_box_stable]
+    mul_right_comm _ (gaussBinom (X ^ 2) (d + t + n) n),
+    coeff_mul_gaussBinom_eq_coeff_mul_inv_qPochFin (q := X ^ 2) (by simp)]
   congr 1
   rw [PowerSeries.mul_inv_rev]
   ring

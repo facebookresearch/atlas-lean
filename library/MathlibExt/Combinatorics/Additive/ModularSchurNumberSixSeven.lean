@@ -507,7 +507,7 @@ theorem modularSchurNumber_six (k l : ℕ) (hk : 0 < k) (hl : 0 < l) :
         ((k = 2 ∧ (l ≡ 0 [MOD 6] ∨ l ≡ 2 [MOD 6]) ∧ 6 ≤ l) → modularSchurNumber 6 k l = 3) ∧
         ((k = 2 ∧ l = 2) → modularSchurNumber 6 k l = 4) ∧
         ((3 ≤ k ∧ (l ≡ 0 [MOD 6] ∨ l ≡ 2 [MOD 6])) → modularSchurNumber 6 k l = 5)) := by
-  refine ⟨(modularSchurNumber_eq_zero_iff 6 k l (by decide) hk hl).mpr, ?_⟩
+  refine ⟨(modularSchurNumber_eq_zero_iff 6 k l (by decide) hk).mpr, ?_⟩
   intro h1
   have hl2 : 2 ≤ l := by
     change ¬ l % 6 = 1 % 6 at h1
@@ -606,7 +606,7 @@ theorem modularSchurNumber_seven (k l : ℕ) (hk : 0 < k) (hl : 0 < l) :
         (((k = 3 ∧ l = 3) ∨ (k = 5 ∧ 5 ≤ l)) → modularSchurNumber 7 k l = 5) ∧
         (((k = 3 ∧ (l = 2 ∨ l = 4)) ∨ ((k = 4 ∨ k = 5) ∧ 2 ≤ l ∧ l ≤ 4) ∨ 6 ≤ k) →
           modularSchurNumber 7 k l = 6)) := by
-  refine ⟨(modularSchurNumber_eq_zero_iff 7 k l (by decide) hk hl).mpr, ?_⟩
+  refine ⟨(modularSchurNumber_eq_zero_iff 7 k l (by decide) hk).mpr, ?_⟩
   intro h1
   have hl2 : 2 ≤ l := by
     change ¬ l % 7 = 1 % 7 at h1

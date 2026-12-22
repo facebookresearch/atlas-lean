@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/molecular-timing-of-copy-number-gains/copy-number-gain-timing-bounds.md"}], "id": "af_3d53d0763d11db923ccec16d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CopyNumberGainTimingWanted.copyNumberGainTiming_bounds"}}]}

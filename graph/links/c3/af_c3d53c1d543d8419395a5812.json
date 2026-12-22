@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/variance-and-skewness-of-log-1-x/skewness-log-one-add-lt.md"}], "id": "af_c3d53c1d543d8419395a5812", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.skewness_log_one_add_lt"}}]}

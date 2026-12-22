@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/latent-factor-mixed-models/latent-estimate.md"}], "id": "af_7f6f9af79d47b82e179f6142", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.LatentFactorMixedModel.latentEstimate"}}]}

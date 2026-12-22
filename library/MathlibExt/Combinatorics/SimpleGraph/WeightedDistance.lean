@@ -76,6 +76,22 @@ theorem weightedDist_le_walk {V : Type*} {G : SimpleGraph V}
     G.weightedDist w u v ≤ (p.weight w : ℝ≥0∞) :=
   iInf_le _ p
 
+/-- The weighted distance from a vertex to itself is zero.
+
+Source: derived here. -/
+@[simp] theorem weightedDist_self {V : Type*} (G : SimpleGraph V) (w : Sym2 V → ℝ≥0) (u : V) :
+    G.weightedDist w u u = 0 :=
+  nonpos_iff_eq_zero.mp (by simpa using weightedDist_le_walk w (Walk.nil : G.Walk u u))
+
+/-- Weighted distance is symmetric: the weighted distance from $u$ to $v$ equals the weighted
+distance from $v$ to $u$.
+
+Source: derived here. -/
+theorem weightedDist_comm {V : Type*} (G : SimpleGraph V) (w : Sym2 V → ℝ≥0) (u v : V) :
+    G.weightedDist w u v = G.weightedDist w v u :=
+  le_antisymm (le_iInf fun p => by simpa using weightedDist_le_walk w p.reverse)
+    (le_iInf fun p => by simpa using weightedDist_le_walk w p.reverse)
+
 /-- Weighted distance is infinite exactly when the second vertex is unreachable from the first. -/
 theorem weightedDist_eq_top_iff {V : Type*} {G : SimpleGraph V}
     {u v : V} (w : Sym2 V → ℝ≥0) :

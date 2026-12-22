@@ -26,17 +26,16 @@ set_option autoImplicit false
 
 namespace MathlibExt.Combinatorics.DisjunctiveRadoWanted
 
--- Retain the source's hypothesis `m ≤ a`, although the parity obstruction does not need it.
-set_option linter.unusedVariables false in
-/-- **Theorem 1** (quoted from the authors' earlier paper): for `4 ≤ m ≤ a` with
-`a + m` and `c` odd, the Rado number of
+/-- **Theorem 1** (quoted from the authors' earlier paper): for natural numbers `a` and `m ≥ 4`
+with `a + m` and `c` odd, the Rado number of
 `∑_{i=1}^{m-2} x_i + a x_{m-1} - x_m = c` does not exist: no `R` has the
 monochromatic-solution property.
 
 Source: Srashti Dwivedi and Amitabha Tripathi, "On the Two-Color Disjunctive
 Rado Number for the Equations `∑_{i=1}^{m-2} x_i + a x_{m-1} - x_m = c_j`,
-`j = 1, 2`", INTEGERS 25 (2025), Article A108, Theorem 1 (from [5, Theorem 1]). -/
-theorem not_radoGood_of_odd (a m : ℕ) (c : ℤ) (hm : 4 ≤ m) (hma : m ≤ a)
+`j = 1, 2`", INTEGERS 25 (2025), Article A108, Theorem 1 (from [5, Theorem 1]).
+The source assumes `m ≤ a`; the case `a < m` is derived here. -/
+theorem not_radoGood_of_odd (a m : ℕ) (c : ℤ) (hm : 4 ≤ m)
     (ham : Odd (a + m)) (hc : Odd c) (R : ℕ) : ¬ radoGood m a {c} R := by
   intro H
   obtain ⟨d, hd, x, y, z, _, _, _, hx, hz, he⟩ := H (fun n => decide (n % 2 = 0))

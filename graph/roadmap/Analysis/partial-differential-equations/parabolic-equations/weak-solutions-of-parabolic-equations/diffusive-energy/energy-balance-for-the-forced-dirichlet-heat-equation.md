@@ -37,7 +37,7 @@ Attach the spatial integration-by-parts identity with zero boundary term for $u\
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf#page=184), UC Davis, revised June 18, 2014, §6.1, (6.1)–(6.2), p. 177, and the differential balance and its time integral (6.3), p. 178; §2.5, Theorem 2.23, (2.10), p. 32, for the classical boundary assumptions. (not read; unverified)
+- John K. Hunter, *Notes on Partial Differential Equations*, UC Davis, revised June 18, 2014, §6.1, (6.1)–(6.2), p. 177, and the differential balance and its time integral (6.3), p. 178; §2.5, Theorem 2.23, (2.10), p. 32, for the classical boundary assumptions. (not read; unverified)
 
 ## Related topics
 
