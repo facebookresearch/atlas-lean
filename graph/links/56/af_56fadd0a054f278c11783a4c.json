@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/overlap-evaluation-fiber/decode-spec.md"}], "id": "af_56fadd0a054f278c11783a4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.OverlapEvaluation.decode_spec"}}]}

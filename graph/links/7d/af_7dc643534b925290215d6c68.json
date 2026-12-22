@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/amenable-groups/piecewise-projective-examples/hyperbolic-fixed-points.md"}], "id": "af_7dc643534b925290215d6c68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.MonodGroupsWanted.hyperbolicFixedPoints"}}]}

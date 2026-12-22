@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/orthogonal-sum/block-diagonal-star-alg-hom.md"}], "id": "af_10f5e2566a84fc0527b25e42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OrthogonalSum.blockDiagonalStarAlgHom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/euler-susceptible.md"}], "id": "af_f6c057203fa01809b838bc12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SociallyStructuredFeedbackSIR.eulerSusceptible"}}]}

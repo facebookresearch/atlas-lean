@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/synchronous-transducer-state-actions/to-mealy.md"}], "id": "af_9eb724298b0b69debc22e123", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.SynchronousAutomaton.toMealy"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/exit-orbit-anchored-cycle/acc-anchored-cycle-exists-of-exit-dart-w.md"}], "id": "af_634c14256756871f454fe427", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.acc_anchoredCycleExists_of_exitDartWinds"}}]}

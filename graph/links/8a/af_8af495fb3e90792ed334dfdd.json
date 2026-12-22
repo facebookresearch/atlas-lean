@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/initial-cover-colimit-glue/stage-desc.md"}], "id": "af_8af495fb3e90792ed334dfdd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.InitialCoverColimitGlue.stageDesc"}}]}

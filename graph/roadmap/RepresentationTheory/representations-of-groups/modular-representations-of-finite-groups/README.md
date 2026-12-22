@@ -1,6 +1,6 @@
 # Modular representations of finite groups
 
-For a finite group $G$ and a field $k$, the group algebra $k[G]$ is semisimple exactly when $|G|$ is nonzero in $k$. This includes characteristic zero. See [Semisimple representations](../semisimple-representations/README.md) for the semisimple case, and [Maschke's theorem](../../finite-group-representations/maschke-decomposition.md) for complex representations. The group sum below gives the obstruction in positive characteristic (Webb, Theorem 1.2.1, pp. 6–7; §2.1, p. 15; §6.6, Exercise 2(a–c), p. 97).
+For a finite group $G$ and a field $k$, the group algebra $k[G]$ is semisimple exactly when $|G|$ is nonzero in $k$. This includes characteristic zero. See [Semisimple representations](../semisimple-representations/README.md) for the semisimple case, and [Maschke's theorem](../../finite-group-representations/maschke-decomposition.md) for complex representations. The group sum below gives the obstruction in positive characteristic (Peter Webb, *A Course in Finite Group Representation Theory*, Corollary 1.2.5, p. 9, and Corollary 2.1.5(1), p. 17, for semisimplicity; the obstruction is posed in §6.6, Exercise 2(a–c), p. 97).
 
 - [Group algebra of a finite group](group-algebra-of-a-finite-group.md)
 - [Augmentation ideal of a group algebra](group-algebra-augmentation-ideal.md)
@@ -16,6 +16,7 @@ For the integral case, see [Augmentation ideal of the integral group ring](../..
 - [The radical consists of the elements annihilating every simple module](radical-annihilates-all-simple-modules.md)
 - [The augmentation ideal annihilates the trivial module and is its full annihilator](annihilator-of-the-trivial-group-module.md)
 - [The radical of a finite p-group algebra is the augmentation ideal](radical-of-a-p-group-algebra.md)
+- [The Jacobson radical of a finite-dimensional algebra over a field is nilpotent](jacobson-radical-of-a-finite-dimensional-algebra-is-nilpotent.md)
 - [The augmentation ideal of a finite p-group in characteristic p is nilpotent](augmentation-ideal-of-a-p-group-is-nilpotent.md)
 - [A unital ring is local precisely when its radical quotient is a division ring](locality-and-the-radical-quotient.md)
 - [The group algebra of a finite p-group in characteristic p is local](group-algebra-of-a-p-group-is-local.md)
@@ -28,4 +29,4 @@ For the integral case, see [Augmentation ideal of the integral group ring](../..
 
 ## Source
 
-- Peter Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s prepublication version of 23 February 2016.
+- Peter Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), 23 February 2016.

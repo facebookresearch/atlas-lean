@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/special-primes/sierpi-ski-and-riesel-numbers/is-riesel-number-of-proper-divisors.md"}], "id": "af_59aa2901ed805c71b9a15d7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isRieselNumber_of_proper_divisors"}}]}

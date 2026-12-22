@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/topos-theory/exponentiable-morphisms-and-dependent-products/over-monoidal-closed.md"}], "id": "af_42f4db0c5f8183cdf2252c65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presheaf.overMonoidalClosed"}}]}

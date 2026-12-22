@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/nygaard-filtration-and-syntomic-cohomology/relative-quasi-syntomic-nygaard/basis.md"}], "id": "af_574a5c309812e77db7db321b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RelativeQuasiSyntomicNygaard.Basis"}}]}

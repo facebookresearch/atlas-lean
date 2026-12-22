@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/paintbox-partitions-of-a-finite-set/mem-part-merge-by-colour.md"}], "id": "af_118498830d429bfe629fa197", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Paintbox.mem_part_mergeByColour"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/spectral-inequalities-for-graphs/positive-square-energy.md"}], "id": "af_a1ce0a76c7095834160dbb80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.AIMLinearAlgebraProblem4Wanted.positiveSquareEnergy"}}]}

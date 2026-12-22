@@ -20,3 +20,4 @@ Monochromatic arithmetic progressions: van der Waerden's theorem and van der Wae
 - [Zero-sum van der Waerden theorems for symmetric functions](zero-sum-van-der-waerden-theorems-for-symmetric/README.md)
 - [Van der Waerden's theorem](van-der-waerden.md)
 - [Uniform superexponential lower bound for van der Waerden numbers](van-der-waerden-uniform-superexponential-lower-bound.md)
+- [Van der Waerden numbers grow faster than 2ᵏ](van-der-waerden-ratio/README.md)

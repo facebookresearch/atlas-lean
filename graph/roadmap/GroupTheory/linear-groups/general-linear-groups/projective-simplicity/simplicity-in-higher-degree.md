@@ -18,4 +18,4 @@ For every field $F$ and every integer $n\ge 3$, the group $\mathrm{PSL}_n(F)$ is
 
 ## Sources
 
-- Keith Conrad, [*Simplicity of $\mathrm{PSL}_n(F)$*](https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf), November 2024, §1, p. 1, and §4, pp. 5–9, especially the reduction after (4.1), p. 6.
+- Keith Conrad, [*Simplicity of $\mathrm{PSL}_n(F)$*](https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf), §1, p. 1, and §4, pp. 5–9, especially the reduction after (4.1), p. 6.

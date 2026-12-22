@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/differences-of-primes/is-de-polignac-number.md"}], "id": "af_45d13072a45120945577127b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.MailletLargenessWanted.IsDePolignacNumber"}}]}

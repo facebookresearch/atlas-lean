@@ -16,7 +16,7 @@ the dependency sections.
 
 ## Related topics
 
-- [Differential entropy](../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/differential-entropy.md)
+- [Differential entropy](../../Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/isotropic-constant-of-log-concave-laws/differential-entropy.md)
 - [Cross-entropy is entropy plus divergence](../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/cross-entropy-eq-shannon-entropy-add-kl.md)
 
 ## Sources

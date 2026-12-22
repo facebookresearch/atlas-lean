@@ -12,7 +12,7 @@ Soundness errors multiply under sequential repetition. For zero knowledge, simul
 
 ## Proof depends on
 
-- [Soundness error of sequential repetition](../../zero-knowledge-proofs/soundness-error-of-sequential-repetition.md)
+- [Soundness error of sequential repetition](../../zero-knowledge-and-sigma-protocols/zero-knowledge-proofs/soundness-error-of-sequential-repetition.md)
 - [Hybrid argument](../../../security-games/games-and-advantages/advantage-le-sum.md)
 
 ## Sources

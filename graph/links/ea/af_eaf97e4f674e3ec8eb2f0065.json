@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/mem-essential-spectrum-tfae.md"}], "id": "af_eaf97e4f674e3ec8eb2f0065", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.mem_essentialSpectrum_tfae"}}]}

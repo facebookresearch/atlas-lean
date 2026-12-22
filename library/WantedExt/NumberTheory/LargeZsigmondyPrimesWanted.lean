@@ -1,0 +1,73 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.Nat.PrimeFin
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+public import MathlibExt.NumberTheory.ArithmeticFunction.TotientSqrtLowerBound
+public import MathlibExt.NumberTheory.Cyclotomic.HomogenizedCyclotomicPrimeMul
+public import MathlibExt.NumberTheory.Cyclotomic.HomogenizedCyclotomicPrimitiveDivisor
+public import MathlibExt.NumberTheory.PrimitiveDivisor
+public import MathlibExt.NumberTheory.LargeZsigmondyPrimesHomogenizedCyclotomicMemIcc
+public import MathlibExt.NumberTheory.LargeZsigmondyPrimesEqSubOneOfNotIsLargeZsigmondyPrime
+public import MathlibExt.NumberTheory.LargeZsigmondyPrimesHomogenizedCyclotomicPrimePowMul
+public import MathlibExt.NumberTheory.LargeZsigmondyPrimesPrimeDvdHomogenizedCyclotomicCases
+public import MathlibExt.NumberTheory.LargeZsigmondyPrimesPadicValIntHomogenizedCyclotomicOdd
+
+/-!
+# Large Zsigmondy primes
+
+Statements from Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62.
+
+For integers `a`, `b` and `n ≥ 1`, `Φ_n(a, b) = b ^ φ(n) Φ_n(a / b)` is the homogenized
+cyclotomic polynomial `MetaMathlibExt.homogenizedCyclotomic` (the paper's Section 3 displays
+`Φ_4(a, b) = a² + b²`, `Φ_6(a, b) = a² - ab + b²`, ... and uses
+`aⁿ - bⁿ = ∏_{d ∣ n} Φ_d(a, b)`).
+A Zsigmondy prime for `(a, b, n)` is a primitive prime divisor of `aⁿ - bⁿ`
+(`IntegerSequence.IsPrimitivePrimeDivisor`); it is large if moreover `p² ∣ aⁿ - bⁿ` or
+`p > n + 1`.
+-/
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+/-- **$7$ is a large Zsigmondy prime for $(2, 1, 3)$.** The prime $7$ is a large Zsigmondy prime
+for $(a, b, n) = (2, 1, 3)$: it divides $2^3 - 1 = 7$, divides neither $2^1 - 1$ nor $2^2 - 1$,
+and $7 > 3 + 1$.
+
+Source: Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62, Section 1
+(definition after Theorem 1). -/
+theorem isLargeZsigmondyPrime_two_one_three_seven : IsLargeZsigmondyPrime 2 1 3 7 := by
+  refine ⟨⟨by norm_num, by norm_num, by norm_num, by norm_num, ?_⟩, Or.inr (by norm_num)⟩
+  intro s hs hs3
+  interval_cases s <;> norm_num
+
+/-- **A size criterion for a large Zsigmondy prime.** Let $a$ and $b$ be distinct coprime
+positive integers and let $n \ge 3$. If $(n + 1) q < \Phi_n(a, b)$ for every prime factor $q$ of
+$n$, where $\Phi_n(a, b)$ is the homogenized cyclotomic value, then there is a large Zsigmondy
+prime for $(a, b, n)$.
+
+Equivalently, the hypothesis asks that $n + 1$ times the greatest prime factor of $n$ be less
+than $\Phi_n(a, b)$.
+
+Source: Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62, Lemma 7. -/
+theorem_wanted exists_isLargeZsigmondyPrime_of_lt {a b n : ℕ} (ha : 0 < a) (hb : 0 < b)
+    (hab : a ≠ b) (hcop : a.Coprime b) (hn : 3 ≤ n)
+    (hlt : ∀ q ∈ n.primeFactors, ((n + 1) * q : ℤ) < homogenizedCyclotomic n a b) :
+    ∃ p, IsLargeZsigmondyPrime a b n p
+
+end
+
+end MetaMathlibExt
