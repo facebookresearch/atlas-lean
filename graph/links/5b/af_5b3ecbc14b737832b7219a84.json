@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/intersection-problem-for-context-free-languages/pcp-iff-exists-mem-inter.md"}], "id": "af_5b3ecbc14b737832b7219a84", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.pcp_iff_exists_mem_inter"}}]}

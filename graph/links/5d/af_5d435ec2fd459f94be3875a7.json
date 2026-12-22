@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/power/smash-pow-mk-eq-smash-pow-mk-iff.md"}], "id": "af_5d435ec2fd459f94be3875a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.smashPowMk_eq_smashPowMk_iff"}}]}

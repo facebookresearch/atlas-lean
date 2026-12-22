@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/sigma-component/map-decode-path.md"}], "id": "af_2878736252359240d1640d41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FundamentalGroupoid.SigmaComponent.map_decodePath"}}]}

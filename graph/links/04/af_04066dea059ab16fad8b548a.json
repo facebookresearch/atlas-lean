@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/dual-of-generator.md"}], "id": "af_04066dea059ab16fad8b548a", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.dual_ofGenerator"}}]}

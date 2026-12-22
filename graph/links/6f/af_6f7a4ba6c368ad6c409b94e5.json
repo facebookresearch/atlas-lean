@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/actions-and-coarse-geometry/quasi-isometric-groups/weakly-commensurable.md"}], "id": "af_6f7a4ba6c368ad6c409b94e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.GroupCommensurable.weaklyCommensurable"}}]}

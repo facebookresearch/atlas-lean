@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/the-closed-straight-line-fragment-is-decidable/slsat.md"}], "id": "af_f2c640062abb1453d6ba0e18", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.SLSat"}}]}

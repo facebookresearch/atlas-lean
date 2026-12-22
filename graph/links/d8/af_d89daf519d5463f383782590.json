@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/population-contests/sum.md"}], "id": "af_d89daf519d5463f383782590", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PopulationContest.IsEquilibriumStrategy.sum"}}]}

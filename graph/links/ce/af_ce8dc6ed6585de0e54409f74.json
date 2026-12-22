@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/cyclic-bicomplex/cyclic-total-differential-apply-zero.md"}], "id": "af_ce8dc6ed6585de0e54409f74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.cyclicTotalDifferential_apply_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/convolution-on-p/l1-conv-add-left.md"}], "id": "af_fff369dfdb5ee7c66f2c33e8", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.IntConvolution.l1Conv_add_left"}}]}

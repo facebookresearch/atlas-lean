@@ -26,8 +26,8 @@ under the stated convention.
 
 ## Proof depends on
 
-- [First Borel--Cantelli lemma](../../foundations/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
-- [Second Borel--Cantelli lemma](../../foundations/borel-cantelli-lemmas/second-borel-cantelli-lemma/measure-limsup-eq-one.md)
+- [First Borel--Cantelli lemma](../../foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
+- [Second Borel--Cantelli lemma](../../foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/second-borel-cantelli-lemma/measure-limsup-eq-one.md)
 - [Nonnegative martingale convergence](../../martingales/martingale-convergence-theorems/exists-ae-tendsto-of-pos-part-bdd-2.md)
 
 ## Expansion

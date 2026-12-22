@@ -21,7 +21,7 @@ In particular the Levene model admits no limit cycles or chaos, and with two all
 
 ## Depends on
 
-- [Protected polymorphism in the Levene model](../migration-and-selection/protected-polymorphism-in-the-levene-model.md)
+- [Protected polymorphism in the Levene model](../migration-hybrid-zones-and-introgression/migration-and-selection/protected-polymorphism-in-the-levene-model.md)
 
 ## Expansion
 

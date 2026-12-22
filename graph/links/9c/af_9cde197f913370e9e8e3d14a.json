@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/cobar-cosimplicial/two-sided-cobar-obj-obj.md"}], "id": "af_9cde197f913370e9e8e3d14a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.twoSidedCobar_obj_obj"}}]}

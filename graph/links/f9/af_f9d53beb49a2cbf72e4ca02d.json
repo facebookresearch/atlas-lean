@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/arithmetic-positivity-and-volumes/positive-volume.md"}], "id": "af_f9d53beb49a2cbf72e4ca02d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Gromov.PositiveVolume"}}]}

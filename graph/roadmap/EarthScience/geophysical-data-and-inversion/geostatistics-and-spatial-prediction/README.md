@@ -6,7 +6,7 @@ A coordinate tells you where a sample was taken. It does not tell you how much g
 
 1. **Describe the measurement.** Start with [spatial support of an observation](observation-support.md). Mark samples and target on the same coordinate system, record their footprints, and draw the lag vectors. The [surveying route](../coordinates-mapping-and-surveying/README.md) covers coordinate conventions if you need them.
 2. **Choose a model of dependence.** Read [spatial covariance and admissible semivariograms](spatial-covariance-and-semivariograms.md). Make the two directional lag bins in its example. Decide what information you lose if you pool them and why nonnegative bin values alone cannot certify a model.
-3. **Separate the two kriging conditions.** Use the derivation below with the [common-mean theorem](../ordinary-kriging-unbiased.md) and the [variance-difference identity](../../../Probability/not-yet-classified/part-09/kriging-variance/kriging-variance-difference.md). One condition tells you which predictors are eligible. The other ranks them for a specified target and covariance.
+3. **Separate the two kriging conditions.** Use the derivation below with the [common-mean theorem](../ordinary-kriging-unbiased.md) and the [variance-difference identity](../kriging-variance/kriging-variance-difference.md). One condition tells you which predictors are eligible. The other ranks them for a specified target and covariance.
 4. **Change the target.** Read [covariances for a block prediction target](block-target-covariances.md), then solve the two-observation example below, first for a point and then for a two-site mean.
 
 ## Measurements and lag structure
@@ -33,7 +33,7 @@ $$
 Kw+\lambda\mathbf{1}=c,\qquad \mathbf{1}^{\mathsf T}w=1.
 $$
 
-Why is a solution a minimum? If $v$ is another eligible vector, $d=v-w$ sums to zero. The cross term in $V(v)-V(w)$ is $2d^{\mathsf T}(Kw-c)=-2\lambda d^{\mathsf T}\mathbf 1=0$. The difference is $d^{\mathsf T}Kd\geq0$. This is [optimality](../../../Probability/not-yet-classified/part-09/kriging-variance/kriging-error-variance-le.md) among **linear unbiased** predictors under this covariance, not among all prediction rules. Positive definite $K$ gives [unique weights](../../../Probability/not-yet-classified/part-09/kriging-variance/kriging-weights-unique.md); with singular $K$ the identity still applies to a solution, but different weights may tie.
+Why is a solution a minimum? If $v$ is another eligible vector, $d=v-w$ sums to zero. The cross term in $V(v)-V(w)$ is $2d^{\mathsf T}(Kw-c)=-2\lambda d^{\mathsf T}\mathbf 1=0$. The difference is $d^{\mathsf T}Kd\geq0$. This is [optimality](../kriging-variance/kriging-error-variance-le.md) among **linear unbiased** predictors under this covariance, not among all prediction rules. Positive definite $K$ gives [unique weights](../kriging-variance/kriging-weights-unique.md); with singular $K$ the identity still applies to a solution, but different weights may tie.
 
 ## From a point to a block
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/count-splitting-for-latent-variable-inference/exists-expression-eq.md"}], "id": "af_05b9de3160f454dbcffbe741", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.SurrogateVariableModel.exists_expression_eq"}}]}

@@ -14,7 +14,13 @@
 - [Fibres of entire functions are unbounded in dimension `≥ 2`](exists-eq-and-lt-norm.md)
 - [Not is Bounded preimage singleton](not-is-bounded-preimage-singleton.md)
 - [The multiplicative Cousin problem and defining functions](multiplicative-cousin-data/README.md)
-- [A nonempty zero set of one holomorphic function is not compact in complex dimension at least two](nonempty-zero-sets-on-domains-are-not-compact.md)
+- [Preconnectedness of convex sets](preconnectedness-of-convex-sets.md)
+- [Nonempty clopen subsets of a preconnected space](nonempty-clopen-subsets.md)
+- [Noncompactness of normed spaces over infinite fields](noncompactness-of-nontrivial-normed-spaces.md)
+- [Restricting differentiability to a subset](restricting-differentiability-to-a-subset.md)
+- [Differentiability of pointwise inverses away from zero](differentiability-of-pointwise-inverses.md)
+- [Differentiability of pointwise products on a set](differentiability-of-pointwise-products.md)
+- [Noncompactness of a nonempty holomorphic zero set in dimension at least two](noncompactness-of-a-holomorphic-zero-set.md)
 
 ## Number of local defining equations
 
@@ -35,3 +41,7 @@
 ## Irreducible germs and plane curve branches
 
 - [Irreducible analytic germs and plane curve branches](irreducible-germs-and-plane-branches/README.md)
+
+## Defining equations at a crossing
+
+- [Three defining equations for two crossing complex lines](three-defining-equations-for-two-crossing-lines.md)

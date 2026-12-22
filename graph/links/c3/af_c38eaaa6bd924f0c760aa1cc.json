@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/clifford-group/eval-clifford-circuit-phase-apply.md"}], "id": "af_c38eaaa6bd924f0c760aa1cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Clifford.evalCliffordCircuit_phase_apply"}}]}
