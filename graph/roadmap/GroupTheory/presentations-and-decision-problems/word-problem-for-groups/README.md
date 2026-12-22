@@ -22,7 +22,19 @@
 - [The Cartesian square of a normal subgroup of a free group need not be m-reducible to it](cartesian-square-many-one-reducible-refu.md)
 - [Conjugacy problem for groups](conjugacy-problem-for-groups/README.md)
 - [A finitely presented group with undecidable word problem and almost quadratic Dehn function](undecidable-word-problem-almost-quadratic-dehn.md)
-- [A stackable group with unsolvable word problem](stackable-group-unsolvable-word-problem.md)
+
+For stackability, the uniform bound on replacement lengths matters. Without it, in any finitely generated group one could replace each edge by the path in a spanning tree between its endpoints.
+
+- [Bounded flow on a Cayley graph](bounded-cayley-flow.md)
+- [Stackable group](stackable-group.md)
+- [Algorithmic stackability](algorithmic-stackability.md)
+- [Prefix reduction from a stacking map](stacking-prefix-reduction.md)
+- [Algorithmic stackability implies a solvable word problem](algorithmic-stackability-word-problem.md)
+- [Mihailova's theorem for a fixed subgroup](mihailova-fixed-subgroup.md)
+- [Direct products of stackable groups](stackable-direct-product.md)
+- [Adjoining generators preserves stackability](stackable-adjoin-generators.md)
+- [Stackability of HNN extensions](stackable-hnn-extension.md)
+- [Stackability does not imply a solvable word problem](stackability-unsolvable-word-problem.md)
 - [Infinite finitely generated algorithmically finite groups have unsolvable generic word problem](algorithmically-finite-group-unsolvable-generic-word-problem.md)
 - [Some finitely presented solvable group has unsolvable generic equality problem](solvable-group-unsolvable-generic-equality.md)
 - [A finitely presented amenable group with unsolvable word problem has unsolvable word problem on every exponentially generic set](amenable-unsolvable-word-problem-not-exponentially-generic.md)
