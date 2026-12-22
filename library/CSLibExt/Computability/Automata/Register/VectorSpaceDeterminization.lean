@@ -861,11 +861,11 @@ private theorem extendFromBasis_add {A B : Finset VecF2}
     extendFromBasis_spec hA hB hmemA hsurjA hinjA ws hb₂ m₂,
     hsum_eq ws]
 
-/-- Let $C$, $A$, $B$ be finite sets of vectors, each equal to its `addSpan`. Then some automorphism
+/-- Let $C$, $A$, $B$ be finite sets of vectors with `addSpan C = C`. Then some automorphism
 of $(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$ fixes $C$ pointwise and maps $A \setminus C$ to a set
 disjoint from $B \setminus C$. -/
 theorem exists_fresh_vecF2 {C A B : Finset VecF2}
-    (hC : addSpan C = C) (_hA : addSpan A = A) (_hB : addSpan B = B) :
+    (hC : addSpan C = C) :
     ∃ g : VecF2Aut, (∀ c ∈ C, g • c = c) ∧ Disjoint ((A \ C).image (g • ·)) (B \ C) := by
   classical
   have hCs := addSpan_eq_self_iff.mp hC
@@ -1345,7 +1345,7 @@ noncomputable def modClosureSystem_vecF2 : ModClosureSystem VecF2Aut VecF2 where
   clBound_mono := fun _ _ h => Nat.pow_le_pow_right (by decide) h
   card_cl_le := card_addSpan_le
   support_inter := support_inter_vecF2
-  exists_fresh := exists_fresh_vecF2
+  exists_fresh := fun hC _ _ => exists_fresh_vecF2 hC
   exists_fixing_eq_of_agree := exists_fixing_eq_of_agree_vecF2
   modular_drop := modular_drop_addSpan
   univBound := (2 ^ ·)

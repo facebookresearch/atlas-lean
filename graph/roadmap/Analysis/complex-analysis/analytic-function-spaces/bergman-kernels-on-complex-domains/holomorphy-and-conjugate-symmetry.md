@@ -12,10 +12,12 @@ On a domain $U\subseteq\mathbb C^n$ one has $K_U(z,\bar w)=\overline{K_U(w,\bar 
 ## Proof depends on
 
 - [The Bergman kernel represents interior evaluation by a volume integral](kernel-reproducing-evaluation.md): the representing vector is holomorphic in its argument. Reproduce the representing vectors against one another, then use conjugate symmetry of the inner product to exchange the variables.
+- [The volume Bergman kernel is bounded on compact products](compact-product-bound.md): supplies local boundedness in the conjugate coordinates without assuming joint holomorphy.
 
 ## Expansion
 
-Attach the passage from the separate holomorphy in Proposition 5.2.2 to the joint holomorphy stated immediately after it on p. 162; see Definition 1.1.2 and its footnote, p. 14.
+
+The compact-product bound supplies local boundedness on $U\times U^*$. Attach the criterion in Definition 1.1.2 (p. 14) for a locally bounded function that is holomorphic in each coordinate, then apply it to the slices from Proposition 5.2.2 to obtain the joint holomorphy stated after that proposition (p. 162).
 
 ## Sources
 

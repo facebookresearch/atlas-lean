@@ -113,14 +113,12 @@ private theorem one_sample_coverage_aux {n : ℕ} (hn : 2 ≤ n) (μ : ℝ) {v :
         √((∑ i, (X ω i - (∑ j, X ω j) / n) ^ 2) / ((n : ℝ) - 1))| ≤ c} := hEq.symm
     _ ≤ _ := measureReal_le_of_subset_union_null hsub hS0
 
-set_option linter.unusedVariables false in
 /-- **One-sample `t` interval with exact coverage**: for an i.i.d. `N(mu, v)` sample with
 `n ≥ 2` and `v ≠ 0`, for `c` whose `t_{n-1}` central mass on `[-c, c]` reaches `1 - alpha`,
 the interval `xbar ± c * S / sqrt n` covers `mu` with probability at least `1 - alpha`. -/
 theorem one_sample_t_interval_coverage {n : ℕ} (hn : 2 ≤ n) (μ : ℝ) {v : NNReal} (hv : v ≠ 0)
     (c : ℝ) {α : ℝ}
     (hmass : (studentTMeasure (n - 1)).real (Set.Icc (-c) c) ≥ 1 - α)
-    (hα : α ∈ Set.Ioo (0 : ℝ) 1)
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → Fin n → ℝ}
     (hX : HasLaw X (Measure.pi fun _ : Fin n => gaussianReal μ v) P) :
     1 - α ≤ P.real {ω | |(∑ i, X ω i) / n - μ| ≤ c *
@@ -207,7 +205,6 @@ private theorem slab_aemeasurable_model {m k : Type*} [Fintype m] [Fintype k]
     rw [smul_inv_smul_eq hσ]
   rw [hfg]
   exact hφ.comp_aemeasurable hε.aemeasurable
-set_option linter.unusedVariables false in
 /-- **Exact slab coverage by inverting the contrast `t` test**: under the `t`-law hypotheses,
 for `c` whose `t_{n-p}` central mass on `[-c, c]` reaches `1 - alpha`, the non-rejected
 parameter set has coverage at least `1 - alpha`. Proved by pushing the `t` law forward along
@@ -218,7 +215,6 @@ theorem contrast_slab_coverage {m k : Type*} [Fintype m] [DecidableEq m] [Fintyp
     (hX : IsUnit (Xᵀ * X)) (hkm : Fintype.card k < Fintype.card m)
     {a : k → ℝ} (ha : a ≠ 0) (c : ℝ) {α : ℝ}
     (hmass : (studentTMeasure (Fintype.card m - Fintype.card k)).real (Set.Icc (-c) c) ≥ 1 - α)
-    (hα : α ∈ Set.Icc (0 : ℝ) 1)
     (β : k → ℝ) {ε : Ω → m → ℝ} {σ : ℝ} (hσ : 0 < σ)
     (hε : HasLaw (fun ω => σ⁻¹ • ε ω) (Measure.pi fun _ : m => gaussianReal 0 1) μ) :
     1 - α ≤ (μ.map fun ω => X *ᵥ β + ε ω).real
@@ -257,7 +253,6 @@ theorem contrast_slab_coverage {m k : Type*} [Fintype m] [DecidableEq m] [Fintyp
   rw [heq, hIcc]
   exact hmass
 
-set_option linter.unusedVariables false in
 /-- **Exact contrast interval**: the projection of the slab onto the contrast value,
 `a^T beta` lies in `a^T bh +- c * s` with coverage at least `1 - alpha`, where
 `s^2 = (RSS / (n - p)) * contrastVariance`. -/
@@ -266,7 +261,6 @@ theorem contrast_interval_coverage {m k : Type*} [Fintype m] [DecidableEq m] [Fi
     (hX : IsUnit (Xᵀ * X)) (hkm : Fintype.card k < Fintype.card m)
     {a : k → ℝ} (ha : a ≠ 0) (c : ℝ) {α : ℝ}
     (hmass : (studentTMeasure (Fintype.card m - Fintype.card k)).real (Set.Icc (-c) c) ≥ 1 - α)
-    (hα : α ∈ Set.Icc (0 : ℝ) 1)
     (β : k → ℝ) {ε : Ω → m → ℝ} {σ : ℝ} (hσ : 0 < σ)
     (hε : HasLaw (fun ω => σ⁻¹ • ε ω) (Measure.pi fun _ : m => gaussianReal 0 1) μ) :
     1 - α ≤ (μ.map fun ω => X *ᵥ β + ε ω).real
@@ -280,7 +274,7 @@ theorem contrast_interval_coverage {m k : Type*} [Fintype m] [DecidableEq m] [Fi
   have hσ2 : (0 : ℝ) < σ ^ 2 := pow_pos hσ 2
   have hf : AEMeasurable (fun ω => X *ᵥ β + ε ω) μ :=
     slab_aemeasurable_model X β hσ hε
-  have hSlab := contrast_slab_coverage hX hkm ha c hmass hα β hσ hε
+  have hSlab := contrast_slab_coverage hX hkm ha c hmass β hσ hε
   have hrss_nn : ∀ y : m → ℝ,
       0 ≤ (y - X *ᵥ olsEstimator X y) ⬝ᵥ (y - X *ᵥ olsEstimator X y) := by
     intro y
