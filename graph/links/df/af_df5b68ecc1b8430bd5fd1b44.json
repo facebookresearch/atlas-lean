@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/cyclic-row-exactness/cyclic-average.md"}], "id": "af_df5b68ecc1b8430bd5fd1b44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.cyclicAverage"}}]}

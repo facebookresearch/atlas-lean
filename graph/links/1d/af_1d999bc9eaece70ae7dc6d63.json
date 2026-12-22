@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/paths-carrying-a-flow/terminal-path.md"}], "id": "af_1d999bc9eaece70ae7dc6d63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.ArcNetwork.TerminalPath"}}]}

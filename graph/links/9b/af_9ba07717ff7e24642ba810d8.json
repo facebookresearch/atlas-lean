@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/adeles-and-ideles/completion-tensor-factor.md"}], "id": "af_9ba07717ff7e24642ba810d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.InfinitePlace.completionTensorFactor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/offline-policy-evaluation-and-learning/trajectory-law.md"}], "id": "af_9870e8b4fd9b72393786e699", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.Simplex.trajectoryLaw"}}]}

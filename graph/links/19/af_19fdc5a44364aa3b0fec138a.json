@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-subdivision/bernstein-subdivide-left-mem-icc.md"}], "id": "af_19fdc5a44364aa3b0fec138a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.bernsteinSubdivideLeft_mem_Icc"}}]}

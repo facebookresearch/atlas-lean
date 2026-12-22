@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/couette-flow-navier-stokes-premises.md"}], "id": "af_ebfb61087379b40f05351a4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.couetteFlow_navierStokes_premises"}}]}

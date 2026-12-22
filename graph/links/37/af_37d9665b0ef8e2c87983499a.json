@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/simple-and-semisimple-modules/galois-ring-equiv.md"}], "id": "af_37d9665b0ef8e2c87983499a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.BaseChange.galoisRingEquiv"}}]}

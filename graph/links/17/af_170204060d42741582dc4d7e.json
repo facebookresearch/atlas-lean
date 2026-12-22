@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/query-and-communication-measures/decision-tree-depth-le-card.md"}], "id": "af_170204060d42741582dc4d7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryComplexity.decisionTreeDepth_le_card"}}]}

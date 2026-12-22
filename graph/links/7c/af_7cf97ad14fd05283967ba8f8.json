@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/induced-forest-number/card-le-induced-forest-number.md"}], "id": "af_7cf97ad14fd05283967ba8f8", "object": [{"location": {"declaration": "SimpleGraph.card_le_inducedForestNumber"}}]}

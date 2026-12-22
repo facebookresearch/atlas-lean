@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/graded-convolution-and-augmented-twisting-cochai/conv-zero-right.md"}], "id": "af_08eb83937c5e10b8f30a0a35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.conv_zero_right"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/adeles-and-ideles/adele-completion-alg-hom.md"}], "id": "af_efa99b5d5a5ad98e637562fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.InfiniteAdeleRing.adeleCompletionAlgHom"}}]}

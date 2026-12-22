@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/tensors-and-cotensors/scalar-tensor/tensor-left-object-map-uncurry.md"}], "id": "af_ee940d65d63fbd4f057a9d38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.tensorLeftObject_map_uncurry"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/two-dimensional-automata/code-equiv.md"}], "id": "af_0e66dac4865efea85f26f700", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.TwoDimensionalAutomataWanted.Automaton.codeEquiv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/list-operations/mem-ordered-insert.md"}], "id": "af_fd4d52d052ad36d07cb1d26f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.mem_orderedInsert"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/monoid-action-page-scalars/monoid-module-page-forget-iso-single-app.md"}], "id": "af_2027e6c24d97c311dd17b866", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.monoidModulePageForgetIso_single_apply"}}]}

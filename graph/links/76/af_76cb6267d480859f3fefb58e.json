@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/connected-cluster-set/countable-cluster-set-iff-tendsto-of-ten.md"}], "id": "af_76cb6267d480859f3fefb58e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Metric.countable_clusterSet_iff_tendsto_of_tendsto_step"}}]}

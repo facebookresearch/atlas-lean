@@ -18,20 +18,7 @@ $$c_n = \sum_{j=1}^{k_n - 1} 2^j\, s(2^{-j} n) = 2^{k_n - 1}\, \mathcal T\!\left
 
 where $\mathcal T(x) = \sum_{i \ge 0} 2^{-i} s(2^i x)$ on $[0,1]$ is the Takagi (blancmange) function.
 
-**Properties.** For every $m \ge 0$, $c_{2^m + 1} = m$; for every $n \ge 1$, $c_n < 2^{\lceil \log_2 n \rceil}/3$ and $c_n < n/2$; and for $m \ge 1$ and $1 \le p \le 2^m - 1$, $c_{2^m + p} = c_{2^{m+1} - p}$. Moreover $c_n = n - 1 - \log_2 A(T^{\mathrm{mb}}_n)$, where $A$ counts automorphisms of the tree shape.
-
-## Depends on
-
-- [Colless index](colless-index.md)
-- [Relabeling preserves the Colless index](colless-index-relabel-2.md), so the minimum depends on tree shapes rather than a particular choice of taxon names.
-
-## Proof depends on
-
-- [Root decomposition with the larger subtree first](colless-index-join-of-le.md), for the recurrence obtained by minimizing over the two pending subtrees.
-
-## Expansion
-
-By the root decomposition, a minimal tree has minimal pending subtrees, which gives the first recurrence. Minimality of the even split $(\lceil n/2 \rceil, \lfloor n/2 \rfloor)$ is proved by induction, and $C(T) \ge C(T^{\mathrm{mb}}_n)$ for every $T$ then follows. The closed forms are verified against the recurrence by induction on $n$, separating even and odd $n$; the Takagi form explains the fractal, self-similar shape of the sequence and, with the known maximum $2/3$ of $\mathcal T$, yields the bound $c_n < 2^{k_n}/3$. In the maximally balanced tree every balance value is $0$ or $1$, and a node has balance $0$ exactly when its two pending subtrees are isomorphic, which gives the automorphism formula.
+**Properties.** For every $m \ge 0$, $c_{2^m + 1} = m$; for every $n \ge 1$, $c_n < 2^{\lceil \log_2 n \rceil}/3$ and $c_n < n/2$; and for $m \ge 1$ and $1 \le p \le 2^m - 1$, $c_{2^m + p} = c_{2^{m+1} - p}$. Moreover $c_n = n - 1 - \log_2 A(T^{\mathrm{mb}}_n)$, where $A(T)$ is the number of automorphisms of the tree shape $T$, counted as the permutations of its leaves that map $T$ to itself up to exchanging children.
 
 ## Sources
 

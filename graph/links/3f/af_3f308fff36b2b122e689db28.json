@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/strong-generator/strong-generator-is-separating.md"}], "id": "af_3f308fff36b2b122e689db28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.strongGenerator_isSeparating"}}]}

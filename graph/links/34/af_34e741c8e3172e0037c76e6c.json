@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/erd-s-szekeres-theorem/le-decr-len.md"}], "id": "af_34e741c8e3172e0037c76e6c", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Order.ErdosSzekeres.le_decrLen"}}]}

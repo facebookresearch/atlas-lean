@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/primrec-tr-init-encode-nat.md"}], "id": "af_a4c8281348a4f8945586dbc4", "object": [{"location": {"declaration": "Cslib.Decidability.primrec_trInit_encodeNat"}}]}

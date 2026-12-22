@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/is-matching-pairs.md"}], "id": "af_e16bfa2e243808d49218f483", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BipartiteMatching.isMatching_pairs"}}]}
