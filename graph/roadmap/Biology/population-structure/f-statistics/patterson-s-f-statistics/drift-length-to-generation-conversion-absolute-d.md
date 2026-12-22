@@ -25,26 +25,25 @@ A zero-step edge, even with $M_e=1$, does not do so.
 
 ## Depends on
 
-- [Neutral lineage second moments and additivity](martingale-orthogonality-of-drift-increments-alo.md)
+- [$f_2$ statistic](f2.md): the expected squared difference in allele frequencies.
+- [Neutral lineage](martingale-orthogonality-of-drift-increments-alo.md): the conditional binomial sampling law and $H_0$ for a possibly random ancestor.
+- [Extended logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/extended-logarithm-as-an-order-isomorphism/an-order-preserving-bijection-including-the-endp.md): the natural logarithm on positive finite inputs, with $\log 0=-\infty$.
 
 ## Proof depends on
 
-- [Wright–Fisher heterozygosity decay](../../../population-genetics/wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md)
+- [One-generation heterozygosity decay](../../../population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/integral-binomial-heterozygosity.md): the factor $1-1/M$ for any starting frequency in $[0,1]$ and $M\ge1$.
+- [Wright–Fisher heterozygosity decay](../../../population-genetics/wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md): the $t$-generation factor on a fixed $M$-copy grid.
+- [Pythagorean identity for martingale increments](../../../../Probability/martingales/square-integrable-martingales/integral-sub-sq-eq.md): the mean squared increment as a difference of second moments for a square-integrable martingale.
+- [Loss](../../../population-genetics/wright-fisher-markov-chain/wright-fisher-prob-zero-zero.md) and [fixation](../../../population-genetics/wright-fisher-markov-chain/wright-fisher-prob-last-last.md): absorption at frequencies $0$ and $1$, respectively, for each copy count.
+- [Lower bound](../../../../GameTheory/mechanism-design/simple-versus-optimal-mechanisms/le-neg-log-one-sub.md): $u\le-\log(1-u)$ for $u<1$.
+- [Upper bound](../../../../GameTheory/mechanism-design/simple-versus-optimal-mechanisms/neg-log-one-sub-le.md): $-\log(1-u)\le u/(1-u)$ for $u<1$.
 
 ## Expansion
 
-Conditioning successively propagates expected heterozygosity by the product
-of the edge retention factors. The lineage martingale identity expresses
-$f_2$ as half the heterozygosity lost. Each factor is positive for finite
-$t_e$ and $M_e\ge2$, proving strict inequality. Taking logarithms proves
-additivity. Integrating $1/(1-x)$ between zero and $x\in(0,1)$ yields
-$x\le-\log(1-x)\le x/(1-x)$ and the displayed bounds.
-The untransformed $f_2$ is also exactly additive in the **unconditional
-edge increment second moments**, by martingale orthogonality; those edge
-values already account for decreasing ancestral heterozygosity. It is
-not proportional to generations at one fixed rate for all depths.
-No individual edge time can be recovered from the total alone without
-its sizes and the other edge contributions.
+- The product formula for expected heterozygosity along a finite neutral
+  lineage with varying $M_e\ge1$, off-grid starts and zero-step edges.
+- The identity $2f_2=H_0-2\mathbb E[p_{\rm desc}(1-p_{\rm desc})]$
+  for the same lineage.
 
 ## Sources
 
