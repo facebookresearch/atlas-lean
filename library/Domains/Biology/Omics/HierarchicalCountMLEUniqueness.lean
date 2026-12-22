@@ -857,7 +857,7 @@ theorem smoothedDiscrepancy_nonneg [Nonempty ι] {k : ι → ℕ} (hVM : countVa
   linarith [mul_nonneg hn.le (sub_nonneg.2 hVM)]
 
 /-- Just right of `0`, `H(u) ≥ u - n u² / 2 > 0` once some count is positive. -/
-private lemma smoothedDiscrepancy_pos_of_small [Nonempty ι] {k : ι → ℕ} (hM : 0 < countMean k)
+private lemma smoothedDiscrepancy_pos_of_small {k : ι → ℕ} (hM : 0 < countMean k)
     {u : ℝ} (hu : 0 < u) (huM : u ≤ countMean k) (hun : Fintype.card ι * u < 1) :
     0 < smoothedDiscrepancy k u := by
   obtain ⟨i₀, hi₀⟩ : ∃ i, 1 ≤ k i := by

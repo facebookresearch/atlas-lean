@@ -292,7 +292,7 @@ private theorem wrightFisher_left_cancel (α θ₁ θ₂ c : ℝ) (hc0 : 0 < c)
   rw [hring, hr1, hr2, he, mul_one, mul_one]
 
 private theorem wrightFisher_left_Feller_mp
-    {Inner Outer : ℝ → ℝ} {P m r : ℝ} {c : ℝ} (hc0 : 0 < c) (hc1 : c < 1)
+    {Inner Outer : ℝ → ℝ} {P m r : ℝ} {c : ℝ} (hc0 : 0 < c)
     (hP : 0 < P) (hm : 0 < m) (hr : r ≤ -1)
     (hInner : ∀ x ∈ Ioo (0 : ℝ) (c / 2),
       P ≤ (∫ y in x..c, Inner y) ∧ 0 ≤ ∫ y in x..c, Inner y)
@@ -709,7 +709,7 @@ private theorem integrableOn_left_product_rpow_iff {Inner Outer : ℝ → ℝ} {
     by_contra hp
     have hInner_ge := wrightFisher_left_inner_ge Inner c hc0 hc1
       (fun y hy => (hInner_pos y hy).le) hInner_pos hInner_Icc
-    exact wrightFisher_left_Feller_mp hc0 hc1 hInner_ge.2 hm₂
+    exact wrightFisher_left_Feller_mp hc0 hInner_ge.2 hm₂
       (by linarith [not_lt.mp hp]) hInner_ge.1
       (fun x hx => ⟨(hOuter_bound x ⟨hx.1, lt_trans hx.2 hc2lt⟩).1,
         (hOuter_pos x ⟨hx.1, lt_trans (lt_trans hx.2 hc2lt) hc1⟩).le⟩) h.1
