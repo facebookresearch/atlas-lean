@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/boolean-circuits/contamination-delays-and-hold-time-certificates/stable-before.md"}], "id": "af_8ed897c15a7fb3f162c81e3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.StableBefore"}}]}

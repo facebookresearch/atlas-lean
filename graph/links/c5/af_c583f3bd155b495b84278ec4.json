@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/exists-le-maximal-ideal-pow-of-antitone.md"}], "id": "af_c583f3bd155b495b84278ec4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.exists_le_maximalIdeal_pow_of_antitone_of_iInf_eq_bot"}}]}

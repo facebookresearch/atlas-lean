@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/abelian-arithmetic-heights/height-unique.md"}], "id": "af_b196ef943140375c837b87bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AbelianArithmeticHeights.SymmetricProjectiveModel.height_unique"}}]}

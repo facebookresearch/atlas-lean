@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/integer-graded-modules-and-degree-zero-homogeneo/graded-ring-object-grade-of-nonneg.md"}], "id": "af_e50910a9da785e4f535cf5dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GradedModuleCat.gradedRingObject_grade_of_nonneg"}}]}

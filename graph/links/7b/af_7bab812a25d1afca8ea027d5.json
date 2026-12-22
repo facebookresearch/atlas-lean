@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/facial-surjectivity/fsv-region-single-face-singleton.md"}], "id": "af_7bab812a25d1afca8ea027d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.fsv_RegionSingleFace_singleton"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/principal-component-analysis/raw-top-two-ratio.md"}], "id": "af_96b364e859687326e8181257", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CentralizedConcordance.raw_top_two_ratio"}}]}

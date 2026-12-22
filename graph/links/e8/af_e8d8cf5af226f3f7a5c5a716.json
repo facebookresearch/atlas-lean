@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/planner-rate.md"}], "id": "af_e8d8cf5af226f3f7a5c5a716", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.EpidemicPopulationGamePBR.Parameters.plannerRate"}}]}

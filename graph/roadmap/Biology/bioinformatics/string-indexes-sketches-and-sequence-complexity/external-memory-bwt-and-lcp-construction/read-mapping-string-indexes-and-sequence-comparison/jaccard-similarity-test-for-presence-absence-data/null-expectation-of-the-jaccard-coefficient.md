@@ -18,11 +18,11 @@ Consequently the *centered* coefficient $T^c(y_i, y_j) = T(y_i, y_j) - \dfrac{p_
 
 ## Depends on
 
-- [Multinomial mass function](../../../../../../Probability/distributions/discrete/multinomial-distribution/multinomial-real.md)
+- [Multinomial mass function](../../../../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial-real.md)
 
 ## Proof depends on
 
-- [Tower property of conditional expectation](../../../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md)
+- [Tower property of conditional expectation](../../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/tower-property/tower-property.md)
 
 ## Expansion
 

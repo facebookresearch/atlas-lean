@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/karger-s-algorithm/success-prob-ge.md"}], "id": "af_bf070cc2d04937ee2d9c7442", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Karger.successProb_ge"}}]}

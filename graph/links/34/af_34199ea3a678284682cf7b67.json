@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/shapley-value-of-facts/fact-game.md"}], "id": "af_34199ea3a678284682cf7b67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.ShapleyValueOfFacts.factGame"}}]}

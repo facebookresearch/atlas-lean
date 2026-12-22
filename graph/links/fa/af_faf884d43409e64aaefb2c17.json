@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/index-forward-ok.md"}], "id": "af_faf884d43409e64aaefb2c17", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.IndexedIntervalTree.indexForwardOK"}}]}

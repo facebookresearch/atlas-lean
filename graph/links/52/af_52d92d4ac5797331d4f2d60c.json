@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/imperfect-competition/monopoly-with-linear-demand/model.md"}], "id": "af_52d92d4ac5797331d4f2d60c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearMonopoly.Model"}}]}

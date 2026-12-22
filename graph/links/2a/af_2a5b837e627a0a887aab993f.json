@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/exit-orbit-anchored-cycle/acc-cycle-has-left-face-of-odd-origin.md"}], "id": "af_2a5b837e627a0a887aab993f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.acc_cycleHasLeftFace_of_oddOrigin"}}]}

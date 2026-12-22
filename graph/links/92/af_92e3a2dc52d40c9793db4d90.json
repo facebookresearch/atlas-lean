@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/kruskal-edge-list-graph-is-acyclic.md"}], "id": "af_92e3a2dc52d40c9793db4d90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Kruskal.kruskal_edgeListGraph_isAcyclic"}}]}

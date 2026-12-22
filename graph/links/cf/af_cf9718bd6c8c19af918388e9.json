@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/games-and-advantages/distinguishing-prediction-and-key-recovery/key-recovery-game.md"}], "id": "af_cf9718bd6c8c19af918388e9", "object": [{"location": {"declaration": "Cslib.Crypto.KeyRecovery.keyRecoverySuccessRate"}}]}

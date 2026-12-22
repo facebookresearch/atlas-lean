@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/snort/is-compatibly-almost-opposable-iff-exist.md"}], "id": "af_31cef64bdd9b62e7ddad3cff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isCompatiblyAlmostOpposable_iff_exists_involution"}}]}

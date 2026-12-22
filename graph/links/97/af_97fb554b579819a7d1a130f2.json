@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/fjord-interior-disconnected/iwc-no-row-linked-seed.md"}], "id": "af_97fb554b579819a7d1a130f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.iwc_no_rowLinked_seed"}}]}

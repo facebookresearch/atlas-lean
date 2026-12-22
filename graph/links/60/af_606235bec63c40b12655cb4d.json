@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/kaluza-s-theorem-on-reciprocal-power-series/coeff-pos.md"}], "id": "af_606235bec63c40b12655cb4d", "object": [{"location": {"declaration": "MathlibExt.Algebra.PowerSeries.KaluzaCoefficientBoundsWanted.HasPositiveLogConvexCoefficients.coeff_pos"}}]}

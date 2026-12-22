@@ -11,12 +11,12 @@ $$(\log\Phi_n)^{(k)}(1)=\sum_{j=1}^k \frac{B_j^+\,s(k,j)}{j}\,J_j(n).$$
 - [Cyclotomic fields](../../../../../NumberTheory/algebraic-number-theory/cyclotomic-fields/README.md), for $\Phi_n$; the product over primitive roots is (2.2) on v2 p. 5.
 - [Bernoulli numbers and polynomials](../../../../../NumberTheory/special-numbers/bernoulli-numbers/README.md), with the evaluation-at-one convention of v2 §2.4.
 - [Signed Stirling numbers of the first kind](../../../../../Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-numbers-of-the-first-kind/signed-stirling-first.md) and [Falling factorial in terms of signed Stirling numbers](../../../../../Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-numbers-of-the-first-kind/desc-pochhammer-eq-sum-signed-stirling-f.md), for the signed coefficient convention.
-- [Jordan's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/part-01/jordan-s-totient-function/jordan-totient.md).
+- [Jordan's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/jordan-s-totient-function/jordan-totient.md).
 
 ## Proof depends on
 
 - Herrera-Poyatos–Moree, (3.2) on v2 p. 10, expresses the logarithmic derivatives as a Möbius-weighted sum for the polynomials $1+x+\cdots+x^{d-1}$. Their (3.8) and Theorem 3.2 (pp. 11–12) evaluate the needed derivatives at $1$.
-- [Möbius sum for Jordan's totient](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/part-01/jordan-s-totient-function/jordan-totient-eq-sum-moebius.md), for the divisor sum left after the constant terms cancel.
+- [Möbius sum for Jordan's totient](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/jordan-s-totient-function/jordan-totient-eq-sum-moebius.md), for the divisor sum left after the constant terms cancel.
 
 ## Expansion
 

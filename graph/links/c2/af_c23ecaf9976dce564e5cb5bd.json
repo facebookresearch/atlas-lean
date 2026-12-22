@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/connes-operator/cyclic-norm-apply-of-mem-cyclic-cochains.md"}], "id": "af_c23ecaf9976dce564e5cb5bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.cyclicNorm_apply_of_mem_cyclicCochains"}}]}

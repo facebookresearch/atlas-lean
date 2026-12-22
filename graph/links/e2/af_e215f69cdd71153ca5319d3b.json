@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/isomorphism-words-and-functor-transport/rebracket.md"}], "id": "af_e215f69cdd71153ca5319d3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Iso.CappedSquares.rebracket"}}]}

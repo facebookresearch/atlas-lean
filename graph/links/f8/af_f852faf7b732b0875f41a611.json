@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/finite-matrix-star-projections/murray-von-neumann-equivalent-symm.md"}], "id": "af_f852faf7b732b0875f41a611", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.MatrixProjection.murrayVonNeumannEquivalent_symm"}}]}

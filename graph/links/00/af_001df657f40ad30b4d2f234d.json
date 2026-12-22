@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/multiplier/outer-multiplier-outer-quotient-map.md"}], "id": "af_001df657f40ad30b4d2f234d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.outerMultiplier_outerQuotientMap"}}]}

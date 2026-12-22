@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/polynomials-over-finite-fields/permutation-polynomials/finite-field-sum-eval-mul-pow-eq-id-iff.md"}], "id": "af_b1f928577292d5809b1c360b", "object": [{"location": {"declaration": "MathlibExt.Algebra.PermutationPolynomialsWanted.finiteField_sum_eval_mul_pow_eq_id_iff"}}]}
