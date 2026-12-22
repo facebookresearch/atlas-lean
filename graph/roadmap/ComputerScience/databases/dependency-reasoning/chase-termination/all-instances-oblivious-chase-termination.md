@@ -12,15 +12,21 @@ No algorithm decides, for a finite set of single-head tuple-generating dependenc
 
 ## Proof depends on
 
-None.
+
+- [One critical instance suffices for oblivious chase termination](oblivious-chase-critical-instance.md)
+- [Deterministic three-counter machines with an unread step counter](three-counter-machine-model.md)
+- [The third counter is bounded exactly when the machine halts](third-counter-halting-criterion.md)
+- [Residue-class multipliers encode three-counter machine steps](three-counter-conway-encoding.md)
 
 ## Expansion
 
-By the critical-instance lemma, termination on all instances is termination on the one-element instance $D_\Sigma$, so the problem is recursively enumerable and the theorem makes it r.e.-complete. The reduction is from the halting problem of three-counter machines started in the initial state with empty counters. The machine is first encoded as a Conway-style function on natural numbers, and the program $\mathcal T_M$ makes every new element of the chase run its own copy of the computation along the path that leads from the database to it, using only Datalog rules. An element may create a successor only after its computation has reached an atom that exists only in the database; such atoms are never derived. Elements too far from this "well of positivity" can no longer reach it and produce no offspring. The chase on $D_\Sigma$ is then unbounded exactly when $M$ does not halt. The proof applies verbatim to the semi-oblivious chase.
+The [critical-instance lemma](oblivious-chase-critical-instance.md) reduces oblivious termination on all finite instances to termination on $D_\Sigma$. Give the recognizer that simulates the chase on $D_\Sigma$ and accepts at saturation, and combine its upper bound with the r.e.-hardness reduction to obtain r.e.-completeness. Account separately for the corresponding critical-instance argument for the semi-oblivious chase.
 
-A modification of the program shows that all-instances, all-paths termination of the standard chase is also undecidable; the source notes that this also follows from an earlier reduction of Grahne and Onet. For binary signatures the source proves only EXPSPACE-hardness for the oblivious chase and leaves decidability open; the arXiv version read adds, in an appendix (Theorem 16), that with multi-head TGDs the semi-oblivious problem is undecidable already over binary signatures, a result not in the conference paper.
+The source problem is halting for the [three-counter machine model](three-counter-machine-model.md) from its designated initial state with all counters zero. Its undecidability is asserted in Section 3.2; it needs its own justification. The [third-counter criterion](third-counter-halting-criterion.md) and the [residue-class encoding](three-counter-conway-encoding.md) provide the ingredients for the orbit argument: establish that the orbit of $2$ under the encoded transitions is bounded exactly when the machine halts.
 
-A good expansion links the undecidability of the halting problem for three-counter machines started with empty counters and its Conway-function encoding.
+For the chase reduction, specify the rules of $\mathcal T_M$ and establish the path and simulation invariants of Appendix A, Lemmas 10–11. Each element uses Datalog rules to simulate the orbit on the path back to the database. Its only way to generate a successor is to reach an input fact for a predicate that no rule derives. A bounded orbit cannot reach that fact from sufficiently far away; an unbounded orbit lets every element reach it. These are the two directions of Lemma 6, giving an unbounded chase on $D_{\Sigma_M}$ exactly when the machine does not halt. Justify why the same reduction works for the semi-oblivious chase.
+
+For the standard chase, account for both directions of the adaptation in Section 3.5: termination on every path from every finite instance in the bounded case, and a nonterminating path from a suitable finite instance in the unbounded case. The source also points to an earlier reduction by Grahne and Onet for this consequence. For binary signatures, account for the arena construction and encoding behind Theorem 2: it proves EXPSPACE-hardness for single-head oblivious chase termination and leaves decidability open. Separately, account for the splitting construction in Theorem 16 of the arXiv appendix, absent from the conference paper: it proves undecidability for multi-head binary TGDs under the semi-oblivious chase, not under the oblivious chase.
 
 ## Sources
 

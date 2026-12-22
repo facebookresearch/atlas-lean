@@ -16,3 +16,7 @@ Termination of the oblivious, semi-oblivious and restricted chase for existentia
 - [Prime-exponent coding of three-counter configurations](three-counter-configuration-code.md)
 - [Existential rules for the three-counter simulation](three-counter-chase-rules.md)
 - [The successor chain from a single End fact](end-seed-chase-chain.md)
+- [One critical instance suffices for oblivious chase termination](oblivious-chase-critical-instance.md)
+- [Deterministic three-counter machines with an unread step counter](three-counter-machine-model.md)
+- [The third counter is bounded exactly when the machine halts](third-counter-halting-criterion.md)
+- [Residue-class multipliers encode three-counter machine steps](three-counter-conway-encoding.md)
