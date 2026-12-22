@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/linear-elastostatics/cauchy-stress-small-strain-and-mohr-s-circle/displacement-gradient-affine.md"}], "id": "af_6bf3c5b08d83f87d129ababf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.displacementGradient_affine"}}]}

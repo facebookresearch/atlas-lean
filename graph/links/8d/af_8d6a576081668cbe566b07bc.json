@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/mem-paths-flat-map.md"}], "id": "af_8d6a576081668cbe566b07bc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.State.mem_paths_flatMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/kermack-mckendrick-sir-model/deriv-infected-pos-iff.md"}], "id": "af_8dbedc45e1e67014588853e4", "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SIR.IsSolution.deriv_infected_pos_iff"}}]}

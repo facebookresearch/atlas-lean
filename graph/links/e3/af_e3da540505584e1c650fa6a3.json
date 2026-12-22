@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/maximal-segment-score-of-a-random-sequence/score-expect-take-drop.md"}], "id": "af_e3da540505584e1c650fa6a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.SingleSequence.scoreExpect_take_drop"}}]}

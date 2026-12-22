@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/frey-curves-and-modularity/frey-curves/frey-curve.md"}], "id": "af_5c3d43637d5dd0f8439067c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreyPackage.freyCurve"}}]}

@@ -2,9 +2,10 @@
 
 - [Rainbow-free 3-colorings modulo a prime have a singleton color class](exists-card-color-class-eq-one-of-rainbo.md)
 - [Zero has a color class of its own](eq-zero-of-color-eq-color-zero-of-rainbo.md)
-- [Rainbow-free colorings of $\mathbb{Z}/n\mathbb{Z}$ lift to the positive integers](rainbow-free-pow-diff-lift-of-zmod.md)
+- [Rainbow-free colorings of $\mathbb{Z}/n\mathbb{Z}$ lift to the natural numbers](rainbow-free-pow-diff-lift-of-zmod.md)
 - [Coprime representatives at a coprime distance](exists-coprime-same-colors-of-coprime-di.md)
 - [Rainbow-free colorings modulo a prime are symmetric under negation](color-neg-eq-of-rainbow-free-pow-diff.md)
+- [Separate upper densities do not force a rainbow solution](not-exists-rainbow-pow-diff-of-upper-den.md)
 - [Each component of the power digraph has exactly one cycle](pow-map-component-unique-cycle.md)
 - [Power digraphs modulo a prime with two components](card-pow-map-components-eq-two-iff-of-ev.md)
 - [Power digraphs modulo a prime with three components](card-pow-map-components-eq-three-iff-of.md)

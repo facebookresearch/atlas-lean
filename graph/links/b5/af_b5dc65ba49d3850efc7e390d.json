@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/enclosure-radiation/is-black-enclosure.md"}], "id": "af_b5dc65ba49d3850efc7e390d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.EnclosureRadiation.IsBlackEnclosure"}}]}

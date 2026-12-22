@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/second-order-propositions-of-classical-linear-lo/lift-at-dual.md"}], "id": "af_fe8f0b8e6a81386042e7da71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.CLL.SecondOrder.SOProposition.liftAt_dual"}}]}

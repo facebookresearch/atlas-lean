@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/typed-terms-give-natural-deduction-derivations.md"}], "id": "af_88d8a2569167f5e914305e80", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.curry_howard"}}]}

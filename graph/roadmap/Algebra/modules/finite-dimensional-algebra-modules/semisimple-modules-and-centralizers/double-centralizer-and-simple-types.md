@@ -27,4 +27,4 @@ Proof prerequisite to attach: the canonical decomposition of a finite-dimensiona
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §5.18, Theorem 5.18.1(iii) and the description of the multiplicity spaces in its proof, pp. 122–123.
+Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §5.18, Theorem 5.18.1(iii) and the description of the multiplicity spaces in its proof, pp. 122–123. (not read; unverified)

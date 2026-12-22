@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/forall-re-neg-iff.md"}], "id": "af_0e27681e0eaffa6bfc5b1b69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.ScalarDelayCharacteristic.forall_re_neg_iff"}}]}

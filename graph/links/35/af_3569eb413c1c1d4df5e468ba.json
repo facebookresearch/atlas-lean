@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/first-order-integer-arithmetic/realize-add.md"}], "id": "af_3569eb413c1c1d4df5e468ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.ArithmeticLanguage.realize_add"}}]}

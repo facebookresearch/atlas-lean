@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/random-strong-extractor/flat-tail.md"}], "id": "af_38794f6d69f9e5453c874bea", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.RandomStrongExtractor.flat_tail"}}]}

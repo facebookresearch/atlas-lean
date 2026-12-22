@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/vector-clocks/vector-clock-le-of-happens-before.md"}], "id": "af_94502c0dafe1844bfeed014a", "object": [{"location": {"declaration": "Cslib.Distributed.VectorClock.vectorClock_le_of_happensBefore"}}]}

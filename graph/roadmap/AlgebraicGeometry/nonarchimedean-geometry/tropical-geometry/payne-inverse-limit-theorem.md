@@ -12,12 +12,12 @@ Injectivity holds because any two distinct multiplicative seminorms on an affine
 
 ## Depends on
 
-- [Berkovich analytification of a scheme of locally finite type](../berkovich-spaces/berkovich-analytification-of-schemes.md)
+- [Berkovich analytification of a scheme of locally finite type](../affinoid-algebras-and-berkovich-spaces/berkovich-spaces/berkovich-analytification-of-schemes.md)
 - [Tropicalization map from Berkovich analytification](tropicalization-map-from-berkovich-analytification.md)
 
 ## Proof depends on
 
-- [Non-emptiness and compactness of the Berkovich spectrum](../berkovich-spaces/berkovich-spectrum-nonempty-compact-hausdorff.md)
+- [Non-emptiness and compactness of the Berkovich spectrum](../affinoid-algebras-and-berkovich-spaces/berkovich-spaces/berkovich-spectrum-nonempty-compact-hausdorff.md)
 - [Tropicalization map from Berkovich analytification](tropicalization-map-from-berkovich-analytification.md)
 - [Berkovich formulation of the Fundamental Theorem of Tropical Geometry](surjectivity-and-berkovich-fundamental-theorem.md)
 

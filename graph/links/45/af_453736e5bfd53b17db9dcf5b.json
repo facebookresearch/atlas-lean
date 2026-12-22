@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/infinite-sum/tail-projection-mul-infinity.md"}], "id": "af_453736e5bfd53b17db9dcf5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.tailProjection_mul_infinity"}}]}

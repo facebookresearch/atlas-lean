@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/complete-cut-code/cut-code-parameters.md"}], "id": "af_b6a7d9b94dbb93303f8182b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CompleteCut.cutCode_parameters"}}]}

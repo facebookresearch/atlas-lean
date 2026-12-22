@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/radon-nikodym-derivatives-of-probability-mass-fu/rn-deriv-to-measure-apply.md"}], "id": "af_cb484a6fc0d19a6d3981ca4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PMF.rnDeriv_toMeasure_apply"}}]}

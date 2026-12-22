@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/peres-extractor/peres-one-eq-von-neumann.md"}], "id": "af_94700f4b6b88b86984b0c60a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.CoinExtraction.peres_one_eq_vonNeumann"}}]}

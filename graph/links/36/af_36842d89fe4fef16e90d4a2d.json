@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/structure-map/is-mod-hom-iff-smash-pow-structure-map.md"}], "id": "af_36842d89fe4fef16e90d4a2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.isModHom_iff_smashPowStructureMap"}}]}

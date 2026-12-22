@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/simplicial-sets/is-terminal-of-simplex.md"}], "id": "af_92ef24893421a43323ad7b0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Subcomplex.isTerminalOfSimplex"}}]}

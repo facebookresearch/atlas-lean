@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/exact-rational-linear-algebra/rational-recovery-from-binary-prefix.md"}], "id": "af_a924a949cfa7b4cf69212fe8", "object": [{"location": {"declaration": "Cslib.Numerical.RationalPrefix.exists_polyTime_recover_of_binaryPrefix"}}]}

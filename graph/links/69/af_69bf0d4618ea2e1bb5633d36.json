@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/ball-tree/mem-search-build-iff.md"}], "id": "af_69bf0d4618ea2e1bb5633d36", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BallTree.mem_search_build_iff"}}]}

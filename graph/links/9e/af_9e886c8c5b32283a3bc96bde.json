@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/treap/mem-node.md"}], "id": "af_9e886c8c5b32283a3bc96bde", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Treap.Tree.MemNode"}}]}

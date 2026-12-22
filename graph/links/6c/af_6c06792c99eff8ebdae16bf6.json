@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/hidden-markov-and-kalman-laws/joint-law-of-a-normalized-hidden-markov-model/init-pmf.md"}], "id": "af_6c06792c99eff8ebdae16bf6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Sequence.HiddenMarkovMeasure.initPMF"}}]}
