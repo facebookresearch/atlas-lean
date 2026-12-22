@@ -20,7 +20,7 @@ Unit-circle roots require half their multiplicity in the numerator and contribut
 
 - [D'Alembert's formula for the wave equation on the line](d-alembert-s-formula.md)
 - [Blaschke factors](../../complex-analysis/analytic-function-spaces/fibers-of-infinite-blaschke-products/blaschke-factor.md)
-- [Rouché's theorem on a disc](../../complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
+- [Rouché's theorem on a disc](../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md)
 - [Parseval's identity on the circle](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
 
 ## Expansion
