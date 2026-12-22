@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/neyman-pearson-lemma/likelihood-ratio-rule.md"}], "id": "af_8568ebd550a9ad657e7e38aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.LikelihoodRatioHingeRisk.likelihoodRatioRule"}}]}

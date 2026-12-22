@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/complementation-lower-bounds/michel-lower-bound.md"}], "id": "af_5161f7c41e879d682a264d54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.Michel.michel_lower_bound"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/compact-base-generators/generators-rlp-llp-eq.md"}], "id": "af_b0a55a6e222c7396ab25579a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FunctorInjective.CompactBaseGeneratorData.generators_rlp_llp_eq"}}]}

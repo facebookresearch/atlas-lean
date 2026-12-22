@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/ranked-gene-trees-on-dated-species-trees/spectral-no-jump.md"}], "id": "af_53b06e7e3c978f476d70bdf2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.RankedGeneTree.spectral_noJump"}}]}

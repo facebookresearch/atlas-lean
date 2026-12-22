@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/elliptic-curves-in-projective-coordinates/away-ydehomogenize.md"}], "id": "af_7722fb302371823b3f6e5c04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.awayYDehomogenize"}}]}

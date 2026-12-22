@@ -16,24 +16,28 @@ $$
 
 ## Depends on
 
+
 - [$A_\infty$-categories and the cohomological category](../a-infinity-structures-and-homological-perturbation/a-infinity-category-and-cohomological-category.md)
 - [$A_\infty$-functors and quasi-equivalences](../a-infinity-structures-and-homological-perturbation/a-infinity-functors-and-quasi-equivalences.md)
 - [Perturbed pseudoholomorphic polygons and $A_\infty$ composition maps $\mu^d$](perturbed-pseudoholomorphic-polygons-and-a-infinity-maps.md)
+- [Liouville domains and symplectic completion](liouville-domain-and-symplectic-completion.md)
+- [Exact, graded, and Spin Lagrangian branes](exact-graded-and-spin-lagrangian-branes.md)
+- [Twisted complexes and the split-closed derived category of an $A_\infty$-category](../floer-theory-and-fukaya-categories/twisted-complexes-and-split-closed-derived-category.md)
 
 ## Proof depends on
 
+
 - [$A_\infty$-categories and the cohomological category](../a-infinity-structures-and-homological-perturbation/a-infinity-category-and-cohomological-category.md)
 - [$A_\infty$-functors and quasi-equivalences](../a-infinity-structures-and-homological-perturbation/a-infinity-functors-and-quasi-equivalences.md)
 - [Perturbed pseudoholomorphic polygons and $A_\infty$ composition maps $\mu^d$](perturbed-pseudoholomorphic-polygons-and-a-infinity-maps.md)
+- [Ends of one-dimensional Floer polygon moduli](ends-of-one-dimensional-polygon-moduli.md)
 
 ## Expansion
 
-Decomposing this theorem into analytic and geometric intermediate results requires:
-
-- **Generic transversality for universal perturbation data:** Sard–Smale transversality on Banach manifolds of $W^{1,p}$ maps to obtain smooth moduli spaces $\mathcal M_{d+1}$ of expected dimension for all $d \ge 1$;
-- **Gromov compactness and boundary gluing for $1$-dimensional polygon moduli:** proving absence of sphere and disk bubbles by exactness, identifying the codimension-$1$ boundary of $\overline{\mathcal M}_{d+1}$ with broken two-level polygons indexed by $\partial K_d$ plus Floer strip breaking, and proving gluing onto collar neighborhoods;
-- **Coherent orientations and $A_\infty$-signs:** computing determinant-line gluing signs from Spin structures on $(L_0, \dots, L_d)$ to verify the exact Koszul signs $(-1)^{\maltese_n}$ (Seidel 2008 §12);
-- **Continuation functors and doubling trick:** constructing the $A_\infty$ quasi-equivalence between different choices of Floer/perturbation data via the two-copy enlargement $\mathcal F^{\mathrm{tot}}$ and checking cohomological unitality from once-punctured disks.
+- **Generic transversality:** Use Sard–Smale on Banach manifolds of $W^{1,p}$ maps to prove that generic universal consistent perturbation data are regular and give smooth polygon moduli of the expected dimensions for every $d\ge1$.
+- **Compactness and collar gluing:** Prove Gromov compactness for the one-dimensional moduli, including exclusion of sphere and disk bubbles by exactness. Establish the compact one-manifold structure and the gluing collars at strip breaks and at the two-level polygon configurations indexed by associahedron facets. The classification of polygon ends for $d\ge2$ assumes the compactification and expected codimension properties; the analytic compactification and gluing for $d=1$ also require proof.
+- **Coherent orientations and signs:** Construct coherent determinant-line orientations from the Spin structures and compute their gluing signs, including the Koszul factor $(-1)^{\maltese_n}$ in the Stasheff identity.
+- **Categorical continuation and units:** Construct the two-copy enlargement $\mathcal F^{\mathrm{tot}}$ and prove that the inclusions for the two choices of data give an $A_\infty$ quasi-equivalence. Prove that the once-punctured-disk count defines a degree-zero cocycle and that its class acts as a two-sided identity. Establish the induced action of exact symplectomorphisms, including Hamiltonian isotopies, on the split-closed derived category by exact triangulated autoequivalences.
 
 ## Sources
 

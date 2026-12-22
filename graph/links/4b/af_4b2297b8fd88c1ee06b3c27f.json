@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-finite-automata/pair-next.md"}], "id": "af_4b2297b8fd88c1ee06b3c27f", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.pairNext"}}]}

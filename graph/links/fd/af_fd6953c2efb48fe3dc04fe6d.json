@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/is-open-analytic-domain.md"}], "id": "af_fd6953c2efb48fe3dc04fe6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HolomorphicNearSpectrum.isOpen_analyticDomain"}}]}

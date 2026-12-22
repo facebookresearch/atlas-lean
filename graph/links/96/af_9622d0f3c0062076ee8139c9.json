@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-in-semigroups/has-decidable-word-problem.md"}], "id": "af_9622d0f3c0062076ee8139c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.InverseSemigroupPresentation.HasDecidableWordProblem"}}]}

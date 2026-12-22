@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/real-time-scheduling/deadline-driven-scheduling/preemptive-schedules-of-jobs-on-one-processor.md"}], "id": "af_41b401606c01f65e20423583", "object": [{"location": {"declaration": "Cslib.Scheduling.RealTime.JobSchedule"}}]}

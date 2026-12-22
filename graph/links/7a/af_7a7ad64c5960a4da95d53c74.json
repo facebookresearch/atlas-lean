@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/generation/the-minimum-number-of-generators-of-a-group/kourovka-dgenerated.md"}], "id": "af_7a7ad64c5960a4da95d53c74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.GenerationFromCoprimeIndexSubgroupsWanted.KourovkaDGenerated"}}]}

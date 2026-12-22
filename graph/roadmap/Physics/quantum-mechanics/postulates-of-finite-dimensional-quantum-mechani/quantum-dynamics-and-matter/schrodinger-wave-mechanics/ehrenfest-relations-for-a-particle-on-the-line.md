@@ -26,17 +26,9 @@ These are the expectation values of the [position operator](../../position-opera
 
 **The source's claims beyond the statement above.** The source obtains the time derivative of an average from the commutator with the Hamiltonian (Section 20-7, Eq. (20.82)):
 
-> $$\dot{\hat A}=\frac{i}{\hbar}\,(\hat H\hat A-\hat A\hat H).$$
->
-> That is our interesting proposition, and it is true for any operator $\hat A$.
+$$\dot{\hat A}=\frac{i}{\hbar}\,(\hat H\hat A-\hat A\hat H).$$
 
-For the position it concludes:
-
-> A pretty result. It means that if the mean value of $x$ is changing with time the drift of the center of gravity is the same as the mean momentum divided by $m$. Exactly like classical mechanics.
-
-and for the momentum:
-
-> Again the classical result. The right-hand side is the force, so we have derived Newton’s law! But remember—these are the laws for the *operators* which give the *average* quantities. They do not describe what goes on in detail inside an atom.
+It singles this out as a noteworthy result that holds for every operator $\hat A$. For the position it concludes, calling the result pretty, that when the mean of $x$ changes in time the centre of gravity drifts with velocity equal to the mean momentum over $m$, just as in classical mechanics; and for the momentum it again recovers what classical mechanics gives, the right-hand side being the force, so that Newton’s law follows, while warning that these laws hold for the *operators* that yield the *average* values and do not describe the detailed goings-on within an atom.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/markov-decision-processes/sum-law-succ-to-real.md"}], "id": "af_99cd4e96fdaeb3a58fd7ec56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.HistoryPolicy.sum_law_succ_toReal"}}]}

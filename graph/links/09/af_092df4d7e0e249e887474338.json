@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/cochran-s-theorem/analysis-of-variance/sum-sq-within.md"}], "id": "af_092df4d7e0e249e887474338", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.sumSqWithin"}}]}

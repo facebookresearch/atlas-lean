@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/shelves/statement.md"}], "id": "af_924b54146863493aa7a6f6fa", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Shelf", "module": "Mathlib.Algebra.Quandle"}}]}

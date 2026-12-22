@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/reduced-ordered-binary-decision-diagrams-canonic/of-proposition-ne-leaf-false-iff.md"}], "id": "af_d3fda384f533bc331d3b6049", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.ofProposition_ne_leaf_false_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/subharmonic-functions/le-zero-of-forall-nhds-within-sphere.md"}], "id": "af_efb518e1706be9fb823333dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.IsContinuousSubharmonicOn.le_zero_of_forall_nhdsWithin_sphere"}}]}

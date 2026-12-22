@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/common-prior-peer-prediction/is-simplex-state-posterior-given-peer.md"}], "id": "af_7804ab0966be6535cff1811c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PeerPrediction.SignalModel.isSimplex_statePosteriorGivenPeer"}}]}

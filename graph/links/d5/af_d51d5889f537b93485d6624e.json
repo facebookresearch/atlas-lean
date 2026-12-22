@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/prefix-codes/is-prefix-free-range-delimited-word.md"}], "id": "af_d51d5889f537b93485d6624e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.isPrefixFree_range_delimitedWord"}}]}

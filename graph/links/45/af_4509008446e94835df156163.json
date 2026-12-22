@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/implicit-regularization-of-sgd-in-linear-models/sgd-iterate.md"}], "id": "af_4509008446e94835df156163", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.MinimumNormInterpolation.sgdIterate"}}]}

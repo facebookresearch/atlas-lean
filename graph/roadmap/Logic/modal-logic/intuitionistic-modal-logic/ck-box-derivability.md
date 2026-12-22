@@ -11,7 +11,7 @@ and closed under modus ponens and necessitation. In particular, from a theorem $
 ## Depends on
 
 - [Intuitionistic modal formulas](formula.md)
-- [Natural deduction for intuitionistic propositional logic](../../propositional-logic/intuitionistic-propositional-logic/natural-deduction-for-intuitionistic-propositional-logic.md)
+- [Natural deduction for intuitionistic propositional logic](../../propositional-logic/intuitionistic-many-valued-and-substructural-logics/intuitionistic-propositional-logic/natural-deduction-for-intuitionistic-propositional-logic.md)
 
 ## Proof depends on
 

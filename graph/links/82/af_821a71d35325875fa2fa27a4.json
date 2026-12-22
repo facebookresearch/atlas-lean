@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-finite-automata/pair-reachable.md"}], "id": "af_821a71d35325875fa2fa27a4", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.pairReachable"}}]}
