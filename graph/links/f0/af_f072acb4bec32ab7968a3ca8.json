@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/tensor-structure-and-functoriality-of-int/tensor-map.md"}], "id": "af_f072acb4bec32ab7968a3ca8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IntConstruction.tensorMap"}}]}

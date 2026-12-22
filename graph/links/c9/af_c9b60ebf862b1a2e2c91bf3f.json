@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/extended-description-logics/predicate-name.md"}], "id": "af_c9b60ebf862b1a2e2c91bf3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALC.Circumscription.PredicateName"}}]}

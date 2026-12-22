@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/young-diagrams-statistics/rook-parity/row-len-shape.md"}], "id": "af_b0bf4765ec8eea7d8e544ce9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.RookParity.rowLen_shape"}}]}

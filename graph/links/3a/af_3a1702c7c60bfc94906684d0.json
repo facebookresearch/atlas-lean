@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/module/operator-conjugate.md"}], "id": "af_3a1702c7c60bfc94906684d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModuleGrading.operatorConjugate"}}]}

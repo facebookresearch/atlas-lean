@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/isometry-reindex-rows.md"}], "id": "af_22bb1bae1fe0349dc4c3416e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.isometry_reindexₗ_rows"}}]}

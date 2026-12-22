@@ -1,0 +1,26 @@
+# Crystalline cohomology and Dieudonné theory
+
+Crystalline sites with divided powers and their affine test bases, crystals of modules, crystalline Ext sheaves and their Frobenius, and the crystalline Dieudonné module of a p-divisible group, with its Frobenius and Verschiebung over perfect and semiperfect rings and Acris.
+
+- [Crystalline Dieudonné modules of p-divisible groups](crystalline-dieudonn-modules-of-p-divisible-grou/README.md)
+- [Frobenius reindexing of crystalline Ext classes for Dieudonné theory](crystalline-frobenius-source-comparison/README.md)
+- [Frobenius and Verschiebung on crystalline Dieudonné modules](dieudonne-frobenius-projection-models/README.md)
+- [The covariant Dieudonné crystal of a p-divisible group](full-covariant-dieudonne-realization.md)
+- [Crystalline Ext modules on the full p-nilpotent PD basis](full-pdcrystalline-ext-modules/README.md)
+- [Structure and group sheaves on the full p-nilpotent crystalline site](full-pdcrystalline-sheaves/README.md)
+- [Group maps acting on full crystalline Ext](full-pdcrystalline-source-maps/README.md)
+- [The full p-nilpotent affine crystalline PD basis](full-pdcrystalline-tests/README.md)
+- [Crystalline structure and p-divisible coefficient sheaves](geometric-pdcrystalline-sheaves/README.md)
+- [Affine tests for the nilpotent crystalline site](geometric-pdcrystalline-tests/README.md)
+- [Finite projective crystals of modules on the PD test site](geometric-pdmodule-crystals/README.md)
+- [Frobenius base-change map of crystalline Dieudonné modules](normalized-dieudonne-frobenius/README.md)
+- [Sheafified crystalline Ext modules on the nilpotent PD site](pdcrystalline-ext-sheafification/README.md)
+- [Functoriality of crystalline Ext modules in the source sheaf](pdcrystalline-ext-source-maps/README.md)
+- [Frobenius reindexing of PD thickenings on the crystalline site](pdcrystalline-frobenius-maps/README.md)
+- [The covariant crystalline Dieudonné module of a p-divisible group](pdivisible-crystalline-realizations/README.md)
+- [Rational Dieudonné Frobenius and Verschiebung over the crystalline period ring](rational-dieudonne-operators/README.md)
+- [Universal crystalline Dieudonné evaluation over semiperfect rings](semiperfect-crystalline-evaluation/README.md)
+- [Universal Acris coefficient and evaluation maps over semiperfect rings](semiperfect-crystalline-evaluation-maps/README.md)
+- [Integral and rational Acris evaluation of crystalline Ext modules](semiperfect-crystalline-module-limits/README.md)
+- [Divided powers on the finite stages of Acris over a semiperfect ring](semiperfect-crystalline-pdstages/README.md)
+- [Covariant Dieudonné Frobenius and Verschiebung over semiperfect rings](semiperfect-dieudonne-operators/README.md)

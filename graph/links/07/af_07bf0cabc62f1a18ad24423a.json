@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/multiplier-recovery/fst-apply-scalar-function.md"}], "id": "af_07bf0cabc62f1a18ad24423a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DoubleCentralizer.fst_apply_scalarFunction"}}]}

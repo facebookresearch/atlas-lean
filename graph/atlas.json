@@ -25,7 +25,8 @@
       "Analysis",
       "MeasureTheory",
       "Probability",
-      "Dynamics"
+      "Dynamics",
+      "StatisticalMechanics"
     ],
     "Discrete Mathematics & Computer Science": [
       "Combinatorics",
@@ -36,13 +37,14 @@
     "Applied Mathematics": [
       "InformationTheory",
       "QuantumInformation",
-      "GameTheory",
-      "Economics",
-      "Biology",
-      "StatisticalMechanics",
+      "GameTheory"
+    ],
+    "Science & Engineering": [
       "Physics",
       "Chemistry",
-      "EarthScience"
+      "EarthScience",
+      "Biology",
+      "Economics"
     ]
   }
 }

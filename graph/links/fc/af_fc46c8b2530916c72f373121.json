@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/bounded-strips-planning/is-goal-state.md"}], "id": "af_fc46c8b2530916c72f373121", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.BoundedStripsPlanning.IsGoalState"}}]}

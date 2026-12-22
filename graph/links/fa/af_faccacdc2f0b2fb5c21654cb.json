@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/riemann-stieltjes-and-gauge-integrals/riemann-integral/nonempty-is-tagged-refinement-of-is-refi.md"}], "id": "af_faccacdc2f0b2fb5c21654cb", "object": [{"location": {"declaration": "MathlibExt.Analysis.Integration.TaggedPartition.nonempty_isTaggedRefinement_of_isRefinement"}}]}

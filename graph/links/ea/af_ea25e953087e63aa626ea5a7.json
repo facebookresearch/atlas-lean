@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/tsum-sq-mul-le.md"}], "id": "af_ea25e953087e63aa626ea5a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SizeDependentBranching.IsGeneralizedLogistic.tsum_sq_mul_le"}}]}

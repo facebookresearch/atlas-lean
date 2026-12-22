@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/black-height-insert.md"}], "id": "af_addeea399f57945cdbbbf8e3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.blackHeight_insert"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/time-and-resource-bounded-runs-of-abstract-machi/reaches-output-iff-bounded-iterate.md"}], "id": "af_15fbe53d0158d109f5a3c091", "object": [{"location": {"declaration": "Cslib.OutputReachability.reachesOutput_iff_bounded_iterate"}}]}

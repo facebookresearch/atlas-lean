@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/hindley-milner-type-inference/has-type-var-iff.md"}], "id": "af_746e2763624434153475d2dc", "object": [{"location": {"declaration": "Cslib.HindleyMilner.hasType_var_iff"}}]}
