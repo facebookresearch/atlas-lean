@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/beam-modes-simply-supported-mode-and-clamped-fre/beam-mode-zero-right.md"}], "id": "af_80c5a74dc71f981d8a82face", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BeamModes.beamMode_zero_right"}}]}

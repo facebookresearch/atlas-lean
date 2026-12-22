@@ -34,7 +34,7 @@ $\sup_n|f_n(x)|<\infty$ for every $x$. Then there are a nonempty open set $U$ an
 $|f_n(x)|\le M$ for all $n$ and all $x\in U$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
-18.10, hint p. 450. -/
+18.10, hint p. 450 (not read; unverified). -/
 theorem exists_isOpen_forall_abs_le {X : Type*} [TopologicalSpace X] [BaireSpace X]
     [Nonempty X] {f : ℕ → X → ℝ} (hf : ∀ n, Continuous (f n))
     (hb : ∀ x, ∃ C, ∀ n, |f n x| ≤ C) :
@@ -57,7 +57,7 @@ interval $(a,b)$ with $a<b$ carries a single bound $M$: $|f_n(x)|\le M$ for ever
 $x\in(a,b)$.
 
 Source: posed as Exercise 18.10 in R. F. Bass, *Real Analysis for Graduate Students*, version 5.0,
-p. 194. The proof goes through the Baire-space statement above. -/
+p. 194 (not read; unverified). The proof goes through the Baire-space statement above. -/
 theorem exists_Ioo_forall_abs_le {f : ℕ → ℝ → ℝ} (hf : ∀ n, Continuous (f n))
     (hlim : ∀ x, ∃ l, Tendsto (fun n ↦ f n x) atTop (𝓝 l)) :
     ∃ a b M : ℝ, a < b ∧ ∀ x ∈ Ioo a b, ∀ n, |f n x| ≤ M := by

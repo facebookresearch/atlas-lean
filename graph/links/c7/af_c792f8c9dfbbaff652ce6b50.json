@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/soundness-of-the-propositional-sequent-calculus/eval.md"}], "id": "af_c792f8c9dfbbaff652ce6b50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.LKSoundness.PForm.eval"}}]}

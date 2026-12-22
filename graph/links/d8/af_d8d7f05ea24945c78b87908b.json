@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tensor-component-projection/tensor-component-projection-map.md"}], "id": "af_d8d7f05ea24945c78b87908b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.tensorComponentProjection_map"}}]}

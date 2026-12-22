@@ -23,7 +23,7 @@ The source's claims beyond the statement above. The source notes that a variant 
 - [A model of the grid and run formulas yields lossy and insertion-error runs along one instruction sequence](run-emulation-in-delta-product-models.md)
 - [A reliable run along an instruction sequence exists if and only if lossy and insertion-error runs along it exist](faulty-approximation-of-reliable-runs.md)
 - [An infinite reliable run gives a model of the grid and run formulas on the δ-product of the spy-point successor frame with any ω-fan](soundness-of-the-run-formula.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Decidability by multi-stack machines is closed under complement](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
 
 ## Sources

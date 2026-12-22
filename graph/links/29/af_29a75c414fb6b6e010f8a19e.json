@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/sheaves-of-modules/module-internal-hom/to-underlying-restr.md"}], "id": "af_29a75c414fb6b6e010f8a19e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ModuleInternalHom.toUnderlying_restr"}}]}

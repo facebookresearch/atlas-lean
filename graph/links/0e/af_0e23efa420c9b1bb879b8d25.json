@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/selective-sweeps-with-arbitrary-dominance/explosion-time-mean.md"}], "id": "af_0e23efa420c9b1bb879b8d25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PopulationGenetics.Diffusion.DominanceSweepWanted.explosionTime_mean"}}]}

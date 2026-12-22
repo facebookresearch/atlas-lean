@@ -24,3 +24,5 @@ Dirichlet characters, conductors, primitive and quadratic characters, Dirichlet 
 - [The Jacobi symbol as a character](jacobi-character/README.md)
 - [Two lacunary Dirichlet series with opposite absolute convergence at the boundary](lacunary-absolute-boundary.md)
 - [Dirichlet series of power-free integers](power-free/README.md)
+- [Differentiation of a Dirichlet series in its half-plane of absolute convergence](differentiation-of-a-dirichlet-series-in-its-hal/README.md)
+- [A Mellin transform turns decaying exponentials into Dirichlet terms](a-mellin-transform-turns-decaying-exponentials-i/README.md)

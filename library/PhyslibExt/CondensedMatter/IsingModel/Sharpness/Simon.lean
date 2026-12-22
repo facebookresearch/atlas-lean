@@ -66,12 +66,8 @@ noncomputable def wJ (E : Finset (Sym2 V)) (J : Sym2 V → ℝ) (hf : V → ℝ)
   Real.exp ((∑ e ∈ E, J e * bond s e) + ∑ x, hf x * spin s x)
 
 omit [DecidableEq V] in
-lemma wJ_pos (E : Finset (Sym2 V)) (J : Sym2 V → ℝ) (hf : V → ℝ) (s : ConfigSpace V) :
-    0 < wJ E J hf s := Real.exp_pos _
-
-omit [DecidableEq V] in
 lemma wJ_nonneg (E : Finset (Sym2 V)) (J : Sym2 V → ℝ) (hf : V → ℝ) (s : ConfigSpace V) :
-    0 ≤ wJ E J hf s := (wJ_pos E J hf s).le
+    0 ≤ wJ E J hf s := Real.exp_nonneg _
 
 /-- The partition function `∑_σ wJ E J h σ`. -/
 noncomputable def ZJ (E : Finset (Sym2 V)) (J : Sym2 V → ℝ) (hf : V → ℝ) : ℝ :=
@@ -79,7 +75,7 @@ noncomputable def ZJ (E : Finset (Sym2 V)) (J : Sym2 V → ℝ) (hf : V → ℝ)
 
 lemma ZJ_pos (E : Finset (Sym2 V)) (J : Sym2 V → ℝ) (hf : V → ℝ) : 0 < ZJ E J hf := by
   unfold ZJ
-  exact Finset.sum_pos (fun s _ => wJ_pos E J hf s) Finset.univ_nonempty
+  exact Finset.sum_pos (fun s _ => Real.exp_pos _) Finset.univ_nonempty
 
 /-- The Gibbs expectation `⟨f⟩_{E,J,h} = ∑_σ f(σ) w(σ) / Z`. -/
 noncomputable def expJ (E : Finset (Sym2 V)) (J : Sym2 V → ℝ) (hf : V → ℝ)

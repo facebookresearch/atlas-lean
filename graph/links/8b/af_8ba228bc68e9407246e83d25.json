@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/the-language-of-pairs-of-models/realize-subset-pred-formula.md"}], "id": "af_8ba228bc68e9407246e83d25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.WithPred.realize_subsetPredFormula"}}]}

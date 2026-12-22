@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/bi-interpretation/zf-set-membership-structure-mem.md"}], "id": "af_9dcb2d96aff9842e0bad1206", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.zfSetMembershipStructure_mem"}}]}

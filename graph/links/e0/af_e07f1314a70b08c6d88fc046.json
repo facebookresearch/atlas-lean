@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/universal-hashing/collision-count-self.md"}], "id": "af_e07f1314a70b08c6d88fc046", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UniversalHashing.collisionCount_self"}}]}

@@ -104,7 +104,17 @@ private lemma coeff_normalizedDeriv_E2
     · intro i _ hi
       simp [iteratedDeriv_fun_id_zero, hi]
 
-private lemma sigma_convolution_identity (n : ℕ) (hn : n ≠ 0) :
+/-- **Convolution of the divisor-sum function.** Let $\sigma_k(m)$ be the sum of the
+$k$th powers of the positive divisors of $m$, with $\sigma_k(0)=0$. For each positive
+integer $n$,
+
+$$
+12\sum_{i=0}^n \sigma_1(i)\sigma_1(n-i)+6n\sigma_1(n)=5\sigma_3(n)+\sigma_1(n).
+$$
+
+Source: Derived here from Ramanujan's differential identity for $E_2$
+(`Derivative.normalizedDerivOfComplex_E₂`). -/
+public theorem sigma_convolution_identity (n : ℕ) (hn : n ≠ 0) :
     12 * (∑ i ∈ range (n + 1), σ 1 i * σ 1 (n - i)) + 6 * n * σ 1 n =
       5 * σ 3 n + σ 1 n := by
   have hE : AnalyticAt ℂ (cuspFunction 1 E2) 0 :=

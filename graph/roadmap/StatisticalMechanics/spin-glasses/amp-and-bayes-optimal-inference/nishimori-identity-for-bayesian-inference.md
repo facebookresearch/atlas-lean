@@ -38,13 +38,13 @@ Because $X^*$ and $X^{(1)}$ are exchangeable given $Y$, Bayes-optimal inference 
 
 ## Depends on
 
-- [The conditional distribution kernel is a regular conditional distribution](../../../Probability/foundations/regular-conditional-distributions/cond-distrib-is-regular-conditional-dist.md): regular conditional distribution kernel $P_{X \mid Y}$
-- [The conditional mean minimizes the expected squared error](../../../Probability/foundations/conditional-expectation-as-the-best-predictor/integral-sq-sub-cond-exp-le.md): conditional expectation as the minimum mean-square-error predictor
+- [The conditional distribution kernel is a regular conditional distribution](../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/cond-distrib-is-regular-conditional-dist.md): regular conditional distribution kernel $P_{X \mid Y}$
+- [The conditional mean minimizes the expected squared error](../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation-as-the-best-predictor/integral-sq-sub-cond-exp-le.md): conditional expectation as the minimum mean-square-error predictor
 
 ## Proof depends on
 
-- [The conditional distribution kernel is a regular conditional distribution](../../../Probability/foundations/regular-conditional-distributions/cond-distrib-is-regular-conditional-dist.md): disintegration of the joint law of $(Y, X^*, X^{(1)}, \dots, X^{(k)})$ into the marginal law of $Y$ times $P_{X \mid Y}^{\otimes (k+1)}$
-- [The conditional mean minimizes the expected squared error](../../../Probability/foundations/conditional-expectation-as-the-best-predictor/integral-sq-sub-cond-exp-le.md): orthogonality of $\phi(X^*) - \hat{\phi}(Y)$ to $\hat{\phi}(Y)$
+- [The conditional distribution kernel is a regular conditional distribution](../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/cond-distrib-is-regular-conditional-dist.md): disintegration of the joint law of $(Y, X^*, X^{(1)}, \dots, X^{(k)})$ into the marginal law of $Y$ times $P_{X \mid Y}^{\otimes (k+1)}$
+- [The conditional mean minimizes the expected squared error](../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation-as-the-best-predictor/integral-sq-sub-cond-exp-le.md): orthogonality of $\phi(X^*) - \hat{\phi}(Y)$ to $\hat{\phi}(Y)$
 
 ## Sources
 

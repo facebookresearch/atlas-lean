@@ -29,11 +29,11 @@ For fixed $\eta$, the conditional risk $q\mapsto\eta\lambda_1(q)+(1-\eta)\lambda
 
 ## Depends on
 
-- [Characterization of proper scoring rules](../../../../GameTheory/mechanism-design/characterization-of-proper-scoring-rules.md)
+- [Convex representation of proper scoring rules (negated losses)](../../../../GameTheory/mechanism-design/proper-scoring-rules/is-proper-iff-exists-convex-on-subgradie-2.md)
 
 ## Proof depends on
 
-- [Characterization of proper scoring rules](../../../../GameTheory/mechanism-design/characterization-of-proper-scoring-rules.md)
+- [Convex representation of proper scoring rules (negated losses)](../../../../GameTheory/mechanism-design/proper-scoring-rules/is-proper-iff-exists-convex-on-subgradie-2.md)
 
 ## Sources
 

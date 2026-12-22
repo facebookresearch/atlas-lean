@@ -22,7 +22,7 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Finite sums of independent Poisson variables are Poisson](../../../Probability/distributions/discrete/poisson-distribution/has-law-sum-poisson-measure.md)
+- [Finite sums of independent Poisson variables are Poisson](../../../Probability/distributions/discrete/poisson-laws-and-binomial-thinning/poisson-distribution/has-law-sum-poisson-measure.md)
 
 ## Remarks
 

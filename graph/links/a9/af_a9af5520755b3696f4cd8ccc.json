@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/laws-of-large-numbers/variance-of-the-sample-mean/integral-sample-mean.md"}], "id": "af_a9af5520755b3696f4cd8ccc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.integral_sample_mean"}}]}

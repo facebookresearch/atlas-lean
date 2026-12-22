@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/kolmogorov-continuity-theorem/dyadic-holder-of-increment-bound.md"}], "id": "af_5a75d1bfa2d8df2ed875a85c", "object": [{"location": {"declaration": "MathlibExt.Probability.KolmogorovContinuity.dyadic_holder_of_increment_bound"}}]}

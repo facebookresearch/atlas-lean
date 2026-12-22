@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/turing-patterns-of-the-brusselator/brusselator-neutral-diffusion-pos.md"}], "id": "af_2133e9cd4de81bc2d26c5487", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringBrusselator.brusselatorNeutralDiffusion_pos"}}]}

@@ -10,8 +10,8 @@ Then $S$ is finitely generated as an $R$-module. The generators of the kernel ar
 ## Related results
 
 - [Finitely generated module](../finitely-generated-module.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-- [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md), for the nilradical as the radical of the zero ideal.
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [Radical of an ideal](../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md), for the nilradical as the radical of the zero ideal.
 
 ## Sources
 

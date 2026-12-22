@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/horn-satisfiability/body-in.md"}], "id": "af_7a902081187db2540d028a60", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.Horn.bodyIn"}}]}

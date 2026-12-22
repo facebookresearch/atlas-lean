@@ -16,11 +16,11 @@ Follow the construction of Devroye–Györfi–Lugosi, Theorem 7.2. Fix one dist
 
 ## Depends on
 
-- [No free lunch, averaged over all targets](../../pac-learning/sample-complexity-and-combinatorial-dimensions/no-free-lunch-averaging-over-targets-on-a-finite/nfl-average.md)
+- [No free lunch, averaged over all targets](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/no-free-lunch-averaging-over-targets-on-a-finite/nfl-average.md)
 
 ## Proof depends on
 
-- [No free lunch, averaged over all targets](../../pac-learning/sample-complexity-and-combinatorial-dimensions/no-free-lunch-averaging-over-targets-on-a-finite/nfl-average.md)
+- [No free lunch, averaged over all targets](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/no-free-lunch-averaging-over-targets-on-a-finite/nfl-average.md)
 
 ## Sources
 

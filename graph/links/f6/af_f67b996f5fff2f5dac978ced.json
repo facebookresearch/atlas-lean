@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/is-admissible-sequence.md"}], "id": "af_f67b996f5fff2f5dac978ced", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DeterministicFiniteHorizon.ControlProblem.IsAdmissibleSequence"}}]}

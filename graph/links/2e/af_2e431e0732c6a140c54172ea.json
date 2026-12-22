@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/cumulative-voting/divisible-floor.md"}], "id": "af_2e431e0732c6a140c54172ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.CumulativeVoting.divisible_floor"}}]}

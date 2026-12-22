@@ -16,7 +16,7 @@ import Mathlib.Logic.Equiv.Prod
 /-!
 # Additive secret sharing
 
-Over a finite abelian group $G$, share a secret $z$ among $m+1 \ge 2$ parties by sampling
+Over a finite abelian group $G$, share a secret $z$ among $n = m + 1 \ge 1$ parties by sampling
 $m$ independent uniform entries in $G$ and appending $z$ minus their sum. The full sum
 recovers $z$, and every proper coalition sees a uniform vector, independently of $z$.
 
@@ -66,15 +66,16 @@ private theorem uniform_map_fst (α β : Type*) [Fintype α] [Fintype β]
   simp [PMF.bind_pure]
 
 /-- **Additive $n$-out-of-$n$ secret sharing.** Let $G$ be a finite abelian group and let
-$1 \le m$, so there are $n=m+1$ parties. To share $z \in G$, take $m$ seed shares $r_i$ and
-append $z-\sum_i r_i$ as the last share. For every seed vector the sum of all $n$ shares is $z$.
+$m \in \mathbb{N}$, so there are $n = m + 1 \ge 1$ parties. To share $z \in G$, take $m$ seed
+shares $r_i$ and append $z-\sum_i r_i$ as the last share (for $m = 0$, the single share is $z$
+and the only proper coalition is empty). For every seed vector the sum of all $n$ shares is $z$.
 When the seed vector is uniform on $G^m$ (the entries are independently uniform), for every
 proper coalition $S$ the joint view is uniform on $G^S$, hence its entries are independently
 uniform and its law is the same for all $z$. The empty coalition has the unique empty view.
 
 Source: Dan Boneh and Victor Shoup, *A Graduate Course in Applied Cryptography*, version 0.6,
 Section 22.5.1, Construction 22.1, p. 977 (additive sharing step over $\mathbb Z_q$). -/
-theorem additive_sharing_spec [Fintype G] (_hm : 1 ≤ m) (z : G) :
+theorem additive_sharing_spec [Fintype G] (z : G) :
     (∀ r : Fin m → G, ∑ i, Fin.snoc r (z - ∑ k, r k) i = z) ∧
     (∀ s : Finset (Fin (m + 1)), s ≠ Finset.univ →
       viewDistOf (uniformOfFintype (Fin m → G)) (fun r w => Fin.snoc r (w - ∑ k, r k)) s z =

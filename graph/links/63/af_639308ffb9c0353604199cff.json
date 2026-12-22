@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/multi-tape-turing-machines/run-from.md"}], "id": "af_639308ffb9c0353604199cff", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.HaltsAt.runFrom"}}]}

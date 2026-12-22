@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/delta-functors/categories-and-degree-evaluation-of-functors/hom-mk.md"}], "id": "af_45c9515adef6acfbd06641b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.DeltaFunctor.System.homMk"}}]}

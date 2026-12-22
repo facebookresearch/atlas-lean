@@ -50,7 +50,7 @@ example : ∑ k ∈ range 5, betaBinomialPMF 4 2 3 k = 1 :=
 
 /-- Normalization of `NB(3/2, 1/3)`. -/
 example : HasSum (negBinomialPMF (3 / 2) (1 / 3)) 1 :=
-  hasSum_negBinomialPMF (by norm_num) (by norm_num) (by norm_num)
+  hasSum_negBinomialPMF (by norm_num) (by norm_num)
 
 /-- Two geometric counts (`r₁ = r₂ = 1`) with total `2`: the split is uniform. -/
 example : negBinomialPMF 1 (1 / 3) 1 * negBinomialPMF 1 (1 / 3) (2 - 1) /

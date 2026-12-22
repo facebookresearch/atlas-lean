@@ -49,16 +49,6 @@ public def_wanted rationalRestrictionDictionary
     (p : ℕ) [Fact p.Prime] (k : Type) [Field k] [CharP k p] [Fintype k]
     (C : ResidueData p k) (S : Base p k C) : RationalRestrictions p k C S
 
-/-- Frobenius on the points of the annulus: for a prime $p$, a finite field $k$ of characteristic
-$p$ with $\#k = p^f$ (`C`) and a perfectoid base `S` (a characteristic-$p$ perfectoid pair
-$(R, R^+)$ with $R^+$ a perfect $k$-algebra and a pseudo-uniformizer $\varpi \in R^+$), a
-self-homeomorphism of the annulus $Y_S$ (the points of $\operatorname{Spa} R^+[[t]]$ at which $t$
-and $\varpi$ do not vanish) that sends each point to its pullback along the Frobenius of $R^+[[t]]$
-(the coefficientwise $\#k$-th power, fixing $t$). -/
-public def_wanted annularFrobeniusPoints
-    (p : ℕ) [Fact p.Prime] (k : Type) [Field k] [CharP k p] [Fintype k]
-    (C : ResidueData p k) (S : Base p k C) : FrobeniusPoints p k C S
-
 /-- The structure sheaf of the annulus: for a prime $p$, a finite field $k$ of characteristic $p$
 with $\#k = p^f$ (`C`) and a perfectoid base `S` (a characteristic-$p$ perfectoid pair $(R, R^+)$
 with $R^+$ a perfect $k$-algebra and a pseudo-uniformizer $\varpi \in R^+$), with restriction maps
