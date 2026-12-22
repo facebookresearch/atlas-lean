@@ -5,3 +5,4 @@
 - [Equal-row Hermite Wronskians](equal-row-hermite-wronskians/README.md)
 - [Hermite-basis coefficients of Wronskians](hermite-basis-coefficients-of-wronskians/README.md)
 - [Wronskian of a family of monomials](wronskian-of-a-family-of-monomials.md)
+- [Hermite Wronskians and partition cores](hermite-wronskians-and-partition-cores/README.md)
