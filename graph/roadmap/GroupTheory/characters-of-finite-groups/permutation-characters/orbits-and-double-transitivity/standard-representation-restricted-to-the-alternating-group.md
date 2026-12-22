@@ -14,7 +14,7 @@ Let $n\ge 4$, let $S_n$ act on $\mathbb C^n$ by permuting the vectors of the sta
 
 ## Expansion
 
-Prerequisite to attach: double transitivity of the natural action of the alternating group in degree at least four (Webb, §5.2, p. 77).
+- Prove that for $n\ge4$ the natural action of the [alternating group](../../../permutation-groups/symmetric-groups/alternating-group.md) $A_n$ on $\{1,\dots,n\}$ is doubly transitive: for distinct $a_1,a_2$ and distinct $b_1,b_2$ some $\sigma\in A_n$ has $\sigma(a_1)=b_1$ and $\sigma(a_2)=b_2$ (stated without proof in Webb, §5.2, before Lemma 5.2.2, p. 77).
 
 ## Sources
 
