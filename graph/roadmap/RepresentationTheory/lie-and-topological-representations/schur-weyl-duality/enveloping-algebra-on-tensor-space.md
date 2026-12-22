@@ -13,15 +13,24 @@ Here $1$ is the identity of $V$, and $\mathfrak{gl}(V)$ is its endomorphism Lie 
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Permutation action of the symmetric group on tensor powers](sym-action.md)
 - [Universal enveloping algebra of a Lie algebra](../../../Algebra/nonassociative-algebras/universal-enveloping-algebra.md)
+- [Field](../../../Algebra/rings-and-fields/field.md)
 
 ## Proof depends on
 
 - [Elementary symmetric polynomials in terms of power sums](../../../Algebra/polynomials/deep-power-sum-congruences/esymm-eq-sum-partitions.md)
+- [Characteristic of a field](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md)
+- [Power-sum polynomials](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/power-sums.md)
+- [Multivariate polynomials over a commutative semiring](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
 
 ## Expansion
 
 Attach the generation of the symmetric tensors in an algebra by the operators $\Delta_n(b)$ (Lemma 5.18.3(ii)).
 
+- Prove that under the canonical identification $\operatorname{End}_k(V^{\otimes n}) \cong (\operatorname{End}_k(V))^{\otimes n}$, $\operatorname{End}_A(V^{\otimes n}) = S^n(\operatorname{End}_k(V))$ (stated without proof in Etingof et al., 2024, Section 5.18, proof of Theorem 5.18.2, p. 123).
+- Prove that for a finite set $\sigma$ of variables and every $n \ge 0$, in $\mathbb{Q}[x_i : i \in \sigma]$ one has $e_n = \sum_{\lambda \vdash n} \frac{\varepsilon_\lambda}{z_\lambda} p_\lambda$, where $p_k = \sum_{i \in \sigma} x_i^k$, $p_\lambda = p_{\lambda_1} \cdots p_{\lambda_\ell}$, $\varepsilon_\lambda = (-1)^{n-\ell}$, and $z_\lambda = \prod_a a^{r_a} r_a!$ ([Elementary symmetric polynomials in terms of power sums](../../../Algebra/polynomials/deep-power-sum-congruences/esymm-eq-sum-partitions.md)).
+- Prove that for any associative algebra $R$ over a [field](../../../Algebra/rings-and-fields/field.md) $k$ of [characteristic](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) zero, any $a \in R$ and any [polynomial](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md) $P$ with rational coefficients such that $P(p_1, \dots, p_n) = x_1 \cdots x_n$ for the [power sums](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/power-sums.md) $p_k = \sum_{i=1}^n x_i^k$ in $n$ variables, $P(\Delta_n(a), \Delta_n(a^2), \dots, \Delta_n(a^n)) = a^{\otimes n}$ (Etingof et al., 2024, Section 5.18, proof of Lemma 5.18.3(ii), p. 123).
+
 ## Sources
 
 - P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.18, Theorem 5.18.2 and Lemma 5.18.3, pp. 123–124.
+- P. Etingof et al., *Introduction to Representation Theory*, authors' online book copy dated 3 June 2024 (PDF SHA-256 `ff004d17471bbd344f6c33e6fb9964d49affbf5f111d65167935d7087ece1443`), §5.18, proof of Theorem 5.18.2 and proof of Lemma 5.18.3(ii), p. 123.
