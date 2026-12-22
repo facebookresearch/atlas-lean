@@ -30,7 +30,7 @@ example :
       (∃ w : List Bool, w.length ≤ p.eval (bitEncode t).length ∧ R (bitEncode t, w) = true) ∧
       ∀ w : List Bool, w.length ≤ p.eval (bitEncode bad).length → R (bitEncode bad, w) = false := by
   intro t bad
-  obtain ⟨p, R, hp, h⟩ := l21LabelingFixedSpan_mem_NP 4 le_rfl
+  obtain ⟨p, R, hp, h⟩ := l21LabelingFixedSpan_mem_NP 4
   refine ⟨p, R, hp, (h _).mp ?_, fun w hw => ?_⟩
   · let : DecidableRel (Graph t).Adj := fun u v =>
       decidable_of_iff _ (SimpleGraph.fromRel_adj _ u v).symm
@@ -51,7 +51,7 @@ example :
       ∀ w : List Bool, w.length ≤ p.eval (bitEncode star).length →
         R (bitEncode star, w) = false := by
   intro star
-  obtain ⟨p, R, hp, h⟩ := l21LabelingFixedSpan_mem_NP 4 le_rfl
+  obtain ⟨p, R, hp, h⟩ := l21LabelingFixedSpan_mem_NP 4
   refine ⟨p, R, hp, by unfold WellFormed; decide, fun w hw => Bool.eq_false_iff.mpr ?_⟩
   intro hr
   have ha := (h _).mpr ⟨w, hw, hr⟩
