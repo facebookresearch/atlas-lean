@@ -11,12 +11,12 @@ This applies in particular to square-integrable kernels. Positivity here means p
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the input and output are classes modulo Lebesgue null sets; nonnegative means represented by a real function with values in the closed nonnegative ray almost everywhere.
-- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Operators determined by square-integrable kernels](operators-and-kernel-norms.md)
 
 ## Proof depends on
 
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - [Lebesgue differentiation theorem for doubling measures](../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md)
 
 ## Expansion
@@ -28,7 +28,7 @@ A good expansion links:
 - the implication from (3) to (1), by truncating a nonnegative input and passing to an $L^2$ limit;
 - the fact that a square-integrable kernel defines a bounded operator on $L^2(\mathbb R^n)$ with norm at most $\|K\|_{L^2}$, represented by its kernel on bounded compactly supported inputs;
 - [Operators determined by square-integrable kernels](operators-and-kernel-norms.md);
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md);
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md);
 - [Lebesgue differentiation theorem for doubling measures](../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md).
 
 ## Sources
