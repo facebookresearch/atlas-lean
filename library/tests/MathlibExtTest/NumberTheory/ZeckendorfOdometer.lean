@@ -25,7 +25,7 @@ example :
     omega
   have hr : Nat.zeckendorf 74 = [10, 7, 5, 2] :=
     Nat.zeckendorf_sum_fib (l := [10, 7, 5, 2]) (by unfold List.IsZeckendorfRep; decide)
-  have h := zeckOdometer_stopping_block hx (ℓ := 2) (m := 0) (r := 74) le_rfl
+  have h := zeckOdometer_stopping_block hx (ℓ := 2) (m := 0) (r := 74)
     (by decide) (by rw [hr]; decide) (by rw [hr]; decide)
     (by intro i hi; rw [hr]; interval_cases i <;> decide)
   rw [hr] at h
@@ -44,7 +44,7 @@ example :
     omega
   have hr : Nat.zeckendorf 197 = [12, 9, 7, 5, 2] :=
     Nat.zeckendorf_sum_fib (l := [12, 9, 7, 5, 2]) (by unfold List.IsZeckendorfRep; decide)
-  have h := zeckOdometer_stopping_block hx (ℓ := 2) (m := 1) (r := 197) le_rfl
+  have h := zeckOdometer_stopping_block hx (ℓ := 2) (m := 1) (r := 197)
     (by decide) (by rw [hr]; decide) (by rw [hr]; decide)
     (by intro i hi; rw [hr]; interval_cases i <;> decide)
   rw [hr] at h
