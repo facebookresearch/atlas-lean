@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/phase-field-models-of-tumor-growth/exists-cell-rate-bound.md"}], "id": "af_fc9579a7152515e659ad2958", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationDynamics.MultiphaseTumourNutrient.Model.exists_cellRate_bound"}}]}
