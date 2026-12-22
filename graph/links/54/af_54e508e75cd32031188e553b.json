@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-prefix-sums/time-blelloch-list-t.md"}], "id": "af_54e508e75cd32031188e553b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.PrefixSum.time_blellochListT"}}]}

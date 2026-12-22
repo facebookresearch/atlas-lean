@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-newton/coordinate-trial.md"}], "id": "af_822ac7566331fdcbe6844da6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MultilinearSystem.coordinateTrial"}}]}

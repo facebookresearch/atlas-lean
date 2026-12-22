@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/intron-cluster-splicing-quantification/sum-proportions.md"}], "id": "af_122382cb7c59ff65db863d91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.IntronClusters.SampleCounts.sum_proportions"}}]}

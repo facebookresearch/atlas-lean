@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/bochner-riesz-critical-exponent3-d/admissible-gammas.md"}], "id": "af_acefeb48f267bf093cf18479", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.BochnerRieszCriticalExponent3DWanted.admissibleGammas"}}]}

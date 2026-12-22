@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/diet-choice-game.md"}], "id": "af_78c1afbb48fb115e9cf6cf2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.OptimalDietChoice.DietChoiceParams.dietChoiceGame"}}]}

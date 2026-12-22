@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bounded-string-constraints-finite-search-specifi/mem-words-up-to.md"}], "id": "af_323fd6094ae9ea12a5e149d6", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.mem_wordsUpTo"}}]}

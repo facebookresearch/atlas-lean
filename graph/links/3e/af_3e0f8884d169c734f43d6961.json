@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/unit-ball-graphs/is-unit-ball-graph-complete-bipartite-gr.md"}], "id": "af_3e0f8884d169c734f43d6961", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.UnitBall.isUnitBallGraph_completeBipartiteGraph_one_twelve"}}]}

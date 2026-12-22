@@ -1,6 +1,6 @@
 # Generating function for $r \times s$ rectangles in nondecreasing words
 
-Let $k \ge 1$,
+Let $k \ge 0$,
 $r \ge 1$ and $s \ge 1$, let $g_k(n)$ be the total number of $r \times s$ rectangles over all
 nondecreasing words of length $n$ over $[k] = \{1, \dots, k\}$, and let $m = \max(k + 1 - r, 0)$.
 Then, as formal power series over $\mathbb{Z}$,
@@ -21,4 +21,4 @@ For $s = 1$ the factor $\binom{i+s-2}{i} = \binom{i-1}{i}$ is $1$ at $i = 0$ and
 
 ## Sources
 
-- Sela Fried and Toufik Mansour, *Counting Rectangles of Size r × s in Nondecreasing and Smirnov Words*, Journal of Integer Sequences 27 (2024), Article 24.8.4, Corollary 6 (`jis-2024-24.8.4-cor-6`).
+- Sela Fried and Toufik Mansour, *Counting Rectangles of Size r × s in Nondecreasing and Smirnov Words*, Journal of Integer Sequences 27 (2024), Article 24.8.4, Corollary 6 (`jis-2024-24.8.4-cor-6`). The source states it for $k \ge 1$; the case $k = 0$ is derived here.

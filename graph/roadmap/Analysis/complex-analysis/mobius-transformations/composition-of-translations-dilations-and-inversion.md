@@ -13,6 +13,11 @@ Consequently every linear fractional transformation is a composition of translat
 
 - [Linear fractional and Möbius transformations](linear-fractional-transformation.md)
 
+## Expansion
+
+Identify a readable source for the two decompositions with a zero scalar multiplier, allowing a constant map on its original domain. Lebl, *Guide to Cultivating Complex Analysis*, §1.4, pp. 21–22, treats only nonzero determinant and nonzero dilation multipliers.
+
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §3.1, Proposition 3.1.4, p. 39, for the two decomposition formulas for linear fractional transformations. The preceding paragraph introduces dilations among the Möbius maps; here scalar multiplication also includes the zero multiplier occurring in the displayed formulas for constant maps.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §3.1, Proposition 3.1.4, p. 39.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=21), v1.10, §1.4, pp. 21–22, the two displayed compositions after normalizing $c=1$ or $d=1$, for nonzero determinant. The complex dilations in that passage have nonzero multiplier.

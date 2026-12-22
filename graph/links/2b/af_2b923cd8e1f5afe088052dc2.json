@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/cardinality/exists-i-sup-elements-surjection.md"}], "id": "af_2b923cd8e1f5afe088052dc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Subfunctor.exists_iSup_elements_surjection"}}]}

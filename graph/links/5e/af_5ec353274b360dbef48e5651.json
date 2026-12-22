@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/matrix-spaces-wong-sequences-and-blow-ups/rank-bounds-for-square-kronecker-blow-ups/kronecker-blowup-shrunk-space.md"}], "id": "af_5ec353274b360dbef48e5651", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.kroneckerBlowup_shrunkSpace"}}]}

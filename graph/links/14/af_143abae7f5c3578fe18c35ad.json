@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/finiteness-problem-for-programs/until-halts-fun-dom.md"}], "id": "af_143abae7f5c3578fe18c35ad", "object": [{"location": {"declaration": "Cslib.Decidability.untilHaltsFun_dom"}}]}

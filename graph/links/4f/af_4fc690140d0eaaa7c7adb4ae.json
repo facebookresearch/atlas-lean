@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/normalization-contexts/normalization-insertion-apply.md"}], "id": "af_4fc690140d0eaaa7c7adb4ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniversalEnvelopingAlgebra.PBW.normalizationInsertion_apply"}}]}

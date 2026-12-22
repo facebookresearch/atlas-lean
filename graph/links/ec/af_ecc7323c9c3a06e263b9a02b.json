@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/pso-uptake-eq-iff-linear-plot.md"}], "id": "af_ecc7323c9c3a06e263b9a02b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.PseudoSecondOrderSorption.psoUptake_eq_iff_linearPlot"}}]}

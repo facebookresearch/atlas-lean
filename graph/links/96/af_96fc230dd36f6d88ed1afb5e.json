@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-multi-tape-turing-machines/fin-tr.md"}], "id": "af_96fc230dd36f6d88ed1afb5e", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.Code.finTr"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-fourier-transform/single-qubit-gate-mem-unitary-group.md"}], "id": "af_19a5ecda13567a9089ca17f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QuantumGates.singleQubitGate_mem_unitaryGroup"}}]}

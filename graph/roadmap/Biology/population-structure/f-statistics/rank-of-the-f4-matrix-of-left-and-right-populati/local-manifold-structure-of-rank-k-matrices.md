@@ -9,8 +9,8 @@ For example, for $n=r=2$ and $k=1$, $M_1$ near a rank-one matrix is the hypersur
 
 ## Proof depends on
 
-- [Rank additivity for the Schur complement](../../../../LinearAlgebra/matrix-algebra/rank-of-block-matrices-and-the-fixed-rank-locus/rank-from-blocks-of-is-unit-det.md)
-- [Local manifold structure of the rank-k matrix locus](../../../../LinearAlgebra/matrix-algebra/rank-of-block-matrices-and-the-fixed-rank-locus/exists-local-graph.md)
+- [Rank additivity for the Schur complement](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/rank-from-blocks-of-is-unit-det.md)
+- [Local manifold structure of the rank-k matrix locus](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/exists-local-graph.md)
 
 ## Expansion
 

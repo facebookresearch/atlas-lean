@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/gamma-function/has-sum-digamma-sub-div-odd-sq.md"}], "id": "af_9ee9335860f2b3285a6cc467", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.hasSum_digamma_sub_div_odd_sq"}}]}
