@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/block-cipher-modes-of-operation/nonce-cpaadversary.md"}], "id": "af_6fbd0466c55168af8d01229c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Modes.NonceCPAAdversary"}}]}

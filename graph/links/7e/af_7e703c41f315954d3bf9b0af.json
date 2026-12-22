@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/comparing-genome-segmentations/block-sum-upper-triangle.md"}], "id": "af_7e703c41f315954d3bf9b0af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.HiCTADBoundaryScan.blockSum_upperTriangle"}}]}

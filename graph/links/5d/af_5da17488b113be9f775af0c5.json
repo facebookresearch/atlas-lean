@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/subspace-sections/strongly-covers.md"}], "id": "af_5da17488b113be9f775af0c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Submodule.Section.StronglyCovers"}}]}

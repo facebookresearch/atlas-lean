@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/bilinear-groups-and-pairing-based-assumptions/sdh-advantage-nonneg.md"}], "id": "af_48d182bc5140ad8a9f0fb6e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BilinearGroupData.sdhAdvantage_nonneg"}}]}

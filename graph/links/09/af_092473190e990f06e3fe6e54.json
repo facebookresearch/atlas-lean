@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/arrhenius-coordinates-and-composition-percentage/arrhenius-log10.md"}], "id": "af_092473190e990f06e3fe6e54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.CondensedMatter.Quantities.Composition.arrhenius_log10"}}]}

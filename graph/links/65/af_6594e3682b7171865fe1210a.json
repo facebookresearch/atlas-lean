@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/first-order-oral-absorption/central-zero.md"}], "id": "af_6594e3682b7171865fe1210a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CompartmentKinetics.Absorption.Model.central_zero"}}]}

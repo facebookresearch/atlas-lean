@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-7-4-code/three-le-min-weight-code.md"}], "id": "af_5245dee9817e89b91a3b8b4c", "object": [{"location": {"declaration": "Cslib.CodingTheory.Hamming74.three_le_minWeight_code"}}]}

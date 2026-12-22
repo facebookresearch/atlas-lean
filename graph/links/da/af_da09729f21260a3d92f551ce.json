@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/g-del-s-incompleteness-theorems/paprovable.md"}], "id": "af_da09729f21260a3d92f551ce", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["Cslib.Logic.GodelSecondWanted.PAProvable"]}}, "object": [{"location": {"declaration": "Cslib.Logic.GodelFirstWanted.PAProvable"}}]}

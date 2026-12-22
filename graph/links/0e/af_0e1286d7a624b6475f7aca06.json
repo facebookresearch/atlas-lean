@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/base-change-for-koszul-complexes/base-change-lifted-equiv.md"}], "id": "af_0e1286d7a624b6475f7aca06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KoszulComplex.baseChangeLiftedEquiv"}}]}

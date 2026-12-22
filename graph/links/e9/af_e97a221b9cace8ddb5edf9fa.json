@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-with-shared-services/part-07/reachable-empty.md"}], "id": "af_e97a221b9cace8ddb5edf9fa", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Runtime.HasType.reachable_empty"}}]}

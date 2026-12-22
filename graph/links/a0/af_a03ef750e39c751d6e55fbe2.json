@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/reflection-calculus-and-worms/sound.md"}], "id": "af_a03ef750e39c751d6e55fbe2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.RC.Derives.sound"}}]}

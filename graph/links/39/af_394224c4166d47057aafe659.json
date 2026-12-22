@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/finite-probability-moments-least-squares-and-mod/exists-covariance-eq-zero-prob-ne.md"}], "id": "af_394224c4166d47057aafe659", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProbability.exists_covariance_eq_zero_prob_ne"}}]}

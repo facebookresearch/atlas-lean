@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import re
+import tempfile
 import unittest
 import unittest.mock
+from pathlib import Path
 
+from scripts.graph import fragments
 from scripts.graph import generate_wiki as wiki
 
 
@@ -543,6 +546,42 @@ class Citations(unittest.TestCase):
         page = self._page([citation])
         self.assertIn("[A local source][source]", page)
         self.assertIn("[L. Tóth, *Menon's identity*](<https://arxiv.org/pdf/2110.07271v1>)", page)
+
+    def test_the_bibliography_reads_alike_in_either_layout(self) -> None:
+        # An entry a file, graph/references/<key>.bib, or, before the cutover, docs/references.bib whole
+        # (scripts/graph/fragments.py): the same keys and URLs, which a citation links when the bibliography is the
+        # one REFERENCES names.
+        entries = {"b2020": "@article{b2020,\n  title = {B},\n  url = {https://example.org/b},\n}",
+                   "a2019": '@book{a2019,\n  url = "https://example.org/a",\n}'}
+        urls = {"a2019": "https://example.org/a", "b2020": "https://example.org/b"}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "graph" / "references"
+            for key, entry in entries.items():
+                fragments.write_reference(key, entry, root)
+            wiki.bibliography_urls.cache_clear()
+            self.assertEqual(wiki.bibliography_urls(folder), urls)
+            with unittest.mock.patch.object(wiki, "REFERENCES", folder):
+                self.assertEqual(wiki.resolve_citation("[B's paper][b2020], p. 2."),
+                                 "[B's paper](<https://example.org/b>), p. 2.")
+            for path in folder.iterdir():
+                path.unlink()
+            folder.rmdir()
+            (root / "docs").mkdir()
+            (root / "docs" / "references.bib").write_text(fragments.bibliography_text(entries))
+            wiki.bibliography_urls.cache_clear()
+            self.assertEqual(wiki.bibliography_urls(folder), urls)
+            # An entry whose key is not its file's name, or with no URL field, is refused.
+            (root / "docs" / "references.bib").unlink()
+            fragments.write_reference("c2021", "@misc{d2021,\n  url = {https://example.org/c},\n}", root)
+            for problem in ("Bibliography key c2021 needs one entry", "Bibliography key c2021 needs one URL field"):
+                with self.subTest(problem=problem):
+                    wiki.bibliography_urls.cache_clear()
+                    with self.assertRaises(ValueError) as raised:
+                        wiki.bibliography_urls(folder)
+                    self.assertIn(problem, str(raised.exception))
+                    fragments.write_reference("c2021", "@misc{c2021,\n  title = {C},\n}", root)
+        wiki.bibliography_urls.cache_clear()
 
     def test_citation_syntax_in_code_is_left_alone(self) -> None:
         example = "Use `[label][nonexistent2026]` in a docstring."

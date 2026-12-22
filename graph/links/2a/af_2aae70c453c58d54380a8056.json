@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-models/right-mapped-total-homology-iso-int.md"}], "id": "af_2aae70c453c58d54380a8056", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.rightMappedTotalHomologyIsoInt"}}]}

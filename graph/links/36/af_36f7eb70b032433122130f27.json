@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/kannan-lov-sz-simonovits-conjecture/sqrt-pi-div-two-le-kls-constant.md"}], "id": "af_36f7eb70b032433122130f27", "object": [{"location": {"declaration": "MathlibExt.Probability.KLS.sqrtPiDivTwo_le_klsConstant"}}]}

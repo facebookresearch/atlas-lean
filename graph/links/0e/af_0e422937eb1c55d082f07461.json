@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/determinants-and-deligne-pairings/determinant-zero-units/dual-scalar-equiv.md"}], "id": "af_0e422937eb1c55d082f07461", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DeterminantZeroUnits.dualScalarEquiv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/has-deriv-at-isentropic-mass-flux.md"}], "id": "af_0ab2471fb86842639ebacbb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.hasDerivAt_isentropicMassFlux"}}]}

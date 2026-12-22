@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/group-generation-avoidance-parity/mem-moves.md"}], "id": "af_5bde9f95535966b4b4957b0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GroupGenerationAvoidance.mem_moves"}}]}

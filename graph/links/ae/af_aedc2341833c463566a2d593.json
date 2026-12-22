@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/cyclic-tuple-coordinates/snoc-tail-comp-rev.md"}], "id": "af_aedc2341833c463566a2d593", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Fin.snoc_tail_comp_rev"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/simulation-lemma-q/state-action-kernel-mem.md"}], "id": "af_950aa0ced8e7ccfaaffb56d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.Simplex.stateActionKernel_mem"}}]}

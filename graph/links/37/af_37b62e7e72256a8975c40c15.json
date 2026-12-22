@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/javanpeykar-s-bound-for-belyi-curves/belyi-s-theorem-polynomials-and-projective-line/belyi-polynomial-spec.md"}], "id": "af_37b62e7e72256a8975c40c15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.belyiPolynomial_spec"}}]}

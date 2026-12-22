@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/the-category-of-sets/pushout-complement/outside-inl-injective.md"}], "id": "af_b5a935c5d37a22b55cc6ed73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.Types.outside_inl_injective"}}]}

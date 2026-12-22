@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/prime-over-conductor-divisor.md"}], "id": "af_60bbb47dee870475a077bbaf", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "NumberField.prime_over_conductor_divisor"}}]}

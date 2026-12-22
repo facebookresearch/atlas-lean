@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/stackelberg-commitment/exists-is-exaggeration-forall-value-le.md"}], "id": "af_70e4caf19bb05204c3468d33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BinaryPersuasion.exists_isExaggeration_forall_value_le"}}]}

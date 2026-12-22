@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/iid-maximum/uniform-maximum-endpoint-limit.md"}], "id": "af_34a4bdccebee737880117f08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.IidMaximumWanted.uniform_maximum_endpoint_limit"}}]}

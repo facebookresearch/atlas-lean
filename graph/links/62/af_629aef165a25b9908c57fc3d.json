@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/many-one-reducible-tm0-halts-on-eqv-gen.md"}], "id": "af_629aef165a25b9908c57fc3d", "object": [{"location": {"declaration": "Cslib.Decidability.TMRewriting.manyOneReducible_tm0HaltsOn_eqvGen"}}]}
