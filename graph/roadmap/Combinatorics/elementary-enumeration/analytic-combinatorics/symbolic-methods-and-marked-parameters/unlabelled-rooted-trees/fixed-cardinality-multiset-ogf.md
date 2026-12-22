@@ -16,7 +16,7 @@ $$\sum_{n\ge0}|\operatorname{MSET}_k(X)_n|\,t^n=[v^k]\exp\Big(\sum_{r\ge1}\frac{
 
 ## Proof depends on
 
-- [Ordinary marked series of multisets](../marked-generating-functions/marked-multisets.md)
+- [Exp–log form of the marked multiset product](../marked-generating-functions/marked-multisets-exp-log.md)
 - [Ordinary generating function of a marked class](../marked-generating-functions/ordinary-marked-series.md)
 - [Inheritance of a parameter under unlabelled constructions](../marked-generating-functions/inherited-parameter.md)
 
