@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/dyn-tab2-inv.md"}], "id": "af_a64b8e181911f74ce911eaaf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Amortized.dynTab2Inv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/sum-card-pivotal-orders.md"}], "id": "af_8865bbc20ca22394d5d8586e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SimpleGame.sum_card_pivotalOrders"}}]}

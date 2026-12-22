@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/rough-paths-and-path-signatures/tree-like-paths-and-uniqueness-of-the-signature/is-tree-like.md"}], "id": "af_885992639274c171d79d7014", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PathSignature.IsTreeLike"}}]}

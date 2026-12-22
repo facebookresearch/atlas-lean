@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/sort-slice/memcpy-ranges-disjoint.md"}], "id": "af_f6d5e2076d93562549331b1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.SortSlice.MemcpyRangesDisjoint"}}]}

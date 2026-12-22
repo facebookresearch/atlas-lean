@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/cylinder-zero.md"}], "id": "af_c8880feb644d95a84d3b34b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Probabilistic.DTMC.cylinder_zero"}}]}

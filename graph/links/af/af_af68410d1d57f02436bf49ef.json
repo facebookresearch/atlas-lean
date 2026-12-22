@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/c0-direct-sum/truncate-mem-span-single-ranges.md"}], "id": "af_af68410d1d57f02436bf49ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarC0Sum.truncate_mem_span_singleRanges"}}]}

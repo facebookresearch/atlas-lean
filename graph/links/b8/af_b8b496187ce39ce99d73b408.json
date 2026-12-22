@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/framing-coefficient-factory/target-identity.md"}], "id": "af_b8b496187ce39ce99d73b408", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MorphismProperty.FactorizationData.targetIdentity"}}]}

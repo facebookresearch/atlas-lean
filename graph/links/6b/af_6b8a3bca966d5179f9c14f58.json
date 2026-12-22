@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/decay-rate-strict-mono.md"}], "id": "af_6b8a3bca966d5179f9c14f58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CableTimeDependent.decayRate_strictMono"}}]}

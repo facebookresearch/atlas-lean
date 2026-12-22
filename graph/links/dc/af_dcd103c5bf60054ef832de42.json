@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/fork-join-programs-work-and-span/span.md"}], "id": "af_dcd103c5bf60054ef832de42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.ForkJoin.Prog.span"}}]}

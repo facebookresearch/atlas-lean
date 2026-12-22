@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/transport-and-change-of-base/hom-transport/from-transport-obj.md"}], "id": "af_c465a74afe168848ca2a2e55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedHomTransport.fromTransport_obj"}}]}

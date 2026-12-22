@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/comap-equivalence/quotient-equiv-comap-mk.md"}], "id": "af_577d4f854a58a31adea02232", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarSubalgebra.quotientEquivComap_mk"}}]}

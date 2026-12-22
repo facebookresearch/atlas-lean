@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/function-spaces/completeness-of-bounded-continuous-maps.md"}], "id": "af_59d54cfffca216a0232e8f07", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "BoundedContinuousFunction.instCompleteSpace", "relation": "stronger"}]}}}

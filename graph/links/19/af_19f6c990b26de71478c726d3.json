@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/uniform-job-makespan/product-makespan.md"}], "id": "af_19f6c990b26de71478c726d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.UniformJobMakespan.product_makespan"}}]}

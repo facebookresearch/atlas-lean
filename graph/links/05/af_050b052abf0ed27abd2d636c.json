@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/ambiguity-problem-for-context-free-grammars/left-derivation-canon.md"}], "id": "af_050b052abf0ed27abd2d636c", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.leftDerivation_canon"}}]}

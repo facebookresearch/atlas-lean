@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/isomorphism-words-and-functor-transport/move-caps.md"}], "id": "af_2b72920339a5319bd55d9ad4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Iso.CappedSquares.move_caps"}}]}

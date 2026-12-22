@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian-mul-left.md"}], "id": "af_102e2ed131af402423f3f453", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.wronskian_mul_left"}}]}

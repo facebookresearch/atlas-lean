@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-conjugate-of-a-period-pair/j-invariant-conj.md"}], "id": "af_097dc74b61243fb10f2e690c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.jInvariant_conj"}}]}

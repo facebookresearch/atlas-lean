@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/filtered-vector-spaces/hodge-number-eq-zero-of-finrank-eq-zero.md"}], "id": "af_df3a6d8ebf7f7fee7ad4933b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DecreasingFiltration.hodgeNumber_eq_zero_of_finrank_eq_zero"}}]}

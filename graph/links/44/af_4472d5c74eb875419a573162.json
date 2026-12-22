@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/mem-solid-simplex-of-has-deriv-at.md"}], "id": "af_4472d5c74eb875419a573162", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.mem_solidSimplex_of_hasDerivAt"}}]}

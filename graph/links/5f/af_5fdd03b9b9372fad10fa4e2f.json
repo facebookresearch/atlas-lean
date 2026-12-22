@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/single-peakedness-and-borda/top-of-is-single-peaked.md"}], "id": "af_5fdd03b9b9372fad10fa4e2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.top_of_isSinglePeaked"}}]}

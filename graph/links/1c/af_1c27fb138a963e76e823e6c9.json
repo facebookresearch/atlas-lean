@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/levins-metapopulation-model/has-deriv-at-balance-persistence-eq.md"}], "id": "af_1c27fb138a963e76e823e6c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.LevinsMetapopulation.hasDerivAt_balance_persistenceEq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/friedberg-muchnik.md"}], "id": "af_948a30e6e4f24550d2662b42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.FriedbergMuchnikWanted.friedberg_muchnik"}}]}

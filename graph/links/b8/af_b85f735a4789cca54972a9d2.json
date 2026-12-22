@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-continuous-time-markov-chains/equal-jump-rates-on-a-finite-state-space/equal-rates-prob.md"}], "id": "af_b85f735a4789cca54972a9d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.equalRatesProb"}}]}

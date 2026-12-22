@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/clifford-group/state-space-map-conj-hadamard.md"}], "id": "af_294b7bdbf9a98c054d7270fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.StabilizerTableau.stateSpace_map_conjHadamard"}}]}

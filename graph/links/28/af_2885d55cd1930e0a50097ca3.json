@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md"}], "id": "af_2885d55cd1930e0a50097ca3", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Ideal", "module": "Mathlib.RingTheory.Ideal.Defs"}}]}

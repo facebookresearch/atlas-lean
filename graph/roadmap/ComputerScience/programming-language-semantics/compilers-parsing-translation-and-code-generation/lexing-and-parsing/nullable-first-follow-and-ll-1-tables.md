@@ -1,0 +1,8 @@
+# NULLABLE, FIRST, FOLLOW and LL(1) tables
+
+For a reduced context-free grammar $G$ (every nonterminal is reachable from the start symbol and derives some terminal word) with an end marker, the sets $\mathrm{NULLABLE}$, $\mathrm{FIRST}(X)$ and $\mathrm{FOLLOW}(X)$ computed as least fixed points of their defining inclusions over the finite set of symbols agree with their derivation-based definitions: $X$ is nullable if and only if $X \Rightarrow^* \varepsilon$; $a \in \mathrm{FIRST}(X)$ if and only if $X \Rightarrow^* a\beta$ for some $\beta$; and $a \in \mathrm{FOLLOW}(X)$ if and only if $S\$ \Rightarrow^* \alpha X a \beta$ for some $\alpha, \beta$. For a lookahead symbol $a$ (a terminal or the end marker), the construction associates a right-hand side $\gamma$ with $(X, a)$ when $X \to \gamma$ is a production and either $a \in \mathrm{FIRST}(\gamma)$ or $\gamma$ is nullable and $a \in \mathrm{FOLLOW}(X)$. In the right-hand-side presentation of Lasser et al. (Section 2.4), a grammar is LL(1) if a partial table with at most one right-hand side per cell represents exactly these lookahead facts. Equivalently, no cell of the construction has two distinct right-hand sides.
+
+## Sources
+
+- S. Lasser, C. Casinghino, K. Fisher and C. Roux, "A verified LL(1) parser generator", *ITP 2019*, LIPIcs 141, 2019, <https://doi.org/10.4230/LIPIcs.ITP.2019.24>: Section 2.3 with Figures 2–4 (NULLABLE, FIRST and FOLLOW), Figure 5 (lookahead tokens), and Section 2.4 with Figure 6 (parse tables, correct tables and LL(1) grammars)
+- A. V. Aho, M. S. Lam, R. Sethi and J. D. Ullman, *Compilers: Principles, Techniques, and Tools*, 2nd ed., Addison-Wesley, 2006 (not read; unverified)

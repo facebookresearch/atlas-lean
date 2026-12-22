@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/biunitary-triperfect-numbers/sigma-biunitary-prime-pow-eq-mul-sum.md"}], "id": "af_3b10228b15aeb7a4db70ab93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sigmaBiunitary_prime_pow_eq_mul_sum"}}]}

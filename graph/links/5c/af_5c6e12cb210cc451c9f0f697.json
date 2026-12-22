@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/gibbs-sweep-matrix-pos.md"}], "id": "af_5c6e12cb210cc451c9f0f697", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sampling.gibbsSweepMatrix_pos"}}]}
