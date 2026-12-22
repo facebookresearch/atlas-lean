@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependency-reasoning/not-nonempty-finite-chase-sequence.md"}], "id": "af_7a313bd9604fab41afe31e02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.INDChase.InfiniteExample.not_nonempty_finiteChaseSequence"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/lottery-weakly-monotone.md"}], "id": "af_6495bc6628662f9fe15d9ac6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RochetLottery.lottery_weaklyMonotone"}}]}

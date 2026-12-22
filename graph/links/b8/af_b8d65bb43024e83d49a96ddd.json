@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/reduced-carrier-colimit-support/nonnegative-reduced-carrier-pushout-desc.md"}], "id": "af_b8d65bb43024e83d49a96ddd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.nonnegativeReducedCarrier_pushoutDesc_mono"}}]}

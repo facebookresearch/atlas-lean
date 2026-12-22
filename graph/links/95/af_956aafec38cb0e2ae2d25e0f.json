@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equations-with-length/length-and-regular-constraints.md"}], "id": "af_956aafec38cb0e2ae2d25e0f", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.WordEquationsWithLength.ConstrainedWordEquation.Satisfiable"}}]}

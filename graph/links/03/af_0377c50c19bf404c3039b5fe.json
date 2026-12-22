@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/stable-and-tiny-pointer-hash-tables/table.md"}], "id": "af_0377c50c19bf404c3039b5fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StableHashTable.Table"}}]}

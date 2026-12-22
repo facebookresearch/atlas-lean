@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lebesgue-measure/support-volume-restrict-icc.md"}], "id": "af_776893eca50c467c414b22c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.support_volume_restrict_Icc"}}]}

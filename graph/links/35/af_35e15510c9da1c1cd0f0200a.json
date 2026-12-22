@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most-iff-forall-bramble.md"}], "id": "af_35e15510c9da1c1cd0f0200a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.hasTreewidthAtMost_iff_forall_bramble"}}]}

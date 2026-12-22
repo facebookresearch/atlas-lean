@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sumsets-inverse-theorems/restricted-sumsets/restricted-sumset/mem-restricted-sumset.md"}], "id": "af_246f080f7d346ae8e4199204", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.mem_restrictedSumset"}}]}

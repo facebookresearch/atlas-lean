@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/propagation-of-measurement-uncertainty/round-sig-fig-well-defined.md"}], "id": "af_da49fe88f2c1fb43177ddbc9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Uncertainty.roundSigFig_wellDefined"}}]}

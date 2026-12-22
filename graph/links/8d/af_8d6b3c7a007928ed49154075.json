@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/colimits/is-cardinal-accessible-of-is-colimit.md"}], "id": "af_8d6b3c7a007928ed49154075", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.isCardinalAccessible_of_isColimit"}}]}

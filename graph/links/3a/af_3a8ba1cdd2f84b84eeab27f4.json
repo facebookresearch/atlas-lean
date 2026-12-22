@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/calibration-of-karlin-altschul-p-values/gumbel-level-eq-gumbel-quantile.md"}], "id": "af_3a8ba1cdd2f84b84eeab27f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.gumbelLevel_eq_gumbelQuantile"}}]}

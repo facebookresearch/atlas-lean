@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/isotropy-pfister-and-round-forms/quasi-pfister-successor-decomposition/pfister-lower-index.md"}], "id": "af_eadfab1da93ca84c2ba2c01d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuadraticForm.pfisterLowerIndex"}}]}

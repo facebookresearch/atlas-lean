@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/limits-of-diagrams/colimit-hom-family-functions/target-generator.md"}], "id": "af_528736b7b6440b80ae4c008c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.ColimitHomFamily.TargetGenerator"}}]}

@@ -27,7 +27,7 @@ maximizes $\Pi_v$ given $u$ and the $\rho$ the strategies induce.
 
 ## Depends on
 
-- [Log-concave density](../../../../Probability/high-dimensional-probability/thin-shell-conjecture/is-log-concave-density.md)
+- [Log-concave density](../../../../Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/thin-shell-conjecture/is-log-concave-density.md)
 
 ## Proof depends on
 

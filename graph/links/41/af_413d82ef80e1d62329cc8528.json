@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/term-substitution-laws-and-stability-of-full-red/ty-subst-comp.md"}], "id": "af_413d82ef80e1d62329cc8528", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.Tm.tySubst_comp"}}]}

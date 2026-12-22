@@ -3,10 +3,13 @@
 Let `T` be a real random variable,
 `D 0, …, D (n - 1)` real random variables and `g` an index, so `n ≥ 1`. Suppose that the family
 `Function.update D g T`, obtained from `D` by replacing `D g` with `T`, is independent under a
-probability measure `μ`, each member with law `ν`, where `ν` is a probability measure with no
-atoms (`ν {x} = 0` for every `x`). No assumption is made on `D g`. Then for every `u ∈ [0, 1]`
+measure `μ`, each member with law `ν`, where `ν` has no atoms (`ν {x} = 0` for every `x`). No
+assumption is made on `D g`. Then for every `u ∈ [0, 1]`
 the empirical p-value `p = empiricalPValue T D = (1 + #{h | T ≤ D h}) / (n + 1)` satisfies
 `|μ(p ≤ u) - u| ≤ 2 / n`.
+
+Independence makes `μ` a probability measure, and then the law of each member makes `ν` one; the
+source assumes both, and this is derived here.
 
 ## Sources
 

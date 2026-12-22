@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tensor-restriction/cancellation-linear-equiv-symm-tmul.md"}], "id": "af_e5e177c924582ab98e0ccf8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.TensorRestriction.cancellationLinearEquiv_symm_tmul"}}]}

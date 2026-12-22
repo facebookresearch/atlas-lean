@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/binary-polynomial-arithmetic-on-bitvectors/eval-pow-mod.md"}], "id": "af_7956ae29b4f778f8bf08ca4c", "object": [{"location": {"declaration": "BitVec.eval₂_powMod"}}]}

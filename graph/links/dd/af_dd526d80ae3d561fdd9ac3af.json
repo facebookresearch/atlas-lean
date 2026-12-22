@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/monotone-chain-convex-hull-algorithm/lower-hull-of-points-spec.md"}], "id": "af_dd526d80ae3d561fdd9ac3af", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.lowerHullOfPoints_spec"}}]}

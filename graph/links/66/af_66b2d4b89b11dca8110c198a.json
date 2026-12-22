@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-matrix/neighbors-pairwise-lt.md"}], "id": "af_66b2d4b89b11dca8110c198a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AdjacencyMatrix.neighbors_pairwise_lt"}}]}
