@@ -9,10 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.LocalFrame
+public import Mathlib.LinearAlgebra.Matrix.Adjugate
 
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import Mathlib.Geometry.Manifold.Algebra.Structures
-import Mathlib.LinearAlgebra.Matrix.Adjugate
 
 /-!
 # Regularity of a section through its coefficients in a local frame
@@ -65,7 +65,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
 omit [CompleteSpace 𝕜] in
 /-- The determinant of a square matrix of scalar functions which are `C^n` within `w` at `x`
 is `C^n` within `w` at `x`. -/
-private theorem contMDiffWithinAt_det_of_entries {κ : Type*} [Fintype κ] [DecidableEq κ]
+theorem Matrix.contMDiffWithinAt_det_of_entries {κ : Type*} [Fintype κ] [DecidableEq κ]
     {A : M → Matrix κ κ 𝕜} {w : Set M}
     (hA : ∀ p q, ContMDiffWithinAt I 𝓘(𝕜) n (fun y ↦ A y p q) w x) :
     ContMDiffWithinAt I 𝓘(𝕜) n (fun y ↦ (A y).det) w x := by
@@ -82,7 +82,7 @@ omit [CompleteSpace 𝕜] in
 depend on `y` through scalar functions that are `C^n` within `w` at `x`, and `det (A x) ≠ 0`,
 then each entry `cramer (A y) (b y) j / det (A y)` of the solution of `A y * v = b y` is
 `C^n` within `w` at `x`. -/
-private theorem contMDiffWithinAt_cramer_div_det {κ : Type*} [Fintype κ] [DecidableEq κ]
+theorem Matrix.contMDiffWithinAt_cramer_div_det {κ : Type*} [Fintype κ] [DecidableEq κ]
     {A : M → Matrix κ κ 𝕜} {b : M → κ → 𝕜} {w : Set M}
     (hA : ∀ p q, ContMDiffWithinAt I 𝓘(𝕜) n (fun y ↦ A y p q) w x)
     (hb : ∀ p, ContMDiffWithinAt I 𝓘(𝕜) n (fun y ↦ b y p) w x)
