@@ -4,6 +4,7 @@ Local rings and their residue fields, Krull dimension, adic completion, regular 
 
 - [Adic and derived completion](adic-and-derived-completion/README.md)
 - [Krull dimension](krull-dimension/README.md)
+- [Dimension of modules and regular sequences](dimension-of-modules-and-regular-sequences/README.md)
 - [Length of modules](length-of-modules/README.md)
 - [Local rings and residue fields](local-rings-and-residue-fields/README.md)
 - [Maximal ideals in integral extensions of local rings](maximal-ideals-in-integral-extensions-of-local-r/README.md)
