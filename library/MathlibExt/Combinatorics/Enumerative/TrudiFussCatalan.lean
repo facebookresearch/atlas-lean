@@ -19,6 +19,7 @@ import MathlibExt.RingTheory.PowerSeries.LagrangeBurmannCoefficient
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Enumerative.CompositionFirstPart
 
 /-!
 # Trudi multi-sums of Fuss–Catalan numbers
@@ -123,53 +124,21 @@ private lemma coeff_raney_nat (p r n : ℕ) (hn : 0 < n) :
   field_simp
   linear_combination hc
 
--- Split a nonempty composition at its first part.
-private def prepend (n : ℕ) (x : Σ i : Fin (n + 1), Composition (n - i.val)) :
-    Composition (n + 1) where
-  blocks := (x.1.val + 1) :: x.2.blocks
-  blocks_pos h := by
-    rcases List.mem_cons.mp h with rfl | h
-    · omega
-    · exact x.2.blocks_pos h
-  blocks_sum := by
-    rw [List.sum_cons, x.2.blocks_sum]
-    have := x.1.isLt
-    omega
-
-private lemma prepend_bijective (n : ℕ) : Function.Bijective (prepend n) := by
-  constructor
-  · rintro ⟨i, c⟩ ⟨j, d⟩ h
-    have hblocks := congrArg Composition.blocks h
-    change (i.val + 1) :: c.blocks = (j.val + 1) :: d.blocks at hblocks
-    obtain ⟨hij, hcd⟩ := List.cons.inj hblocks
-    have : i = j := Fin.ext (by omega)
-    subst j
-    rw [Composition.ext hcd]
-  · rintro ⟨l, hpos, hsum⟩
-    obtain _ | ⟨b, l⟩ := l
-    · simp at hsum
-    cases b with
-    | zero => simp at hpos
-    | succ i =>
-      simp only [List.sum_cons] at hsum
-      let hc : Composition (n - i) :=
-        ⟨l, fun h => hpos (List.mem_cons_of_mem _ h), by omega⟩
-      exact ⟨⟨⟨i, by omega⟩, hc⟩, rfl⟩
-
 private lemma trudi_succ (s : ℚ) (a : ℕ → ℚ) (n : ℕ) :
     trudiPartitionSum s a (n + 1) =
       ∑ i ∈ Finset.range (n + 1), s * a (i + 1) * trudiPartitionSum s a (n - i) := by
   classical
   simp only [trudiPartitionSum_eq_sum_compositions]
-  let e := Equiv.ofBijective (prepend n) (prepend_bijective n)
-  rw [← e.sum_comp, Fintype.sum_sigma, Finset.sum_range]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  have h := Composition.sum_univ_succ n
+    (fun l : List ℕ => s ^ l.length * ∏ j : Fin l.length, a (l.get j))
+  rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at h
+  refine h.trans (Finset.sum_congr rfl fun i _ => ?_)
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun c _ => ?_
   change s ^ (c.length + 1) * (∏ j : Fin (c.length + 1),
-    a (((i.val + 1) :: c.blocks).get j)) = _
+    a (((i + 1) :: c.blocks).get j)) = _
   rw [pow_succ, Fin.prod_univ_succ]
-  change s ^ c.length * s * (a (i.val + 1) * ∏ j, a (c.blocksFun j)) = _
+  change s ^ c.length * s * (a (i + 1) * ∏ j, a (c.blocksFun j)) = _
   ring
 
 -- The weighted compositions are the coefficients of the reciprocal of D.

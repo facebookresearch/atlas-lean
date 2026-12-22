@@ -14,6 +14,7 @@ public import MathlibExt.Combinatorics.Enumerative.ToeplitzHessenbergDetGenFun
 import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.Combinatorics.Enumerative.CompositionFirstPart
 
 /-!
 # The Horadam recurrence for composition sums
@@ -99,55 +100,12 @@ namespace horadam_composition_sum_recurrence
 
 open PowerSeries
 
-private def prepend (n : ℕ) (p : Σ i : Fin (n + 1), Composition (n - i.val)) :
-    Composition (n + 1) :=
-  ((Composition.single (p.1.val + 1) (Nat.succ_pos _)).append p.2).cast (by
-    have := p.1.isLt
-    omega)
-
--- Splitting off the first block gives the composition/series identity, as in
--- `MathlibExt.NumberTheory.GibonacciCompositionSum`.
-private lemma prepend_bijective (n : ℕ) : Function.Bijective (prepend n) := by
-  constructor
-  · rintro ⟨i, c⟩ ⟨j, d⟩ h
-    have hblocks := congrArg Composition.blocks h
-    change (i.val + 1) :: c.blocks = (j.val + 1) :: d.blocks at hblocks
-    obtain ⟨hij, hcd⟩ := List.cons.inj hblocks
-    have : i = j := Fin.ext (by omega)
-    subst j
-    rw [Composition.ext hcd]
-  · rintro ⟨l, hpos, hsum⟩
-    obtain _ | ⟨b, l⟩ := l
-    · simp at hsum
-    cases b with
-    | zero => simp at hpos
-    | succ i =>
-      simp only [List.sum_cons] at hsum
-      let c : Composition (n - i) :=
-        ⟨l, fun h => hpos (List.mem_cons_of_mem _ h), by omega⟩
-      exact ⟨⟨⟨i, by omega⟩, c⟩, rfl⟩
-
 private noncomputable def compositionSum (w : ℕ → ℂ) (n : ℕ) : ℂ :=
   ∑ c : Composition n, (c.blocks.map w).prod
 
 private lemma compositionSeries (w : ℕ → ℂ) :
-    mk (compositionSum w) = 1 + X * (mk (fun j => w (j + 1)) * mk (compositionSum w)) := by
-  ext n
-  cases n with
-  | zero => simp [compositionSum, (Composition.blocks_eq_nil _).mpr rfl, composition_card]
-  | succ n =>
-    rw [map_add, coeff_succ_X_mul, coeff_mk, coeff_one, ite_eq_right (Nat.succ_ne_zero _),
-      zero_add, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-        (fun i j => coeff i (mk fun k => w (k + 1)) * coeff j (mk (compositionSum w)))]
-    simp only [coeff_mk]
-    let e := Equiv.ofBijective (prepend n) (prepend_bijective n)
-    unfold compositionSum
-    rw [← e.sum_comp, Fintype.sum_sigma, Finset.sum_range]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun c _ => ?_
-    change (((i.val + 1) :: c.blocks).map w).prod = _
-    rw [List.map_cons, List.prod_cons]
+    mk (compositionSum w) = 1 + X * (mk (fun j => w (j + 1)) * mk (compositionSum w)) :=
+  Composition.mk_sum_blocks_map_prod w
 
 private def blockWeight (q d e : ℂ) (j : ℕ) : ℂ := ((q + e) * j - e) * d ^ (j - 1)
 
