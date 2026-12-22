@@ -9,6 +9,7 @@
 - [Existence of best approximations in finite-dimensional subspaces](exists-best-approximation-of-finite-dime.md)
 - [Nearest-identity unitary completions of a contraction](nearest-identity-unitary-completions-of-a-contraction.md)
 - [A nearest normal operator to a rank-one map in Hilbert–Schmidt norm](nearest-normal-operator-to-a-rank-one-map.md)
+- [Least Hilbert–Schmidt motion between two projections](least-hilbert-schmidt-motion-between-two-projections.md)
 - [Uniqueness of best approximation in strictly convex spaces](eq-of-is-best-approximation-of-strict-co.md)
 - [Best square-zero approximation to a self-adjoint operator](best-square-zero-approximation-to-a-self-adjoint-operator.md)
 - [Best continuous approximation to an eigenspace projection](best-continuous-approximation-to-an-eigenprojection.md)
