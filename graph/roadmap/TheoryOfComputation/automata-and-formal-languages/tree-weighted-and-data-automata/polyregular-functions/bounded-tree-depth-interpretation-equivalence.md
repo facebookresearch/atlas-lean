@@ -8,7 +8,7 @@ Graphs are undirected and without parallel edges, viewed as structures whose uni
 
 ## Remarks
 
-The source's claims beyond the statement above. Section 7, after Theorem 7.2: "the above problem would remain decidable if mso logic was used instead of fo logic. This is because, as we have mentioned before, fo and mso have the same expressive power on graphs of bounded tree-depth [Elberfeld et al. 2016, Theorem 1.1]." On the requirement that the interpretations send graphs of tree-depth at most $k$ to graphs of tree-depth at most $\ell$: "This property is decidable, since fo logic is decidable on graphs of tree-depth at most $k$, and there is a fo formula that checks if a graph has tree-depth at most $\ell$." On the proof: "Theorem 7.2 is proved by a relatively straightforward reduction to the case of multiset types from Theorem 6.1."
+The source's claims beyond the statement above. Quoted from Bojańczyk and Klin, arXiv:2311.04180v1, CC BY 4.0: Section 7, after Theorem 7.2: "the above problem would remain decidable if mso logic was used instead of fo logic. This is because, as we have mentioned before, fo and mso have the same expressive power on graphs of bounded tree-depth [Elberfeld et al. 2016, Theorem 1.1]." On the requirement that every input whose tree-depth is at most $k$ has an output whose tree-depth is at most $\ell$: "This property is decidable, since fo logic is decidable on graphs of tree-depth at most $k$, and there is a fo formula that checks if a graph has tree-depth at most $\ell$." On the proof: "Theorem 7.2 is proved by a relatively straightforward reduction to the case of multiset types from Theorem 6.1."
 
 ## Depends on
 

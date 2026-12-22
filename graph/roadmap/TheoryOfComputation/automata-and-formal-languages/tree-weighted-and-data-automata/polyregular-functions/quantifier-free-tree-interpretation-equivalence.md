@@ -13,7 +13,7 @@ A *quantifier-free interpretation* from these inputs to these outputs is a [firs
 
 ## Remarks
 
-The source's claims beyond the statement above. Section 5, after Theorem 5.1: "We will even show that the problem is in polynomial time, assuming a suitable representation of quantifier-free interpretations, which we shall call patterns." Section 5.2, after Theorem 5.4: "Isomorphism of patterns can be decided in polynomial time using a straightforward dynamic programming algorithm. Note, however, that there is an exponential overhead in translating a quantifier-free interpretation $f_i$ to a pattern $\Phi_i$, hence the entire algorithm is not polynomial time."
+The source's claims beyond the statement above. Quoted from Bojańczyk and Klin, arXiv:2311.04180v1, CC BY 4.0: Section 5, after Theorem 5.1: "We will even show that the problem is in polynomial time, assuming a suitable representation of quantifier-free interpretations, which we shall call patterns." Section 5.2, after Theorem 5.4: "Isomorphism of patterns can be decided in polynomial time using a straightforward dynamic programming algorithm. Note, however, that there is an exponential overhead in translating a quantifier-free interpretation $f_i$ to a pattern $\Phi_i$, hence the entire algorithm is not polynomial time."
 
 ## Depends on
 

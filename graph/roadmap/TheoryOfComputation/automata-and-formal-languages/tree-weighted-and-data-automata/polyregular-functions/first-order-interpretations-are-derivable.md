@@ -8,7 +8,7 @@ The functions between multiset types described in these two equivalent ways are 
 
 ## Remarks
 
-The source's claims beyond the statement above. Section 1, item (1): "One example of such a polyregular function is the product operation $(\mathsf{M}\Sigma) \times (\mathsf{M}\Gamma) \to \mathsf{M}(\Sigma \times \Gamma)$, that inputs two multisets, of cardinalities $n$ and $m$, respectively, and outputs a single multiset of cardinality $n \cdot m$. This function has quadratic output size." Section 3, after Example 3: "By Lemma 4.3 below, all multiset types can be viewed as a special case of trees of bounded height. For such structures first-order logic has the same expressive power as monadic second-order logic, see [Elberfeld et al. 2016, Theorem 1.1]."
+The source's claims beyond the statement above. Quoted from Bojańczyk and Klin, arXiv:2311.04180v1, CC BY 4.0: Section 1, item (1): "One example of such a polyregular function is the product operation $(\mathsf{M}\Sigma) \times (\mathsf{M}\Gamma) \to \mathsf{M}(\Sigma \times \Gamma)$, that inputs two multisets, of cardinalities $n$ and $m$, respectively, and outputs a single multiset of cardinality $n \cdot m$. This function has quadratic output size." Section 3, after Example 3: "By Lemma 4.3 below, all multiset types can be viewed as a special case of trees of bounded height. For such structures first-order logic has the same expressive power as monadic second-order logic, see [Elberfeld et al. 2016, Theorem 1.1]."
 
 ## Depends on
 
