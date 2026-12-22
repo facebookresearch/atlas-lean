@@ -1,1 +1,1 @@
-{"module": "Mathlib/LinearAlgebra/FiniteSpan", "title": "Finite-order linear transformations", "to": "GroupTheory/linear-groups"}
+{"module": "Mathlib/LinearAlgebra/FiniteSpan", "title": "Finite order from a finite spanning set", "to": "GroupTheory/linear-groups/general-linear-groups"}

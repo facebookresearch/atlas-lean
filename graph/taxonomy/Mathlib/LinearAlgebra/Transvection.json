@@ -1,1 +1,1 @@
-{"module": "Mathlib/LinearAlgebra/Transvection", "title": "Transvections and generation of special linear groups", "to": "GroupTheory/linear-groups"}
+{"module": "Mathlib/LinearAlgebra/Transvection", "title": "Linear transvections", "to": "GroupTheory/linear-groups/general-linear-groups"}
