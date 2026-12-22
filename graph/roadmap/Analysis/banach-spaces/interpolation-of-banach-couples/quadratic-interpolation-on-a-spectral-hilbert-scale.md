@@ -24,14 +24,14 @@ Thus the quadratic real interpolation norm of $x$, the square root of the left s
 ## Depends on
 
 - [Graph-norm criterion for closedness, and the closure as the smallest closed extension](../../operator-theory/symmetric-and-closed-unbounded-operators/graph-norm-and-smallest-closed-extension.md)
-- [Projection-valued measures on a Hilbert space](../../operator-theory/spectral-theory/projection-valued-measures.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): $P_B$ is the projection-valued measure representing $B$, and $(I+t^2B^2)^{-1}$ and $B^\theta$ are defined by the Borel calculus of $B$.
-- [Spectral integration against a projection-valued measure](../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md): $D(B^\theta)$ is the maximal domain of the function $\lambda\mapsto\lambda^\theta$ integrated against $P_B$.
+- [Projection-valued measures on a Hilbert space](../../operator-theory/spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): $P_B$ is the projection-valued measure representing $B$, and $(I+t^2B^2)^{-1}$ and $B^\theta$ are defined by the Borel calculus of $B$.
+- [Spectral integration against a projection-valued measure](../../operator-theory/spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md): $D(B^\theta)$ is the maximal domain of the function $\lambda\mapsto\lambda^\theta$ integrated against $P_B$.
 
 ## Proof depends on
 
-- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
-- [Residue theorem for a simple closed curve](../../complex-analysis/cauchy-theory/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md)
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
+- [Residue theorem for a simple closed curve](../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md)
 - [Hausdorff moment determinacy on [0, 1]](../../harmonic-analysis/integral-transforms/moment-problem-for-compactly-supported-measures/measure-eq-of-forall-integral-pow-eq.md)
 
 ## Expansion
@@ -42,8 +42,8 @@ A good expansion links:
 - the unique minimizer of the quadratic decomposition cost: for $t>0$ the infimum defining $K_2(t,x)^2$ is attained exactly at $(I+t^2B^2)^{-1}x$ (no page yet);
 - the scalar integral $\int_0^\infty u^{1-2\theta}(1+u^2)^{-1}\,du=\pi/(2\sin(\pi\theta))$ for $0<\theta<1$ (Teschl, Problem 3.36, printed p. 129, with exponent $2\theta$);
 - the recovery of the inverse moments of a finite measure on $[1,\infty)$ from the values $\int t_j^2\lambda^2/(1+t_j^2\lambda^2)\,d\mu$ along a sequence $t_j\to\infty$ (no page yet);
-- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md);
-- [Residue theorem for a simple closed curve](../../complex-analysis/cauchy-theory/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md);
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md);
+- [Residue theorem for a simple closed curve](../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md);
 - [Hausdorff moment determinacy on [0, 1]](../../harmonic-analysis/integral-transforms/moment-problem-for-compactly-supported-measures/measure-eq-of-forall-integral-pow-eq.md).
 
 ## Sources
