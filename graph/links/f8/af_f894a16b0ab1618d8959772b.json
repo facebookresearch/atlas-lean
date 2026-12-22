@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/far-dart-contour/fdc-left-exit-adj.md"}], "id": "af_f894a16b0ab1618d8959772b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.fdc_leftExit_adj"}}]}

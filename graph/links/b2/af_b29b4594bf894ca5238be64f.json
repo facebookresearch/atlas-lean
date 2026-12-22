@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/ordinary-de-rham-algebra-models/degree-iso.md"}], "id": "af_b29b4594bf894ca5238be64f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.OrdinaryDeRhamAlgebraModels.degreeIso"}}]}

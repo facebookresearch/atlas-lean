@@ -23,16 +23,16 @@ $\mathbb{Q}(\chi(\mathbf{T}))$ is a number field. Their compositum is an $F$ as 
 
 ## Depends on
 
-- [Cusp form](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for the space $S$
-- [Congruence subgroup $\Gamma_1(N)$](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
-- [Congruence subgroup $\Gamma_0(N)$](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md), for the operators $R_p$
+- [Cusp form](../../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for the space $S$
+- [Congruence subgroup $\Gamma_1(N)$](../../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
+- [Congruence subgroup $\Gamma_0(N)$](../../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md), for the operators $R_p$
 - [Eigenvalues of a linear map](../../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md), for the eigenvalues of the $T_p$ on $S$
 
 ## Proof depends on
 
 - [Cusp forms on Γ₁(N) with integral q-expansions form a lattice](integral-cusp-forms-form-a-lattice.md), for $S = \mathbb{C} \otimes_{\mathbb{Z}} L$ with $L$ free of finite rank
 - [The Hecke operators on cusp forms on Γ₁(N) commute and preserve the integral lattice](hecke-operators-preserve-the-integral-lattice.md), for $T_p(L) \subset L$ and the commutation of the $T_p$
-- [Common eigenvector of commuting endomorphisms](../../../../../../LinearAlgebra/not-yet-classified/exists-common-eigenvector-of-commute.md), for the common eigenvector of the commuting operators of $\mathbf{T}$ in the eigenspace of $\lambda$, a nonzero finite-dimensional complex vector space
+- [Common eigenvector of commuting endomorphisms](../../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/commuting-families-and-joint-eigenvectors/exists-common-eigenvector-of-commute.md), for the common eigenvector of the commuting operators of $\mathbf{T}$ in the eigenspace of $\lambda$, a nonzero finite-dimensional complex vector space
 
 ## Sources
 

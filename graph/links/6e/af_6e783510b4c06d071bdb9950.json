@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/semantic-ll-1-predictive-parsing/ll1-semantic-choose.md"}], "id": "af_6e783510b4c06d071bdb9950", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LL1ParsingWanted.ll1SemanticChoose"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/p-divisible-groups/pdivisible-tangent-tests/extension-algebra-functor.md"}], "id": "af_f961993f04f55c718c65e7d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PDivisibleTangentTests.extensionAlgebraFunctor"}}]}

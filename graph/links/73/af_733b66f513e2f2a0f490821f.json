@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/is-noetherian-special-fibre.md"}], "id": "af_733b66f513e2f2a0f490821f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.WeierstrassModel.isNoetherian_specialFibre"}}]}

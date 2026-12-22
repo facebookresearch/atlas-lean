@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-08/reduced-trace-subset-region.md"}], "id": "af_e6f29ea9c5ac32ec10e628a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.reducedTrace_subset_region"}}]}

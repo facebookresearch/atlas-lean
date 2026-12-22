@@ -15,7 +15,7 @@ At $k=0$ the sum consists of the single product of the two zeroth Fitting ideals
 
 - [Fitting ideals of a finitely generated module](fitting-ideal.md)
 - [Finitely generated module](../../finitely-generated-module.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

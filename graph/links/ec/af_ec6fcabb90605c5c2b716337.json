@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependencies-and-the-chase/implies-jd-of-summary-mem.md"}], "id": "af_ec6fcabb90605c5c2b716337", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.TableauChase.impliesJD_of_summary_mem"}}]}

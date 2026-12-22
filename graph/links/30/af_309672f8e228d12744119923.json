@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/kummer-sequence/kummer-short-complex-2.md"}], "id": "af_309672f8e228d12744119923", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.kummerShortComplex"}}]}

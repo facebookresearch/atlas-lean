@@ -26,7 +26,7 @@ Let $K$, $A$, $g$, $L$, $r$, $A_n(K)$, $t_x$ and $[n]$ be as for a
 
 ## Proof depends on
 
-- [Theorem of the cube, theorem of the square and the seesaw principle](../../theorem-of-the-cube.md)
+- [Theorem of the cube, theorem of the square and the seesaw principle](../../rigidity-line-bundles-and-duality/theorem-of-the-cube.md)
 
 ## Sources
 

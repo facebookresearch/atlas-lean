@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/hilbert-s-inequality/interval-integral-hilbert-kernel-row.md"}], "id": "af_392eb5a5f7dbb35f0d9452f6", "object": [{"location": {"declaration": "MathlibExt.Analysis.Series.HilbertInequality.intervalIntegral_hilbertKernelRow"}}]}

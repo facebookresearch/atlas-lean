@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/hydrostatic-reduction-for-degenerate-stars/integrated.md"}], "id": "af_f68ed88da442fd56fa5b3387", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Astrophysics.WhiteDwarf.IsHydrostaticStar.integrated"}}]}

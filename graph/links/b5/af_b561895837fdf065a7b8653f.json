@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/coverage-error-and-sampling-models-of-sequencing/lander-waterman-coverage-model/expected-no-successor.md"}], "id": "af_b561895837fdf065a7b8653f", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.LanderWaterman.expected_noSuccessor"}}]}

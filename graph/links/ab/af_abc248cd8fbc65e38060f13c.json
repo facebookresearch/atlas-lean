@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/is-symplectic-basis-iff-eq-standard-symp.md"}], "id": "af_abc248cd8fbc65e38060f13c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.isSymplecticBasis_iff_eq_standardSymplecticForm"}}]}

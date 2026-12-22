@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/row-arc-separating-set/jsi-arc-sides-of-row-arc.md"}], "id": "af_442d5e1cf7aa3da21ef0bf39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.jsi_arc_sides_of_rowArc"}}]}

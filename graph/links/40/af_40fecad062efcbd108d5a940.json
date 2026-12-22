@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/reaction-networks-with-real-exponents/stoichiometric-subspace.md"}], "id": "af_40fecad062efcbd108d5a940", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.RealExponentNetwork.stoichiometricSubspace"}}]}

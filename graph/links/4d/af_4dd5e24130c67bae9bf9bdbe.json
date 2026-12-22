@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/ranking-and-adwords/lp-relaxation/dual-objective-eq-sum.md"}], "id": "af_4dd5e24130c67bae9bf9bdbe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.AdWords.Instance.dualObjective_eq_sum"}}]}

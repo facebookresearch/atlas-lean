@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/finite-rank-approximation-of-compact-operators/exists-finite-rank-approx.md"}], "id": "af_aaa9993af3d0345fefde9472", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CompactFiniteRankApprox.exists_finiteRank_approx"}}]}

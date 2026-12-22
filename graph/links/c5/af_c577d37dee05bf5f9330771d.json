@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/brownian-product-process/brownian-coordinate-process-start.md"}], "id": "af_c577d37dee05bf5f9330771d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.brownianCoordinateProcess_start"}}]}

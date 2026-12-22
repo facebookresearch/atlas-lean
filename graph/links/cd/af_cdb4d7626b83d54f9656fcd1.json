@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/poisson-laws-and-binomial-thinning/zero-inflated-poisson-distribution/zip-measure-real-zero.md"}], "id": "af_cdb4d7626b83d54f9656fcd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.zipMeasure_real_zero"}}]}

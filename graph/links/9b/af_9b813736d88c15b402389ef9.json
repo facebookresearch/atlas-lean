@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/card-shuffling-and-cutoff/thorp-sweeps/sweep-law-apply.md"}], "id": "af_9b813736d88c15b402389ef9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.BinaryCoordinateSweep.sweepLaw_apply"}}]}

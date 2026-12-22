@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/bloom-filter/insert-insert-comm.md"}], "id": "af_f36be78b4f5cec29c1ccd063", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BloomFilter.insert_insert_comm"}}]}

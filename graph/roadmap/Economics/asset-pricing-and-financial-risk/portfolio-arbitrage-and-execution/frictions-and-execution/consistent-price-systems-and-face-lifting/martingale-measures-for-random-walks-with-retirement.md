@@ -8,7 +8,7 @@ so that $\alpha_n + \lambda_n + \mu_n = 1$ and
 
 $$\alpha_n + (1 + \varepsilon)^{-1}\lambda_n + (1 + \varepsilon)\mu_n = 1.$$
 
-Let $A_n = \{R_n = 0\}$ ($A_0 = \emptyset$), fix versions $p_{n,x}$ of the [conditional probabilities](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md) $P(R_n = x \mid \mathcal G_{n-1})$, $x \in \{-1, 0, 1\}$, write $c_{n,0} = \alpha_n$, $c_{n,-1} = \lambda_n$, $c_{n,1} = \mu_n$, and define
+Let $A_n = \{R_n = 0\}$ ($A_0 = \emptyset$), fix versions $p_{n,x}$ of the [conditional probabilities](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md) $P(R_n = x \mid \mathcal G_{n-1})$, $x \in \{-1, 0, 1\}$, write $c_{n,0} = \alpha_n$, $c_{n,-1} = \lambda_n$, $c_{n,1} = \mu_n$, and define
 
 $$Z_n = \begin{cases} 1 & \text{on } A_{n-1},\\ \sum_{x} c_{n,x}\, 1_{\{R_n = x\}} / p_{n,x} & \text{on } (\Omega \setminus A_{n-1}) \cap \{p_{n,-1}, p_{n,0}, p_{n,1} > 0\},\\ 0 & \text{elsewhere,} \end{cases} \qquad L_n = \prod_{i=1}^n Z_i .$$
 
@@ -30,7 +30,7 @@ Part 1 is the implication obtained in the proof of Lemma 2.4 from the identity $
 ## Depends on
 
 - [Random walk with retirement](random-walk-with-retirement.md)
-- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 - [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Martingales, submartingales and supermartingales](../../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale.md)
 
