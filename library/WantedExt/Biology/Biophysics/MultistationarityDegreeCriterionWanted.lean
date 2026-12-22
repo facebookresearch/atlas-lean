@@ -39,11 +39,14 @@ Sources: C. Conradi, E. Feliu, M. Mincheva and C. Wiuf, "Identifying parameter r
 multistationarity", PLoS Computational Biology 13 (2017) e1005751, arXiv:1608.03993, Supporting
 Information, condition (22), Definition 2 and Theorem 4 (main text: Theorem 1 and Eq. (2));
 numbers are those of the arXiv version.
+
+Proved targets (`multiple_equilibria`) are re-exported via the module header above.
 -/
 module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Biophysics.MultistationarityDegreeCriterion
+public import Domains.Biology.Biophysics.MultistationarityDegreeCriterionMultipleEquilibria
 
 @[expose] public section
 
@@ -72,30 +75,5 @@ public theorem_wanted existsUnique_equilibrium (G : ReactionSystem n ℓ) (hG : 
       SignType.sign (G.M W piv x).det = (-1) ^ G.N.rank) :
     (∃! x, x ∈ posClassSet W c ∧ G.f x = 0) ∧
       ∀ x ∈ posClassSet W c, G.f x = 0 → G.Nondegenerate x
-
-/-- **Multistationarity criterion** (Conradi, Feliu, Mincheva and Wiuf 2017, Theorem 1 (B′);
-Supporting Information, Theorem 4): for an admissible reaction system (`C¹` rates, nonnegative on
-the nonnegative orthant, satisfying condition (22)) with stoichiometric matrix of rank `s`, a
-row-reduced conservation matrix `W` with pivots `piv`, and `c` with `P_c^+ ≠ ∅`, if the semiflow is
-dissipative, there are no boundary equilibria in `P_c`, and `sign det M(x₁) = (-1)^{s+1}` at some
-positive equilibrium `x₁ ∈ P_c^+`, then there are two distinct positive equilibria in `P_c`, at
-least one positive equilibrium in `P_c` is nondegenerate, and if every positive equilibrium in `P_c`
-is nondegenerate then the set of positive equilibria in `P_c` is finite with an odd number `≥ 3` of
-elements.
-
-Source: Conradi, Feliu, Mincheva and Wiuf (2017), arXiv:1608.03993, Theorem 1 (B′)
-(Supporting Information, Theorem 4). -/
-public theorem_wanted multiple_equilibria (G : ReactionSystem n ℓ) (hG : G.Admissible)
-    (W : Matrix (Fin d) (Fin n) ℝ) (piv : Fin d → Fin n)
-    (hW : IsRowReducedConservation G.N W piv) (c : Fin d → ℝ)
-    (hne : (posClassSet W c).Nonempty) (hdiss : G.Dissipative W)
-    (hbd : ∀ x ∈ classSet W c, (∃ i, x i = 0) → G.f x ≠ 0)
-    (x₁ : Fin n → ℝ) (hx₁ : x₁ ∈ posClassSet W c) (hf₁ : G.f x₁ = 0)
-    (hsign : SignType.sign (G.M W piv x₁).det = (-1) ^ (G.N.rank + 1)) :
-    (∃ x ∈ posClassSet W c, ∃ y ∈ posClassSet W c, x ≠ y ∧ G.f x = 0 ∧ G.f y = 0) ∧
-      (∃ x ∈ posClassSet W c, G.f x = 0 ∧ G.Nondegenerate x) ∧
-      ((∀ x ∈ posClassSet W c, G.f x = 0 → G.Nondegenerate x) →
-        ∃ E : Finset (Fin n → ℝ), (∀ x, x ∈ E ↔ x ∈ posClassSet W c ∧ G.f x = 0) ∧
-          3 ≤ E.card ∧ Odd E.card)
 
 end WantedExt.Biology.Biophysics.MultistationarityDegreeCriterionWanted
