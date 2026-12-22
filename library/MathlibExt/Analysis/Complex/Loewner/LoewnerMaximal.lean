@@ -1753,7 +1753,6 @@ nonzero complex derivative, hence is conformal.
 theorem linearODE_terminal_eq_initial_mul_exp_integral
     {T : Real} (hT : 0 <= T) {a f : Real -> Complex}
     (ha : ContinuousOn a (Icc (0 : Real) T))
-    (hf : ContinuousOn f (Icc (0 : Real) T))
     (hderiv : ∀ t ∈ Icc (0 : Real) T,
       HasDerivWithinAt f (a t * f t) (Icc (0 : Real) T) t) :
     f T = f 0 * Complex.exp (∫ s in (0 : Real)..T, a s) := by
@@ -1948,9 +1947,6 @@ theorem loewnerMaximalMaps_hasDerivAt_of_lt_im_sq_div_sixteen
         (w - z) * Complex.exp (∫ t in (0 : Real)..u, coeff w t) := by
     have hsubE : Icc (0 : Real) u ⊆ Icc (0 : Real) E :=
       Icc_subset_Icc_right hshort.le
-    have hdiffContinuous : ContinuousOn (fun t => alpha w t - alpha z t)
-        (Icc (0 : Real) u) :=
-      ((g w hw).continuousOn.mono hsubE).sub ((g z hzball).continuousOn.mono hsubE)
     have hdiffDeriv : ∀ t ∈ Icc (0 : Real) u,
         HasDerivWithinAt (fun s => alpha w s - alpha z s)
           (coeff w t * (alpha w t - alpha z t)) (Icc (0 : Real) u) t := by
@@ -1961,7 +1957,7 @@ theorem loewnerMaximalMaps_hasDerivAt_of_lt_im_sq_div_sixteen
       convert hmono using 1
       exact (hfield w hw t).symm
     have hlinear := linearODE_terminal_eq_initial_mul_exp_integral hu
-      (hcoeffContinuous w hw) hdiffContinuous hdiffDeriv
+      (hcoeffContinuous w hw) hdiffDeriv
     simpa [(halpha' w hw).1, (halpha' z hzball).1] using hlinear
   have hslope : Filter.Eventually (fun w =>
       slope (loewnerMaximalMaps W u) z w =

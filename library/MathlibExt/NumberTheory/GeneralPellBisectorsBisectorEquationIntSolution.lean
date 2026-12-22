@@ -333,7 +333,7 @@ private theorem bisector_normalized_indices (d k l : ℕ) (hd : 1 < d)
         apply mul_left_cancel₀ (mul_ne_zero (by norm_num : (2 : ℤ) ≠ 0) (hf j hjpos).ne')
         linear_combination hc
       have hdiv : negPellG d i ∣ negPellG d j := ⟨c, by linear_combination -hcG⟩
-      obtain ⟨q, hq⟩ := (negPellG_dvd_iff d hd hneg j i hipos hij.le).1 hdiv
+      obtain ⟨q, hq⟩ := (negPellG_dvd_iff d hd hneg j i hipos).1 hdiv
       have hmod := congrArg (fun r : ℕ => r % 2) hq
       rw [Nat.mul_mod, hi] at hmod
       have hqeven : q % 2 = 0 := by omega
@@ -363,7 +363,7 @@ private theorem bisector_normalized_indices (d k l : ℕ) (hd : 1 < d)
         apply mul_left_cancel₀ (mul_ne_zero (by norm_num : (2 : ℤ) ≠ 0) (hf j hjpos).ne')
         linear_combination hc
       have hdiv : negPellG d i ∣ negPellG d j := ⟨c, by linear_combination -hcG⟩
-      obtain ⟨q, hq⟩ := (negPellG_dvd_iff d hd hneg j i hipos hij.le).1 hdiv
+      obtain ⟨q, hq⟩ := (negPellG_dvd_iff d hd hneg j i hipos).1 hdiv
       have hmod := congrArg (fun r : ℕ => r % 2) hq
       rw [Nat.mul_mod, hi] at hmod
       omega

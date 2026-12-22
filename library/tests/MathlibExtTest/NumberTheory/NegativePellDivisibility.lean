@@ -27,10 +27,10 @@ example : negPellG 2 2 = 2 ∧ negPellG 2 3 = 5 ∧ negPellG 2 4 = 12 := by
 
 -- For the powers of `1 + √2`, the second coordinate at index 2 divides the one at index 4.
 example : negPellG 2 2 ∣ negPellG 2 4 :=
-  (negPellG_dvd_iff 2 (by decide) negativePellTwo 4 2 (by decide) (by decide)).2 (by decide)
+  (negPellG_dvd_iff 2 (by decide) negativePellTwo 4 2 (by decide)).2 (by decide)
 
 -- The second coordinate at index 2 does not divide the one at index 3.
 example : ¬negPellG 2 2 ∣ negPellG 2 3 := by
   intro h
   exact (by decide : ¬(2 : ℕ) ∣ 3)
-    ((negPellG_dvd_iff 2 (by decide) negativePellTwo 3 2 (by decide) (by decide)).1 h)
+    ((negPellG_dvd_iff 2 (by decide) negativePellTwo 3 2 (by decide)).1 h)

@@ -16,7 +16,7 @@ import MathlibExt.NumberTheory.NegativePellDivisibility
 
 Let $d > 1$ be a natural number for which $x^2 - d y^2 = -1$ has an integer solution, and let
 $(X, Y)$ be the solution in natural numbers with least positive $Y$. Write
-$(X + Y\sqrt d)^j = f_j + g_j\sqrt d$. If $0 < n \le m$, $n$ divides $m$, and $m / n$ is even,
+$(X + Y\sqrt d)^j = f_j + g_j\sqrt d$. If $n > 0$, $n$ divides $m$, and $m / n$ is even,
 then $f_m$ and $f_n$ are coprime. The doubling formula gives $f_n \mid g_{2n}$, and $2n \mid m$
 gives $g_{2n} \mid g_m$. Thus a common divisor of $f_m$ and $f_n$ divides the norm at $m$, which
 is $1$. Unlike the source, the result does not require $d$ to be square-free.
@@ -40,13 +40,14 @@ namespace MetaMathlibExt
 /-- **Coprimality of negative Pell terms whose indices have an even ratio.** Let $d > 1$ be a
 natural number such that $x^2 - dy^2 = -1$ has an integral solution, let $(X, Y)$ be the solution
 of $x^2 - dy^2 = -1$ in natural numbers with the least positive $Y$, and for each $n$ let $f_n$
-and $g_n$ be the integers with $(X + Y\sqrt d)^n = f_n + g_n \sqrt d$. If $0 < n \le m$ are
-natural numbers such that $n$ divides $m$ and $m / n$ is even, then $\gcd(f_m, f_n) = 1$.
+and $g_n$ be the integers with $(X + Y\sqrt d)^n = f_n + g_n \sqrt d$. If $m$ and $n > 0$ are
+natural numbers such that $n$ divides $m$ and $m / n$ is even (Hirotsu assumes $0 < n \le m$; the
+case $m = 0$ is derived here), then $\gcd(f_m, f_n) = 1$.
 
 Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
 Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 11(b) (`integers-2024-A111-thm-11`). -/
 public theorem negPellF_gcd_of_even_quotient (d : ℕ) (hd : 1 < d)
-    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (m n : ℕ) (hn : 0 < n) (hnm : n ≤ m)
+    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (m n : ℕ) (hn : 0 < n)
     (hdvd : n ∣ m) (heven : Even (m / n)) :
     Int.gcd (negPellF d m) (negPellF d n) = 1 := by
   obtain ⟨k, hk⟩ := heven
@@ -59,8 +60,7 @@ public theorem negPellF_gcd_of_even_quotient (d : ℕ) (hd : 1 < d)
     rw [(negPell_add d n n).2]
     exact dvd_add (dvd_mul_right _ _) (dvd_mul_left _ _)
   have hGm : negPellG d (n + n) ∣ negPellG d m :=
-    (negPellG_dvd_iff d hd hneg m (n + n) (Nat.add_pos_left hn n)
-      (Nat.le_of_dvd (hn.trans_le hnm) hdiv)).mpr hdiv
+    (negPellG_dvd_iff d hd hneg m (n + n) (Nat.add_pos_left hn n)).mpr hdiv
   have hg := (Int.gcd_dvd_right (negPellF d m) (negPellF d n)).trans (hGn.trans hGm)
   have hsign : (-1 : ℤ) ^ m = 1 := by
     rw [hm, ← two_mul, Nat.mul_assoc, pow_mul, neg_one_sq, one_pow]
