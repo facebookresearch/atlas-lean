@@ -353,13 +353,6 @@ lemma dfc_Tcount_le_boundary_succ_of_canonical (ω : ConfigSpace (Sym2 (Site d))
       exact fun htri => hexists ⟨x, hx, htri⟩
     rw [h0]; exact Nat.zero_le _
 
-lemma dfc_canonTcount_le_boundary_succ_of_canonical (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    (hn : 1 ≤ n)
-    (hcanon : ∀ x, x ∈ box d n → IsTrifurcation d ω x → IsEncounterPoint d ω x) :
-    ctc2_canonTcount d ω n ≤ boxSV_boundaryCard d (n + 1) :=
-  le_trans (ctc2_canonTcount_le_Tcount ω n)
-    (dfc_Tcount_le_boundary_succ_of_canonical ω n hn hcanon)
-
 /-! ## B. Forests for encounter points -/
 
 /-- The box open forest for the next box, restricted to encounter points. -/
