@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/successor/successor-cocone.md"}], "id": "af_4ee6cbd3deb668ac1594c934", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.Successor.successorCocone"}}]}

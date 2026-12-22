@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/z-algorithm/compute-z-zero.md"}], "id": "af_e700d51a03698b598f4efa77", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.computeZ_zero"}}]}

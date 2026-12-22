@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionary-dynamics-and-revision-protocols/ipc-potential-pos.md"}], "id": "af_27f2649c28d24e7370251065", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ImpartialPairwiseComparison.ipcPotential_pos"}}]}

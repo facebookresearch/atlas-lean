@@ -51,7 +51,7 @@
 - [Span norm le prod L2 eq top iff](span-norm-le-prod-l2-eq-top-iff.md)
 - [The last minimum of an orthogonal direct sum of lattices](last-minimum-prod-l2.md)
 - [First Minimum nonneg](first-minimum-nonneg.md)
-- [Last Minimum nonneg](last-minimum-nonneg.md)
+- [Infimum of a set of nonnegative real numbers is nonnegative](last-minimum-nonneg.md)
 - [First Minimum le norm](first-minimum-le-norm.md)
 - [Last Minimum le](last-minimum-le.md)
 - [First Minimum le last Minimum](first-minimum-le-last-minimum.md)

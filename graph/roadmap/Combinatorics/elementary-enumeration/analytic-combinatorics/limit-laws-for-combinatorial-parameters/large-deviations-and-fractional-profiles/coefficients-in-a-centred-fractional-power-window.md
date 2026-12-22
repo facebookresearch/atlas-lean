@@ -18,14 +18,14 @@ $$
 
 ## Depends on
 
-- [Delta domains](../../singularity-analysis/transfer-theorems/delta-domain.md)
+- [Delta domains](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/delta-domain.md)
 - [Span and period of a coefficient support](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/support-span.md)
 - [Coefficient profiles for fractional singularities](fractional-singularity-coefficient-profiles.md)
 
 ## Proof depends on
 
 - [Two-ray contour approximation for coefficients of centred semi-large powers](two-ray-approximation-for-centred-semi-large-powers.md)
-- [Cauchy's theorem for a curve minus small circles](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
+- [Cauchy's theorem for a curve minus small circles](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/curve-integral-eq-sum-circle-integral.md)
 - [ML estimate for contour integrals](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
 
 ## Sources

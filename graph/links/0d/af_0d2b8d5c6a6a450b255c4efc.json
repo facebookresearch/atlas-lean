@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/induction-machine-torque-slip-characteristic/air-gap-power.md"}], "id": "af_0d2b8d5c6a6a450b255c4efc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.InductionTorqueSlip.airGapPower"}}]}

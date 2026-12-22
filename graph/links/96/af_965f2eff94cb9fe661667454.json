@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/finite-boundaries/matching-to-latching-obj.md"}], "id": "af_965f2eff94cb9fe661667454", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.BoundaryOpposite.matchingToLatchingObj"}}]}

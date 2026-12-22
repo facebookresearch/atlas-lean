@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/orientation-and-segment-intersection-tests/segments-intersect-ret-eq-true-iff.md"}], "id": "af_bee0cebf25f46539550462c6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.segmentsIntersect_ret_eq_true_iff"}}]}

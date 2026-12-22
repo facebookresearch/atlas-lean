@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/calculus-of-communicating-systems/equation-closure-is-bisimulation.md"}], "id": "af_22efa7aa6f1fe3f4570a6c47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.equationClosure_isBisimulation"}}]}

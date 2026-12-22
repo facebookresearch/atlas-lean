@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/chang-roberts-leader-election/inv-reachable.md"}], "id": "af_a2566cbb1827df5639cc625b", "object": [{"location": {"declaration": "Cslib.Distributed.ChangRoberts.inv_reachable"}}]}

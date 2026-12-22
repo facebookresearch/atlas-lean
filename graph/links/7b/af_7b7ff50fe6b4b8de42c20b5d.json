@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/graph-limits/exists-subseq-tendsto-cut-distance.md"}], "id": "af_7b7ff50fe6b4b8de42c20b5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.GraphLimitsWanted.exists_subseq_tendsto_cutDistance"}}]}

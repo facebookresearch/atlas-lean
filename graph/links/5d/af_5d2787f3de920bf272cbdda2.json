@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/exterior-winding-witness/ecd-winding-witness-of-cycle-exc.md"}], "id": "af_5d2787f3de920bf272cbdda2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.ecd_windingWitness_of_cycle_exc"}}]}

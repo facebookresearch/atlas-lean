@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/databases-and-concurrency/k-anonymity/k-anonymity-dec.md"}], "id": "af_0f47a02baf94ec0d08333f6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KAnonymity.kAnonymityDec"}}]}

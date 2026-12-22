@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/convex-games-and-marginal-allocations/is-convex-of-is-supermodular-on.md"}], "id": "af_6f4f3ca7fb280e8499abf1e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.CoopGame.isConvex_of_isSupermodularOn"}}]}

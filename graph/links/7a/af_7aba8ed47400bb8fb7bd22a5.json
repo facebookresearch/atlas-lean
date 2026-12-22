@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order-congr.md"}], "id": "af_7aba8ed47400bb8fb7bd22a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matching.GaleShapley.strictTotalOrderCongr"}}]}

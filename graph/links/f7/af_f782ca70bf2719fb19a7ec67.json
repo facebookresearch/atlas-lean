@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/zyablov-cubic-rate/limit-cubic-bounds.md"}], "id": "af_f782ca70bf2719fb19a7ec67", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.Zyablov.limit_cubic_bounds"}}]}

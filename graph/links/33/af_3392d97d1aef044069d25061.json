@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/finite-basis-presentation/alg-hom-equiv-of-quotient.md"}], "id": "af_3392d97d1aef044069d25061", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.algHomEquivOfQuotient"}}]}

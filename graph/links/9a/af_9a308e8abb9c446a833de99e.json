@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/hodge-theory-for-matroids/reduced-char-poly-coeff-eq-deg.md"}], "id": "af_9a308e8abb9c446a833de99e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.MatroidHodgeTheoryWanted.reducedCharPolyCoeff_eq_deg"}}]}
