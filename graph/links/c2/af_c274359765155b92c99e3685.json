@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/cox-proportional-hazards-model/risk-mean-vec-single-apply.md"}], "id": "af_c274359765155b92c99e3685", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CoxPartialLikelihood.riskMeanVec_single_apply"}}]}

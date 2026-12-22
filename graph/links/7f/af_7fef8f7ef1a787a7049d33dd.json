@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/regular-element-resolution/left-multiplication-injective.md"}], "id": "af_7fef8f7ef1a787a7049d33dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RegularElement.leftMultiplication_injective"}}]}

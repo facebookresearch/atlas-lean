@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/weight/zero-mem-finite-square-domain.md"}], "id": "af_c5e04437c6aa77aff1da00c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.ScalarWeight.Weight.zero_mem_finiteSquareDomain"}}]}

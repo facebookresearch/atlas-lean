@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/lin-occ-aux-eq-some-of-is-some.md"}], "id": "af_7d98674e653e261d1e1d9d8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.PollakPartialParking.linOccAux_eq_some_of_isSome"}}]}

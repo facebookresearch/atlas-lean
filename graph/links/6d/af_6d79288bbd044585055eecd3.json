@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/trajectory-generation-and-time-scaling/feasible.md"}], "id": "af_6d79288bbd044585055eecd3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CubicTimeScaling.Feasible"}}]}

@@ -12,7 +12,7 @@ $L(f, s) = L(E, s)$ that the modularity theorem provides.
 
     satisfies $\Lambda(E, s) = w(E) \, \Lambda(E, 2 - s)$ for a sign $w(E) \in \{1, -1\}$, the **root number** of $E$.
 2. **The sign.** Let $w_N$ be the Fricke involution of the
-   [modular curve](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md)
+   [modular curve](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md)
    $X_0(N) = X_{\Gamma_0(N)}$ over $\mathbb{Q}$, which sends a cyclic $N$-isogeny
    $\varphi \colon A \to A'$ to its dual $\varphi' \colon A' \to A$ and which, on
    [the complex points as cyclic isogenies](../../arithmetic-geometry/heegner-points-on-x0-n/complex-points-of-x0-n-as-cyclic-isogenies.md),
@@ -23,7 +23,7 @@ $L(f, s) = L(E, s)$ that the modularity theorem provides.
    $w(E) = -1$. In particular, if $L(E, s)$ has a simple zero at $s = 1$, then $w(E) = -1$.
 
 Proof, from the pages beside this one: by modularity
-$L(E, s) = L(f, s)$, so $\Lambda(E, s) = \Lambda(f, s)$, the [Mellin transform](../../modular-forms-q-series/modular-forms/l-functions-of-modular-forms/mellin-transform-of-a-weight-two-cusp-form.md)
+$L(E, s) = L(f, s)$, so $\Lambda(E, s) = \Lambda(f, s)$, the [Mellin transform](../../modular-forms-q-series/modular-forms/petersson-inner-product-and-l-functions/l-functions-of-modular-forms/mellin-transform-of-a-weight-two-cusp-form.md)
 of $f$ on the half-plane where the Euler product converges, and the
 [functional equation of $L(f, s)$](functional-equation-of-the-l-function-of-a-newform.md) gives
 items 1 and 2 with $w(E) = -\varepsilon$, $\varepsilon$ the [Fricke eigenvalue](fricke-eigenvalue-of-a-newform.md)
@@ -37,14 +37,14 @@ equation gives $c_k = w(E)(-1)^k c_k$ for every $k$, and $c_m \ne 0$ forces $(-1
 ## Depends on
 
 - [Modularity of elliptic curves over $\mathbb{Q}$](../../../AlgebraicGeometry/elliptic-curves/modularity-of-elliptic-curves-over-q.md), for $L(E, s)$ and the newform $f$ of item 2
-- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for $X_0(N) = X_{\Gamma_0(N)}$ over $\mathbb{Q}$, on which $w_N$ acts in item 2
+- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for $X_0(N) = X_{\Gamma_0(N)}$ over $\mathbb{Q}$, on which $w_N$ acts in item 2
 - [Fricke eigenvalue of a newform](fricke-eigenvalue-of-a-newform.md), for the eigenvalue $\varepsilon$ of item 2 and its description by $w_N^*\omega_f = \varepsilon\omega_f$
 - [Complex points of $X_0(N)$ as cyclic $N$-isogenies](../../arithmetic-geometry/heegner-points-on-x0-n/complex-points-of-x0-n-as-cyclic-isogenies.md), for $w_N$ as the dual-isogeny involution, induced by $z \mapsto -1/(Nz)$, in item 2
 
 ## Proof depends on
 
 - [Modularity of elliptic curves over $\mathbb{Q}$](../../../AlgebraicGeometry/elliptic-curves/modularity-of-elliptic-curves-over-q.md), for $L(E, s) = L(f, s)$
-- [Mellin transform of a weight-two cusp form](../../modular-forms-q-series/modular-forms/l-functions-of-modular-forms/mellin-transform-of-a-weight-two-cusp-form.md), for $\Lambda(f, s)$ as an integral
+- [Mellin transform of a weight-two cusp form](../../modular-forms-q-series/modular-forms/petersson-inner-product-and-l-functions/l-functions-of-modular-forms/mellin-transform-of-a-weight-two-cusp-form.md), for $\Lambda(f, s)$ as an integral
 - [Functional equation of the $L$-function of a newform](functional-equation-of-the-l-function-of-a-newform.md), for the continuation and $\Lambda(f, s) = -\varepsilon\Lambda(f, 2 - s)$
 - [Complex points of $X_0(N)$ as cyclic $N$-isogenies](../../arithmetic-geometry/heegner-points-on-x0-n/complex-points-of-x0-n-as-cyclic-isogenies.md), for the identification of the dual-isogeny involution with $z \mapsto -1/(Nz)$, so that the Fricke eigenvalue is the $\varepsilon$ of item 2
 

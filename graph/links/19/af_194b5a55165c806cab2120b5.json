@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/second-best-menu-q-l-nonneg-iff.md"}], "id": "af_194b5a55165c806cab2120b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Screening.secondBestMenu_qL_nonneg_iff"}}]}

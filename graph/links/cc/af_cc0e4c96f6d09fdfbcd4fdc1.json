@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/allelic-imbalance-overdispersion/sequence-gain-nonneg.md"}], "id": "af_cc0e4c96f6d09fdfbcd4fdc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Immunology.HLAReadLikelihood.sequenceGain_nonneg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/continuous-cohomology/discrete-topological-representations-from-group/of-add-hom.md"}], "id": "af_b3e4d9ff328a829c51a36ca9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.DiscreteAbelianAction.ofAddHom"}}]}

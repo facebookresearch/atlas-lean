@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/discounted-geometric-sums/discounted-geometric-sum-eq.md"}], "id": "af_8a70d6d90eeb1bd728351825", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DiscountedSum.discountedGeometricSum_eq"}}]}

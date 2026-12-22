@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/canonical-brownian-sle/canonical-brownian-is-chordal-sle.md"}], "id": "af_342efa52f7f0256480b1c7ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.canonicalBrownian_isChordalSLE"}}]}

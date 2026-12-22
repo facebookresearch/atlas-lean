@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/symmetric-encryption-security-notions/nested-exp.md"}], "id": "af_84cd8ca52c546c1d8ca2d9a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.SymmetricKey.NestedEncryption.nestedExp"}}]}

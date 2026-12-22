@@ -2,11 +2,11 @@
 
 $\mathit{Sat}(\mathcal{B}c, \mathrm{RC}(\mathbb{R}^2))$ and $\mathit{Sat}(\mathcal{B}c, \mathrm{RCP}(\mathbb{R}^2))$, the sets of $\mathcal{B}c$-formulas satisfiable over the regular closed subsets and over the polygons of the plane (as on the page on [the languages and their satisfiability](languages-and-satisfiability.md)), are both r.e.-hard.
 
-The page assumes that formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula. A set $X$ of formulas is *r.e.-hard* when every [recursively enumerable](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md) set of natural numbers is [many-one reducible](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to the set of codes of members of $X$.
+The page assumes that formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula. A set $X$ of formulas is *r.e.-hard* when every [recursively enumerable](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md) set of natural numbers is [many-one reducible](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to the set of codes of members of $X$.
 
 ## Remarks
 
-The source states: "**Theorem 5.10.** *The problems $\mathit{Sat}(\mathcal{B}c, \mathsf{RC}(\mathbb{R}^2))$ and $\mathit{Sat}(\mathcal{B}c, \mathsf{RCP}(\mathbb{R}^2))$ are r.e.-hard.*" (p. A:38), and its proof ends: "We have thus shown that if $\psi^c_{\mathsf{W}}$ is satisfiable over $\mathsf{RC}(\mathbb{R}^2)$ then $\mathsf{W}$ is positive, and, conversely, if $\mathsf{W}$ is positive then $\psi^c_{\mathsf{W}}$ is satisfiable over $\mathsf{RCP}(\mathbb{R}^2)$." (p. A:39). The source defines neither a coding of formulas nor r.e.-hardness; the page adds the coding and the reading of r.e.-hardness above.
+The source's Theorem 5.10 says that $\mathit{Sat}(\mathcal{B}c, \mathsf{RC}(\mathbb{R}^2))$ and $\mathit{Sat}(\mathcal{B}c, \mathsf{RCP}(\mathbb{R}^2))$ are r.e.-hard (p. A:38). Its proof concludes that $\mathsf{W}$ is positive whenever $\psi^c_{\mathsf{W}}$ is satisfiable over $\mathsf{RC}(\mathbb{R}^2)$, and that $\psi^c_{\mathsf{W}}$ is satisfiable over $\mathsf{RCP}(\mathbb{R}^2)$ whenever $\mathsf{W}$ is positive (p. A:39). The source defines neither a coding of formulas nor r.e.-hardness; the page adds the coding and the reading of r.e.-hardness above.
 
 ## Depends on
 
@@ -14,7 +14,7 @@ The source states: "**Theorem 5.10.** *The problems $\mathit{Sat}(\mathcal{B}c, 
 - [Polyhedra in ℝⁿ](polyhedra.md)
 - [Topological logics with connectedness predicates and their satisfiability](languages-and-satisfiability.md)
 - [Recognizability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 

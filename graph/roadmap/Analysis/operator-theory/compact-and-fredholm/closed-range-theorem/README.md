@@ -7,3 +7,7 @@
 - [Closed range theorem for adjoints](is-closed-range-adjoint-iff.md)
 - [Closed range from a Fredholm $T^*T$](is-closed-range-of-is-fredholm-adjoint-c.md)
 - [Closed range passes to the Hilbert space adjoint](is-closed-range-adjoint-of-is-closed-ran-2.md)
+
+## Examples
+
+- [Range of the coordinate multiplier](range-of-the-coordinate-multiplier/README.md)

@@ -8,7 +8,7 @@ The conditional expectation given a prefix is an average of the conditional expe
 
 ## Depends on
 
-- [Approximation algorithms and approximation ratios](../approximation-algorithms-and-approximation-ratios.md)
+- [Approximation algorithms and approximation ratios](../approximation-ratios-and-guarantees/approximation-algorithms-and-approximation-ratios.md)
 
 ## Sources
 

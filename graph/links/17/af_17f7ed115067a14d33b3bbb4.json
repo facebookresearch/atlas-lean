@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/sat-solving/max-sat-the-one-half-and-seven-eighths-bounds/cnf-max-e3sat-seven-eighths.md"}], "id": "af_17f7ed115067a14d33b3bbb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.MaxSAT.cnf_max_e3sat_seven_eighths"}}]}

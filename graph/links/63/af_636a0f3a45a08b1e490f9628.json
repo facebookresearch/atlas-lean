@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/stackelberg-commitment/sum-signal-prob-mul-posterior.md"}], "id": "af_636a0f3a45a08b1e490f9628", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BinaryPersuasion.sum_signalProb_mul_posterior"}}]}

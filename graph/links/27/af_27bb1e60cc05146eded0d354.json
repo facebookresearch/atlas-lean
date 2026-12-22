@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/one-sub-geom-ratio-of-ne.md"}], "id": "af_27bb1e60cc05146eded0d354", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LinearBirthDeath.one_sub_geomRatio_of_ne"}}]}

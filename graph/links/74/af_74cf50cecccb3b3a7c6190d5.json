@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/integral-at-primes-anti.md"}], "id": "af_74cf50cecccb3b3a7c6190d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.integralAtPrimes_anti"}}]}

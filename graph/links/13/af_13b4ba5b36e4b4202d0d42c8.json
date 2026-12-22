@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/reimer-inequality/reimer-orbit-count/reimer-wprob-of-per-orbit-card.md"}], "id": "af_13b4ba5b36e4b4202d0d42c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.reimer_wprob_of_perOrbitCard"}}]}
