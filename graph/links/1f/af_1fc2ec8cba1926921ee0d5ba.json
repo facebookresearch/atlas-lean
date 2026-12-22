@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/bounds-on-the-zhang-zagier-essential-minimum/zhang-zagier-essential-minimum-pos.md"}], "id": "af_1fc2ec8cba1926921ee0d5ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.Height.zhangZagierEssentialMinimum_pos"}}]}

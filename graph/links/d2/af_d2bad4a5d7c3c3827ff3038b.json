@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/c0-direct-sum/to-lp-apply.md"}], "id": "af_d2bad4a5d7c3c3827ff3038b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarC0Sum.toLp_apply"}}]}

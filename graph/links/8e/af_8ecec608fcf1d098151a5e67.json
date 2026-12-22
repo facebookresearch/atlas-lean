@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/hardy-weinberg-law/iid-genotype-apply.md"}], "id": "af_8ecec608fcf1d098151a5e67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.HardyWeinberg.iidGenotype_apply"}}]}

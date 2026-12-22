@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/naturality-of-balanced-tensor-maps-under-change/nat-trans.md"}], "id": "af_c8e9e1a5c7569b460a295ca0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.BalancedTensor.Along.natTrans"}}]}

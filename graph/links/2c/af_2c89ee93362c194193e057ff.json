@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/internal-hom-adjunction/uncurry-natural-left.md"}], "id": "af_2c89ee93362c194193e057ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.uncurry_natural_left"}}]}

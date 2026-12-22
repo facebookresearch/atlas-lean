@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/hardness-assumptions/is-bounded-coin-permutation-scheme.md"}], "id": "af_955bc9f52a4c94b09fcfef32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Trapdoor.Family.IsBoundedCoinPermutationScheme"}}]}

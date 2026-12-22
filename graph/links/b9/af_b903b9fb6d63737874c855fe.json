@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/balanced-three-phase-power/norm-sum-complex-power-delta.md"}], "id": "af_b903b9fb6d63737874c855fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.BalancedThreePhase.norm_sum_complexPower_delta"}}]}

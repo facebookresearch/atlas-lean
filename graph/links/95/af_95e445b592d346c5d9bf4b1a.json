@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/quiver-paths-and-coverings/path-intervals/first-cut.md"}], "id": "af_95e445b592d346c5d9bf4b1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quiver.Path.IntervalCut.firstCut"}}]}

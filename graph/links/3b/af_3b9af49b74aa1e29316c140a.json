@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/arithmetic-progressions-of-primes/green-tao-infinite.md"}], "id": "af_3b9af49b74aa1e29316c140a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.GreenTao.green_tao_infinite"}}]}

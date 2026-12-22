@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/small-acyclic-complexes/exists-epi-coproduct-small-bounded-above.md"}], "id": "af_403a357148207a62d56faafe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.exists_epi_coproduct_small_boundedAbove_acyclic"}}]}

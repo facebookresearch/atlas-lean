@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/network-calculus/pay-bursts-only-once.md"}], "id": "af_9fbac2870a933a8bdf7f0857", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"atlas": "Cslib.Algorithms.Networking.NetworkCalculus.delay_concat_rateLatency", "relation": "variant"}]}}}

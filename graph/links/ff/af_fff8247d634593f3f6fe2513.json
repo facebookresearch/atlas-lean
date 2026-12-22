@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/disentangling-number-of-tree-mixtures/unrooted-restriction.md"}], "id": "af_fff8247d634593f3f6fe2513", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.LogarithmicDisentanglingBoundWanted.unrootedRestriction"}}]}

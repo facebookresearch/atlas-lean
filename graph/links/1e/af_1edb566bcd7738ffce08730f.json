@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-fourier-transform/div-mem-adjoin-i-of-atlas-implementable.md"}], "id": "af_1edb566bcd7738ffce08730f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QuantumGates.div_mem_adjoin_I_of_atlasImplementable"}}]}

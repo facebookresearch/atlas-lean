@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/integer-line-cohomology/cohomology-one-iso.md"}], "id": "af_15563be38c69aaab2f35a4b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.IntegerLine.cohomologyOneIso"}}]}

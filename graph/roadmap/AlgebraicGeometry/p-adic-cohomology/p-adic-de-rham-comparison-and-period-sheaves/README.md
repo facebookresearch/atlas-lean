@@ -1,0 +1,27 @@
+# The p-adic de Rham comparison and period sheaves
+
+The relative de Rham comparison for proper smooth rigid-analytic varieties: period rings of affinoid perfectoid algebras, period and coefficient sheaves on the pro-étale site, integral lisse towers, filtered relative de Rham complexes, Gauss–Manin connections and integral period comparisons.
+
+- [Abelian De Rham Comparison](abelian-de-rham-comparison/README.md)
+- [Fontaine period rings Ainf and BdR+ of affinoid perfectoid algebras](affinoid-period-rings/README.md)
+- [Absolute de Rham cochains on the pro-étale site of a p-adic analytic space](analytic-absolute-de-rham-sources/README.md)
+- [Cohen-ring scalars for period sheaves over a complete discretely valued base](analytic-base-witt-scalar-sources/README.md)
+- [Integral and rational period scalar maps on the pro-étale site](analytic-coefficient-period-scalars/README.md)
+- [Toric affinoid perfectoid charts for period sheaves](analytic-perfectoid-period-charts/README.md)
+- [Pullback of pro-étale period sheaves along morphisms of analytic spaces](analytic-period-pullback-sources/README.md)
+- [Base realization, Tate algebras and theta for analytic period sheaves](analytic-period-sources/README.md)
+- [Continuous coefficient and integral structure sheaves on the analytic pro-étale site](analytic-pro-etale-coefficient-sources/README.md)
+- [Filtered relative de Rham complexes of morphisms of p-adic analytic spaces](analytic-relative-de-rham-sources/README.md)
+- [Coefficient fields for the relative p-adic de Rham comparison](general-padic-coefficient-fields/README.md)
+- [Pro-étale transfer of the relative de Rham complex on affinoid charts](pro-etale-de-rham-sources/README.md)
+- [Integral lisse modules with finite Zp-coefficients on the pro-étale site](pro-etale-integral-lisse-modules/README.md)
+- [Integral lisse towers and their pro-étale realization on analytic adic spaces](pro-etale-integral-towers/README.md)
+- [Higher relative de Rham outputs for associated integral local systems](relative-de-rham-higher-sources/README.md)
+- [Relative de Rham complexes over affine ring bases](relative-de-rham-models/README.md)
+- [Proper smooth relative de Rham geometry over p-adic fields](relative-de-rham-sources/README.md)
+- [Higher Gauss–Manin connections for relative p-adic de Rham coefficients](relative-gauss-manin-sources/README.md)
+- [Integral higher filtered period association for relative de Rham cohomology](relative-higher-period-association/README.md)
+- [Relative integral period comparison for lisse Zp-towers](relative-integral-period-comparison/README.md)
+- [The relative period complexes of a proper smooth morphism](relative-period-coefficient-complex.md)
+- [Qualified Structural Period Sites](scalars.md)
+- [Relative De Rham Wedge Models](wedge-assembly.md)

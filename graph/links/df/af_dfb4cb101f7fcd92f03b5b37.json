@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/zhang-zagier-height/zero-le-zhang-zagier-essential-minimum.md"}], "id": "af_dfb4cb101f7fcd92f03b5b37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.Height.zero_le_zhangZagierEssentialMinimum"}}]}

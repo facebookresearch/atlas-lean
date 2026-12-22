@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/krull-akizuki-theorem/exists-subalgebra-dominating-krull-dim-l.md"}], "id": "af_5745f114b09a1fdafeeb9893", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.exists_subalgebra_dominating_krullDimLE_one"}}]}

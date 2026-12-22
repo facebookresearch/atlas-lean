@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/formal-group-laws-and-cartier-modules/cartier-modules-of-multivariate-formal-groups/verschiebung-int.md"}], "id": "af_0e8ec2a72a96006515958c83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvFormalGroup.CartierModule.verschiebungInt"}}]}

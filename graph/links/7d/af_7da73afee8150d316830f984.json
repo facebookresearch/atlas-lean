@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/copulas/archimedean-copula-comm.md"}], "id": "af_7da73afee8150d316830f984", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.archimedeanCopula_comm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reduced-nat-to-int/reduced-singular-homology-nat-to-int-iso-2.md"}], "id": "af_466b0ec0072b52ee89f0ac86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.reducedSingularHomologyNatToIntIso_hom_naturality_coefficient"}}]}

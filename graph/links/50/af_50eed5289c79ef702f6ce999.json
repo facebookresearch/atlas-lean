@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/brun-s-theorem/brun-constant-upper-bound.md"}], "id": "af_50eed5289c79ef702f6ce999", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.PrimeCounting.brunConstant_upper_bound"}}]}

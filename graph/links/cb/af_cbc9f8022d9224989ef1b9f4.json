@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/benchmark-smooth-welfare/smooth-at.md"}], "id": "af_cbc9f8022d9224989ef1b9f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BenchmarkWelfare.SmoothAt"}}]}

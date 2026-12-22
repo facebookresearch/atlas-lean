@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/unitization-comparison/dense-range-state-gnsmap.md"}], "id": "af_8e0b546a805ac8e1b6a06a22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveContinuousLinearMap.denseRange_stateGNSMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/chomsky-normal-form/cnf-valuation.md"}], "id": "af_b4c881d67fd26435bf5af004", "object": [{"location": {"declaration": "Cslib.Language.cnfValuation"}}]}

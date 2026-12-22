@@ -5,15 +5,7 @@ Let $\omega_1, \omega_2, \omega_3$ be circles in the Euclidean plane with pairwi
 1. If $O_1, O_2, O_3$ are not collinear, then $L_{12}$, $L_{23}$ and $L_{31}$ meet in exactly one point, the *radical center* of the three circles.
 2. If $O_1, O_2, O_3$ are collinear, then either $L_{12}$, $L_{23}$ and $L_{31}$ are pairwise disjoint or they are all equal.
 
-Each $L_{ij}$ is a line perpendicular to $O_i O_j$ by the radical axis theorem, so in case 2 the three axes are parallel lines. Proof sketch: a point on two of the axes has equal power with respect to all three circles, so it lies on the third; in case 1 the lines $L_{12}$ and $L_{23}$ are perpendicular to the non-parallel lines $O_1 O_2$ and $O_2 O_3$ and so meet in exactly one point. A corollary: the common chords of three pairwise intersecting circles with non-collinear centers lie on three concurrent lines.
-
-## Depends on
-
-None among the pages; the radical axes are defined in the statement as sets of points of equal power.
-
-## Proof depends on
-
-- [Radical axis theorem](radical-axis-theorem.md): each $L_{ij}$ is a line perpendicular to $O_i O_j$.
+The [radical axis theorem](radical-axis-theorem.md) identifies the equal-power locus with the [radical axis](radical-axis.md) and describes its relation to a common chord.
 
 ## Sources
 

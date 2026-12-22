@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/decidable-and-recognizable-predicates/kstar-2.md"}], "id": "af_0eb86856779d2f21fbf6c1f3", "object": [{"location": {"declaration": "Cslib.Decidability.TM2Decidable.kstar"}}]}

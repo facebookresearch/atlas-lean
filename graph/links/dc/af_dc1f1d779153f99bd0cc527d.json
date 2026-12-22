@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/the-field-of-p-adic-complex-numbers/mem-span-pow-iff.md"}], "id": "af_dc1f1d779153f99bd0cc527d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicComplexInt.mem_span_pow_iff"}}]}

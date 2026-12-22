@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/infinitary-combinatorics/erdos-problem590/ramsey-finite-cardinal.md"}], "id": "af_2e5a0fe0f72a6a64897dc621", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem590Wanted.ramseyFiniteCardinal"}}]}

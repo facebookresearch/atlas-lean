@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/sum-filter-joint-eq-cpt-mul.md"}], "id": "af_28dd1f4503114d259a689429", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.sum_filter_joint_eq_cpt_mul"}}]}

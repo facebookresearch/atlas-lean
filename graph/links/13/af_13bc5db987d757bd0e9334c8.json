@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/revelation-principle/is-bayes-nash-of-is-dominant-strategy-pr.md"}], "id": "af_13bc5db987d757bd0e9334c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.isBayesNash_of_isDominantStrategyProfile"}}]}

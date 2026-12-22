@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/duality-and-weak-topologies/mazur-s-lemma/exists-finite-convex-combination-norm-su.md"}], "id": "af_1480b7d450ffebb974043d31", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Module.MazurLemma.exists_finite_convex_combination_norm_sub_lt_of_tendsto_weakSpace"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/finite-event-mass-adaptive-fibre-lower.md"}], "id": "af_35e35ffcf81435bf030cf1fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Probability.finiteEventMass_adaptive_fibre_lower"}}]}
