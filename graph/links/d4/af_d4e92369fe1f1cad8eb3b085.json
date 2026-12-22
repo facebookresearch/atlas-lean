@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/convolution/tensor-component-l-tensor-comul.md"}], "id": "af_d4e92369fe1f1cad8eb3b085", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.tensorComponent_lTensor_comul"}}]}

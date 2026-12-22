@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/homomorphic-encryption/acyclic-key-chain.md"}], "id": "af_e7f28f155ba6af7473dd97fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Homomorphic.acyclicKeyChain"}}]}

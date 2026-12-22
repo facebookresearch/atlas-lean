@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-column-quasi-iso-reduction/quasi-iso-column-augmentation.md"}], "id": "af_2355754befd7531e320d9ce2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.quasiIso_columnAugmentation"}}]}

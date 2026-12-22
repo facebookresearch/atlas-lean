@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/checking-stack-automata-with-counters/ncsacm.md"}], "id": "af_19f672fb02689b6e812e3d97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CheckingStackCountersWanted.NCSACM"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/finite-scenario-linear-recourse/relaxed-feasible.md"}], "id": "af_22c824d582b4d77e2b9904b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.TwoStageLinearProgram.relaxedFeasible"}}]}

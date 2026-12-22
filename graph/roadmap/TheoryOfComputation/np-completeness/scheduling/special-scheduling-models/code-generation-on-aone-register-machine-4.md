@@ -16,7 +16,7 @@ The proof has two independent parts: [CODE GENERATION ON A ONE-REGISTER MACHINE 
 - [CODE GENERATION ON A ONE-REGISTER MACHINE belongs to NP](code-generation-on-aone-register-machine-4-2.md)
 - [SAT reduces to CODE GENERATION ON A ONE-REGISTER MACHINE](sat-dec-poly-many-one-red-code-generatio.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

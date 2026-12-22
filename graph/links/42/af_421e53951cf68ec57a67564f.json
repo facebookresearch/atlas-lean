@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/relative-annihilator/mul-mem-left-annihilator-modulo-left.md"}], "id": "af_421e53951cf68ec57a67564f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalSubalgebra.mul_mem_leftAnnihilatorModulo_left"}}]}

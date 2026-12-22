@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/inventory-transport-and-spatial-models/entropy-maximization-in-doubly-constrained-model/entropy-optimality-certificate.md"}], "id": "af_00348853a9ab07d65b1971d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SinkhornMargins.entropy_optimality_certificate"}}]}

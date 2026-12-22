@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fractional-cascading/pairwise-sample.md"}], "id": "af_d7145f02ed6478976d6972bc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FractionalCascading.pairwise_sample"}}]}

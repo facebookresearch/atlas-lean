@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/ramsey-theory/schur-rado-theorems/modular-schur-numbers/has-sum-free-partition-mod-iff-exists-fi.md"}], "id": "af_118b5d79601ca8e18883e59a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.hasSumFreePartitionMod_iff_exists_fin_coloring"}}]}

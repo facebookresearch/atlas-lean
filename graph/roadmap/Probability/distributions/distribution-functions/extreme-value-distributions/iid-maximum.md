@@ -20,16 +20,16 @@ The maximum is at most $t$ exactly when **every** observation is at most $t$. In
 
 ## Why move the cutoff?
 
-For a fixed $t$ with $F(t)<1$, the probability $F(t)^n$ tends to zero. To keep seeing both outcomes, look near a cutoff $t_n$ where one observation exceeds it with probability about $1/n$. For example, under the [rate-one exponential law](../../continuous/measure-real-le-of-has-law-exp-measure.md), $\Pr(X_1>\log n)=1/n$. Centering subtracts this moving reference point; scaling expresses deviations from it in units of $a_n$. The [moving-cutoff criterion](maxima-tail-criterion.md) turns a tail count into a limit, and the [exponential capstone](maxima-exponential-cdf.md) finds the whole curve.
+For a fixed $t$ with $F(t)<1$, the probability $F(t)^n$ tends to zero. To keep seeing both outcomes, look near a cutoff $t_n$ where one observation exceeds it with probability about $1/n$. For example, under the [rate-one exponential law](../../continuous/exponential-laws-hypoexponential-sums-competing-clocks/measure-real-le-of-has-law-exp-measure.md), $\Pr(X_1>\log n)=1/n$. Centering subtracts this moving reference point; scaling expresses deviations from it in units of $a_n$. The [moving-cutoff criterion](maxima-tail-criterion.md) turns a tail count into a limit, and the [exponential capstone](maxima-exponential-cdf.md) finds the whole curve.
 
 ## Depends on
 
 - [Definition of a distribution function](../../../convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md)
-- [Mutual independence of random variables](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Mutual independence of random variables](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 
-- [Joint law of a finite independent family](../../../foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [Joint law of a finite independent family](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
 
 ## Sources
 

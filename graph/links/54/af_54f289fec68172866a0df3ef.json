@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/baby-step-giant-step-discrete-logarithm-in-the-g/baby-spec.md"}], "id": "af_54f289fec68172866a0df3ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Crypto.Framework.GenericGroup.babySpec"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/chord-crossings-in-random-matchings/three-mul-total-crossings.md"}], "id": "af_ee0b8b5ab2a82534fc90992c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RandomChordCrossings.three_mul_total_crossings"}}]}

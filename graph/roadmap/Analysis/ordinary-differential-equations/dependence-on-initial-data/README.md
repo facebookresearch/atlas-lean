@@ -6,6 +6,7 @@
 - [The solutions are `C¹`](cont-diff-on-one-solutions.md)
 - [The derivative solves the variational equation](has-deriv-at-fderiv-solutions-apply.md)
 - [Smooth dependence on initial data](cont-diff-on-solutions.md)
+- [The differential of a nonlinear ODE with respect to its initial data](first-variation-of-a-nonautonomous-banach-ode.md)
 - [Continuous On primitive Icc prod](continuous-on-primitive-icc-prod.md)
 - [Localisation of a family of solutions](exists-box-lipschitz-on-with-solutions.md)
 - [Continuous dependence on initial data](continuous-on-solutions-of-locally-lipsc.md)

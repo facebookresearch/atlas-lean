@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/equivalent-tape-representations/cell-symbol-injective.md"}], "id": "af_3baea33592d008a0e7331b75", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.cellSymbol_injective"}}]}

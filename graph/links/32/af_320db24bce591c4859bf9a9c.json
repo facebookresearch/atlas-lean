@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/linear-homotopy/linear-complex-map-post-homotopy.md"}], "id": "af_320db24bce591c4859bf9a9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.HomComplex.linearComplexMapPostHomotopy"}}]}

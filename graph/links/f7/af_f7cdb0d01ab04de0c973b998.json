@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/sanov-s-theorem/is-probability-measure-average-dirac.md"}], "id": "af_f7cdb0d01ab04de0c973b998", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SampleEmpiricalMeasure.isProbabilityMeasure_average_dirac"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/spans-affinely.md"}], "id": "af_eace977ebd5a5ec9b6de25fb", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.GaussianMixtureFullCov.SpansAffinely"}}]}

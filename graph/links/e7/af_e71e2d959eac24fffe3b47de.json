@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/soundness-and-completeness-of-normal-modal-logic/completeness-k4.md"}], "id": "af_e71e2d959eac24fffe3b47de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.completeness_K4"}}]}

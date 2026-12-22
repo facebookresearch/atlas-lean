@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/gotoh-affine-gap-alignment/gotoh-rows-eq.md"}], "id": "af_066df274fb0a643f6c005926", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.Gotoh.gotohRows_eq"}}]}

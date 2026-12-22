@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/no-cloning-linear.md"}], "id": "af_4314a69d8f7d7e1465c5c4db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.Finite.NoCloning.no_cloning_linear"}}]}

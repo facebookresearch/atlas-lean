@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/truncation-error-of-discounted-sums/truncated-value.md"}], "id": "af_116ff867208ae57b4fdea8ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DiscountedSum.truncatedValue"}}]}

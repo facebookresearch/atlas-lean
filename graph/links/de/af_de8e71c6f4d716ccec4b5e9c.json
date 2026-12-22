@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/computational-universal-hashing/exists-maximizing-difference-target.md"}], "id": "af_de8e71c6f4d716ccec4b5e9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.UniversalHashing.exists_maximizing_difference_target"}}]}

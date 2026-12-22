@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/shortest-common-superstring/string-overlap-and-merge/overlap.md"}], "id": "af_cd28189875b0faa810698cba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.StringOverlap.overlap"}}]}

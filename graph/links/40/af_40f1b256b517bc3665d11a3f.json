@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/arrival-departure-balance/queue-epoch-counts.md"}], "id": "af_40f1b256b517bc3665d11a3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Queueing.queueEpochCounts"}}]}

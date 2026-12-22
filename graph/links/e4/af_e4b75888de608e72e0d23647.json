@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/noisy-parity-error-reduction/error-reduction.md"}], "id": "af_e4b75888de608e72e0d23647", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.NoisyParity.error_reduction"}}]}

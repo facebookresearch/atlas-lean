@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/law-real-zero-mem-icc-neg-binomial-measu.md"}], "id": "af_1b23d1ece589ecdee819149f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.law_real_zero_mem_Icc_negBinomialMeasure"}}]}

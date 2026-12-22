@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/avl-tree/mem-balance.md"}], "id": "af_3e522a717281ebe486ff924d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AvlTree.mem_balance"}}]}

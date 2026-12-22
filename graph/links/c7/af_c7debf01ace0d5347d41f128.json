@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/relative-matching-terminal/relative-matching-map-terminal-mem-iff.md"}], "id": "af_c7debf01ace0d5347d41f128", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.relativeMatchingMap_terminal_mem_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-7-4-code/decode-add.md"}], "id": "af_5005f88bb6ccab65ab2808fe", "extensions": {"org.atlas-wiki": {"duplicates": ["Cslib.CodingTheory.Hamming74.encoding_decode_ofFn_encode_add"]}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Hamming74.decode_add"}}]}

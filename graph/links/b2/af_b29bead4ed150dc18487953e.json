@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/cut-capacity.md"}], "id": "af_b29bead4ed150dc18487953e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EdmondsKarp.cutCapacity"}}]}
