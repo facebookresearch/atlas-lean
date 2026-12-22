@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/synchronous-generator-power-angle-relation/real-power.md"}], "id": "af_04c5b5246cb076aafe8ad0d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.SynchronousPowerAngle.realPower"}}]}

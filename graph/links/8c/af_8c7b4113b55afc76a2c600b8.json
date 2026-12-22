@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/radix-trie/root-compact-child.md"}], "id": "af_8c7b4113b55afc76a2c600b8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RadixTrie.Valid.rootCompact_child"}}]}

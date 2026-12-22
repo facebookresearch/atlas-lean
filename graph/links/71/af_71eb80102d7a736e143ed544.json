@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/quality-disclosure/equilibrium-iff.md"}], "id": "af_71eb80102d7a736e143ed544", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.QualityDisclosure.Market.equilibrium_iff"}}]}

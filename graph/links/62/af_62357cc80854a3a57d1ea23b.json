@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/to3-aux-sound.md"}], "id": "af_62357cc80854a3a57d1ea23b", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.to3Aux_sound"}}]}

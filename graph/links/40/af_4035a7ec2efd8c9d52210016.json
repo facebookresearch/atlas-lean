@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/looped-vertex-nim/shortcut.md"}], "id": "af_4035a7ec2efd8c9d52210016", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LoopedVertexNim.shortcut"}}]}

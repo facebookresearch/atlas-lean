@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/cherry.md"}], "id": "af_713b2d173fccf69926e43408", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent.SitePatterns.RootedTriple.cherry"}}]}

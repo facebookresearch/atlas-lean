@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/fubini/fubini-nat-iso.md"}], "id": "af_b0b8992c46cbeadf85560682", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.Fubini.fubiniNatIso"}}]}

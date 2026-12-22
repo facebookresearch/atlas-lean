@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/logarithmic-inequalities/elementary-bounds-for-exponentials-and-logarithm/pow-le-nat-ceil-mul-exp.md"}], "id": "af_1a008eecea92d086e9d4c1c3", "object": [{"location": {"declaration": "Real.pow_le_natCeil_mul_exp"}}]}

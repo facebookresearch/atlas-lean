@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/fibre-and-double-counting/card-filter-powerset-card-inter-eq-choos.md"}], "id": "af_7cc9d7f89026839243a57487", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.card_filter_powersetCard_inter_eq_choose"}}]}

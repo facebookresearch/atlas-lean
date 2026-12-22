@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/monoid-sheaf-charts/unit-map.md"}], "id": "af_7e64169e8d441b1fa806c935", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MonoidSheafCharts.unitMap"}}]}

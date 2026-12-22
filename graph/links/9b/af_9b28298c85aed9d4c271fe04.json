@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/covering-systems/minimum-modulus-of-covering-systems/exists-lift-mod-eq.md"}], "id": "af_9b28298c85aed9d4c271fe04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.exists_lift_modEq"}}]}

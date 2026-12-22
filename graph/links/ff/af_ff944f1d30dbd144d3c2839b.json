@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/functional-correctness-of-count-run/count-run-correct.md"}], "id": "af_ff944f1d30dbd144d3c2839b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.countRun_correct"}}]}

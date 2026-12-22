@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/killed-by/is-killed-by-of-terms.md"}], "id": "af_29a7e9e90cb3f4d48456f19e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.isKilledBy_of_terms"}}]}

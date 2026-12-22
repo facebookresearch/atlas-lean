@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/square-api/sum-card-gen-mul-mem-le.md"}], "id": "af_322efa3c8b0f13215cdff832", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.GoodLTC.SymmGen.IsExpander.sum_card_gen_mul_mem_le"}}]}

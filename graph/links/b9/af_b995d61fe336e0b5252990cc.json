@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/gottschalk-surjunctivity/shift-map.md"}], "id": "af_b995d61fe336e0b5252990cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.GottschalkSurjunctivityWanted.shiftMap"}}]}

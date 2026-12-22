@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/generic-string-kernel-for-peptides/positive-semi-definiteness-of-the-generic-string-kernel.md"}], "id": "af_fc8c9dd4ff1fa86a38a26fbf", "object": [{"location": {"declaration": "Cslib.Bioinformatics.StringKernels.isPosDefKernel_genericStringKernel"}}]}

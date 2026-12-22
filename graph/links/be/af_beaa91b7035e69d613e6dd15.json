@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/hochschild-cochains/linear-map-ext.md"}], "id": "af_beaa91b7035e69d613e6dd15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.hochschildCohomology.linearMap_ext"}}]}

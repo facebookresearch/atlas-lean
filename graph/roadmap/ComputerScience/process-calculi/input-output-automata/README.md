@@ -36,7 +36,7 @@ The input/output automaton model of Lynch and Tuttle: a labelled transition syst
 
 - [Labelled transition systems](../labelled-transition-systems/README.md): an I/O automaton is a labelled transition system with an action signature.
 - [Calculus of communicating systems](../calculus-of-communicating-systems/README.md): CCS synchronizes two complementary actions into one internal step (a handshake between exactly two processes); in a composition of I/O automata an output synchronizes with every component that has it as an input and stays visible, hiding being a separate operation.
-- [FLP impossibility](../../concurrent-systems-and-protocols/flp-impossibility/README.md): the asynchronous message-passing model of the FLP theorem, of the kind I/O automata were designed to describe.
+- [FLP impossibility](../../concurrent-systems-and-protocols/consensus-agreement-and-leader-election/flp-impossibility/README.md): the asynchronous message-passing model of the FLP theorem, of the kind I/O automata were designed to describe.
 
 ## Sources
 

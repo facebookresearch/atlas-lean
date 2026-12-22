@@ -1,0 +1,90 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# MPT OPEN SHOP WITH TWO PROCESSORS AND RELEASE DATES (OMPT2|r_i|C_max) is NP-complete
+
+Source:
+P. Brucker and S. Knust, *Complexity results for scheduling problems*,
+http://www2.informatik.uni-osnabrueck.de/knust/class/, class "Shop problems with multiprocessor
+tasks" (`OMPT2|r_i|C_max`, minimal NP-hard in the strong sense, credited to Lawler, Lenstra, and
+Rinnooy Kan 1981, 1982);
+E. L. Lawler, J. K. Lenstra, and A. H. G. Rinnooy Kan, "Minimizing maximum lateness in a
+two-machine open shop", Mathematics of Operations Research 6 (1981), 153-158,
+doi:10.1287/moor.6.1.153; Erratum, Mathematics of Operations Research 7 (1982), 635,
+doi:10.1287/moor.7.4.635 (the two-machine open shop, the case `μ_j = {M_j}`);
+P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Chapter 11 (the MPT open-shop
+model).
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesReleaseMakespanDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesReleaseMakespan
+
+open MultipurposeFlowShopPrecedenceMakespan (completionTime)
+open MultipurposeFlowShopThreeJobs (MultipurposeFlowShopThreeJobsInstance Job Stage
+  processingTime)
+open MultiprocessorTaskOpenShopPrecedenceMakespan (IsMPTOpenShopSchedule)
+
+/-!
+# MPT OPEN SHOP WITH TWO PROCESSORS AND RELEASE DATES (OMPT2|r_i|C_max) is NP-complete
+
+INSTANCE: two processors `M_1, M_2`; an open shop with multiprocessor tasks (MPT) with `r ≥ 1`
+stages and processor sets `μ_1, …, μ_r ⊆ {M_1, M_2}`, pairwise different; jobs `1, …, n` with
+`n ≥ 1`, each consisting of `r` tasks `O_i1, …, O_ir` with processing times `p_ij ∈ ℤ₀⁺`, where
+`O_ij` requires every processor of `μ_j` during its processing; a release date `r_i ∈ ℤ₀⁺` for
+each job `i` (no task of `i` starts before `r_i`); and a bound `K`. Tasks requiring a common
+processor cannot be processed simultaneously, and no two tasks of the same job can be processed
+simultaneously; the tasks of a job may be processed in any order. QUESTION: is there a feasible
+schedule with makespan `max_i C_i ≤ K`, where `C_i` is the completion time of job `i` (that of
+its last task)?
+
+The machine environment, jobs and bound are an `OMPT2||ΣC_i` instance
+(`MultiprocessorTaskOpenShopTwoMachinesTotalCompletionDefs`, whose well-formedness is reused:
+two processors, well-formed stage processor sets, one processing time per stage for each job,
+at least one job), with the release dates listed one per job. Its MPT open-shop schedule
+`IsMPTOpenShopSchedule` (from `MultiprocessorTaskOpenShopPrecedenceMakespanDefs`: task
+`(i, s)` gets a start time `σ i s` and occupies the half-open interval `[σ i s, σ i s + p_is)` on
+every processor of `μ_s`; two different tasks of the same job, or two different tasks whose
+processor sets share a processor, occupy disjoint intervals), its accessors (`Job`, `Stage`,
+`processingTime`) and `completionTime` are reused as well, after Brucker's MPT model
+(*Scheduling Algorithms*, 5th ed., Chapter 11).
+
+Brucker and Knust record `OMPT2|r_i|C_max` as minimal NP-hard in the strong sense with the
+attribution to Lawler, Lenstra, and Rinnooy Kan (1981, with their 1982 erratum), who show that the
+two-machine open shop `O2||L_max` is NP-hard; reversing time turns due dates into release dates, so
+`O2|r_i|C_max` is NP-hard as well, and it is the case `r = 2`, `μ_1 = {M_1}`, `μ_2 = {M_2}` of this
+problem. NP membership: in a yes-instance every start time is at most `K`, so start times are a
+certificate of polynomial size in the binary input, checked in polynomial time. With integer data,
+integer start times lose no generality. Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
+-/
+
+/-- **SAT reduces to `OMPT2|r_i|C_max`.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust, *Complexity results for scheduling
+problems*; Lawler, Lenstra, and Rinnooy Kan (1981, 1982); Brucker (2007), Chapter 11. -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskOpenShopTwoMachinesReleaseMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskOpenShopTwoMachinesReleaseMakespanDec
+
+end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesReleaseMakespan

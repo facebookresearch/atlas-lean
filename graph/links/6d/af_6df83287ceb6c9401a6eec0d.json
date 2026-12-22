@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/differentiation-of-measures/vitali-interval-sharpness/exists-finite-intervals-no-vitali-dilati.md"}], "id": "af_6df83287ceb6c9401a6eec0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.exists_finite_intervals_no_vitali_dilation"}}]}

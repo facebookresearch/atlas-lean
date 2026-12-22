@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/means-and-variances-under-affine-change-of-scale/sample-zscore.md"}], "id": "af_75c39e874ba047841b013a02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProbability.sampleZScore"}}]}

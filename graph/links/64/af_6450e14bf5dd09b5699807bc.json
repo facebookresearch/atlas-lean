@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/homotopy-invariance-of-the-fredholm-index/has-finite-range-smul-right.md"}], "id": "af_6450e14bf5dd09b5699807bc", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Operator.FredholmIndexHomotopy.hasFiniteRange_smulRight"}}]}

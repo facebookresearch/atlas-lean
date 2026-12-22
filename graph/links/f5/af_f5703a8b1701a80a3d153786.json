@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/de-bruijn-graph-genome-assembly/zip-tail-kmers-perm.md"}], "id": "af_f5703a8b1701a80a3d153786", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.DeBruijn.zip_tail_kmers_perm"}}]}

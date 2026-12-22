@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/trace-class-and-traces/has-sum-basis-trace.md"}], "id": "af_4245bf4fdeb9ed7a7754fe8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HilbertBasis.hasSum_basisTrace"}}]}
