@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/grade-involution-of-mem.md"}], "id": "af_c4d6e8355f40abdb10b518e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GradedAlgebra.gradeInvolution_of_mem"}}]}

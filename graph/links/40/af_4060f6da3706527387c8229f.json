@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/chebyshev-series-and-interpolation/eq-cheb-interp-iff.md"}], "id": "af_4060f6da3706527387c8229f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted.eq_chebInterp_iff"}}]}

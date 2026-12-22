@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/two-mul-mod-eq-iff-of-odd.md"}], "id": "af_58bf87b464fbe7f446e9c1df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.two_mul_modEq_iff_of_odd"}}]}

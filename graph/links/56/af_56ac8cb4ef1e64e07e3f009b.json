@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-the-precomputation-composed-with-the/pow-b.md"}], "id": "af_56ac8cb4ef1e64e07e3f009b", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Precompute.powB"}}]}

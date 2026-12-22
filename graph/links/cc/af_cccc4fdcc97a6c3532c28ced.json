@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/weighted-edge.md"}], "id": "af_cccc4fdcc97a6c3532c28ced", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Kruskal.WeightedEdge"}}]}

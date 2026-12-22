@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/finite-probability-moments-least-squares-and-mod/expectation-indicator-eq.md"}], "id": "af_870f7a33fa44923133ac70f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProbability.IsCredibleInterval.expectation_indicator_eq"}}]}

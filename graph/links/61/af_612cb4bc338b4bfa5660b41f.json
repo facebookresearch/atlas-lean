@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encodings-of-context-free-grammars/nt-of.md"}], "id": "af_612cb4bc338b4bfa5660b41f", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.ntOf"}}]}

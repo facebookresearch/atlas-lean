@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/nearest-mean-equilibria/consensus-solution.md"}], "id": "af_8d8a05bbcdad37b13fbbfa91", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NearestMean.consensus_solution"}}]}

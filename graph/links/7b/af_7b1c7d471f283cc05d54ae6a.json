@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/tensor-on-the-homotopy-category/cofibrant-comparison-map-naturality.md"}], "id": "af_7b1c7d471f283cc05d54ae6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.DerivedTensorSource.cofibrantComparisonMap_naturality"}}]}

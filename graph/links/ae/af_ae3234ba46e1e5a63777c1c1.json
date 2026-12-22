@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/two-layer-neural-networks-and-barron-space/empirical-neural-tangent-kernel/ntk.md"}], "id": "af_ae3234ba46e1e5a63777c1c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.NeuralTangentKernel.ntk"}}]}

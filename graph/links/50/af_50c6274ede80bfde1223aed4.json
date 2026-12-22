@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/length-le-sum-card-sub-one.md"}], "id": "af_50c6274ede80bfde1223aed4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FiniteRationalizability.length_le_sum_card_sub_one"}}]}

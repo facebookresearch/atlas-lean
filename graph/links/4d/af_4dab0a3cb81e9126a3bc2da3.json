@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/path-weight-append-edge.md"}], "id": "af_4dab0a3cb81e9126a3bc2da3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BellmanFord.pathWeight_append_edge"}}]}

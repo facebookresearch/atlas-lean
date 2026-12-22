@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/regional-somatic-mutation-burden/intermutation-distance-eq-one-iff.md"}], "id": "af_fcbdf7ecff44e4c43f523775", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.IntermutationDistance.intermutationDistance_eq_one_iff"}}]}

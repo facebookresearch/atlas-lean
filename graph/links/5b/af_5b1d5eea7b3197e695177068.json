@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-condition-on-infinite-sequences/exists-is-max-inf-occ.md"}], "id": "af_5b1d5eea7b3197e695177068", "object": [{"location": {"declaration": "Cslib.ωSequence.exists_isMaxInfOcc"}}]}

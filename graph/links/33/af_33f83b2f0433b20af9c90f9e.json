@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/module/opposite-is-homogeneous-operator-iff.md"}], "id": "af_33f83b2f0433b20af9c90f9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModuleGrading.opposite_isHomogeneousOperator_iff"}}]}

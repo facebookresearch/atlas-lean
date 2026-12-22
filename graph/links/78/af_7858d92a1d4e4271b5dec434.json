@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/filtered-vector-spaces/comap-map-eq-map-comap.md"}], "id": "af_7858d92a1d4e4271b5dec434", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DecreasingFiltration.comap_map_eq_map_comap"}}]}

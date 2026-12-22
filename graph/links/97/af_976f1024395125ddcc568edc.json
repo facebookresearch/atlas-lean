@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/kummer-classes-in-first-galois-cohomology/nat-card-h1-eq-nat-card-quotient.md"}], "id": "af_976f1024395125ddcc568edc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "groupCohomology.Kummer.natCard_H1_eq_natCard_quotient"}}]}

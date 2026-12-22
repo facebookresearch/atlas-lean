@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/databases-and-concurrency/safety-of-protection-systems/leaks.md"}], "id": "af_8a235ed6b6cd24023b53ae2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.SafetyOfMonoOperationalProtectionSystems.Leaks"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/left-symmetric-of-modified-rota-baxter.md"}], "id": "af_89b1ea6599d73d7a488e57f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddMonoidHom.leftSymmetric_of_modifiedRotaBaxter"}}]}

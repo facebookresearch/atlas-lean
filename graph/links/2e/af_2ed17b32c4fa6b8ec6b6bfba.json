@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/nilpotent-yoneda/exists-unique-apply-eq-nilpotent-eval-of.md"}], "id": "af_2ed17b32c4fa6b8ec6b6bfba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.existsUnique_apply_eq_nilpotentEval_of_natural_of_isNilpotent"}}]}

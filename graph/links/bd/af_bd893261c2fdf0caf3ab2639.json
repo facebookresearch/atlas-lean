@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/reimer-inequality/reimer-swap-injection/r2k-swap-pair-const-injective.md"}], "id": "af_bd893261c2fdf0caf3ab2639", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.r2k_swapPair_const_injective"}}]}
