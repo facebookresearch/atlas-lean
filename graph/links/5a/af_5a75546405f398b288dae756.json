@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/has-sum-count-z.md"}], "id": "af_5a75546405f398b288dae756", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.LogNormalDispersionShrinkage.hasSum_countZ"}}]}

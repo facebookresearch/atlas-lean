@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/bayes-optimal-predictor/error-binary-bayes-classifier-le.md"}], "id": "af_1dc4fe05b18827b09c552cd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.error_binaryBayesClassifier_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/mem-demand-set.md"}], "id": "af_f356a46325634cb78f17bff6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Query.BundleQuery.IsDemandOracle.mem_demandSet"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/avl-tree/mem-insert.md"}], "id": "af_ebc64d10912101bbf3d82040", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AvlTree.mem_insert"}}]}

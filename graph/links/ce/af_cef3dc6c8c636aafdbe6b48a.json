@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/dpll-algorithm/a-deterministic-dpll-solver/call-at-depth.md"}], "id": "af_cef3dc6c8c636aafdbe6b48a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.DPLL.FuelSufficesWanted.CallAtDepth"}}]}

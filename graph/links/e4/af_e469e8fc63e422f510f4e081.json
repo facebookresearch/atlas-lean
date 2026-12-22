@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/shannon-s-channel-coding-theorem/channel-coding-weak-converse.md"}], "id": "af_e469e8fc63e422f510f4e081", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.ChannelCodingWanted.channelCoding_weak_converse"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting/is-split-iff-exists-degree-one-hom.md"}], "id": "af_aedfb433db86313488b60c6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.isSplit_iff_exists_degreeOneHom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/arndt-compositions/colored-arndt-parts-recurrence.md"}], "id": "af_38df77d2ed59e0ef1c6621dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.coloredArndt_parts_recurrence"}}]}

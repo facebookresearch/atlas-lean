@@ -10,7 +10,7 @@ None among the pages; the convex hexagon and its tangent circle are defined in t
 
 ## Proof depends on
 
-- [Radical center theorem](../radical-axes-and-coaxal-circles/radical-center-theorem.md): the three diagonals are the radical axes of three circles with non-collinear centers.
+- [Radical center theorem](../../spheres/radical-axes-and-coaxal-circles/radical-center-theorem.md): the three diagonals are the radical axes of three circles with non-collinear centers.
 
 ## Sources
 

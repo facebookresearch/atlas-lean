@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/ranked-labeled-histories-of-coalescent-trees/kingman-root-horton.md"}], "id": "af_0001ed9db8e7362781ae84a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PopulationGenetics.Coalescent.KingmanHortonWanted.kingman_rootHorton"}}]}

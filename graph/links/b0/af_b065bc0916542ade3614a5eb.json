@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/ramsey-theory/structural-ramsey/exists-infinite-homogeneous-forall.md"}], "id": "af_b065bc0916542ade3614a5eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Set.Infinite.exists_infinite_homogeneous_forall"}}]}

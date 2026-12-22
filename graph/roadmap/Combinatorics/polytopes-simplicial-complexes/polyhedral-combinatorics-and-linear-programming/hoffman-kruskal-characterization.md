@@ -22,15 +22,15 @@ For (1) $\Rightarrow$ (3) $\Rightarrow$ (2), stacking $A$, $-A$, $I$, and $-I$ p
 ## Depends on
 
 - [Basic feasible points are the extreme points](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/basic-feasible-solutions/is-basic-pt-iff-mem-extreme-points.md)
-- [Totally unimodular systems have integer solutions](../../../LinearAlgebra/not-yet-classified/exists-int-vec.md)
+- [Totally unimodular systems have integer solutions](../../../LinearAlgebra/special-matrices/exists-int-vec.md)
 - [Totally unimodular systems have integral vertices](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/totally-unimodular-systems-have-integral-vertices.md)
 
 ## Proof depends on
 
 - [Basic feasible points are the extreme points](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/basic-feasible-solutions/is-basic-pt-iff-mem-extreme-points.md)
 - [Totally unimodular systems have integral vertices](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/totally-unimodular-systems-have-integral-vertices.md)
-- [Linear programming integrality](../../../Analysis/not-yet-classified/exists-int-vec-of-basic-feasible.md)
-- [Totally unimodular systems have integer solutions](../../../LinearAlgebra/not-yet-classified/exists-int-vec.md)
+- [Linear programming integrality](../../../Geometry/convex-geometry/linear-and-integer-optimization/exists-int-vec-of-basic-feasible.md)
+- [Totally unimodular systems have integer solutions](../../../LinearAlgebra/special-matrices/exists-int-vec.md)
 
 ## Sources
 

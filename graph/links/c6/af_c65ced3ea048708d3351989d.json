@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/has-sum-mul-transition-prob-div.md"}], "id": "af_c65ced3ea048708d3351989d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LinearBirthDeath.hasSum_mul_transitionProb_div"}}]}

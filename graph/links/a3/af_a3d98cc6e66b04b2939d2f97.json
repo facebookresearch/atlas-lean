@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/cut-tree-at-valid.md"}], "id": "af_a3d98cc6e66b04b2939d2f97", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciForest.cutTreeAt_valid"}}]}

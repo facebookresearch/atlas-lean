@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/maximum-principle-for-harmonic-functions/laplacian-nonpos-of-is-local-max.md"}], "id": "af_880b72af8c029c161451ea46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.LaplaceMaximumPrinciple.laplacian_nonpos_of_isLocalMax"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/hedge-div-total-eq-exp-weight.md"}], "id": "af_2fa451a116453cef0a63289b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.ReplicatorExpWeight.hedge_div_total_eq_expWeight"}}]}

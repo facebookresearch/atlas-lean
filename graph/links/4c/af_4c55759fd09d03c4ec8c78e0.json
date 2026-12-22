@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/flatten-length-insert.md"}], "id": "af_4c55759fd09d03c4ec8c78e0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.flatten_length_insert"}}]}

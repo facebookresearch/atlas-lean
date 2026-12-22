@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/multiplier-recovery/snd-apply-to-bounded-continuous-function.md"}], "id": "af_011cec043267ef2192fdbcf0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DoubleCentralizer.snd_apply_toBoundedContinuousFunction"}}]}

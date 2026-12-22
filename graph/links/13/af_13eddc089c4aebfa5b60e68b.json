@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/value-law-apply-ici-of-le-left.md"}], "id": "af_13eddc089c4aebfa5b60e68b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.valueLaw_apply_Ici_of_le_left"}}]}

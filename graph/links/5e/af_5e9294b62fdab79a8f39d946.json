@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/quantitative-games/le-mean-payoff-inf-of-closed-walk.md"}], "id": "af_5e9294b62fdab79a8f39d946", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.Arena.le_meanPayoffInf_of_closedWalk"}}]}

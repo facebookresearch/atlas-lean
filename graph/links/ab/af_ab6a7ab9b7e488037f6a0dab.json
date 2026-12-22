@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/enriched-colimit-detection/source-map-hom-ext.md"}], "id": "af_ab6a7ab9b7e488037f6a0dab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.EnrichedColimit.sourceMap_hom_ext"}}]}

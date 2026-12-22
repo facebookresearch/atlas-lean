@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/metered-parking-outcomes/metered-outcome-append-singleton.md"}], "id": "af_c03a939a35a1d0ac75e63065", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.meteredOutcome_append_singleton"}}]}
