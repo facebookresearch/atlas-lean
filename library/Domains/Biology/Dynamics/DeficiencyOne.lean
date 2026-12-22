@@ -153,7 +153,8 @@ theorem linkageClassStoichiometricSubspace_le (θ : N.linkageGraph.ConnectedComp
 Source: Feinberg (1987). -/
 theorem stoichiometricSubspace_eq_iSup :
     N.stoichiometricSubspace = ⨆ θ, N.linkageClassStoichiometricSubspace θ := by
-  refine le_antisymm (Submodule.span_le.2 ?_) (iSup_le linkageClassStoichiometricSubspace_le)
+  refine le_antisymm (Submodule.span_le.2 ?_)
+    (iSup_le fun _ => Submodule.span_mono fun _ ⟨r, hr⟩ => ⟨r.1, hr⟩)
   rintro _ ⟨r, rfl⟩
   exact Submodule.mem_iSup_of_mem (N.linkageClassOf r)
     (reactionVector_mem_linkageClassStoichiometricSubspace rfl)

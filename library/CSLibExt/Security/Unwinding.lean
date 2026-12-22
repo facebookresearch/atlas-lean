@@ -100,10 +100,6 @@ theorem purge_cons_of_pos {a : A} {u : D} (h : policy (M.dom a) u) (α : List A)
     M.purge policy (a :: α) u = a :: M.purge policy α u :=
   List.filter_cons_of_pos (decide_eq_true h)
 
-theorem purge_cons_of_neg {a : A} {u : D} (h : ¬policy (M.dom a) u) (α : List A) :
-    M.purge policy (a :: α) u = M.purge policy α u :=
-  List.filter_cons_of_neg (by simpa using h)
-
 end Purge
 
 /-- **Security for a policy.** A machine is secure for a relation $\rightsquigarrow$ on domains
@@ -167,7 +163,7 @@ theorem view_mtr_purge (hstep : M.StepConsistent view) (hloc : M.LocallyRespects
     by_cases h : policy (M.dom a) u
     · rw [M.purge_cons_of_pos h]
       exact ih (hstep u a s t hst)
-    · rw [M.purge_cons_of_neg h]
+    · rw [purge, List.filter_cons_of_neg (by simpa using h)]
       exact ih (Setoid.trans' _ (Setoid.symm' _ (hloc u a s h)) hst)
 
 /-- **Security from views of purged runs.** Let $\rightsquigarrow$ be a relation on the domains of a
