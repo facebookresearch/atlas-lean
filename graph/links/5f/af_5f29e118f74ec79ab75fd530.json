@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/collisions-and-coupon-collection/collision-statistics-of-iid-samples/iid-distinct-probability.md"}], "id": "af_5f29e118f74ec79ab75fd530", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PMF.iidDistinctProbability"}}]}

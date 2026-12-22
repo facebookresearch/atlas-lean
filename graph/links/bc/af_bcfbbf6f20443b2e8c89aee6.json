@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tensor-restriction-coherence/cancellation-nat-iso-inv-coefficient.md"}], "id": "af_bcfbbf6f20443b2e8c89aee6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.TensorRestriction.cancellationNatIso_inv_coefficient"}}]}

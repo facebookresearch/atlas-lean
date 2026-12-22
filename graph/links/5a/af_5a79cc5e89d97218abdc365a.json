@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/pharmacokinetic-observation-models/observability-det.md"}], "id": "af_5a79cc5e89d97218abdc365a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CompartmentKinetics.Observability.observability_det"}}]}

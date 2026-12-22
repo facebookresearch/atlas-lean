@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/the-taxation-principle/quasilinear-utility.md"}], "id": "af_5825153f41e15e9c4212d5d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.Taxation.quasilinearUtility"}}]}

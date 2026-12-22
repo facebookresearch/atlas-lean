@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/polar-decomposition/is-thin-svd.md"}], "id": "af_d4c56f30d5034938a5efd819", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.LinearAlgebra.NearestSemiOrthogonalWanted.IsThinSVD"}}]}

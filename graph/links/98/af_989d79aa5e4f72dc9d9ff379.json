@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/to-interval.md"}], "id": "af_989d79aa5e4f72dc9d9ff379", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.DatalogMTL.BoundedInterval.toInterval"}}]}

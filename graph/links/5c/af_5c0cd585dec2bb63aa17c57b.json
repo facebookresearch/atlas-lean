@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/geometric-function-theory/loewner-equation/nonnegativity-of-half-plane-capacity/shrinks-im-half-disk.md"}], "id": "af_5c0cd585dec2bb63aa17c57b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.shrinksIm_halfDisk"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/kolmogorov-sinai-entropy/ks-entropy-eq-of-isomorphic.md"}], "id": "af_64c965a12542cddac456c7e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.KolmogorovSinaiEntropy.ksEntropy_eq_of_isomorphic"}}]}

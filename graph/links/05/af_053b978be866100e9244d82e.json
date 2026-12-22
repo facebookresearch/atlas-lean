@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/finite-cartier-character-models/coordinate-point-at.md"}], "id": "af_053b978be866100e9244d82e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FiniteCartierCharacterModels.coordinatePointAt"}}]}

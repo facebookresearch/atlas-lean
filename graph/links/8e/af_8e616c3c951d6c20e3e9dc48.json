@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/ld-based-haplotype-blocks/classify.md"}], "id": "af_8e616c3c951d6c20e3e9dc48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.PopulationGenetics.GabrielHaplotypeBlocks.classify"}}]}

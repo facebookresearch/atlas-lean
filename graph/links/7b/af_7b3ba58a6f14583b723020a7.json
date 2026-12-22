@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/davis-putnam-algorithm/fst-ne-of-mem-resolvent.md"}], "id": "af_7b3ba58a6f14583b723020a7", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.fst_ne_of_mem_resolvent"}}]}

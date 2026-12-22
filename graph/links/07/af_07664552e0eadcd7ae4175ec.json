@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/computability-of-channel-capacity/output-from-apply.md"}], "id": "af_07664552e0eadcd7ae4175ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.FiniteStateChannel.outputFrom_apply"}}]}

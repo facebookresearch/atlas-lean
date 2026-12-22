@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/basic/tensor-component-eq-lift-base-change.md"}], "id": "af_4118cb68f08b98f6f2159be0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.tensorComponent_eq_liftBaseChange"}}]}

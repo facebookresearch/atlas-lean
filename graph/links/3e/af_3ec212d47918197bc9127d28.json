@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mean-field-variational-inference/elbo-iterate-sweep-monotone.md"}], "id": "af_3ec212d47918197bc9127d28", "object": [{"location": {"declaration": "Cslib.MachineLearning.Variational.elbo_iterate_sweep_monotone"}}]}

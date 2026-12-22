@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/exists-refl-trans-gen-is-strict-deletion.md"}], "id": "af_37f18edf1195a30df6c35849", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.exists_reflTransGen_isStrictDeletionTerminal"}}]}

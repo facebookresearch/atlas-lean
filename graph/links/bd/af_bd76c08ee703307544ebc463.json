@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/muscle/mathematical-biomechanics/numerical-methods/discrete-div-free-space.md"}], "id": "af_bd76c08ee703307544ebc463", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.WeaklyPenalizedElasticityWanted.discreteDivFreeSpace"}}]}

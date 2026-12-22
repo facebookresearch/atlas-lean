@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/van-emde-boas-tree/min-eq-some-iff-of-valid.md"}], "id": "af_c08d145d27859b710fbfb222", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.VanEmdeBoas.min?_eq_some_iff_of_valid"}}]}
