@@ -59,9 +59,18 @@ Part 1 proves the smooth-pasting principle that Leland and Toft had conjectured,
 
 A sound expansion replaces this node by one result page for each of parts 1–3, each with the hypotheses that part needs, and gives those pages the following prerequisites as pages they link.
 
-- First-passage Laplace transforms of double exponential jump diffusions: the joint Laplace transform of the first time the asset value falls to a level below its start and of the overshoot, in terms of the roots $\gamma_{1,\beta}, \gamma_{2,\beta}$ (Kou and Wang 2003, used in Lemma 2.1).
-- Memoryless overshoot of double exponential jumps: given that the level is crossed by a downward jump, the overshoot is exponential with rate $\eta_d$ and independent of the crossing time (used in parts 1 and 3).
-- The smooth-pasting and concavity computations of parts 1 and 2 from the closed forms of Lemma 2.1, as a lemma of their own.
+- Prove that for $\beta\in\{0,m\}$ the equation $G(x)=r+\beta$ has exactly four real roots, two of which satisfy $0<\gamma_{1,\beta}<\eta_d<\gamma_{2,\beta}$ (used without proof in Chen and Kou, 2009, §2, citing Kou and Wang, 2003, Lemma 2.1).
+- Prove that for $V_B<V$, the first passage time $\tau=\inf\{t\ge0:V_t\le V_B\}$ and $\beta\in\{0,m\}$, $E[e^{-(r+\beta)\tau}]=d_{1,\beta}(V_B/V)^{\gamma_{1,\beta}}+d_{2,\beta}(V_B/V)^{\gamma_{2,\beta}}$ and $E[e^{-(r+\beta)\tau}V_\tau]=V_B\big(c_{1,\beta}(V_B/V)^{\gamma_{1,\beta}}+c_{2,\beta}(V_B/V)^{\gamma_{2,\beta}}\big)$ (used without proof in Chen and Kou, 2009, Appendix A, citing Kou and Wang, 2003).
+- Prove that, given that $V$ first falls to $V_B$ by a downward jump, $\ln(V_B/V_\tau)$ is exponential with rate $\eta_d$ and independent of $\tau$ (used without proof in Chen and Kou, 2009, Appendix C, proof of Theorem 3.2).
+- Prove that the total debt value $D(V;V_B)=v(V;V_B)-S(V;V_B)$ equals $\frac{P(\rho+m)}{r+m}\big(1-d_{1,m}(V_B/V)^{\gamma_{1,m}}-d_{2,m}(V_B/V)^{\gamma_{2,m}}\big)+\alpha V_B\big(c_{1,m}(V_B/V)^{\gamma_{1,m}}+c_{2,m}(V_B/V)^{\gamma_{2,m}}\big)$ (Chen and Kou, 2009, Lemma 2.1 and Appendix A).
+- Prove that $v(V;V_B)=V+\frac{P\kappa\rho}{r}\big(1-d_{1,0}(V_B/V)^{\gamma_{1,0}}-d_{2,0}(V_B/V)^{\gamma_{2,0}}\big)-(1-\alpha)V_B\big(c_{1,0}(V_B/V)^{\gamma_{1,0}}+c_{2,0}(V_B/V)^{\gamma_{2,0}}\big)$ (Chen and Kou, 2009, Lemma 2.1 and Appendix A).
+- Prove that a barrier $V_B$ with $S(V';V_B)\ge0$ for all $V'>V_B$ satisfies $V_B\ge\epsilon P$ (Chen and Kou, 2009, Appendix B, fact (i) in the proof of Theorem 3.1).
+- Prove that $\partial_V S(V;V_B)|_{V=V_B}=0$ holds exactly when $V_B=\epsilon P$ (Chen and Kou, 2009, Appendix B, fact (ii) in the proof of Theorem 3.1).
+- Prove that $\partial_{V_B}S(V;V_B)\le0$ for all $V\ge V_B\ge\epsilon P$ (Chen and Kou, 2009, Lemma B.3 and fact (iv) in the proof of Theorem 3.1).
+- Prove that $\partial_V S(V;V_B)>0$ for all $V>V_B\ge\epsilon P$ (Chen and Kou, 2009, Appendix B, fact (iii) in the proof of Theorem 3.1).
+- Prove that for $0<P<V/\epsilon$, $v(V;\epsilon P)=V\big(1+\frac{\kappa\rho}{r}\frac PV-B_3(\frac PV)^{\gamma_{1,0}+1}-C_3(\frac PV)^{\gamma_{2,0}+1}\big)$ with $B_3=(1-\alpha)c_{1,0}\epsilon^{\gamma_{1,0}+1}+\frac{\kappa\rho}{r}d_{1,0}\epsilon^{\gamma_{1,0}}>0$ and $C_3=(1-\alpha)c_{2,0}\epsilon^{\gamma_{2,0}+1}+\frac{\kappa\rho}{r}d_{2,0}\epsilon^{\gamma_{2,0}}>0$ (Chen and Kou, 2009, Appendix B, proof of Theorem 3.1).
+- Prove that $P[\tau\le T]=\lambda p_d(V_B/V)^{\eta_d}\,T+o(T)$ as $T\to0$ (used without proof in Chen and Kou, 2009, Appendix C, proof of Theorem 3.2).
+- Prove that $E[V_\tau\mathbf 1_{\{\tau\le T\}}]=\frac{\eta_d}{\eta_d+1}V_B\,\lambda p_d(V_B/V)^{\eta_d}\,T+o(T)$ as $T\to0$ (Chen and Kou, 2009, Appendix C, proof of Theorem 3.2).
 
 ## Sources
 
