@@ -12,7 +12,7 @@ Complexity-theoretic foundations of cryptography and derandomization: one-way fu
 - [Locally Decodable Codes](locally-decodable-codes/README.md)
 - [Meta-Complexity and One-Way Functions](meta-complexity-and-one-way-functions/README.md)
 - [Pseudoentropy Pairs and Holenstein's Generator Construction](pseudoentropy-pairs-and-holenstein-construction/README.md)
-- [Space-Bounded and Small-Bias Generators](space-bounded-and-small-bias-generators/README.md)
+- [Small-bias spaces, hashing and pseudorandom generators](small-bias-hashing-and-pseudorandom-generators/README.md)
 - [Transformations and Separations of One-Way Functions](one-way-function-transformations/README.md)
 - [Instance-Wise Hardness versus Randomness](instance-wise-hardness-versus-randomness/README.md)
 - [Microcrypt and Quantum One-Wayness](microcrypt-and-quantum-one-wayness/README.md)
@@ -22,11 +22,13 @@ Complexity-theoretic foundations of cryptography and derandomization: one-way fu
 - [Worst-Case and Meta-Complexity Characterizations of One-Way Functions](worst-case-characterizations-of-one-way-functions/README.md)
 - [Cryptographic and Quantum Meta-Complexity](cryptographic-meta-complexity/README.md)
 - [Expander Derandomization and Trevisan Extractors](expander-derandomization-and-trevisan-extractors/README.md)
+- [Open conjectures](open-conjectures/README.md)
 
 ## Related topics
 
-- [Expander graphs](../../GraphTheory/graph-families-and-operations/expander-graphs/README.md): pseudorandom graphs; random walks on them reduce the randomness needed for error reduction, and they give unconditional derandomization of undirected connectivity.
-- [Cryptography](../../ComputerScience/cryptography/README.md): the constructions built on these
-  foundations: pseudorandom functions, semantically secure encryption (Goldwasser–Micali) and
-  zero-knowledge proofs.
+- [Cryptography](../../ComputerScience/cryptography/README.md): the constructions built on these foundations: pseudorandom functions, semantically secure encryption (Goldwasser–Micali) and zero-knowledge proofs.
+- [Expander graphs](../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/README.md): pseudorandom graphs; random walks on them reduce the randomness needed for error reduction, and they give unconditional derandomization of undirected connectivity.
 - [Derandomization](derandomization/README.md)
+- [Polynomial graphs form small-intersection designs](polynomial-graph-design/README.md)
+
+- [Biased-independence samplers from short uniform seeds](dyadic-wise-sampler/README.md)

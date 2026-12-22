@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/encrypt-then-mac/iid.md"}], "id": "af_d168bc10de211c74a207b1e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.EncryptThenMac.iid"}}]}

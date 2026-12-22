@@ -20,7 +20,7 @@ is asymptotically $\chi^2_1$ under the null hypothesis of equal LD in cases and 
 
 - [Gametic linkage disequilibrium](../../../quantitative-genetics/dominance-linkage-disequilibrium/ld-d.md)
 - [Deviation from Hardy–Weinberg proportions](../../../population-genetics/hardy-weinberg-law/hw-deviation.md)
-- [Chi-square distribution](../../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md)
+- [Chi-square distribution](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md)
 
 ## Expansion
 

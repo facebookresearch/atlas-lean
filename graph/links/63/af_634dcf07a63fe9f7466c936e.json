@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/minimal-deterministic-automaton/nerode-quotient-equiv-residual.md"}], "id": "af_634dcf07a63fe9f7466c936e", "object": [{"location": {"declaration": "Cslib.Automata.DA.FinAcc.nerodeQuotientEquivResidual"}}]}

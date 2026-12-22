@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/best-response-condition.md"}], "id": "af_77ee2de5c733ad7ab18fe121", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MixedNashExistence.isMixedNash_iff_support"}}]}

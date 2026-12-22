@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/cake-cutting-and-the-robertson-webb-model/piece-subset-whole.md"}], "id": "af_da31d2d5931c6b9cc3886280", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.SelfridgeConway.ThreePieces.piece_subset_whole"}}]}

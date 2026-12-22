@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/metric-spaces/distances-between-orbits/orbit-dist-triangle.md"}], "id": "af_d750555da13625b23ba26f44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsometryEquiv.orbitDist_triangle"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/batcher-odd-even-mergesort/depth-le-odd-even-sort-n.md"}], "id": "af_92c58853c12561c2ac4eb0eb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.OddEven.depthLE_oddEvenSortN"}}]}

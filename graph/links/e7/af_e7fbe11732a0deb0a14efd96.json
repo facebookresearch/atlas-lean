@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/completion/completion-inner-sl-apply-coe-coe.md"}], "id": "af_e7fbe11732a0deb0a14efd96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.completionInnerSL_apply_coe_coe"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/bit-decomp-eq-zero-or-eq-one.md"}], "id": "af_335fd30b91f4c548eabf8ca1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Lattice.bitDecomp_eq_zero_or_eq_one"}}]}

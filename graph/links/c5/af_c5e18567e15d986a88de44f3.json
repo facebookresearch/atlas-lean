@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/limits-of-bounded-analytic-functions-along-rotat/rotate-set.md"}], "id": "af_c5e18567e15d986a88de44f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.RudinHInfinityArcLimitsWanted.rotateSet"}}]}

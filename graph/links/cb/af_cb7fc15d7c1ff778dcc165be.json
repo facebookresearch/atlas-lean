@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/rectangular-adjoint/adjoint-value-right-smul.md"}], "id": "af_cb7fc15d7c1ff778dcc165be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.DenselyDefinedRightPartialOperator.adjointValue_right_smul"}}]}

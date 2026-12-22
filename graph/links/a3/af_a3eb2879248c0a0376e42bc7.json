@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/post-quantum-signatures/eq-zero-on-oil-space-iff-eq-upper.md"}], "id": "af_a3eb2879248c0a0376e42bc7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.UOV.eq_zero_on_oilSpace_iff_eq_upper"}}]}

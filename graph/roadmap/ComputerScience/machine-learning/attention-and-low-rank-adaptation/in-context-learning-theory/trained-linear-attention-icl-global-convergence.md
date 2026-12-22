@@ -11,13 +11,13 @@ Under the structured initialization of Zhang, Frei, and Bartlett (Assumption 3: 
 
 ## Depends on
 
-- [Picard iterates converge](../../../../Analysis/ordinary-differential-equations/picard-iteration/picard-iterates-converge.md)
+- [Picard iterates converge](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-iterates-converge.md)
 - [In-context learning prompt encoding and population risk](in-context-learning-prompt-and-risk.md)
 - [Global minimizers of single-layer linear attention implement preconditioned GD](optimal-single-layer-linear-attention-preconditioned-gd.md)
 
 ## Proof depends on
 
-- [Picard iterates converge](../../../../Analysis/ordinary-differential-equations/picard-iteration/picard-iterates-converge.md)
+- [Picard iterates converge](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-iterates-converge.md)
 - [In-context learning prompt encoding and population risk](in-context-learning-prompt-and-risk.md)
 - [Global minimizers of single-layer linear attention implement preconditioned GD](optimal-single-layer-linear-attention-preconditioned-gd.md)
 

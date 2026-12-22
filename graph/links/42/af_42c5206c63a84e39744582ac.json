@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/operations-on-finite-distributions-in-the-standa/sigma-apply.md"}], "id": "af_42c5206c63a84e39744582ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Convexity.StdSimplex.sigma_apply"}}]}

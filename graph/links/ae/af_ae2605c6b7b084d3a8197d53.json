@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/solutions-and-aqueous-equilibria/interphase-mass-transfer/volumetric-rate-eq.md"}], "id": "af_ae2605c6b7b084d3a8197d53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.MassTransfer.volumetricRate_eq"}}]}

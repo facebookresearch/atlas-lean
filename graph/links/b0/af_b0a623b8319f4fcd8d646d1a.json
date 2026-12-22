@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gomory-hu-trees/is-minimum-stcut-iff.md"}], "id": "af_b0a623b8319f4fcd8d646d1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Graph.isMinimumSTCut_iff"}}]}

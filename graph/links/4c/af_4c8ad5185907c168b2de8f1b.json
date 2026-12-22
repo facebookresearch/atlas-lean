@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/exact-distance-puncturing/exists-mask.md"}], "id": "af_4c8ad5185907c168b2de8f1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.ExactPuncture.exists_mask"}}]}

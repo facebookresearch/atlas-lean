@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/specific-enthalpy-perfect-gas.md"}], "id": "af_2c1c36d447d509b36110123e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.specificEnthalpy_perfectGas"}}]}

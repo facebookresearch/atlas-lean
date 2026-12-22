@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/coimage-sequence/coimage-target-boundary-comp-kernel-homo.md"}], "id": "af_d42e79213a25e4aa40f56287", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.coimageTargetBoundary_comp_kernelHomologyMap"}}]}

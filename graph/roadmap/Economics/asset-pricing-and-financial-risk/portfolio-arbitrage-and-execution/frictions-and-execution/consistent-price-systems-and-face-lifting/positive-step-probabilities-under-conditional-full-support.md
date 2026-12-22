@@ -10,7 +10,7 @@ Then for every $n \ge 0$ and $z \in \{-1, 0, 1\}$, $P(R_{n+1} = z \mid \mathcal 
 
 - [Conditional full support and consistent price systems](conditional-full-support.md)
 - [Filtrations and stopping times](../../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
-- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 
