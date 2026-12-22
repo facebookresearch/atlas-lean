@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/finite-unitary-quantum-circuits/split-wires.md"}], "id": "af_116c8e3746701b53f1c07f6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.UnitaryCircuit.splitWires"}}]}

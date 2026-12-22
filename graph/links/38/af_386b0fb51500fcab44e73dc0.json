@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/approval-based-committee-elections/uncovered-support.md"}], "id": "af_386b0fb51500fcab44e73dc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.uncoveredSupport"}}]}

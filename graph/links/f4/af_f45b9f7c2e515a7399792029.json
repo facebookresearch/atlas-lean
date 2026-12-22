@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/finite-probability-moments-least-squares-and-mod/prob-pos-iff-nonempty.md"}], "id": "af_f45b9f7c2e515a7399792029", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProbability.prob_pos_iff_nonempty"}}]}

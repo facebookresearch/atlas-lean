@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/flip/flip-to-bcf-injective.md"}], "id": "af_1103d16f1be1f491d1480acc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZeroAtInftyContinuousMap.flipToBCF_injective"}}]}

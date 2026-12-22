@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/baby-step-giant-step-discrete-logarithm-in-the-g/bsgs-correct.md"}], "id": "af_07f32e3ade1131832750d454", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Crypto.Framework.GenericGroup.bsgs_correct"}}]}

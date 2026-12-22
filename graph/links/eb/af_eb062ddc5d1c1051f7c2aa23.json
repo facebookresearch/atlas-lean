@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/unbounded-fan-in-circuits/depth-to-circuit-le.md"}], "id": "af_eb062ddc5d1c1051f7c2aa23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.depth_toCircuit_le"}}]}

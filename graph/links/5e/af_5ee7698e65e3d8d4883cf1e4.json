@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/learning-under-the-uniform-distribution/exact-learning-of-low-degree-functions.md"}], "id": "af_5ee7698e65e3d8d4883cf1e4", "object": [{"location": {"declaration": "Cslib.MachineLearning.ExactBooleanLearningWanted.exact_learning_of_fourier_degree_le"}}]}

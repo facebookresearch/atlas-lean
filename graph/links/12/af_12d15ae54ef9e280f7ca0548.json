@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/near/norm-projection-cut-sub-le.md"}], "id": "af_12d15ae54ef9e280f7ca0548", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.norm_projectionCut_sub_le"}}]}

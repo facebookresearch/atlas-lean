@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/determinants-and-deligne-pairings/canonical-koszul-determinants/subsets.md"}], "id": "af_e9c82d66c735d6c6fc0baee3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CanonicalKoszulDeterminants.subsets"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/exists-fin-perm-fixing-disjoint.md"}], "id": "af_40a2d34aeec5648eeeb3e8f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.exists_finPerm_fixing_disjoint"}}]}

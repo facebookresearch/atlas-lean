@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/run-eq-and-queries-eq-of-agree.md"}], "id": "af_9694eff0a5b74b562c30c630", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CoalitionalGames.QueryTree.run_eq_and_queries_eq_of_agree"}}]}

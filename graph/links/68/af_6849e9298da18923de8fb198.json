@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/exists-unique-apply-eq-pairing-and-symm.md"}], "id": "af_6849e9298da18923de8fb198", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.existsUnique_apply_eq_pairing_and_symm_bijective_iff"}}]}

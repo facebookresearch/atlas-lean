@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/cpa-security-of-elgamal/cpa-advantage-eq-ddh-advantage.md"}], "id": "af_4efdac3c44e3f659cb981c7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.ElGamal.cpaAdvantage_eq_ddhAdvantage"}}]}

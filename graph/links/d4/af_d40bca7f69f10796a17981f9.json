@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-functions/second-order-condition-for-convexity/convex-on-of-hessian-nonneg.md"}], "id": "af_d40bca7f69f10796a17981f9", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.SecondOrderCondition.convexOn_of_hessian_nonneg"}}]}

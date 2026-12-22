@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/limits-of-diagrams/actual-cocone-colimit-transport/cocone-iso.md"}], "id": "af_9136b0e0147408becb389b56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.ActualCoconeColimitTransport.coconeIso"}}]}

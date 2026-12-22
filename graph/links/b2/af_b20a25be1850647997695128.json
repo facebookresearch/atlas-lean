@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/period-lattices-in-complex-vector-spaces/is-unit-det-of-dot-product-pos.md"}], "id": "af_b20a25be1850647997695128", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Matrix.isUnit_det_of_dotProduct_pos"}}]}

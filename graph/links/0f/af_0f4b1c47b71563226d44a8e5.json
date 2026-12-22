@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/theta-functions-on-the-drinfeld-upper-half-plane/to-affine-coe.md"}], "id": "af_0f4b1c47b71563226d44a8e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DrinfeldUpperHalfPlane.toAffine_coe"}}]}

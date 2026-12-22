@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/actuarial-mathematics/lintegral-curtate-eq-tsum.md"}], "id": "af_e46aa33d6ff85b8d997dbf5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.CurtateTruncation.lintegral_curtate_eq_tsum"}}]}

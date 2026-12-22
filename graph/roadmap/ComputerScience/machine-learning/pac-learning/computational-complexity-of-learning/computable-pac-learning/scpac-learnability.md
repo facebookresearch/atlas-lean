@@ -24,10 +24,10 @@ $$
 
 None.
 
-## Expansion
+## Related topics
 
-Sterkenburg shows that a nonempty hypothesis class is SCPAC learnable if and only if it has finite VC dimension and some algorithm implements empirical risk minimization for it (returns, for each sample, a hypothesis of $\mathcal{H}$ with least empirical error). The learner is proper: it outputs hypotheses in $\mathcal{H}$. The quantities $1/a$ and $1/b$ play the roles of $\epsilon$ and $\delta$ in the usual definition, restricted to reciprocals of positive integers so that $m_{\mathcal{H}}$ can be a computable function on natural numbers. The sufficient condition comes from Sauer's lemma, which bounds the sample complexity of uniform convergence by a computable function of the VC dimension and the accuracy and confidence parameters, the VC dimension being the only parameter that depends on the class.
+- [Characterization of proper SCPAC learnability](scpac-characterization.md)
 
 ## Sources
 
-- Tom F. Sterkenburg, "On characterizations of learnability with computable learners", Proceedings of the Thirty Fifth Conference on Learning Theory (COLT 2022), Proceedings of Machine Learning Research 178, pp. 3365–3379, 2022; Definition 5 (SCPAC learnability), Definition 4 (CPAC learnability), Proposition 1 and Theorem 2 (characterization) of arXiv:2202.05041v2, <https://arxiv.org/abs/2202.05041v2>.
+- Tom F. Sterkenburg, [*On characterizations of learnability with computable learners*](https://proceedings.mlr.press/v178/sterkenburg22a/sterkenburg22a.pdf), COLT 2022, PMLR 178, §2.1, Definition 1; §2.2, Definitions 5 and 6.
