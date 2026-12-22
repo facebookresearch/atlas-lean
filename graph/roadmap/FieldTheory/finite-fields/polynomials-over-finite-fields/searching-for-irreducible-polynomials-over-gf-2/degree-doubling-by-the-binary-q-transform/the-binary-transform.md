@@ -8,8 +8,8 @@ The substitution takes place in Laurent polynomials; multiplying by $X^n$ clears
 
 ## Depends on
 
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [The Galois field with pⁿ elements](../../finite-field-existence.md)
+- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [The Galois field with pⁿ elements](../../../finite-field-existence.md)
 
 ## Proof depends on
 

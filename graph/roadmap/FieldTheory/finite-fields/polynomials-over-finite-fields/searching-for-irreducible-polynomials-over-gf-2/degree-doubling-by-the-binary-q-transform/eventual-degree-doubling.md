@@ -11,7 +11,7 @@ Before $s$, an irreducible factor may have to be selected instead of retaining t
 - [The binary Q-transform](the-binary-transform.md)
 - [Four types of binary irreducible polynomials](two-coefficient-types.md)
 - [Monic irreducible binary polynomials exist in every degree](../exists-monic-irreducible-zmod-two.md), for the possible binary irreducible seeds.
-- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-order-integer-additive.md)
+- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-order-integer-additive.md)
 
 ## Proof depends on
 

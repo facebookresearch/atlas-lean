@@ -7,8 +7,8 @@ Let $f$ be a binary irreducible of type $(D,n)$ with $n>1$. Its transform factor
 - [The binary Q-transform](the-binary-transform.md)
 - [Four types of binary irreducible polynomials](two-coefficient-types.md)
 - [Pulling a root back under the reciprocal-sum map](preimages-and-roots.md)
-- [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
-- [Field theory reading route](../../../extensions-and-closure/field-theory-reading-route.md), §1, for the minimal polynomial of an element.
+- [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
+- [Field theory reading route](../../../../extensions-and-closure/field-theory-reading-route.md), §1, for the minimal polynomial of an element.
 
 ## Proof depends on
 
@@ -16,7 +16,7 @@ Let $f$ be a binary irreducible of type $(D,n)$ with $n>1$. Its transform factor
 - [Coefficients next to the ends of a binary Q-transform](neighboring-coefficients.md)
 - [Pulling a root back under the reciprocal-sum map](preimages-and-roots.md)
 - [The depth bound for equal-trace components](equal-trace-component-depth.md)
-- [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
+- [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
 
 ## Expansion
 

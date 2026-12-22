@@ -8,13 +8,13 @@ For an irreducible input of degree **$n>1$**, the alternatives are a self-recipr
 
 - [The binary Q-transform](the-binary-transform.md)
 - [Four types of binary irreducible polynomials](two-coefficient-types.md)
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Proof depends on
 
 - [Pulling a root back under the reciprocal-sum map](preimages-and-roots.md)
 - [The binary Q-transform](the-binary-transform.md)
-- [Field theory reading route](../../../extensions-and-closure/field-theory-reading-route.md), §§1 and 4, for minimal polynomials and Frobenius conjugacy in finite fields.
+- [Field theory reading route](../../../../extensions-and-closure/field-theory-reading-route.md), §§1 and 4, for minimal polynomials and Frobenius conjugacy in finite fields.
 - [Polynomial evaluation commutes with the Frobenius power](../../aeval-pow-card-eq-pow-card.md)
 
 ## Expansion

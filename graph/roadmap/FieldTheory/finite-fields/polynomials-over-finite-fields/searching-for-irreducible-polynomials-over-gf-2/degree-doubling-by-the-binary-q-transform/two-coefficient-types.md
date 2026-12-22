@@ -13,7 +13,7 @@ The first entry is the coefficient just below the leading one; the second is the
 
 ## Depends on
 
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Monic irreducible binary polynomials exist in every degree](../exists-monic-irreducible-zmod-two.md), for the monic irreducible binary polynomials used as inputs.
 
 ## Proof depends on

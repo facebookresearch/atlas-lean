@@ -8,12 +8,12 @@ Also, if a monic self-reciprocal polynomial of degree $2n$ is the product $g g^*
 
 - [The binary Q-transform](the-binary-transform.md)
 - [Four types of binary irreducible polynomials](two-coefficient-types.md)
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Proof depends on
 
 - [The binary Q-transform](the-binary-transform.md)
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for computing coefficients of a product from its coefficients.
+- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for computing coefficients of a product from its coefficients.
 
 ## Expansion
 

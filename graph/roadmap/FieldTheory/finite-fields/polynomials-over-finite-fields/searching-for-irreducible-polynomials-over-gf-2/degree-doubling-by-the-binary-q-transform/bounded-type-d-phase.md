@@ -10,15 +10,15 @@ Under the same hypotheses, if $n'=2m'$ and $p_0=g^Q$ for an input $g$ of type $(
 - [The binary Q-transform](the-binary-transform.md)
 - [Pulling a root back under the reciprocal-sum map](preimages-and-roots.md)
 - [A nonperiodic root among the type D factor pair](type-d-and-nonperiodicity.md)
-- [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
-- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-order-integer-additive.md), for the exponent of the prime 2 in the degree.
+- [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
+- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-order-integer-additive.md), for the exponent of the prime 2 in the degree.
 
 ## Proof depends on
 
 - [A nonperiodic root among the type D factor pair](type-d-and-nonperiodicity.md)
 - [Pulling a root back under the reciprocal-sum map](preimages-and-roots.md)
 - [The depth bound for equal-trace components](equal-trace-component-depth.md)
-- [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
+- [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
 
 ## Expansion
 

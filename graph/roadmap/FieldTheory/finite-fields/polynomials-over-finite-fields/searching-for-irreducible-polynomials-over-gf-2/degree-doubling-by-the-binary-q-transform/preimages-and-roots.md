@@ -5,14 +5,14 @@ On $\mathbb P^1(\mathbb F_{2^r})$ put $\vartheta(0)=\vartheta(\infty)=\infty$ an
 ## Depends on
 
 - [The binary Q-transform](the-binary-transform.md)
-- [The Galois field with pⁿ elements](../../finite-field-existence.md)
-- [Field theory reading route](../../../extensions-and-closure/field-theory-reading-route.md), §1, for roots and minimal polynomials.
-- [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
+- [The Galois field with pⁿ elements](../../../finite-field-existence.md)
+- [Field theory reading route](../../../../extensions-and-closure/field-theory-reading-route.md), §1, for roots and minimal polynomials.
+- [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
 
 ## Proof depends on
 
 - [The binary Q-transform](the-binary-transform.md)
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Expansion
 
