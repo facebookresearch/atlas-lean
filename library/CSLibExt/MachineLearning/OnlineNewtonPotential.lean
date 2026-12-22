@@ -112,7 +112,7 @@ lemma logDetPotential (ε : ℝ) (hε : 0 < ε) (g : ℕ → ι → ℝ) (T : �
         have hs := (sq_le_sq₀ (Real.sqrt_nonneg _) hG).mpr hnorm
         rw [Real.sq_sqrt hdot] at hs
         simpa only [sq_abs] using hs
-      have h := log_det_ellipticalGram_ratio_le hV g (abs_nonneg G) T hg' hd
+      have h := log_det_ellipticalGram_ratio_le hV g T hg' hd
       change Real.log ((A T).det / V.det) ≤ d * Real.log ((V.trace + T * |G| ^ 2) /
         (d * V.det ^ d⁻¹)) at h
       rw [htr, hdet, sq_abs] at h
