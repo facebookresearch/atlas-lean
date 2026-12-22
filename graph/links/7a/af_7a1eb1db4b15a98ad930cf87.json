@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encodings-of-context-free-grammars/decode-rule.md"}], "id": "af_7a1eb1db4b15a98ad930cf87", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.decodeRule"}}]}

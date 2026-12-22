@@ -89,7 +89,7 @@ functional $f$ on $Y$ of norm one, and two distinct bounded linear functionals o
 extend $f$ and both have norm one.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
-18.1, p. 192. -/
+18.1, p. 192 (not read; unverified). -/
 theorem exists_two_norm_one_extensions :
     ∃ (Y : Submodule ℝ (Lp ℝ 1 (Measure.count : Measure (Fin 2)))) (f : Y →L[ℝ] ℝ)
       (F₁ F₂ : Lp ℝ 1 (Measure.count : Measure (Fin 2)) →L[ℝ] ℝ),

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/adic-and-derived-completion/derived-module-scalar-operations/tensor-left.md"}], "id": "af_1b980b32c3344dc8e2efc754", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.DerivedModuleScalarOperations.tensorLeft"}}]}

@@ -7,14 +7,14 @@ Let $D=R\bowtie I$ for a commutative ring $R$ with identity and a nonzero proper
 
 ## Depends on
 
-- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
-- [Extension and contraction of ideals along a ring homomorphism](../../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [Prime ideal of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Amalgamated duplication of a ring along an ideal](the-amalgamated-duplication.md)
 - [One or two primes over a prime of the base ring](the-primes-over-a-base-prime.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 - [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md)
 
 ## Proof depends on
@@ -24,7 +24,7 @@ Let $D=R\bowtie I$ for a commutative ring $R$ with identity and a nonzero proper
 - [Projection kernels of the amalgamated duplication](the-two-projections-and-their-kernels.md)
 - [The integral embeddings on either side of the duplication](the-two-integral-embeddings.md)
 - [One or two primes over a prime of the base ring](the-primes-over-a-base-prime.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
 
 ## Expansion

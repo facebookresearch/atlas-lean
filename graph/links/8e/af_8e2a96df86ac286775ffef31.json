@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/non-root-node.md"}], "id": "af_8e2a96df86ac286775ffef31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree.NonRootNode"}}]}

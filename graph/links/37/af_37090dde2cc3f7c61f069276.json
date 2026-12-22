@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/deutsch-jozsa-and-bernstein-vazirani-algorithms/bit-dot.md"}], "id": "af_37090dde2cc3f7c61f069276", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BernsteinVazirani.bitDot"}}]}

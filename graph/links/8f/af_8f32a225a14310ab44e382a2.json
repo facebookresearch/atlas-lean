@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/mem-rule-gen-start.md"}], "id": "af_8f32a225a14310ab44e382a2", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.mem_rule_gen_start"}}]}

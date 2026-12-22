@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/not-cnf-sat-of-refutable.md"}], "id": "af_e279bc094ba4718ef376069f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PolynomialCalculus.not_cnfSat_of_refutable"}}]}

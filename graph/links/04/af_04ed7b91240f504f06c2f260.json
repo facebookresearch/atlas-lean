@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/hindley-milner-type-inference/infer-complete.md"}], "id": "af_04ed7b91240f504f06c2f260", "object": [{"location": {"declaration": "Cslib.HindleyMilner.infer_complete"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-logics-with-atoms/restrict-atom.md"}], "id": "af_f2600183faa031edd3dcd382", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Atomic.AtomicKripkeModel.restrict_atom"}}]}

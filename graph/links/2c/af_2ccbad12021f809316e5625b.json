@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/log-one-sub-pfo-uptake-div.md"}], "id": "af_2ccbad12021f809316e5625b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.PseudoFirstOrderSorption.log_one_sub_pfoUptake_div"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/valuation-subrings-of-field-extensions/not-is-field-of-ne-top.md"}], "id": "af_e0947c07e44049b27139392b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ValuationSubring.not_isField_of_ne_top"}}]}

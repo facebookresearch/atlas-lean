@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/grounded-kron-bridge/port-block.md"}], "id": "af_1cd68039512bc8c70c15bcc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.GroundedKronBridge.portBlock"}}]}

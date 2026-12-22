@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/diagnostic-plots-and-inhibition/is-predominantly-uncompetitive.md"}], "id": "af_53c225fa5c4aadced9f12a6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.LinearMixedInhibitionWanted.IsPredominantlyUncompetitive"}}]}

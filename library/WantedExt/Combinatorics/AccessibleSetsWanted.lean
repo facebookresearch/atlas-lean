@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import MathlibExt.Combinatorics.AccessibleSets
 public import MathlibExt.Combinatorics.AccessibleSetsGrowth
+public import MathlibExt.Combinatorics.AccessibleSetsLacunary
 public import MathlibExt.Combinatorics.AccessibleSetsQuotients
 public import MathlibExt.Combinatorics.AccessibleSetsRecurrence
 public import MathlibExt.Combinatorics.EvenFibonacciAccessibility
@@ -73,15 +74,6 @@ public theorem_wanted lacunary_union_avoids_integers (ℓ : ℕ) (hℓ : 0 < ℓ
     (S : Fin ℓ → Set ℕ) (hS : ∀ i, IsLacunarySet (S i)) :
     ∃ α ε : ℝ, 0 < ε ∧
       sInf ((fun s : ℕ => |α * (s : ℝ) - round (α * (s : ℝ))|) '' (⋃ i, S i)) = ε
-
-/-- **Finite unions of lacunary sets are not 2-large.** For every $n \ge 1$ and all lacunary sets
-$D_1, \dots, D_n$, the union $D_1 \cup \dots \cup D_n$ is not 2-large.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Theorem 8. -/
-public theorem_wanted finite_union_lacunary_not_two_large (n : ℕ) (hn : 0 < n)
-    (D : Fin n → Set ℕ) (hD : ∀ i, IsLacunarySet (D i)) :
-    ¬ IsRLarge 2 (⋃ i, D i)
 
 end
 

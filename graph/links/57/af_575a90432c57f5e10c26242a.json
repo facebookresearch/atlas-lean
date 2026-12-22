@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/shuffle-coordinates/right-hom-step.md"}], "id": "af_575a90432c57f5e10c26242a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.EilenbergZilber.rightHom_step"}}]}

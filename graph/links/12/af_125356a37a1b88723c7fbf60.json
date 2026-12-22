@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/adjointable-equiv/to-continuous-linear-map.md"}], "id": "af_125356a37a1b88723c7fbf60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarRight.Adjointable.toContinuousLinearMap"}}]}

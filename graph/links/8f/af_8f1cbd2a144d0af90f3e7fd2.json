@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/residual-graph-edge-augment.md"}], "id": "af_8f1cbd2a144d0af90f3e7fd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EdmondsKarp.residualGraph_edge_augment"}}]}

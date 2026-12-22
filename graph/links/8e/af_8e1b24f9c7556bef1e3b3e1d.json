@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/mean-absorption-time.md"}], "id": "af_8e1b24f9c7556bef1e3b3e1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StochasticMatrix.meanAbsorptionTime"}}]}

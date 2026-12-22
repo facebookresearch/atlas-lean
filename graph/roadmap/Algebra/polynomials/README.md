@@ -31,3 +31,6 @@ Univariate and multivariate polynomials and formal power series as algebraic obj
 - [Irreducibility of polynomials with squared central binomial coefficients (conjecture)](oeis-a115257/README.md)
 - [Schur factorial polynomials in prime-power degree](schur-factorial-irreducible-prime-power.md)
 - [Irreducibility of the cuboid polynomials (Sharipov's conjectures)](third-cuboid-conjecture/README.md)
+- [Functions polynomial of bounded degree along lines are polynomial functions](exists-mv-polynomial-eval-eq-of-forall-l.md)
+- [Presentations of finite-dimensional algebras by polynomial relations](finite-basis-presentation/README.md)
+- [Polynomial derivations of a three-species Lotka–Volterra system](lotka-volterra-darboux/README.md)

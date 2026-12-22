@@ -25,6 +25,7 @@ public import MathlibExt.Combinatorics.CleanLatticeParallelogram.Reflection
 public import MathlibExt.Combinatorics.CleanLatticeParallelogram.ConvergentTriangle
 public import MathlibExt.Combinatorics.CleanLatticeParallelogramConvergentVecMemQuarters
 public import MathlibExt.Combinatorics.CleanLatticeParallelogramConvergentVecDistStrictAnti
+public import MathlibExt.Combinatorics.CleanLatticeParallelogramCleanHullIffFib
 
 /-!
 # Clean lattice parallelograms
@@ -137,22 +138,6 @@ public theorem_wanted interiorHull_stdCleanParallelogram_vertices_area {a n m : 
     (Set.extremePoints ℝ H).ncard = (if 1 < q 0 then 2 * (m + 1) else 2 * m) ∧
       ((∑ i ∈ Finset.range (m + 1), q i : ℚ) : ℝ) =
         (volume (stdCleanParallelogram a n)).toReal - (volume H).toReal
-
-/-- **Clean interior hulls and Fibonacci numbers.** Let $F_0 = 0$, $F_1 = 1$,
-$F_{k+2} = F_{k+1} + F_k$ be the Fibonacci numbers. Let $1 \le a < n$ with $\gcd(a, n) = 1$, let
-$P_{a,n} = \{s (1, 0) + t (a, n) : 0 \le s \le 1,\ 0 \le t \le 1\}$, and let $H$ be the convex
-hull of the lattice points in the interior of $P_{a,n}$. Then the lattice points on the boundary of
-$H$ are exactly the vertices of $H$ if and only if there is a natural number $k$ with $n = F_k$
-and either $a = F_{k-1}$ or $a = F_{k-2}$.
-
-Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
-between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Corollary 1 (`integers-2026-A10-cor-1`). -/
-public theorem_wanted interiorHull_stdCleanParallelogram_clean_iff_fib {a n : ℕ} (ha : 1 ≤ a)
-    (han : a < n) (hcop : Nat.Coprime a n) :
-    let H := convexHull ℝ (interior (stdCleanParallelogram a n) ∩ latticePoints)
-    frontier H ∩ latticePoints = Set.extremePoints ℝ H ↔
-      ∃ k : ℕ, n = Nat.fib k ∧ (a = Nat.fib (k - 1) ∨ a = Nat.fib (k - 2))
 
 end
 

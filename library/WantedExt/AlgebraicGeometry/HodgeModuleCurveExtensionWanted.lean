@@ -12,14 +12,14 @@ public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.Algebra.Homology.Single
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtension
-public import MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtensionMinimalExtensionNoBoundaryQuotient
+public import MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtensionMinimalExtensionGoodHodgeFiltration
 public import MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtensionDeligneLatticeHodgeSpecialization
 
 /-!
 # The unipotent curve Hodge-module boundary construction
 
-This packet requests concrete good-filtration and de Rham comparisons for
-the source-specified Deligne/minimal-extension model. It supplies no named
+The remaining target is the local de Rham comparison for the minimal
+extension in the source-specified Deligne lattice model. It supplies no named
 predicate or arbitrary category called mixed Hodge modules, and repeats no
 limiting-MHS theorem. Sources: Saito, *Modules de Hodge polarisables* (1988),
 §3.2; Schnell, https://arxiv.org/abs/1405.3096, §18, Parts 1 and 2.
@@ -33,17 +33,6 @@ open CategoryTheory CategoryTheory.Limits
 open MathlibExt.Geometry.RationalHodgeStructures
 open MathlibExt.Geometry.LimitingHodgeStructures
 open MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtension
-
-/-- The actual Hodge filtration is good, including order compatibility and
-eventual generation, as well as finite steps and exhaustion. -/
-public theorem_wanted minimal_extension_good_hodge_filtration
-    (V : ModuleCat.{0} ℚ) [FiniteDimensional ℚ V]
-    (C : RationalComplexification V) (r : ℕ)
-    (e : C.complexSpace ≃ₗ[ℂ] EuclideanSpace ℂ (Fin r)) (w : ℤ)
-    (H : PolarizedPeriodVariation C e w) (b : ℕ) (hb : 0 < b)
-    (hT : (H.rationalDeck.toLinearMap - 1) ^ b = 0)
-    (E : PeriodExtension C e H b) : GoodHodgeFiltration C e H b E
-
 
 /-- The local minimal-extension de Rham complex realizes the IC boundary
 stalk: its unshifted degree-zero cohomology is exactly the horizontal

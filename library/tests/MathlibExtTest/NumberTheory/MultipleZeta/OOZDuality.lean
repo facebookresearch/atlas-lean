@@ -44,6 +44,21 @@ example : oozQMZV [2] - oozQMZV [1] = oozQMZV [1, 0] := by
   change Finsupp.linearCombination ℚ oozQMZV x = _ at h
   simpa [x] using h
 
+-- The dual of [2, 1] is [3], and U sends [3] to [3] + [2].
+example : oozQMZV [3] - oozQMZV [2] = oozQMZV [2, 1] := by
+  let x : List ℕ →₀ ℚ := Finsupp.single [3] 1 - Finsupp.single [2] 1
+  have hx : x ∈ Finsupp.supported ℚ ℚ {v : List ℕ | (∀ a ∈ v, 1 ≤ a) ∧ ∀ a ∈ v.head?, 2 ≤ a} := by
+    exact Submodule.sub_mem _ (Finsupp.single_mem_supported ℚ _ (by simp))
+      (Finsupp.single_mem_supported ℚ _ (by simp))
+  have hU : Finsupp.linearCombination ℚ oozToBZ x = (oozToBZ [2, 1]).mapDomain bzDualIndex := by
+    have h : Finset.Icc 2 3 = {2, 3} := by decide
+    simp [x, oozToBZ, oozToBZTail, h, show bzDualIndex [2, 1] = [3] by decide]
+  have h := sum_oozQMZV_eq_of_oozToBZ_eq_bzDual [2, 1] (by simp) (by simp) x hx hU
+  change Finsupp.linearCombination ℚ oozQMZV x = _ at h
+  simpa [x] using h
+
+example : bzDualIndex [] = [] := by decide
+
 open Finset PowerSeries
 
 private def partitionFour (i : Fin 5) : Nat.Partition 4 :=

@@ -8,7 +8,7 @@ $$\operatorname{Ass}_R\bigl(\operatorname{Hom}_R(M,N)\bigr)=\operatorname{Supp}_
 
 ## Depends on
 
-- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Prime ideal of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
 - [Noetherian ring](../../noetherian-ring.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
@@ -20,7 +20,7 @@ $$\operatorname{Ass}_R\bigl(\operatorname{Hom}_R(M,N)\bigr)=\operatorname{Supp}_
 - [Associated primes after localization over a Noetherian ring](../associated-primes-localization-noetherian.md)
 - [Testing an associated prime by embedding a cyclic quotient](../cyclic-submodule-test.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md), applied to $R_{\mathfrak p}$.
 - [Nakayama's lemma for finitely generated submodules](../../../local-rings/nakayama-lemma.md), for the nonzero residue vector space of a nonzero finite module over $R_{\mathfrak p}$.
 - [Every vector space has a basis](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/existence-of-bases/exists-basis.md), for choosing a nonzero linear functional on a nonzero residue vector space.

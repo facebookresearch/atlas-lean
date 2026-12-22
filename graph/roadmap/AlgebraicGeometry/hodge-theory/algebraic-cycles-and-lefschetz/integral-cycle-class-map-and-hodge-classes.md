@@ -19,15 +19,15 @@ $$\mathrm{Hdg}^{2p}(X, \mathbb{Q}) = H^{2p}(X, \mathbb{Q}) \cap H^{p,p}(X) \subs
 ## Depends on
 
 - [Hodge decomposition on compact Kähler manifolds](../kahler-hodge-theory/hodge-decomposition-on-compact-kahler-manifolds.md)
-- [Chow Group](../../intersection-theory/geometric-chow/chow-group.md)
-- [Betti cycle realization of Chow groups of complex varieties](../../constructible-sheaves-and-d-modules/betti-cycle-realization/betti-cycle-realization.md)
+- [Chow Group](../../intersection-theory/chow-groups-and-intersection-degrees/geometric-chow/chow-group.md)
+- [Betti cycle realization of Chow groups of complex varieties](../../constructible-sheaves-and-d-modules/betti-cohomology-cycle-classes-and-gysin-maps/betti-cycle-realization/betti-cycle-realization.md)
 - [Poincaré duality: for a closed R-oriented n-manifold M, α ↦ [M] ⌢ α is an isomorphism H^k(M; R) → H_{n−k}(M; R)](../../../Topology/algebraic-topology/orientation-duality/poincare-duality-theorem.md)
 
 ## Proof depends on
 
 - [Hodge decomposition on compact Kähler manifolds](../kahler-hodge-theory/hodge-decomposition-on-compact-kahler-manifolds.md)
-- [Chow Group](../../intersection-theory/geometric-chow/chow-group.md)
-- [Betti cycle realization of Chow groups of complex varieties](../../constructible-sheaves-and-d-modules/betti-cycle-realization/betti-cycle-realization.md)
+- [Chow Group](../../intersection-theory/chow-groups-and-intersection-degrees/geometric-chow/chow-group.md)
+- [Betti cycle realization of Chow groups of complex varieties](../../constructible-sheaves-and-d-modules/betti-cohomology-cycle-classes-and-gysin-maps/betti-cycle-realization/betti-cycle-realization.md)
 - [Poincaré duality: for a closed R-oriented n-manifold M, α ↦ [M] ⌢ α is an isomorphism H^k(M; R) → H_{n−k}(M; R)](../../../Topology/algebraic-topology/orientation-duality/poincare-duality-theorem.md)
 
 ## Sources
