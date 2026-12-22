@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-logics-on-data-words/satisfiable-of-satisfies.md"}], "id": "af_ea82fa5f24f1904c51a0f000", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Freeze.satisfiable_of_satisfies"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/spatial-lambda-fleming-viot-pair-coalescence/slfv-intensity.md"}], "id": "af_087e48a7b502b2c2f9992f81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.SpatialLFVPairwiseCoalescence.slfvIntensity"}}]}

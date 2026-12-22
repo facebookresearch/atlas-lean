@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/rural-hospitals-theorem/mprefs-single.md"}], "id": "af_1c5ed55c715b724f9a050aa1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RuralHospitals.MPrefsSingle"}}]}

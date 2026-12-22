@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/the-kernel-image-short-exact-sequence/kernel-image-ses-f.md"}], "id": "af_855beffb8223bc03c28b698c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.kernelImageSES_f"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/geometric-modeling-and-rendering/de-casteljau-map.md"}], "id": "af_a3f104e1dd407fa5e36d12c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Interpolation.Bezier.deCasteljau_map"}}]}

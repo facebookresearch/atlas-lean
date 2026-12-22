@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/not-yet-classified/shallow-water-hydrostatic-reconstruction/hydrostatic-face-balance.md"}], "id": "af_0ea4c2d61a6d896e917b52e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.HydrostaticReconstruction.hydrostatic_face_balance"}}]}

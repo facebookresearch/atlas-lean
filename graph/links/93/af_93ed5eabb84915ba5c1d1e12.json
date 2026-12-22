@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/value-at-risk/prod-weights-sum-eq-one.md"}], "id": "af_93ed5eabb84915ba5c1d1e12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.ValueAtRisk.prodWeights_sum_eq_one"}}]}

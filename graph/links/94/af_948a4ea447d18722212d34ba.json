@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/oeis-conjectures/greedy-pow-two-average.md"}], "id": "af_948a4ea447d18722212d34ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisConjecturesWanted.greedy_powTwo_average"}}]}

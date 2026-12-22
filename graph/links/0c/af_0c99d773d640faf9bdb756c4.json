@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/many-one-reducible-pcp-bool.md"}], "id": "af_0c99d773d640faf9bdb756c4", "object": [{"location": {"declaration": "Cslib.Decidability.Post.manyOneReducible_pcp_bool"}}]}

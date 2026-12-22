@@ -16,7 +16,7 @@ The proof has two independent parts: [MINIMUM BROADCAST TIME belongs to NP for e
 - [MINIMUM BROADCAST TIME belongs to NP for every fixed `K ≥ 4`](minimum-broadcast-time-fixed-k-mem-np.md)
 - [SAT reduces to MINIMUM BROADCAST TIME for every fixed `K ≥ 4`](sat-dec-poly-many-one-red-minimum-broadc.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/zero-form-collapse/zero-form-twisted-adjoint.md"}], "id": "af_6a3123115f6bf8955ac5bf02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ExteriorAlgebra.zeroForm_twistedAdjoint"}}]}

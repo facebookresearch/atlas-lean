@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/tendsto-hitting-limit-at-bot.md"}], "id": "af_d919223b8f7b99e37a738183", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.TypeGraphHittingTime.tendsto_hittingLimit_atBot"}}]}

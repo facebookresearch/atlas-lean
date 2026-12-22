@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/fano-ksemistability-families/smooth-fano-family.md"}], "id": "af_fdc8efb24f285971f369d9bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FanoKSemistabilityFamilies.SmoothFanoFamily"}}]}

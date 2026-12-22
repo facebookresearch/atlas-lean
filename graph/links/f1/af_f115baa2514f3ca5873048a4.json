@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/folded-reed-solomon-and-multiplicity-codes/univariate-multiplicity-codes.md"}], "id": "af_f115baa2514f3ca5873048a4", "object": [{"location": {"declaration": "Cslib.CodingTheory.UnivariateMultiplicity.encode"}}]}

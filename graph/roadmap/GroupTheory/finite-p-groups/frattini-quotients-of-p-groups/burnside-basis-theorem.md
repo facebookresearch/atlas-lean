@@ -14,11 +14,13 @@ The trivial group has $d=0$ and the empty generating tuple.
 
 ## Proof depends on
 
+- [A subgroup generating with the Frattini subgroup is the whole group](../../soluble-finite-groups/fitting-and-frattini-subgroups/p-cores-and-frattini-generators/generation-modulo-frattini.md)
+
 The remaining prerequisites to separate are described under Expansion.
 
 ## Expansion
 
-Link the Frattini nongenerator property in the form $K\vee\Phi(G)=G\Rightarrow K=G$, as in Mathlib's [`frattini_nongenerating`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Frattini.lean#L53 "frattini_nongenerating"), using the coatomicity of the finite subgroup lattice. Separate the finite-dimensional basis-extraction result, then express the generator tuple and its quotient images with matching cardinalities.
+Separate the finite-dimensional basis-extraction result, then express the generator tuple and its quotient images with matching cardinalities.
 
 ## Sources
 

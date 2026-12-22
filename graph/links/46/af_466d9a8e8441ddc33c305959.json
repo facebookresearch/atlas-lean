@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/eventually-real-iio-value-law-gt-sub.md"}], "id": "af_466d9a8e8441ddc33c305959", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.eventually_real_Iio_valueLaw_gt_sub"}}]}

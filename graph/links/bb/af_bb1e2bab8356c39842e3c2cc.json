@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/target-weight-unit.md"}], "id": "af_bb1e2bab8356c39842e3c2cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Genomics.TargetAssociatedKSet.targetWeight_unit"}}]}

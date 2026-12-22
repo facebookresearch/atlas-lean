@@ -14,7 +14,7 @@ $$I^*=\frac{h(1-\alpha)}{\rho r},\qquad \delta=\frac{ph}{\rho(1-I^*)},$$
 
 and eliminating $S_L^*$ and $I_L^*$ from the equilibrium equations shows that $\lambda$ solves a cubic equation $P(\lambda)=0$ whose coefficients are explicit in $I^*,\delta,r,f,\gamma_L,\alpha,\beta$; its leading coefficient is $I^{*3}(1-I^*)>0$.
 
-**Theorem.** If $h>0$, $r>0$ and $\alpha<1$, then $P$ has at most one positive real root, and it has two nonnegative roots (one being $0$) only if $\alpha\beta=\gamma_L=\delta=0$. Hence, whenever the observed data are compatible with the model, the transmission rate $\lambda$ consistent with the observed incidence and importation is unique and can be found numerically.
+**Theorem.** The source states (Theorem 1) that if $h>0$, $r>0$ and $\alpha<1$, then $P$ has at most one positive real root, and two nonnegative roots only if $\alpha\beta=\gamma_L=\delta=0$. The first clause needs the bound $h<\rho r/(1-\alpha)$ of its Section 3.2, i.e. $0<I^*<1$ (for $r=\rho=1$, $\gamma_L=f=\alpha=0$, $h=2$, $p=1$ the roots $1/2$ and $1$ are both positive), and the second can hold only with $\alpha\beta f=\gamma_L=\delta=0$ (for $r=1$, $\gamma_L=f=0$, $\alpha=\beta=1/2$, $\rho=1$, $h=1/5$, $p=0$ the roots $0$ and $20/9$ are both nonnegative). Hence, whenever the observed data are compatible with the model, the transmission rate $\lambda$ consistent with the observed incidence and importation is unique and can be found numerically.
 
 ## Expansion
 

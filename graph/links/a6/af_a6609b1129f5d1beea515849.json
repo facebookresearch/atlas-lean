@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/secret-shared-inference/rdiv.md"}], "id": "af_a6609b1129f5d1beea515849", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.ShareDivision.rdiv"}}]}

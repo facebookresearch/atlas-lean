@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/to-matrix-standard-symplectic-form.md"}], "id": "af_e46f0480ebcef3dbaae43939", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.toMatrix_standardSymplecticForm"}}]}

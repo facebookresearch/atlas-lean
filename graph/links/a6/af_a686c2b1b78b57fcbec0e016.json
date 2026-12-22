@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/constant-group-schemes/finite-sections-algebra.md"}], "id": "af_a686c2b1b78b57fcbec0e016", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.finite_sectionsAlgebra"}}]}

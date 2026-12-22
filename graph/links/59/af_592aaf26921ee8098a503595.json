@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/division-ring-scalar-change/dvd-rank-regular-representation.md"}], "id": "af_592aaf26921ee8098a503595", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.dvd_rank_regularRepresentation"}}]}

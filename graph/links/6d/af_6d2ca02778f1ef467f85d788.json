@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/elementary-derivatives-and-integrals/abs-exp-sub-quadratic-le.md"}], "id": "af_6d2ca02778f1ef467f85d788", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarCalculus.abs_exp_sub_quadratic_le"}}]}
