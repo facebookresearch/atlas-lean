@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.Linkage
+public import MathlibExt.Probability.BinaryTableCoordinates
 
 /-!
 # Two-locus two-deme migration–selection dynamics
@@ -104,12 +105,10 @@ def fitness (P : Params) (k : Bool) (gg : (Bool × Bool) × (Bool × Bool)) : �
 /-- **Gamete frequencies of a state.** The four gamete frequencies in deme `k` determined by
 the allele frequencies and the disequilibrium: `x_{A₁B₁} = pq + D`, `x_{A₁B₂} = p(1-q) - D`,
 `x_{A₂B₁} = (1-p)q - D`, `x_{A₂B₂} = (1-p)(1-q) + D`. In particular
-`D = x_{A₁B₁} - pq`. -/
-def gameteLaw (s : State) (k : Bool) : Bool × Bool → ℝ
-  | (true, true) => s.p k * s.q k + s.D k
-  | (true, false) => s.p k * (1 - s.q k) - s.D k
-  | (false, true) => (1 - s.p k) * s.q k - s.D k
-  | (false, false) => (1 - s.p k) * (1 - s.q k) + s.D k
+`D = x_{A₁B₁} - pq`.
+Sources: Geroldinger and Bürger (2014), doi:10.1016/j.tpb.2014.03.002, Eqs. (2.3a–b). -/
+def gameteLaw (s : State) (k : Bool) : Bool × Bool → ℝ :=
+  BinaryTable.ofMargins (s.p k) (s.q k) (s.D k)
 
 /-- **State space.** The states whose four gamete frequencies are nonnegative in each deme
 and whose coordinate `D_k` is the linkage disequilibrium `x_(A₁B₁,k) - p_k q_k` of those
