@@ -11,6 +11,7 @@ Continuation and zeros of ζ, zero-free regions, moments and subconvexity, RH cr
 - [Stieltjes constants](stieltjes-constants/README.md)
 - [Stirling–Ramanujan constants](stirling-ramanujan-constants/README.md)
 - [Stride series for zeta and eta values](stride-series-for-zeta-and-eta-values/README.md)
+- [Zeta zeros and moments](zeta-zeros-and-moments/README.md)
 - [Franel–Landau theorem](franel-landau.md)
 - [Franel's bound for the discrepancy of Farey sequences](franel-landau-farey-discrepancy-bound.md)
 - [Kachi–Tzermias infinite products for $\zeta(3)$](zeta-three-infinite-product-formulas.md)
