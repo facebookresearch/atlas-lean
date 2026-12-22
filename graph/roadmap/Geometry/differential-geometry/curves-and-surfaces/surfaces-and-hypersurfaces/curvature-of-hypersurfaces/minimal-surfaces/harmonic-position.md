@@ -4,15 +4,29 @@ Take a smooth immersion $X:U\to\mathbb R^3$ from a planar domain with coordinate
 
 ## Expansion
 
-- Write $E=|X_u|^2$, $F=\langle X_u,X_v\rangle$, $G=|X_v|^2$. The differential scales all squared lengths at the point by one positive factor precisely when $F=0$ and $E=G>0$; the induced area density is then $E$.
-- In these coordinates $\Delta_0 X$ is normal. For instance its component against $X_u$ is $\tfrac12\partial_u(E-G)+\partial_v F$, and its component against $X_v$ is $\tfrac12\partial_v(G-E)+\partial_u F$.
-- For $N=(X_u\times X_v)/E$, the normal component of the Laplacian is $b_{uu}+b_{vv}=2EH$, with $b_{ij}=\langle X_{ij},N\rangle$ and $H$ the averaged signed curvature. Hence $\Delta_0 X=2EHN$ along the parametrisation, even if its image has several sheets.
-- A regular conformal patch has $H\equiv0$ if and only if all three position coordinates are harmonic. Regularity supplies the positive scale in the reverse implication; three harmonic functions without the conformality and rank conditions do not constitute this criterion.
+- Define $E=|X_u|^2$, $F=\langle X_u,X_v\rangle$ and $G=|X_v|^2$ (Paulin, 2025, 2022 final, III(1), pp. 369–370).
+- Prove that the differential scales all squared lengths at a point by one positive factor if and only if $F=0$ and $E=G>0$ (Paulin, 2025, solution of the 2022 final, III(1), pp. 397–398).
+- Prove that $E>0$ for an immersion $X$ (Paulin, 2025, solution of the 2022 final, III(2), pp. 397–398).
+- Prove that the induced area density $|X_u\times X_v|$ equals $E$ in conformal coordinates (not covered in Paulin, 2025, solution of the 2022 final, III(1–2), pp. 397–398).
+- Prove that $\langle\Delta_0X,X_u\rangle=\tfrac12\partial_u(E-G)+\partial_vF$ (not covered in Paulin, 2025, solution of the 2022 final, III(2), pp. 397–398).
+- Prove that $\langle\Delta_0X,X_v\rangle=\tfrac12\partial_v(G-E)+\partial_uF$ (not covered in Paulin, 2025, solution of the 2022 final, III(2), pp. 397–398).
+- Prove that $\langle\Delta_0X,X_u\rangle=0$ in conformal coordinates (Paulin, 2025, solution of the 2022 final, III(2), pp. 397–398).
+- Prove that $\langle\Delta_0X,X_v\rangle=0$ in conformal coordinates (Paulin, 2025, solution of the 2022 final, III(2), pp. 397–398).
+- Prove that $\Delta_0X$ is normal in conformal coordinates (Paulin, 2025, solution of the 2022 final, III(2), pp. 397–398).
+- Prove that $H=(b_{uu}G+b_{vv}E-2b_{uv}F)/(2(EG-F^2))$, where $H$ is the averaged signed mean curvature, $b_{ij}=\langle X_{ij},N\rangle$ for $i,j\in\{u,v\}$ and $N=(X_u\times X_v)/|X_u\times X_v|$ (used without proof in Paulin, 2025, solution of the 2022 final, III(2), pp. 397–398).
+- Prove that in conformal coordinates $b_{uu}+b_{vv}=2EH$ (Paulin, 2025, solution of the 2022 final, III(2), pp. 397–398).
+- Prove that in conformal coordinates $N=(X_u\times X_v)/E$ (not covered in Paulin, 2025, solution of the 2022 final, III(1–2), pp. 397–398).
+- Prove that in conformal coordinates $\Delta_0X=2EHN$ (Paulin, 2025, solution of the 2022 final, III(2), pp. 397–398).
+- Prove that $\Delta_0X=2EHN$ holds locally on every sheet of a smooth conformal immersion, even when its image has several sheets (not covered in Paulin, 2025, solution of the 2022 final, III(2), pp. 397–398).
 
 ## Depends on
 
 - [Mean curvature and its normal vector](area-variation.md)
 - [Metric evaluated on coordinate vectors](../../../../differentiable-manifolds/riemannian-geometry/spaces-of-riemannian-metrics/metric-in-coordinates-apply.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
