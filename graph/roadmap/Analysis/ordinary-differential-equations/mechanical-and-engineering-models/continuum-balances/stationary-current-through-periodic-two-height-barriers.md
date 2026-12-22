@@ -26,14 +26,14 @@ Recovery is of the overlap function, not of a labeled arrangement: translations 
 
 ## Depends on
 
-- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../../harmonic-analysis/fourier-series/convolutions-and-translates-on-the-circle/t.md)
-- [Weak solution of a divergence-form elliptic equation](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-weak-solution-on.md)
+- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../../harmonic-analysis/fourier-series/fourier-coefficients/convolutions-and-translates-on-the-circle/t.md)
+- [Weak solution of a divergence-form elliptic equation](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-weak-solution-on.md)
 
 ## Proof depends on
 
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
-- [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/weak-h10.md)
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
+- [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/weak-h10.md)
 - [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md)
 
 ## Expansion
