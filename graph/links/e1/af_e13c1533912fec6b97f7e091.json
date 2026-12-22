@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/braun-tree-arrays/list-length.md"}], "id": "af_e13c1533912fec6b97f7e091", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BraunTree.list_length"}}]}

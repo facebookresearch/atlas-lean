@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/cubic-cost-of-indexed-cyk/splits-time-le.md"}], "id": "af_f3cc2b2e1db2177bf5c42b98", "object": [{"location": {"declaration": "Cslib.Language.CYKIndexed.splits_time_le"}}]}

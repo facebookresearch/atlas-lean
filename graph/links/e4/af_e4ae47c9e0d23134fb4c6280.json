@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/seir-epidemic-model/susceptible-eq-mul-exp.md"}], "id": "af_e4ae47c9e0d23134fb4c6280", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SEIR.IsSolution.susceptible_eq_mul_exp"}}]}

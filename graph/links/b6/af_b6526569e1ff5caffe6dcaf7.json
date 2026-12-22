@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/weighted-shifts/norm-weighted-shift-clm-apply-of-forall.md"}], "id": "af_b6526569e1ff5caffe6dcaf7", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.WeightedShiftOperator.norm_weightedShiftCLM_apply_of_forall_norm_eq_one"}}]}

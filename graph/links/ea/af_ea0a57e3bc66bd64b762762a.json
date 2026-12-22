@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/impacts-restitution-and-the-bouncing-ball/flight-duration-eq.md"}], "id": "af_ea0a57e3bc66bd64b762762a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.ImpactAndDeployment.flightDuration_eq"}}]}

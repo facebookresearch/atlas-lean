@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/resource-constrained-project-scheduling/well-formed-3.md"}], "id": "af_d3e7fe2fd1f1a2e34c4d688b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.RcpspTimeWindowsFeasibility.WellFormed"}}]}

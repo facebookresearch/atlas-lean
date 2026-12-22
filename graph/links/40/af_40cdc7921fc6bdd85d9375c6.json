@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/bounded-ambient-acyclic-top-kernels/top-kernel-mem-ess-image.md"}], "id": "af_40cdc7921fc6bdd85d9375c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.Bounded.topKernel_mem_essImage"}}]}

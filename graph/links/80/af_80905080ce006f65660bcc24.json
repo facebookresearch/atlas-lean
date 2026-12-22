@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/frobenius-monads/comul-normalized-multiplication-app.md"}], "id": "af_80905080ce006f65660bcc24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FrobeniusMonad.comul_normalizedMultiplicationApp"}}]}

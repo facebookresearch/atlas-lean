@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/plane-poiseuille-flow-smooth-incompressi.md"}], "id": "af_0d88d6612098b08cf5091742", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.planePoiseuilleFlow_smoothIncompressible"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/cyclic-structural-equations/is-solution.md"}], "id": "af_b9fc52f189bd2d8a5bbc9751", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.StructuralSystem.IsSolution"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/equivalence-deletion/equivalence-deletion-equiv-satisfied.md"}], "id": "af_517977c2c64319a282f35464", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.EquivalenceDeletion.EquivSatisfied"}}]}

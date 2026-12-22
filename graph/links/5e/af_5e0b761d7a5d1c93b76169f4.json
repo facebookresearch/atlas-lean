@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/oeis-a100800/digit-sum-multiple-exists-holds.md"}], "id": "af_5e0b761d7a5d1c93b76169f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA100800Wanted.digitSumMultipleExists_holds"}}]}

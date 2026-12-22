@@ -10,12 +10,12 @@ $\mathrm{sg}(y) = \{S, T\}$.
 
 ## Depends on
 
-- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
-- [Minimizations and cores of conjunctive queries](../conjunctive-queries/cores-and-minimization/minimizations-and-cores-of-conjunctive-queries.md)
+- [Answers of a conjunctive query](../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Minimizations and cores of conjunctive queries](../conjunctive-queries-and-join-processing/conjunctive-queries/cores-and-minimization/minimizations-and-cores-of-conjunctive-queries.md)
 
 ## Proof depends on
 
-- [Minimizations of a conjunctive query are isomorphic](../conjunctive-queries/cores-and-minimization/minimizations-of-a-conjunctive-query-are-isomorphic.md)
+- [Minimizations of a conjunctive query are isomorphic](../conjunctive-queries-and-join-processing/conjunctive-queries/cores-and-minimization/minimizations-of-a-conjunctive-query-are-isomorphic.md)
 
 ## Sources
 

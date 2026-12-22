@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/motivic-homotopy-theory/motivic-power-operations/motivic-prime-classes/c-dpower.md"}], "id": "af_2c67f55a36f87a25f1881f0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MotivicPrimeClasses.cDPower"}}]}

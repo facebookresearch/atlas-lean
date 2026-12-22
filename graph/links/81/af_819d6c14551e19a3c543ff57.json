@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/mean-matrix-binary-offspring.md"}], "id": "af_819d6c14551e19a3c543ff57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MultitypeGaltonWatson.meanMatrix_binaryOffspring"}}]}

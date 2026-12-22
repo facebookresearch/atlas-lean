@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/comparison-theorems-for-riccati-equations/riccati-comparison-strict.md"}], "id": "af_b33b3c156c3068d3af9a7861", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.riccati_comparison_strict"}}]}

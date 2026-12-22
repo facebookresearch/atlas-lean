@@ -13,7 +13,7 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Ideal of a ring](../commutative-rings/ideal.md)
+- [Ideal of a ring](../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Sources
 

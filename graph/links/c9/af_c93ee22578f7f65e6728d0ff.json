@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-load-balancing/makespan-le-of-is-pure-nash.md"}], "id": "af_c93ee22578f7f65e6728d0ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LoadBalancing.makespan_le_of_isPureNash"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/trees/tree-tripod/ftt-leaf-in-neighbor-branch.md"}], "id": "af_1e149a6b483bcbed9028bdd0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.ftt_leaf_in_neighbor_branch"}}]}

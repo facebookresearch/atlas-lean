@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/attention-and-low-rank-adaptation/attention-lipschitz-and-rank-collapse/softmax-jacobian-and-lipschitz-constant.md"}], "id": "af_03609de3b2c72098d00ab65a", "object": [{"location": {"declaration": "Cslib.MachineLearning.softmax_jacobian"}}]}

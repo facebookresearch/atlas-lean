@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/divisibility-factorization/oeis-a93456/triangular-composite-product.md"}], "id": "af_eb8b1e4f88e1811a67ab2a24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA93456Wanted.triangularCompositeProduct"}}]}
