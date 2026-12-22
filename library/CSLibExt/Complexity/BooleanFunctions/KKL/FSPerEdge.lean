@@ -42,14 +42,6 @@ open StatMech StatMech.OSSS
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-omit [Fintype ι] [DecidableEq ι] in
-theorem fpe_summand_intervalIntegrable (A : ℝ) (cf : Finset ι → ℝ) (S : Finset ι) :
-    IntervalIntegrable
-      (fun u => 4 * (S.card : ℝ) * (A ^ (S.card - 1) / A) * (1 - u) ^ (S.card - 1) * cf S)
-      MeasureTheory.volume 0 1 := by
-  apply Continuous.intervalIntegrable
-  fun_prop
-
 omit [Fintype ι] in
 theorem fpe_integral_summand (A : ℝ) (cf : Finset ι → ℝ) (S : Finset ι) :
     (∫ u in (0 : ℝ)..1, 4 * (S.card : ℝ) * (A ^ (S.card - 1) / A) * (1 - u) ^ (S.card - 1) * cf S)
