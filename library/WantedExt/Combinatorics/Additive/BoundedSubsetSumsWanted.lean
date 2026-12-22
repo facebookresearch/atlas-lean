@@ -18,6 +18,7 @@ public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsNonnegativ
 public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsMixedSign
 public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsPositive
 public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsMixedSign
+public import MathlibExt.Combinatorics.Additive.MixedSignZeroSubsetSumsInverse
 public import MathlibExt.Combinatorics.Additive.YangChen
 public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsComputations
 public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsCardBoundedSubsequenceSumsGeMixedSignZero
@@ -109,27 +110,6 @@ public theorem_wanted boundedSubsetSums_inverse_of_nonneg (A : Finset ℤ) (k α
       (5 ≤ k → ∃ d : ℤ, 0 < d ∧ A = d • Finset.Icc 0 ((k : ℤ) - 1)) ∧
       (k = 3 → ∃ x y : ℤ, 0 < x ∧ x < y ∧ A = {0, x, y}) ∧
       (k = 4 → ∃ x y : ℤ, 0 < x ∧ x < y ∧ A = {0, x, y, x + y}))
-
-/-- **Inverse theorem for subset sums of a mixed-sign set containing zero.** Let $n, p, \alpha,
-\beta$ be natural numbers with $1 \le n \le p$, put $k = n + p + 1$, and assume
-$1 \le \alpha \le k - 2$, $\beta \le k - 2$ and $\alpha + \beta \le k - 1$. Let $A$ be a finite set
-of integers that contains $0$, exactly $n$ negative integers and exactly $p$ positive integers.
-Then $|\Sigma^{\beta}_{\alpha}(A)| = L_0(\alpha, \beta, A)$ if and only if
-$A = d \cdot \{-n, -n + 1, \dots, p\}$ for some integer $d > 0$. Here $\Sigma^{\beta}_{\alpha}(A)$
-is the set of sums of subsets $B \subseteq A$ with $\alpha \le |B| \le |A| - \beta$, and
-$L_0(\alpha, \beta, A)$ is the mixed-sign bound with zero, which depends only on $n$, $p$,
-$\alpha$ and $\beta$.
-
-The factor $d$ is then the least positive element of $A$.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 11 (`integers-2024-A116-thm-11`). -/
-public theorem_wanted boundedSubsetSums_inverse_mixedSign_zero (A : Finset ℤ) (n p α β : ℕ)
-    (hA0 : 0 ∈ A) (hneg : (A.filter (· < 0)).card = n) (hpos : (A.filter (0 < ·)).card = p)
-    (hn : 1 ≤ n) (hnp : n ≤ p) (hα : 1 ≤ α) (hα2 : α + 2 ≤ n + p + 1) (hβ : β + 2 ≤ n + p + 1)
-    (hαβ : α + β + 1 ≤ n + p + 1) :
-    ((boundedSubsetSums α β A).card : ℤ) = mixedSignZeroSubsetSumBound n p α β ↔
-      ∃ d : ℤ, 0 < d ∧ A = d • Finset.Icc (-(n : ℤ)) p
 
 /-! ## Inverse theorems for subsequence sums -/
 
