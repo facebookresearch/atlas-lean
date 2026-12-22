@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/language-quotients-and-syntactic-monoids/finite-syntactic-monoid-left-quotient.md"}], "id": "af_814161dbb329511b96c77637", "object": [{"location": {"declaration": "Cslib.Language.finite_syntacticMonoid_leftQuotient"}}]}

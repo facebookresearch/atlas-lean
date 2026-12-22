@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/optimal-selection-indices/smith-hazel/gain.md"}], "id": "af_77e981c5bfa4b71e8223ba47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SmithHazel.Model.gain"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/tensors-and-cotensors/scalar-tensor/tensor-left-object.md"}], "id": "af_bdacb7d5707024f99fc3f3bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.tensorLeftObject"}}]}

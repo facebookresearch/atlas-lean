@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/random-graphs-exponential-families-and-block-mod/ergm-prob-add-of-affine.md"}], "id": "af_f7652a891453975c5c916e75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Networks.ergmProb_add_of_affine"}}]}

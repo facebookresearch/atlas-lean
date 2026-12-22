@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/probability-reaching-cutoff.md"}], "id": "af_890f663425f23bf97257c027", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.VariantLogOdds.probability_reaching_cutoff"}}]}

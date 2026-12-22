@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-covariant-models/initial-vertex.md"}], "id": "af_f34c19e7056c7897d59d6577", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.SimplicialCovariantModels.initialVertex"}}]}

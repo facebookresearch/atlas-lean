@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/consumer-theory/budget-sets/nonneg-budget-set-nonempty.md"}], "id": "af_0444857bbde9a9c4bf8a9d7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Consumer.nonnegBudgetSet_nonempty"}}]}

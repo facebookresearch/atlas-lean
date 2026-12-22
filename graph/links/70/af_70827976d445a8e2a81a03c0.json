@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/cut-free-proofs-cut-admissibility-and-cut-elimin/is-cut-free-iff-cut-free.md"}], "id": "af_70827976d445a8e2a81a03c0", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Proof.isCutFree_iff_cutFree"}}]}

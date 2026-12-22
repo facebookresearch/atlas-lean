@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-kernel-duhamel-integral/heat-duhamel-time-only.md"}], "id": "af_ff661c5937c7a68cfcd3f060", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.HeatKernel.heatDuhamel_time_only"}}]}

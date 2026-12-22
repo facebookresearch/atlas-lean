@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/map-em-for-categorical-data-observed-as-sets/complete-likelihood-eq-prod-pow.md"}], "id": "af_443000c10c7ec6ea71f7437b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SetObservedCategorical.completeLikelihood_eq_prod_pow"}}]}

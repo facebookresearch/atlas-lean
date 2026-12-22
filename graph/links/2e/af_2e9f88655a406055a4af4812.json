@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/joint-count-eq-zero-of-outcome-eq-c.md"}], "id": "af_2e9f88655a406055a4af4812", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyFictitiousPlay.jointCount_eq_zero_of_outcome_eq_C"}}]}

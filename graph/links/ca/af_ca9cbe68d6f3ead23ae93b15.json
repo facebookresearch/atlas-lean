@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/shared-memory-objects/concurrent-program-verification/asynchronous-programs/program-semantics.md"}], "id": "af_ca9cbe68d6f3ead23ae93b15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AsyncPrograms.ProgramSemantics"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/string-matching-problem/match-at-iff-length-le-compute-z.md"}], "id": "af_e23d976be356523494b8b861", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.matchAt_iff_length_le_computeZ"}}]}

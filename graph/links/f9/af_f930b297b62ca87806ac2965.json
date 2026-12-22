@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/normalization-by-evaluation-and-binders/normalization-by-evaluation/nbe-eval.md"}], "id": "af_f930b297b62ca87806ac2965", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.nbeEval"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/boundary-algorithms-for-segmentation-entropy/ends-from.md"}], "id": "af_e13f34a93d5322e875ed259e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SegmentationEntropy.endsFrom"}}]}

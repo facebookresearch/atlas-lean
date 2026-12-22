@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-space-bounds/spherical-code-bounds/card-le-one-add-inv.md"}], "id": "af_704415c096127c89c8891923", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SphericalCode.card_le_one_add_inv"}}]}

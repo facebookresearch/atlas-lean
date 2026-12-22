@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/not-yet-classified/internal-energy-monotonic/internal-energy-has-deriv-at.md"}], "id": "af_cb90c9c33c1618af6259667a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.internalEnergy_hasDerivAt"}}]}

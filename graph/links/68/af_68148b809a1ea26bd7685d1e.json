@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/overlap-add-block-convolution-with-a-finite-fft/support-bounded-zero-padding-for-cyclic-convolut/zero-extend2.md"}], "id": "af_68148b809a1ea26bd7685d1e", "object": [{"location": {"declaration": "CSLibExt.Algorithms.Lean.Fourier.FFT.SupportBoundedPadding.zeroExtend2"}}]}
