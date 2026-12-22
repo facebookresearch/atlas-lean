@@ -26,12 +26,12 @@ In particular the quotient defining $p$ is not evaluated as a raw ratio at an in
 
 ## Depends on
 
-- [Anisotropic Fourier law of heat conduction and positive entropy production](../../../../Physics/thermodynamics-and-heat-transfer/linear-irreversible-transport-and-onsager/anisotropic-fourier-heat-conduction-and-entropy-production.md): steady heat conduction with a conductivity tensor $K$, its equation $\operatorname{div}(K\nabla u)=0$ and the conormal flux $\nu\cdot K\nabla u$.
-- [Regular Sturm–Liouville equation](../../boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/regular-equation.md): the radial equation each mode satisfies after removing its angular phase.
+- [Anisotropic Fourier law of heat conduction and positive entropy production](../../../../../Physics/thermodynamics-and-heat-transfer/linear-irreversible-transport-and-onsager/anisotropic-fourier-heat-conduction-and-entropy-production.md): steady heat conduction with a conductivity tensor $K$, its equation $\operatorname{div}(K\nabla u)=0$ and the conormal flux $\nu\cdot K\nabla u$.
+- [Regular Sturm–Liouville equation](regular-equation.md): the radial equation each mode satisfies after removing its angular phase.
 
 ## Proof depends on
 
-- [Global existence and uniqueness for homogeneous linear ODEs](../../linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md): the positive radial solution of each mode problem.
+- [Global existence and uniqueness for homogeneous linear ODEs](../../../linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md): the positive radial solution of each mode problem.
 
 ## Expansion
 
