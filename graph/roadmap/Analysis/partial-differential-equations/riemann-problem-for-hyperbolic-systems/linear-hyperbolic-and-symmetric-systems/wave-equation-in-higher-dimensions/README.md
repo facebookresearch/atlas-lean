@@ -14,3 +14,4 @@ The unit-speed wave equation on Euclidean space: its spherical means, the sphere
 - [A radial derivative takes a wave profile from dimension $n$ to dimension $n+2$](a-radial-derivative-raises-wave-dimension-by-two.md)
 - [Huygens’ principle for the free wave](huygens-principle-for-the-free-wave.md)
 - [Retarded potential for the forced three-dimensional wave equation](retarded-potential-for-the-forced-wave.md)
+- [Spherical means and the half-line wave equation](spherical-means-and-the-half-line-wave-equation/README.md)
