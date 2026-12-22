@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/polarized-test-configurations/action-pair.md"}], "id": "af_2fb508428df622a37bf1a375", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PolarizedTestConfigurations.actionPair"}}]}

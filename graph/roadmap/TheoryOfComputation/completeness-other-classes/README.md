@@ -17,3 +17,5 @@ Problems complete for classes other than NP: P (circuit value), NL (s-t connecti
 - [True quantified Boolean formulas](true-quantified-boolean-formulas/README.md)
 - [Unsatisfiability](unsatisfiability/README.md)
 - [Motion planning with gadgets](motion-planning-with-gadgets/README.md)
+- [The exact independence number in the second level of the polynomial hierarchy](exact-independence/README.md)
+- [Total search problem classes and the Buss–Johnson operator](modular-total-search/README.md)

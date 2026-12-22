@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/causal-input-output-operators/tsum-pow.md"}], "id": "af_129d4747d86899bc3d0716cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.IsPrefixCausal.tsum_pow"}}]}

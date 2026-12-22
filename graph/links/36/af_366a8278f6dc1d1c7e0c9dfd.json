@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/complex-dual-imag-restriction.md"}], "id": "af_366a8278f6dc1d1c7e0c9dfd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.complexDualImagRestriction"}}]}

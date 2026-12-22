@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting/is-split-iff-edgewise.md"}], "id": "af_3f699a92729064acb344a2be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.isSplit_iff_edgewise"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graph-operations/lambda-two-bounds.md"}], "id": "af_b6fdfde36af95e3f10ca7dcb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RotationMap.lambdaTwo_bounds"}}]}

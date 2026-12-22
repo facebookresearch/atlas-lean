@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/allele-age-and-the-maruyama-effect/mutation-age-convolution.md"}], "id": "af_38b093628318c0cc20947b53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MeanAgeIncludingFixationWanted.mutationAgeConvolution"}}]}

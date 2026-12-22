@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/enclosure-radiation/sum-gray-net-power-eq-zero.md"}], "id": "af_13e44aa6938d5208c721b181", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.EnclosureRadiation.sum_grayNetPower_eq_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/finite-ownership-algebra-for-typing-transport/restore-erased-pair.md"}], "id": "af_8475987baadb484b84a96b95", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.restore_erased_pair"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/spatial-and-pde-tumour-growth/cahn-hilliard-darcy-tumour-model/potential.md"}], "id": "af_5264ff50ee5dc795646d08fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CahnHilliardDarcy.potential"}}]}

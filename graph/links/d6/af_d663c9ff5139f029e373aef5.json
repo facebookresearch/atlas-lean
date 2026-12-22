@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/run-state.md"}], "id": "af_d663c9ff5139f029e373aef5", "object": [{"location": {"declaration": "Cslib.Automata.SequentialTransducer.runState"}}]}

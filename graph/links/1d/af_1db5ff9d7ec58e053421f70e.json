@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/containments-between-time-and-space-classes/exists-exponential-time-bounded-by.md"}], "id": "af_1db5ff9d7ec58e053421f70e", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.SpaceBoundedBy.exists_exponential_timeBoundedBy"}}]}

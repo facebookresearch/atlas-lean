@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/k-mer-based-assembly-evaluation/asm-only-count-eq-sub.md"}], "id": "af_0da8cce693d963e15b3c0f2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.KmerEvaluation.asmOnlyCount_eq_sub"}}]}

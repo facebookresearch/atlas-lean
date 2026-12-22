@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/ind-sheaf-inverse-image-models/inverse-image-generators.md"}], "id": "af_9f6cc7cdb30627ebc8bc07a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.IndSheafInverseImageModels.inverseImageGenerators"}}]}

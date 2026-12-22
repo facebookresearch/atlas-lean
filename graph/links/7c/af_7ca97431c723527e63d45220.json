@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/primrec-eval-steps.md"}], "id": "af_7ca97431c723527e63d45220", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.primrec_evalSteps"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/crossing-column-arc/jcb-separating-side-of-v-crossing.md"}], "id": "af_f376b1873422d665488eef7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.jcb_separatingSide_of_vCrossing"}}]}

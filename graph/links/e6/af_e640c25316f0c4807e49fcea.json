@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/linear-least-squares/exists-unique-rss-le.md"}], "id": "af_e640c25316f0c4807e49fcea", "object": [{"location": {"declaration": "Cslib.Algorithms.NumericalLinearAlgebra.LeastSquaresQR.existsUnique_rss_le"}}]}

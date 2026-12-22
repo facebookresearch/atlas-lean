@@ -26,15 +26,15 @@ Moreover, when $M_1 \succeq M_2$, the randomization is realized explicitly by th
 
 - [Blackwell informativeness preorder](../blackwell-sherman-stein-randomization/blackwell-informativeness-preorder.md)
 - [One-sided Le Cam deficiency](le-cam-deficiency.md)
-- [The additive-noise kernel](../../../../distributions/continuous/gaussian-conditioning/noise-kernel.md)
+- [The additive-noise kernel](../../../../distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/noise-kernel.md)
 
 ## Proof depends on
 
 - [Blackwell informativeness preorder](../blackwell-sherman-stein-randomization/blackwell-informativeness-preorder.md)
 - [One-sided Le Cam deficiency](le-cam-deficiency.md)
-- [The additive-noise kernel](../../../../distributions/continuous/gaussian-conditioning/noise-kernel.md)
+- [The additive-noise kernel](../../../../distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/noise-kernel.md)
 - [Data-processing inequality for total variation](../../../../../InformationTheory/information-inequalities/strong-data-processing-and-dobrushin-s-coefficie/total-variation-dist-comp-le-self.md)
-- [Cdf gaussian Real eq std](../../../../distributions/continuous/continuity-of-the-gaussian-cdf/cdf-gaussian-real-eq-std.md)
+- [Cdf gaussian Real eq std](../../../../distributions/continuous/gaussian-and-log-normal-laws/continuity-of-the-gaussian-cdf/cdf-gaussian-real-eq-std.md)
 
 ## Sources
 

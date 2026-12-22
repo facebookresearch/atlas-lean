@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/redington-immunization/redington-immunization-strict.md"}], "id": "af_e08488460d0a4594bfce128f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.Immunization.redington_immunization_strict"}}]}

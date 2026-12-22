@@ -24,8 +24,8 @@ zero drift, and Lévy measure $\Pi(dx) = (2\pi x^3)^{-1/2} \mathbf{1}_{(0, \inft
 
 ## Proof depends on
 
-- [Strong Markov property of Brownian motion](../../strong-markov-property-and-reflection-principle/strong-markov.md)
-- [Reflection principle](../../strong-markov-property-and-reflection-principle/reflection-principle.md)
+- [Strong Markov property of Brownian motion](../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/strong-markov.md)
+- [Reflection principle](../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/reflection-principle.md)
 - [Subordinators and the Lévy–Khintchine Laplace exponent](../../../infinite-divisibility-regular-variation/levy-processes-and-functional-limits/subordinators-and-laplace-exponent.md)
 - [Lévy's identity for reflected Brownian motion and local time](levy-identity-reflected-brownian-motion-and-local-time.md)
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cocycle-boundary/from-single-mk-right-unshift.md"}], "id": "af_07116b4f2e37f92de8aab947", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.HomComplex.Cochain.fromSingleMk_rightUnshift"}}]}
