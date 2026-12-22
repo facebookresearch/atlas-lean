@@ -4,16 +4,16 @@ On a complex separable Hilbert space every bounded linear operator is a complex 
 
 ## Depends on
 
-- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md): the bounded operators the statement is about.
-- [Adjoint of a bounded operator between Hilbert spaces](../../operator-theory/bounded-operators/hilbert-adjoint-operator.md): the adjoint $U^*$.
+- [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): the bounded operators the statement is about.
+- [Adjoint of a bounded operator between Hilbert spaces](../../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md): the adjoint $U^*$.
 
 ## Proof depends on
 
-- [Adjoint of a bounded operator between Hilbert spaces](../../operator-theory/bounded-operators/hilbert-adjoint-operator.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 
 ## Related topics
 
-- [Russo–Dye theorem](../c-star-algebra-russo-dye.md): a norm-closed convex-hull assertion for the full unit ball, rather than this exact representation of a self-adjoint operator.
+- [Russo–Dye theorem](../../c-star-algebra-russo-dye.md): a norm-closed convex-hull assertion for the full unit ball, rather than this exact representation of a self-adjoint operator.
 
 ## Expansion
 
@@ -23,7 +23,7 @@ A good expansion links:
 - A page for the decomposition of a bounded operator into its self-adjoint real and imaginary parts, $T=\tfrac12(T+T^*)+i\cdot\tfrac1{2i}(T-T^*)$.
 - A page for the positive square root of a positive bounded operator on a Hilbert space, including that the root commutes with every bounded operator commuting with the original operator.
 - [Positive elements are the squares of positive elements](nonneg-iff-exists-nonneg-and-eq-mul-self.md), for the existence of the square root in the C*-algebra of bounded operators.
-- [Adjoint of a bounded operator between Hilbert spaces](../../operator-theory/bounded-operators/hilbert-adjoint-operator.md), for the rules for sums, scalar multiples and the double adjoint.
+- [Adjoint of a bounded operator between Hilbert spaces](../../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md), for the rules for sums, scalar multiples and the double adjoint.
 
 ## Sources
 
