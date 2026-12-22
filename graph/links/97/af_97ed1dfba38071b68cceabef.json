@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/resolution-tradeoffs-lifting-and-qbf/variable-and-total-space-of-resolution-refutatio/tree-like.md"}], "id": "af_97ed1dfba38071b68cceabef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ResolutionSpace.Refutation.TreeLike"}}]}

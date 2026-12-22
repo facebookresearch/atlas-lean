@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/f-statistics/rank-of-the-f4-matrix-of-left-and-right-populati/ancestry-freq-of.md"}], "id": "af_7468e82177c15779f246f1e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.PopulationStructure.AdmixtureEM.ancestryFreqOf"}}]}

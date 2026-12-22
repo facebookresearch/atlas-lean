@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/join-processing/coe-nested-loop-join.md"}], "id": "af_30b9591528c3807acf61e586", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.coe_nestedLoopJoin"}}]}

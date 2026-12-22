@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein-self.md"}], "id": "af_abcca780677fdc024fc0e083", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.OptimalTransport.Wasserstein.wasserstein_self"}}]}

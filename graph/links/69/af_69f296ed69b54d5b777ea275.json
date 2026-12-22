@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/lex-min-orientation/lmo-orbit-reaches-leftmost.md"}], "id": "af_69f296ed69b54d5b777ea275", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.lmo_OrbitReachesLeftmost"}}]}

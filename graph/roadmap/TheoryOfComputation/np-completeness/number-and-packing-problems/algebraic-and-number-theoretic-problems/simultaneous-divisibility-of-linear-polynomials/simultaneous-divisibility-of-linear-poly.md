@@ -16,7 +16,7 @@ The proof has two independent parts: [SIMULTANEOUS DIVISIBILITY OF LINEAR POLYNO
 - [SIMULTANEOUS DIVISIBILITY OF LINEAR POLYNOMIALS belongs to NP for every fixed number `n ≥ 5` of divisibilities](simultaneous-divisibility-fixed-n-mem-np.md)
 - [SAT reduces to SIMULTANEOUS DIVISIBILITY OF LINEAR POLYNOMIALS for every fixed number `n ≥ 5` of divisibilities](sat-dec-poly-many-one-red-simultaneous-d-2.md)
 - [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

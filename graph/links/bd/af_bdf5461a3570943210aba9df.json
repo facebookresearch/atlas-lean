@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/mvar/is-mvar.md"}], "id": "af_bdf5461a3570943210aba9df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.TimeSeries.IsMVAR"}}]}

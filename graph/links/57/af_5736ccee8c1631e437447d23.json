@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/topological-data-analysis/persistence-modules-and-barcodes/bottleneck-dist.md"}], "id": "af_5736ccee8c1631e437447d23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.bottleneckDist"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/planted-clique/planted-clique-model-seed-neighborhood-s.md"}], "id": "af_6426e7fd722937f053fc18d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.plantedCliqueModel_seedNeighborhood_survival"}}]}

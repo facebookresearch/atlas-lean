@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/range-guarded-empirical-heat-transfer-correlatio/sign-convective-heat-rate.md"}], "id": "af_9139c525fc11ddcb9800e7f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CorrelationDomains.sign_convectiveHeatRate"}}]}

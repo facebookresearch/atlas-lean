@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/ideal-white-dwarf-mass-scaling/mass-eq.md"}], "id": "af_3e43aeb151cff258a178f177", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Astrophysics.WhiteDwarf.mass_eq"}}]}

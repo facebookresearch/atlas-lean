@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/precedence-constrained-list-scheduling/slot-load-eq-zero-iff.md"}], "id": "af_06bfc8712dc9ff89674a4798", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.slotLoad_eq_zero_iff"}}]}

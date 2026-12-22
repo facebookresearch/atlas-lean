@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/pell-quadratic-equations/pythagorean-triples/pythagorean-triple-mul-eq-half-sub-add.md"}], "id": "af_db7cf675ac4b2beee1cd5d74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.pythagoreanTripleMul_eq_half_sub_add"}}]}

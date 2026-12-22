@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/graph-item-pricing/pow-mul-payment-le-sum-local-share.md"}], "id": "af_c89da1ccbae95efe5ed30b56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.GraphVertexPricing.pow_mul_payment_le_sum_localShare"}}]}

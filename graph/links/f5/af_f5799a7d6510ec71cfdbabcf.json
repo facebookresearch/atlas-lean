@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/metric-simplices/tetrahedra-and-simplices/squared-opposite-edges-of-an-orthocentric-tetrahedron.md"}], "id": "af_f5799a7d6510ec71cfdbabcf", "object": [{"location": {"declaration": "MathlibExt.Geometry.Euclidean.isOrthocentricTetrahedron_iff_sq_dist"}}]}

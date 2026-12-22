@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/matrix-chain-multiplication/scalar-multiplication-cost.md"}], "id": "af_05cb7eefc17c98bbc1bf93e9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MatrixChain.scalarMultiplicationCost"}}]}

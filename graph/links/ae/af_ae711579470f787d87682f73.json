@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/fourier-coefficients/fourier-coefficients-of-products-on-the-circle/fourier-coeff-modulate.md"}], "id": "af_ae711579470f787d87682f73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddCircle.fourierCoeff_modulate"}}]}

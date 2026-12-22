@@ -13,7 +13,7 @@ Let the equations of motion of an $n$-joint robot be $\tau = M(\theta)\ddot\thet
 
 Proof prerequisites:
 
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): maximal solutions of locally Lipschitz right-hand sides
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): maximal solutions of locally Lipschitz right-hand sides
 
 ## Background
 

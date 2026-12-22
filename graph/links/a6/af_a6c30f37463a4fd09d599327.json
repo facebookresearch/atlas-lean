@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/approximate-cores/no-cost-core-iff-exists-certificate.md"}], "id": "af_a6c30f37463a4fd09d599327", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ApproximateCore.no_costCore_iff_exists_certificate"}}]}

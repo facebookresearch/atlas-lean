@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/pharmacokinetic-observation-models/oral-flip-flop.md"}], "id": "af_2982cbcf8f2dc9963166000e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.PharmacokineticObservation.OralCurve.oral_flip_flop"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/context-free-hypergrammars/decode.md"}], "id": "af_2e70bf2bc45a9f4005d2097c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.ContextFreeHypergrammar.decode"}}]}

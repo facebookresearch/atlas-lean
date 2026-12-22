@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/amenable-groups/piecewise-projective-examples/det-pair.md"}], "id": "af_d47378c346776f25518b2c61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.MonodGroupsWanted.detPair"}}]}

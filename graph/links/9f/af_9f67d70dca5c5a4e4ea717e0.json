@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/critical-point-of-the-random-cluster-model/finite-symmetric-sqrt-trick.md"}], "id": "af_9f67d70dca5c5a4e4ea717e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.BeffaraDC.finite_symmetric_sqrt_trick"}}]}

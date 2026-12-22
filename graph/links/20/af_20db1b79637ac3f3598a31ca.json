@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/polygenic-scores/genomic-prediction-from-summary-statistics/point-normal-prior.md"}], "id": "af_20db1b79637ac3f3598a31ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PointNormalPosteriorMeanWanted.pointNormalPrior"}}]}
