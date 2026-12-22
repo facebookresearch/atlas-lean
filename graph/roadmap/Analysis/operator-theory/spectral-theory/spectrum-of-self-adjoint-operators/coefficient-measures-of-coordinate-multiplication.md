@@ -22,7 +22,9 @@ $$
 
 ## Expansion
 
-Attach self-adjointness of multiplication by a real measurable function on its maximal domain (Teschl, §2.2, (2.22)–(2.27), pp. 68–69). Attach the integral formula for the complex $L^2$ inner product from Teschl, §1.1, (1.3), p. 43.
+- Prove that for a Borel function $g:\mathbb R\to\mathbb C$, the adjoint of multiplication by $g$ on $\{u\in L^2(\nu):gu\in L^2(\nu)\}$ is multiplication by $\overline g$ on the same domain (Teschl, 2014, §2.2, (2.22)–(2.27), pp. 68–69).
+- Prove that multiplication by a real-valued Borel function on that domain is self-adjoint (Teschl, 2014, §2.2, p. 69).
+- Define the inner product of $L^2(\nu)$ by $\langle u,v\rangle=\int\overline{u(t)}\,v(t)\,d\nu(t)$ (Teschl, 2014, §1.1, (1.3), p. 43).
 
 ## Sources
 
