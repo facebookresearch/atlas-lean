@@ -14,7 +14,7 @@ Conditioned on at least one success the output is exactly $\mu$, by independence
 
 Statement prerequisites:
 
-- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/stabilizer-formalism/to-matrix-mul-self.md"}], "id": "af_9befbdedd15185558bdfd796", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PauliGroup.toMatrix_mul_self"}}]}

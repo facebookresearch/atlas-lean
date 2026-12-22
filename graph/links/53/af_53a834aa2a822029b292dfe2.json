@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/levins-metapopulation-model/balance-eq-zero-iff.md"}], "id": "af_53a834aa2a822029b292dfe2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.LevinsImmigration.balance_eq_zero_iff"}}]}

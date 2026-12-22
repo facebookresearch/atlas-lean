@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/zinb-measure-certain-dropout.md"}], "id": "af_938e4097c38a140c9b97801a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.zinbMeasure_certain_dropout"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/conditional-success-eq.md"}], "id": "af_c8cdce2e17c852a38a818efc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteKernelLearner.conditionalSuccess_eq"}}]}

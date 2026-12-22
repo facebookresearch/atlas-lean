@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/logistic-negative-log-likelihood-convexity-gradi/generalized-linear-models/irls-step.md"}], "id": "af_d12d4868bb4f8c5231bedea4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.GLM.IRLS.irlsStep"}}]}

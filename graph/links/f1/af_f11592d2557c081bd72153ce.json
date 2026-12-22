@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/coe-to-alg-hom.md"}], "id": "af_f11592d2557c081bd72153ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SuperWeilAlgebra.Hom.coe_toAlgHom"}}]}

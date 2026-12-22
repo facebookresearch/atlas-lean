@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/amenable-groups/group-tilings/is-etiling-iff-exists-mul.md"}], "id": "af_6347a81bd32d617704cd7f58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isETiling_iff_exists_mul"}}]}

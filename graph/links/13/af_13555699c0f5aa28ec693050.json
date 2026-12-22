@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/prefix-codes/mem-delimited-encode.md"}], "id": "af_13555699c0f5aa28ec693050", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.mem_delimitedEncode"}}]}

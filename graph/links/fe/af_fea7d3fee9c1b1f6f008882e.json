@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/fixed-points-domain-theory/scott-fixed-point-induction/lfp-induction.md"}], "id": "af_fea7d3fee9c1b1f6f008882e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OmegaCompletePartialOrder.ContinuousHom.lfp_induction"}}]}

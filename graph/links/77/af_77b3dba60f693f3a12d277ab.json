@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/cell-complexes-and-small-object-argument/under-colimits/adjoined-diagram.md"}], "id": "af_77b3dba60f693f3a12d277ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.UnderColimits.adjoinedDiagram"}}]}

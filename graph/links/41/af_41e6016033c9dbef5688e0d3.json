@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/normalization/map-comp-vertical-pinfty-eq-zero-of-not.md"}], "id": "af_41e6016033c9dbef5688e0d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.BisimplicialNormalization.map_comp_verticalPInfty_eq_zero_of_not_mono"}}]}

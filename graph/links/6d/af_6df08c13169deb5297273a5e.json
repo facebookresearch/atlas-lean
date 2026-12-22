@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/random-embeddings-orders-and-samplers/mixing-of-random-permutations-on-injections/step-law-pure.md"}], "id": "af_6df08c13169deb5297273a5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.PermutationTupleKernel.stepLaw_pure"}}]}

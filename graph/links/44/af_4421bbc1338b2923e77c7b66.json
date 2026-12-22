@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/cyclic-orbit-projection/cyclic-orbit-subspace.md"}], "id": "af_4421bbc1338b2923e77c7b66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.cyclicOrbitSubspace"}}]}

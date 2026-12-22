@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/convex-set-of-exists-is-equilibrium.md"}], "id": "af_19e5de391693ee4a38324a82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.convex_setOf_exists_isEquilibrium"}}]}

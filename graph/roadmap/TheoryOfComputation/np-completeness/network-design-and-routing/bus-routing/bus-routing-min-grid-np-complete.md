@@ -16,7 +16,7 @@ The proof has two independent parts: [BUS ROUTING (minimization, grid) belongs t
 - [BUS ROUTING (minimization, grid) belongs to NP](bus-routing-min-grid-mem-np.md)
 - [SAT reduces to BUS ROUTING (minimization, grid)](sat-dec-poly-many-one-red-bus-routing-mi.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

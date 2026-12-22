@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/symmetrical-components-of-three-phase-systems/phase-c-eq.md"}], "id": "af_c2f671653d3423339fec5051", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.SymmetricalComponentCoordinates.phaseC_eq"}}]}

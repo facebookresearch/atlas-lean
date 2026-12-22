@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/training-a-3-node-neural-network/threshold.md"}], "id": "af_fb88382d04739b1e3f27f33c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TrainingThreeNodeNeuralNetwork.threshold"}}]}

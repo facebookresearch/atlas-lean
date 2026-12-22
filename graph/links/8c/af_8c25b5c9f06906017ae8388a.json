@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-generators/cpa-advantage-stream-cipher-eq.md"}], "id": "af_8c25b5c9f06906017ae8388a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PRG.cpaAdvantage_streamCipher_eq"}}]}
