@@ -42,7 +42,7 @@ definition of the shared file; the randomness coefficient and the query constant
 existentially quantified per language, as in the cited theorems: the class is the union over
 constants.
 
-The proof follows Dinur's combinatorial gap-amplification framework (JACM 2007):
+The proof:
 
 * `PCP(O(log n), O(1)) ⊆ NP` (`Cslib.Complexity.PCPTheorem.pcp_subset_np`): an NP witness lists
   the `q`-bit answer block for each of the `2 ^ (c * Nat.log 2 (n + 1))` random strings, and a
@@ -51,7 +51,7 @@ The proof follows Dinur's combinatorial gap-amplification framework (JACM 2007):
   polynomial-time many-one reductions (`col3Dec_npHard`), `PCP(O(log n), O(1))` is closed under
   such reductions (`pcp_of_polyManyOneRed`), and `col3Dec ∈ PCP(O(log n), O(1))`
   (`col3Dec_mem_pcp`) via `O(log n)` rounds of expander preprocessing, graph powering, and
-  Hadamard alphabet reduction.
+  Hadamard alphabet reduction, following Dinur's gap amplification (see References).
 
 ## References
 
