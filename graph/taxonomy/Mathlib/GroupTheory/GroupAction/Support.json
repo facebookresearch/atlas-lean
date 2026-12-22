@@ -1,1 +1,1 @@
-{"module": "Mathlib/GroupTheory/GroupAction/Support", "title": "Supports under group actions", "to": "GroupTheory/permutation-groups/group-actions"}
+{"module": "Mathlib/GroupTheory/GroupAction/Support", "title": "Sets supporting an element under an action", "to": "GroupTheory/permutation-groups/group-actions/equivariant-maps-and-induced-actions"}
