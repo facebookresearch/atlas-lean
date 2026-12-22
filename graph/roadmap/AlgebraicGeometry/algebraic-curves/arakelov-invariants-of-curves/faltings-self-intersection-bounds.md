@@ -14,14 +14,27 @@ $$e(X) \le 4g(g - 1) \, h(b).$$
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
+- [Arakelov metrics](arakelov-green-function-proof/arakelov-metrics.md), for the curvature of the
+  metrics on the relative dualizing sheaf $\omega$ and the line bundle of a section $P$.
+- [Admissible Hermitian line bundles and Arakelov divisors](../../arithmetic-geometry/arakelov-surfaces-and-bogomolov/arakelov-surfaces-and-pairing/admissible-hermitian-line-bundle-on-arithmetic-surface.md),
+  for the identification of admissible line bundles with divisor classes.
+- [Invariance under linear equivalence](../../arithmetic-geometry/arakelov-surfaces-and-bogomolov/arakelov-surfaces-and-pairing/invariance-of-arakelov-pairing-under-linear-equivalence.md),
+  for the symmetric bilinear pairing on these classes.
+- [Arithmetic adjunction](../../arithmetic-geometry/arakelov-surfaces-and-bogomolov/arakelov-surfaces-and-pairing/faltings-adjunction-formula.md),
+  for $(P,P) = -(P,\omega)$.
+- [Faltings' arithmetic Hodge index theorem](../../arithmetic-geometry/arakelov-surfaces-and-bogomolov/arakelov-surfaces-and-pairing/faltings-hodge-index-theorem.md),
+  for nonpositive self-intersection in generic degree zero.
+- [Arithmetic Hilbert–Samuel formula for nef hermitian line bundles](../../arakelov-geometry/arithmetic-positivity-and-volumes/arithmetic-volumes/arithmetic-hilbert-samuel-formula-for-nef-hermitian-line-bundles.md),
+  for nonnegative self-intersection of a nef hermitian line bundle on an arithmetic surface.
+- [Compatibility of the two intersection pairings](../../arithmetic-geometry/arakelov-surfaces-and-bogomolov/neron-tate-heights-and-faltings-theory/gillet-soule-bridge-to-arithmetic-surfaces.md),
+  for equality of the Gillet–Soulé and Arakelov intersection numbers of admissible line bundles.
 
 ## Expansion
 
-Javanpeykar cites both inequalities from Faltings' Theorem 5, which was not read here. A good
-expansion reads that theorem and splits it into the nonnegativity of $(\omega, \omega)$ and the
-upper bound by the height of a point, each with the properties of admissible metrics and of
-Arakelov's intersection pairing it uses.
+- Existence over the ring of integers of a number field of a semistable minimal regular model
+  of $X$ on which $b$ extends to a section $P$.
+- The degree $2g-2$ of the relative dualizing sheaf $\omega$ on the generic fibre.
+- Arithmetic nefness of $\omega$ with its Arakelov metrics on such a model.
 
 ## Sources
 
