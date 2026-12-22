@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/function-space-mcmc/map-swap-comp-prod-eq-of-is-reversible.md"}], "id": "af_be040f6d556600eeb335628f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BayesianInverse.map_swap_compProd_eq_of_isReversible"}}]}

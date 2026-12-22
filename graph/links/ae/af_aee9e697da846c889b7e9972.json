@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionary-dynamics-and-revision-protocols/smith-rate.md"}], "id": "af_aee9e697da846c889b7e9972", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ImpartialPairwiseComparison.smithRate"}}]}

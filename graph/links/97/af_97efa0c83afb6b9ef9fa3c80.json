@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/dynamic-information-flow/outcome.md"}], "id": "af_97efa0c83afb6b9ef9fa3c80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.UniversalLabelling.Outcome"}}]}

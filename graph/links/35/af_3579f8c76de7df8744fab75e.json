@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/p-adic-de-rham-comparison-and-period-sheaves/wedge-assembly.md"}], "id": "af_3579f8c76de7df8744fab75e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RelativeDeRhamWedgeModels.WedgeAssembly"}}]}

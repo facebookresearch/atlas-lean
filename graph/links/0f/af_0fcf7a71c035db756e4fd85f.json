@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/average-consensus-for-weighted-undirected-multig/vertex-average.md"}], "id": "af_0fcf7a71c035db756e4fd85f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.vertexAverage"}}]}

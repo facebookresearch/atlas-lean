@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/partition-problem/sum-encoding-length-le.md"}], "id": "af_b872bbcc0c16b869ffa54227", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.Partition.sum_encoding_length_le"}}]}

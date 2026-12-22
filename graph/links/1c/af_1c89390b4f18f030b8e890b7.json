@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/normalization-of-the-simply-typed-lambda-calculu/anti-left.md"}], "id": "af_1c89390b4f18f030b8e890b7", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.SameResult.anti_left"}}]}

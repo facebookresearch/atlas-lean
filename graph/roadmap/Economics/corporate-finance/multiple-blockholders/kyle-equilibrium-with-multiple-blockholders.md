@@ -11,7 +11,7 @@ $$
 \lambda = \frac{\sqrt I}{I + 1}\,\frac{\sigma_\eta}{\sigma_\epsilon}, \qquad \gamma = \frac{1}{\sqrt I}\,\frac{\sigma_\epsilon}{\sigma_\eta},
 $$
 
-and each blockholder's expected trading profit is $\sigma_\eta\sigma_\epsilon/(\sqrt I\,(I + 1))$. Price informativeness equals $I/(I + 1)$.
+and, when the first-stage actions equal the conjectures, each blockholder's expected trading profit $E[x_i(\tilde v)(\tilde v - \tilde p)]$ is $\sigma_\eta\sigma_\epsilon/(\sqrt I\,(I + 1))$. Price informativeness equals $I/(I + 1)$.
 
 ## Depends on
 
@@ -19,7 +19,7 @@ and each blockholder's expected trading profit is $\sigma_\eta\sigma_\epsilon/(\
 
 ## Proof depends on
 
-- [Gaussian conditioning (Schur complement)](../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
+- [Gaussian conditioning (Schur complement)](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
 
 ## Sources
 

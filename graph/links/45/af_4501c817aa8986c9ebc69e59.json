@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-computation-tree-logic/forall-until-expansion-forward.md"}], "id": "af_4501c817aa8986c9ebc69e59", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.forallUntil_expansion_forward"}}]}

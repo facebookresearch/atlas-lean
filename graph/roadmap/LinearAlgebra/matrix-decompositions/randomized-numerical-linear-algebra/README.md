@@ -9,5 +9,5 @@ Randomized algorithms for linear systems and matrix functionals with guarantees 
 
 - [Randomized range finder](../randomized-range-finder/README.md): randomized low-rank approximation, a sibling topic.
 - [Hutchinson's randomized trace estimator](../../../Biology/statistical-genetics/greml-and-haseman-elston-estimation-of-snp-herit/hutchinson-randomized-trace-estimator.md): the estimator, its unbiasedness and its Gaussian variance.
-- [Projection methods for linear systems](../../../Analysis/numerical-analysis/stationary-iterative-methods/projection-methods-for-linear-systems/README.md): deterministic one-dimensional projection methods for square systems.
+- [Projection methods for linear systems](../../../Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/projection-methods-for-linear-systems/README.md): deterministic one-dimensional projection methods for square systems.
 - [Matrix concentration inequalities](../../../Probability/concentration-inequalities/matrix-concentration-inequalities/README.md)

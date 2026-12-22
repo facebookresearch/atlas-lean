@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/weighted-projective-charts/cyclic-action.md"}], "id": "af_7a9cedf4a507ff9a8ea543d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.WeightedProjectiveCharts.cyclicAction"}}]}

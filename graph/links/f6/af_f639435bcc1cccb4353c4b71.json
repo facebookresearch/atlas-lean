@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/term-rewriting/completion/encompassment-ordering-is-well-founded.md"}], "id": "af_f639435bcc1cccb4353c4b71", "object": [{"location": {"declaration": "MathlibExt.Logic.StrictEncompassmentWanted.strictEncompasses_transitive_irreflexive_wellFounded"}}]}

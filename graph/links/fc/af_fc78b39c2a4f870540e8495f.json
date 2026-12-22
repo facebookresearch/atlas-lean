@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/units-of-a-lattice-in-square-and-hexagonal-latti/pow-smul-lattice-eq.md"}], "id": "af_fc78b39c2a4f870540e8495f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.pow_smul_lattice_eq"}}]}

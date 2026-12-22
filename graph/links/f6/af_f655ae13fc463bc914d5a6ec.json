@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/regular-element-resolution/mem-principal-right-ideal-iff.md"}], "id": "af_f655ae13fc463bc914d5a6ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RegularElement.mem_principalRightIdeal_iff"}}]}

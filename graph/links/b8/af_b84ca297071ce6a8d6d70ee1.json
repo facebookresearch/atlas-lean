@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/valuation-subrings-of-field-extensions/mem-iff-mem-of-mem-adjoin-simple-of-fora.md"}], "id": "af_b84ca297071ce6a8d6d70ee1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ValuationSubring.mem_iff_mem_of_mem_adjoin_simple_of_forall_aeval_inv_mem"}}]}

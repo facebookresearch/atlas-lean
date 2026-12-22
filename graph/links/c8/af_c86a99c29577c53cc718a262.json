@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/real-zero-polynomials-and-amalgamation/exists-cubic-real-zero-no-amalgam.md"}], "id": "af_c86a99c29577c53cc718a262", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.RealZeroAmalgamation.exists_cubic_realZero_no_amalgam"}}]}

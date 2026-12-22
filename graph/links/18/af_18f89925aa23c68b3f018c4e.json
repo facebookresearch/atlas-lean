@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/discrete-privacy-mechanisms/responses-zero-cutoff.md"}], "id": "af_18f89925aa23c68b3f018c4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.AboveThreshold.responses_zero_cutoff"}}]}

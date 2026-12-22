@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lp-spaces/dense-subspaces-of-lp-spaces/cutoff-approx-mem-lp.md"}], "id": "af_3969382c99f849c5d7155b57", "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.Function.VanishingEndpointsDenseLp.cutoffApprox_memLp"}}]}

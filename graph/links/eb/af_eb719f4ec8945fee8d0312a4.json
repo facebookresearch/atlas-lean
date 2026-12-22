@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/string-rewriting-systems/derives-of-top-eq.md"}], "id": "af_eb719f4ec8945fee8d0312a4", "object": [{"location": {"declaration": "Cslib.Decidability.Rewriting.derives_of_top_eq"}}]}

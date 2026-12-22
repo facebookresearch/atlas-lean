@@ -6,19 +6,21 @@
 
 $$K_i = 1: \; \mathcal{N}\!\left(\begin{pmatrix}\mu\\ \mu\end{pmatrix}, \begin{pmatrix}\sigma^2 & \rho\sigma^2\\ \rho\sigma^2 & \sigma^2\end{pmatrix}\right), \qquad K_i = 0: \; \mathcal{N}\!\left(\begin{pmatrix}0\\ 0\end{pmatrix}, I_2\right),$$
 
-with $\mu > 0$ and $0 < \rho \le 1$, so reproducible findings have high and correlated latent scores and irreproducible ones have low, independent scores. The observed scores are monotone transforms of the latent ones, $x_{i,r} = F_r^{-1}\bigl(G(z_{i,r})\bigr)$, where $G(z) = \pi_0\Phi(z) + \pi_1\Phi\bigl((z-\mu)/\sigma\bigr)$ is the latent marginal distribution and $F_r$ the unknown marginal distribution of replicate $r$. The dependence between replicates is thus a mixture of a Gaussian copula and the independence copula, and the parameters $(\pi_1, \mu, \sigma, \rho)$ are estimated from the ranks by an expectation–maximization pseudo-likelihood.
+with $\mu > 0$, $\sigma > 0$ and $0 < \rho \le 1$, so reproducible findings have high and correlated latent scores and irreproducible ones have low, independent scores. The observed scores are monotone transforms of the latent ones, $x_{i,r} = F_r^{-1}\bigl(G(z_{i,r})\bigr)$, where $G(z) = \pi_0\Phi(z) + \pi_1\Phi\bigl((z-\mu)/\sigma\bigr)$ is the latent marginal distribution and $F_r$ the unknown continuous marginal distribution of replicate $r$. The latent pair mixes two joint laws: one has independent coordinates, and the other is Gaussian with correlation $\rho$. The two laws have different marginals, so the copula of their mixture need not be the weighted sum of their copulas. The parameters are inputs to the definition below. Li et al. estimate them from ranks by alternating an EM step with an update of the pseudo-data (Section 2.2.3).
 
-**Definitions.** Writing $h_1$, $h_0$ for the two component densities of the latent pair, the *local irreproducible discovery rate* of finding $i$ is the posterior probability that it is irreproducible,
+**Definitions.** For $0<\rho<1$, write $h_1,h_0$ for the component densities. The *local irreproducible discovery rate* of finding $i$ is the posterior probability that it is irreproducible,
 
 $$\mathrm{idr}_i = \frac{\pi_0\, h_0(z_{i,1}, z_{i,2})}{\pi_0\, h_0(z_{i,1}, z_{i,2}) + \pi_1\, h_1(z_{i,1}, z_{i,2})}.$$
+
+For $\rho=1$, the reproducible component is supported on the diagonal and has no density with respect to area measure. In this case use the posterior version $\mathrm{idr}_i=0$ on the diagonal and $\mathrm{idr}_i=1$ off it.
 
 For a selected set $S$ of findings the *irreproducible discovery rate* is the average
 
 $$\mathrm{IDR}(S) = \frac{1}{|S|}\sum_{i \in S}\mathrm{idr}_i ,$$
 
-and selecting the findings with smallest $\mathrm{idr}_i$ until $\mathrm{IDR}(S) \le \alpha$ controls the expected fraction of irreproducible findings in the selected set at level $\alpha$, in the same way that the local false discovery rate controls the false discovery rate in a two-group model.
+Set $\mathrm{IDR}(\varnothing)=0$. For independent findings, $\mathrm{IDR}(S)$ is the conditional expected fraction of irreproducible findings in $S$ given the latent pairs. A measurable selection rule whose selected set always has $\mathrm{IDR}(S)\le\alpha$ therefore keeps that expected fraction at most $\alpha$.
 
-**Two-dimensional findings.** For interactions defined by two genomic anchors, a finding of replicate $1$ corresponds to the findings of replicate $2$ whose two anchors both overlap its anchors (or lie within a maximal gap). When several findings of replicate $2$ correspond to $x_{i,1}$, one is chosen by minimizing an ambiguity-resolution value: the distance between anchor midpoints, minus the relative anchor overlap, or the sum of the ranks. The paired scores of the resulting one-to-one correspondence enter the same copula mixture model.
+**Two-dimensional findings.** For interactions defined by two genomic anchors, the findings are the pairs of a [resolved correspondence](../matching-genomic-interactions-between-replicates/is-resolved-correspondence.md) between the interactions of the two replicates, and their paired scores enter the same copula mixture model.
 
 ## Remarks
 
@@ -27,4 +29,4 @@ Because the model is specified through ranks and a copula, it is invariant to an
 ## Sources
 
 - K. Krismer, Y. Guo and D. K. Gifford, "IDR2D identifies reproducible genomic interactions", Nucleic Acids Research (2020), introduction (IDR as a copula mixture with one reproducible and one irreproducible component; a finding's IDR as the probability of belonging to the irreproducible component), Figure 1C–D and Eq. (1) (two-dimensional correspondence and ambiguity resolution), <https://doi.org/10.1093/nar/gkaa030>, PMCID PMC7102997.
-- Q. Li, J. B. Brown, H. Huang and P. J. Bickel, "Measuring reproducibility of high-throughput experiments", Annals of Applied Statistics 5 (2011), 1752–1779, <https://doi.org/10.1214/11-AOAS466> (the copula mixture model, local idr and IDR).
+- Q. Li, J. B. Brown, H. Huang and P. J. Bickel, "Measuring reproducibility of high-throughput experiments", Annals of Applied Statistics 5 (2011), 1752–1779, <https://doi.org/10.1214/11-AOAS466>, Section 2.2.2 and the paragraph after (2.8) (the copula mixture model and its contrast with a mixture of copulas), Section 2.2.3 (fitting), Section 2.3, (2.9)–(2.10) and the step-up paragraph (local idr and IDR).

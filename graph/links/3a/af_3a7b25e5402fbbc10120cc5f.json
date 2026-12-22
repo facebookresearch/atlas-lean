@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/turing-instability-with-cross-diffusion/cross-coeff.md"}], "id": "af_3a7b25e5402fbbc10120cc5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringCrossDiffusion.crossCoeff"}}]}

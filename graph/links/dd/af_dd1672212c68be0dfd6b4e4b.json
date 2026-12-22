@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-unification/unify-comp-self.md"}], "id": "af_dd1672212c68be0dfd6b4e4b", "object": [{"location": {"declaration": "Cslib.Unification.unify_comp_self"}}]}

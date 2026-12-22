@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/bipartite-subgraphs-and-max-cut/triangle-free-max-cut.md"}], "id": "af_bee443a724529eeb31d8fe4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.TriangleFreeMaxCutErdosProblem581Wanted.triangleFreeMaxCut"}}]}
