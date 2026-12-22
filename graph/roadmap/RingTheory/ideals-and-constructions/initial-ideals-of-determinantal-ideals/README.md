@@ -1,6 +1,7 @@
 # Initial ideals of determinantal ideals
 
 - [Row-graded matrix of linear forms](conca-matrix.md)
+- [Forest patterns and symmetric minors](forest-patterns-and-symmetric-minors/README.md)
 - [Ideal of 2-minors of a matrix](two-minors-ideal.md)
 - [When the edge minors form a quadratic Gröbner basis](when-edge-minors-form-a-groebner-basis.md)
 - [Initial ideal for a monomial order](initial-ideal.md)
