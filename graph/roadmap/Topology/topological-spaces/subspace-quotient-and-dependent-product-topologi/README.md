@@ -6,3 +6,4 @@
 - [Product topology](product-topology.md)
 - [Continuity out of a disjoint union](continuity-out-of-a-disjoint-union.md)
 - [Quotient projection for a relation](quotient-projection-for-a-relation.md)
+- [Products of CW complexes](products-of-cw-complexes.md)
