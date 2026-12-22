@@ -17,21 +17,21 @@ These are also the argument-principle moments $(2\pi i)^{-1}\oint_{|z|=r} z^k f'
 
 ## Depends on
 
-- [Fourier coefficients of a measure on the circle](../../../harmonic-analysis/fourier-series/fourier-coefficients-of-measures-on-the-circle/fourier-coeff-measure.md)
+- [Fourier coefficients of a measure on the circle](../../../../harmonic-analysis/fourier-series/fourier-coefficients/fourier-coefficients-of-measures-on-the-circle/fourier-coeff-measure.md)
 - [Argument principle on a closed disc](argument-principle-closed-ball-general.md)
 - [Multiplicity from the first nonzero Taylor coefficient](../local-normal-form-of-holomorphic-functions/multiplicity-from-the-first-nonzero-coefficient.md)
 
 ## Proof depends on
 
-- [Identity theorem for holomorphic maps between one-dimensional complex manifolds](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-frequently-eq.md)
+- [Identity theorem for holomorphic maps between one-dimensional complex manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-frequently-eq.md)
 - [Local normal form](../local-normal-form-of-holomorphic-functions/exists-eq-add-pow-of-analytic-order-at-e.md)
-- [The logarithm of the norm is harmonic on the punctured plane](../../../potential-theory/fundamental-solutions-of-the-laplacian/harmonic-on-nhd-log-norm-euclidean-space.md)
-- [Harmonic functions composed with holomorphic maps are harmonic](../../../potential-theory/comp-analytic-at.md)
-- [Newton's identities for absolutely summable sequences](../../../sequences-and-series/power-series/newton-s-identities-for-summable-sequences/ramanujan-part1-ch3-entry11-corollary-ne-2.md)
+- [The logarithm of the norm is harmonic on the punctured plane](../../../../potential-theory/fundamental-solutions-of-the-laplacian/harmonic-on-nhd-log-norm-euclidean-space.md)
+- [Harmonic functions composed with holomorphic maps are harmonic](../../../../potential-theory/comp-analytic-at.md)
+- [Newton's identities for absolutely summable sequences](../../../../sequences-and-series/power-series/newton-s-identities-for-summable-sequences/ramanujan-part1-ch3-entry11-corollary-ne-2.md)
 
 ## Related topics
 
-- [Jensen's formula](../../entire-functions/jensen-formula.md): describes the zeroth circular log moment. The higher angular moments distinguish different zero configurations with the same counts and means.
+- [Jensen's formula](../../../entire-functions/value-distribution-and-zeros/jensen-formula.md): describes the zeroth circular log moment. The higher angular moments distinguish different zero configurations with the same counts and means.
 
 ## Expansion
 
@@ -43,10 +43,10 @@ A good expansion links:
 - The angular moments of $\log|z-a|$ on $|z|=s>|a|$: $\log s$ at order $0$ and $-a^k/(2ks^k)$ at order $k\ge1$ (no page yet).
 - Vieta's formulas and Newton's identities for finitely many roots (no page yet).
 - [Argument principle on a closed disc](argument-principle-closed-ball-general.md)
-- [Identity theorem for holomorphic maps between one-dimensional complex manifolds](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-frequently-eq.md)
+- [Identity theorem for holomorphic maps between one-dimensional complex manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-frequently-eq.md)
 - [Local normal form](../local-normal-form-of-holomorphic-functions/exists-eq-add-pow-of-analytic-order-at-e.md)
-- [Newton's identities for absolutely summable sequences](../../../sequences-and-series/power-series/newton-s-identities-for-summable-sequences/ramanujan-part1-ch3-entry11-corollary-ne-2.md)
-- [Jensen's formula](../../entire-functions/jensen-formula.md)
+- [Newton's identities for absolutely summable sequences](../../../../sequences-and-series/power-series/newton-s-identities-for-summable-sequences/ramanujan-part1-ch3-entry11-corollary-ne-2.md)
+- [Jensen's formula](../../../entire-functions/value-distribution-and-zeros/jensen-formula.md)
 
 ## Sources
 
