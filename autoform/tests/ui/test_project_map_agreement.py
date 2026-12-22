@@ -216,7 +216,8 @@ def _links(path: dict[str, str | None]) -> list[tuple[str, str]]:
             raise _Drift(f"the map draws {key!r} with no part picked or in view: teach _links whose arrow it is")
         role, _, other = rest.partition(":")
         return [(other, owner)] if role == "uses" else [(owner, other)]
-    if kind == "croute":  # a route between two result cards, croute:<used>><user>, with two heads for a link both ways
+    if kind in ("croute", "proute"):  # a route between two result cards or, at rest, two parts: <kind>:<used>><user>,
+        # with two heads for a link both ways
         used, _, user = rest.partition(">")
         return [(used, user)] + ([(user, used)] if path["start"] not in (None, "none") else [])
     if kind == "lr":  # a link in a result's local graph, which names its ends
@@ -412,7 +413,8 @@ def atlas(tmp_path_factory: pytest.TempPathFactory) -> tuple[_Map, dict[str | No
 
 
 def test_a_picked_part_draws_an_arrow_to_each_part_its_pane_lists(atlas: tuple[_Map, dict]) -> None:
-    """Each side names a part by the box the map draws for it, so arrows into a closed tile meet the parts it hides."""
+    """Each side names a part by the box the map draws for it, so arrows into a closed tile meet the parts it hides.
+    Only arrows count: a link drawn at rest stays where no arrow replaces it, and would hide a missing one."""
     tree, walks = atlas
     wrong, arrows = [], 0
     for walk in walks.values():
@@ -420,7 +422,8 @@ def test_a_picked_part_draws_an_arrow_to_each_part_its_pane_lists(atlas: tuple[_
             picked = states["picked"]
             if picked["picked"] != kid or picked["pane"]["title"] != tree.title[kid]:
                 raise _Drift(f"a click on {tree.title[kid]} did not pick it")
-            drawn = {(side, _shown(tree, picked, other)) for side, other in _around(picked, kid)}
+            only = dict(picked, paths=[path for path in picked["paths"] if str(path["key"]).startswith("link:")])
+            drawn = {(side, _shown(tree, picked, other)) for side, other in _around(only, kid)}
             listed = {(side, _shown(tree, picked, tree.named[title])) for side, role in (("uses", "uses"), ("used by", "usedBy"))
                       for title in picked["pane"][role]}
             arrows += len(drawn)
