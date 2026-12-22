@@ -145,11 +145,6 @@ noncomputable def poc_circuitSummand (n : ℕ) (β : ℝ) (interiorOf : Interior
     (σ : Σ _ℓ : ℕ, Σ u : Site 2, (hypercubicLattice 2).Walk u u) : ℝ :=
   probContour (↑(interiorOf σ.2.1 σ.2.2)) (plusField 2) n (bondFinsetTouch 2 n) β
 
-lemma poc_circuitSummand_nonneg (n : ℕ) (β : ℝ) (interiorOf : InteriorAssignment)
-    (σ : Σ _ℓ : ℕ, Σ u : Site 2, (hypercubicLattice 2).Walk u u) :
-    0 ≤ poc_circuitSummand n β interiorOf σ :=
-  probContour_nonneg _ _ _ _ _
-
 lemma poc_mem_circuitFamily {M ℓ : ℕ} {u : Site 2} {γ : (hypercubicLattice 2).Walk u u}
     (hℓM : ℓ < M) (hu : u ∈ anchorFinset ℓ) (hlen : γ.length = ℓ) (hcyc : γ.IsCycle) :
     (⟨ℓ, ⟨u, γ⟩⟩ : Σ _ℓ : ℕ, Σ u : Site 2, (hypercubicLattice 2).Walk u u)
