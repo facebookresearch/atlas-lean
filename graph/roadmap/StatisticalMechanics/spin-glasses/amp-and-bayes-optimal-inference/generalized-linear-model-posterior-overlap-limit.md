@@ -19,10 +19,20 @@ The absolute value accounts for output channels that leave the global sign of th
 
 - [Guo–Shamai–Verdú I-MMSE identity for Gaussian channels](i-mmse-relation-for-gaussian-channels.md): side-channel differentiation gives the upper overlap bound
 - [Nishimori identity for Bayes-optimal planted inference](nishimori-identity-for-bayesian-inference.md): posterior replicas have the same overlap moments as the planted signal
+- [Portmanteau: upper bound on closed sets](../../../MeasureTheory/measures/space-of-probability-measures-on-a-polish-space/portmanteau-upper-bound-on-closed-sets.md): a limit in law of $(|Q_n|)$ stays below $q^*(\alpha)$
 
 ## Expansion
 
-Complete the lower-bound route used by SI Theorem 2: separate the perturbed-model mutual information and moment bounds (SI Propositions 9–11), the generalized optimal generalization-error theorem (SI Theorem 4), and the strict separation supplied by informative channels (SI Propositions 23–24); then record the Prokhorov compactness, Portmanteau convergence and Lindeberg replacement steps used to identify every subsequential limit.
+- Prove that $\mathbb P\big(|Q_n|\ge q^*(\alpha)+\epsilon\big)\to0$ for every $\alpha\in D^*$ and $\epsilon>0$ (Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Proposition 9).
+- Prove that for $\lambda\ge0$, $p\ge1$ and the extra observation $Y'=\sqrt{\lambda/n^{2p-1}}\,(X^*)^{\otimes2p}+Z'$, $\frac1nI(X^*;Y,Y'\mid\Phi)\to\inf_{q\in[0,\rho]}\sup_{r\ge0}\big\{I_{P_0}(r+2p\lambda q^{2p-1})+\alpha I_{P_{\mathrm{out}}}(q)-\frac r2(\rho-q)+\frac{2p-1}2\lambda q^{2p}-\rho p\lambda q^{2p-1}+\frac\lambda2\rho^{2p}\big\}$ (Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Proposition 10).
+- Prove that every subsequence of $(Q_n)$ has a further subsequence converging in law to some $Q$ (used without proof in Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI §5.3.2).
+- Prove that every such limit satisfies $|Q|\le q^*(\alpha)$ almost surely (Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Lemma 13).
+- Prove that if $Q_n\to Q$ in law, then $\big(n^{-1/2}x\cdot\Phi_{\mathrm{new}},n^{-1/2}X^*\cdot\Phi_{\mathrm{new}}\big)$ converges in law to $(Z_1,Z_2)$, centered Gaussian given $Q$ with variances $\rho$ and covariance $Q$ (Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Lemma 14).
+- Prove that for continuous bounded $f$, $\mathcal E_{f,n}(\alpha)=\mathrm{MMSE}(f(Y_{\mathrm{new}})\mid\Phi_{\mathrm{new}},Y,\Phi)$ converges along that subsequence to $\frac12\mathbb E[h_f(Z_1,Z_2)]$, where $h_f(a,b)=\iint(f(y_1)-f(y_2))^2P_{\mathrm{out}}(y_1\mid a)P_{\mathrm{out}}(y_2\mid b)\,dy_1\,dy_2$ (Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Proposition 11).
+- Prove that $\mathcal E_{f,n}(\alpha)\to\mathcal E_f(q^*(\alpha))$ for every $\alpha\in D^*$ and every [measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) $f$ with $\mathbb E|f(Y_1)|^{2+\gamma}$ bounded in $n$ for some $\gamma>0$, where $\mathcal E_f(q)$ is the minimum mean-square error of $f$ of the second scalar channel's output given $V$ (Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Theorem 4).
+- Prove that $H_f(q)=\frac12\mathbb E\,h_f(G^{(q)})$, with $G^{(q)}$ centered Gaussian with variances $\rho$ and covariance $q$, satisfies $H_f(q)\ge H_f(|q|)$ on $[-\rho,\rho]$ (Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Lemma 15).
+- Prove that $\mathcal E_f$ is strictly decreasing on $[0,\rho]$ when $x\mapsto\int f(y)P_{\mathrm{out}}(y\mid x)\,dy$ is not [almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md) constant (Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Proposition 23).
+- Prove that an informative channel admits a continuous bounded $f$ for which $x\mapsto\int f(y)P_{\mathrm{out}}(y\mid x)\,dy$ is not almost everywhere constant (Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Proposition 24).
 
 ## Sources
 
