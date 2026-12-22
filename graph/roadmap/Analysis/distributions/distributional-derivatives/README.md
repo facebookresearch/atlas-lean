@@ -14,3 +14,4 @@
 - [Densities from lower-orthant masses](densities-from-lower-orthant-masses/README.md)
 - [Weak differentiation on the real line](weak-differentiation-on-the-real-line/README.md)
 - [Boundary atom in the derivative of a zero extension](boundary-atom-in-the-derivative-of-a-zero-extension.md)
+- [Fourier test for strong convergence of coordinate difference quotients](fourier-test-for-strong-coordinate-difference-quotients.md)
