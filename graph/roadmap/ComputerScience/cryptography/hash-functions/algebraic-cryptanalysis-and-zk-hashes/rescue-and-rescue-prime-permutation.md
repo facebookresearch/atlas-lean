@@ -27,5 +27,5 @@ None.
 
 ## Sources
 
-- A. Aly, T. Ashur, E. Ben-Sasson, S. Dhooghe, and A. Szepieniec, "Design of Symmetric-Key Primitives for Advanced Cryptographic Protocols", *IACR Transactions on Symmetric Cryptology* 2020(3), 2020, Sections 3–4 (Rescue family) ([DOI 10.46586/tosc.v2020.i3.1-45](https://doi.org/10.46586/tosc.v2020.i3.1-45)).
+- A. Aly, T. Ashur, E. Ben-Sasson, S. Dhooghe, and A. Szepieniec, "Design of Symmetric-Key Primitives for Advanced Cryptographic Protocols", *IACR Transactions on Symmetric Cryptology* 2020(3), 2020, Sections 4.1 and 6 (Rescue family) ([DOI 10.46586/tosc.v2020.i3.1-45](https://doi.org/10.46586/tosc.v2020.i3.1-45)).
 - A. Szepieniec, T. Ashur, and S. Dhooghe, "Rescue-Prime: a Standard Specification (SoK)", IACR ePrint 2020/1143 (Version 2020-09-22, fixed specification), Section 2 ([IACR ePrint 2020/1143](https://eprint.iacr.org/2020/1143)).
