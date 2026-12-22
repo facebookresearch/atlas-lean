@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/hybrid-p1-objective.md"}], "id": "af_f35e9cb105a85b3afb2163c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.hybridP1Objective"}}]}

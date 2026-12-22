@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/simplicial-data-to-simplicial-objects/hom.md"}], "id": "af_34a7075df6c1bac72f177b37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Data.Hom"}}]}

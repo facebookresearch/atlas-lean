@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/graph-neural-network-verification/vec-max-eq-of-same-support.md"}], "id": "af_0b09000c468ae86adfa485c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.NeuralNetworks.GraphMessagePassing.vecMax_eq_of_sameSupport"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/zhang-rot-symmetry/zrs-zhang-union-of-remaining.md"}], "id": "af_89f0bba4d046215cab53470a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.zrs_zhangUnion_of_remaining"}}]}

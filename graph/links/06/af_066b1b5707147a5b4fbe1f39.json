@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/regular-element-ext/regular-hom-equiv.md"}], "id": "af_066b1b5707147a5b4fbe1f39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RegularElement.regularHomEquiv"}}]}

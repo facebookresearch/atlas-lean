@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/observable-temporary-storage-transitions/merge-memmove-callsite.md"}], "id": "af_6942188f3a7fd464a5d6c935", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.MergeMemmoveCallsite"}}]}

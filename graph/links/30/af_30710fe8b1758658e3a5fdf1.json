@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/cone-ring/first-projection.md"}], "id": "af_30710fe8b1758658e3a5fdf1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.firstProjection"}}]}

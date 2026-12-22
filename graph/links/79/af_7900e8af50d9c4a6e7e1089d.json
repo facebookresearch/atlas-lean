@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/pointwise-limits-and-colimits/pointwise-colimit/desc-component.md"}], "id": "af_7900e8af50d9c4a6e7e1089d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.PointwiseColimit.desc_component"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/weighted-game-char-fun-univ.md"}], "id": "af_0a36c5d6f2f0e1894770b622", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.WeightedVoting.weightedGame_charFun_univ"}}]}

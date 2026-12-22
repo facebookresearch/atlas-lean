@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/always-up-fraction.md"}], "id": "af_4b42d11a0d55e8904a3efb04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Reliability.AlternatingRenewal.alwaysUp_fraction"}}]}

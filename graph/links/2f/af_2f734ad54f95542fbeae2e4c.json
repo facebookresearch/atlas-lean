@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/structure-theorems-for-boolean-functions/exists-junta-bool-dist-le.md"}], "id": "af_2f734ad54f95542fbeae2e4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.exists_junta_boolDist_le"}}]}

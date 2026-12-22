@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/chain-to-cochain-homology/chain-to-cochain-homology-iso.md"}], "id": "af_db004b312640c8215b68766b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.chainToCochainHomologyIso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/fargues-fontaine-curves/relative-ffcurve-models/local-field-integers.md"}], "id": "af_d580dc3f729ef4e0aa81d1ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.LocalFieldUniformizer.localFieldIntegers"}}]}

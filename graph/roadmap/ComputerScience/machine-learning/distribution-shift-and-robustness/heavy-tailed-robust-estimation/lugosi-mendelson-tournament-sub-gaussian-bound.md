@@ -14,12 +14,12 @@ This decouples the dimension-dependent trace term $\sqrt{\operatorname{Tr}(\Sigm
 
 - [Lugosi–Mendelson median-of-means tournament estimator](median-of-means-tournament-estimator.md)
 - [Sub-Gaussian mean estimation criterion](sub-gaussian-mean-estimation-criterion.md)
-- [Covariance matrix of a random vector](../../../../Probability/moments/covariance-matrices/cov-matrix.md)
+- [Covariance matrix of a random vector](../../../../Probability/moments/variances-and-covariances/covariance-matrices/cov-matrix.md)
 
 ## Proof depends on
 
 - [Lugosi–Mendelson median-of-means tournament estimator](median-of-means-tournament-estimator.md)
-- [Chebyshev's inequality](../../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
+- [Chebyshev's inequality](../../../../Probability/moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 - [Sub-Gaussian deviation bound for univariate median-of-means](univariate-median-of-means-sub-gaussian-bound.md)
 
 ## Expansion

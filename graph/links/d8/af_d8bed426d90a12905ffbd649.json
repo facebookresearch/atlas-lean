@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/structural-and-system-reliability/limit-state/measurable-set-failure-event.md"}], "id": "af_d8bed426d90a12905ffbd649", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Reliability.measurableSet_failureEvent"}}]}

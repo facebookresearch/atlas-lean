@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/closure-properties-of-context-free-languages/hom-image.md"}], "id": "af_13d51b207aae723804a431c5", "object": [{"location": {"declaration": "Cslib.Language.IsContextFree.homImage"}}]}

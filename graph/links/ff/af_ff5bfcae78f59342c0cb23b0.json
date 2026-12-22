@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/runge-kutta-methods/midpoint-rk.md"}], "id": "af_ff5bfcae78f59342c0cb23b0", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.RungeKutta.midpointRK"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/u-statistics/integral-u-statistic-sub-mul-hoeffding-p.md"}], "id": "af_784140f3cf11be6227715108", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.integral_uStatistic_sub_mul_hoeffdingProj_one_sub"}}]}

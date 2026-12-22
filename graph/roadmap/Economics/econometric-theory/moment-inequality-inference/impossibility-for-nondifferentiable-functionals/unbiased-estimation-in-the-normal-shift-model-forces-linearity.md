@@ -8,8 +8,8 @@ Let $J$ be a symmetric positive definite $k \times k$ matrix and let $\varphi(z)
 
 Proof prerequisites:
 
-- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md) and [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): integrating out $U$.
-- [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md): applied, as its card explains, to $|f_n - f| \le 2g$ along every sequence $\gamma_n \downarrow 0$, which gives the limit as $\gamma \downarrow 0$.
+- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md) and [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): integrating out $U$.
+- [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md): applied, as its card explains, to $|f_n - f| \le 2g$ along every sequence $\gamma_n \downarrow 0$, which gives the limit as $\gamma \downarrow 0$.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/f-statistics/estimating-admixture-proportions-from-f4-statist/ghost-counterexample.md"}], "id": "af_38ea0b5e8a25cb0bb683abc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Admixture.ghost_counterexample"}}]}

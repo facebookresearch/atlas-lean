@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/zero-replacement-neg-binomial-measure-ne.md"}], "id": "af_739ed6d9f87b5bebd86dc67b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.zeroReplacement_negBinomialMeasure_ne"}}]}

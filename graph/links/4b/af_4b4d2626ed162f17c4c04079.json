@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/sw-cell-score-nil-left.md"}], "id": "af_4b4d2626ed162f17c4c04079", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.swCellScore_nil_left"}}]}
