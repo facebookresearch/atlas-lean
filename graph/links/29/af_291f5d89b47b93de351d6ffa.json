@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/run-length-bwt-indexing/varphi-inverse.md"}], "id": "af_291f5d89b47b93de351d6ffa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixArray.varphiInverse"}}]}

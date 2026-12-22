@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/ring-objects/component-ring.md"}], "id": "af_ba90b5bc12de9192c494f19e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.RingObj.componentRing"}}]}

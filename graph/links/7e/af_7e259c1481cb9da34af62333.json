@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sis-model-with-leaky-vaccination/endemic-level.md"}], "id": "af_7e259c1481cb9da34af62333", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SISIReinfectionVaccination.endemicLevel"}}]}

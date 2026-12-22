@@ -14,32 +14,34 @@ $H^{\mathsf T}R^{-1}H$ with entries $(\mu - 1/\sigma_i)^+$.
 
 - [Mutual information of a joint probability measure](../../entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information.md)
 - [Power Constraint](../../information-inequalities/gaussian-channels-and-kl-divergence/linear-gaussian-joint-law/power-constraint.md)
-- [Channel matrix HᵀR⁻¹H](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/channel-gram.md)
-- [Channel eigenvalues](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/channel-eigenvalues.md)
-- [Orthogonal eigenbasis of the channel Gram matrix](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/input-basis.md)
-- [Water-level sum](../../../Analysis/convex-analysis-and-variations/water-filling-certificate/water-level-sum.md)
-- [Water-filling allocation](../../../Analysis/convex-analysis-and-variations/water-filling-certificate/water-filling.md)
+- [Channel matrix HᵀR⁻¹H](../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/diagonal-reduction-of-gaussian-channel-determina/channel-gram.md)
+- [Channel eigenvalues](../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/diagonal-reduction-of-gaussian-channel-determina/channel-eigenvalues.md)
+- [Orthogonal eigenbasis of the channel Gram matrix](../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/diagonal-reduction-of-gaussian-channel-determina/input-basis.md)
+- [Water-level sum](../../../Analysis/convex-analysis-and-variations/convex-programs-and-certificates/water-filling-certificate/water-level-sum.md)
+- [Water-filling allocation](../../../Analysis/convex-analysis-and-variations/convex-programs-and-certificates/water-filling-certificate/water-filling.md)
 
 ## Proof depends on
 
 - [Canonical joint law of `(X, H X + Z)`](../../information-inequalities/gaussian-channels-and-kl-divergence/linear-gaussian-joint-law/map-prod-eq-comp-prod-noise-kernel.md)
 - [Measure Mutual Information linear Gaussian Channel le i Sup](log-determinant-converse-for-the-linear-gaussian/measure-mutual-information-linear-gaussi-2.md)
-- [Determinant ratio of a Gaussian channel](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/det-ratio.md)
+- [Determinant ratio of a Gaussian channel](../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/diagonal-reduction-of-gaussian-channel-determina/det-ratio.md)
 - [Log det ratio nonneg](log-determinant-mutual-information-of-a-gaussian/log-det-ratio-nonneg.md)
 - [Mutual information of the Gaussian-input linear Gaussian channel](log-determinant-mutual-information-of-a-gaussian/measure-mutual-information-linear-gaussi.md)
 - [Integral quadratic multivariate Gaussian](../../information-inequalities/gaussian-channels-and-kl-divergence/vector-gaussian-kl-divergence/integral-quadratic-multivariate-gaussian.md)
-- [Diagonal reduction of the Gaussian channel determinant](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/gaussian-channel-diagonal-reduction.md)
-- [Allocated powers are nonnegative](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/power-allocation-nonneg.md)
-- [The channel eigenbasis is orthogonal](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/input-basis-orthogonal.md)
-- [Orthogonal diagonalization of the channel Gram matrix](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/channel-gram-eq-spectral.md)
-- [Determinant ratio for a covariance diagonal in the channel eigenbasis](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/det-ratio-eq-prod-of-orthogonal-diagonal.md)
-- [A channel with zero gains has determinant ratio one](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/det-ratio-eq-one-of-channel-eigenvalues.md)
-- [Existence of the water level](../../../Analysis/convex-analysis-and-variations/water-filling-certificate/exists-water-level-sum-eq.md)
-- [A water level with positive power is positive](../../../Analysis/convex-analysis-and-variations/water-filling-certificate/pos-of-water-level-sum-eq.md)
-- [Total water-filling power](../../../Analysis/convex-analysis-and-variations/water-filling-certificate/sum-water-filling.md)
-- [Water-filling is optimal](../../../Analysis/convex-analysis-and-variations/water-filling-certificate/is-max-on-water-filling.md)
+- [Diagonal reduction of the Gaussian channel determinant](../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/diagonal-reduction-of-gaussian-channel-determina/gaussian-channel-diagonal-reduction.md)
+- [Allocated powers are nonnegative](../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/diagonal-reduction-of-gaussian-channel-determina/power-allocation-nonneg.md)
+- [The channel eigenbasis is orthogonal](../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/diagonal-reduction-of-gaussian-channel-determina/input-basis-orthogonal.md)
+- [Orthogonal diagonalization of the channel Gram matrix](../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/diagonal-reduction-of-gaussian-channel-determina/channel-gram-eq-spectral.md)
+- [Determinant ratio for a covariance diagonal in the channel eigenbasis](../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/diagonal-reduction-of-gaussian-channel-determina/det-ratio-eq-prod-of-orthogonal-diagonal.md)
+- [A channel with zero gains has determinant ratio one](../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/diagonal-reduction-of-gaussian-channel-determina/det-ratio-eq-one-of-channel-eigenvalues.md)
+- [Existence of the water level](../../../Analysis/convex-analysis-and-variations/convex-programs-and-certificates/water-filling-certificate/exists-water-level-sum-eq.md)
+- [A water level with positive power is positive](../../../Analysis/convex-analysis-and-variations/convex-programs-and-certificates/water-filling-certificate/pos-of-water-level-sum-eq.md)
+- [Total water-filling power](../../../Analysis/convex-analysis-and-variations/convex-programs-and-certificates/water-filling-certificate/sum-water-filling.md)
+- [Water-filling is optimal](../../../Analysis/convex-analysis-and-variations/convex-programs-and-certificates/water-filling-certificate/is-max-on-water-filling.md)
 
 ## Expansion
+
+- Prove that every Hermitian $n\times n$ matrix $A$ over $\mathbb R$ or $\mathbb C$ equals $UDU^*$ for a unitary matrix $U$, whose columns are an orthonormal eigenvector basis of $A$, and the real diagonal matrix $D$ of the corresponding eigenvalues (The mathlib Community, 2026, `Matrix.IsHermitian.spectral_theorem`).
 
 The pages above give each step of the proof that these sources follow, in bits and with the gains $\sigma_i$ the eigenvalues of $H^{\mathsf T} R^{-1} H$ in the eigenbasis that the spectral theorem chooses: the converse for every input law under the power constraint, which with the nonnegativity of the determinant ratio's logarithm bounds $C$ by the supremum of $\tfrac12 \log_2 \big(\det(R + HKH^{\mathsf T}) / \det R\big)$; the mutual information and the second moment $\operatorname{tr} K$ of the input $\mathcal{N}(0, K)$, which attain each value of that supremum; the diagonal reduction, which bounds the determinant ratio of $K$ by $\prod_i (1 + \sigma_i p_i)$ for nonnegative powers $p_i$ with the trace of $K$; the equality of the determinant ratio and that product for a covariance diagonal in the eigenbasis; the case $H = 0$; and the existence and positivity of a water level, and the optimality and total power of the water-filling allocation. A good expansion adds pages, on settled sources at exact locators, for what no page states:
 
@@ -56,3 +58,4 @@ No settled source read states the node in this form. El Gamal and Kim state it f
 - Y. Polyanskiy and Y. Wu, *Lecture notes on information theory*, MIT 6.441, Spring 2016, MIT OpenCourseWare, Section 17.3.2, Theorem 17.7, pp. 179–180. <https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/5d8f16adc3385c9ff2975b121bd620e4_MIT6_441S16_course_notes.pdf>
 - Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, Cambridge University Press, 2025, [doi:10.1017/9781108966351](https://doi.org/10.1017/9781108966351), Section 20.4, Theorem 20.14; read in the authors' prepublication copy, p. 402. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
 - S. Boyd and L. Vandenberghe, *Convex Optimization*, Cambridge University Press, 2004, Section 5.5.3, p. 244, and Example 5.2, pp. 245–246; read in the authors' copy. <https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf>
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, [`Mathlib/Analysis/Matrix/Spectrum.lean`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Matrix/Spectrum.lean): `Matrix.IsHermitian.spectral_theorem`.

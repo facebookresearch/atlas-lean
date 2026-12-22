@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/cochain-to-sset/cochain-to-sset-obj.md"}], "id": "af_592221aaf7d2a94b77bac299", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.cochainToSSet_obj"}}]}

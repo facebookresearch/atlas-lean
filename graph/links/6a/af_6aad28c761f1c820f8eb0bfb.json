@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/card-le-of-invariant.md"}], "id": "af_6aad28c761f1c820f8eb0bfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.HasAtMostOrbits.card_le_of_invariant"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/winding-witness/wwit-star-hull-bd-edge-match-of-tail-odd.md"}], "id": "af_fd9ebdf3b9a86906b7b95bae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.wwit_starHull_bdEdgeMatch_of_tailOdd"}}]}

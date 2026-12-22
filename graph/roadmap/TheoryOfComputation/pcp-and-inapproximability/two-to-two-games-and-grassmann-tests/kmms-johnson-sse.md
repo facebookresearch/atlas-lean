@@ -13,7 +13,7 @@ Fourier-analyse the indicator of $S$ in the Johnson scheme eigenspaces; small ex
 ## Proof depends on
 
 - [Equivalence of Grassmann, shortcode and bilinear small-set expansion](shortcode-equivalence.md)
-- [Keevash–Lifshitz–Long–Minzer: hypercontractivity for global functions](../../../Combinatorics/boolean-functions/global-hypercontractivity-and-sharp-thresholds/kllm-global-hypercontractivity.md)
+- [Keevash–Lifshitz–Long–Minzer: hypercontractivity for global functions](../../../Combinatorics/boolean-functions/hypercontractivity-moments-and-gaussian-analysis/global-hypercontractivity-and-sharp-thresholds/kllm-global-hypercontractivity.md)
 
 ## Sources
 

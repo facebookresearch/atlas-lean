@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/tree-ancestor-reverse.md"}], "id": "af_918f6162499f4091cc2ebeba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StronglyConnectedLowlink.treeAncestor_reverse"}}]}

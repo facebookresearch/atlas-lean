@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-logb-power-law.md"}], "id": "af_73c5d92040976fb9e36c73b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarCalculus.hasDerivAt_logb_powerLaw"}}]}

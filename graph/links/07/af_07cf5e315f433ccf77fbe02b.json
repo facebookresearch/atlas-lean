@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/fake-elliptic-curves/is-pullback-via.md"}], "id": "af_07cf5e315f433ccf77fbe02b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CerednikDrinfeld.QM.FakeEllipticCurve.IsPullbackVia"}}]}

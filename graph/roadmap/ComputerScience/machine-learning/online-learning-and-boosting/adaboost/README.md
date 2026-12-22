@@ -38,7 +38,7 @@
 - [PAC learning](../../pac-learning/README.md): boosting was introduced to answer Kearns and
   Valiant's question whether weak learnability, accuracy slightly better than random guessing,
   implies PAC learnability; the training-error bound here is the empirical side of that answer.
-- [Hedge algorithm](../hedge-algorithm/README.md): AdaBoost is Hedge run on the training points, with
+- [Hedge algorithm](../prediction-with-expert-advice/hedge-algorithm/README.md): AdaBoost is Hedge run on the training points, with
   the step size chosen per round.
 - [Boosting and the minimax theorem](../boosting-and-the-minimax-theorem/README.md): why a weak learner
   on every distribution makes the target a weighted majority vote, the object AdaBoost approximates.

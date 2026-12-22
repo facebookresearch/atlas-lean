@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/not-is-stable-dfe.md"}], "id": "af_ffd137bd7ae51e7e316a897b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MultigroupAdaptiveSIS.Params.not_isStableDFE"}}]}

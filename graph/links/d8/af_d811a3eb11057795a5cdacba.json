@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/is-unit-sub-const-of-ne-on-spectrum.md"}], "id": "af_d811a3eb11057795a5cdacba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HolomorphicNearSpectrum.isUnit_sub_const_of_ne_on_spectrum"}}]}

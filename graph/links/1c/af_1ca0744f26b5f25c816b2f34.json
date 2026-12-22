@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/metric-spaces/metric-on-the-orbit-space-of-an-isometric-action/mem-stabilizer-of-smul-eq.md"}], "id": "af_1ca0744f26b5f25c816b2f34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulAction.mem_stabilizer_of_smul_eq"}}]}

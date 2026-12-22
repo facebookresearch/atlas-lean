@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/posted-price-mechanisms-are-bayes-optimal-candid/spm.md"}], "id": "af_52ac25429a400ee6bfbe0774", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.spm"}}]}

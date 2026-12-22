@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/contracts-and-rational-cryptography/additive-combinatorial-contracts/agent-utility-eq-sum.md"}], "id": "af_92140aca76ea5f5445b517b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.AdditiveContracts.Model.agentUtility_eq_sum"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/locally-path-connected/locally-path-connected-space.md"}], "id": "af_3480e10ffd1cee139090cddd", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Topology.RelCWComplex.locallyPathConnectedSpace"}}]}

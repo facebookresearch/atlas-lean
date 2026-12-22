@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-is-ambiguous.md"}], "id": "af_99b04ef306edcc6b80af7913", "object": [{"location": {"declaration": "Cslib.Decidability.exists_not_tm2Decidable_isAmbiguous"}}]}

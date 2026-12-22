@@ -8,8 +8,8 @@ Run a phased elimination algorithm with geometrically growing batches; at the en
 
 ## Depends on
 
-- [Stochastic k-armed bandits: canonical history law](../../../../reinforcement-learning/multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md)
-- [Regret of LinUCB when the confidence sets contain the parameter](../../../../reinforcement-learning/multi-armed-bandits/linear-bandits/regret-of-linucb-on-the-confidence-event.md)
+- [Stochastic k-armed bandits: canonical history law](../../../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md)
+- [Regret of LinUCB when the confidence sets contain the parameter](../../../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/linear-bandits/regret-of-linucb-on-the-confidence-event.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/zero-sum-subset-sums/erdos-moser-distinct-subset-sum-bound.md"}], "id": "af_53c5a681e1ebb7cc8f8b3423", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Finset.erdos_moser_distinct_subset_sum_bound"}}]}

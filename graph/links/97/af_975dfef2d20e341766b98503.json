@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/adaboost/sum-mul-exp-eq.md"}], "id": "af_975dfef2d20e341766b98503", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.AdaBoost.sum_mul_exp_eq"}}]}
