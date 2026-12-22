@@ -51,8 +51,12 @@ direction to the max-margin direction: Theorem 3 of Soudry, Hoffer, Nacson, Guna
 The loss along gradient descent decreases and `∑ ‖∇ (genLoss φ z) (w t)‖² < ∞`, so every sample
 goes to the tail of the loss. A dual certificate of the max-margin problem, together with a
 direction for its degenerate support vectors, gives a shifted remainder
-`r t = w t - (log t / (a γ)) u₀ - w̃ - (2 log log t / a) v` whose squared norm grows by a summable
-amount at each step, so `‖r t‖` is bounded and the claims follow.
+`r t = w t - (log t / (a γ)) u₀ - w̃ - (2 log log t / a) v`. At each step
+`‖r (t + 1)‖² ≤ ‖r t‖² + a t + b t ‖r t‖`, where `a t` is summable and `b t` is a summable term
+plus the telescoping term `(4 ‖v‖ / a) (log log (t + 1) - log log t)`. Summing gives
+`‖r t‖ ≤ C + (4 ‖v‖ / a) log log t`, which yields the `O(log log t)` remainder and the claims.
+When every support vector has positive dual weight, `v = 0`, the telescoping term vanishes and
+`‖r t‖` is bounded.
 
 ## References
 
@@ -1399,8 +1403,9 @@ private theorem rpow_inv_eq_exp {m θ : ℝ} (hm : 0 < m) :
 private theorem sq_add3_le (x y w : ℝ) : (x + y + w) ^ 2 ≤ 3 * (x ^ 2 + y ^ 2 + w ^ 2) := by
   nlinarith [sq_nonneg (x - y), sq_nonneg (y - w), sq_nonneg (x - w)]
 
-/-- One step of the remainder recursion: the squared norm of the remainder grows at most by
-a summable amount plus a summable multiple of the norm. -/
+/-- One step of the remainder recursion: the squared norm of the remainder grows at most by a
+summable amount plus a multiple of the norm. The multiple is a summable term plus the
+telescoping term `(4 ‖v‖ / a) (log log (t + 1) - log log t)`, which vanishes for `v = 0`. -/
 private theorem rem_step (h : IsSmoothTailLoss φ φ' β c a μp μm up um) (z : Fin n → V)
     {η γ θ : ℝ} (hη : 0 < η) (hγ : 0 < γ) {u₀ wt v : V} (hu₀ : ‖u₀‖ = 1)
     (hγdef : γ = margin z u₀) {α : Fin n → ℝ} (hrep : u₀ = -∑ i, α i • z i)
@@ -1577,7 +1582,8 @@ private theorem rem_step (h : IsSmoothTailLoss φ φ' β c a μp μm up um) (z :
   rw [hinner, ea, eb]
   linarith
 
-/-- The summable part of the remainder recursion, summed over a window of steps. -/
+/-- The summable part of the additive term of the remainder recursion, summed over a window of
+steps. -/
 private theorem sum_tail_le {T : ℕ} (hT3 : 3 ≤ T) {θ K M c₃ : ℝ} (hθ : 0 < θ) (hK : 0 ≤ K)
     (hM : 0 ≤ M) (hc₃ : 0 ≤ c₃) (g : ℕ → ℝ) (hg0 : ∀ j, 0 ≤ g j)
     (hg : Summable fun j : ℕ => g (T + j)) (k : ℕ) :
