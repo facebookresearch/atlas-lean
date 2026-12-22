@@ -16,6 +16,7 @@ public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissecti
 public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductCubePDissection
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMulAddFiveModThree
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVSixMulAddFiveEqSumRegular
+public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaSigmaCongruencesModTwo
 
 /-!
 # Coefficients of the mock theta functions `v(q)`, `σ(q)`, `λ(q)`
@@ -37,6 +38,9 @@ identities between them are stated with denominators cleared. The paper's restri
 partition functions `b_k^r(n)` and `p̄_r(n)` are, by its equations (7) and (8), the
 coefficients of `(f_k / f_1)^r` and `(f_2 / f_1^2)^r`, and are written that way. A
 congruence `F ≡ G (mod M)` of power series is stated coefficientwise.
+
+Proved targets (`mockThetaSigma_congruences_mod_two`) are re-exported via the module
+header above.
 -/
 
 open PowerSeries
@@ -108,36 +112,6 @@ Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 5 (`integers-2025-A72
 public theorem_wanted mockThetaSigma_odd_generatingFunction :
     𝔣 1 ^ 2 * 𝔣 3 * PowerSeries.mk (fun n => coeff (2 * n + 1) mockThetaSigma) =
       𝔣 2 ^ 2 * 𝔣 6 ^ 2
-
-/-- **Congruences modulo 2 for the mock theta function $\sigma$.** Write
-$\sigma(q) = \sum_{n \ge 0} P_\sigma(n) q^n$ for the sixth-order mock theta function $\sigma$ and
-let $f_k = \prod_{m \ge 1} (1 - q^{km})$. Let $p \ge 5$ be a prime with Legendre symbol
-$\left(\frac{-2}{p}\right) = -1$ and let $\alpha \ge 0$ be an integer. Then, coefficientwise,
-$$
-f_3 \sum_{n \ge 0} P_\sigma\Bigl(2 p^{2\alpha} n + \frac{11 p^{2\alpha} + 1}{12}\Bigr) q^n
-\equiv f_2 f_6^2 \pmod 2,
-$$
-and for all integers $n \ge 0$ and all integers $j$ with $1 \le j \le p - 1$,
-$$
-P_\sigma\Bigl(2 p^{2\alpha+2} n + 2 p^{2\alpha+1} j + \frac{11 p^{2\alpha+2} + 1}{12}\Bigr)
-\equiv 0 \pmod 2.
-$$
-
-Since $f_2 f_6^2 / f_3 = f_2 \psi(q^3)$ with $\psi(q) = \sum_{n \ge 0} q^{n(n+1)/2}$, the first
-congruence says that the series of $P_\sigma(2 p^{2\alpha} n + (11 p^{2\alpha} + 1)/12)$ is
-congruent to $f_2 \psi(q^3)$ modulo $2$. The division by $12$ is exact since
-$p^2 \equiv 1 \pmod{24}$.
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 6 (`integers-2025-A72-thm-6`). -/
-public theorem_wanted mockThetaSigma_congruences_mod_two (p α : ℕ) [Fact p.Prime] (hp : 5 ≤ p)
-    (hleg : legendreSym p (-2) = -1) :
-    (∀ i, coeff i (𝔣 3 * PowerSeries.mk (fun n =>
-        coeff (2 * p ^ (2 * α) * n + (11 * p ^ (2 * α) + 1) / 12) mockThetaSigma)) ≡
-      coeff i (𝔣 2 * 𝔣 6 ^ 2) [ZMOD 2]) ∧
-    ∀ j n, 1 ≤ j → j ≤ p - 1 →
-      coeff (2 * p ^ (2 * α + 2) * n + 2 * p ^ (2 * α + 1) * j +
-        (11 * p ^ (2 * α + 2) + 1) / 12) mockThetaSigma ≡ 0 [ZMOD 2]
 
 /-- **Sum formula for the odd-indexed coefficients of $\sigma(q)$.** Let $P_\sigma(n)$ be the
 coefficient of $q^n$ in the sixth-order mock theta function $\sigma(q)$, for $k \ge 1$ let
