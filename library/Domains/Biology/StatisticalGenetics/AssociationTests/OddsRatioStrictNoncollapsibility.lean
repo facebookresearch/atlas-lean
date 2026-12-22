@@ -49,7 +49,7 @@ private theorem tilt_lt_one {ψ x : ℝ} (hψ : 0 < ψ) (hx0 : 0 < x) (hx1 : x <
 
 private theorem odds_tilt {ψ x : ℝ} (hψ : 0 < ψ) (hx0 : 0 < x) (hx1 : x < 1) :
     O (tilt ψ x) = ψ * O x := by
-  apply (odds_eq_iff (tilt_lt_one hψ hx0 hx1).ne).mpr
+  apply (div_eq_iff (sub_ne_zero.mpr (tilt_lt_one hψ hx0 hx1).ne.symm)).mpr
   unfold tilt odds
   field_simp [(tilt_den_pos hψ hx0 hx1).ne', (sub_pos.mpr hx1).ne']
   ring

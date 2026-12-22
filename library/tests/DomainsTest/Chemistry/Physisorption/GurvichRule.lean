@@ -48,7 +48,7 @@ private theorem common_liquid_ratio_example :
 -- 28 g/mol at 4/5 g/cm³ gives 35 cm³/mol; the mass uptake is 0.56 g.
 private theorem density_conversion_example :
     gurvichPoreVolume (1 / 50) (28 / (4 / 5)) = 7 / 10 := by
-  rw [gurvichPoreVolume_from_density]
+  rw [gurvichPoreVolume, ← mul_div_assoc]
   norm_num
 
 -- Both compression and expansion by 7 cm³/mol deviate by 20% of the bulk estimate.
