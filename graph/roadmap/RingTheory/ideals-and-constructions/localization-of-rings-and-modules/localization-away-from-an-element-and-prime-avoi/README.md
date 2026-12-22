@@ -9,3 +9,4 @@
 ## Local properties on a cover
 
 - [Unit-additivity on principal opens](unit-additivity-on-principal-opens/README.md)
+- [Prime avoidance via the localized spectrum](prime-avoidance-via-the-localized-spectrum/README.md)
