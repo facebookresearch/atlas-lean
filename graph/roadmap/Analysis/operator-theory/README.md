@@ -11,6 +11,7 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Integral, multiplication and diagonal operators](integral-and-multiplication/README.md)
 - [Eigenvalue inequalities and perturbation](eigenvalue-inequalities/README.md)
 - [Strongly continuous contraction semigroups, generators and cores](strongly-continuous-contraction-semigroups.md)
+- [Spectral type of a paired coefficient measure](spectral-type-of-a-paired-coefficient-measure.md)
 - [Range criterion for a core of a semigroup generator](core-criterion-for-semigroup-generators.md)
 - [Invariant subspace criterion for generator cores](invariant-subspace-criterion-for-semigroup-cores.md)
 - [Linear combinations of relatively bounded perturbations](linear-combinations-of-relatively-bounded-perturbations.md)
