@@ -114,7 +114,7 @@ does not include `library/`: `MathlibExt.Topology.Foo` is the file
 | [`library/tests/PhyslibExtTest/`](library/tests/PhyslibExtTest/README.md) | Tests and diagnostics for `PhyslibExt` |
 | [`library/Domains/`](library/Domains/README.md) | Proved domain models: [biology](library/Domains/Biology/), [economics and finance](library/Domains/Economics/), [operations research](library/Domains/OperationsResearch/), [materials science](library/Domains/MaterialsScience/), [chemistry](library/Domains/Chemistry/), [transport](library/Domains/Transport/), and [urban planning](library/Domains/Urban/) |
 | [`library/tests/DomainsTest/`](library/tests/DomainsTest/README.md) | Tests and diagnostics for domain models |
-| [`library/WantedExt/`](library/WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
+| [`library/WantedExt/`](library/WantedExt/README.md) | States targets without proving or assuming them: known results awaiting Lean proofs and open problems |
 
 To use Atlas-Lean from your own Lean project, see [Using Atlas-Lean](docs/using-atlas-lean.md).
 
