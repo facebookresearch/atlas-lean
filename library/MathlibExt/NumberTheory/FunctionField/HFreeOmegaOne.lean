@@ -16,7 +16,7 @@ import Mathlib.NumberTheory.ZetaValues
 import Mathlib.RingTheory.PowerSeries.Expand
 
 /-!
-# The second moment of the number of simple prime factors of power-free polynomials
+# The first two moments of the number of simple prime factors of power-free polynomials
 
 For a monic polynomial `f` over a finite field with `q` elements, `ω₁ f` counts the monic
 irreducible `P` that divide `f` exactly once. The proof works with real power series in the degree.
@@ -25,10 +25,11 @@ irreducible `P` that divide `f` exactly once. The proof works with real power se
   series of the `h`-free ones is `G = (1 - q X ^ h) / (1 - q X)`.
 * Those with `P` of multiplicity one have the series `c (X ^ deg P) * G`, where
   `c = X / (1 + X + ⋯ + X ^ (h - 1))`; a second prime contributes a second such factor. Hence the
-  sum of `ω₁ ^ 2` over degree `n` is the coefficient of `X ^ n` in `(L ^ 2 - M + L) * G`, where `L`
-  and `M` are the sums of `c (X ^ deg P)` and of `c (X ^ deg P) ^ 2` over all primes `P`.
-* The average over degree `n` is therefore a partial sum of `L ^ 2 - M + L` at `X = 1 / q`, up to a
-  fixed multiple of its last `h` terms.
+  sums of `ω₁` and `ω₁ ^ 2` over degree `n` are the coefficients of `X ^ n` in `L * G` and in
+  `(L ^ 2 - M + L) * G`, where `L` and `M` are the sums of `c (X ^ deg P)` and of
+  `c (X ^ deg P) ^ 2` over all primes `P`.
+* The averages over degree `n` are therefore partial sums of `L` and of `L ^ 2 - M + L` at
+  `X = 1 / q`, up to a fixed multiple of their last `h` terms.
 * Gauss's formula `∑ d ∣ m, d * π d = q ^ m` for the number `π d` of primes of degree `d` gives `L`
   the coefficients `1 / m`, up to absolutely summable errors, at `X = 1 / q`. Their partial sums
   give `log n` and the constants, and the identity
@@ -404,6 +405,19 @@ private theorem card_eq_coeff (R : F[X] → Prop) [DecidablePred R] (n : ℕ) :
   ext f
   simp only [Finset.mem_filter, and_assoc]
 
+/-- The sum of `ω₁` over the `h`-free polynomials of degree `n`, one prime at a time. -/
+private theorem sum_omega (hh : 2 ≤ h) (n : ℕ) :
+    ∑ f ∈ (fixedDegreeMonic F n).filter (· ∈ hFree F h), (omegaMult F 1 f : ℝ) =
+      PowerSeries.coeff n ((∑ P ∈ primesUpTo F n, dilate P.natDegree (localOne h)) *
+        gen F h fun _ => True) := by
+  rw [Finset.sum_congr rfl fun f hf => omegaMult_eq
+    (mem_fixedDegreeMonic.mp (Finset.mem_filter.mp hf).1).1
+    (mem_fixedDegreeMonic.mp (Finset.mem_filter.mp hf).1).2, Finset.sum_comm, Finset.sum_mul,
+    map_sum]
+  refine Finset.sum_congr rfl fun P hP => ?_
+  rw [card_eq_coeff, ← gen_one hh (mem_primesUpTo.mp hP).1 fun _ _ _ => Iff.rfl]
+  simp only [true_and]
+
 /-- Expand the square of `ω₁` over pairs of primes; the diagonal pairs give the last two sums. -/
 private theorem sum_omega_sq (hh : 2 ≤ h) (n : ℕ) :
     ∑ f ∈ (fixedDegreeMonic F n).filter (· ∈ hFree F h), (omegaMult F 1 f : ℝ) ^ 2 =
@@ -499,6 +513,13 @@ private theorem coeff_mul_congr {a b c e : PowerSeries ℝ}
 
 private theorem coeff_zero_localOne (h : ℕ) : PowerSeries.coeff 0 (localOne h) = 0 := by
   rcases h with _ | h <;> simp [localOne, coeffOne]
+
+private theorem moment_one (hh : 2 ≤ h) (n : ℕ) :
+    ∑ f ∈ (fixedDegreeMonic F n).filter (· ∈ hFree F h), (omegaMult F 1 f : ℝ) =
+      PowerSeries.coeff n (conv F (localOne h) * gen F h fun _ => True) := by
+  rw [sum_omega hh]
+  exact coeff_mul_congr (fun m hm => coeff_sum_dilate (coeff_zero_localOne h) hm) (fun _ _ => rfl)
+    n le_rfl
 
 private theorem moment_two (hh : 2 ≤ h) (n : ℕ) :
     ∑ f ∈ (fixedDegreeMonic F n).filter (· ∈ hFree F h), (omegaMult F 1 f : ℝ) ^ 2 =
@@ -1218,6 +1239,20 @@ private theorem log_shift (hn : 2 * h ≤ n) (hh : 0 < h) :
     _ ≤ h * (2 / ((m : ℝ) + h)) := by gcongr
     _ = _ := by ring
 
+/-- The first moment, with the error `O(1 / n)`. -/
+private theorem mean_bound (F : Type*) [Field F] [Fintype F] (hh : 2 ≤ h) :
+    ∃ C : ℝ, ∀ n, 2 * h ≤ n → |hFreeMoment F h 1 1 n -
+      (Real.log n + (functionFieldMertensConstant F - hFreeOmegaOneSum F h))| ≤ C * (1 / n) := by
+  obtain ⟨K, hK⟩ := partialSum_one F hh
+  have hK0 : 0 ≤ K := by simpa using (abs_nonneg _).trans (hK 1 one_pos)
+  simp only [moment_eq, pow_one, moment_one hh]
+  refine transfer F hh (Φ := fun n => Real.log n + _) (r := fun n => 1 / n) (K' := 2 * h) hK0
+    (fun n hn => (hK n hn).trans_eq (by ring)) (fun n hn => ?_) fun n hn => ?_
+  · obtain ⟨-, hl1, hl2, -⟩ := log_shift hn (by omega)
+    rw [add_sub_add_right_eq_sub, abs_of_nonneg (sub_nonneg.mpr hl1)]
+    exact hl2.trans_eq (by ring)
+  · exact (log_shift hn (by omega)).2.2.2.trans_eq (by ring)
+
 /-- The second moment, with the error `O(log n / n)` and the constants in terms of
 `t = log n + B₁ - T_h`. -/
 private theorem secondMoment_bound (F : Type*) [Field F] [Fintype F] (hh : 2 ≤ h) :
@@ -1314,6 +1349,29 @@ private theorem isBigO_rpow {g : ℕ → ℝ} {C ε : ℝ} (hε : 0 < ε)
 end HFreeOmegaOne
 
 open HFreeOmegaOne
+
+/-- **Mean of $\omega_1$ over $h$-free polynomials.** Let $F$ be a finite field with $q$ elements
+and let $h \ge 2$. Let $\omega_1(f)$ be the number of monic irreducible $P$ dividing $f$ exactly
+once, write $|P| = q^{\deg P}$, and let $B_1 = \gamma + \sum_P (\log(1 - 1/|P|) + 1/|P|)$ be the
+function field Mertens constant, with $\gamma$ the Euler–Mascheroni constant, and let
+$T_h = \sum_P (|P|^{h-1} - 1)/(|P|(|P|^h - 1))$, both sums over monic irreducible $P$. Then the
+mean of $\omega_1$ over the $h$-free monic polynomials of degree $n$ over $F$ is
+$\log n + B_1 - T_h + O(1/n)$ as $n \to \infty$.
+
+Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
+h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
+Theorem 1, Equation (4) (`integers-2025-A9-thm-1`). -/
+public theorem omegaOne_hFree_mean_asymptotic
+    (F : Type*) [Field F] [Fintype F] [DecidableEq F] (h : ℕ) (hh : 2 ≤ h) :
+    (fun n : ℕ => hFreeMoment F h 1 1 n -
+        (Real.log n + (functionFieldMertensConstant F - hFreeOmegaOneSum F h)))
+      =O[atTop] (fun n : ℕ => 1 / (n : ℝ)) := by
+  obtain rfl : ‹DecidableEq F› = fun a b => Classical.propDecidable (a = b) := Subsingleton.elim _ _
+  obtain ⟨C, hC⟩ := mean_bound F hh
+  refine Asymptotics.IsBigO.of_bound C ?_
+  filter_upwards [eventually_ge_atTop (2 * h)] with n hn
+  rw [Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / n)]
+  exact hC n hn
 
 /-- **Second moment of $\omega_1$ over $h$-free polynomials.** Let $F$ be a finite field with $q$
 elements, let $h \ge 2$ and let $\varepsilon > 0$. Let $\omega_1(f)$ be the number of monic

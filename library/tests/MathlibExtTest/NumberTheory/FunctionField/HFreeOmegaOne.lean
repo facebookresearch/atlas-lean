@@ -35,6 +35,16 @@ example (F : Type*) [Field F] [Fintype F] (h : ℕ) (hh : 2 ≤ h) : hFreeMoment
     rw [(key f (Finset.mem_filter.mp hf).1).2]]
   simp [hne]
 
+-- The mean grows without bound.
+example (F : Type*) [Field F] [Fintype F] [DecidableEq F] (h : ℕ) (hh : 2 ≤ h) :
+    Tendsto (fun n : ℕ => hFreeMoment F h 1 1 n) atTop atTop := by
+  have h0 := (omegaOne_hFree_mean_asymptotic F h hh).trans_tendsto
+    tendsto_one_div_atTop_nhds_zero_nat
+  have h1 := tendsto_atTop_add_const_right atTop
+    (functionFieldMertensConstant F - hFreeOmegaOneSum F h)
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+  simpa using h0.add_atTop h1
+
 -- The smallest field and cut-off, with a decaying error.
 example : (fun n : ℕ => hFreeMoment (ZMod 2) 2 1 2 n -
     (Real.log n ^ 2 +
