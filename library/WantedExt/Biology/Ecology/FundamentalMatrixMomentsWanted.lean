@@ -50,26 +50,13 @@ public import MathlibExt.Analysis.SpectralRadiusSummableReal
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
 public import Domains.Biology.Ecology.LifeCyclePathWeight
 public import Domains.Biology.Ecology.FundamentalMatrixMomentsLongMeanLongevityMean
+public import Domains.Biology.Ecology.FundamentalMatrixMomentsOccVarMatrixOccupancyVariance
 
 @[expose] public section
 
 namespace WantedExt.Biology.Ecology.FundamentalMatrixMomentsWanted
 
 open scoped Topology
-
-/-- **Occupancy count along a path.** `occCount j l i` is the number of time steps the path
-`l` from the starting stage `j` spends in stage `i`: the count of `i` in `j :: l` (the
-states at times `0, …, k - 1` for a path of length `k - 1`, absorbed at time `k`). -/
-def occCount {S : Type*} [Fintype S] [DecidableEq S] (j : S) (l : List S) (i : S) : ℕ :=
-  (j :: l).count i
-
-/-- **Occupancy variance matrix** `V = (2 N_dg - I) N - N ⊙ N` (Jenouvrier et al. 2018,
-Eq. (5)): `N_dg` is the diagonal matrix with the diagonal of the fundamental matrix `N`, and
-`⊙` (`Matrix.hadamard`) is the elementwise product. -/
-noncomputable def occVarMatrix {S : Type*} [Fintype S] [DecidableEq S]
-    (U : Matrix S S ℝ) : Matrix S S ℝ :=
-  let N := fundamentalMatrix U
-  (((2 : ℝ) • Matrix.diagonal (Matrix.diag N) - 1) * N) - Matrix.hadamard N N
 
 /-- **Longevity variance vector** `V(ηᵀ) = 1ᵀ N (2N - I) - η̄ᵀ ⊙ η̄ᵀ` (Jenouvrier et al.
 2018, Eq. (7)): the row vector `1ᵀ N (2N - I)` minus the pointwise square of the mean
@@ -98,26 +85,6 @@ public theorem_wanted fundamentalMatrix_occupancy_mean {S : Type*} [Fintype S] [
     (hUsub : ∀ j, ∑ i, U i j ≤ 1)
     (hρ : spectralRadius ℂ (U.map (algebraMap ℝ ℂ)) < 1) :
     ∀ i j, (∑' l : List S, pathWeight U j l * (occCount j l i : ℝ)) = fundamentalMatrix U i j
-
-/-- **Variances of the occupancy times.** Let `U` be the transient matrix of a life cycle with
-finitely many living stages `S`: entries nonnegative with column sums at most `1` (the death
-probabilities `1 - ∑ i, U i j` are nonnegative) and spectral radius below `1`, and weigh each path
-`l` from stage `j` by `pathWeight U j l`. Then the variance of the number of time steps that an
-individual starting in stage `j` spends in stage `i` is the entry `V i j` of
-`V = (2 N_dg - I) N - N ⊙ N`.
-
-Source: S. Jenouvrier, L. M. Aubry, C. Barbraud, H. Weimerskirch and H. Caswell,
-"Interacting effects of unobserved heterogeneity and individual stochasticity in the life
-history of the southern fulmar", Journal of Animal Ecology (2018), Section 3.4.1,
-"Longevity and stage occupancy", Eq. (5), doi:10.1111/1365-2656.12752, crediting H. Caswell (2001,
-2006, 2009). -/
-public theorem_wanted occVarMatrix_occupancy_variance {S : Type*} [Fintype S] [DecidableEq S]
-    (U : Matrix S S ℝ)
-    (hU0 : ∀ i j, 0 ≤ U i j)
-    (hUsub : ∀ j, ∑ i, U i j ≤ 1)
-    (hρ : spectralRadius ℂ (U.map (algebraMap ℝ ℂ)) < 1) :
-    ∀ i j, (∑' l : List S, pathWeight U j l * (occCount j l i : ℝ) ^ 2) -
-        (∑' l : List S, pathWeight U j l * (occCount j l i : ℝ)) ^ 2 = occVarMatrix U i j
 
 /-- **Variance of longevity.** Let `U` be the transient matrix of a life cycle with finitely many
 living stages `S`: entries nonnegative with column sums at most `1` (the death probabilities
