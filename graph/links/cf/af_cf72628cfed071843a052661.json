@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/fair-division-frontiers/efx-allocations-charity-and-counterexamples/envies-pool.md"}], "id": "af_cf72628cfed071843a052661", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.PartialEFXAllocation.EnviesPool"}}]}

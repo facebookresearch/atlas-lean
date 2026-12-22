@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/finite-unitary-quantum-circuits/rename.md"}], "id": "af_ea2e9bc69260b53eda7fafc9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.UnitaryCircuit.rename"}}]}

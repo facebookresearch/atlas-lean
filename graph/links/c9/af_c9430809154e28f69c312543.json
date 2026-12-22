@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/std-simplex-radial-boundary/exists-rad-min-eq.md"}], "id": "af_c9430809154e28f69c312543", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StdSimplexRadialBoundary.exists_radMin_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/free-monoids-and-words/mem-cuts.md"}], "id": "af_c366dfb79e41c46aeef59c19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreeMonoid.mem_cuts"}}]}

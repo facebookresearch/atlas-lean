@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/mass-spectrometry-and-isotope-patterns/mass-number.md"}], "id": "af_0a1fe5c6f68aa67c77a8d6d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Spectrometry.Element.massNumber"}}]}

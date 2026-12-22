@@ -16,7 +16,7 @@ Reflexivity, symmetry and transitivity make the quotient relation an equivalence
 
 ## Proof depends on
 
-- [Induction on the size of a finite term, for the evaluation formula](../../../Order/ordered-sets/well-founded-induction.md)
+- [Induction on the size of a finite term, for the evaluation formula](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md)
 
 ## Sources
 

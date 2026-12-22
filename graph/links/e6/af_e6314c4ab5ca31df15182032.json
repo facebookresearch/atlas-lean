@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/minimum-uncovering-branching/min-conflict-free-split-rows.md"}], "id": "af_e6314c4ab5ca31df15182032", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.minConflictFreeSplitRows"}}]}

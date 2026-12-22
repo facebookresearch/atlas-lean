@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/enriched-representations/whole-representation-free-comparison/genuine-counit.md"}], "id": "af_4455abae513f897982a9577b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.WholeRepresentation.FreeEvaluation.genuine_counit"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/cardinality/exists-of-section-elements-surjection.md"}], "id": "af_ca9e5c3eb36655fee3709872", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Subfunctor.exists_ofSection_elements_surjection"}}]}

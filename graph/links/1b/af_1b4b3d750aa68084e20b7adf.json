@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-03/common-overlay-to-cycle-integral.md"}], "id": "af_1b4b3d750aa68084e20b7adf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.commonOverlay_toCycle_integral"}}]}

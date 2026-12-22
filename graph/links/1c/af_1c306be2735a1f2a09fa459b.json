@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/open-addressing/lookup-is-some-of-stored.md"}], "id": "af_1c306be2735a1f2a09fa459b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OpenAddressing.lookup_isSome_of_stored"}}]}

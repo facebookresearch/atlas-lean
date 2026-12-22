@@ -17,13 +17,13 @@ $Q(x, x) \mathrel{:-} E(x)$ and $Q(x, y) \mathrel{:-} S(x, y)$ it is $(E(x) \wed
 ## Depends on
 
 - [Datalog programs and the immediate consequence operator](../datalog-programs-and-the-immediate-consequence-operator.md)
-- [Answers of a conjunctive query](../../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Answers of a conjunctive query](../../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
 
 ## Proof depends on
 
 - [A Datalog program has a minimum model containing its input](../fixpoint-semantics/a-datalog-program-has-a-minimum-model-containing-its-input.md)
 - [Least model equals least fixpoint for Datalog](../least-model-equals-least-fixpoint-for-datalog.md)
-- [Conjunctive queries are monotone](../../conjunctive-queries/conjunctive-queries-are-monotone.md)
+- [Conjunctive queries are monotone](../../conjunctive-queries-and-join-processing/conjunctive-queries/conjunctive-queries-are-monotone.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/functoriality-of-finite-matrix-projection-classe/c-star-matrix-map-conj-transpose.md"}], "id": "af_ce843e52c2aedbfb0228a537", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.cStarMatrix_map_conjTranspose"}}]}
