@@ -18,16 +18,16 @@ $$
 - [Borel σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Lower Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Principal argument](../../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-argument.md)
+- [Principal argument](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/principal-argument.md)
 
 ## Proof depends on
 
-- [Principal logarithm](../../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-logarithm.md)
+- [Principal logarithm](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/principal-logarithm.md)
 - [Real-line representing data of a Herglotz–Nevanlinna function](../imaginary-axis-growth-and-representing-measures/representing-data-on-the-real-line.md)
 - [Imaginary-axis mass identity](../imaginary-axis-growth-and-representing-measures/imaginary-axis-mass-identity.md)
 - [Removing the compensator for a finite representing measure](../imaginary-axis-growth-and-representing-measures/finite-measure-form-and-real-constant.md)
 - [Recovering the total mass on the imaginary axis](../imaginary-axis-growth-and-representing-measures/recovering-total-mass-on-the-imaginary-axis.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Monotone convergence theorem](../../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md)
 
 ## Expansion
