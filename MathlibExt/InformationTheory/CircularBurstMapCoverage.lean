@@ -48,8 +48,7 @@ private lemma clustered (w : ℕ) (hw : 0 < w) (g : List ℕ) (hg : ∀ n ∈ g,
 On a circle of $N$ positions use $M$ distinct code letters. Forward noise is uniform on
 $0,\ldots,w-1$, with $1\le w$. In each gap a received position is reachable if and
 only if its offset from the preceding letter is less than $w$. The maximum possible count of
-covered positions is $\min(N,Mw)$ and the minimum is $\min(N,M+w-1)$. Balanced gaps attain
-the maximum.
+covered positions is $\min(N,Mw)$ and the minimum is $\min(N,M+w-1)$.
 
 Source: the circular forward-noise coverage extrema and all maximizing gap criteria are proved
 here. -/
