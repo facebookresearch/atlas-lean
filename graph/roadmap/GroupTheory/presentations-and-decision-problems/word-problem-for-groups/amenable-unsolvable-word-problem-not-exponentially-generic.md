@@ -8,18 +8,33 @@ The source poses as an open problem the construction of a finitely presented gro
 
 ## Depends on
 
+- [Word](word.md), for words in signed generators.
 - [Solvable word problem](word-problem-solvable.md)
 - [Group](../../group-basics/group.md)
+- [Finitely presented group](../finite-generation-and-presentation/finitely-presented-group.md)
 - [Amenable group (Følner condition)](../../../Geometry/geometric-group-theory/amenable-groups/is-amenable.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-None.
+- [Exists computable word translation](exists-computable-word-translation.md), for value-preserving changes of generators.
+- [Primitive recursiveness of free-group word reduction](primrec-free-group-reduce.md)
+- [Existential projection preserves recursive enumerability](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/exists.md)
+- [Recursively enumerable predicates are closed under conjunction](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/and-2.md)
+- [Selection for r.e. relations](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/exists-partrec-choose.md)
+- [A finitely generated group admits a left-invariant mean if and only if it satisfies the Følner condition](../../../Geometry/geometric-group-theory/amenable-groups/invariant-means/invariant-means-and-the-folner-condition.md)
+- [Kesten's spectral radius criterion for amenability](../../../Geometry/geometric-group-theory/amenable-groups/analytic-tests/kesten-spectral-radius-criterion-for-amenability.md), for the root limsup of even-time return probabilities of the uniform walk on a finite symmetric generating set.
 
 ## Expansion
 
-Suppose a partial algorithm $\mathcal{A}$ halts with an answer ($w = 1$ or $w \ne 1$) on every word of an exponentially generic set $D$. Run $\mathcal{A}$ on all products $w v$ with $v$ enumerated among the words trivial in $G$ (possible since $G$ is finitely presented); if for every $w$ some $w v$ gets such an answer, the word problem is solvable. Otherwise some $w$ has $w v \notin D$ for every trivial $v$, so $W_n \setminus D$ contains $w V_{n - |w|}$, where $V_k$ is the set of trivial words of length $k$. Amenability gives $(|V_k| / |W_k|)^{1/k} \to 1$ along even $k$ (Kesten, Grigorchuk), which contradicts the exponential decay of $|W_n \setminus D| / |W_n|$. A good expansion links a page for the Kesten–Grigorchuk cogrowth criterion for amenability. Finitely presented amenable groups with unsolvable word problem exist (Kharlampovich's solvable groups).
+- **Recognition of identity words.** For a finitely presented group, the words representing $1$ form a recursively enumerable set over every finite generating set.
+- **Solvability from trivial suffixes.** Suppose the words representing $1$ are recursively enumerable and $\mathcal{A}$ is a partial algorithm for the word problem. If for every $w \in W$ there is a word $v$ representing $1$ such that $\mathcal{A}$ answers yes or no on the concatenation $wv$, then the word problem is solvable.
+- **Kesten–Grigorchuk cogrowth for signed words.** For an amenable group with a nonempty finite generating set, let $V_k$ be the words of length exactly $k$ representing $1$. Then $(|V_k|/|W_k|)^{1/k} \to 1$ along even $k$, counting distinct signed letters separately even when they represent the same group element.
+
+## Background
+
+- [A finitely presented group with a non-trivial law and unsolvable word problem](exists-finitely-presented-law-unsolvable-2.md), for Kharlampovich's solvable example.
+- [Virtually solvable groups admit left-invariant means](../../../Geometry/geometric-group-theory/amenable-groups/invariant-means/virtually-solvable-groups-admit-invariant-means.md)
 
 ## Sources
 
