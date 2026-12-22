@@ -18,7 +18,8 @@ On a splitting space the classes are elementary symmetric polynomials in the fir
 
 - [Complex orientation](complex-orientation.md)
 - [Homotopy ring spectra](../stable-homotopy-theory/homotopy-ring-spectra.md)
-- [Projective bundle theorem](projective-bundle-theorem.md)
+- [Projective bundle formula in complex oriented cohomology](projective-bundles-and-leray-hirsch/projective-freeness-in-complex-oriented-cohomology.md)
+- [Splitting principle on the complete flag bundle](projective-bundles-and-leray-hirsch/flag-bundle-splitting-principle.md)
 
 ## Sources
 
