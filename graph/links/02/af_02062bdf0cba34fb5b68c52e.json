@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/finite-entropy-tilt-identity.md"}], "id": "af_02062bdf0cba34fb5b68c52e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Complexity.finite_entropy_tilt_identity"}}]}

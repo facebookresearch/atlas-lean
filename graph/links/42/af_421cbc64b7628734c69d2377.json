@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/center-zero.md"}], "id": "af_421cbc64b7628734c69d2377", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.SevenColorTiling.center_zero"}}]}

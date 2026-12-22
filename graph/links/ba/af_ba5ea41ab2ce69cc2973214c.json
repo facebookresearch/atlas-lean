@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/subtree-collapse-in-rooted-tree-orders/ker-le-ker-of-le.md"}], "id": "af_ba5ea41ab2ce69cc2973214c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SubtreeCollapse.ker_le_ker_of_le"}}]}

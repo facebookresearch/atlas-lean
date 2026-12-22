@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/plug-flow-reactor/pfr-outlet-a.md"}], "id": "af_49a28dab1908cc0d2f204196", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.AutocatalyticReactorComparison.pfrOutletA"}}]}

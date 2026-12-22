@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/arrangements-and-duality/intersection-iff-dual-eq-span.md"}], "id": "af_7691dd6fbfa5002c03512f90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.PointLineDuality.intersection_iff_dual_eq_span"}}]}

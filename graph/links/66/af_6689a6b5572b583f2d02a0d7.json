@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/solid-angles/wedges/measurable-set-hull-pair.md"}], "id": "af_6689a6b5572b583f2d02a0d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.measurableSet_hull_pair"}}]}

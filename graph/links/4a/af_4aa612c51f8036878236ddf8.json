@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/discrepancy-theory/discrepancy-of-two-colourings-of-pairs/theta-growth.md"}], "id": "af_4aa612c51f8036878236ddf8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem1028Wanted.thetaGrowth"}}]}

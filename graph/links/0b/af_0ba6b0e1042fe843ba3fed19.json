@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/bitonic-sorter/bitonic-sorter.md"}], "id": "af_0ba6b0e1042fe843ba3fed19", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.Bitonic.bitonicSorter"}}]}

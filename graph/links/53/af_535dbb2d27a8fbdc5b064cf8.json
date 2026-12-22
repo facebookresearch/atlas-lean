@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/ignorability-of-the-missingness-mechanism-for-li/likelihood-factorization.md"}], "id": "af_535dbb2d27a8fbdc5b064cf8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.likelihood_factorization"}}]}

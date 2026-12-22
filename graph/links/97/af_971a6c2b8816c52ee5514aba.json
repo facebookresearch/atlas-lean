@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/bounded-symbolic-execution-for-imp/cut.md"}], "id": "af_971a6c2b8816c52ee5514aba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.Symbolic.Leaf.cut?"}}]}

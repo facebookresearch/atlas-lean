@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/indexed-cyk-primitives/splits-ret.md"}], "id": "af_aea3af5641d1c2e6f38967df", "object": [{"location": {"declaration": "Cslib.Language.CYKIndexed.splits_ret"}}]}

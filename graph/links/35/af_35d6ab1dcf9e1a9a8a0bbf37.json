@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/four-point-condition.md"}], "id": "af_35d6ab1dcf9e1a9a8a0bbf37", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.Splits.IsUltrametric.fourPointCondition"}}]}

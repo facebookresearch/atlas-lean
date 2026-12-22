@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/projective-resolution/exists-finite-free-cover.md"}], "id": "af_a3de77d07db3d1c56a618652", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FGModuleCat.exists_finiteFree_cover"}}]}

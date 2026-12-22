@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/outcomes-best-responses-and-welfare/is-best-response-iff-is-outcome-best-res.md"}], "id": "af_cf86b6945001bd5b5f1e20fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Preference.isBestResponse_iff_isOutcomeBestResponse"}}]}

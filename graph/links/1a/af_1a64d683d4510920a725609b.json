@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/seidel-switching-and-two-graphs/seidel-two-graph-equiv.md"}], "id": "af_1a64d683d4510920a725609b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.seidelTwoGraphEquiv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/excision/interiors-cover-compl-of-closure-subset.md"}], "id": "af_dde187034ae94f45d369a2d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopPair.interiorsCover_compl_of_closure_subset_interior"}}]}

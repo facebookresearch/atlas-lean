@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/kinetic-energy-and-power-of-a-force/inverse-square-work.md"}], "id": "af_ce40560922334e2055a85837", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.PowerPorts.inverseSquare_work"}}]}

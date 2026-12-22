@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-wronskians/polynomial-wronskian.md"}], "id": "af_18821edee8bc3ebe7ea0de94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.polynomialWronskian"}}]}

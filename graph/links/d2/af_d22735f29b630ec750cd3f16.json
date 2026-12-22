@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/proartinian-algebras-and-deformations/proartinian-cat/continuous-iff-is-open-ker.md"}], "id": "af_d22735f29b630ec750cd3f16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MonoidHom.continuous_iff_isOpen_ker"}}]}

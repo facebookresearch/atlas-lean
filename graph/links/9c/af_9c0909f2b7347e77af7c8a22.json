@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/asymptotic-analysis/growth-rates-and-asymptotic-scales/logarithmic-cardinality-rates/log-cardinality-rate.md"}], "id": "af_9c0909f2b7347e77af7c8a22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Asymptotics.logCardinalityRate"}}]}

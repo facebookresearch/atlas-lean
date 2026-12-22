@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/duffing-exact-multiplicity/exists-forall-dist-lt.md"}], "id": "af_d250d5b8df5a07dc7e4fbc75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ODE.DuffingLyapunovStable.exists_forall_dist_lt"}}]}

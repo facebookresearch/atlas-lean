@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/increasing-triple-sequences/lt-two.md"}], "id": "af_e4d92b396db3e8f577dc10b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.IncreasingTripleSequencesWanted.ltTwo"}}]}
