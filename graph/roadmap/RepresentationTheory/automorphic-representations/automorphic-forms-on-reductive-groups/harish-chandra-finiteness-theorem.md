@@ -20,7 +20,7 @@ $K_\infty$-translates span a representation of $K_\infty$ whose irreducible cons
 
 ## Proof depends on
 
-- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for the finiteness of class numbers, that is of $G(k) \backslash G(\mathbb{A}_f) / L$, which reduces item 1 to finitely many arithmetic quotients $\Gamma_i \backslash G_\infty$ with $\Gamma_i$ arithmetic (finiteness of $G(k)$-orbits alone would not give this), for the finitely many $\Gamma_i$-conjugacy classes of maximal parabolic subgroups, and for the finite volume of the norm-one quotient, used in the induction on the rank
+- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for the finiteness of class numbers, that is of $G(k) \backslash G(\mathbb{A}_f) / L$, which reduces item 1 to finitely many arithmetic quotients $\Gamma_i \backslash G_\infty$ with $\Gamma_i$ arithmetic (finiteness of $G(k)$-orbits alone would not give this), for the finitely many $\Gamma_i$-conjugacy classes of maximal parabolic subgroups, and for the finite volume of the norm-one quotient, used in the induction on the rank
 - [Constant terms and Harish-Chandra's convolution identity for automorphic forms](constant-terms-and-convolution-identity.md), for the reduction along the split centre $A_G(\mathbb{R})^0$ (Borel, 6.6) and the automorphy of the constant terms along the maximal parabolic subgroups on their Levi factors (Borel, 7.4 (c)), the two inputs of the induction on the rank (Borel, 8.4)
 - [Rapid decay of cusp forms](rapid-decay-of-cusp-forms.md), for the boundedness of cusp forms, so that the cusp forms of a given type form a closed subspace of $L^2$ consisting of bounded functions, which is finite-dimensional by Godement's lemma
 
@@ -40,6 +40,6 @@ $K_\infty$-translates span a representation of $K_\infty$ whose irreducible cons
 - Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
-  distributed there under the Apache License 2.0,
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states item 1 for unitary groups of CM extensions as `GlobalTheory.Published.HarishChandraFinite` and
   for $\mathrm{GL}_n$ over totally complex fields as `GlobalTheory.Published.AutomorphicFormsFiniteGL`.

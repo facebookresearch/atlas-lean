@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/backward-stochastic-differential-equations/is-bsdesolution.md"}], "id": "af_3807a6b020f66f73a9cde858", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BSDE.IsBSDESolution"}}]}

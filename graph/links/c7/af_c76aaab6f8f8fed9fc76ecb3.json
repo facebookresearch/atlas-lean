@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/emptiness-and-equivalence-problems-for-programs/many-one-reducible-empty-eq.md"}], "id": "af_c76aaab6f8f8fed9fc76ecb3", "object": [{"location": {"declaration": "Cslib.Decidability.manyOneReducible_empty_eq"}}]}

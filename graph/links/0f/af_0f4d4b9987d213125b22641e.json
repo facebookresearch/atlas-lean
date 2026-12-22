@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/subspace/subspace-incl-of-subset-comp.md"}], "id": "af_0f4d4b9987d213125b22641e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.subspaceInclOfSubset_comp"}}]}

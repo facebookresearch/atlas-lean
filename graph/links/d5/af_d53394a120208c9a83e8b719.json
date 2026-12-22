@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/current-limited-ac-optimal-power-flow-and-its-vo/pairing.md"}], "id": "af_d53394a120208c9a83e8b719", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.CurrentLimitedACLift.pairing"}}]}

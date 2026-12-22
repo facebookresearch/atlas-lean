@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/global-behaviour-of-the-sir-model/infected-eq-mul-exp.md"}], "id": "af_6a9b91da0c7f70cf86d901e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SIR.IsSolution.infected_eq_mul_exp"}}]}

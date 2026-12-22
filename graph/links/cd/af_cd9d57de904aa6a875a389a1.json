@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness/sharpness-of-the-phase-transition-for-bernoulli/theta-eq-zero-of-lt-pc.md"}], "id": "af_cd9d57de904aa6a875a389a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.theta_eq_zero_of_lt_pc"}}]}

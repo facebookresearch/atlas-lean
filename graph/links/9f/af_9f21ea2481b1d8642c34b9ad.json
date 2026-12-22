@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/norm-estimates-stability-and-cohomology/tail-ideal-le-vanishing-ideal.md"}], "id": "af_9f21ea2481b1d8642c34b9ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AsymptoticAlgebra.tailIdeal_le_vanishingIdeal"}}]}

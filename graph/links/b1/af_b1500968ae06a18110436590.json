@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/breadth-first-search/path-to-time.md"}], "id": "af_b1500968ae06a18110436590", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BreadthFirstSearch.BFSForest.pathTo?_time"}}]}

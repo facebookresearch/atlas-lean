@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/compositions-into-odd-parts/cyclic-composition-count-dual-defect-eq.md"}], "id": "af_9be458252e947506de1abd88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.cyclicCompositionCount_dual_defect_eq"}}]}

@@ -16,7 +16,7 @@ The proof has two independent parts: [MPT FLOW SHOP WITH THREE JOBS (`FMPT|n = 3
 - [MPT FLOW SHOP WITH THREE JOBS (`FMPT|n = 3|C_max`) belongs to NP](multiprocessor-task-flow-shop-three-jobs-3-2.md)
 - [SAT reduces to MPT FLOW SHOP WITH THREE JOBS (`FMPT|n = 3|C_max`)](sat-dec-poly-many-one-red-multiprocessor.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

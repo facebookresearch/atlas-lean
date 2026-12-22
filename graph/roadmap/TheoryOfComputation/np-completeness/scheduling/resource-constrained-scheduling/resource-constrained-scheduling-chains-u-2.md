@@ -16,7 +16,7 @@ The proof has two independent parts: [RESOURCE CONSTRAINED SCHEDULING with two p
 - [RESOURCE CONSTRAINED SCHEDULING with two processors, chains and a unit resource belongs to NP](resource-constrained-scheduling-chains-u-2-2.md)
 - [SAT reduces to RESOURCE CONSTRAINED SCHEDULING with two processors, chains and a unit resource](sat-dec-poly-many-one-red-resource-const.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

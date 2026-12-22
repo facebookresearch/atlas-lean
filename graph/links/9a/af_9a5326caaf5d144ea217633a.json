@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/treap/lookup-with-cost-le-size.md"}], "id": "af_9a5326caaf5d144ea217633a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Treap.Tree.lookupWithCost_le_size"}}]}

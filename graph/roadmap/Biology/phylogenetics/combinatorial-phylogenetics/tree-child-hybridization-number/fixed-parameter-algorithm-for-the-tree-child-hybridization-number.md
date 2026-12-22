@@ -23,8 +23,8 @@ The algorithm applies trivial-cherry reductions until none remain. It then branc
 
 The source's claims beyond the statement above.
 
-- Theorem 1 (Linz and Semple), where $s_{\text{tc}}(\mathcal T)$ is "the minimum weight of all tree-child sequences for $\mathcal{T}$" (Section 2.3): "Let $X$ be a set of taxa, and $\mathcal{T} = \{T_1, T_2, \dots, T_t\}$ a collection of phylogenetic $X$-trees. Then $s_{\text{tc}}(\mathcal{T}) = h_{\text{tc}}(\mathcal{T})$."
-- Proposition 2 (Linz and Semple): "There exists a linear-time algorithm that, given a set $\mathcal{T}$ of $X$-trees and a tree-child cherry picking sequence $S$ for $\mathcal{T}$, computes a tree-child network $N$ displaying $\mathcal{T}$ with $h(N) \le w(S)$."
+- Theorem 1 (Linz and Semple), with $s_{\text{tc}}(\mathcal T)$ the least weight of a tree-child sequence for $\mathcal{T}$ (Section 2.3): for a taxon set $X$ and a collection $\mathcal{T} = \{T_1, T_2, \dots, T_t\}$ of phylogenetic $X$-trees, $s_{\text{tc}}(\mathcal{T}) = h_{\text{tc}}(\mathcal{T})$.
+- Proposition 2 (Linz and Semple): from a tree-child cherry picking sequence $S$ for a set $\mathcal{T}$ of $X$-trees, an algorithm running in linear time constructs a tree-child network $N$ that displays $\mathcal{T}$ and has $h(N) \le w(S)$.
 
 ## Sources
 
