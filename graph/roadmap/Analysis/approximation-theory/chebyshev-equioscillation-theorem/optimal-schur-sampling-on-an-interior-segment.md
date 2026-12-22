@@ -27,7 +27,7 @@ The new $2n$ sampling nodes in disc coordinates are precisely the preimages of $
 - [Schwarz lemma: a holomorphic map f of the unit disc into itself with f(0) = 0 satisfies |f(z)| ≤ |z| for every z in the disc](../../complex-analysis/geometric-function-theory/schwarz-pick-lemma/schwarz-lemma.md)
 - [Brouwer's fixed-point theorem for simplices with any finite vertex set](../../../Topology/algebraic-topology/fixed-points-antipodal-maps/brouwer-fixed-point-theorem/exists-fixed-point-of-finite.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
-- [Intermediate value theorem](../../real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Related topics
 
