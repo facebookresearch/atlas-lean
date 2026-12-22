@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/formal-log-smoothness/hom-of-along.md"}], "id": "af_a26ba4a894bfdb8a153e8d3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FormalLogSmoothness.homOfAlong"}}]}

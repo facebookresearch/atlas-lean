@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/finite-unitary-quantum-circuits/swap.md"}], "id": "af_16f521d6379b9fc10fb243b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.UnitaryCircuit.swap"}}]}

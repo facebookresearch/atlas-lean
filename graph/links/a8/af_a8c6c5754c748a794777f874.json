@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/finite-galois-extensions/invariant-fraction-field/to-ring-aut.md"}], "id": "af_a8c6c5754c748a794777f874", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicCurve.SemilinearAut.toRingAut"}}]}

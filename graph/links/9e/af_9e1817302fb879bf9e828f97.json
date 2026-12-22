@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dc-power-flow/branch-drop-electrical-incidence.md"}], "id": "af_9e1817302fb879bf9e828f97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LosslessDCFlowModel.branchDrop_electricalIncidence"}}]}

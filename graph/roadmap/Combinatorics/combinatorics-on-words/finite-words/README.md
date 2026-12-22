@@ -2,6 +2,7 @@
 
 Properties of finite words: Lyndon and primitive words, equilibrious words, Ulam words, keyword substitutions, universal cycles for subsets, capacity of Catalan words, rectangles in nondecreasing words, and intersections in pairs of words.
 
+- [Palindromes](palindromes/README.md)
 - [Capacity of Catalan words](capacity-of-catalan-words/README.md)
 - [Colinear matchings and ordered Jaccard index](colinear-matchings-and-ordered-jaccard-index/README.md)
 - [Consecutive patterns in words](consecutive-patterns-in-words/README.md)
@@ -17,3 +18,10 @@ Properties of finite words: Lyndon and primitive words, equilibrious words, Ulam
 - [Universal cycles for k-subsets](universal-cycles-for-k-subsets/README.md)
 - [Universal hitting sets of words](universal-hitting-sets-of-words/README.md)
 - [Finite enumeration of ascent sequences avoiding 001 and 210](apk-card-succ-eq-card-image.md)
+- [Counting binary words with prescribed bigram totals](binary-bigram-run-fiber-count/README.md)
+- [Counting common-subsequence alignments of two words](common-subsequence-index-pair-census/README.md)
+- [Mandatory matches in longest common subsequences](longest-subsequence-mandatory-match-layers/README.md)
+- [Realizing palindrome tables by colourings](palindrome-table-coloring-realization/README.md)
+- [Parametric alignment of two words](parametric-word-alignment-bands/README.md)
+- [Words closed under reversal and shift, counted by A108081](reversal-shift-word-count/README.md)
+- [Palindrome Prefix Suffix](reverse-eq-self-of-is-prefix-of-is-suffi.md)

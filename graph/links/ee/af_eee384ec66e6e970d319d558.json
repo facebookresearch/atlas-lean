@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/chart-collapse/is-iso-collapse.md"}], "id": "af_eee384ec66e6e970d319d558", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.ChartCollapse.isIso_collapse"}}]}

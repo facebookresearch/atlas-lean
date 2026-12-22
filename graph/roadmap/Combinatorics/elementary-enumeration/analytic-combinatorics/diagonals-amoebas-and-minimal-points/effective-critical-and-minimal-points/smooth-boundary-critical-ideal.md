@@ -13,7 +13,7 @@ If the smooth incidence has a critical point at infinity for $r$, the output ide
 ## Proof depends on
 
 - [Saturated closure of an algebraic critical piece](saturated-closure-of-a-critical-piece.md)
-- [Logarithmic minors on a critical stratum](logarithmic-minors-on-a-critical-stratum.md)
+- [Logarithmic minors on a critical stratum](logarithmic-minor-test-on-a-critical-stratum.md)
 - [Inverse function theorem on manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md)
 - [Affine Open Cover](../../../../../AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/the-structure-morphism-of-projective-space-over/affine-open-cover.md)
 - [Ratio](../../../../../AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/the-structure-morphism-of-projective-space-over/ratio.md)

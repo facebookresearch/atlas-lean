@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/transition-prob-one-succ-balanced.md"}], "id": "af_c60c7036c354235c551c9945", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LinearBirthDeath.transitionProb_one_succ_balanced"}}]}

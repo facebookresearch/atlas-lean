@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/diophantine-recurrences/squares-among-pell-lucas-numbers/pell-lucas-sequence-is-square-iff.md"}], "id": "af_f9e45821a27b23cd35adb9f2", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.PellLucasDiophantineWanted.pellLucasSequence_isSquare_iff"}}]}

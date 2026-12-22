@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/approximate-point-spectrum/is-approximate-eigenvalue-iff-forall-eps.md"}], "id": "af_b4f184e80b95536ace6acc70", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.NormalApproximateSpectrum.isApproximateEigenvalue_iff_forall_eps"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/kogge-stone-adder/gp-spec-succ.md"}], "id": "af_8ef08f3bc0a1f297158a4d73", "object": [{"location": {"declaration": "Cslib.Circuits.CarryLookahead.gpSpec_succ"}}]}

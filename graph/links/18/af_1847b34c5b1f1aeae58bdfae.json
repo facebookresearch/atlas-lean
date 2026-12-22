@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/eventually-sell-quantile-lt-add.md"}], "id": "af_1847b34c5b1f1aeae58bdfae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.eventually_sellQuantile_lt_add"}}]}

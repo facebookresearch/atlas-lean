@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/surface-hilbert-schemes/hilbert-points-model.md"}], "id": "af_e432a6f80a4e610c19cdf998", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SurfaceHilbertSchemes.HilbertPointsModel"}}]}

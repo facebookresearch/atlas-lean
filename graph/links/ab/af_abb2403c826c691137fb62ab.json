@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/two-period-consumption-and-the-euler-equation/has-deriv-at-lifetime-utility.md"}], "id": "af_abb2403c826c691137fb62ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.IntertemporalChoice.hasDerivAt_lifetimeUtility"}}]}
