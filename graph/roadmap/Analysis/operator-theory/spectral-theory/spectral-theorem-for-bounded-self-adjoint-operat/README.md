@@ -21,6 +21,7 @@ A vector $v$ and its scalar spectral measure give coordinates on the part of the
 - [Changing the generator of a cyclic spectral model](changing-the-cyclic-generator.md)
 - [Spectral basis size in two dimensions](spectral-basis-size-in-two-dimensions/README.md)
 - [When squaring preserves a single spectral coordinate](when-squaring-preserves-a-single-spectral-coordinate.md)
+- [Weak convergence of scalar spectral measures under strong resolvent convergence](weak-convergence-of-scalar-spectral-measures.md)
 - [First-return intensities of a positive heat step](first-return-intensities-of-a-positive-heat-step.md)
 - [Trace normalization after a measurable change of spectral coordinates](trace-normalization-for-two-spectral-channels.md)
 
