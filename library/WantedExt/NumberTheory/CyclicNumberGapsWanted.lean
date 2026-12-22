@@ -15,6 +15,7 @@ public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Mathlib.NumberTheory.PrimeCounting
 public import MathlibExt.NumberTheory.CyclicNumberGaps
 public import MathlibExt.NumberTheory.OppermannCyclicNumbers
+public import MathlibExt.NumberTheory.CyclicNumberGapsCyclicCountingFunctionsRegularlyVaryingIndexOne
 
 /-!
 # Cyclic numbers: counting function, moments and gaps
@@ -27,6 +28,9 @@ The `n`-th cyclic number `c_n` (`c_1 = 1`) is `Nat.nth IsCyclicNumber (n - 1)`; 
 the cyclic numbers `≤ x` and `cc(x)` the composite cyclic numbers `≤ x`.  The `k`-th moment of
 `c_1, …, c_n` is `μ'(c,n,k) = n⁻¹ (c_1^k + ⋯ + c_n^k)`, the mean is `m(c,n) = μ'(c,n,1)`, and
 the variance is `v(c,n) = (n-1)⁻¹ ∑ (c_i - m(c,n))²`.
+
+Proved targets (`cyclicCountingFunctions_regularlyVarying_index_one`) are re-exported via
+the module header above.
 -/
 
 open Asymptotics Filter Topology
@@ -51,28 +55,6 @@ public theorem_wanted cyclicCount_isEquivalent_compositeCyclicCount :
     IsEquivalent atTop A cc ∧
       IsEquivalent atTop cc (fun x => x * Real.exp (-Real.eulerMascheroniConstant) /
         Real.log (Real.log (Real.log x)))
-
-open Classical in
-/-- **The cyclic counting functions vary regularly with index one.** For real $x$, let $A(x)$ be
-the number of cyclic numbers $m$ with $1 \le m \le x$, let $\pi(x)$ be the number of primes
-$p \le x$, and let $cc(x)$ be the number of composite cyclic numbers $m \le x$, that is, cyclic
-numbers $m > 1$ that are not prime. Then for every real $\lambda > 0$, each of
-$A(\lambda x) / A(x)$, $\pi(\lambda x) / \pi(x)$ and $cc(\lambda x) / cc(x)$ tends to $\lambda$
-as $x \to \infty$.
-
-Every prime is cyclic, so $\pi(x)$ is also the number of prime cyclic numbers $\le x$.
-
-Source: John M. Campbell and Joel E. Cohen, *Cyclic Numbers and Gaps*, INTEGERS 25 (2025),
-Article A23, Theorem 1 (`integers-2025-A23-thm-1`). -/
-public theorem_wanted cyclicCountingFunctions_regularlyVarying_index_one :
-    let A : ℝ → ℝ := fun x => (((Finset.Icc 1 ⌊x⌋₊).filter IsCyclicNumber).card : ℝ)
-    let piFun : ℝ → ℝ := fun x => (Nat.primeCounting ⌊x⌋₊ : ℝ)
-    let cc : ℝ → ℝ := fun x =>
-      (((Finset.Icc 1 ⌊x⌋₊).filter fun m => IsCyclicNumber m ∧ 1 < m ∧ ¬m.Prime).card : ℝ)
-    ∀ lam : ℝ, 0 < lam →
-      Tendsto (fun x => A (lam * x) / A x) atTop (𝓝 lam) ∧
-      Tendsto (fun x => piFun (lam * x) / piFun x) atTop (𝓝 lam) ∧
-      Tendsto (fun x => cc (lam * x) / cc x) atTop (𝓝 lam)
 
 /-- **Taylor's law for cyclic numbers.** Let $c_1 < c_2 < \cdots$ be the cyclic numbers in
 increasing order, so $c_1 = 1$. For $n \ge 1$ let $m(c,n) = \frac{1}{n} \sum_{i=1}^{n} c_i$ be
