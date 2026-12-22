@@ -10,3 +10,4 @@
 - [Strict positivity and the square root](strict-positivity-and-square-roots.md)
 - [An operator core is a core for the positive square root](an-operator-core-is-a-core-for-the-positive-square-root.md)
 - [Imaginary-axis resolvent remainders detect domains of powers](resolvent-remainders-test-domains-of-operator-powers.md)
+- [Two unitaries for a bounded self-adjoint operator](two-unitaries-for-a-bounded-self-adjoint-operator.md)
