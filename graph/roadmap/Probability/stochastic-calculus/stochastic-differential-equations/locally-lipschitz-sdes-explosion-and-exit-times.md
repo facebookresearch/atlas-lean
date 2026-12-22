@@ -8,16 +8,25 @@ and the solution is unique: any other such pair $(X',\zeta')$ has $\zeta'=\zeta$
 
 ## Depends on
 
-- [Strong solutions of SDEs with Lipschitz coefficients](../sde-lipschitz-exists-unique.md)
+- [Real Brownian motion: Brownian finite-dimensional laws and almost surely continuous paths](../construction-of-brownian-motion/real-brownian-motion/real-brownian-motion-brownian-finite-dimensional.md)
+- [Measurability at the current time](../../stochastic-processes/adapted-processes/measurability-at-the-current-time.md)
+- [Observable stopping decisions](../../stochastic-processes/stopping-times/observable-stopping-decisions.md)
+- [Itô integral process](../it-integral/ito-integral-2.md)
 
 ## Proof depends on
 
+- [Strong solutions of SDEs with Lipschitz coefficients](../sde-lipschitz-exists-unique.md)
+- [Difference isometry](../it-integral/ito-integral-isometry-sub.md)
 - [Hitting times of closed sets by continuous adapted processes are stopping times](../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md)
 - [Hitting times of open sets by right-continuous adapted processes](../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/open-set-hitting-times-of-right-continuous-proc.md)
 
 ## Expansion
 
-A full proof takes globally Lipschitz $b_n,\sigma_n$ agreeing with $b,\sigma$ on $[\ell_n,r_n]$, solves the truncated equations, shows by pathwise uniqueness that the $n$-th and $(n+1)$-th solutions agree up to $\tau_n$, and defines $X$ consistently on $[0,\zeta)$. It should also show that on $\{\zeta<\infty\}$, $X_t$ converges to $\ell$ or $r$ as $t\uparrow\zeta$, and that $\zeta$ does not depend on the choice of the compacts.
+- Globally Lipschitz extensions $b_n,\sigma_n$ to $\mathbb R$ of the restrictions of $b,\sigma$ to $[\ell_n,r_n]$.
+- Pathwise uniqueness for the stopped equation on each $[\ell_n,r_n]$ and almost sure agreement of the $n$-th and $(n+1)$-st truncated solutions for all $t\le\tau_n$.
+- Existence of a continuous adapted process on $[0,\zeta)$ agreeing almost surely with each truncated solution up to the corresponding $\tau_n$.
+- Almost sure convergence of $X_t$ to $\ell$ or $r$ as $t\uparrow\zeta$ on $\{\zeta<\infty\}$.
+- Almost sure equality of the lifetimes for any two exhaustions of $D$ by compact intervals.
 
 ## Sources
 
