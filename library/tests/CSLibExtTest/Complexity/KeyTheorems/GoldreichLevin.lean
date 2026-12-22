@@ -43,14 +43,11 @@ example : invertSucc (n := 1) [(0, [0])] id = 1 := by
 
 -- Specialize the security theorem to any predictor consisting of a single gate.
 example (π : (n : ℕ) → (Fin n → Bool) → (Fin n → Bool))
-    (hbij : ∀ n, Function.Bijective (π n))
-    (hfwd : ∃ q : Polynomial ℕ, ∀ n, ∃ D : List GLGate, D.length ≤ q.eval n ∧
-      ∀ x, glCircuitOutputs D (List.ofFn x) n = List.ofFn (π n x))
     (how : ∀ (C : ℕ → List GLGate) (p : Polynomial ℕ),
       (∀ n, (C n).length ≤ p.eval n) →
         Cslib.Complexity.Classes.Negligible (fun n => invertSucc (C n) (π n)))
     (g : ℕ → GLGate) :
     Cslib.Complexity.Classes.Negligible (fun n => max 0 (predictSucc [g n] (π n) - 1 / 2)) :=
-  goldreich_levin π hbij hfwd how (fun n => [g n]) 1 (by simp)
+  goldreich_levin π how (fun n => [g n]) 1 (by simp)
 
 end MetaMathlibExt.Complexity.KeyTheorems.GoldreichLevinTest
