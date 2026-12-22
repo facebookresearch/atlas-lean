@@ -294,7 +294,7 @@ Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Th
 Lucheta, Miller and Reiter)
 (`integers-2024-A105-thm-6`). -/
 theorem isCycleVertex_powMap_iff_orderOf_dvd (p k : ℕ) [Fact p.Prime]
-    (hp : p ≠ 2) (t : ℕ) (ht : t ∣ p - 1) (htk : Nat.Coprime t k)
+    (t : ℕ) (ht : t ∣ p - 1) (htk : Nat.Coprime t k)
     (htmax : ∀ s : ℕ, s ∣ p - 1 → Nat.Coprime s k → s ≤ t) (a : ZMod p) (ha : a ≠ 0) :
     (∃ m : ℕ, 1 ≤ m ∧ a ^ (k ^ m) = a) ↔ orderOf a ∣ t := by
   obtain ⟨u, rfl⟩ := isUnit_of_ne_zero ha
