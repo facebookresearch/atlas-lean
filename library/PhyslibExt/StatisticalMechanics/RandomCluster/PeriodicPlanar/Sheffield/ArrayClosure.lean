@@ -1779,10 +1779,7 @@ lemma PeriodicPlaneEmbedding.exists_cofinalNormalBoundaryBandFamilies
       (_family : ∀ m,
         E.NormalBoundaryBandFamily mu (P.orbitBox m) (p m)),
       Tendsto p atTop (nhds 1) := by
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun _ h ↦ h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   let delta : Nat → Real := fun m ↦ 1 / (m + 1 : Real)
   let p : Nat → Real := fun m ↦
     (mu.real (P.orbitBoxHitsInfinite m)) ^ 2 - delta m
@@ -2834,10 +2831,7 @@ lemma PeriodicPlaneEmbedding.exists_fourShiftTemplate_outward_crossing_max_tends
   let template : Nat → Finset V := fun n ↦
     P.fourShiftTemplate (P.orbitBox n) (zLeft n) (zRight n)
       (zBottom n) (zTop n)
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun _ h ↦ h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have htemplateHit : Tendsto (fun n ↦
       mu.real (P.setHitsInfinite (template n : Set V)))
       atTop (nhds 1) := by

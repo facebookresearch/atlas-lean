@@ -20,7 +20,7 @@ rates are `1` and `0` with unit duration, so neither case is degenerate.
 
 Source: T. Stadler and J. H. Degnan, “A polynomial time algorithm for calculating the
 probability of a ranked gene tree given a species tree”, Algorithms for Molecular Biology
-7, 7 (2012), Theorem 3 (Eq. 4).
+7, 7 (2012), Theorem 3 (Eq. 4) (not read; unverified).
 <https://doi.org/10.1186/1748-7188-7-7>
 -/
 

@@ -103,17 +103,11 @@ lemma bc3_rho_openSubgraph_le_lattice (ω : ConfigSpace (Sym2 (Site d)))
     openSubgraph d (removeSite 0 (forceOpenFinset G ω)) ≤ hypercubicLattice d :=
   openSubgraph_le _
 
-lemma bc3_rho_edgeSet_subset_lattice (ω : ConfigSpace (Sym2 (Site d)))
-    (G : Finset (Sym2 (Site d))) :
-    (openSubgraph d (removeSite 0 (forceOpenFinset G ω))).edgeSet ⊆
-      (hypercubicLattice d).edgeSet :=
-  fun _ h => SimpleGraph.edgeSet_subset_edgeSet.mpr (openSubgraph_le _) h
-
 lemma bc3_rho_edgeSet_cases (ω : ConfigSpace (Sym2 (Site d))) (G : Finset (Sym2 (Site d)))
     {e : Sym2 (Site d)}
     (h : e ∈ (openSubgraph d (removeSite 0 (forceOpenFinset G ω))).edgeSet) :
     e ∈ (hypercubicLattice d).edgeSet ∧ (0 : Site d) ∉ e ∧ (ω e = true ∨ e ∈ G) := by
-  refine ⟨bc3_rho_edgeSet_subset_lattice ω G h, ?_⟩
+  refine ⟨SimpleGraph.edgeSet_subset_edgeSet.mpr (openSubgraph_le _) h, ?_⟩
   induction e with
   | h x y =>
     rw [SimpleGraph.mem_edgeSet, openSubgraph_adj] at h

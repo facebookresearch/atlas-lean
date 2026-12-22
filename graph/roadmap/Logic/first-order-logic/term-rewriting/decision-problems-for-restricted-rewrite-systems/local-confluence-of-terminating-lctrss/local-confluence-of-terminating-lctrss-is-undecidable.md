@@ -27,7 +27,7 @@ The source states Theorem 1 for terminating LCTRSs without fixing a signature or
 
 ## Proof depends on
 
-- [The LCTRS of a binary Post correspondence instance is terminating](termination-of-the-lctrs-of-a-binary-pcp-instance.md)
+- [The LCTRS of a binary Post correspondence instance is terminating](lctrs-of-a-binary-pcp-instance-is-terminating.md)
 - [The LCTRS of a binary Post correspondence instance is locally confluent if and only if the instance has no solution](local-confluence-of-the-lctrs-of-a-binary-pcp-instance.md)
 - [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 

@@ -249,14 +249,16 @@ theorem binomial_real_Ici_mono (n k : ℕ) :
   exact binomialTail_mono p.2.1 hpq q.2.2
 
 /-- For independent Bernoulli variables `X i` with parameters `p i`, the one-sided burden
-p-value `P(∑ X i ≥ k)` is the Poisson-binomial tail. -/
+p-value `P(∑ X i ≥ k)` is the Poisson-binomial tail. Independence makes the underlying measure a
+probability measure. -/
 theorem measure_le_sum_eq_poissonBinomialTail {m : ℕ}
-    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {X : Fin m → Ω → ℕ} {p : Fin m → ℝ}
     (hBernoulli : ∀ i, IsBernoulliRV (X i) μ (p i)) (hIndep : iIndepFun X μ)
     (hMeas : ∀ i, Measurable (X i)) (k : ℕ) :
     (μ {ω | k ≤ ∑ i, X i ω}).toReal = poissonBinomialTail p k := by
   classical
+  have : IsProbabilityMeasure μ := hIndep.isProbabilityMeasure
   set S : Ω → ℕ := fun ω => ∑ i, X i ω with hSdef
   have hS : Measurable S := Finset.measurable_sum _ fun i _ => hMeas i
   have hpt : ∀ j : ℕ, μ.real (S ⁻¹' {j}) = poissonBinomialPMF p j := fun j => by

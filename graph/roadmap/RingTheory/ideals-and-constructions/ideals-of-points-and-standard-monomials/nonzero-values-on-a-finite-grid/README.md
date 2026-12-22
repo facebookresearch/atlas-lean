@@ -12,6 +12,10 @@ On a rectangular grid over a commutative ring, suppose differences of distinct e
 - [Combinatorial Nullstellensatz, Theorem 1.2](../../../../Combinatorics/additive-combinatorics/combinatorial-nullstellensatz/exists-eval-ne-zero.md)
 - [A nonzero top coefficient forces a nonzero shifted coefficient on the grid](https://github.com/facebookresearch/atlas-lean/blob/5c9784419f7b8de38ad50545c8421d8f6928be27/graph/roadmap/RingTheory/ideals-and-constructions/ideals-of-points-and-standard-monomials/vanishing-ideals-of-cartesian-multiset-grids/nonvanishing-shifted-coefficient.md)
 - [A reduced polynomial vanishing on the whole field grid is zero](https://github.com/facebookresearch/atlas-lean/blob/6d0e3ebb925930101b05a8e2d927c6bbf73aa67d/graph/roadmap/FieldTheory/finite-fields/permutation-polynomials/polynomial-functions-over-finite-fields/vanishing-test.md)
+- [The product minimum with lower and upper bounds](prefilled-product-minimum.md)
+- [Fixing the last entry bounds the product minimum](fixing-the-last-entry.md)
+- [The root bound for a set with cancellable differences](root-bound-with-cancellable-differences.md)
+- [Counting nonzero values on fibers with a nonzero leading coefficient](nonzero-values-on-leading-coefficient-fibers.md)
 
 ## Sources
 

@@ -18,10 +18,7 @@ Then the topological boundary $\partial\Omega$ has Lebesgue measure zero.
 ## Proof depends on
 
 - [Lebesgue differentiation theorem for doubling measures](../lebesgue-differentiation-theorem/ae-tendsto-average.md)
-
-## Expansion
-
-Attach the open-ball density-zero conclusion for almost every point of the complement, as used in Kinnunen, §2.5, Remark 2.38(4), pp. 55–56.
+- [Zero density almost everywhere outside a measurable set](zero-density-almost-everywhere-outside-a-measurable-set.md)
 
 ## Sources
 

@@ -59,24 +59,6 @@ public theorem_wanted velez_uniformlyDistributed_subsequence
       (3 ≤ p → ¬ (p : ℤ) ∣ a ∧ E = orderOf ((a : ZMod p) * (2 : ZMod p)⁻¹)) ∧
       (p = 2 → E = 1)
 
-/-- **Theorem 2.3 (iii).** For `e ≥ 2` and `3 ∤ b`: `w(a, b)` is uniformly distributed modulo
-`3ᵉ` iff `3 ∣ D`, `D ≢ 6 (mod 9)`, and `w` is `3`-regular. In this case `a ≢ 0 (mod 3)`,
-`h(3ᵉ) = 3ᵉ`, `E(3) = λ(3)/3 = ord_3(a/2)`, `λ(3ᵉ) = 3ᵉ E(3)`, and `E(3) ∣ 2`.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Theorem 2.3 (iii) (`integers-2025-A1-thm-2-3`). -/
-public theorem_wanted uniformlyDistributedMod_three_pow_iff
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {e : ℕ} (he : 2 ≤ e)
-        (hb : ¬ (3 : ℤ) ∣ b) :
-    let E := recurrencePeriodMod w 3 / 3
-    (IsUniformlyDistributedMod w (3 ^ e) ↔
-        (3 : ℤ) ∣ a ^ 2 + 4 * b ∧ ¬ a ^ 2 + 4 * b ≡ 6 [ZMOD 9] ∧ IsRegularMod w 3) ∧
-      (IsUniformlyDistributedMod w (3 ^ e) →
-        ¬ (3 : ℤ) ∣ a ∧ recurrenceRestrictedPeriodMod w (3 ^ e) = 3 ^ e ∧
-          E = orderOf ((a : ZMod 3) * (2 : ZMod 3)⁻¹) ∧
-          recurrencePeriodMod w (3 ^ e) = 3 ^ e * E ∧ E ∣ 2)
-
 /-- **Lemma 2.2 (v).** If `b` is odd and `w₀, w₁` are not both even, then `w` is `2`-irregular
 iff `a` is even, `b` is odd and `w₀, w₁` are odd; in that case `2 ∣ D` and every `w_n` is odd.
 

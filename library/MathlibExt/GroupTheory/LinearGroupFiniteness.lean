@@ -15,6 +15,7 @@ import Mathlib.RingTheory.Henselian
 import Mathlib.RingTheory.Ideal.NatInt
 import Mathlib.RingTheory.RegularLocalRing.Defs
 import Mathlib.RingTheory.SimpleRing.Principal
+import MathlibExt.RingTheory.Jacobson.CharZeroFiniteType
 
 @[expose] public section
 
@@ -27,50 +28,8 @@ Records Malcev's residual finiteness theorem for finitely generated linear group
 
 namespace MathlibExt.GroupTheory.LinearGroupFinitenessWanted
 
-private theorem span_nat_prime_isMaximal (p : ℕ) (hp : p.Prime) :
-    (Ideal.span ({(p : ℤ)} : Set ℤ)).IsMaximal := by
-  have hP : Prime ((p : ℤ)) := Nat.prime_iff_prime_int.mp hp
-  have hI : Irreducible ((p : ℤ)) := hP.irreducible
-  exact PrincipalIdealRing.isMaximal_of_irreducible hI
-
-private theorem isJacobsonRing_int : IsJacobsonRing ℤ := by
-  rw [isJacobsonRing_iff_prime_eq]
-  intro P hP
-  rcases eq_or_ne P ⊥ with rfl | hne
-  · apply eq_bot_iff.mpr
-    intro x hx
-    rw [Submodule.mem_bot]
-    by_contra hx0
-    have hn1 : x.natAbs + 1 ≠ 1 := by
-      intro h
-      apply hx0
-      have : x.natAbs = 0 := by omega
-      exact Int.natAbs_eq_zero.mp this
-    obtain ⟨q, hqprime, hqdvd⟩ := Nat.exists_prime_and_dvd hn1
-    have hqdvd' : ¬ ((q : ℤ) ∣ x) := by
-      intro hd
-      have h1 : ((q : ℤ)) ∣ (((x.natAbs : ℕ)) : ℤ) :=
-        dvd_trans hd (Int.dvd_natAbs.mpr (dvd_refl x))
-      have h2 : q ∣ x.natAbs := Int.natCast_dvd_natCast.mp h1
-      have h3 : q ∣ 1 := (Nat.dvd_add_right h2).mp hqdvd
-      have h4 : q = 1 := Nat.dvd_one.mp h3
-      exact hqprime.ne_one h4
-    have hxspan : x ∉ Ideal.span ({(q : ℤ)} : Set ℤ) := by
-      rw [Ideal.mem_span_singleton]
-      exact hqdvd'
-    have hmax := span_nat_prime_isMaximal q hqprime
-    have hx' : x ∈ sInf {J : Ideal ℤ | ⊥ ≤ J ∧ J.IsMaximal} := hx
-    have hmem : x ∈ Ideal.span ({(q : ℤ)} : Set ℤ) :=
-      Submodule.mem_sInf.mp hx' _ ⟨bot_le, hmax⟩
-    exact hxspan hmem
-  · obtain rfl | ⟨p, hp, hPeq⟩ := Ideal.isPrime_int_iff.mp hP
-    · exact absurd rfl hne
-    · rw [hPeq]
-      exact @Ideal.jacobson_eq_self_of_isMaximal _ _ _ (span_nat_prime_isMaximal p hp)
-
 private theorem finite_of_finiteType_int {F : Type*} [Field F] [Algebra ℤ F]
     [Algebra.FiniteType ℤ F] : Finite F := by
-  have := isJacobsonRing_int
   have hfin := finite_of_finite_type_of_isJacobsonRing ℤ F
   have := hfin
   have hInt : Algebra.IsIntegral ℤ F := Algebra.IsIntegral.of_finite ℤ F
@@ -277,7 +236,6 @@ theorem malcev_residuallyFinite
     { toFun := fun h => Matrix.of fun i j => ⟨E h i j, (key h).1 i j⟩
       map_one' := hval_inj (by rw [map_one]; exact hEone)
       map_mul' := fun a b => hval_inj (by rw [map_mul]; exact hEmul a b) }
-  have := isJacobsonRing_int
   have hFT : Algebra.FiniteType ℤ ↥(Algebra.adjoin ℤ (↑T : Set K)) :=
       Algebra.FiniteType.adjoin_of_finite (R := ℤ) T.finite_toSet
   have : IsJacobsonRing ↥R := isJacobsonRing_of_finiteType (A := ℤ)

@@ -199,16 +199,12 @@ theorem IsStationary.inter_isClub (hα : Order.cof α ≠ ℵ₀) {S D : Set α}
   obtain ⟨x, hxS, hxD, hxc⟩ := hS (hD.inter hα hc)
   exact ⟨x, ⟨hxS, hxD⟩, hxc⟩
 
-theorem cof_Iio_ord_of_isRegular.{u} {lam : Cardinal.{u}} (hlam : lam.IsRegular) :
-    Order.cof ↥(Set.Iio lam.ord) = Cardinal.lift.{u+1} lam := by
-  rw [Ordinal.cof_Iio, ← Ordinal.lift_cof, hlam.cof_ord]
-
 theorem sSup_lt_ord_of_isRegular.{u} {lam : Cardinal.{u}} (hlam : lam.IsRegular)
     {S : Set Ordinal.{u}} (hS : S ⊆ Set.Iio lam.ord)
     (hcard : #(↥S) < Cardinal.lift.{u + 1} lam) :
     sSup S < lam.ord := by
-  have hcof : Order.cof ↥(Set.Iio lam.ord) = Cardinal.lift.{u+1} lam :=
-    cof_Iio_ord_of_isRegular hlam
+  have hcof : Order.cof ↥(Set.Iio lam.ord) = Cardinal.lift.{u+1} lam := by
+    rw [Ordinal.cof_Iio, ← Ordinal.lift_cof, hlam.cof_ord]
   have hTeq : #({x : ↥(Set.Iio lam.ord) | x.1 ∈ S}) = #(↥S) := Cardinal.mk_congr
     { toFun := fun x => ⟨x.1.1, x.2⟩
       invFun := fun x => ⟨⟨x.1, hS x.2⟩, x.2⟩
@@ -230,7 +226,7 @@ theorem isRegularCardinalOrder_coe_Iio_ord.{u} {lam : Cardinal.{u}}
     (hlam : lam.IsRegular) :
     IsRegularCardinalOrder ↥(Set.Iio lam.ord) where
   type_lt_le_ord_cof := by
-    rw [Ordinal.type_lt_Iio, cof_Iio_ord_of_isRegular hlam, ← Cardinal.lift_ord]
+    rw [Ordinal.type_lt_Iio, Ordinal.cof_Iio, ← Ordinal.lift_cof, hlam.cof_ord, ← Cardinal.lift_ord]
 
 end MetaMathlibExt
 

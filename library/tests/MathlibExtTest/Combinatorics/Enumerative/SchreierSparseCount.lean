@@ -41,13 +41,13 @@ example : ¬ IsRefinedSchreier 5 0 {1, 3, 6} ∧ ¬ IsRefinedSchreier 2 0 {1, 3}
 
 -- The partitions `3 + 1` and `2 + 2` of four match the sets `{1, 3, 5}` and `{3, 4, 5}`.
 example : partitionMinPartExactCount 4 1 2 = 2 := by
-  rw [partitionMinPartExactCount_eq_refined 4 0 2 (by decide) (by decide),
+  rw [partitionMinPartExactCount_eq_refined 4 0 2 (by decide),
     refinedSchreierCardCount_eq_card_filter]
   decide
 
 -- Both counts vanish when `n < k (ℓ + 1)`: four has no partition into two parts at least three.
 example : partitionMinPartExactCount 4 3 2 = 0 := by
-  rw [partitionMinPartExactCount_eq_refined 4 2 2 (by decide) (by decide),
+  rw [partitionMinPartExactCount_eq_refined 4 2 2 (by decide),
     refinedSchreierCardCount_eq_card_filter]
   decide
 

@@ -1113,58 +1113,6 @@ lemma wiredOuterIncident_prod_lower
   simpa [Finset.prod_const] using hpow
 
 open Classical in
-lemma wired_outer_inner_differential_inequality
-    (d n : Nat) (hd : 1 <= d) (hn : 1 <= n)
-    (q beta beta0 : Real) (hq : 1 <= q) (hbeta : 0 < beta)
-    (hbeta0 : beta <= beta0) :
-    exists c : Real, 0 < c ∧
-      c * (Lindeberg.mean
-          (activeBCProb (boxGraph d (2 * n))
-            (WiredBoxDifferential.wiredBoxBoundaryGraph d (2 * n))
-            (betaParams (fun _ => 1) beta) q)
-          (WiredBoxLocalized.innerCrossInd d n) /
-            (8 * WiredBoxLocalized.wiredOuterInnerSig d n q beta /
-              (n : Real))) <=
-      deriv (fun b => activeBCMean (boxGraph d (2 * n))
-        (WiredBoxDifferential.wiredBoxBoundaryGraph d (2 * n))
-        (betaParams (fun _ => 1) b) q
-        (WiredBoxLocalized.innerCrossInd d n)) beta := by
-  let mu := activeBCProb (boxGraph d (2 * n))
-    (WiredBoxDifferential.wiredBoxBoundaryGraph d (2 * n))
-    (betaParams (fun _ => 1) beta) q
-  let theta := Lindeberg.mean mu (WiredBoxLocalized.innerCrossInd d n)
-  let D := 8 * WiredBoxLocalized.wiredOuterInnerSig d n q beta / (n : Real)
-  let kappa := (ActiveEdgeDifferential.incidentEdges
-      (WiredBoxDifferential.boxActiveEndU d (2 * n))
-      (WiredBoxDifferential.boxActiveEndV d (2 * n)) 0).prod
-      (fun _ => Real.exp (-beta0))
-  obtain ⟨cR, hcR, hlog⟩ := wired_outer_inner_differential_sharp
-    d n hd hn q beta hq hbeta
-  have htheta : 0 <= theta := innerCrossInd_mean_nonneg d n hn q beta hq hbeta
-  have hnR : (0 : Real) < n := by exact_mod_cast (show 0 < n by omega)
-  have hD : 0 < D := by
-    unfold D
-    have hSig := WiredBoxLocalized.wiredOuterInnerSig_pos
-      d n hn q beta hq hbeta
-    positivity
-  have hkappa : 0 < kappa := by
-    unfold kappa
-    exact Finset.prod_pos fun e he => Real.exp_pos _
-  have hgap : kappa <= 1 - theta := by
-    simpa [kappa, theta, mu] using
-      wired_outer_inner_one_sub_lower d n q beta beta0
-        hq hbeta hbeta0
-  have hlog' : cR * (theta * (1 - theta) / D) <=
-      deriv (fun b => activeBCMean (boxGraph d (2 * n))
-        (WiredBoxDifferential.wiredBoxBoundaryGraph d (2 * n))
-        (betaParams (fun _ => 1) b) q
-        (WiredBoxLocalized.innerCrossInd d n)) beta := by
-    simpa [theta, D, mu] using hlog
-  obtain ⟨hc, hmain⟩ := ActiveEdgeDifferential.absorb_cross_complement
-    htheta hD hkappa hcR hgap hlog'
-  exact ⟨cR * kappa, hc, by simpa [theta, D, mu] using hmain⟩
-
-open Classical in
 lemma wired_outer_inner_differential_uniform
     (d n : Nat) (hn : 1 <= n) (q beta beta0 : Real)
     (hq : 1 <= q) (hbeta : 0 < beta) (hbeta0 : beta <= beta0) :
@@ -1217,6 +1165,26 @@ lemma wired_outer_inner_differential_uniform
   obtain ⟨_, hmain⟩ := ActiveEdgeDifferential.absorb_cross_complement
     htheta hD hkappa (show (0 : Real) < 1 by norm_num) hgap hlog'
   simpa [theta, D, kappa, mu] using hmain
+
+open Classical in
+lemma wired_outer_inner_differential_inequality
+    (d n : Nat) (_hd : 1 <= d) (hn : 1 <= n)
+    (q beta beta0 : Real) (hq : 1 <= q) (hbeta : 0 < beta)
+    (hbeta0 : beta <= beta0) :
+    exists c : Real, 0 < c ∧
+      c * (Lindeberg.mean
+          (activeBCProb (boxGraph d (2 * n))
+            (WiredBoxDifferential.wiredBoxBoundaryGraph d (2 * n))
+            (betaParams (fun _ => 1) beta) q)
+          (WiredBoxLocalized.innerCrossInd d n) /
+            (8 * WiredBoxLocalized.wiredOuterInnerSig d n q beta /
+              (n : Real))) <=
+      deriv (fun b => activeBCMean (boxGraph d (2 * n))
+        (WiredBoxDifferential.wiredBoxBoundaryGraph d (2 * n))
+        (betaParams (fun _ => 1) b) q
+        (WiredBoxLocalized.innerCrossInd d n)) beta := by
+  refine ⟨_, ?_, wired_outer_inner_differential_uniform d n hn q beta beta0 hq hbeta hbeta0⟩
+  exact Finset.prod_pos fun _ _ => Real.exp_pos _
 
 open Classical in
 /-- Sharp differential inequality in the box with unit couplings: for `n ≥ 1`, `q ≥ 1` and
