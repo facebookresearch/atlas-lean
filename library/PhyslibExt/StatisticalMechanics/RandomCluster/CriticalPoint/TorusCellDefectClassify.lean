@@ -446,13 +446,6 @@ lemma torusCellDefect_classified
   have h2 := torusCellDefect_le_two L G hconn hG
   omega
 
-lemma torusCellDefect_nonnegative_unconditional
-    (L : ℕ) [Fact (2 < L)]
-    (G : SimpleGraph (ZMod L × ZMod L))
-    (hG : G ≤ onsTorusGraph L) :
-    0 ≤ torusCellDefect L G :=
-  torusCellDefect_nonnegative L G (onsTorusGraph_connected L) hG
-
 lemma torusCellDefect_le_two_unconditional
     (L : ℕ) [Fact (2 < L)]
     (G : SimpleGraph (ZMod L × ZMod L))
