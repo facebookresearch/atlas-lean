@@ -27,10 +27,13 @@ $$
 
 - [Fourier transform of mixed partial derivatives of a Schwartz function](fourier-transform-of-schwartz-mixed-partials.md)
 - [L¹ integral upper bound of a character Fourier value](norm-fourier-integral-le-integral-norm.md)
+- [Partial derivatives are continuous linear operators on the Schwartz space](../../distributions/tempered-distributions/definitions-and-examples/differentiation-is-continuous-on-schwartz-space.md)
 
 ## Expansion
 
-Attach integrability of the mixed partials of a Schwartz function, as used in the last paragraph of the proof of Teschl's Lemma 7.1, p. 188 (Schwartz derivatives and inclusion in $L^1$, p. 187).
+- Prove that every continuous $g:\mathbb R^n\to\mathbb C$ satisfies $\int_{\mathbb R^n}|g(x)|\,dx\le\Bigl(\sup_{x\in\mathbb R^n}(1+|x|^2)^{n/2+1}|g(x)|\Bigr)\int_{\mathbb R^n}(1+|x|^2)^{-(n/2+1)}\,dx$ (Hunter and Nachtergaele, 2001, proof of Proposition 11.25, p. 302).
+- Prove that $\int_{\mathbb R^n}(1+|x|^2)^{-(n/2+1)}\,dx<\infty$ (stated without proof in Hunter and Nachtergaele, 2001, proof of Proposition 11.25, p. 302).
+- Prove that $(1+|x|^2)^{n/2+1}|g(x)|$ is bounded on $\mathbb R^n$ for every smooth $g$ satisfying the Schwartz condition (used without proof in Hunter and Nachtergaele, 2001, proof of Proposition 11.25, p. 302).
 
 ## Sources
 
