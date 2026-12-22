@@ -127,14 +127,6 @@ theorem pbs_bdEdgeMatch_starHull_of_winding (K : Set (Site 2))
     pww_BdEdgeMatch (ndt_StarHull K) (olb_orbitLoop (ndt_StarHull K) hSK e he) :=
   pbs_bdEdgeMatch_of_winding (ndt_StarHull K) hSK e he hExt hz0K hodd0 hInt
 
-theorem pbs_bdEdgeMatch_starHull_iff_setIdentity (K : Set (Site 2))
-    (hSK : (ndt_StarHull K).Finite) (e : Dart)
-    (he : IsBoundaryDart (ndt_StarHull K) e) :
-    pww_BdEdgeMatch (ndt_StarHull K) (olb_orbitLoop (ndt_StarHull K) hSK e he) ↔
-      (ndt_StarHull K = jec_leftRegion (olb_orbitLoop (ndt_StarHull K) hSK e he) ∨
-        ndt_StarHull K = (jec_leftRegion (olb_orbitLoop (ndt_StarHull K) hSK e he))ᶜ) :=
-  pbs_bdEdgeMatch_iff_setIdentity (olb_orbitLoop (ndt_StarHull K) hSK e he)
-
 theorem pbs_bdEdgeMatch_self {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a) :
     pww_BdEdgeMatch (jec_leftRegion Vc) Vc :=
   fun _ => Iff.rfl
