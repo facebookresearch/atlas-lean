@@ -2,7 +2,7 @@
 
 Let $f$ be a run-time, $C$ a program and $\xi$ a probabilistic guard.
 
-1. If $(I_n)$ is a lower [$\omega$-invariant](omega-invariants.md) of $\mathbf{while}\ (\xi)\ \{C\}$ with respect to $f$ and the pointwise limit $\lim_{n \to \infty} I_n$ exists, then $\lim_{n \to \infty} I_n \preceq \mathrm{ert}[\mathbf{while}\ (\xi)\ \{C\}](f)$.
+1. Suppose that, with respect to $f$, the family $(I_n)$ is a lower [$\omega$-invariant](omega-invariants.md) of $\mathbf{while}\ (\xi)\ \{C\}$, and that its pointwise limit $\lim_{n \to \infty} I_n$ exists. Then $\lim_{n \to \infty} I_n \preceq \mathrm{ert}[\mathbf{while}\ (\xi)\ \{C\}](f)$.
 2. If $(I_n)$ is an upper $\omega$-invariant and $\lim_{n \to \infty} I_n$ exists, then $\mathrm{ert}[\mathbf{while}\ (\xi)\ \{C\}](f) \preceq \lim_{n \to \infty} I_n$.
 
 ## Depends on

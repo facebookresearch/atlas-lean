@@ -1,6 +1,6 @@
 # Refinement of run-time bounds
 
-Let $F = F^{\langle \xi, C \rangle}_f$ be the [characteristic functional](characteristic-functional-of-a-loop.md) of $\mathbf{while}\ (\xi)\ \{C\}$ with respect to a run-time $f$. If $I$ is an upper bound of $\mathrm{ert}[\mathbf{while}\ (\xi)\ \{C\}](f)$ with $F(I) \preceq I$, then $F(I)$ is also an upper bound, at least as precise as $I$; dually, if $I$ is a lower bound with $I \preceq F(I)$, then $F(I)$ is a lower bound at least as precise as $I$.
+Let $f$ and $I$ be run-times, $C$ a program and $\xi$ a probabilistic guard, and write $F = F^{\langle \xi, C \rangle}_f$ for the [characteristic functional](characteristic-functional-of-a-loop.md) of $\mathbf{while}\ (\xi)\ \{C\}$ with respect to $f$. If $I$ bounds $\mathrm{ert}[\mathbf{while}\ (\xi)\ \{C\}](f)$ from above and $F(I) \preceq I$, then $F(I)$ lies between them: $\mathrm{ert}[\mathbf{while}\ (\xi)\ \{C\}](f) \preceq F(I) \preceq I$. Dually, if $I$ bounds it from below and $I \preceq F(I)$, then $I \preceq F(I) \preceq \mathrm{ert}[\mathbf{while}\ (\xi)\ \{C\}](f)$.
 
 ## Depends on
 
