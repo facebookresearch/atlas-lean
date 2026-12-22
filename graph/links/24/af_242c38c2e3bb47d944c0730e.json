@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/riemann-stieltjes-and-gauge-integrals/the-riemann-stieltjes-integral/point-n.md"}], "id": "af_242c38c2e3bb47d944c0730e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Integration.Partition.pointN"}}]}

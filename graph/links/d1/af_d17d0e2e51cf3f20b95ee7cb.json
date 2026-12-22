@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-revenue-programs/ex-post-is-greatest-of-certificate.md"}], "id": "af_d17d0e2e51cf3f20b95ee7cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.exPost_isGreatest_of_certificate"}}]}

@@ -15,7 +15,7 @@ together with the values, wages, threshold and ergodic density that $\lambda^*$ 
 ## Proof depends on
 
 - [Rents and the separation threshold](rents-and-the-separation-threshold.md): a proof prerequisite.
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): a proof prerequisite.
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): a proof prerequisite.
 - [The ergodic density of beliefs](the-ergodic-density-of-beliefs.md): a proof prerequisite.
 
 The proof is not yet broken down into graph pages; see Expansion.

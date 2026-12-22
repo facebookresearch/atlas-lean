@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/topological-spaces/tendsto-subseq.md"}], "id": "af_e0374edfb2a2eb4c13baf648", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "IsCompact.tendsto_subseq", "module": "Mathlib.Topology.Sequences"}}]}

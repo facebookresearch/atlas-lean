@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/decremental-sssp-and-dynamic-vertex-sparsifiers/configuration.md"}], "id": "af_35fc8a0cfcf74527e4c66d78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EvenShiloach.Configuration"}}]}

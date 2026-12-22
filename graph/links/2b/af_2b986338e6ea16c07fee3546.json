@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/fixed-point-theory/logistic-shift/logarithmic-escape.md"}], "id": "af_2b986338e6ea16c07fee3546", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.LogisticShift.logarithmic_escape"}}]}

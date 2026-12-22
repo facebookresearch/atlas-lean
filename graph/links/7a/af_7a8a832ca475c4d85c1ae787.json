@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comparing-monads-induced-by-adjunctions/comparison-monad-iso.md"}], "id": "af_7a8a832ca475c4d85c1ae787", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.comparisonMonadIso"}}]}

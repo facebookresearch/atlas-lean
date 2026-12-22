@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/counting-partitions/bounds-on-the-partition-function/mul-card-eq-sum.md"}], "id": "af_919f1592930c4745f9021c0b", "object": [{"location": {"declaration": "Nat.Partition.mul_card_eq_sum"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/epsilon-nets-and-epsilon-samples/is-epsilon-net-iff.md"}], "id": "af_d9a6b30ae2bf51d19d3dfed8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Hypergraph.isEpsilonNet_iff"}}]}

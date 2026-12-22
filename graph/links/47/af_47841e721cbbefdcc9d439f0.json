@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/size-limit-eq-unbounded-iff.md"}], "id": "af_47841e721cbbefdcc9d439f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.ConstantFreeWordEquations.sizeLimit_eq_unbounded_iff"}}]}

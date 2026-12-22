@@ -20,12 +20,12 @@ $$
 
 ## Depends on
 
-- [Yoneda lemma, covariant form](../../../../../../CategoryTheory/categories-and-functors/yoneda-lemma.md)
+- [Yoneda lemma, covariant form](../../../../../../CategoryTheory/categories-and-functors/yoneda-lemma-and-representable-functors/yoneda-lemma.md)
 - [$A_\infty$-modules, $A_\infty$-bimodules, and bar tensor products](a-infinity-modules-and-bimodules.md)
 
 ## Proof depends on
 
-- [Yoneda lemma, covariant form](../../../../../../CategoryTheory/categories-and-functors/yoneda-lemma.md)
+- [Yoneda lemma, covariant form](../../../../../../CategoryTheory/categories-and-functors/yoneda-lemma-and-representable-functors/yoneda-lemma.md)
 - [$A_\infty$-modules, $A_\infty$-bimodules, and bar tensor products](a-infinity-modules-and-bimodules.md)
 - [$A_\infty$-functors and quasi-equivalences](a-infinity-functors-and-quasi-equivalences.md)
 

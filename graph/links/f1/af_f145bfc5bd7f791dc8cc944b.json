@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/bucket-elimination/evidence-factors.md"}], "id": "af_f145bfc5bd7f791dc8cc944b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BucketElimination.evidenceFactors"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/markov-processes-from-transition-semigroups/uniform-small-time-tail.md"}], "id": "af_ff5eea9a0877d6f840d28902", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CompactFellerStochasticContinuity.uniform_small_time_tail"}}]}

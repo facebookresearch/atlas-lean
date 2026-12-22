@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lattice-based-folding-schemes/short-challenge-sets.md"}], "id": "af_7c49ca5797f459ac3349e3ee", "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.LatticeFolding.IsStrongSamplingSet"}}]}

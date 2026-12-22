@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/shadowing/finite-pseudo-orbit.md"}], "id": "af_96f4466783ebeab7e945fcb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SymbolicDynamics.FullShift.TreeShift.FinitePseudoOrbit"}}]}

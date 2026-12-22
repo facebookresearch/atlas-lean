@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/tilted-large-deviation-principle/eventually-set-lintegral-exp-le-of-real.md"}], "id": "af_e723b6fa04a90863b14606c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.TiltedLDP.eventually_setLIntegral_exp_le_ofReal_exp"}}]}

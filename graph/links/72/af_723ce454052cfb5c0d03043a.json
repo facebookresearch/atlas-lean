@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/cash-subtraction-poverty-thresholds/wins.md"}], "id": "af_723ce454052cfb5c0d03043a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CashSubtraction.Rules.Wins"}}]}

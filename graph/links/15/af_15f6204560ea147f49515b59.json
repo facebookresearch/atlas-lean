@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/centered-valuation-sections/basis-expected-order.md"}], "id": "af_15f6204560ea147f49515b59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CenteredValuationSections.basisExpectedOrder"}}]}

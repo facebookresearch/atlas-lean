@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/oeis-a005258/apery-polynomials-irreducible-holds.md"}], "id": "af_a0b0d920314fc9fcf40f85f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA005258Wanted.aperyPolynomialsIrreducible_holds"}}]}

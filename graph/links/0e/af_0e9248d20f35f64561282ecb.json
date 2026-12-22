@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/integer-grading/singular-homology-int-functor.md"}], "id": "af_0e9248d20f35f64561282ecb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.singularHomologyIntFunctor"}}]}

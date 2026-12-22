@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/one-le-inv-coe-ideal.md"}], "id": "af_0a92c3bf80f97377e8d6fdc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FractionalIdeal.one_le_inv_coeIdeal"}}]}
