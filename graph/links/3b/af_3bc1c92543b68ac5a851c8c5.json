@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-function-constructions/prefix-free-prf-with-prefix-free-encoding.md"}], "id": "af_3bc1c92543b68ac5a851c8c5", "object": [{"location": {"declaration": "Cslib.Crypto.PrefixFreePRFEncoding.prfSecure_prefixFreeEncoding"}}]}

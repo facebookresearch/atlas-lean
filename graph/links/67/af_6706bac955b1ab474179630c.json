@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/cyclic-coordinates/coe-fin-rotate-pow.md"}], "id": "af_6706bac955b1ab474179630c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Fin.coe_finRotate_pow"}}]}

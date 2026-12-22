@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/constant-source/zero-to.md"}], "id": "af_34a348f3a42ee1c0970cd020", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.ConstantSource.zeroTo"}}]}

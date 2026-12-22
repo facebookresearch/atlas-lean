@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/pairwise-differences-under-poisson-mutation/is-block-partition.md"}], "id": "af_d00f82ec3861ae2fd3bf96bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.IsBlockPartition"}}]}

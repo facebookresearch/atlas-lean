@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/left-derived-functors/linear/left-derived-hom-linear-map.md"}], "id": "af_f2972c0a83a541c4c9e14083", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTrans.leftDerivedHomLinearMap"}}]}

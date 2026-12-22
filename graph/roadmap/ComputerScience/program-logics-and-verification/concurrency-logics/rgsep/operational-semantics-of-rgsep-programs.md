@@ -18,7 +18,7 @@ An atomic block whose body has no terminating and no faulting run with the empty
 ## Depends on
 
 - [RGSep proof rules](rgsep-proof-rules.md)
-- [Precise predicates](../../separation-logic-metatheory/abstract-separation-logic/precise-predicates.md)
+- [Precise predicates](../../hoare-style-program-logics-and-verification-conditions/separation-logic-metatheory/abstract-separation-logic/precise-predicates.md)
 
 ## Proof depends on
 

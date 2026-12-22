@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/kernel-bias/kde-bias-tendsto-zero.md"}], "id": "af_b6fb6d26eb02663ebe6bafb8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.kde_bias_tendsto_zero"}}]}

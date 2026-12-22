@@ -8,16 +8,16 @@ The safety invariant only needs that the prepare quorum of a higher ballot meets
 
 ## Depends on
 
-- [Single-decree Paxos as a labelled transition system](../../paxos-consensus/lts.md)
-- [Quorum system](../../paxos-consensus/quorum-system.md)
+- [Single-decree Paxos as a labelled transition system](../../consensus-agreement-and-leader-election/paxos-consensus/lts.md)
+- [Quorum system](../../consensus-agreement-and-leader-election/paxos-consensus/quorum-system.md)
 - [Partial synchrony](../partial-synchrony.md)
 - [Fail-stop, omission and Byzantine faults](../fail-stop-omission-and-byzantine-faults.md)
-- [Resilient consensus protocols](../../consensus-and-agreement/resilient-consensus-protocols.md)
+- [Resilient consensus protocols](../../consensus-agreement-and-leader-election/consensus-and-agreement/resilient-consensus-protocols.md)
 
 ## Proof depends on
 
-- [Paxos safety: at most one value is chosen](../../paxos-consensus/chosen-unique-of-can-reach.md)
-- [Consensus under partial synchrony needs a majority](../../consensus-and-agreement/consensus-under-partial-synchrony-needs-a.md)
+- [Paxos safety: at most one value is chosen](../../consensus-agreement-and-leader-election/paxos-consensus/chosen-unique-of-can-reach.md)
+- [Consensus under partial synchrony needs a majority](../../consensus-agreement-and-leader-election/consensus-and-agreement/consensus-under-partial-synchrony-needs-a.md)
 
 ## Sources
 

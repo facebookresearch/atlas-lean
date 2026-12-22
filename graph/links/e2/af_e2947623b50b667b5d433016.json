@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/brownian-dyadic-control/brownian-dyadic-bad-event.md"}], "id": "af_e2947623b50b667b5d433016", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.brownianDyadicBadEvent"}}]}

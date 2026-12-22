@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/kronecker-coefficients-of-the-symmetric-group/kronecker-coefficient-eq-multiplicity.md"}], "id": "af_c2653624c4d69273a5150abf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CharacterTheory.kroneckerCoefficient_eq_multiplicity"}}]}

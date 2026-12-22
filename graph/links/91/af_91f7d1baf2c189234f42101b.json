@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/coalescing-walks-and-voter-chains/arrow-generator.md"}], "id": "af_91f7d1baf2c189234f42101b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectedConfiguration.Degrees.arrowGenerator"}}]}

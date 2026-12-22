@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/games-and-advantages/advantage-map-le-dist.md"}], "id": "af_dabeb9b65f23b1fdbfd59e12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.advantage_map_le_dist"}}]}

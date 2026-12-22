@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/run-nonempty.md"}], "id": "af_5b6411d9c8f2f8e9d9d87bbb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.MeanPayoff.Automaton.run_nonempty"}}]}

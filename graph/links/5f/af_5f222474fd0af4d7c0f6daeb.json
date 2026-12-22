@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/alignment-score-reverse.md"}], "id": "af_5f222474fd0af4d7c0f6daeb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.alignmentScore_reverse"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/bipartite-graphs/connected-complete-bipartite-graph.md"}], "id": "af_ec7a910a7160b6507dfcc6a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.connected_completeBipartiteGraph"}}]}

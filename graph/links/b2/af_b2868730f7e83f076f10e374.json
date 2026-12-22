@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/list-update-competitive/list-update-additive-lower-bound.md"}], "id": "af_b2868730f7e83f076f10e374", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.CompetitiveFramework.listUpdate_additiveLowerBound"}}]}

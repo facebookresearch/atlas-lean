@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/exists-certificate-finder-of-p-eq-np.md"}], "id": "af_a26b79911cd7cd8b9c4b2cdd", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.Complexity.exists_certificate_finder_of_p_eq_np"}}]}

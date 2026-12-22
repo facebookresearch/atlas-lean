@@ -27,11 +27,11 @@ also gives the unique minimiser $p$ of $d(p, \cdot)$.
 
 ## Depends on
 
-- [Binary relative entropy](binary-relative-entropy.md)
+- [Binary Relative Entropy](binary-relative-entropy-2.md)
 
 ## Proof depends on
 
-- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Sources
 

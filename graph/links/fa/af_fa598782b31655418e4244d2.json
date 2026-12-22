@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/trace-class-and-traces/summable-norm-diagonal-rank-one.md"}], "id": "af_fa598782b31655418e4244d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HilbertBasis.summable_norm_diagonal_rankOne"}}]}

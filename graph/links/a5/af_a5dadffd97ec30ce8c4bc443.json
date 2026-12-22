@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/breadth-first-search/bfs-eq-bfs-model.md"}], "id": "af_a5dadffd97ec30ce8c4bc443", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BreadthFirstSearch.bfs_eq_bfsModel"}}]}

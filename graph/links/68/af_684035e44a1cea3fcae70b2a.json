@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/iid-maximum/iid-maximum-tendsto-exp-neg-iff.md"}], "id": "af_684035e44a1cea3fcae70b2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.IidMaximumWanted.iid_maximum_tendsto_exp_neg_iff"}}]}

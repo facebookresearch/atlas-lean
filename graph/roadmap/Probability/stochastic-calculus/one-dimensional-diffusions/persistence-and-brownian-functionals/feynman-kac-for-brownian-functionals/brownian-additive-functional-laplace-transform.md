@@ -24,11 +24,11 @@ When $V \ge 0$ and $\|f\|_\infty < \infty$, $|u(x, t)| \le \|f\|_\infty$ and $|w
 
 ## Depends on
 
-- [Existence of Brownian motion](../../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 
 ## Proof depends on
 
-- [Existence of Brownian motion](../../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 
 ## Sources
 

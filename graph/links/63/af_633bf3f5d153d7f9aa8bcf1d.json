@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/aggregation-theorems/win-prob-eq-sum.md"}], "id": "af_633bf3f5d153d7f9aa8bcf1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.SocialIndeterminacy.winProb_eq_sum"}}]}
