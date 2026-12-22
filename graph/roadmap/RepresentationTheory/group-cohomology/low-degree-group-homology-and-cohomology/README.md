@@ -1,5 +1,7 @@
 # Low-degree group homology and cohomology
 
+- [Boundary of a group two-chain](boundary-of-a-group-two-chain.md)
+- [One-boundaries in group homology](one-boundaries-in-group-homology.md)
 - [Cocycles₁ZMod Restrict Int Equiv](cocycles-zmod-restrict-int-equiv.md)
 - [Cocycles₂ZMod Restrict Int Equiv](cocycles-zmod-restrict-int-equiv-2.md)
 - [Mem coboundaries₁ zmod Restrict Int iff](mem-coboundaries-zmod-restrict-int-iff.md)
