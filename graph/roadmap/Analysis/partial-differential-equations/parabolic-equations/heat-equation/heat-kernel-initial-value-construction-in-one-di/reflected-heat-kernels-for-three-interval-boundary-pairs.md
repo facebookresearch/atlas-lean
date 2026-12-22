@@ -11,7 +11,7 @@ where for each $t>0$ the series converges absolutely and uniformly in $x,y\in[0,
 ## Depends on
 
 - [Gaussian solution of the diffusion equation on the line](../fick-diffusion/gauss.md)
-- [Classical time derivative](../../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md)
+- [Classical time derivative](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md)
 
 ## Proof depends on
 
