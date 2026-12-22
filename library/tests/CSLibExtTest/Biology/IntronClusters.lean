@@ -102,8 +102,8 @@ private theorem qualifying_counts :
   decide
 
 private theorem observed_support (j : ℕ × ℕ) : j ∈ observed ↔ 0 < pooled j :=
-  (intronClusters_from_splitReads alignments intron (fun _ ↦ true) true strand_fixed
-    leftOverhang rightOverhang 6 observed observed_iff overlap_connected {}).1 j
+  (intronClusters_from_splitReads alignments intron
+    leftOverhang rightOverhang 6 observed observed_iff {}).1 j
 
 private theorem adjacency_cases :
     let a : observed := ⟨(40, 10), by decide⟩
@@ -115,8 +115,8 @@ private theorem adjacency_cases :
     ¬ (junctionGraph (observed : Set (ℕ × ℕ))).Adj a c ∧
     ¬ (junctionGraph (observed : Set (ℕ × ℕ))).Adj a d := by
   dsimp only
-  simp only [(intronClusters_from_splitReads alignments intron (fun _ ↦ true) true strand_fixed
-    leftOverhang rightOverhang 6 observed observed_iff overlap_connected {}).2.1]
+  simp only [(intronClusters_from_splitReads alignments intron
+    leftOverhang rightOverhang 6 observed observed_iff {}).2.1]
   decide
 
 private theorem component_labels
@@ -124,20 +124,20 @@ private theorem component_labels
     j ∈ componentIntrons (s := observed) C ↔
       ∃ h : j ∈ observed,
         (junctionGraph (observed : Set (ℕ × ℕ))).connectedComponentMk ⟨j, h⟩ = C :=
-  (intronClusters_from_splitReads alignments intron (fun _ ↦ true) true strand_fixed
-    leftOverhang rightOverhang 6 observed observed_iff overlap_connected {}).2.2.1 observed C j
+  (intronClusters_from_splitReads alignments intron
+    leftOverhang rightOverhang 6 observed observed_iff {}).2.2.1 observed C j
 
 private theorem cluster_labels (B : Finset (ℕ × ℕ)) :
     B ∈ clusterIntrons observed ↔
       ∃ C : (junctionGraph (observed : Set (ℕ × ℕ))).ConnectedComponent,
         C.supp.Nontrivial ∧ componentIntrons (s := observed) C = B :=
-  (intronClusters_from_splitReads alignments intron (fun _ ↦ true) true strand_fixed
-    leftOverhang rightOverhang 6 observed observed_iff overlap_connected {}).2.2.2.1 observed B
+  (intronClusters_from_splitReads alignments intron
+    leftOverhang rightOverhang 6 observed observed_iff {}).2.2.2.1 observed B
 
 private theorem default_thresholds :
     ({} : Thresholds).minReads = 30 ∧ ({} : Thresholds).minFraction = 1 / 1000 :=
-  (intronClusters_from_splitReads alignments intron (fun _ ↦ true) true strand_fixed
-    leftOverhang rightOverhang 6 observed observed_iff overlap_connected {}).2.2.2.2.1
+  (intronClusters_from_splitReads alignments intron
+    leftOverhang rightOverhang 6 observed observed_iff {}).2.2.2.2.1
 
 private theorem initial_clusters :
     clusterIntrons observed = {{(40, 10), (50, 10), (50, 20)}} := by
@@ -170,8 +170,8 @@ private theorem stable_rounds :
         filterIntrons {} pooled observed.card observed ∧
       ∀ m ≥ n, (filterRound {} pooled)^[m] observed =
         filterIntrons {} pooled observed.card observed :=
-  (intronClusters_from_splitReads alignments intron (fun _ ↦ true) true strand_fixed
-    leftOverhang rightOverhang 6 observed observed_iff overlap_connected {}).2.2.2.2.2.2.1
+  (intronClusters_from_splitReads alignments intron
+    leftOverhang rightOverhang 6 observed observed_iff {}).2.2.2.2.2.2.1
 
 private def retained : filteredClusters {} counts observed :=
   ⟨{(40, 10), (50, 10)}, by rw [retained_clusters]; simp⟩
@@ -182,8 +182,8 @@ private theorem retained_component :
       C.supp.Nontrivial ∧
         componentIntrons (s := filterIntrons {} pooled observed.card observed) C =
           retained.val := by
-  have h := (intronClusters_from_splitReads alignments intron (fun _ ↦ true) true strand_fixed
-    leftOverhang rightOverhang 6 observed observed_iff overlap_connected {}).2.2.2.2.2.2.2.1
+  have h := (intronClusters_from_splitReads alignments intron
+    leftOverhang rightOverhang 6 observed observed_iff {}).2.2.2.2.2.2.2.1
       retained.val
   exact h.mp retained.property
 
@@ -191,8 +191,8 @@ private theorem row_counts (i : Bool) :
     let row := quantify {} counts observed retained i
     (∀ j : retained.val, row.count j = counts i j.val) ∧
       row.total = ∑ j : retained.val, counts i j.val := by
-  have h := (intronClusters_from_splitReads alignments intron (fun _ ↦ true) true strand_fixed
-    leftOverhang rightOverhang 6 observed observed_iff overlap_connected {}).2.2.2.2.2.2.2.2
+  have h := (intronClusters_from_splitReads alignments intron
+    leftOverhang rightOverhang 6 observed observed_iff {}).2.2.2.2.2.2.2.2
       retained i
   exact ⟨h.1, h.2.1⟩
 
@@ -201,8 +201,8 @@ private theorem positive_row :
     row.total = 120 ∧ row.proportions =
       some (fun j : retained.val ↦ (counts true j.val : ℚ≥0) / row.total) := by
   dsimp only
-  have h := (intronClusters_from_splitReads alignments intron (fun _ ↦ true) true strand_fixed
-    leftOverhang rightOverhang 6 observed observed_iff overlap_connected {}).2.2.2.2.2.2.2.2
+  have h := (intronClusters_from_splitReads alignments intron
+    leftOverhang rightOverhang 6 observed observed_iff {}).2.2.2.2.2.2.2.2
       retained true
   have ht : (quantify {} counts observed retained true).total = 120 := by decide
   have hp : 0 < (quantify {} counts observed retained true).total := by omega
@@ -217,8 +217,8 @@ private theorem zero_row :
     let row := quantify {} counts observed retained false
     row.total = 0 ∧ row.proportions = none ∧ ∀ j : retained.val, row.count j = 0 := by
   dsimp only
-  have h := (intronClusters_from_splitReads alignments intron (fun _ ↦ true) true strand_fixed
-    leftOverhang rightOverhang 6 observed observed_iff overlap_connected {}).2.2.2.2.2.2.2.2
+  have h := (intronClusters_from_splitReads alignments intron
+    leftOverhang rightOverhang 6 observed observed_iff {}).2.2.2.2.2.2.2.2
       retained false
   have ht : (quantify {} counts observed retained false).total = 0 := by decide
   exact ⟨ht, h.2.2.1.mpr ht, h.2.2.2.2 ht⟩
