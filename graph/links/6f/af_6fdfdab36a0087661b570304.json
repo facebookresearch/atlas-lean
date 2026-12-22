@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/induced-normal-form-of-a-finite-perfect-informat/strategy.md"}], "id": "af_6fdfdab36a0087661b570304", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PerfectInfoGame.Strategy"}}]}

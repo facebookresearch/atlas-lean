@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/admixture-graph-models/admixture-graphs/inherit.md"}], "id": "af_cff69732b7762fa1d6575a7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.PhyloNetwork.inherit"}}]}

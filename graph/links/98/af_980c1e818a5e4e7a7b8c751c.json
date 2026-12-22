@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/induction-and-restriction-of-scalars/descent-tensor.md"}], "id": "af_980c1e818a5e4e7a7b8c751c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.descent_tensor"}}]}

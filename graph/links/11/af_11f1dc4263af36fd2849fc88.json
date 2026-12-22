@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/homogeneous-component-aeval-x-add-c.md"}], "id": "af_11f1dc4263af36fd2849fc88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.homogeneousComponent_aeval_X_add_C"}}]}

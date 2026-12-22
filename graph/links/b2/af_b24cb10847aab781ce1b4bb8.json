@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/thompson-sampling/eventually-regret-div-log-le-add.md"}], "id": "af_b24cb10847aab781ce1b4bb8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Bandit.eventually_regret_div_log_le_add"}}]}

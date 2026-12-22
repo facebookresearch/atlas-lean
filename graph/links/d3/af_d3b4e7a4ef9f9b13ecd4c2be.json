@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/integrable-cpow-mul-inv-sub-pow.md"}], "id": "af_d3b4e7a4ef9f9b13ecd4c2be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.integrable_cpow_mul_inv_sub_pow"}}]}

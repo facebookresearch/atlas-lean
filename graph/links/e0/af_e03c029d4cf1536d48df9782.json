@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/det-parity-spec.md"}], "id": "af_e03c029d4cf1536d48df9782", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ReactiveSynthesisWanted.DetParitySpec"}}]}

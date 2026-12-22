@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/ideal-airfoil-models/abs-two-pi-sin-sub-two-pi-le.md"}], "id": "af_c1c7b0c4a61c6427a314cc2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.IdealAirfoilModels.KuttaJoukowski.abs_two_pi_sin_sub_two_pi_le"}}]}

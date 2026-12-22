@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/modified-nodal-analysis/capacitor-incidence.md"}], "id": "af_c0c70f3d8275e4b7daf9fccf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LinearMNAStamping.capacitorIncidence"}}]}

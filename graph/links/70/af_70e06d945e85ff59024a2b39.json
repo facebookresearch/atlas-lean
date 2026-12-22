@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-stacks/fppf-stacks-atlases-and-small-sites/fppf-stacks/of-comp-left.md"}], "id": "af_70e06d945e85ff59024a2b39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.FppfStacks.StackInGroupoids.Hom.IsFiberwiseEquiv.of_comp_left"}}]}

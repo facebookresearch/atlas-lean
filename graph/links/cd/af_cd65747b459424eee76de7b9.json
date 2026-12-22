@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generative-classifiers/categorical-distributions-maximum-likelihood-and/mle-of-sum-eq-zero.md"}], "id": "af_cd65747b459424eee76de7b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Categorical.mle_of_sum_eq_zero"}}]}

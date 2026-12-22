@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/is-fibrant/is-fibrant-iff-of-iso-of-respects-iso.md"}], "id": "af_9e9c29c704f2de7c21e9a328", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.isFibrant_iff_of_iso_of_respectsIso"}}]}
