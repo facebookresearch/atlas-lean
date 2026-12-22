@@ -1,6 +1,6 @@
 # Bosonic codes
 
-Bosonic codes encode a qubit or qudit in an infinite-dimensional harmonic oscillator mode, protecting it against phase-space displacements or photon-loss errors via non-Gaussian code subspaces. This topic covers Weyl displacement operators, Gottesman–Kitaev–Preskill (GKP) stabilizers, finite-dimensional shift-resistant qudit precursors, finite-squeezing approximations and logical gates, four-component cat codes, binomial codes, rotation-symmetric bosonic codes, single-mode photon-loss channels, and the Gaussian error-correction no-go theorem.
+Bosonic codes encode a qubit or qudit in an infinite-dimensional harmonic oscillator mode, protecting it against phase-space displacements or photon-loss errors via non-Gaussian code subspaces. This topic covers Weyl displacement operators, Gottesman–Kitaev–Preskill (GKP) stabilizers, finite-dimensional shift-resistant qudit precursors, finite-squeezing approximations and logical gates, four-component cat codes, binomial codes, rotation-symmetric bosonic codes, single-mode photon-loss channels, the Gaussian error-correction no-go theorem, driven-dissipative and Kerr cat qubits, and bias-preserving bosonic gates.
 
 - [Gottesman–Kitaev–Preskill code](gottesman-kitaev-preskill-code.md)
 - [Weyl displacement operators and phase-space commutation relations](weyl-displacement-operators-and-phase-space-commutation.md)
@@ -12,6 +12,8 @@ Bosonic codes encode a qubit or qudit in an infinite-dimensional harmonic oscill
 - [Rotation-symmetric bosonic codes and number-phase structure](rotation-symmetric-bosonic-codes.md)
 - [No-go theorem for Gaussian quantum error correction against Gaussian noise](no-go-theorem-for-gaussian-quantum-error-correction.md)
 - [Bosonic cat codes and photon-number parity](bosonic-cat-codes-and-photon-number-parity.md)
+- [Driven-dissipative and Kerr cat qubits](driven-dissipative-and-kerr-cat-qubits/README.md)
+- [Bias-preserving bosonic gates](bias-preserving-bosonic-gates/README.md)
 
 
 ## Related topics
