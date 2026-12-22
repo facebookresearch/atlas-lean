@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/not-yet-classified/part-01/bacon-shor-schedule/measured.md"}], "id": "af_ba718127e8aab252b9268e3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Quantum.PauliXZ.BaconShor.GridCheck.Measured"}}]}

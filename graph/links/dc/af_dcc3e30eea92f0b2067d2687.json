@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/phase-field-models-of-tumor-growth/spatial-measure.md"}], "id": "af_dcc3e30eea92f0b2067d2687", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.WeakEntropyTumorWanted.spatialMeasure"}}]}

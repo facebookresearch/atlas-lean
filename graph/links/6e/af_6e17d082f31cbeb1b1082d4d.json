@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/completeness/has-limits-of-size-of-is-locally-present.md"}], "id": "af_6e17d082f31cbeb1b1082d4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.hasLimitsOfSize_of_isLocallyPresentable"}}]}

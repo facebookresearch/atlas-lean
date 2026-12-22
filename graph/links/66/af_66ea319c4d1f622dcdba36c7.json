@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/product/norm-prod-apply-le.md"}], "id": "af_66ea319c4d1f622dcdba36c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.norm_prod_apply_le"}}]}

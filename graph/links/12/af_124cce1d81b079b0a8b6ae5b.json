@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/pso-uptake-half-time.md"}], "id": "af_124cce1d81b079b0a8b6ae5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.PseudoSecondOrderSorption.psoUptake_halfTime"}}]}

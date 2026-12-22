@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/generalized-b-chi-automata/count-seq-succ.md"}], "id": "af_fa2a5e0138b35302cfba117c", "object": [{"location": {"declaration": "Cslib.Automata.NA.GenBuchi.countSeq_succ"}}]}

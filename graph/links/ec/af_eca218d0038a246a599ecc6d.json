@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/feasible-and-individually-rational-payoffs/continuous-expected-payoff.md"}], "id": "af_eca218d0038a246a599ecc6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.continuous_expectedPayoff"}}]}

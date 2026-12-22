@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/is-prdson-iff-set-lintegral.md"}], "id": "af_3d716746b45296449f64dc0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.isPRDSOn_iff_setLIntegral"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/exists-is-equilibrium-2.md"}], "id": "af_6599b0c2021d8af84571def8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.exists_isEquilibrium"}}]}

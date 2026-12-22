@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/allelic-imbalance-overdispersion/second-weight-mem-icc.md"}], "id": "af_e74c3ee7d2acfd5a6d11a23c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Immunology.HLAReadLikelihood.secondWeight_mem_Icc"}}]}

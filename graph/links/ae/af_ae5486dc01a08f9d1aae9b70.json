@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/covering-integer-programming/to-rat.md"}], "id": "af_ae5486dc01a08f9d1aae9b70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.CoveringIntegerProgramming.toRat"}}]}

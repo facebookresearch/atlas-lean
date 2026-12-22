@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/well-posedness-of-the-turing-reaction-diffusion/diffusion-semigroup-apply-const.md"}], "id": "af_a78236263464a07be631700f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringModel.diffusionSemigroup_apply_const"}}]}

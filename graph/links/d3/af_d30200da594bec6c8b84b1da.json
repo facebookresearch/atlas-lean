@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/complementation-lower-bounds/recurring-pair.md"}], "id": "af_d30200da594bec6c8b84b1da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.Michel.RecurringPair"}}]}

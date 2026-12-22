@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/ideal-hom/quotient-hom-equiv-postcomp-val.md"}], "id": "af_628011d9fddb75e09ba6ad52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.quotientHomEquiv_postcomp_val"}}]}

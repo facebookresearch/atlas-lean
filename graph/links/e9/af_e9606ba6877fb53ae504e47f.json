@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/two-word-reductions/of-mem-p-nontrivial.md"}], "id": "af_e9606ba6877fb53ae504e47f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.PolyManyOneRed.of_mem_P_nontrivial"}}]}

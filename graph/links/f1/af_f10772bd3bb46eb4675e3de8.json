@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/calibration-fairness-and-language-generation/calibration-distance-and-sequential-calibration/pointer-strategy.md"}], "id": "af_f10772bd3bb46eb4675e3de8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SignPreservation.PointerStrategy"}}]}

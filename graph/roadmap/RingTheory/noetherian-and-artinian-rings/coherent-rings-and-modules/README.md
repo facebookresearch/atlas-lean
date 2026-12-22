@@ -23,7 +23,7 @@ Coherence controls the relations of finitely generated submodules. For a ring, i
 
 ## Related results
 
-For the Noetherian example, see [Finite generation and finite presentation over a Noetherian ring](../noetherian-modules-and-rings-basics/finite-presentations.md). Compare Chase’s product test with the distinct statement about direct sums: [Flatness of a direct sum is tested on its summands](../../modules/flat-modules-and-exact-tensor-products/flatness-of-a-direct-sum.md).
+For the Noetherian example, see [Finite generation and finite presentation over a Noetherian ring](../noetherian-modules-and-rings-basics/finite-presentations.md). Compare Chase’s product test with the distinct statement about direct sums: [Flatness of a direct sum is tested on its summands](../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-of-a-direct-sum.md).
 
 ## Sources
 
