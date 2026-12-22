@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/metric-tensors-miller-indices-and-interplanar-sp/interplanar-spacing-smul.md"}], "id": "af_614d982af8ce87064b70dc4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.interplanarSpacing_smul"}}]}

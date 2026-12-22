@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/selective-sweeps-with-arbitrary-dominance/selected-freq-two-mul.md"}], "id": "af_f6fa1e0436fee4b76bc0eca6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Diffusion.DominanceSweep.selectedFreq_two_mul"}}]}

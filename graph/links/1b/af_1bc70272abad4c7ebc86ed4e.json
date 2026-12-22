@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/expected-payoff-eq-integral-pi.md"}], "id": "af_1bc70272abad4c7ebc86ed4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MixedNashExistence.expectedPayoff_eq_integral_pi"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/equivalence/total-correctness-of-powerloop/powerloop-nat-loop-add.md"}], "id": "af_1e94935a6a189bcdf2f766e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.powerloopNatLoop_add"}}]}

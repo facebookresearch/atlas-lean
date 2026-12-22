@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/atomic-congestion-games-with-affine-delays/nat-mul-succ-le.md"}], "id": "af_7d7d576c5a42171b2d78719a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.AffineCongestionGame.nat_mul_succ_le"}}]}

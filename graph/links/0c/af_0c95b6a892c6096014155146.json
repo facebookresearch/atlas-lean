@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/grammars-for-specific-languages/middle-letter/table.md"}], "id": "af_0c95b6a892c6096014155146", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.MiddleLetter.table"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/varadhan-s-integral-lemma/tendsto-log-lintegral-exp.md"}], "id": "af_804e0688f49a89c92ea458ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.VaradhanIntegralLemma.tendsto_log_lintegral_exp"}}]}

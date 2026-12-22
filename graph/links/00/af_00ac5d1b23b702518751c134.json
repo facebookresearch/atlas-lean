@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/map-homology-left-exact/left-exact-homology-edge-characteristic.md"}], "id": "af_00ac5d1b23b702518751c134", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.leftExactHomologyEdge_characteristic"}}]}

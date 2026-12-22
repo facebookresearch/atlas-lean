@@ -1,6 +1,6 @@
 # Intuitionistic modal logics CK and IK
 
-Constructive K (CK) and Intuitionistic K (IK) extend [intuitionistic propositional logic](../../propositional-logic/intuitionistic-propositional-logic/natural-deduction-for-intuitionistic-propositional-logic.md) with primitive necessity $\Box$ and possibility $\Diamond$. They differ in the axioms for possibility and its interaction with necessity. Their models have an intuitionistic information order as well as a modal accessibility relation; the [classical pointwise semantics](../kripke-semantics/satisfies.md) does not interpret these logics. Even formulas without $\Diamond$ can distinguish extensions of CK.
+Constructive K (CK) and Intuitionistic K (IK) extend [intuitionistic propositional logic](../../propositional-logic/intuitionistic-many-valued-and-substructural-logics/intuitionistic-propositional-logic/natural-deduction-for-intuitionistic-propositional-logic.md) with primitive necessity $\Box$ and possibility $\Diamond$. They differ in the axioms for possibility and its interaction with necessity. Their models have an intuitionistic information order as well as a modal accessibility relation; the [classical pointwise semantics](../kripke-semantics/satisfies.md) does not interpret these logics. Even formulas without $\Diamond$ can distinguish extensions of CK.
 
 ## Syntax and proof systems
 
@@ -20,9 +20,16 @@ Constructive K (CK) and Intuitionistic K (IK) extend [intuitionistic proposition
 - [Soundness and strong completeness of the CK axiom extensions](ck-extension-soundness-and-completeness.md)
 - [Soundness and completeness of IK](ik-soundness-and-completeness.md)
 
+## Cut-free proofs in CK
+
+- [Cut-free derivations in LCK](lck-derivations.md)
+- [Soundness and completeness of LCK for CK theorems](lck-ck-equivalence.md)
+- [Diamond-freeness in cut-free LCK derivations](lck-subformula.md)
+- [Diamond-free LCK inferences in the box-only system](lck-box-steps.md)
+
 ## Box-only theorems
 
-- [Conservativity of CK over the box-only system](ck-box-fragment.md)
+- [Conservativity of CK over the box-only system](ck-box-conservativity.md)
 - [Conservativity over the box-only system](box-fragment-conservativity.md)
 
 ## Other characterizations of IK

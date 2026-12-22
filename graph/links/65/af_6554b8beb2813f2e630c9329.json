@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/mixing/ergodic-iterate.md"}], "id": "af_6554b8beb2813f2e630c9329", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.Mixing.IsMixing.ergodic_iterate"}}]}

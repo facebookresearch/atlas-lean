@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/convex-set-of-is-eisenberg-gale-optimal.md"}], "id": "af_73454f73b414bf46365a6759", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.convex_setOf_isEisenbergGaleOptimal"}}]}

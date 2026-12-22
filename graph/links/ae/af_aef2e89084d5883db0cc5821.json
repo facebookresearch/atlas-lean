@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/coeff-pow-mod-eq-lucas.md"}], "id": "af_aef2e89084d5883db0cc5821", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Polynomial.coeff_pow_modEq_lucas"}}]}

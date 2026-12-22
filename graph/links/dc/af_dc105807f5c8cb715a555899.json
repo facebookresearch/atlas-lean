@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/finite-basis-presentation/alg-hom-equiv-of-quotient-symm-apply-mk.md"}], "id": "af_dc105807f5c8cb715a555899", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.algHomEquivOfQuotient_symm_apply_mk"}}]}

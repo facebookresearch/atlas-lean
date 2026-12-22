@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/zermelo-fraenkel-axioms/choice.md"}], "id": "af_d886e7d9fb05bf779221c196", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.FOL.ZFCAxiom.choice"}}]}

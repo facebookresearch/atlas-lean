@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/selfish-routing-arc-walk-bridge/edge-flow-eq-edge-volume.md"}], "id": "af_c827141eb35a14c634a966d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SelfishRouting.RoutingInstance.edgeFlow_eq_edgeVolume"}}]}

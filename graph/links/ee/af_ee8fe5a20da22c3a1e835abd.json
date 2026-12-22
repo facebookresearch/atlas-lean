@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/finite-endpoint-ownership-maps/mem-rekey.md"}], "id": "af_ee8fe5a20da22c3a1e835abd", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.mem_rekey"}}]}

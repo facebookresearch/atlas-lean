@@ -16,7 +16,7 @@ expression being evaluated or a value being returned, and in which a state is *f
 
 ## Proof depends on
 
-- [Progress for closed STLC terms](../operational-semantics-of-the-simply-typed-lambda/progress.md)
+- [Progress for closed STLC terms](../simply-typed-lambda-calculus-semantics-typing-normalization/operational-semantics-of-the-simply-typed-lambda/progress.md)
 - [The Curry–Howard correspondence for implicational logic](the-curryhoward-correspondence-for.md)
 
 ## Sources
