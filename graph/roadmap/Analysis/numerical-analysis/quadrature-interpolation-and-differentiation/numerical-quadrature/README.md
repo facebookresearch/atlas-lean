@@ -33,6 +33,7 @@ The composite trapezoidal rule $T_N(f; a, b) = h\bigl(\tfrac12 f(a) + f(a + h) +
 - [Weight functions and exactness](weight-functions-and-exactness/README.md)
 - [Integrable eval mul weight](integrable-eval-mul-weight.md)
 - [Exact Up To iff moments](exact-up-to-iff-moments.md)
+- [Centroidal Voronoi tessellations](centroidal-voronoi-tessellations/README.md)
 
 ## Related topics
 
