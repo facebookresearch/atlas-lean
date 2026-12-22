@@ -13,10 +13,10 @@ For each $j$, the component $I(\rho_j)$ is $I(\widetilde\rho_j)$-primary. All th
 ## Depends on
 
 - [The unique partial character of a proper Laurent binomial ideal](recovering-the-partial-character.md), for the partial character and the definition of its Laurent ideal.
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 - [Multiplication-preserving maps and group homomorphisms](../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
 - [Quotient group by a normal subgroup](../../../../GroupTheory/group-basics/quotient-group.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Primary ideals and their specified radicals](../primary-ideal.md)
 - [Minimal primary decompositions of ideals](../minimal-decomposition.md)
 - [Testing an associated prime by embedding a cyclic quotient](../../associated-primes-of-modules/cyclic-submodule-test.md)

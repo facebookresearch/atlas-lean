@@ -9,7 +9,7 @@ For every proper binomial ideal $I$ of $S$, there is exactly one such pair with 
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
 - [Multiplication-preserving maps and group homomorphisms](../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
 

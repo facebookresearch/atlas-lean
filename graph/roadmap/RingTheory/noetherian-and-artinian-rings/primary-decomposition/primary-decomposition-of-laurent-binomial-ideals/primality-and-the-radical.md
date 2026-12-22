@@ -15,17 +15,17 @@ In particular $I(\rho)$ is radical in characteristic zero; this does not require
 ## Depends on
 
 - [The unique partial character of a proper Laurent binomial ideal](recovering-the-partial-character.md), for the partial character and the definition of its Laurent ideal.
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 - [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
 - [Multiplication-preserving maps and group homomorphisms](../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
 - [Quotient group by a normal subgroup](../../../../GroupTheory/group-basics/quotient-group.md)
-- [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
-- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Radical of an ideal](../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Prime ideal of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Proof depends on
 
-- [Smith normal form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/smith-normal-form.md), applied to the inclusion of the exponent subgroup in the free abelian group.
-- [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md), for the radical represented as an intersection of primes.
+- [Smith normal form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/smith-normal-form.md), applied to the inclusion of the exponent subgroup in the free abelian group.
+- [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md), for the radical represented as an intersection of primes.
 
 In diagonal coordinates the lattice inclusion has elementary divisors. Theorem 2.1(d) separates extension by roots of order prime to the characteristic from the unique extension along a $p$-power index; Corollary 2.2 identifies which extension gives the radical.
 
