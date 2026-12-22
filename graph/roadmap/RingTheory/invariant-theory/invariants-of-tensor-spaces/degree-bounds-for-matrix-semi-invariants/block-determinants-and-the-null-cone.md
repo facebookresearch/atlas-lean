@@ -26,6 +26,7 @@ These are upper bounds for detecting the zero set, not assertions that the displ
 - [Null cone of the matrix left–right action](matrix-semi-invariant-null-cone.md)
 - [Block size needed to detect the matrix null cone](null-cone-witness-size.md)
 - [Invariant degree needed to cut out the matrix null cone](null-cone-detecting-degree.md)
+- [Kronecker product of matrices](../../../../LinearAlgebra/matrix-algebra/kronecker-products-and-vectorization/kronecker.md)
 
 ## Proof depends on
 
@@ -35,6 +36,8 @@ These are upper bounds for detecting the zero set, not assertions that the displ
 - The regularity lemma of Ivanyos, Qiao and Subrahmanyam, recalled as Proposition 2.3 (p. 5), makes the maximum rank in a square blow-up divisible by its block size.
 - Corollary 2.8 and Proposition 2.10 (pp. 6–7) use concavity of the maximum rank in each block dimension to descend from full rank at size $d+1$ to full rank at size $d$ when $d\ge n-1$.
 - [Separate concavity of rectangular blow-up rank](rectangular-blowup-rank-concavity.md)
+- [Full rank from a nonzero determinant](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-a-matrix/full-rank-from-a-nonzero-determinant.md)
+- [Rank under reindexing](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-a-matrix/rank-under-reindexing.md)
 
 ## Expansion
 
