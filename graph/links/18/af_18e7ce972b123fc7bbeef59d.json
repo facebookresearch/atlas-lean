@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/repdigits-reverse-multiples/palindromes-in-arithmetic-progressions/palindromic-half-copy-eq-of-digits.md"}], "id": "af_18e7ce972b123fc7bbeef59d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.palindromicHalfCopy_eq_ofDigits"}}]}

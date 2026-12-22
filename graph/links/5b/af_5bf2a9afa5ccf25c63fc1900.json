@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/chapman-kolmogorov-equations/path-weight.md"}], "id": "af_5bf2a9afa5ccf25c63fc1900", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.InhomogeneousPathSums.pathWeight"}}]}

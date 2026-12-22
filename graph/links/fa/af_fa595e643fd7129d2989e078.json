@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/pentagon-blowup/equality-iff.md"}], "id": "af_fa595e643fd7129d2989e078", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.PentagonBlowup.equality_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/dilogarithm-identities/rogers-dilog-nonneg.md"}], "id": "af_961b70800c9f0f88d7eff565", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.rogersDilog_nonneg"}}]}

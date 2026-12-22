@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/expander-mixing-lemma.md"}], "id": "af_2a84acd7096bc2a5a43aff6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SpectralExpander.expander_mixing_lemma"}}]}

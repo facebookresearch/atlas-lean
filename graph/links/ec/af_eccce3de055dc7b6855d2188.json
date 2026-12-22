@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/quot-smul-top-complex/quot-smul-top.md"}], "id": "af_eccce3de055dc7b6855d2188", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.quotSMulTop"}}]}

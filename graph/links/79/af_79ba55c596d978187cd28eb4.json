@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/hypercube-path-decomposition/has-path-edge-partition-bot.md"}], "id": "af_79ba55c596d978187cd28eb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.hasPathEdgePartition_bot"}}]}

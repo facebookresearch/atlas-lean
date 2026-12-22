@@ -17,7 +17,7 @@ The source's claims beyond the statement above. Oehlert considers a pair of mode
 
 ## Proof depends on
 
-- [Submodule](../../../../Algebra/modules/submodule.md) and [Modular lattice](../../../../Order/lattices-boolean-algebras/modular-lattice.md): the lattice of subspaces of $\mathbb R^N$ is modular, so $(U_2 + U_1) \cap U_1^\perp \subseteq U_2 + (U_1 \cap U_1^\perp)$, since $U_2 \subseteq U_1^\perp$, and the reverse inclusion holds because $U_2$ and $U_1 \cap U_1^\perp$ lie in both $U_1 + U_2$ and $U_1^\perp$.
+- [Submodule](../../../../Algebra/modules/submodule.md) and [Modular lattice](../../../../Order/lattices-boolean-algebras/ideals-galois-connections-and-modular-lattices/modularity-of-a-lattice/modular-lattice.md): the lattice of subspaces of $\mathbb R^N$ is modular, so $(U_2 + U_1) \cap U_1^\perp \subseteq U_2 + (U_1 \cap U_1^\perp)$, since $U_2 \subseteq U_1^\perp$, and the reverse inclusion holds because $U_2$ and $U_1 \cap U_1^\perp$ lie in both $U_1 + U_2$ and $U_1^\perp$.
 - [Inner product on a finite ℓ² product of inner product spaces](../../../../Analysis/hilbert-spaces/hilbert-direct-sum-finite.md): $\langle x, x\rangle = \|x\|^2$ vanishes only at $x = 0$, so $U_1 \cap U_1^\perp = \{0\}$ and $(U_1 + U_2) \cap U_1^\perp = U_2$.
 - [The increment of nested projections is a projection](../analysis-of-variance/increment-projection-eq.md): with the subspaces $U_1 \le U_1 + U_2$ in the roles of $P_0 \le P_1$, it gives $P_{U_2}y = P_{U_1 + U_2}y - P_{U_1}y$.
 - [Sum-of-squares split for nested projections](../analysis-of-variance/sum-sq-split-nested.md): for the same pair, $\|P_{U_1 + U_2}y\|^2 = \|P_{U_1}y\|^2 + \|P_{U_1 + U_2}y - P_{U_1}y\|^2$.

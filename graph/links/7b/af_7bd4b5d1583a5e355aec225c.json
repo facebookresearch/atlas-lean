@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/flatness-and-faithfully-flat-descent/descent-coface-maps/i.md"}], "id": "af_7bd4b5d1583a5e355aec225c", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["Algebra.DescentCofaces.i₁_apply"]}}, "object": [{"location": {"declaration": "Algebra.DescentCofaces.i₁"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/counter-machines/counter-step-sticky.md"}], "id": "af_fb5e37836b78b286e4d4e421", "object": [{"location": {"declaration": "Cslib.Decidability.counterStep_sticky"}}]}

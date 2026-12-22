@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/cumulative-loss.md"}], "id": "af_cc17f8accf7b97de88b7bbef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.cumulativeLoss"}}]}

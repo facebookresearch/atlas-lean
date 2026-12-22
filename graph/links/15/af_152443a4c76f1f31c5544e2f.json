@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/exact-sampling-from-coin-flips/coin-stream-half.md"}], "id": "af_152443a4c76f1f31c5544e2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Sampling.DDGTree.coinStream_half"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/is-canonical-optimal-dual-iff-decomp.md"}], "id": "af_dd34917847a619578f5e9e3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerDuals.isCanonicalOptimalDual_iff_decomp"}}]}

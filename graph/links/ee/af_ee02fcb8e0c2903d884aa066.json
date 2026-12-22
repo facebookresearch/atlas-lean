@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/binary-quadratic-forms/exists-ne-zero-mem-rat-values.md"}], "id": "af_ee02fcb8e0c2903d884aa066", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryQuadraticForm.FormClass.exists_ne_zero_mem_ratValues"}}]}

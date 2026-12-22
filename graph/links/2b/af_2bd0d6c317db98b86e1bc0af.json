@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/collisions-and-coupon-collection/balanced-seat-reversal/weight.md"}], "id": "af_2bd0d6c317db98b86e1bc0af", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BalancedSeatReversal.weight"}}]}

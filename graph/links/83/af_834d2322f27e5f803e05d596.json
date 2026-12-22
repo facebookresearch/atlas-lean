@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/list-decoding-bounds/list-decoding/johnson-radius-two-lt-three.md"}], "id": "af_834d2322f27e5f803e05d596", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.JohnsonBound.johnsonRadius_two_lt_three"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/matching/matching-map-arrow-functor-obj.md"}], "id": "af_c0172b5990f3ade3169dc459", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.matchingMapArrowFunctor_obj"}}]}

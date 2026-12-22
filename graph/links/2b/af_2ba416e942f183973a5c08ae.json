@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/deterministic-transmission-models/two-dose-vaccination-measles-model/jacobian.md"}], "id": "af_2ba416e942f183973a5c08ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TwoDoseMeaslesEndemicWanted.jacobian"}}]}

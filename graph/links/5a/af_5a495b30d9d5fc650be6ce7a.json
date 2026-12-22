@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/next-fit-bin-packing/next-fit-aux.md"}], "id": "af_5a495b30d9d5fc650be6ce7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.BinPacking.nextFitAux"}}]}

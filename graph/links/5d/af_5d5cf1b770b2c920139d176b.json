@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/gistic-permutation-null-for-copy-number-scores/strict-mono-subclonal-mix-copy.md"}], "id": "af_5d5cf1b770b2c920139d176b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SubclonalCopyRatio.strictMono_subclonalMixCopy"}}]}

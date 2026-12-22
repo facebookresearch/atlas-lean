@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-kparametrized-source/exact-hom-point.md"}], "id": "af_fb9bd5a4b92058a671d06f98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeKParametrizedSource.exactHomPoint"}}]}

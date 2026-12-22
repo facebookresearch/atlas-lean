@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/is-walrasian-equilibrium-smul-iff.md"}], "id": "af_a108dd3d5c9555d26357d05e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEconomy.isWalrasianEquilibrium_smul_iff"}}]}

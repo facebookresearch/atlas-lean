@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/defective-sorting-network/well-formed-2.md"}], "id": "af_550a33dd95473055da99b7d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DefectiveSortingNetwork.WellFormed"}}]}

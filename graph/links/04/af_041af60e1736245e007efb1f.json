@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/hilbert-direct-sum/hilbert-direct-sum-apply-2.md"}], "id": "af_041af60e1736245e007efb1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StarAlgHom.hilbertDirectSum_apply"}}]}

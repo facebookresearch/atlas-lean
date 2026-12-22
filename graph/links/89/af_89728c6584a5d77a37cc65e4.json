@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/maximum-subarray-problem/prefix-scan.md"}], "id": "af_89728c6584a5d77a37cc65e4", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.prefixScan"}}]}

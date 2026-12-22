@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/marked-simplicial-sets/minimal-adjunction.md"}], "id": "af_cce387379b4ea7aba8975966", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.minimalAdjunction"}}]}

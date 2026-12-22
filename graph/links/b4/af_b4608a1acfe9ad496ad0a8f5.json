@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/ae-nonneg-of-measure-iio-zero.md"}], "id": "af_b4608a1acfe9ad496ad0a8f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.ae_nonneg_of_measure_Iio_zero"}}]}

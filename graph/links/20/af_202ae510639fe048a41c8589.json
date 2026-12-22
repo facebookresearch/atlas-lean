@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/sorting-fibers-for-shuffle-composition/is-shuffle-sort-rank-block-iff.md"}], "id": "af_202ae510639fe048a41c8589", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.isShuffle_sortRank_block_iff"}}]}

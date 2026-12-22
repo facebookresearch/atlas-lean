@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/retained-earnings-and-the-value-of-growth/retention-price.md"}], "id": "af_2b75e4ae859d606cc55d55fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.RetentionValue.retentionPrice"}}]}
