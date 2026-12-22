@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.Logic.Equiv.Fin.Basic
 public import MathlibExt.ModelTheory.SetTheory.Language
 
 /-!
@@ -98,36 +99,30 @@ def choice : language.Sentence :=
 /-- Insert one distinguished variable alongside an arbitrary finite parameter tuple. -/
 def instantiateOne {n k : ℕ} (φ : language.Formula (Fin (n + 1)))
     (params : Fin n → Fin k) (x : Fin k) : BoundedFormula k :=
-  FirstOrder.Language.BoundedFormula.relabel
-    (fun i => (Sum.inr (Fin.lastCases x params i) : Empty ⊕ Fin k)) φ
+  FirstOrder.Language.SetMembership.instantiateFormula φ (Fin.lastCases x params)
 
 /-- Insert two distinguished variables alongside an arbitrary finite parameter tuple. -/
 def instantiateTwo {n k : ℕ} (φ : language.Formula (Fin (n + 2)))
     (params : Fin n → Fin k) (x y : Fin k) : BoundedFormula k :=
-  FirstOrder.Language.BoundedFormula.relabel
-    (fun i => (Sum.inr (Fin.lastCases y (Fin.lastCases x params) i) : Empty ⊕ Fin k)) φ
+  FirstOrder.Language.SetMembership.instantiateFormula φ (Fin.lastCases y (Fin.lastCases x params))
+
+/-- Match the existing separation API's parameter and element indices to the final Fin index. -/
+def separationVariables (n : ℕ) : Fin n ⊕ Unit ≃ Fin (n + 1) :=
+  (Equiv.sumCongr (Equiv.refl (Fin n)) finOneEquiv.symm).trans finSumFinEquiv
+
+/-- Match the existing replacement API's parameter, input and output indices in that order. -/
+def replacementVariables (n : ℕ) : Fin n ⊕ Fin 2 ≃ Fin (n + 2) :=
+  finSumFinEquiv
 
 /-- Full separation, with every ambient parameter universally quantified. -/
 def separation (n : ℕ) (φ : language.Formula (Fin (n + 1))) : language.Sentence :=
-  ((mem (bvar (Fin.last (n + 2))) (bvar (Fin.castSucc (Fin.last (n + 1))))).iff
-    (mem (bvar (Fin.last (n + 2))) (bvar (Fin.castSucc (Fin.castSucc (Fin.last n)))) ⊓
-      instantiateOne φ (Fin.castAdd 3) (Fin.last (n + 2)))).all.ex.all.alls
+  FirstOrder.Language.SetMembership.separationSentence n
+    (FirstOrder.Language.Formula.relabel (separationVariables n).symm φ)
 
 /-- Full replacement, with unique images and every ambient parameter universally closed. -/
 def replacement (n : ℕ) (φ : language.Formula (Fin (n + 2))) : language.Sentence :=
-  let premise : BoundedFormula (n + 1) :=
-    ((mem (bvar (Fin.last (n + 1))) (bvar (Fin.castSucc (Fin.last n)))).imp
-      (instantiateTwo φ (Fin.castAdd 3) (Fin.castSucc (Fin.last (n + 1))) (Fin.last (n + 2)) ⊓
-        ((instantiateTwo φ (Fin.castAdd 4)
-          (Fin.castSucc (Fin.castSucc (Fin.last (n + 1)))) (Fin.last (n + 3))).imp
-          (.equal (bvar (Fin.last (n + 3))) (bvar (Fin.castSucc (Fin.last (n + 2)))))).all).ex).all
-  let conclusion : BoundedFormula (n + 1) :=
-    ((mem (bvar (Fin.last (n + 2))) (bvar (Fin.castSucc (Fin.last (n + 1))))).iff
-      (mem (bvar (Fin.last (n + 3)))
-          (bvar (Fin.castSucc (Fin.castSucc (Fin.castSucc (Fin.last n))))) ⊓
-        instantiateTwo φ (Fin.castAdd 4) (Fin.last (n + 3))
-          (Fin.castSucc (Fin.last (n + 2)))).ex).all.ex
-  (premise.imp conclusion).all.alls
+  FirstOrder.Language.SetMembership.replacementSentence n
+    (FirstOrder.Language.Formula.relabel (replacementVariables n).symm φ)
 
 /-- Witness-bounding collection, retaining an arbitrary finite parameter tuple.
 

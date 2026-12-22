@@ -139,7 +139,8 @@ theorem realize_instantiateOne {n k : ℕ} (φ : language.Formula (Fin (n + 1)))
     (params : Fin n → Fin k) (x : Fin k) (w : Empty → M) (v : Fin k → M) :
     (instantiateOne φ params x).Realize w v ↔
       φ.Realize (Fin.lastCases (v x) (fun i => v (params i))) := by
-  rw [instantiateOne, FirstOrder.Language.BoundedFormula.realize_relabel, realize_formula_bound]
+  rw [instantiateOne, show w = (Empty.elim : Empty → M) from Subsingleton.elim _ _,
+    FirstOrder.Language.SetMembership.realize_instantiateFormula]
   apply Iff.of_eq
   congr 1
   funext i
@@ -150,7 +151,8 @@ theorem realize_instantiateTwo {n k : ℕ} (φ : language.Formula (Fin (n + 2)))
     (params : Fin n → Fin k) (x y : Fin k) (w : Empty → M) (v : Fin k → M) :
     (instantiateTwo φ params x y).Realize w v ↔
       φ.Realize (Fin.lastCases (v y) (Fin.lastCases (v x) (fun i => v (params i)))) := by
-  rw [instantiateTwo, FirstOrder.Language.BoundedFormula.realize_relabel, realize_formula_bound]
+  rw [instantiateTwo, show w = (Empty.elim : Empty → M) from Subsingleton.elim _ _,
+    FirstOrder.Language.SetMembership.realize_instantiateFormula]
   apply Iff.of_eq
   congr 1
   funext i
@@ -173,16 +175,56 @@ private theorem snoc_four_castAdd {n : ℕ} (v : Fin n → M) (a b c d : M) (i :
     i.castSucc.castSucc.castSucc.castSucc = v i
   simp
 
+/-- Reindexing the existing separation predicate preserves all parameters and the element. -/
+theorem realize_separation_relabel {n : ℕ} (φ : language.Formula (Fin (n + 1)))
+    (params : Fin n → M) (x : M) :
+    (FirstOrder.Language.Formula.relabel (separationVariables n).symm φ).Realize
+      (Sum.elim params (fun _ => x)) ↔ φ.Realize (Fin.lastCases x params) := by
+  rw [FirstOrder.Language.Formula.realize_relabel]
+  apply Iff.of_eq
+  congr 1
+  funext i
+  obtain ⟨j, rfl⟩ := (separationVariables n).surjective i
+  simp only [Function.comp_apply, Equiv.symm_apply_apply]
+  cases j with
+  | inl j =>
+    change params j = Fin.lastCases x params j.castSucc
+    simp
+  | inr j =>
+    cases j
+    change x = Fin.lastCases x params (Fin.last n)
+    simp
+
+/-- Reindexing the existing replacement predicate preserves parameters, input and output. -/
+theorem realize_replacement_relabel {n : ℕ} (φ : language.Formula (Fin (n + 2)))
+    (params : Fin n → M) (x y : M) :
+    (FirstOrder.Language.Formula.relabel (replacementVariables n).symm φ).Realize
+      (Sum.elim params ![x, y]) ↔
+        φ.Realize (Fin.lastCases y (Fin.lastCases x params)) := by
+  rw [FirstOrder.Language.Formula.realize_relabel]
+  apply Iff.of_eq
+  congr 1
+  funext i
+  obtain ⟨j, rfl⟩ := (replacementVariables n).surjective i
+  simp only [Function.comp_apply, Equiv.symm_apply_apply]
+  cases j with
+  | inl j =>
+    change params j = Fin.lastCases y (Fin.lastCases x params) j.castSucc.castSucc
+    simp
+  | inr j =>
+    fin_cases j
+    · change x = Fin.lastCases y (Fin.lastCases x params) (Fin.castSucc (Fin.last n))
+      simp
+    · change y = Fin.lastCases y (Fin.lastCases x params) (Fin.last (n + 1))
+      simp
+
 /-- Full separation retains its entire parameter tuple and arbitrary unbounded predicate. -/
 theorem realize_separation (n : ℕ) (φ : language.Formula (Fin (n + 1))) :
     M ⊨ separation n φ ↔ ∀ params : Fin n → M, ∀ a : M, ∃ b : M,
       ∀ x : M, Membership x b ↔ Membership x a ∧ φ.Realize (Fin.lastCases x params) := by
-  simp only [separation, FirstOrder.Language.Sentence.Realize,
-    FirstOrder.Language.BoundedFormula.realize_alls,
-    FirstOrder.Language.BoundedFormula.realize_all, FirstOrder.Language.BoundedFormula.realize_ex,
-    FirstOrder.Language.BoundedFormula.realize_iff, FirstOrder.Language.BoundedFormula.realize_inf,
-    realize_mem, realize_instantiateOne, bvar, FirstOrder.Language.Term.realize_var, Sum.elim_inr,
-    Fin.snoc_last, Fin.snoc_castSucc, snoc_three_castAdd]
+  rw [separation, FirstOrder.Language.SetMembership.realize_separationSentence]
+  simp only [realize_separation_relabel, Membership, membershipSymbol,
+    FirstOrder.Language.SetMembership.memRel]
 
 /-- Full replacement retains the predicate, its unique image variable, and every parameter. -/
 theorem realize_replacement (n : ℕ) (φ : language.Formula (Fin (n + 2))) :
@@ -191,13 +233,9 @@ theorem realize_replacement (n : ℕ) (φ : language.Formula (Fin (n + 2))) :
         φ.Realize (Fin.lastCases y (Fin.lastCases x params))) →
       ∃ b : M, ∀ y : M, Membership y b ↔ ∃ x : M, Membership x a ∧
         φ.Realize (Fin.lastCases y (Fin.lastCases x params)) := by
-  simp only [replacement, FirstOrder.Language.Sentence.Realize,
-    FirstOrder.Language.BoundedFormula.realize_alls,
-    FirstOrder.Language.BoundedFormula.realize_all, FirstOrder.Language.BoundedFormula.realize_ex,
-    FirstOrder.Language.BoundedFormula.realize_iff, FirstOrder.Language.BoundedFormula.realize_inf,
-    FirstOrder.Language.BoundedFormula.realize_imp, realize_mem, realize_instantiateTwo,
-    realize_equal, bvar, FirstOrder.Language.Term.realize_var, Sum.elim_inr,
-    Fin.snoc_last, Fin.snoc_castSucc, snoc_three_castAdd, snoc_four_castAdd, ExistsUnique]
+  rw [replacement, FirstOrder.Language.SetMembership.realize_replacementSentence]
+  simp only [realize_replacement_relabel, Membership, membershipSymbol,
+    FirstOrder.Language.SetMembership.memRel, ExistsUnique]
 
 /-- Witness-bounding collection keeps all parameters and bounds one witness for every member
 of the source. It imposes no converse condition on members of the bounding set. -/
