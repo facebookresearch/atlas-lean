@@ -42,6 +42,7 @@ public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionLStarBarDe
 public import MathlibExt.NumberTheory.Digits.ZeckendorfReversal
 public import MathlibExt.NumberTheory.Digits.ZeckendorfRealExpansion
 public import MathlibExt.NumberTheory.Digits.ZeckendorfDeltaStar
+public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionExistsIsMinOnZeckendorfDeltaStar
 public import MathlibExt.NumberTheory.Digits.ZeckendorfDeltaStarShift
 
 /-!
@@ -59,6 +60,8 @@ The theorem `zeckendorfDeltaStar_lt_add_fundamental` is proved in
 `MathlibExt.NumberTheory.Digits.ZeckendorfDeltaStar`.
 The theorem `zeckendorfDeltaStar_lt_shift_baseN` is proved in
 `MathlibExt.NumberTheory.Digits.ZeckendorfDeltaStarShift`.
+The theorem `exists_isMinOn_zeckendorfDeltaStar` is proved in
+`MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionExistsIsMinOnZeckendorfDeltaStar`.
 Indices are shifted to start at `0`: the paper's `2^(k-1)` and Fibonacci terms `F_k`
 (`F_1 = 1`, `F_2 = 2`) become `2 ^ k` and `Nat.fib (k + 2)`. A coefficient function with entries
 at most `1` is a finite index set `s : Finset ℕ`.
@@ -460,27 +463,6 @@ public theorem_wanted isMaxOn_zeckendorfDeltaStar_bound {L L' : List ℕ}
         (L.length * Real.log (Q 0)⁻¹ +
           Real.log (1 - zeckendorfRealEval Q' (maxLStarBlock L 0) + Q' 0 ^ L.length)) /
         (Real.log (Q' 0)⁻¹ - Real.log (Q 0)⁻¹))
-
-/-- **Where $\delta^*$ attains its minimum.** Let $L$ and $\tilde L$ be lists of natural numbers
-of length at least $2$ with nonzero first entries whose periodic Zeckendorf collections satisfy
-$E \subsetneq \tilde E$. Let $Q$ and $\tilde Q$ be fundamental sequences of the $L^*$-collections
-$E^*$ of $L$ and $\tilde E^*$ of $\tilde L$, let $\delta^*$ be the function on $(0, 1)$ built from
-$L$, $\tilde L$, $Q$ and $\tilde Q$, and let $p$ be the generic exponent of $Q$ and $\tilde Q$.
-Indices start at $0$. Then there is $\varepsilon \in E^*$ with $\varepsilon_i = 0$ for every
-$i \ge \max(2, p) - 1$ such that $\delta^*(\sum_k \varepsilon_k \tilde Q_k) \le \delta^*(y)$ for
-all $y \in (0, 1)$. Moreover, if $p \le 2$, then $\delta^*(\tilde Q_0) \le \delta^*(y)$ for all
-$y \in (0, 1)$ and $\delta^*(\tilde Q_0) = 1$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 14 (`integers-2025-A25-thm-14`). -/
-public theorem_wanted exists_isMinOn_zeckendorfDeltaStar {L L' : List ℕ}
-    (hp : IsPeriodicZeckendorfPair L L') {Q Q' : ℕ → ℝ} (hQ : IsLStarFundamentalSequence L Q)
-    (hQ' : IsLStarFundamentalSequence L' Q') :
-    (∃ ε ∈ lStarCollection L, (∀ i, max 2 (zeckendorfGenericExponent Q Q') - 1 ≤ i → ε i = 0) ∧
-      IsMinOn (zeckendorfDeltaStar L L' Q Q') (Set.Ioo 0 1) (zeckendorfRealEval Q' ε)) ∧
-    (zeckendorfGenericExponent Q Q' ≤ 2 →
-      IsMinOn (zeckendorfDeltaStar L L' Q Q') (Set.Ioo 0 1) (Q' 0) ∧
-        zeckendorfDeltaStar L L' Q Q' (Q' 0) = 1)
 
 end
 
