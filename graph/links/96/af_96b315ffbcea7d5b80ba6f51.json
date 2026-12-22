@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/stirling-lucky-set-of-greedy-assignment.md"}], "id": "af_96b315ffbcea7d5b80ba6f51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.stirlingLuckySet_of_greedy_assignment"}}]}

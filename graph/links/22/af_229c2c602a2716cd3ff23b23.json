@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/pram-steps-memory-access-legality-and-pointer-ju/erew.md"}], "id": "af_229c2c602a2716cd3ff23b23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Parallel.PRAM.EREW"}}]}

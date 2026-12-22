@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/competitive-framework/rand-competitive-dirac-iff.md"}], "id": "af_7ad66294451f2de94fc1e149", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.CompetitiveFramework.randCompetitive_dirac_iff"}}]}

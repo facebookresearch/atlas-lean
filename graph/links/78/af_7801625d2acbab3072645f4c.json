@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/fibered-comma/structured-to-fiber-map-fac.md"}], "id": "af_7801625d2acbab3072645f4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.IsPreFibered.structuredToFiber_map_fac"}}]}

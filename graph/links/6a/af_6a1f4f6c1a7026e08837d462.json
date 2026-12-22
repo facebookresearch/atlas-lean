@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/drinfeld-basis-torsion/eq-one-of-forall-nsmul-eq-zero.md"}], "id": "af_6a1f4f6c1a7026e08837d462", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.DrinfeldGlobal.IsDrinfeldBasis.eq_one_of_forall_nsmul_eq_zero"}}]}

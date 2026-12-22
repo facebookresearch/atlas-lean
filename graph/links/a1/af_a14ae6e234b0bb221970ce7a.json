@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/bi-interpretation/semantically-solid.md"}], "id": "af_a14ae6e234b0bb221970ce7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.SemanticallySolid"}}]}

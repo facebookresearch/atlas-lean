@@ -23,7 +23,17 @@ Probabilistic methods and random discrete structures outside random graphs: the 
 
 - [Kim–Vu polynomial concentration](../../Probability/concentration-inequalities/kim-vu-polynomial-concentration/README.md): concentration of polynomials of independent bits, the tool for counting small subgraphs where martingale bounds are too weak.
 - [Graph Ramsey numbers](../../GraphTheory/graph-ramsey-theory/graph-ramsey-numbers/README.md): Kim's lower bound $R(3, t) = \Omega(t^2/\log t)$ by a semi-random construction, matching the upper bound of Ajtai, Komlós, Szemerédi and Shearer.
-- [Expander graphs](../../GraphTheory/graph-families-and-operations/expander-graphs/README.md): pseudorandom graphs through eigenvalues, with the expander mixing lemma (edge counts close to those of a random graph) and the [Alon–Boppana bound](../../GraphTheory/graph-families-and-operations/expander-graphs/alon-boppana.md) on the second eigenvalue of regular graphs.
+- [Expander graphs](../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/README.md): pseudorandom graphs through eigenvalues, with the expander mixing lemma (edge counts close to those of a random graph) and the [Alon–Boppana bound](../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/alon-boppana.md) on the second eigenvalue of regular graphs.
 - [Median-of-means amplification](../../Probability/concentration-inequalities/median-of-means-amplification/README.md): boosting a constant success probability by independent repetition, as in the streaming algorithms of Alon, Matias and Szegedy.
 
 - [Chord crossings in random matchings](chord-crossings-in-random-matchings/README.md)
+
+- [Iterated rounds in the Park–Pham bound](iteration/README.md)
+
+- [Error terms of the rounds in the Park–Pham argument](numerics/README.md)
+
+- [The q-cost lemma](sum-bweight-mul-cost-large-fragments-le.md)
+
+- [Thresholds versus expectation-thresholds](threshold-le-six-mul-expectation-thresho.md)
+
+- [Biased weights of unions of random subsets](weight/README.md)

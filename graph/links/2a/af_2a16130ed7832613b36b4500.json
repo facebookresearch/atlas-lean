@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/runge-kutta-methods/rk4-stability.md"}], "id": "af_2a16130ed7832613b36b4500", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.RungeKutta.rk4_stability"}}]}

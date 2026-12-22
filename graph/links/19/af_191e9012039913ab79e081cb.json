@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/generic-attacks-on-hash-functions/rainbow-endpoint.md"}], "id": "af_191e9012039913ab79e081cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.RainbowTable.rainbowEndpoint"}}]}

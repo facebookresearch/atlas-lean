@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/partial/to-pointed-top-cat.md"}], "id": "af_7f1ce5f7ec11066cf675b0f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LocallyCompactHausPartialCat.toPointedTopCat"}}]}

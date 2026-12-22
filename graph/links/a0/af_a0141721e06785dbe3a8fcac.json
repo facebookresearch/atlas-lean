@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/finite-tensor-folds-with-independently-sized-coe/iso-at-naturality.md"}], "id": "af_a0141721e06785dbe3a8fcac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.TensorFold.isoAt_naturality"}}]}

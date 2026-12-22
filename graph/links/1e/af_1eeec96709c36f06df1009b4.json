@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/tendsto-response-coefficient-at-top.md"}], "id": "af_1eeec96709c36f06df1009b4", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.GoldbeterKoshland.tendsto_responseCoefficient_atTop"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/bisimulation/similarity-saturate-iff.md"}], "id": "af_1d50b36f26c9d8e8dc319384", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.LTS.similarity_saturate_iff"}}]}

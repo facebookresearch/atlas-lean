@@ -4,7 +4,7 @@
 
 ## Depends on
 
-- [Vector oblivious linear evaluation and IT-MACs](../../zero-knowledge-and-arguments/vole-zero-knowledge/vole-correlations-and-it-macs.md)
+- [Vector oblivious linear evaluation and IT-MACs](../../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/vole-zero-knowledge/vole-correlations-and-it-macs.md)
 - [The random oracle model](../../../public-key/random-oracle-constructions/the-random-oracle-model.md)
 - [Merkle root](../../../hash-functions/merkle-trees/root.md)
 

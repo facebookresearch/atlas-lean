@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/critical-point-of-the-random-cluster-model/russo-hamming-inequality-for-bernoulli-percolati/russo-hamming.md"}], "id": "af_fef4dc2ca0e4fabad562aa8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.BeffaraDC.russoHamming"}}]}

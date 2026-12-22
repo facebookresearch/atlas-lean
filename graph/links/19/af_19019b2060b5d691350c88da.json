@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/boundary-cycles/boundary-from-map.md"}], "id": "af_19019b2060b5d691350c88da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.boundaryFromMap"}}]}

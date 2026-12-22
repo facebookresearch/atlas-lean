@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-thickening/hom-ext-of-subsingleton.md"}], "id": "af_0b89424e7eeccec81f554c27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialThickening.hom_ext_of_subsingleton"}}]}

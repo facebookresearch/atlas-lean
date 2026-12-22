@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/perfect-code-block-error/decode-eq-iff.md"}], "id": "af_6024311a6ce0a51807659470", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PerfectCodeBlockError.decode_eq_iff"}}]}

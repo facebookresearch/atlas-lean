@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/multi-tape-turing-machines/halted-run-from-mono.md"}], "id": "af_e85015e052432b385a7af726", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.halted_runFrom_mono"}}]}

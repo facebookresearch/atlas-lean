@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/cayley-transform/is-unit-one-sub-cayley-transform.md"}], "id": "af_145a2ce620d6b4d58fc35866", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CayleyTransform.ContinuousLinearMap.isUnit_one_sub_cayleyTransform"}}]}
