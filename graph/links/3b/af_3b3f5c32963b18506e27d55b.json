@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/beta-cmatch/bcm-theta-pos-of-mean-field.md"}], "id": "af_3b3f5c32963b18506e27d55b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.BetaCMatch.bcm_theta_pos_of_meanField"}}]}

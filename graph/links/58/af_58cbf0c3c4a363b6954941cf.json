@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/regular-complex-measure-integral.md"}], "id": "af_58cbf0c3c4a363b6954941cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.regularComplexMeasureIntegral"}}]}

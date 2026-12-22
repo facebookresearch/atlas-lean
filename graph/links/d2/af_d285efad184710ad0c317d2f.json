@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/intersection-problem-for-context-free-languages/cont-rule.md"}], "id": "af_d285efad184710ad0c317d2f", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.contRule"}}]}

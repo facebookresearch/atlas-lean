@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/two-compartment-pharmacokinetics/pk2-peripheral-component.md"}], "id": "af_b78d64ffaa8b4b1ff952c4a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CompartmentKinetics.TwoCompartment.Model.pk2_peripheral_component"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/kinetic-theory-fluctuations-and-transport/stokes-einstein-relation.md"}], "id": "af_4257ec194ef15a705bc454ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EinsteinBrownianMotion.stokes_einstein_relation"}}]}

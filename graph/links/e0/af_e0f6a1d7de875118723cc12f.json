@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/fksharp-diff-ineq/fkd-engine-rate-of-assembled.md"}], "id": "af_e0f6a1d7de875118723cc12f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.FKSharpDiffIneq.fkd_engine_rate_of_assembled"}}]}

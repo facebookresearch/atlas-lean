@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/special-scheduling-models/well-formed-10.md"}], "id": "af_6efdec26793a5c69e50b6eaf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.WeightedEarlinessTardinessCommonDueDate.WellFormed"}}]}

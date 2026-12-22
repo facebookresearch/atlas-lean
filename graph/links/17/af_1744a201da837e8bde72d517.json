@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/population-contests/is-nash-iff.md"}], "id": "af_1744a201da837e8bde72d517", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PopulationContest.isNash_iff"}}]}

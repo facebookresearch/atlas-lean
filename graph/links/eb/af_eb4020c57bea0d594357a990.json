@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/absolute-convergence-and-rectangular-tails-from/norm-series-term-le.md"}], "id": "af_eb4020c57bea0d594357a990", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.norm_seriesTerm_le"}}]}

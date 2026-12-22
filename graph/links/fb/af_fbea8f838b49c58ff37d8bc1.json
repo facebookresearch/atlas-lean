@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/suspension/cone-pair-to-suspension-pair-nat-iso.md"}], "id": "af_fbea8f838b49c58ff37d8bc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopPair.HomologyTheoryData.IsExact.conePairToSuspensionPairNatIso"}}]}

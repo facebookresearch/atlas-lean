@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/differences-of-primes/is-maillet-number.md"}], "id": "af_e39fdf8f8a20eb59d87cf13a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.MailletLargenessWanted.IsMailletNumber"}}]}

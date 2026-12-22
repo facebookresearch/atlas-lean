@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/finite-support/map-ring-hom-mem-finite-support-ideal.md"}], "id": "af_ad4554e373727189c3b76dd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.LocallyFinite.mapRingHom_mem_finiteSupportIdeal"}}]}

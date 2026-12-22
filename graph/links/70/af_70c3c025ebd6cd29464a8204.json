@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/counting-partitions/overpartitions-into-odd-parts/odd-distinct-parts-mul-euler.md"}], "id": "af_70c3c025ebd6cd29464a8204", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.oddDistinctParts_mul_euler"}}]}

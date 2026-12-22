@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/set-partitions-of-a-given-type/disjoint-families.md"}], "id": "af_6d3b84d364bccd14bb66b4bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.disjointFamilies"}}]}

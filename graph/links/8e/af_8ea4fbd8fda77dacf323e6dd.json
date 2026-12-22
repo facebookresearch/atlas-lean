@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/toeplitz-operators/summable-norm-toeplitz-adjoint-symbol.md"}], "id": "af_8ea4fbd8fda77dacf323e6dd", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ToeplitzOperator.summable_norm_toeplitzAdjointSymbol"}}]}

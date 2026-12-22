@@ -16,4 +16,4 @@ None: a definition has no proof.
 
 ## Sources
 
-- B. Kőszegi and A. Szeidl, "A model of focusing in economic choice", *Quarterly Journal of Economics* 128(1) (2013), 53–104, <https://doi.org/10.1093/qje/qjs049>, Section II.A, equation (1), Assumption 1 and Assumption 2 (compared against the page image of p. 56).
+- B. Kőszegi and A. Szeidl, "A model of focusing in economic choice", *Quarterly Journal of Economics* 128(1) (2013), 53–104, <https://doi.org/10.1093/qje/qjs049>, Section II.A, equation (1), Assumption 1 and Assumption 2 (compared against the page images of pp. 57–58).

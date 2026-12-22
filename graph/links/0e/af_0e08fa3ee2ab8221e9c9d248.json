@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/epidemic-inference-and-surveillance/probabilistic-forecast-scoring/avg-score-e.md"}], "id": "af_0e08fa3ee2ab8221e9c9d248", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.BinnedLogScoreWanted.avgScoreE"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/separable-hilbert-spaces/exists-hilbert-basis-nat.md"}], "id": "af_f88d8239c171d808b3fb7c92", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.SeparableHilbertIsoL2.exists_hilbertBasis_nat"}}]}

@@ -9,7 +9,7 @@ This is the case $h = 2$ of the [Dias da Silva–Hamidoune theorem][dsh], writte
 its form. It is the [Erdős–Heilbronn bound](min-le-card-restricted-sumset.md), since
 $2|A| - 4 + 1 = 2|A| - 3$ when $|A| \ge 2$.
 
-[dsh]: ../sumsets-inverse-theorems/sumsets-with-at-least-r-distinct-terms/dias-da-silva-hamidoune.md
+[dsh]: ../sumsets-inverse-theorems/restricted-sumsets/sumsets-with-at-least-r-distinct-terms/dias-da-silva-hamidoune.md
 
 ## Informally uses
 

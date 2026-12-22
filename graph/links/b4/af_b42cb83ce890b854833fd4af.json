@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/process-streams-amount-flow-rates-and-compositio/mole-mass-round-trip.md"}], "id": "af_b42cb83ce890b854833fd4af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.Streams.StreamFlow.mole_mass_round_trip"}}]}

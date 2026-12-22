@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/size-ramsey-numbers/cycle-size-ramsey-subquadratic.md"}], "id": "af_84fef17e338e2c8fbc9008a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.SizeRamseyPathsCyclesErdosProblem720Wanted.cycleSizeRamseySubquadratic"}}]}

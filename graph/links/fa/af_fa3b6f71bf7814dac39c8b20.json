@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/imperfect-competition/monopoly-with-linear-demand/inverse-demand-monopoly-quantity.md"}], "id": "af_fa3b6f71bf7814dac39c8b20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearMonopoly.inverseDemand_monopolyQuantity"}}]}

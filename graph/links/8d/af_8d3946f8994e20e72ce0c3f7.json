@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/power-series/riesz-functional-calculus-alg-hom-preser.md"}], "id": "af_8d3946f8994e20e72ce0c3f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "rieszFunctionalCalculusAlgHom_preservesCompactOpenSeqLimits"}}]}

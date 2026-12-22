@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/coppersmith1982-exponent.md"}], "id": "af_31f275351d19518bd31ed0b8", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.DualMatrixMultiplicationBoundsWanted.coppersmith1982Exponent"}}]}

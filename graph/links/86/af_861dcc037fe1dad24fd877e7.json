@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/finite-automata/with-binary-alphabet.md"}], "id": "af_861dcc037fe1dad24fd877e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ConsistentFiniteAutomatonBinary.withBinaryAlphabet"}}]}

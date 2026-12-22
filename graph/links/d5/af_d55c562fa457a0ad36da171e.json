@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/transfinite-completion/endpoint-cocone.md"}], "id": "af_d55c562fa457a0ad36da171e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.TransfiniteCompositionOfShape.GenericCompletion.endpointCocone"}}]}

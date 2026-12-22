@@ -21,6 +21,9 @@ Mathematical foundations of mechanistic interpretability: almost-orthogonal supe
 - [Exact interchange-intervention equivalence characterizes constructive causal abstraction](interchange-intervention-characterizes-causal-abstraction.md)
 - [Graded causal abstraction and composition of approximate abstraction error](interchange-intervention-accuracy-and-graded-abstraction.md)
 - [Non-identifiability of causal abstractions from observational probing alone](observational-probing-non-identifiability-of-causal-circuits.md)
+- [Change of variables to coefficient coordinates in ER-SpUD](er-spud-coefficient-change-of-variables.md)
+- [Deterministic support-projection bound for the ER-SpUD objective](er-spud-support-projection-bound.md)
+- [Greedy selection of independent ER-SpUD candidates](er-spud-greedy-row-selection.md)
 
 ## Related topics
 
