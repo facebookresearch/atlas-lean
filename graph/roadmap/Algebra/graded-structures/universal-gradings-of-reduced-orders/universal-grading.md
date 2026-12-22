@@ -15,7 +15,7 @@ The equality is inside the additive group of $A$: the new component collects all
 - [Abelian group](../../../GroupTheory/group-basics/abelian-group.md): the grading groups $\Gamma$ and $\Delta$ are abelian groups, written multiplicatively, and $f$ is a homomorphism between them.
 - [Commutative ring with identity](../../rings-and-fields/commutative-ring-with-identity.md): an order is such a ring whose additive group is free of finite rank over $\mathbb Z$.
 - A finite basis over $\mathbb Z$ in the sense of [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md) gives the additive group in the definition of order. The ring need not be a domain; rank zero is also allowed.
-- The [Nilradical of a commutative ring](../../../RingTheory/commutative-rings/prime-ideals-and-radicals/nilradical.md) is the ideal of elements having a positive power equal to zero; the reducedness hypothesis says that this ideal vanishes.
+- The [Nilradical of a commutative ring](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md) is the ideal of elements having a positive power equal to zero; the reducedness hypothesis says that this ideal vanishes.
 - [Internal grading of a semiring](../../../RingTheory/local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/internal-ring-grading.md): a $\Gamma$-grading of $A$ is such a grading, indexed by the abelian group $\Gamma$ and written multiplicatively. That page also asks for $1$ to lie in the neutral degree; for a grading by a group this follows from the other axioms, so it agrees with the definition given here. Regrouping along a homomorphism, as in the formula above, defines the induced grading (Definitions 1.1–1.2).
 
 ## Proof depends on
