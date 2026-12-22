@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/pipe-poiseuille-fluid.md"}], "id": "af_8b7fbd398b38f07bb899395e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.pipePoiseuilleFluid"}}]}

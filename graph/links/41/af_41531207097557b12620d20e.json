@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/bi-interpretation/semantically-tight-2.md"}], "id": "af_41531207097557b12620d20e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.SemanticallySolid.semanticallyTight"}}]}

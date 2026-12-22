@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/concurrency-logics/reachable.md"}], "id": "af_86485bc6fff15c8d26a4f9b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.OwickiGries.Reachable"}}]}

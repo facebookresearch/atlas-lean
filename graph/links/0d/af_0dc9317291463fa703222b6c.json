@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/constant-group-schemes/constant-hom-equiv-mul-comp-hom.md"}], "id": "af_0dc9317291463fa703222b6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.constantHomEquiv_mul_comp_hom"}}]}

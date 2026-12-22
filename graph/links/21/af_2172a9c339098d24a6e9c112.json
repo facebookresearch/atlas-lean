@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/associator-of-the-derived-tensor/right-outer-contraction.md"}], "id": "af_2172a9c339098d24a6e9c112", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.DerivedTensorSource.rightOuterContraction"}}]}

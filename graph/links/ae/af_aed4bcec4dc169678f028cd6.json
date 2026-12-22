@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/prismatic-sites-and-comparisons/crystalline-prismatic-site/reduction-map.md"}], "id": "af_aed4bcec4dc169678f028cd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CrystallinePrismaticSite.reductionMap"}}]}

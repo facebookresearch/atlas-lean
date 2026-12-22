@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/dimension/not-has-dimension.md"}], "id": "af_d9ece05e870adc9b861a180e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FunctorFamily.IsZeroFamily.not_hasDimension"}}]}

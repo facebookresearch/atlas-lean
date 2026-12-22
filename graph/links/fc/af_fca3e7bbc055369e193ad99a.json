@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-half-period-values-and-the-discriminant-of-a/weierstrass-p-half-periods-ne.md"}], "id": "af_fca3e7bbc055369e193ad99a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.weierstrassP_half_periods_ne"}}]}

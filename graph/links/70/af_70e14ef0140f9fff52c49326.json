@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/additive-number-theory/sums-of-powers-of-consecutive-primes/tendsto-find-greatest-sum-range-nth-prim.md"}], "id": "af_70e14ef0140f9fff52c49326", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.tendsto_findGreatest_sum_range_nth_prime_pow"}}]}

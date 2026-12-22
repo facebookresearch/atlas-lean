@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/nerve-homotopies/whisker-left-nerve-prism-map-common-hom.md"}], "id": "af_23d3cf78cb31fb4dec58d92d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.whiskerLeft_δ_nervePrismMapCommonHomUp"}}]}

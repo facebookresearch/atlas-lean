@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/basic/affine-group-scheme-property-iff.md"}], "id": "af_a75f279f78fcb7882c2f5eb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.affineGroupSchemeProperty_iff"}}]}

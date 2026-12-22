@@ -12,7 +12,7 @@ Let $F$ be a finite set of ground clauses. A derivation $\emptyset \parallel F =
 ## Proof depends on
 
 - [Invariants of DPLL modulo theories](invariants-of-dpll-modulo-theories.md)
-- [Termination of abstract DPLL with learning](../../../Logic/propositional-logic/sat-solving/termination-of-abstract-dpll-with-learning.md)
+- [Termination of abstract DPLL with learning](../../../Logic/propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/termination-of-abstract-dpll-with-learning.md)
 
 ## Sources
 

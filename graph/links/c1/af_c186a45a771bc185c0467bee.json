@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/pumping-lemma-for-context-free-languages/append.md"}], "id": "af_c186a45a771bc185c0467bee", "object": [{"location": {"declaration": "Cslib.Language.YieldsH.append"}}]}
