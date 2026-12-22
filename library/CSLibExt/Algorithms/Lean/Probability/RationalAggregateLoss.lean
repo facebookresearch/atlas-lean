@@ -35,15 +35,11 @@ theorem unit_weights_nonneg (n : ℕ) :
   simp only [Finsupp.single_apply]
   split_ifs <;> norm_num
 
-theorem unit_weights_normalized :
-    (Finsupp.single (0 : ℕ) (1 : ℚ)).sum (fun _ q => q) = 1 := by
-  exact Finsupp.sum_single_index rfl
-
 /-- The unit point mass at loss 0, as a rational loss law. -/
 noncomputable def unitLaw : RationalLossLaw where
   weights := Finsupp.single 0 1
   nonneg := unit_weights_nonneg
-  normalized := unit_weights_normalized
+  normalized := Finsupp.sum_single_index rfl
 
 /-- The weights of the unit law are the point mass at 0. -/
 @[simp] theorem unitLaw_weights :
