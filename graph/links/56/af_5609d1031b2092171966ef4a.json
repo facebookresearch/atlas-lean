@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/encrypt-then-mac/is-query-bounded-with-sim-b.md"}], "id": "af_5609d1031b2092171966ef4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.EncryptThenMac.isQueryBoundedWith_simB"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/free-groupoids-covering-graphs-and-path-lifting/free-groupoid-cover-vertices/append.md"}], "id": "af_0905fbdb033e7bd5013b080e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quiver.FreeGroupoid.OriginalWords.CoverVertex.append"}}]}

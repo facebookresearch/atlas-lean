@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/constant-folding-for-imp/empty-table-approx.md"}], "id": "af_d17155aec7bb88b949726fc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.emptyTable_approx"}}]}

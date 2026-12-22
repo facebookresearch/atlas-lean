@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/nucleolus-and-ntu-games/not-blocks-empty.md"}], "id": "af_53e47ba465158d0c317ce1f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NTUGame.not_blocks_empty"}}]}

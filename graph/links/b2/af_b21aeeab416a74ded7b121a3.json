@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/the-joints-problem/joints-finite.md"}], "id": "af_b21aeeab416a74ded7b121a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.JointsThreeHalvesAIMCombinatoricsProblem250Wanted.joints_finite"}}]}

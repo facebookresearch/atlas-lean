@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-01/ss-target.md"}], "id": "af_0e03b31db015daf305c1fe05", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.ssTarget"}}]}

@@ -5,6 +5,7 @@ Closed cofinal (club) and stationary subsets of a linear order, in the generalit
 - [Club set](is-club.md)
 - [Stationary set](is-stationary.md)
 - [Intersections of fewer than cofinality many clubs](intersection-of-few-clubs.md)
+- [Ordinals closed under fewer than κ finitary operations form a club](club-of-ordinals-closed-under-finitary-operations.md)
 - [Fodor's pressing-down lemma](fodor-pressing-down-lemma.md)
 - [Stationary sets of ordinals of a fixed cofinality](stationary-sets-of-fixed-cofinality.md)
 - [Ulam's splitting of stationary subsets of a successor cardinal](ulam-splitting-of-stationary-sets.md)

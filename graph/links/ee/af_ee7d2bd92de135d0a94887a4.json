@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/trees/tree-tripod/ftt-finite-tree-tripod-with-stems.md"}], "id": "af_ee7d2bd92de135d0a94887a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.ftt_finite_tree_tripod_with_stems"}}]}

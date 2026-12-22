@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/log-normal-distribution/log-normal-pdfreal-eq-mode-iff.md"}], "id": "af_6aeb5b71739744bb66833516", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.logNormalPDFReal_eq_mode_iff"}}]}

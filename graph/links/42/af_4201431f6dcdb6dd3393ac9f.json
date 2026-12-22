@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/continuous-adic-ring-modules/coefficient-ring.md"}], "id": "af_4201431f6dcdb6dd3393ac9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ContinuousAdicRingModules.coefficientRing"}}]}

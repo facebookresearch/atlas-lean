@@ -37,5 +37,5 @@
 - [Line graph of an edge-indexed multigraph](line-graph.md)
 - [Adjacency in the line graph of a multigraph](line-graph-adj.md)
 - [Maximum degree of a multigraph](max-degree.md)
-- [Degrees are bounded by the maximum degree](degree-le-max-degree.md)
+- [Each value of a finite family is at most its supremum](degree-le-max-degree.md)
 - [Degree counts incident edges](filter-inc-card.md)

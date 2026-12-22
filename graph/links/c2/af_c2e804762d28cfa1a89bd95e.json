@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/law-real-zero-mem-icc-binomial.md"}], "id": "af_c2e804762d28cfa1a89bd95e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.law_real_zero_mem_Icc_binomial"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/compression/compress-apply-eq-mul-mul.md"}], "id": "af_e460e3cb7e4537940a19abb9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarAlgHom.compress_apply_eq_mul_mul"}}]}

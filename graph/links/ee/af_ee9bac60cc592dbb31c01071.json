@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/buoyancy-frequency-of-a-stratified-ocean/boussinesq-buoyancy-accel.md"}], "id": "af_ee9bac60cc592dbb31c01071", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.boussinesq_buoyancy_accel"}}]}

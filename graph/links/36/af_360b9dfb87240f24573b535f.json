@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-error-budgets-for-a-bar-and-lumpe/axial-displacement-eq-bar-amplitude-mul.md"}], "id": "af_360b9dfb87240f24573b535f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhysicalErrorBudgets.axialDisplacement_eq_barAmplitude_mul"}}]}

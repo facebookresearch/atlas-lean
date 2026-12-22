@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/ordinary-word-equations/satisfies.md"}], "id": "af_5b96f3a0d1985866105e7d6e", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.WordEq.Satisfies"}}]}

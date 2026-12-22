@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/data-for-planted-clique-experiments/search-success-eq.md"}], "id": "af_f4e8d176dd4127d294c53fa0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.PlantedCliqueData.searchSuccess_eq"}}]}

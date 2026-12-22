@@ -14,14 +14,14 @@ In particular, every empirical risk minimizer is a realizable PAC learner for $\
 
 ## Depends on
 
-- [Graph dimension of a multiclass concept class](../../../sample-complexity-and-combinatorial-dimensions/multiclass-learning-dimensions/graph-dimension.md)
-- [Natarajan, DS and graph dimensions compared](../../../sample-complexity-and-combinatorial-dimensions/multiclass-learning-dimensions/natarajan-ds-and-graph-dimensions.md)
+- [Graph dimension of a multiclass concept class](../../../sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/multiclass-learning-dimensions/graph-dimension.md)
+- [Natarajan, DS and graph dimensions compared](../../../sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/multiclass-learning-dimensions/natarajan-ds-and-graph-dimensions.md)
 - [ERM learner](../../../empirical-risk-minimization/is-ermlearner.md)
 
 ## Proof depends on
 
-- [Graph dimension of a multiclass concept class](../../../sample-complexity-and-combinatorial-dimensions/multiclass-learning-dimensions/graph-dimension.md)
-- [The fundamental theorem of PAC learning](../../../is-paclearnable-realizable-family-iff-ha.md)
+- [Graph dimension of a multiclass concept class](../../../sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/multiclass-learning-dimensions/graph-dimension.md)
+- [The fundamental theorem of PAC learning](../../../sample-complexity-dimensions-compression-and-occam-bounds/is-paclearnable-realizable-family-iff-ha.md)
 
 ## Sources
 

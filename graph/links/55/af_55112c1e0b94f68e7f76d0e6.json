@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/abelian-groups/divisible-elements-and-divisible-subgroups/mem-of-forall-exists-pow-nsmul-eq.md"}], "id": "af_55112c1e0b94f68e7f76d0e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddSubgroup.mem_of_forall_exists_pow_nsmul_eq"}}]}

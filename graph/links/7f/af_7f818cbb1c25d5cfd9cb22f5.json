@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/explorer-director-path/path-distance.md"}], "id": "af_7f818cbb1c25d5cfd9cb22f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExplorerDirectorPath.path_distance"}}]}

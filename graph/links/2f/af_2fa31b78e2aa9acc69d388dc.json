@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/lattice-tile-count/lattice-tile-count-rpow-bounds.md"}], "id": "af_2fa31b78e2aa9acc69d388dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DiscreteTiling.latticeTileCount_rpow_bounds"}}]}
