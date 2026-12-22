@@ -26,8 +26,8 @@ The conclusion is a **pseudo-Gröbner basis** at $w$: equality of initial ideals
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Gröbner basis](../is-groebner-basis.md) for the monomial-order notion; Sullivant, pp. 4–5, defines the weight version and distinguishes it from a pseudo-Gröbner basis.
 - [Toric ideal](../../toric-ideals-and-markov-bases/toric-ideal.md) for the kernel of the monomial map $z^i_{jk}\mapsto x^i_j y^i_k$ before passing to the two quotient rings.
 - Sullivant, Definition 1.1 (p. 2) and Definition 2.7 (p. 8), for the graded fiber product and the indexing of the lifts.
