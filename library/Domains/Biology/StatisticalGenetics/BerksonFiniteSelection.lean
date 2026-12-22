@@ -141,13 +141,9 @@ incidence `p_c`.
 
 Source: Berkson (1946), comment on valid comparisons. -/
 theorem hospitalFrequency_eq_of_rate_zero (p t : ι → ℝ) (t₀ : ℝ)
-    (hp0 : ∀ i, 0 < p i) (hp1 : ∀ i, p i < 1) (ht0 : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i ≤ 1)
-    (ht₀ : 0 < t₀) (ht₀' : t₀ ≤ 1) (c : ι) (hc : t c = 1) (G : Finset ι → Prop) [DecidablePred G]
+    (c : ι) (hc : t c = 1) (G : Finset ι → Prop) [DecidablePred G]
     (hpos : 0 < ∑ S ∈ Finset.univ.filter (fun S => G (S.erase c)), hospitalMass p t₀ t S) :
     hospitalFrequency p t₀ t (fun S => G (S.erase c)) c = p c := by
-  -- The probability bounds specify the model; the algebra needs only `hc` and `hpos`.
-  have _modelBounds : (∀ i, 0 < p i ∧ p i < 1 ∧ 0 ≤ t i ∧ t i ≤ 1) ∧ 0 < t₀ ∧ t₀ ≤ 1 :=
-    ⟨fun i => ⟨hp0 i, hp1 i, ht0 i, ht1 i⟩, ht₀, ht₀'⟩
   rw [hospitalFrequency, div_eq_iff hpos.ne', sum_group_with, sum_group, mul_sum]
   refine sum_congr rfl (fun _ hS => ?_)
   obtain ⟨hwith, hwithout⟩ := hospitalMass_pair p t t₀ (mem_filter.mp hS).2.2
