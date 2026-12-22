@@ -38,7 +38,7 @@ namespace MetaMathlibExt
 namespace weakAscent_class211_generatingFunction
 
 open List
-open weakAscent_wilf_class93 (contains_triple pair_append triple_append wasc_mono wasc_sorted)
+open weakAscent_wilf_class93 (wasc_mono wasc_sorted)
 
 private def patterns : Finset (List ℕ) := {[1, 0, 1], [1, 0, 2], [1, 1, 0], [2, 0, 1]}
 
@@ -50,7 +50,7 @@ private def Avoid (w : List ℕ) : Prop :=
 
 private theorem avoid_iff (w : List ℕ) :
     (∀ p ∈ patterns, ¬ ContainsPattern w p) ↔ Avoid w := by
-  simp [patterns, contains_triple, Avoid, Bad]
+  simp [patterns, containsPattern_triple_iff, Avoid, Bad]
   grind
 
 /-! ### The shape of an avoider -/
@@ -268,7 +268,7 @@ private theorem tail_low (T : List ℕ) (m0 k : ℕ) (hlow : ∀ x ∈ T, m0 < x
 
 private theorem tail_pair (T : List ℕ) (m0 k : ℕ) (hT : T.Pairwise (· > ·))
     (hlow : ∀ x ∈ T, m0 < x) (x : ℕ) (hx : [x, x] <+ tail T m0 k) : x = m0 := by
-  rcases (pair_append x x T _).mp hx with h | ⟨hx1, hx2⟩ | h
+  rcases pair_sublist_append_iff.mp hx with h | ⟨hx1, hx2⟩ | h
   · have := hT.sublist h
     simp at this
   · have := hlow x hx1
@@ -304,7 +304,7 @@ private theorem good_word (P : List ℕ) (c : ℕ) (T : List ℕ) (m0 k : ℕ)
     · exact eq_of_mem_replicate hx
   have hpairP : ∀ x, [x, x] <+ P ++ [c] → x ≤ m0 := by
     intro x hx
-    rcases (pair_append x x P [c]).mp hx with h' | ⟨hx1, hx2⟩ | h'
+    rcases pair_sublist_append_iff.mp hx with h' | ⟨hx1, hx2⟩ | h'
     · exact (le_maxrep h').trans h.rep
     · simp only [mem_singleton] at hx2
       exact absurd (hx2 ▸ hx1) h.cP
@@ -345,7 +345,7 @@ private theorem good_word (P : List ℕ) (c : ℕ) (T : List ℕ) (m0 k : ℕ)
         omega
   · intro a b d hs
     rw [hw] at hs
-    rcases (triple_append a b d _ _).mp hs with h1 | ⟨h1, h2⟩ | ⟨h1, h2⟩ | h1
+    rcases triple_sublist_append_iff.mp hs with h1 | ⟨h1, h2⟩ | ⟨h1, h2⟩ | h1
     · have := hsort.sublist h1
       simp only [pairwise_cons, mem_cons, forall_eq_or_imp] at this
       simp only [Bad]
@@ -558,7 +558,7 @@ private theorem maxrep_append_of_notMem (P : List ℕ) (b : ℕ) (hb : b ∉ P) 
     maxrep (P ++ [b]) = maxrep P := by
   apply le_antisymm
   · refine maxrep_le fun v hv => ?_
-    rcases (pair_append v v P [b]).mp hv with h | ⟨h1, h2⟩ | h
+    rcases pair_sublist_append_iff.mp hv with h | ⟨h1, h2⟩ | h
     · exact le_maxrep h
     · rw [mem_singleton] at h2; subst h2; exact absurd h1 hb
     · simp at h
@@ -571,7 +571,8 @@ private theorem maxrep_append_of_mem (P : List ℕ) (b : ℕ) (hb : b ∈ P) (h 
     rcases mem_append.mp hx with hx | hx
     · exact h x hx
     · simp at hx; omega
-  · exact le_maxrep ((pair_append b b P [b]).mpr (Or.inr (Or.inl ⟨hb, by simp⟩)))
+  · exact le_maxrep ((pair_sublist_append_iff (a := b) (b := b) (u := P) (v := [b])).mpr
+      (Or.inr (Or.inl ⟨hb, by simp⟩)))
 
 private theorem U_eq (P : List ℕ) (c : ℕ) (h : IsInc (P ++ [c])) : U (P ++ [c]) = 1 + tau P c := by
   induction P using List.reverseRecOn generalizing c with

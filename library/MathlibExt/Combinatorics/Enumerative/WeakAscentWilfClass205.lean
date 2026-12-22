@@ -38,25 +38,9 @@ private def Bad (side : Bool) (a b c : ℕ) : Prop :=
 private def Avoid (side : Bool) (w : List ℕ) : Prop :=
   ∀ ⦃a b c⦄, [a, b, c] <+ w → ¬ Bad side a b c
 
-private theorem contains_triple {w : List ℕ} {x y z : ℕ} :
-    ContainsPattern w [x, y, z] ↔ ∃ a b c, [a, b, c] <+ w ∧
-      ((a < b ↔ x < y) ∧ (b < a ↔ y < x) ∧ (a < c ↔ x < z) ∧ (c < a ↔ z < x) ∧
-        (b < c ↔ y < z) ∧ (c < b ↔ z < y)) := by
-  constructor
-  · rintro ⟨s, hs, hl, ho⟩
-    obtain ⟨a, b, c, rfl⟩ : ∃ a b c, s = [a, b, c] := by
-      exact List.length_eq_three.mp hl
-    refine ⟨a, b, c, hs, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left] at ho
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
-  · rintro ⟨a, b, c, hs, ho⟩
-    refine ⟨[a, b, c], hs, rfl, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left]
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
-
 private theorem avoid_iff (s : Bool) (w : List ℕ) :
     (∀ p ∈ patterns s, ¬ ContainsPattern w p) ↔ Avoid s w := by
-  cases s <;> simp [patterns, contains_triple, Avoid, Bad] <;> grind
+  cases s <;> simp [patterns, containsPattern_triple_iff, Avoid, Bad] <;> grind
 
 private theorem Avoid.sub {s : Bool} {u w : List ℕ} (h : Avoid s w) (hs : u <+ w) :
     Avoid s u := fun _ _ _ ht => h (ht.trans hs)
@@ -117,22 +101,11 @@ private theorem turn_block (p v : List ℕ) (H m k : ℕ) (hp : ∀ a ∈ p, a <
     takeWhile_append_of_pos hp']
   simp [reverse_append, dropWhile_append_of_pos hk, takeWhile_append_of_pos hk, hm.ne]
 
-private theorem triple_append {a b c : ℕ} {u v : List ℕ} :
-    [a, b, c] <+ u ++ v ↔ [a, b, c] <+ u ∨ ([a, b] <+ u ∧ c ∈ v) ∨
-      (a ∈ u ∧ [b, c] <+ v) ∨ [a, b, c] <+ v := by
-  rw [sublist_append_iff]
-  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm, or_assoc]
-
-private theorem pair_append {a b : ℕ} {u v : List ℕ} :
-    [a, b] <+ u ++ v ↔ [a, b] <+ u ∨ (a ∈ u ∧ b ∈ v) ∨ [a, b] <+ v := by
-  rw [sublist_append_iff]
-  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm]
-
 private theorem sorted_before_max {s : Bool} {p tail : List ℕ} {H : ℕ}
     (hp : ∀ a ∈ p, a < H) (hw : Avoid s (p ++ H :: tail)) : p.Pairwise (· ≤ ·) := by
   apply pairwise_of_forall_sublist
   intro a b hab
-  have h := hw (triple_append.mpr (Or.inr (Or.inl ⟨hab, mem_cons_self⟩)))
+  have h := hw (triple_sublist_append_iff.mpr (Or.inr (Or.inl ⟨hab, mem_cons_self⟩)))
   have ha := hp a (hab.subset (by simp))
   dsimp [Bad] at h
   omega
@@ -161,14 +134,14 @@ private theorem block_constraints {s : Bool} {p v : List ℕ} {H m k : ℕ}
   have hlow (x) (hx : x ∈ v) : m ≤ x := by
     have ht : [H, x, m] <+ block H m v := by
       apply Sublist.cons_cons
-      exact pair_append.mpr (.inr (.inl ⟨hx, by simp⟩))
+      exact pair_sublist_append_iff.mpr (.inr (.inl ⟨hx, by simp⟩))
     have := hb ht
     dsimp [Bad] at this
     omega
   refine ⟨?_, hlow, pairwise_of_forall_sublist ?_, ?_⟩
   · intro x hx
     have ht : [H, m] <+ block H m v := by simp [block]
-    have h := hw (triple_append.mpr (.inr (.inr (.inl
+    have h := hw (triple_sublist_append_iff.mpr (.inr (.inr (.inl
       ⟨hx, sublist_append_of_sublist_left ht⟩))))
     have := hp x hx
     dsimp [Bad] at h
@@ -179,17 +152,19 @@ private theorem block_constraints {s : Bool} {p v : List ℕ} {H m k : ℕ}
     -- A rise below the maximum gives 201. A rise back to the maximum gives 120,
     -- unless it starts at the minimum, in which case 100 or 110 occurs.
     have h₁ := hb (Sublist.cons_cons H (sublist_append_of_sublist_left hab))
-    have h₂ := hb ((triple_append.mpr (.inr (.inl ⟨hab, (by simp : m ∈ [m])⟩))).cons H)
+    have h₂ := hb ((triple_sublist_append_iff.mpr (.inr (.inl ⟨hab, (by simp : m ∈ [m])⟩))).cons H)
     have h₃ := hb (Sublist.cons_cons H
-      (pair_append.mpr (.inr (.inl ⟨hab.subset (by simp : a ∈ [a, b]), (by simp : m ∈ [m])⟩))))
+      (pair_sublist_append_iff.mpr (.inr (.inl ⟨hab.subset (by simp : a ∈ [a, b]),
+        (by simp : m ∈ [m])⟩))))
     have h₄ := hb (Sublist.cons_cons H
-      (pair_append.mpr (.inr (.inl ⟨hab.subset (by simp : b ∈ [a, b]), (by simp : m ∈ [m])⟩))))
+      (pair_sublist_append_iff.mpr (.inr (.inl ⟨hab.subset (by simp : b ∈ [a, b]),
+        (by simp : m ∈ [m])⟩))))
     cases s <;> simp only [Bad, Bool.false_eq_true, ite_false, ite_true] at * <;> omega
   · intro hk x hx
     have hpair : [x, m] <+ block H m v :=
-      (pair_append.mpr (.inr (.inl ⟨hx, by simp⟩))).cons H
+      (pair_sublist_append_iff.mpr (.inr (.inl ⟨hx, by simp⟩))).cons H
     have ht := hw.sub (sublist_append_right ..)
-    have h := ht (triple_append.mpr (.inr (.inl ⟨hpair, mem_replicate.mpr ⟨hk, rfl⟩⟩)))
+    have h := ht (triple_sublist_append_iff.mpr (.inr (.inl ⟨hpair, mem_replicate.mpr ⟨hk, rfl⟩⟩)))
     have := hv x hx
     have := hlow x hx
     dsimp [Bad] at h
@@ -234,7 +209,7 @@ private theorem avoid_attach_max {s : Bool} {H m k : ℕ} {u : List ℕ} (hm : m
     (hu : Avoid s u) (hb : k ≠ 0 → ∀ x ∈ u, x = m ∨ x = H) :
     Avoid s (u ++ replicate k H) := by
   intro a b c ht
-  rcases triple_append.mp ht with ht | ⟨hab, hc⟩ | ⟨ha, hbc⟩ | ht
+  rcases triple_sublist_append_iff.mp ht with ht | ⟨hab, hc⟩ | ⟨ha, hbc⟩ | ht
   · exact hu ht
   · obtain ⟨hk, rfl⟩ := mem_replicate.mp hc
     have := hb hk a (hab.subset (by simp))

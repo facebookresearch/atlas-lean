@@ -55,25 +55,9 @@ private def Avoid (s : Variant) (w : List ℕ) : Prop :=
 private def NoTriple (w : List ℕ) : Prop :=
   ∀ ⦃a : ℕ⦄, ¬ [a, a, a] <+ w
 
-/-- A triple is order-isomorphic to the pattern exactly when all six comparisons agree. -/
-private theorem triplePattern_iff {w : List ℕ} {x y z : ℕ} :
-    ContainsPattern w [x, y, z] ↔ ∃ a b c, [a, b, c] <+ w ∧
-      ((a < b ↔ x < y) ∧ (b < a ↔ y < x) ∧ (a < c ↔ x < z) ∧ (c < a ↔ z < x) ∧
-        (b < c ↔ y < z) ∧ (c < b ↔ z < y)) := by
-  constructor
-  · rintro ⟨u, hu, hl, hc⟩
-    obtain ⟨a, b, c, rfl⟩ := List.length_eq_three.mp hl
-    refine ⟨a, b, c, hu, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left] at hc
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using hc
-  · rintro ⟨a, b, c, hu, hc⟩
-    refine ⟨[a, b, c], hu, rfl, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left]
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using hc
-
 private theorem avoid_iff (s : Variant) (w : List ℕ) :
     (∀ p ∈ patterns s, ¬ ContainsPattern w p) ↔ Avoid s w := by
-  cases s <;> simp [patterns, triplePattern_iff, Avoid, Bad] <;> grind
+  cases s <;> simp [patterns, containsPattern_triple_iff, Avoid, Bad] <;> grind
 
 private theorem Avoid.noTriple {s : Variant} {w : List ℕ} (h : Avoid s w) : NoTriple w := by
   intro a hsub
@@ -259,12 +243,6 @@ private theorem noTriple_iff_count {w : List ℕ} : NoTriple w ↔ ∀ a, w.coun
     have := h a
     omega
 
-private theorem triple_append {a b c : ℕ} {u v : List ℕ} :
-    [a, b, c] <+ u ++ v ↔ [a, b, c] <+ u ∨ ([a, b] <+ u ∧ c ∈ v) ∨
-      (a ∈ u ∧ [b, c] <+ v) ∨ [a, b, c] <+ v := by
-  rw [sublist_append_iff]
-  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm, or_assoc]
-
 private theorem avoid_q_of_form {t : List ℕ}
     (ht : (0 :: t).Pairwise (· ≤ ·)) (h0 : NoTriple ((0 :: t) ++ [0])) :
     Avoid .q ((0 :: t) ++ [0]) := by
@@ -272,7 +250,7 @@ private theorem avoid_q_of_form {t : List ℕ}
   have hn : ¬ (a = b ∧ b = c) := by
     rintro ⟨rfl, rfl⟩
     exact h0 hsub
-  rcases triple_append.mp hsub with h | ⟨_, hc⟩ | ⟨_, h⟩ | h
+  rcases triple_sublist_append_iff.mp hsub with h | ⟨_, hc⟩ | ⟨_, h⟩ | h
   · have hn0 : NoTriple (0 :: t) := by
       intro a ha
       exact h0 (ha.trans (sublist_append_left _ _))
@@ -339,7 +317,7 @@ private theorem avoid_pr_of_form {s : Variant} {k : ℕ} {t : List ℕ}
   have hn : ¬ (a = b ∧ b = c) := by
     rintro ⟨rfl, rfl⟩
     exact h0 hsub
-  rcases triple_append.mp hsub with hx | ⟨hx, hc⟩ | ⟨ha, hx⟩ | hx
+  rcases triple_sublist_append_iff.mp hsub with hx | ⟨hx, hc⟩ | ⟨ha, hx⟩ | hx
   · have ha := mem_descentPrefix_le_one (hx.subset (by simp : a ∈ [a, b, c]))
     have hb := mem_descentPrefix_le_one (hx.subset (by simp : b ∈ [a, b, c]))
     have hc := mem_descentPrefix_le_one (hx.subset (by simp : c ∈ [a, b, c]))
@@ -1360,9 +1338,9 @@ private theorem avoids000_iff_noTriple {w : List ℕ} :
     (¬ ContainsPattern w [0, 0, 0]) ↔ NoTriple w := by
   constructor
   · intro h a ha
-    exact h (triplePattern_iff.mpr ⟨a, a, a, ha, by simp⟩)
+    exact h (containsPattern_triple_iff.mpr ⟨a, a, a, ha, by simp⟩)
   · intro h hp
-    obtain ⟨a, b, c, hs, hc⟩ := triplePattern_iff.mp hp
+    obtain ⟨a, b, c, hs, hc⟩ := containsPattern_triple_iff.mp hp
     simp only [lt_self_iff_false, iff_false] at hc
     have hab : a = b := by omega
     have hac : a = c := by omega

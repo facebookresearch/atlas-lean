@@ -32,10 +32,10 @@ Theorem 7 (`integers-2025-A80-thm-7`).
 -/
 
 /-
-The triple and append helpers, and the subtype-equivalence construction, are adapted from
+The pattern-avoidance helper and the subtype-equivalence construction are adapted from
 facebookresearch/atlas-lean, revision aa27190d999f97b54625ee488c257c56ca277041,
 MathlibExt/Combinatorics/Enumerative/WeakAscentWilfClass162.lean:
-`contains_triple`, `avoid_iff`, `pair_append`, `triple_append`, and `weakAscent_wilf_class162`.
+`avoid_iff` and `weakAscent_wilf_class162`.
 Copyright (c) Meta Platforms, Inc. and affiliates. The source is licensed under its root LICENSE
 and lists no individual authors.
 -/
@@ -56,36 +56,9 @@ private def Bad (side : Bool) (a b c : ℕ) : Prop :=
 private def Avoid (side : Bool) (w : List ℕ) : Prop :=
   ∀ ⦃a b c : ℕ⦄, [a, b, c] <+ w → ¬ Bad side a b c
 
-public theorem contains_triple (w : List ℕ) (x y z : ℕ) :
-    ContainsPattern w [x, y, z] ↔ ∃ a b c, [a, b, c] <+ w ∧
-      ((a < b ↔ x < y) ∧ (b < a ↔ y < x) ∧ (a < c ↔ x < z) ∧
-        (c < a ↔ z < x) ∧ (b < c ↔ y < z) ∧ (c < b ↔ z < y)) := by
-  constructor
-  · rintro ⟨s, hs, hl, ho⟩
-    obtain ⟨a, b, c, rfl⟩ := List.length_eq_three.mp hl
-    refine ⟨a, b, c, hs, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left] at ho
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
-  · rintro ⟨a, b, c, hs, ho⟩
-    refine ⟨[a, b, c], hs, rfl, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left]
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
-
 private theorem avoid_iff (side : Bool) (w : List ℕ) :
     (∀ p ∈ patterns side, ¬ ContainsPattern w p) ↔ Avoid side w := by
-  cases side <;> simp [patterns, contains_triple, Avoid, Bad] <;> grind
-
-public theorem pair_append (a b : ℕ) (u v : List ℕ) :
-    [a, b] <+ u ++ v ↔ [a, b] <+ u ∨ (a ∈ u ∧ b ∈ v) ∨ [a, b] <+ v := by
-  rw [sublist_append_iff]
-  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm]
-
-public theorem triple_append (a b c : ℕ) (u v : List ℕ) :
-    [a, b, c] <+ u ++ v ↔ [a, b, c] <+ u ∨ ([a, b] <+ u ∧ c ∈ v) ∨
-      (a ∈ u ∧ [b, c] <+ v) ∨ [a, b, c] <+ v := by
-  rw [sublist_append_iff]
-  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm,
-    or_assoc]
+  cases side <;> simp [patterns, containsPattern_triple_iff, Avoid, Bad] <;> grind
 
 public theorem wasc_mono (w : List ℕ) (i j : ℕ) (hij : i ≤ j) :
     wordWeakAscents (w.take i) ≤ wordWeakAscents (w.take j) := by
@@ -143,8 +116,8 @@ private theorem peak_shape (side : Bool) (H : ℕ) (u v : List ℕ) (hH : 0 < H)
     by_contra hn
     have heq : a = H := by omega
     subst a
-    exact duplicate H hH ((pair_append H H u (H :: v)).mpr (Or.inr (Or.inl
-      ⟨ha, by simp⟩)))
+    exact duplicate H hH ((pair_sublist_append_iff (a := H) (b := H) (u := u) (v := H :: v)).mpr
+      (Or.inr (Or.inl ⟨ha, by simp⟩)))
   have hv (a : ℕ) (ha : a ∈ v) : a < H := by
     have hle := hmax a (by simp [ha])
     by_contra hn
@@ -157,8 +130,8 @@ private theorem peak_shape (side : Bool) (H : ℕ) (u v : List ℕ) (hH : 0 < H)
     refine ⟨fun a _ => Nat.zero_le a, pairwise_of_forall_sublist ?_⟩
     intro a b hs
     have ha := hu a (hs.subset (by simp))
-    have h := hav (((triple_append a b H u (H :: v)).mpr
-      (Or.inr (Or.inl ⟨hs, by simp⟩))).cons 0)
+    have h := hav (((triple_sublist_append_iff (a := a) (b := b) (c := H) (u := u)
+        (v := H :: v)).mpr (Or.inr (Or.inl ⟨hs, by simp⟩))).cons 0)
     simp [Bad] at h
     omega
   · apply pairwise_of_forall_sublist
@@ -175,15 +148,17 @@ private theorem peak_shape (side : Bool) (H : ℕ) (u v : List ℕ) (hH : 0 < H)
       exact duplicate a (by omega) hs'
     cases side <;> simp [Bad, TailRel] at * <;> omega
   · intro a ha b hb
-    have h := hav (((triple_append a H b u (H :: v)).mpr
+    have h := hav (((triple_sublist_append_iff (a := a) (b := H) (c := b) (u := u)
+        (v := H :: v)).mpr
       (Or.inr (Or.inr (Or.inl ⟨ha, (singleton_sublist.mpr hb).cons_cons H⟩)))).cons 0)
     have hlt := hu a ha
     have hbt := hv b hb
     have hne : a = b → a = 0 := by
       intro he
       by_contra hn
-      exact duplicate a (by omega) ((pair_append a a u (H :: v)).mpr
-        (Or.inr (Or.inl ⟨ha, by simp [he, hb]⟩)))
+      exact duplicate a (by omega)
+        ((pair_sublist_append_iff (a := a) (b := a) (u := u) (v := H :: v)).mpr
+          (Or.inr (Or.inl ⟨ha, by simp [he, hb]⟩)))
     simp [Bad] at h
     omega
 
@@ -223,7 +198,7 @@ private theorem avoid_shape (side : Bool) (H : ℕ) (u v : List ℕ)
     · rcases hcross a ha c hc with rfl | h
       · omega
       · exact h.le
-  rcases (triple_append a b c u (H :: v)).mp hs with hs | ⟨hp, hc⟩ | ⟨ha, hp⟩ | hs
+  rcases triple_sublist_append_iff.mp hs with hs | ⟨hp, hc⟩ | ⟨ha, hp⟩ | hs
   · have hsorted := hu.sublist hs
     simp only [pairwise_cons, mem_cons] at hsorted
     have hab := hsorted.1 b (by simp)
