@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/lefschetz/trace-normalized-chains-eq-card-fixed.md"}], "id": "af_5ea90b0e2945d3b2e13d2d48", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SSet.trace_normalizedChains_eq_card_fixed"}}]}

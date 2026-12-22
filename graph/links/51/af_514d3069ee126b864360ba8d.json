@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/reimer-inequality/reimer-compression-marginals/fmarg-le-up-compression.md"}], "id": "af_514d3069ee126b864360ba8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.fmarg_le_upCompression"}}]}

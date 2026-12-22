@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/structured-population-models-and-demography/leslie-matrix-model/leslie-matrix-mul-vec-succ.md"}], "id": "af_62e1747ef04e9f802993ca4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.Leslie.leslieMatrix_mulVec_succ"}}]}

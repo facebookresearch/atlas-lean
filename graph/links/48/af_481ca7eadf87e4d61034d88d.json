@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/generated-by/to-compactly-generated.md"}], "id": "af_481ca7eadf87e4d61034d88d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.toCompactlyGenerated"}}]}

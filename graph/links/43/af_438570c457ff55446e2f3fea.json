@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/one-le-right-slope-curve-of-odds.md"}], "id": "af_438570c457ff55446e2f3fea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.one_le_rightSlope_curveOfOdds"}}]}

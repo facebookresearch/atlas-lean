@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-with-shared-services/part-05/swap-iff.md"}], "id": "af_6bbdefbaf9c2b71c9f142238", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Runtime.RequestFree.swap_iff"}}]}

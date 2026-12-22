@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/finite-moments-of-sketch-containment/linearized.md"}], "id": "af_83157f8a69b04ace4b46a3ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.FracMinHash.linearized"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/best-arm-identification/schedule-arm.md"}], "id": "af_afbfa6bdbb0b153c9180aaf2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.SuccessiveElimination.scheduleArm"}}]}

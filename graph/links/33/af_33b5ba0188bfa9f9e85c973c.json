@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/vickrey-winner-eq-of-forall-lt.md"}], "id": "af_33b5ba0188bfa9f9e85c973c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.vickreyWinner_eq_of_forall_lt"}}]}

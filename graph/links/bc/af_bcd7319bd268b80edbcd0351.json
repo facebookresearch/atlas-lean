@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/tree-percolation/survival-prob-eq-one-sub-galton-watson-e.md"}], "id": "af_bcd7319bd268b80edbcd0351", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.survivalProb_eq_one_sub_galtonWatson_extinctionProb"}}]}

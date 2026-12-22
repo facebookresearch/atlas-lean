@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/flow-polynomials/flow-polynomial.md"}], "id": "af_6b5b0296cddabdfbb8a0d75b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.FlowPolynomialRealRootsOpenGardenProblem135Wanted.flowPolynomial"}}]}

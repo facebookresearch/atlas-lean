@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/sum-sq-mul-sum-inv-sub-sq.md"}], "id": "af_b381a191c674abb29058c3f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.sum_sq_mul_sum_inv_sub_sq"}}]}

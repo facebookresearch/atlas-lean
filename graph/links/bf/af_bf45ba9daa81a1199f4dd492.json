@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/reaction-extent-limiting-reagents-and-yield/not-mem-forward-feasible-extents-of-neg.md"}], "id": "af_bf45ba9daa81a1199f4dd492", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Stoichiometry.notMem_forwardFeasibleExtents_of_neg"}}]}

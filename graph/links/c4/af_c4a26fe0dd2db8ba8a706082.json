@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/valid-edges-from.md"}], "id": "af_c4a26fe0dd2db8ba8a706082", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Kruskal.validEdgesFrom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/normal-subgroup-of-fixing-subgroup.md"}], "id": "af_80d5267b3ee2fff4dcbc9874", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IntermediateField.normal_subgroupOf_fixingSubgroup"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/function-fields/divisor-problems-for-b-free-polynomials/dvd-kappa-pow.md"}], "id": "af_98e944e9fc1bfe41304dcb67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.dvd_kappaPow"}}]}

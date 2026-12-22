@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/choi-rank-one/choi-rank-single-kraus-le-one.md"}], "id": "af_2d17246b00157693e8955651", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.choiRank_singleKraus_le_one"}}]}

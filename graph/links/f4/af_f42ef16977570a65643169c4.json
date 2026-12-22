@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/catalan-numbers-lattice-paths/catalan-numbers/sabar-s-triangle/sabar-number-add-succ.md"}], "id": "af_f42ef16977570a65643169c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sabarNumber_add_succ"}}]}

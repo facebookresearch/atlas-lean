@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-motive-localization-models/mapping-spectrum.md"}], "id": "af_1a0bb7532ad9d202f58e85bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeMotiveLocalizationModels.MotiveLocalization.mappingSpectrum"}}]}

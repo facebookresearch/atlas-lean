@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/flatness-and-faithfully-flat-descent/miracle-flatness/miracle-flatness.md"}], "id": "af_3e85f5d41e82a907219005eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.MiracleFlatnessMiracleFlatness.miracleFlatness"}}]}

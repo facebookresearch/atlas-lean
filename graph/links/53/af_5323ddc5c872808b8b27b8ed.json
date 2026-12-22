@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/chomp/not-is-p-rectangle.md"}], "id": "af_5323ddc5c872808b8b27b8ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Chomp.not_isP_rectangle"}}]}
