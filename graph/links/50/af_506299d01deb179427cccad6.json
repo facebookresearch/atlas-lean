@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/cross-monotonic-cost-sharing/predecessors.md"}], "id": "af_506299d01deb179427cccad6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.predecessors"}}]}

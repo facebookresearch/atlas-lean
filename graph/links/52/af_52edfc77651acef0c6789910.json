@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/max-point-tolerance/point-interval-graph-adj-iff-of-lt.md"}], "id": "af_52edfc77651acef0c6789910", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.pointIntervalGraph_adj_iff_of_lt"}}]}

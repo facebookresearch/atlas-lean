@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/shortest-paths-under-independent-edge-retention/incidence.md"}], "id": "af_5037c9e8569b4ceb5feb0364", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ShortestPathCount.incidence"}}]}

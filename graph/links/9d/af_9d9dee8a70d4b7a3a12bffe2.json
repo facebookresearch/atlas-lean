@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/sym-fits.md"}], "id": "af_9d9dee8a70d4b7a3a12bffe2", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.symFits"}}]}

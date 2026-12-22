@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/basic/src-gen.md"}], "id": "af_1ffc78cbba752168aac20143", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DeRhamSource.Stacks.DeRham.DifferentialDescent.srcGen"}}]}

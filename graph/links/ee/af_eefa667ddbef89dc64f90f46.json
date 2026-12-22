@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/is-fin-model.md"}], "id": "af_eefa667ddbef89dc64f90f46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.NormalProgram.IsFinModel"}}]}

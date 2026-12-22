@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/two-sided-monadic-bar-construction-levelwise-cor/bar-mu-at-pos.md"}], "id": "af_635524dd50c17053ecd415b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.barMuAtPos"}}]}

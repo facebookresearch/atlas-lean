@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/gaussian-basis-sets/primitive-translate.md"}], "id": "af_246d2eac0ba256df1f882557", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.QuantumChemistry.ContractedGaussianBasis.primitive_translate"}}]}

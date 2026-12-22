@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/square-of-a-graph/square-mono-2.md"}], "id": "af_1d42caefbe8f6f63c98f18eb", "object": [{"location": {"declaration": "SimpleGraph.IsHamiltonian.square_mono"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/differential-topology/submersions/exists-cont-mdiff-on-section.md"}], "id": "af_b8bb292f89f1eac967ce3e9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Manifold.IsSubmersionAt.exists_contMDiffOn_section"}}]}

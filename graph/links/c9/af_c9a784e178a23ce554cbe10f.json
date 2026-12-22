@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/the-complete-randomization-assignment-law/randomized-experiments/block-neyman.md"}], "id": "af_c9a784e178a23ce554cbe10f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Experiment.blockNeyman"}}]}

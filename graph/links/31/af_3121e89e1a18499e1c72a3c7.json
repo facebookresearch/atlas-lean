@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/g-bel-sequences/gobel-residue-with-seed.md"}], "id": "af_3121e89e1a18499e1c72a3c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.gobelResidueWithSeed"}}]}

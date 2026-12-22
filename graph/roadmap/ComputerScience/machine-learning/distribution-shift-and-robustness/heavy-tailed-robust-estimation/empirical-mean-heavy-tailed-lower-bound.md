@@ -20,7 +20,7 @@ As noted by Devroye, Lerasle, Lugosi, and Oliveira (Section 2.3.1), for large $n
 
 ## Depends on
 
-- [Chebyshev's inequality](../../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
+- [Chebyshev's inequality](../../../../Probability/moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 - [Variance of the sample mean](../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/variance-sample-mean.md)
 
 ## Proof depends on

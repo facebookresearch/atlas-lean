@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/euler-method/global-error-of-a-one-step-method-from-its-local-defect.md"}], "id": "af_efbbd71eed876cba339ca1e5", "object": [{"location": {"declaration": "ODE.one_step_global_error_le"}}]}

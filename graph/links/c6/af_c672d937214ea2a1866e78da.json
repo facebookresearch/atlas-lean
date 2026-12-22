@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/exists-subseq-tendsto-inner.md"}], "id": "af_c672d937214ea2a1866e78da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeakSequentialCompactness.exists_subseq_tendsto_inner"}}]}

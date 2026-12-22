@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/adsorption-equilibria-in-porous-solids/sqrt-ratio-tendsto-at-top.md"}], "id": "af_2aa94d7306e2abe8011c351e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Adsorption.ReducedSpreadingPressure.sqrt_ratio_tendsto_atTop"}}]}

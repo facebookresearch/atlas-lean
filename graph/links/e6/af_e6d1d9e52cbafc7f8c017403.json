@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/signal-processing/first-order-complementary-filter-responses/first-order-filters-sq-norm-sum.md"}], "id": "af_e6d1d9e52cbafc7f8c017403", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ControlTheory.firstOrderFilters_sq_norm_sum"}}]}

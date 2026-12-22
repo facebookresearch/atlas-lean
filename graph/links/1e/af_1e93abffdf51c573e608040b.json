@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/leontief-input-output-model/inv-one-sub-nonneg-of-row-sum-lt-one.md"}], "id": "af_1e93abffdf51c573e608040b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.InputOutput.inv_one_sub_nonneg_of_rowSum_lt_one"}}]}

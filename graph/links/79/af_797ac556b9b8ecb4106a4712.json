@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/diagonal/diagonal-functor.md"}], "id": "af_797ac556b9b8ecb4106a4712", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.diagonalFunctor"}}]}

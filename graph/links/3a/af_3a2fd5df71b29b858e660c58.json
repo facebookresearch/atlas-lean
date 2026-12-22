@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-04/grid-cells-meeting-finite.md"}], "id": "af_3a2fd5df71b29b858e660c58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.gridCellsMeeting_finite"}}]}

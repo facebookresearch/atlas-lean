@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/standard-examples/quotient-manifolds/is-local-diffeomorph-quotient-mk-op.md"}], "id": "af_c4b4f606e45bb6d54fcb4aa9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subgroup.isLocalDiffeomorph_quotientMk_op"}}]}

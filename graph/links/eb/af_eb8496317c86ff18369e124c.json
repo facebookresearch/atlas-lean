@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/tilted-large-deviation-principle/satisfies-ldp-tilted-measure.md"}], "id": "af_eb8496317c86ff18369e124c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.TiltedLDP.satisfiesLDP_tiltedMeasure"}}]}

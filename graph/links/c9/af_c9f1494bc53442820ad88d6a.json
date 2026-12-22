@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/monte-carlo-and-importance-sampling/tendsto-mc-estimate.md"}], "id": "af_c9f1494bc53442820ad88d6a", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sampling.tendsto_mcEstimate"}}]}

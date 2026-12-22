@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/prefix-pairs.md"}], "id": "af_2844dee93015e23ef1423b16", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.prefixPairs"}}]}

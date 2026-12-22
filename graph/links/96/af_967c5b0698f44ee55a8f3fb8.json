@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fractional-cascading/bridge-ptr-le-length.md"}], "id": "af_967c5b0698f44ee55a8f3fb8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FractionalCascading.bridgePtr_le_length"}}]}
