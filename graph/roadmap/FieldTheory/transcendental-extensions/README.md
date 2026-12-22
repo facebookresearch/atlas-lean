@@ -15,6 +15,7 @@ This field covers algebraic independence, transcendence bases and degree, separa
 - [Adjoining transcendental elements](adjoining-transcendental-elements/README.md)
 - [Rational function fields](exists-alg-equiv-apply-x-eq-moebius.md)
 - [Lüroth’s theorem and rational function fields](luroth-and-rational-function-fields/README.md)
+- [Algebraic intermediate fields](algebraic-intermediate-fields/README.md)
 - [Independent reciprocals of translates](independent-reciprocals-of-translates/README.md)
 - [Transcendence over a polynomial subalgebra](transcendence-over-a-polynomial-subalgebra/README.md)
 - [Rational evaluation at an independent family](rational-evaluation-at-an-independent-family/README.md)
