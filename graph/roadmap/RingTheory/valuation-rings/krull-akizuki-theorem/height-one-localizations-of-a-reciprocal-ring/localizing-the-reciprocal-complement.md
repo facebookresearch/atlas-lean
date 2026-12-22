@@ -10,7 +10,7 @@ If $P$ is a prime ideal of $R$ of height one, then $R_P$ is a Noetherian local d
 - [Fraction classes of an integral domain form a field](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
 - In [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md), apply the subring convention inside $F$: take the smallest such subring containing every $1/f$ above, not the localization of $D$ that inverts those $f$.
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
-- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Prime ideal of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
 - [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md)
 - [Height of a prime ideal](../../../local-rings/krull-dimension/height-of-prime-ideal.md) measures chains ending at $P$; [The height of a prime ideal of a commutative ring equals the Krull dimension of the localization at it](../../../local-rings/height-equals-dimension-localization.md) identifies the dimension in the conclusion.
 - The localization is a [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md) and a [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md); the additional [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) condition requires ascending chains of ideals to stabilize.
