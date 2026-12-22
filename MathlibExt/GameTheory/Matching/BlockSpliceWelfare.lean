@@ -90,9 +90,8 @@ optima allow arbitrary common-block exchanges while retaining optimality.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 17.1.1, p. 299, gives a dual bound on
-matching weights. Exercise 17.1, p. 310, of the same edition shows that every perfect matching
-inside the union of all maximum weight matchings is itself one, which gives the exact-optima
-case. This two-deficit guarantee is proved here. -/
+matching weights. Exercise 17.1, p. 310, of the same edition gives the exact-optima case. This
+two-deficit guarantee is proved here. -/
 theorem near {I J K : Type*} [Fintype I] [DecidableEq K] (V : I → J → ℝ) (α : I → K) (β : J → K)
     (f g : I ≃ J) (hf : ∀ i, β (f i) = α i) (hg : ∀ i, β (g i) = α i) (S : Finset K) (U e h : ℝ) :
     let W := fun p : I ≃ J => ∑ i, V i (p i)
