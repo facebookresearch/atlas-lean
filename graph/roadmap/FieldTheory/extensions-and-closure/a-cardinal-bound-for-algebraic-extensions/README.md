@@ -9,3 +9,4 @@ Count pairs consisting of a nonzero polynomial over the base and one of its root
 ## Statements
 
 - [Bounding the size of an algebraic domain extension](size-of-an-algebraic-extension.md) — `Algebra.IsAlgebraic.lift_cardinalMk_le_max`.
+- [Counting elements by pairs of polynomials and roots](counting-polynomial-root-pairs.md): the count the bound comes from.
