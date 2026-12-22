@@ -4,7 +4,7 @@ Let $R$ be a commutative ring with identity, let $S\subseteq R$ contain $1$ and 
 
 ## Idea
 
-Saturating a denominator set closes it under taking divisors, and the main statement says this is exactly what becomes invertible after localization: if $xy$ is inverted then so is $x$, and conversely. Consequently a localization map does not see the difference between $S$ and its saturation, and two denominator sets with one common localization map have the same saturation. This differs from saturating a submodule, where the set of denominators stays fixed.
+Saturating a denominator set closes it under taking divisors, and the main statement says this is exactly what becomes invertible after localization: if $xy$ is inverted then so is $x$, and conversely. Consequently a localization map does not see the difference between $S$ and its saturation, and two denominator sets with one common localization map have the same saturation. This differs from saturating a submodule, where the set of denominators stays fixed. For the unit criterion in this comparison, see [Elements made invertible by localization](../../elements-made-invertible-by-localization/elements-made-invertible-by-localization.md).
 
 ## Statements
 
