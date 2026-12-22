@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/reciprocal-lattices-and-brillouin-zones/volume-parallelepiped-reciprocal.md"}], "id": "af_17dc95e79929742b8794ffb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.volume_parallelepiped_reciprocal"}}]}

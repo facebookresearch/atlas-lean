@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/zero-one-knapsack-problem/total-weight-insert.md"}], "id": "af_63a2e4e134054698d44182cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.Knapsack.totalWeight_insert"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/anytime-regret-bound-for-ucb1.md"}], "id": "af_e58cad7dd7458c8bbd93c539", "object": [{"location": {"declaration": "Cslib.MachineLearning.UCB1.regret_ucb1Policy_le"}}]}

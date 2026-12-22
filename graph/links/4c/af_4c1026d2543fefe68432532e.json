@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/logarithmic-inequalities/solving-x-u-v-log-x/strict-convex-on-log-affine-gap.md"}], "id": "af_4c1026d2543fefe68432532e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.strictConvexOn_logAffineGap"}}]}

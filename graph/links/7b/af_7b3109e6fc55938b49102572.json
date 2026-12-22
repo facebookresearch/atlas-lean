@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/amenable-groups/exists-left-invariant-mean-iff-right-inv.md"}], "id": "af_7b3109e6fc55938b49102572", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.exists_leftInvariantMean_iff_right_invariant"}}]}

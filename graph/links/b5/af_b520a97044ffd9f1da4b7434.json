@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/lie-and-topological-representations/the-linear-category-of-lie-modules/hom-smul.md"}], "id": "af_b520a97044ffd9f1da4b7434", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LieModuleCat.hom_smul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/rank-width-and-vertex-minors/cut-rank-local-complement.md"}], "id": "af_00077a9dbdd7afbb2eba6cf7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.cutRank_localComplement"}}]}

@@ -24,7 +24,7 @@ conjunction. In particular a command satisfying such a triple has no data race b
 
 ## Depends on
 
-- [Frame rule](../separation-logic/frame.md)
+- [Frame rule](../hoare-style-program-logics-and-verification-conditions/separation-logic/frame.md)
 
 ## Expansion
 

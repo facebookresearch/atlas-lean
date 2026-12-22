@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/position-weight-matrices/both-strands-rc-seq.md"}], "id": "af_52295f44df9691fcfc53e4df", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Regulatory.ConvolutionPWM.bothStrands_rcSeq"}}]}

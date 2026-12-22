@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/exists-alg-hom-apply-eq-of-aeval-eq-zero.md"}], "id": "af_4bfe29063596e3f76798ed42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "minpoly.exists_algHom_apply_eq_of_aeval_eq_zero"}}]}

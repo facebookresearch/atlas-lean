@@ -1,4 +1,5 @@
 # Representations of the Lie algebra sl₂
+- [The principal sl₂ and the exponents of a simple Lie algebra](principal-sl2-and-exponents/README.md)
 
 - [Finite-dimensional complex representations of $\mathfrak{sl}_2$](finite-dimensional-modules/README.md)
 

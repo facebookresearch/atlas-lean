@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/spectral-sequences/restriction-of-spectral-sequences-to-later-start/truncation-functor-obj.md"}], "id": "af_b04e1c054c9ac48825b786ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SpectralSequence.truncationFunctor_obj"}}]}

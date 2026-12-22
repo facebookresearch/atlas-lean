@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/2-satisfiability/imp-reach.md"}], "id": "af_f32f2e47a35fe7cd671484ba", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.TwoSAT.ImpReach"}}]}

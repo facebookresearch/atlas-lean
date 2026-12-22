@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/wealth-and-income-distribution/reset-size.md"}], "id": "af_23a3f5ce30d94a5a1c5d59d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.MarkovMultiplicativeProcessWithResetWanted.resetSize"}}]}

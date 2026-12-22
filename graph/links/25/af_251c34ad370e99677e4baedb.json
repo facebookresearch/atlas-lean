@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/truss-reduced-member-coefficient-eq-inv.md"}], "id": "af_251c34ad370e99677e4baedb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.truss_reduced_memberCoefficient_eq_inv_mulVec"}}]}

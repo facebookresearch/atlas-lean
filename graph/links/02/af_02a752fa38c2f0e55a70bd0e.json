@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/bit-flip-and-shor-codes/shor-codeword.md"}], "id": "af_02a752fa38c2f0e55a70bd0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Shor.shorCodeword"}}]}

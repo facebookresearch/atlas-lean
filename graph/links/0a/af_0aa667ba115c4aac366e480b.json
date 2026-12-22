@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/sphere-restriction-exponent/upper-bound-four-sub-two-ninths.md"}], "id": "af_0aa667ba115c4aac366e480b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SphereRestrictionExponentWanted.upperBoundFourSubTwoNinths"}}]}

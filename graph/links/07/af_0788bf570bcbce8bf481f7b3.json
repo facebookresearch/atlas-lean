@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/access-last.md"}], "id": "af_0788bf570bcbce8bf481f7b3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.State.access_last"}}]}

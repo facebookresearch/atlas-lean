@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/completely-positive-maps/norm-lp-coordinate-le.md"}], "id": "af_1dbbac3f24bfb3b29cd3a597", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.norm_lpCoordinate_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/hom-equiv-roots-of-unity.md"}], "id": "af_5ffcd20b23c2ff5fa9a9491d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RootsOfUnityScheme.homEquivRootsOfUnity"}}]}

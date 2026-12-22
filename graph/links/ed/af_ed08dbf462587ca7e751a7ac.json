@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/series-for-constants/ramanujan-s-1103-series/ramanujan1103-term-eq-pochhammer.md"}], "id": "af_ed08dbf462587ca7e751a7ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Ramanujan.ramanujan1103Term_eq_pochhammer"}}]}

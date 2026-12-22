@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/monoid-action-pages/monoid-module-spectral-sequence-successo-3.md"}], "id": "af_d634fb3b5331bf0a949f1a65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.monoidModuleSpectralSequenceSuccessorIso_map_smul"}}]}

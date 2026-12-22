@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/stacker-crane-problem/stacker-crane-feasible.md"}], "id": "af_3c2d9f66d288f72aa4d70632", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.StackerCrane.StackerCraneFeasible"}}]}
