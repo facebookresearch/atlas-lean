@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/position-weight-matrices/log-lik-iterate-m-step-monotone.md"}], "id": "af_3948a6e15202f41e1a192f48", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.logLik_iterate_mStep_monotone"}}]}

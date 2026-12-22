@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/finite-simple-groups/composition-series-and-the-holder-program/subsingleton-factor.md"}], "id": "af_743ea1a1c5a97d1e6e874015", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsIndecomposableGroup.subsingleton_factor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/open-set-selections/tendsto-all-selections-iff-eventually-su.md"}], "id": "af_7e754b749c6e5a2c6f4df490", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopologicalSpace.tendsto_all_selections_iff_eventually_subset"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/random-reshuffling/epoch-iteration.md"}], "id": "af_8a7064b4d0cf453ffc26a2ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RandomReshuffling.epoch_iteration"}}]}

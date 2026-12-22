@@ -1,0 +1,114 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Combinatorics.KomlosSublogUpperBound
+public import MathlibExt.Combinatorics.KuniskyKomlosLowerBound
+public import MathlibExt.Combinatorics.NikolovVectorColoring
+public import MathlibExt.Combinatorics.VectorDiscrepancy
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Batteries.Util.ProofWanted
+
+/-!
+# Source requests for the Komlós discrepancy constant
+
+The actual finite matrix and Euclidean vector optimizers are implemented
+upstream. These source propositions and private ProofWanted records are not
+proofs, assumptions, or claims of verified numerical certificates.
+-/
+
+@[expose] public section
+
+open scoped BigOperators ENNReal
+open MatrixDiscrepancy
+
+namespace KomlosDiscrepancyWanted
+
+/-- **Statement of Banaszczyk's Komlós bound.** The proposition that there are a real constant
+$c > 0$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$, the Komlós
+constant in dimension $n$ is at most $c \sqrt{\log n}$, where $\log$ is the natural logarithm.
+
+Source: optimization catalogue C24a, line 36, Banaszczyk (1998), also reported
+in retained BJ2025 introduction and BDG2019 Theorem `komlos`. -/
+def banaszczyk1998SqrtLogUpperBound : Prop :=
+  ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
+    dimensionConstant n ≤ ENNReal.ofReal (c * Real.sqrt (Real.log n))
+
+/-- **Statement of the Bansal–Dadush–Garg Komlós bound.** The proposition that there are a real
+constant $c > 0$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$, the
+Komlós constant in dimension $n$ is at most $c \sqrt{\log n}$, where $\log$ is the natural
+logarithm.
+
+Only this numerical bound is stated, not the polynomial-time algorithm of the source.
+
+Source: Bansal, Dadush, and Garg, arXiv1605.02882, retained introduction lines
+52-60, Theorem `komlos`; efficient randomized/high-probability computation is
+an explicit separate gap. -/
+def bdg2019NumericalSqrtLogUpperBound : Prop :=
+  ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
+    dimensionConstant n ≤ ENNReal.ofReal (c * Real.sqrt (Real.log n))
+
+/-- **Statement of the Bansal–Jiang Komlós bound.** The proposition that there are a real
+constant $c > 0$, a natural number $p$ and a natural number $N \ge 3$ such that for every natural
+number $n \ge N$, the Komlós constant in dimension $n$ is at most
+$c (\log n)^{1/4} (\log \log n)^p$, where $\log$ is the natural logarithm.
+
+Source: Bansal and Haotian Jiang, arXiv2508.03961, retained abstract lines 1-9
+and introduction Theorem `thm:Komlos`. The abstract explicitly defines tilde
+as `poly(log log n)`; no degree is invented. -/
+def bansalJiang2025QuarterLogUpperBound : Prop :=
+  ∃ c : ℝ, 0 < c ∧ ∃ p : ℕ, ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
+    dimensionConstant n ≤ ENNReal.ofReal
+      (c * (Real.log n) ^ (1 / 4 : ℝ) * (Real.log (Real.log n)) ^ p)
+
+/-- **Statement of the little-o square-root-log Komlós bound.** The proposition that for every
+real $\varepsilon > 0$ there is a natural number $N \ge 3$ such that for every natural number
+$n \ge N$, the Komlós constant in dimension $n$ is at most $\varepsilon \sqrt{\log n}$, where
+$\log$ is the natural logarithm. In other words, the Komlós constant in dimension $n$ is
+$o(\sqrt{\log n})$.
+
+Source: optimization catalogue C24a, line 38, and BJ2025's retained abstract. -/
+def bansalJiang2025LittleSqrtLogUpperBound : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
+    dimensionConstant n ≤ ENNReal.ofReal (ε * Real.sqrt (Real.log n))
+
+/-- **Banaszczyk's bound for the Komlós problem.** There are a real constant $c > 0$ and a
+natural number $N \ge 3$ such that for every natural number $n \ge N$, the Komlós constant in
+dimension $n$ is at most $c \sqrt{\log n}$, where $\log$ is the natural logarithm.
+
+Source: optimization catalogue C24a, line 36, Banaszczyk (1998). -/
+theorem_wanted banaszczyk1998SqrtLogUpperBound_holds : banaszczyk1998SqrtLogUpperBound
+
+/-- **Bansal–Dadush–Garg bound for the Komlós problem, numerical form.** There are a real
+constant $c > 0$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$, the
+Komlós constant in dimension $n$ is at most $c \sqrt{\log n}$, where $\log$ is the natural
+logarithm.
+
+Source: BDG2019, arXiv1605.02882, retained Theorem `komlos`. -/
+theorem_wanted bdg2019NumericalSqrtLogUpperBound_holds : bdg2019NumericalSqrtLogUpperBound
+
+/-- **Bansal–Jiang bound for the Komlós problem.** There are a real constant $c > 0$, a natural
+number $p$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$, the
+Komlós constant in dimension $n$ is at most $c (\log n)^{1/4} (\log \log n)^p$, where $\log$ is
+the natural logarithm.
+
+Source: BJ2025, arXiv2508.03961, abstract and Theorem `thm:Komlos`. -/
+theorem_wanted bansalJiang2025QuarterLogUpperBound_holds : bansalJiang2025QuarterLogUpperBound
+
+/-- **Bansal–Jiang improvement on Banaszczyk's Komlós bound.** For every real $\varepsilon > 0$
+there is a natural number $N \ge 3$ such that for every natural number $n \ge N$, the Komlós
+constant in dimension $n$ is at most $\varepsilon \sqrt{\log n}$, where $\log$ is the natural
+logarithm. In other words, the Komlós constant in dimension $n$ is $o(\sqrt{\log n})$.
+
+Source: BJ2025, arXiv2508.03961, the improvement reported in its abstract. -/
+theorem_wanted bansalJiang2025LittleSqrtLogUpperBound_holds :
+  bansalJiang2025LittleSqrtLogUpperBound
+
+end KomlosDiscrepancyWanted

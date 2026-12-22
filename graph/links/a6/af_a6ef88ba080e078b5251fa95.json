@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/containments-between-time-and-space-classes/runs-in-time-core-bound.md"}], "id": "af_a6ef88ba080e078b5251fa95", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.runsInTime_coreBound"}}]}

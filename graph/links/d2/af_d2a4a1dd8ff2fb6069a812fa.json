@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/passive-pipe-networks-on-an-arc-incidence-matrix/parallel-with-ideal-branch-iff.md"}], "id": "af_d2a4a1dd8ff2fb6069a812fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Hydraulics.PipeNetwork.parallel_with_ideal_branch_iff"}}]}

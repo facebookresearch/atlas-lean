@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/the-unit-tangent-bundle/is-closed-unit-tangent-bundle.md"}], "id": "af_ad0d66004ae4b0af0464ef0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Manifold.isClosed_unitTangentBundle"}}]}

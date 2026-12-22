@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/well-posedness-of-the-turing-reaction-diffusion/cont-diff-schnakenberg.md"}], "id": "af_81cdd915a4ed9400d09f85c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringModel.contDiff_schnakenberg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/pairing-heap/part-09/tpass2-pass1-add-tpass1.md"}], "id": "af_fafa0f110a78a16ef5479772", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PairingHeap.List2.Tpass2_pass1_add_Tpass1"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/dimension-independent-klsbound/euclidean-distance-to-set.md"}], "id": "af_7705b4619e2b3989b7017bfd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OpenProblem30004948.euclideanDistanceToSet"}}]}

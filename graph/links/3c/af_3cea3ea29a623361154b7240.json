@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/integer-bilinear-maps-through-tensors/comp-int-tensor-bilinear.md"}], "id": "af_3cea3ea29a623361154b7240", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddMonoidHom.compIntTensorBilinear"}}]}

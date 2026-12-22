@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/radix-trie/common-prefix-append-append.md"}], "id": "af_12a248715b331a9c99a4171a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RadixTrie.commonPrefix_append_append"}}]}

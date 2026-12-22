@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/family-based-and-pedigree-methods/transmission-disequilibrium-test/mcnemar-pvalue.md"}], "id": "af_ed7454f1db9cb83046745de0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.TransmissionTest.mcnemarPValue"}}]}

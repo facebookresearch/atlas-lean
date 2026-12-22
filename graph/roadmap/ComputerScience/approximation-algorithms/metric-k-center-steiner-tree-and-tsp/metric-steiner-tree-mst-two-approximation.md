@@ -1,19 +1,10 @@
 # The terminal MST is a 2-approximation for metric Steiner tree
 
-Let $d$ be a symmetric cost satisfying the triangle inequality on a finite set containing a terminal set $R$. A minimum spanning tree of the complete graph on $R$ with costs $d$ costs at most twice the minimum cost of a tree connecting $R$ that may use other (Steiner) points.
+Let $V$ be a finite set with a nonnegative symmetric cost $d$, zero on the diagonal and satisfying the triangle inequality, and let $R \subseteq V$ be a nonempty set of terminals. The cost of a graph is the sum of $d$ over its edges. Then a minimum spanning tree of the complete graph on $R$ with costs $d$ exists, and so does a minimum Steiner tree: a tree on some $S$ with $R \subseteq S \subseteq V$ whose cost is at most that of every tree on any such $S$, which may use other (Steiner) points. Every minimum spanning tree of the complete graph on $R$ costs at most twice the cost of every tree on any $S \supseteq R$, in particular at most twice the minimum cost of a tree connecting $R$.
 
 ## Proof sketch
 
 Double an optimal Steiner tree to get a closed walk visiting all terminals of cost $2\,\mathrm{OPT}$; shortcutting Steiner points and repeated terminals gives a spanning tree (indeed a Hamiltonian path) on $R$ of no larger cost.
-
-## Depends on
-
-- [Steiner tree instances](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/steiner-tree/steiner-tree-instance.md)
-- [Kruskal's algorithm gives a minimum spanning forest](../../graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/kruskal-minimal.md)
-
-## Proof depends on
-
-- [Kruskal's algorithm gives a minimum spanning forest](../../graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/kruskal-minimal.md)
 
 ## Sources
 

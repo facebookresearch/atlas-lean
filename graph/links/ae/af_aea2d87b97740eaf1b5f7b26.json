@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/sperner-parity/has-simplex-incidence.md"}], "id": "af_aea2d87b97740eaf1b5f7b26", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SpernerParity.HasSimplexIncidence"}}]}

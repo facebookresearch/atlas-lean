@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/discrete-fiber/fiber-equivalence-structured-arrow-of-is.md"}], "id": "af_772da55a25c8e55ae7caf3eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.fiberEquivalenceStructuredArrowOfIsDiscrete"}}]}

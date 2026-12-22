@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/discrete-logarithm-and-diffie-hellman-problems/diffie-hellman-problem-variants-and-attacks/ddh-rand.md"}], "id": "af_7d52565acf2d516d825dcedd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Families.ddhRand"}}]}

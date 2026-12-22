@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/integer-complexity/mahler-popken-complexity-two-le-log-add.md"}], "id": "af_7bc68de0a3fbd6ab4b595e43", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.MahlerPopkenComplexityWanted.mahlerPopkenComplexity_two_le_log_add_digitCount_sub_one"}}]}
