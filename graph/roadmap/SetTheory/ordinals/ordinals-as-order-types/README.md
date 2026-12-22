@@ -9,3 +9,4 @@ The quotient retains the positions in the order while discarding the labels of t
 ## Statements
 
 - [Well-orders up to order isomorphism (`Ordinal`)](well-orders-up-to-order-isomorphism.md).
+- [The strict order on ordinals is well-founded (`Ordinal.lt_wf`)](ordinals-well-founded.md).

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/transitive-sets-and-von-neumann-ordinals/zf-ordinals-transfinite-induction.md"}], "id": "af_722d7f3dec1c671d7ee85865", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "Ordinal.lt_wf", "relation": "variant"}]}}}

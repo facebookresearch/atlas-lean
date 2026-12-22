@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/rank-and-the-von-neumann-hierarchy/member-has-smaller-rank.md"}], "id": "af_4bcdea2c2383680ae14cdf4d", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "ZFSet.rank_lt_of_mem", "relation": "variant"}]}}}

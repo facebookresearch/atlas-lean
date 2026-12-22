@@ -16,7 +16,7 @@ The source's claims beyond the statement above. The source proves the statement 
 
 ## Proof depends on
 
-- [Models of the Peano-system formula are Peano systems](models-of-is-peano-are-peano-systems.md)
+- [Models of the Peano-system formula are Peano systems](models-of-the-peano-system-formula-are-peano-systems.md)
 - [The Zermelo numerals with Kuratowski pairs satisfy the Peano-system formula](zermelo-numerals-satisfy-the-peano-system-formula.md)
 - [A domino system tiles the quadrant iff the plane of a Peano system has a compatible partition](domino-tiling-iff-peano-plane-partition.md)
 
