@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/preimage-dfa-accepts.md"}], "id": "af_c07188f5c0d3dfb88c3a934b", "object": [{"location": {"declaration": "Cslib.Automata.SequentialTransducer.preimageDFA_accepts"}}]}

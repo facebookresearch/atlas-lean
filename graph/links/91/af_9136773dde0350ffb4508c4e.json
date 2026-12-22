@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/log-rank-test/tied-log-rank-variance-term-le.md"}], "id": "af_9136773dde0350ffb4508c4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.LogRank.tiedLogRankVarianceTerm_le"}}]}

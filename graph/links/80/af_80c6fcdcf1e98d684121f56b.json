@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/algebraic/balanced-model-map-inner.md"}], "id": "af_80c6fcdcf1e98d684121f56b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.balancedModelMap_inner"}}]}

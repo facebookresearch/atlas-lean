@@ -572,11 +572,6 @@ $b(\varphi)$ is one more than the largest natural number occurring as a free var
 $\varphi$, or $1$ when there is none; it is a strict upper bound on these free variables. -/
 def varBound {n : ℕ} (φ : L.BoundedFormula ℕ n) : ℕ := φ.freeVarFinset.sup id + 1
 
-omit [Countable L.Symbols] in
-theorem lt_varBound {n : ℕ} {φ : L.BoundedFormula ℕ n} {x : ℕ} (hx : x ∈ φ.freeVarFinset) :
-    x < varBound φ :=
-  Nat.lt_succ_of_le (Finset.le_sup (f := id) hx)
-
 /-- **Witness bases.** Let $L$ be a first-order language with countably many symbols, let
 $\varphi_0, \varphi_1, \dots$ be the fixed surjective enumeration of the $L$-formulas with free
 variables in $\mathbb{N}$ and one variable reserved for a quantifier, and let $b(\varphi)$ be one
@@ -649,9 +644,6 @@ theorem mem_henkinStage {S : Set (L.Formula ℕ)} {k : ℕ} {ψ : L.Formula ℕ}
       · rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
         exacts [Or.inr (Or.inr ⟨i, hi, rfl⟩), Or.inl rfl]
 
-theorem henkinStage_mono (S : Set (L.Formula ℕ)) : Monotone (henkinStage S) :=
-  monotone_nat_of_le_succ fun _ ↦ Set.subset_insert _ _
-
 /-- **Henkin extension.** For a language with countably many symbols, the Henkin extension of a set
 $S$ of first-order formulas with free variables in $\mathbb{N}$ is $S$ together with all Henkin
 axioms, the $k$-th Henkin axiom for every $k \in \mathbb{N}$. -/
@@ -671,14 +663,19 @@ theorem consistent_henkinStage {S : Set (L.Formula ℕ)} (hS : Consistent S)
         have := witness_odd (L := L) k
         omega
       · rcases Finset.mem_union.mp (freeVarFinset_henkinAxiom_subset _ _ hc) with h | h
-        · exact absurd (lt_trans (lt_varBound h) (varBound_lt_witness hi.le)) (lt_irrefl _)
+        · exact absurd
+            (lt_trans (Nat.lt_succ_of_le (Finset.le_sup (f := id) h))
+              (varBound_lt_witness hi.le)) (lt_irrefl _)
         · exact absurd (Finset.mem_singleton.mp h) (witness_strictMono hi).ne'
-    · exact absurd (lt_trans (lt_varBound hc) (varBound_lt_witness le_rfl)) (lt_irrefl _)
+    · exact absurd
+        (lt_trans (Nat.lt_succ_of_le (Finset.le_sup (f := id) hc))
+          (varBound_lt_witness le_rfl)) (lt_irrefl _)
 
 theorem consistent_henkinSet {S : Set (L.Formula ℕ)} (hS : Consistent S)
     (hEven : ∀ ψ ∈ S, ∀ x ∈ ψ.freeVarFinset, x % 2 = 0) : Consistent (henkinSet S) := by
-  refine (consistent_sUnion_of_isChain (henkinStage_mono S).isChain_range (Set.range_nonempty _)
-    ?_).mono ?_
+  refine (consistent_sUnion_of_isChain
+    (monotone_nat_of_le_succ (f := henkinStage S) fun _ ↦ Set.subset_insert _ _).isChain_range
+    (Set.range_nonempty _) ?_).mono ?_
   · rintro _ ⟨k, rfl⟩
     exact consistent_henkinStage hS hEven k
   · rintro ψ (h | ⟨k, rfl⟩)

@@ -1,0 +1,19 @@
+# The standard basis extracts matrix entries
+
+Fix a real $n\times n$ matrix $M$, with the usual dot product and norm on $\mathbb R^n$. Let $e_1,\dots,e_n$ be the standard basis vectors of $\mathbb R^n$. For all $i$ and $j$, $e_i^{\mathsf T} M e_j = M_{ij}$, the $ij$th entry of $M$.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+- Prove that $e_i^{\mathsf T} M e_j = M_{ij}$ (stated without proof in Judson, 2026, §12.1, p. 151).
+
+## Sources
+
+- Thomas W. Judson, [*Abstract Algebra: Theory and Applications*](https://judsonbooks.org/aata-files/aata-20260811.pdf), edition dated 4 August 2026, §12.1, the paragraph before Theorem 12.1.8 and the step (3)$\Rightarrow$(2) of its proof, pp. 151–152.

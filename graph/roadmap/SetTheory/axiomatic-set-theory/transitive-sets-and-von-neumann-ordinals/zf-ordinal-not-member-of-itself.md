@@ -2,14 +2,6 @@
 
 Use the first-order language of set theory with equality and membership, and Zermelo–Fraenkel set theory (ZF). ZF proves the sentence: for every von Neumann ordinal $\alpha$, $\alpha \notin \alpha$. The statement is about derivability in ZF, not about ambient sets. Its proof needs no Foundation: $\in$ well-orders $\alpha$, so it is irreflexive on $\alpha$, and $\alpha \in \alpha$ would make $\alpha$ a member of $\alpha$ with $\alpha \in \alpha$.
 
-## Depends on
-
-- [Zermelo–Fraenkel set theory ZF as a first-order theory](../zermelo-fraenkel-axioms/zf-axioms.md)
-
-## Proof depends on
-
-None among the pages.
-
 ## Remarks
 
 - Mathlib states that no member of its model `ZFSet` of ZF is a member of itself as `ZFSet.mem_irrefl`. That is a statement about a model in classical foundations, not a ZF derivation, so it is not this page's declaration.

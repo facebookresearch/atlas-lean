@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/critical-path-scheduling-statements-sch-001-prov/activity-float.md"}], "id": "af_9a91817d4deff32d893d923a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Scheduling.CriticalPath.activityFloat"}}]}

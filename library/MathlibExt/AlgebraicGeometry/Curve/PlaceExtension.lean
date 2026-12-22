@@ -83,15 +83,11 @@ def pullbackOver : Divisor K F →+ Divisor K F' :=
         rw [← Finset.sum_add_distrib]
         exact Finset.sum_congr rfl fun w _ => by rw [add_mul, Finsupp.single_add] }
 
-theorem pullbackOver_single (v : Place K F) (n : ℤ) :
-    pullbackOver F' (Finsupp.single v n)
-      = ∑ w ∈ v.fiberOver F', Finsupp.single w (n * w.ramificationIndex F) :=
-  Finsupp.liftAddHom_apply_single _ _ _
-
 private theorem pullbackOver_single_apply_of_restrict_eq {v : Place K F} {w : Place K F'}
     (hw : w.restrict F = v) (n : ℤ) :
     pullbackOver F' (Finsupp.single v n) w = n * w.ramificationIndex F := by
-  rw [pullbackOver_single, Finset.sum_apply']
+  rw [pullbackOver, Finsupp.liftAddHom_apply_single, AddMonoidHom.coe_mk, ZeroHom.coe_mk,
+    Finset.sum_apply']
   trans (Finsupp.single w (n * (w.ramificationIndex F : ℤ))) w
   · refine Finset.sum_eq_single_of_mem w ((Place.mem_fiberOver v).mpr hw) ?_
     intro b _ hb
@@ -101,7 +97,8 @@ private theorem pullbackOver_single_apply_of_restrict_eq {v : Place K F} {w : Pl
 private theorem pullbackOver_single_apply_of_restrict_ne {v : Place K F} {w : Place K F'}
     (hw : w.restrict F ≠ v) (n : ℤ) :
     pullbackOver F' (Finsupp.single v n) w = 0 := by
-  rw [pullbackOver_single, Finset.sum_apply']
+  rw [pullbackOver, Finsupp.liftAddHom_apply_single, AddMonoidHom.coe_mk, ZeroHom.coe_mk,
+    Finset.sum_apply']
   exact Finset.sum_eq_zero fun b hb =>
     Finsupp.single_eq_of_ne fun h => hw (h ▸ (Place.mem_fiberOver v).mp hb)
 

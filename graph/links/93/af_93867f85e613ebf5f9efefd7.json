@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/range-tree/to-list-aux-eq.md"}], "id": "af_93867f85e613ebf5f9efefd7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RangeTree.toListAux_eq"}}]}

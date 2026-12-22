@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/encrypted-inference/permute-matrix.md"}], "id": "af_ac5b7e1af233da9ce9f02627", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.PermutedHadamardProduct.permuteMatrix"}}]}

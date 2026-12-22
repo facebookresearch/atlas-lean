@@ -16,7 +16,7 @@ The proof has two independent parts: [SIMPLE MAX CUT on co-bipartite graphs belo
 - [SIMPLE MAX CUT on co-bipartite graphs belongs to NP](part-01/simple-max-cut-co-bipartite-mem-np.md)
 - [SAT reduces to SIMPLE MAX CUT on co-bipartite graphs](part-01/sat-dec-poly-many-one-red-simple-max-cut-5.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

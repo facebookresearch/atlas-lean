@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/revealed-preference-and-afriat-s-theorem/afriat-utility-spec.md"}], "id": "af_a300935cf2130e2e9fe83b0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.RevealedPreference.DemandData.IsAfriatCertificate.afriatUtility_spec"}}]}

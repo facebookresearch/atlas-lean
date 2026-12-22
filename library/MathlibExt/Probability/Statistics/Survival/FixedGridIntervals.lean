@@ -111,10 +111,6 @@ standard-normal mass of `[-z, z]`. -/
 noncomputable def nominalLevel (z : ℝ) : ℝ :=
   (gaussianReal 0 1).real (Set.Icc (-z) z)
 
-theorem nominalLevel_nonneg (z : ℝ) : 0 ≤ nominalLevel z := measureReal_nonneg
-
-theorem nominalLevel_le_one (z : ℝ) : nominalLevel z ≤ 1 := measureReal_le_one
-
 /-- The Wald interval with standard error `σ / √n` is the closed interval of half-width
 `z σ / √n` around the estimate. -/
 theorem waldInterval_div_sqrt_eq (est σ z : ℝ) (n : ℕ) :

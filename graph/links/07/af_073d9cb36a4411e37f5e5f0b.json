@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/metrized-line-operation-models/is-isometry.md"}], "id": "af_073d9cb36a4411e37f5e5f0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MetrizedLineOperationModels.IsIsometry"}}]}

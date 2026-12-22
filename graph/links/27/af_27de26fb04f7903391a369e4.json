@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/jump-hold-chains/jump-pmf-eq-pure-of-total-rate-eq-zero.md"}], "id": "af_27de26fb04f7903391a369e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Process.EventJumpHold.jumpPMF_eq_pure_of_totalRate_eq_zero"}}]}

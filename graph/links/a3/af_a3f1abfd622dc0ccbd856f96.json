@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-linear-temporal-logic/automaton.md"}], "id": "af_a3f1abfd622dc0ccbd856f96", "object": [{"location": {"declaration": "Cslib.LTL.Tableau.automaton"}}]}

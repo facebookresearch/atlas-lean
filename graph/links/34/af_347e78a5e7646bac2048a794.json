@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/discrete-gaussian-moment-bounds.md"}], "id": "af_347e78a5e7646bac2048a794", "object": [{"location": {"declaration": "Cslib.Crypto.DiscreteGaussian.discreteGaussian_moment_bounds"}}]}

@@ -69,22 +69,16 @@ transports of distinct jobs to satisfy `ρ j + t j ≤ ρ k ∨ ρ k + t k ≤ �
 of FLOW-SHOP SCHEDULING), not disjointness of the half-open intervals `[ρ j, ρ j + t j)`, under
 which an instantaneous transport could fall inside another one.
 
-Membership in NP: some optimal schedule starts every operation by `maxⱼ rⱼ + Σⱼ (tⱼ + 2)`, so
-start times form a certificate of polynomial size.
+Membership in NP is proved in
+`CSLibExt.Complexity.NPComplete.RobotFlowShopUnitReleaseTotalCompletionMemNP`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the remaining hardness target: a polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **F2;R1|p_ij=1;t_i;r_i|ΣC_i belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted robotFlowShopUnitReleaseTotalCompletion_mem_NP :
-    robotFlowShopUnitReleaseTotalCompletionDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to F2;R1|p_ij=1;t_i;r_i|ΣC_i.** The reduction is polynomial-time and preserves
 the decision on every bit string.

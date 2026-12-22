@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/deficiency-one-theory-of-reaction-networks/card-complexes-eq-sum.md"}], "id": "af_2195ba40b4e3267a89ff6992", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ComplexBalanced.ReactionNetwork.card_complexes_eq_sum"}}]}

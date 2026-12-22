@@ -44,18 +44,27 @@ universe u v
 
 namespace KoszulComplex
 
-variable (R : Type u) [CommRing R]
+section Semiring
+
+variable (R : Type u) [Semiring R]
 variable {I : Type v} [Fintype I]
 
-/-- The coefficient functional associated to a finite family. -/
+/-- For a semiring `R`, a finite index type `I` and a family `a : I → R`, the coefficient
+functional `x ↦ ∑ i, x i * a i` on `I → R`. -/
 def familyFunctional (a : I → R) : (I → R) →ₗ[R] R :=
   Fintype.linearCombination R a
 
-/-- The family functional sends a standard basis vector to its coefficient. -/
+/-- For a semiring `R` and a finite index type `I` with decidable equality, the family
+functional of `a : I → R` sends the standard basis vector `Pi.single i 1` to `a i`. -/
 theorem familyFunctional_single [DecidableEq I] (a : I → R) (i : I) :
     familyFunctional R a (Pi.single i 1) = a i := by
   classical
   simp [familyFunctional]
+
+end Semiring
+
+variable (R : Type u) [CommRing R]
+variable {I : Type v} [Fintype I]
 
 /-- On an ordered wedge of standard basis vectors, the finite-family Koszul
 differential has the usual signed deletion formula. -/

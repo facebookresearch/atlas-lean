@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/approximation-ratios-and-guarantees/approximation-solver.md"}], "id": "af_3595f1ef13802ee45c695f06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Approximation.ApproximationSolver"}}]}

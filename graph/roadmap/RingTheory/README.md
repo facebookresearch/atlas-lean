@@ -27,7 +27,6 @@ For a first graduate course with examples and exercises, follow the
 - [Modules over commutative rings](modules/README.md)
 - [Invariant theory](invariant-theory/README.md)
 - [Cluster algebras](cluster-algebras/README.md)
-- [Unsorted yet](not-yet-classified/README.md)
 - [Integral extensions and integral closure](integral-extensions/README.md)
 - [Commutative rings and ideals](commutative-rings/README.md)
 - [Noetherian and Artinian rings](noetherian-and-artinian-rings/README.md)

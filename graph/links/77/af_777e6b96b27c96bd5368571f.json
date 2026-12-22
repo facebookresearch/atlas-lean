@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/add-basepoint/forget-basepoint.md"}], "id": "af_777e6b96b27c96bd5368571f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.forgetBasepoint"}}]}

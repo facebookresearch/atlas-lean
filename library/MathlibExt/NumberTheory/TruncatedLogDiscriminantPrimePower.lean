@@ -81,7 +81,7 @@ public theorem discr_truncatedLog_prime_power {p e : ℕ} (hp : p.Prime)
       exact_mod_cast (truncatedLogResultantProduct_pos (pow_pos hp.pos e)).ne'
     have hPval : padicValRat p (truncatedLogResultantProduct (p ^ e) : ℚ) = 0 := by
       rw [padicValRat.of_int, padicValInt.eq_zero_of_not_dvd
-        (not_dvd_truncatedLogResultantProduct_of_prime_power hp hp4 he), Nat.cast_zero]
+        (not_dvd_truncatedLogResultantProduct_of_prime_power hp he), Nat.cast_zero]
     have hv : padicValRat p ((p : ℚ) ^ e * (truncatedLogResultantProduct (p ^ e) : ℚ)) = e := by
       rw [padicValRat.mul (pow_ne_zero _ hpQ) hP, padicValRat.pow, padicValRat.self hp.one_lt,
         hPval, mul_one, add_zero]

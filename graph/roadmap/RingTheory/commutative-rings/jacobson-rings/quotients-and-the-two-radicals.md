@@ -15,16 +15,16 @@ For an individual ideal, the pinned [quotient comparison](https://github.com/lea
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../quotient-ring.md)
-- [Radical of an ideal](../products-and-powers-of-ideals/radical-of-ideal.md)
-- [Units characterization of the Jacobson radical of a commutative ring](../jacobson-radical-unit-characterization.md)
+- [Ideal of a ring](../ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../ideals-and-ideal-operations/quotient-ring.md)
+- [Radical of an ideal](../ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Units characterization of the Jacobson radical of a commutative ring](../ideals-and-ideal-operations/jacobson-radical-unit-characterization.md)
 - [Jacobson ring](jacobson-ring.md)
 
 ## Proof depends on
 
 - [Quotients of Jacobson rings are Jacobson](quotients-of-jacobson-rings.md)
-- [Quotient ring of a commutative ring by an ideal](../quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../ideals-and-ideal-operations/quotient-ring.md)
 
 ## Sources
 

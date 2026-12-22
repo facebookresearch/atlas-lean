@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encoded-finite-automata/exists-language-eq.md"}], "id": "af_9ced8b17b3ce3b5948f970c5", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.exists_language_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/functorial-resolution/kill-maps-object-inclusion-mono.md"}], "id": "af_134cb20762c501f6a638ef7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.killMapsObjectInclusion_mono"}}]}

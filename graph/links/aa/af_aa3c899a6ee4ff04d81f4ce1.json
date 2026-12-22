@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/disjoint-set-data-structure/counted-aux-writes-rank.md"}], "id": "af_aa3c899a6ee4ff04d81f4ce1", "object": [{"location": {"declaration": "Batteries.UnionFind.Internal.countedAux_writes_rank"}}]}

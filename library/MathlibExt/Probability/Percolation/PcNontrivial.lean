@@ -347,10 +347,6 @@ theorem mem_subcriticalSet_of_lt (hd : 0 < d) (p : ℝ≥0) (hp : p ≤ 1)
 theorem subcriticalSet_bddAbove : BddAbove (subcriticalSet d) :=
   ⟨1, fun _ hx => hx.1⟩
 
-theorem le_pc_of_mem_subcriticalSet {p : ℝ≥0} (hp : p ∈ subcriticalSet d) :
-    p ≤ pc d :=
-  le_csSup subcriticalSet_bddAbove hp
-
 /-- For `d > 0`, every density `p : ℝ≥0` with `2 * d * p < 1` lies in `subcriticalSet d`. -/
 private theorem mem_subcriticalSet_of_two_mul_lt (hd : 0 < d) {p : ℝ≥0}
     (h : 2 * (d : ℝ≥0) * p < 1) : p ∈ subcriticalSet d := by
@@ -370,7 +366,7 @@ theorem pc_pos (hd : 0 < d) : 0 < pc d := by
     rw [hp_def, mul_one_div, div_lt_one (by positivity)]
     nlinarith [hdpos]
   exact lt_of_lt_of_le hp_pos
-    (le_pc_of_mem_subcriticalSet (mem_subcriticalSet_of_two_mul_lt hd hsmall))
+    (le_csSup subcriticalSet_bddAbove (mem_subcriticalSet_of_two_mul_lt hd hsmall))
 
 theorem pc_pos_of_two_le (hd : 2 ≤ d) : 0 < pc d :=
   pc_pos (by omega)
@@ -385,7 +381,7 @@ theorem one_div_two_mul_le_pc (hd : 0 < d) : 1 / (2 * (d : ℝ≥0)) ≤ pc d :=
   refine le_of_forall_lt_imp_le_of_dense fun q hq => ?_
   have hsmall : 2 * (d : ℝ≥0) * q < 1 := by
     rwa [lt_div_iff₀ (by positivity), mul_comm] at hq
-  exact le_pc_of_mem_subcriticalSet (mem_subcriticalSet_of_two_mul_lt hd hsmall)
+  exact le_csSup subcriticalSet_bddAbove (mem_subcriticalSet_of_two_mul_lt hd hsmall)
 
 /-- **The critical probability is at most one.** `p_c(d) ≤ 1`, since `p_c(d)` is the supremum of
 a set of densities in `[0, 1]`. -/

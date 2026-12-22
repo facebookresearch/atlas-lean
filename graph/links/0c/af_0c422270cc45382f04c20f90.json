@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/lie-rinehart-algebras/low-degree-short-complex-exact-iff.md"}], "id": "af_0c422270cc45382f04c20f90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LieRinehartCohomology.lowDegreeShortComplex_exact_iff"}}]}

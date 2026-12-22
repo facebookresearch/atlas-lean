@@ -9,13 +9,13 @@ Here $\nu_n^2$ is the eigenvalue of the **angular** equation $-\Theta''=\nu_n^2\
 ## Depends on
 
 - [Zero-edge Dirichlet data in a sector](zero-edge-dirichlet-data-in-a-sector.md)
-- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 
 ## Proof depends on
 
-- [Dirichlet eigenvalues of $-y'' = \lambda y$ on $(0, \pi)$](../../../ordinary-differential-equations/dirichlet-eigenvalues-eq-nat-sq.md): rescale the angle from $(0,\alpha)$ to $(0,\pi)$ to identify the permitted eigenvalues.
-- [Second derivative of a Dirichlet sine eigenfunction](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md): rescale the sine eigenfunction from the unit interval to the angular interval.
-- [The sine Hilbert basis of $L^2((0, 1))$](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md): the half-range sine expansion is taken in the angular variable.
+- [Dirichlet eigenvalues of $-y'' = \lambda y$ on $(0, \pi)$](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/dirichlet-eigenvalues-eq-nat-sq.md): rescale the angle from $(0,\alpha)$ to $(0,\pi)$ to identify the permitted eigenvalues.
+- [Second derivative of a Dirichlet sine eigenfunction](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md): rescale the sine eigenfunction from the unit interval to the angular interval.
+- [The sine Hilbert basis of $L^2((0, 1))$](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md): the half-range sine expansion is taken in the angular variable.
 
 ## Expansion
 

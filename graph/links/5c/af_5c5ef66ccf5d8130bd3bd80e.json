@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/is-bit-burst-le.md"}], "id": "af_5c5ef66ccf5d8130bd3bd80e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Coding.SerialCRCBurstDetection.IsBitBurstLE"}}]}
