@@ -15,8 +15,8 @@ The input $u_k$ stacks all $m$ component gradients at the one point $y_k$ and is
 The source's claims beyond the statement above.
 
 - Hu, Seiler and Rantzer write SAGA, SAG, Finito and SDCA in this form and tabulate the matrices $A_i$, $B_i$ and $C$ of each method (Section 3, Table 1); SDCA is taken in its version without duality, for an objective with an added $\ell_2$ term (Section 3, equation (12)).
-- The article notes that forming $u_k$ takes every component gradient, while the sparsity of $B_{i_k}$ lets the product $B_{i_k} u_k$ use a single one, which is how the model reflects the low cost of a step (Section 3).
-- The article states that SVRG is outside this model, because part of that method is deterministic and periodic, which a jump system does not represent (Section 6).
+- The article notes that forming $u_k$ takes every component gradient, while the sparsity of $B_{i_k}$ lets the product $(B_{i_k} \otimes I_d)\,u_k$ use a single one, which is how the model reflects the low cost of a step (Section 3).
+- The article states that its model (6), in which the index is drawn independently at every step from one fixed distribution (Section 2.2), does not represent SVRG, and gives as the reason that part of that method is deterministic and periodic (Section 6).
 
 ## Depends on
 
