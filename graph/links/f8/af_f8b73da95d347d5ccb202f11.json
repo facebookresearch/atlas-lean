@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/compact-base-generators/representative-inverse-square.md"}], "id": "af_f8b73da95d347d5ccb202f11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FunctorInjective.CompactBaseGeneratorData.representative_inverse_square"}}]}

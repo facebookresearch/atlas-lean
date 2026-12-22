@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/lists-and-multisets/adjacent-inversion/adjacent-inversion-eq-none-of-pairwise-l.md"}], "id": "af_bdd6ec6846ed938b5755d42c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "List.adjacentInversion_eq_none_of_pairwise_le"}}]}

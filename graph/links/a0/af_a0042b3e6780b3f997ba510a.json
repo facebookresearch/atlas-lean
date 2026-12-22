@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/balanced-three-phase-power/neutral-current-altered.md"}], "id": "af_a0042b3e6780b3f997ba510a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.BalancedThreePhase.neutralCurrent_altered"}}]}

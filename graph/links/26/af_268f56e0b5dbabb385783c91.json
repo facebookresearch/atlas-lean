@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/contact-matrix.md"}], "id": "af_268f56e0b5dbabb385783c91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.HaploidGenomeReconstruction.contactMatrix"}}]}

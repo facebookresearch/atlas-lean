@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/signed-vector-measures/vectors-of-signed-measures/two-mul-i-sup-e-norm-sub-eq-etv-dist.md"}], "id": "af_ac599d97051b5c237335fc7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.SignedMeasure.two_mul_iSup_eNorm_sub_eq_etvDist"}}]}

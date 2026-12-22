@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/frac-linear-match-le-pgf-neg-binomial-me.md"}], "id": "af_551054071b194891a9679c31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.fracLinearMatch_le_pgf_negBinomialMeasure"}}]}

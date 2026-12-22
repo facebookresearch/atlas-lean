@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/alc-description-logic/holds.md"}], "id": "af_c49fcdb6c6039fee80a19f64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALC.Assertion.Holds"}}]}

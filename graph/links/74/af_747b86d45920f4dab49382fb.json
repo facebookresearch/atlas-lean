@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/numerical-range-bwd-shift-clm.md"}], "id": "af_747b86d45920f4dab49382fb", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftNumericalRange.numericalRange_bwdShiftCLM"}}]}

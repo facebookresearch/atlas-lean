@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/low-dimensional-dynamics/ulam-method-and-doubling-map/step-density-uniform-on-unit.md"}], "id": "af_f44f4ddb890904e012e641f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.UlamDiscretization.stepDensity_uniform_on_unit"}}]}

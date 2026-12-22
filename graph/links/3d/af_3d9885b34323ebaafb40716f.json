@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-02/chain-ok-iff.md"}], "id": "af_3d9885b34323ebaafb40716f", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.HamVerify.chainOk_iff"}}]}

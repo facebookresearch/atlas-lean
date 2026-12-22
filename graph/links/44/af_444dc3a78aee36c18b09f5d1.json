@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/spectral-sequences/spectral-sequences-of-filtered-complexes/filtration-piece.md"}], "id": "af_444dc3a78aee36c18b09f5d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.FilteredComplexesWanted.filtrationPiece"}}]}

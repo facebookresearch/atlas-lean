@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/brauer-corestriction/fixing-subgroup.md"}], "id": "af_b8a3211f2ad75a2ed50a5087", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.BrauerCorestriction.fixingSubgroup"}}]}

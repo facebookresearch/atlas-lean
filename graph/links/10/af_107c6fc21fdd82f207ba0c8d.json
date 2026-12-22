@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/integral-to-measure.md"}], "id": "af_107c6fc21fdd82f207ba0c8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Convexity.StdSimplex.integral_toMeasure"}}]}

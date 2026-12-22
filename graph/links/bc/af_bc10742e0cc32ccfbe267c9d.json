@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/configuration-matrix/accepts-within.md"}], "id": "af_bc10742e0cc32ccfbe267c9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ConfigurationMatrix.acceptsWithin"}}]}

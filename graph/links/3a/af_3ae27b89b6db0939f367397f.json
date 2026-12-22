@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/nonempty-ring-equiv-quotient-span-tmul-s.md"}], "id": "af_3ae27b89b6db0939f367397f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Algebra.TensorProduct.nonempty_ringEquiv_quotient_span_tmul_sub_tmul_of_adjoin_singleton_eq_top"}}]}

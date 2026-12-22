@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/ecological-stochastic-and-evolutionary-models/y-dot.md"}], "id": "af_5f671cae35437dee2f14bc73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.AlleeFearCompetition.yDot"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/tensor-structure-and-functoriality-of-int/map-iso-refl.md"}], "id": "af_1fbe0b1ab330f29444bc8328", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IntConstruction.mapIso_refl"}}]}

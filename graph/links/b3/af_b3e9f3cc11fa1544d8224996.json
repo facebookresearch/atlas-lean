@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/schreier-sets/weighted-schreier-count-eq-card-omit-add.md"}], "id": "af_b3e9f3cc11fa1544d8224996", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.weightedSchreierCount_eq_card_omit_add_card_insert"}}]}

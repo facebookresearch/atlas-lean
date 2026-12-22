@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/regularity-problem-for-context-free-languages/exists-not-tm2-decidable-is-regular.md"}], "id": "af_0b324eabc8e51023cc940d36", "object": [{"location": {"declaration": "Cslib.Decidability.exists_not_tm2Decidable_isRegular"}}]}

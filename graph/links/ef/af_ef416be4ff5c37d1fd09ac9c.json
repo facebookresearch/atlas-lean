@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/kato-chart-coefficient-models/log-generator.md"}], "id": "af_ef416be4ff5c37d1fd09ac9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.KatoChartCoefficientModels.logGenerator"}}]}

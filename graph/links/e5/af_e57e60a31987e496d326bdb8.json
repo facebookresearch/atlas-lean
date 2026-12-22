@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/calibration-fairness-and-language-generation/calibration-distance-and-sequential-calibration/labeler-strategy.md"}], "id": "af_e57e60a31987e496d326bdb8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SignPreservation.LabelerStrategy"}}]}

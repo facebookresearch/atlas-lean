@@ -16,8 +16,8 @@ Consequently the posterior probability of a partition depends only on $c$, the p
 
 ## Proof depends on
 
-- [The Dirichlet integral](../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/lintegral-dirichlet-density.md)
-- [Dirichlet–multinomial conjugacy](../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/with-density-prod-pow-dirichlet-measure.md)
+- [The Dirichlet integral](../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/lintegral-dirichlet-density.md)
+- [Dirichlet–multinomial conjugacy](../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/with-density-prod-pow-dirichlet-measure.md)
 
 ## Expansion
 
