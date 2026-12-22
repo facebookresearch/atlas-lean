@@ -45,3 +45,7 @@
 ## Defining equations at a crossing
 
 - [Three defining equations for two crossing complex lines](three-defining-equations-for-two-crossing-lines.md)
+
+## Examples of local dimension
+
+- [The regular locus and pure dimension of the plane cusp](the-regular-locus-and-pure-dimension-of-the-plane-cusp.md)
