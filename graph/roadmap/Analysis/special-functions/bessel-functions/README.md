@@ -12,3 +12,4 @@
 - [Separated radial modes in a finite cylinder](separated-radial-modes-in-a-finite-cylinder/README.md)
 - [Resonant coefficients of Bessel solutions](resonant-coefficients-of-bessel-solutions/README.md)
 - [Bessel kernels of free spectral cutoffs](bessel-kernels-of-free-spectral-cutoffs/README.md)
+- [Nodal circles and diameters of a separated Dirichlet disk mode](nodal-circles-and-diameters-of-a-disk-mode.md)
