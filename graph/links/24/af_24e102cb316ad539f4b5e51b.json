@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-mechanism-synthesis/charge.md"}], "id": "af_24e102cb316ad539f4b5e51b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Lean.MechanismDesign.GeneralizedWelfare.DetMech.charge"}}]}

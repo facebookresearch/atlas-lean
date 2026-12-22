@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/admixture-graph-models/gaussian-surrogate-of-the-drift-model/f4-gaussian-surrogate.md"}], "id": "af_b761f9754d55c540f61f5414", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Admixture.f4_gaussianSurrogate"}}]}

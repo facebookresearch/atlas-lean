@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/transport-cost-inequalities/eq-dirac-of-absolutely-continuous.md"}], "id": "af_8c7bf01e74e4df40ee3f8e57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LogSobolevTalagrand.eq_dirac_of_absolutelyContinuous"}}]}

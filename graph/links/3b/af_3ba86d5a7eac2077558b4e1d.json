@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/computational-universal-hashing/win-prob-batch-collision-game.md"}], "id": "af_3ba86d5a7eac2077558b4e1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.UniversalHashing.winProb_batchCollisionGame"}}]}

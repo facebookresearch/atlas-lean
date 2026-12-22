@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/has-law-affine-normal.md"}], "id": "af_4b03582ef4d0de5e19a89e07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hasLaw_affine_normal"}}]}

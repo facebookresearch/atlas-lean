@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/principal-component-analysis/eq-trunc-svd-of-frobenius-sub-sq-le.md"}], "id": "af_a6b636a180af1db42f73adf3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.EckartYoungFrobenius.eq_truncSVD_of_frobenius_sub_sq_le"}}]}

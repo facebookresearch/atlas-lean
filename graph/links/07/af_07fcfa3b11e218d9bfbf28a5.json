@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/undecidability-of-overlap-and-ambiguity-for-bina/primrec-binary-cfg.md"}], "id": "af_07fcfa3b11e218d9bfbf28a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.primrec_binaryCFG"}}]}

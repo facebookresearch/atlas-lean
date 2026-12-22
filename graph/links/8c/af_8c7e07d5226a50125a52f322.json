@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/bern-pmf.md"}], "id": "af_8c7e07d5226a50125a52f322", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.BernoulliMixture.bernPMF"}}]}

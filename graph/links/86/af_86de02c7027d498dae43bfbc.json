@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/descent-labelings-and-stable-sorting-fibers/sort-fiber-equiv-descent-labeling.md"}], "id": "af_86de02c7027d498dae43bfbc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.sortFiberEquivDescentLabeling"}}]}

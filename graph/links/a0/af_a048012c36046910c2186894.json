@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/walsh-butterfly-cost/walsh-butterfly-cost.md"}], "id": "af_a048012c36046910c2186894", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Complexity.walsh_butterfly_cost"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/dense-cnf-encoding-of-sat/delimit-replicate.md"}], "id": "af_de8f2deffe13c643d88bfb9e", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.ToBinary.delimit_replicate"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/card-le-of-is-finite-partition.md"}], "id": "af_075a6299aa2761e0aa36d3ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.card_le_of_isFinitePartition"}}]}

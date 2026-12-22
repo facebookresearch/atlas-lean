@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/minimum-uncovering-branching/clonal-fitness-inference-from-mutation-trees/interval-model.md"}], "id": "af_32991918143a1507697905d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CloneFitnessWanted.IntervalModel"}}]}

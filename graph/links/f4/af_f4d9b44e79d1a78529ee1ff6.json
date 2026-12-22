@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/explicit-number-fields/cyclic-quartic-over-minus-five.md"}], "id": "af_f4d9b44e79d1a78529ee1ff6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.cyclic_quartic_over_minus_five"}}]}

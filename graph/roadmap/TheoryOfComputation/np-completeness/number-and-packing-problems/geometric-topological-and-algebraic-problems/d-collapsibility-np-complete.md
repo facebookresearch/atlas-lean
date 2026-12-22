@@ -16,7 +16,7 @@ The proof has two independent parts: [d-COLLAPSIBILITY belongs to NP for every f
 - [d-COLLAPSIBILITY belongs to NP for every fixed `d ≥ 4`](d-collapsibility-mem-np.md)
 - [SAT reduces to d-COLLAPSIBILITY for every fixed `d ≥ 4`](sat-dec-poly-many-one-red-d-collapsibili.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

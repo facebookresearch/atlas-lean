@@ -22,3 +22,11 @@
 
 - [Non-reproductive workers in haplodiploid colonies](non-reproductive-workers-in-haplodiploid-colonies/README.md)
 - [Queen control in haplodiploid colonies](queen-control-in-haplodiploid-colonies/README.md)
+
+## Colony dynamics of a worker-sterility allele in haplodiploid insects
+
+- [The daughters of an AA,m colony](daughter-fraction-wild-type-queen.md)
+- [The daughters of an Aa,m colony](daughter-fraction-heterozygous-queen.md)
+- [The daughters of an aa,m colony](daughter-fraction-mutant-queen.md)
+- [The sons of the reproductive workers under recessive sterility](worker-son-fraction-recessive.md)
+- [The founding of colonies is binomial](colony-field-eq-binomial-prob-measure.md)

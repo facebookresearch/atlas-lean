@@ -8,9 +8,9 @@ $$\mathbb E[T_L] = \frac{\log L}{\log\frac{K}{K-1}} + \beta(L) + O(L^{-1}),$$
 
 where, with $X = K/(K-1)$ and Euler's constant $\gamma$,
 
-$$\beta(L) = \frac12 + \frac{\gamma}{\log X} + \frac{2}{\log X}\sum_{k\ge1}\operatorname{Re}\Big(\Gamma\big(-1 - \tfrac{2\pi i k}{\log X}\big)\,e^{2\pi i k\log_X L}\,\frac{2\pi i k}{\log X}\Big)$$
+$$\beta(L) = \frac12 + \frac{\gamma}{\log X} - \frac{2}{\log X}\sum_{k\ge1}\operatorname{Re}\big(\Gamma(-\chi_k)\,e^{2\pi i k\log_X L}\big), \qquad \chi_k = 2\pi i k/\log X,$$
 
-is a periodic function of $\log L$. Its oscillating part is tiny: for every $K \ge 2$ it deviates from the constant $\frac12 + \gamma/\log X$ by at most $2\times10^{-6}$.
+is a periodic function of $\log L$. This is the source's form with the factor $1 + \chi_k$ in place of $\chi_k$; the source prints the factor $\chi_k$, which leaves a periodic error of order $10^{-7}$. Its oscillating part is tiny: for every $K \ge 2$ it deviates from the constant $\frac12 + \gamma/\log X$ by at most $2\times10^{-6}$.
 
 Since $\log\frac{K}{K-1} \approx 1/K$ for large $K$, the expected number of rounds is about $K\log L$, rather than $K^L$.
 

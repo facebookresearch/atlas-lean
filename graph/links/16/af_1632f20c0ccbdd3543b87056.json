@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/amenable-groups/piecewise-projective-examples/closed-arc.md"}], "id": "af_1632f20c0ccbdd3543b87056", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.MonodGroupsWanted.closedArc"}}]}

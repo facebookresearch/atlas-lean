@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/global-progress-for-session-typing-with-prioriti/guard-min-rejects-peer.md"}], "id": "af_c027b58496ecc70465002cad", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.guardMin_rejects_peer"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/two-level-unitary-decomposition/is-two-level.md"}], "id": "af_0c14fd66cd1d5e93d8549ea8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsTwoLevel"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/tree-percolation/binomial-offspring-pmf-sum.md"}], "id": "af_80b18c0b0c34af1db7583b4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.binomialOffspringPMF_sum"}}]}

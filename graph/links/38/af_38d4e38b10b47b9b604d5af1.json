@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/snapshot-model-list-sort-impl/initial-merge-state.md"}], "id": "af_38d4e38b10b47b9b604d5af1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.initialMergeState"}}]}

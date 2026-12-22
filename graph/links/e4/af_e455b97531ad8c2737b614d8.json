@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/rigid-footing-on-a-winkler-foundation/footing-pressure.md"}], "id": "af_e455b97531ad8c2737b614d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.footingPressure"}}]}

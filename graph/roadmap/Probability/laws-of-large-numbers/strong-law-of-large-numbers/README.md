@@ -5,8 +5,8 @@
 
 ## Related topics
 
-- [Birkhoff ergodic theorem](../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/README.md): the strong
+- [Birkhoff ergodic theorem](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/README.md): the strong
   law for i.i.d. sequences is the Birkhoff ergodic theorem for the Bernoulli shift
-  ([Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)).
+  ([Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)).
 
 - [Strong law for pairwise independent variables with bounded second moments](ae-tendsto-sum-div-sub-sum-integral-div.md)
