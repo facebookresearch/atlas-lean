@@ -6,6 +6,7 @@ Let $U\subseteq\mathbb C^n$ be open, let $X$ be an irreducible complex analytic 
 
 - [Is Analytic Set](../../../AlgebraicGeometry/hodge-theory/k3-surfaces-hyperkahler-manifolds-and-kahler-cones/analytic-cycle-pairings/is-analytic-set.md) and [Irreducible Analytic](../../../AlgebraicGeometry/hodge-theory/k3-surfaces-hyperkahler-manifolds-and-kahler-cones/analytic-cycle-pairings/irreducible-analytic.md): applied with the charted space taken to be $U$, they give an irreducible analytic subvariety of $U$. $X$ is relatively closed in $U$ and near each point is the common zero set of finitely many holomorphic functions. Irreducibility is global: $X$ is not the union of two analytic subvarieties of $U$ each properly contained in $X$ (Lebl, Definition 6.7.1, p. 193). No local irreducibility at $p$ is required.
 - [Is Plurisubharmonic](../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/model-metrics-and-local-chern-currents/hermitian-local-chern-models/is-plurisubharmonic.md): the linked notion gives the complex-line test for continuous functions. Here $u$ is upper semicontinuous, may take $-\infty$, and on each affine complex line it satisfies subharmonic comparison with functions harmonic on a disc and continuous up to its boundary.
+- [Plurisubharmonicity on an open set by restriction to complex lines](../../complex-analysis/several-complex-variables/complex-hessian/line-tests-for-plurisubharmonicity/plurisubharmonic-on-an-open-set.md)
 
 ## Proof depends on
 
