@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/spaces-of-test-functions/is-admissible-radius.md"}], "id": "af_3855f182de09f6a20c19d154", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.VariableOrderNeighbourhoodsWanted.IsAdmissibleRadius"}}]}

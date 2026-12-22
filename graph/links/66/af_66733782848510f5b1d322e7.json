@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/endofunctor-cone/original-caller-pushout-cofiber-square.md"}], "id": "af_66733782848510f5b1d322e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.OriginalScalarCone.originalCallerPushoutCofiber_square"}}]}

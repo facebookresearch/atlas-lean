@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/colinear-matchings-and-ordered-jaccard-index/is-colinear.md"}], "id": "af_41c8a68013fef385bdf5053f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.OrderedJaccard.IsColinear"}}]}

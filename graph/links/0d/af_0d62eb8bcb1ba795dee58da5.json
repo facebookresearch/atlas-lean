@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/universal-hashing/not-is-universal-empty.md"}], "id": "af_0d62eb8bcb1ba795dee58da5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UniversalHashing.not_isUniversal_empty"}}]}

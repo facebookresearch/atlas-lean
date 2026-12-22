@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/factorization/exists-right-factor-of-nonneg-inner.md"}], "id": "af_14cbf5ed1bff949f67008b93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.exists_right_factor_of_nonneg_inner"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/choice-laws-for-matching-with-contracts/law-of-aggregate-demand.md"}], "id": "af_ff051a589beccae3efa59f4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.ChoiceFn.LawOfAggregateDemand"}}]}

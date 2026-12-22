@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/composite-likelihood-pos.md"}], "id": "af_fc6ae3f7529da40360de505c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.NucleotideContext.compositeLikelihood_pos"}}]}

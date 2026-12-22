@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/random-matrices/singularity-of-random-bernoulli-matrices/rademacher-measure.md"}], "id": "af_1a635fe70926f2c4c7f8f87a", "object": [{"location": {"declaration": "MathlibExt.Probability.RandomBernoulliMatricesWanted.RandomBernoulliMatrices.rademacherMeasure"}}]}

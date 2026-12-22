@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/weighted-diameter-and-radius/edge-length.md"}], "id": "af_39ebe9e3ec6edaa451147d38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.WeightedDiameter.edgeLength"}}]}

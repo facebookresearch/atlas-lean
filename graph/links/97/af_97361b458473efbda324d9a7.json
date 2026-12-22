@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/ind-sheaf-coefficient-models/ind-tensor.md"}], "id": "af_97361b458473efbda324d9a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels.indTensor"}}]}

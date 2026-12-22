@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/tiling-solitaire-and-other-combinatorial-puzzles/puzzles/initial.md"}], "id": "af_a50bb6f67266cecacc14eb9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.BallSortPuzzle.initial"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/variant-calling-and-interpretation/genotype-likelihoods-from-sequencing-data/read-law.md"}], "id": "af_4949f8891ee295b460a8c0cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.GenotypeLikelihoodWanted.readLaw"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/nonlinear-shallow-water-equations/shallow-water-no-real-characteristic-spe.md"}], "id": "af_4c0cf519ea53c1bdb212e2ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.shallow_water_no_real_characteristic_speeds"}}]}

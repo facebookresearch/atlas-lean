@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/lotteries-over-feasible-allocations/expected-value-of-additive.md"}], "id": "af_a2459aaed2f58935ff7b8c4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.AllocationLottery.expectedValue_ofAdditive"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/categorical-coefficient-limits/restriction-cone.md"}], "id": "af_7a26a1d0b41dedf8ea82d07c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.CategoricalCoefficientLimits.restrictionCone"}}]}

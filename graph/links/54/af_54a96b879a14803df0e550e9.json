@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/numeration-by-fibonacci-and-pell-numbers/pell-lucas-sequence-pell-number-succ.md"}], "id": "af_54a96b879a14803df0e550e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.pellLucasSequence_pellNumber_succ"}}]}

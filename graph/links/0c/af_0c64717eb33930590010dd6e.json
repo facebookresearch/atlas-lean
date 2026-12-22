@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/argument-principle/only-finitely-many-zeros-and-poles-have-nonzero-cycle-index.md"}], "id": "af_0c64717eb33930590010dd6e", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "MeromorphicOn.divisor_support_finite_of_subset", "relation": "variant"}]}}}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/displacement-convexity/convex-on-rpow-neg.md"}], "id": "af_4d05ddeeb62fa3b32c3e07cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.McCann.convexOn_rpow_neg"}}]}

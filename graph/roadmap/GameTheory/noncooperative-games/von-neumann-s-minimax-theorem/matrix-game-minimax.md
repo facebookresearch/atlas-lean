@@ -17,9 +17,9 @@ saddle point of the game attains them. The common value is the value of the game
 
 ## Background
 
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md):
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/strong-linear-programming-duality.md):
   background, the theorem is equivalent to the duality of a pair of linear programs (Dantzig 1951).
-- [Hedge algorithm](../../../ComputerScience/machine-learning/online-learning-and-boosting/hedge-algorithm/README.md):
+- [Hedge algorithm](../../../ComputerScience/machine-learning/online-learning-and-boosting/prediction-with-expert-advice/hedge-algorithm/README.md):
   background, Freund and Schapire's learning proof: if both players run a no-regret algorithm
   such as Hedge, their average strategies are approximately optimal, which gives the theorem in the
   limit.

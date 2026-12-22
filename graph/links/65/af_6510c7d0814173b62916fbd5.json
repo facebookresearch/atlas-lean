@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/harmonic-numbers/harmonic-progression-nonintegral.md"}], "id": "af_6510c7d0814173b62916fbd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.harmonic_progression_nonintegral"}}]}

@@ -16,7 +16,7 @@ The proof has two independent parts: [RESOURCE CONSTRAINED SCHEDULING belongs to
 - [RESOURCE CONSTRAINED SCHEDULING belongs to NP for three processors and unit resources](three-processor-unit-resource-scheduling-2-2.md)
 - [SAT reduces to RESOURCE CONSTRAINED SCHEDULING for three processors and unit resources](sat-dec-poly-many-one-red-three-processo-3.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

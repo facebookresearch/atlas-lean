@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/riesz-bases/is-riesz-basis-of-tsum-norm-sq-lt-one.md"}], "id": "af_30abe5a25a629a07fa7fbf50", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.RieszBasisStability.isRieszBasis_of_tsum_norm_sq_lt_one"}}]}

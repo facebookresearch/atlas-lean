@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/variance-nat-cast-neg-binomial-measure.md"}], "id": "af_daf7cfdd0422544bc53a4dda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.variance_natCast_negBinomialMeasure"}}]}

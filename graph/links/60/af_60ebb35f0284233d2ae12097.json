@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/finite-ownership-algebra-for-typing-transport/insert-union-right-of-fresh.md"}], "id": "af_60ebb35f0284233d2ae12097", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.insert_union_right_of_fresh"}}]}

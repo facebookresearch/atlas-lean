@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/lr-1-grammars/is-viable-prefix.md"}], "id": "af_ed21ea78b32395f9836cf520", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LR1ParsingWanted.IsViablePrefix"}}]}

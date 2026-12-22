@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/composition-of-multi-stack-machines/iter-computable.md"}], "id": "af_3ca5c2096a18542fb56d9bda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.TM2Iteration.iterComputable"}}]}

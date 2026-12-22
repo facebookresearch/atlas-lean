@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-matrix/has-edge-erase-edge-iff.md"}], "id": "af_2654c476a2908b8036804ef2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AdjacencyMatrix.hasEdge_eraseEdge_iff"}}]}
