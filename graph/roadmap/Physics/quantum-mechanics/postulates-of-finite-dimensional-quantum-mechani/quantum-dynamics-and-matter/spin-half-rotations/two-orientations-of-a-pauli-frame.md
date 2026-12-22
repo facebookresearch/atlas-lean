@@ -9,11 +9,11 @@ The two signs are inequivalent under a simultaneous unitary change of spin basis
 ## Depends on
 
 - [Pauli Matrix4](../../../../relativity-and-mathematical-physics/lorentz-spinors-and-celestial-sphere/pauli-matrix4.md): the three spatial Pauli matrices are the nonidentity members of the standard spinor symbols.
-- [Adjoint of a bounded operator between Hilbert spaces](../../../../../Analysis/operator-theory/bounded-operators/hilbert-adjoint-operator.md): for complex matrices the adjoint is conjugate transpose. Here $A^*=A$ and similarly for $B,C$; a unitary change of coordinates conjugates all three matrices by the same unitary.
+- [Adjoint of a bounded operator between Hilbert spaces](../../../../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md): for complex matrices the adjoint is conjugate transpose. Here $A^*=A$ and similarly for $B,C$; a unitary change of coordinates conjugates all three matrices by the same unitary.
 
 ## Proof depends on
 
-- [Right Inner map map](../../../../../Analysis/not-yet-classified/unitary/right-inner-map-map.md): over the scalar algebra $\mathbb C$, a unitary preserves lengths. Set $P=-iAB$. It is a Hermitian involution anticommuting with $A$. Its complementary projections $(I\pm P)/2$ give two orthogonal eigenspaces, interchanged isometrically by $A$; each is thus a line. Choose a unit vector $w$ on the positive line and use the orthonormal basis $(w,Aw)$. In it $P=Z$, $A=X$, and $B=iAP=Y$.
+- [Right Inner map map](../../../../../Analysis/operator-algebras/hilbert-c-star-modules/unitary/right-inner-map-map.md): over the scalar algebra $\mathbb C$, a unitary preserves lengths. Set $P=-iAB$. It is a Hermitian involution anticommuting with $A$. Its complementary projections $(I\pm P)/2$ give two orthogonal eigenspaces, interchanged isometrically by $A$; each is thus a line. Choose a unit vector $w$ on the positive line and use the orthonormal basis $(w,Aw)$. In it $P=Z$, $A=X$, and $B=iAP=Y$.
 - [Every matrix is a combination of Pauli operators](../../../../../QuantumInformation/quantum-error-correction/stabilizer-formalism/pauli-expansion-of-a-matrix.md): in this basis expand $C$ in $I,X,Y,Z$. Its anticommutators with $X$ and $Y$ force the coefficients of $I,X,Y$ to vanish. Then $C^2=I$ leaves $C=\pm Z$. The product $ABC=i\varepsilon I$ is unchanged by unitary conjugation, so the two signs cannot represent the same ordered triple in different spin bases.
 
 ## Remarks
