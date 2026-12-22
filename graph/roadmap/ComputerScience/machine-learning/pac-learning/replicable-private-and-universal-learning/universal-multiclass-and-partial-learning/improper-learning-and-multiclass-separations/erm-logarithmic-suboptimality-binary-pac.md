@@ -25,5 +25,5 @@ By contrast, improper learners such as Hanneke's majority-of-ERMs rule attain $O
 
 ## Sources
 
-- P. Auer and R. Ortner, *A new PAC bound for intersection-closed concept classes*, Machine Learning 66(2–3) (2007), 151–163, Section 1 and Theorem 4. <https://doi.org/10.1007/s10994-006-8638-3>
+- P. Auer and R. Ortner, *A new PAC bound for intersection-closed concept classes*, Machine Learning 66(2–3) (2007), 151–163, Section 1 and Theorem 5. <https://doi.org/10.1007/s10994-006-8638-3>
 - S. Hanneke, *The optimal sample complexity of PAC learning*, Journal of Machine Learning Research 17(38) (2016), 1–15, Section 1. <https://jmlr.org/papers/v17/15-389.html>
