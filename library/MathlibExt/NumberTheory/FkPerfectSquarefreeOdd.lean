@@ -45,11 +45,9 @@ Source: Flora Jeba S, Anirban Roy, Pankaj Jyoti Mahanta,
 and Manjil P. Saikia, "On Near `F_k`-Perfect and Deficient
 `F_k`-Perfect Numbers", Theorem 22. -/
 public theorem not_isNearFkPerfect_prod_primes
-    (k : ℕ) (hk : 1 < k) (s : Finset ℕ)
+    (k : ℕ) (s : Finset ℕ)
     (hs : ∀ p ∈ s, p.Prime ∧ Odd p) :
     ¬ IsNearFkPerfect k (∏ p ∈ s, p) := by
-  -- Parity of powers does not require the source's restriction on the exponent.
-  have _hk := hk
   rintro ⟨d, hdvd, hlt, hsum⟩
   have hσ := even_sigma_prod_of_nonempty k s hs (nonempty_of_proper_dvd_prod hdvd hlt)
   have hn := odd_prod_of_odd s (fun p hp => (hs p hp).2)
