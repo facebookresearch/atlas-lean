@@ -69,7 +69,7 @@ This node is still to be broken down. A good expansion states and links:
   set $I$ and the $f_\sigma$).
 - W. Stein, *Modular Forms: A Computational Approach*, Graduate Studies in Mathematics 79, American Mathematical
   Society, 2007; read in the author's version,
-  §3.6, p. 54 (the action (3.6.1) of $T_n$ on $q$-expansions,
+  <https://wstein.org/books/modform/stein-modform.pdf>: §3.6, p. 54 (the action (3.6.1) of $T_n$ on $q$-expansions,
   stated for $M_2(\Gamma_0(N))$ and, in the note after it, for forms in $M_k(\Gamma_1(N))$ with a Dirichlet character, and
   Lemma 3.22, $a_1(T_n(f)) = a_n(f)$ for the operator (3.6.1)).
 - F. Diamond and J. Shurman, *A First Course in Modular Forms*, Springer, 2005: Proposition 5.3.1, as cited by Stein
