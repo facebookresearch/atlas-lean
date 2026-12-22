@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/free-enriched-functors-and-enriched-adjunctions/enriched-adjunction-full/left-triangle.md"}], "id": "af_541dcc60036c796350180992", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedAdjunctionHom.Full.left_triangle"}}]}

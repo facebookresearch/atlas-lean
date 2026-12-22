@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/vertical-decomposition-walls/down-bot.md"}], "id": "af_ca843bef56e725111a273ae1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.VerticalDecomposition.downBot"}}]}

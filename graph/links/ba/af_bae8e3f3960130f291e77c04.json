@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-boundary-sources/pointset-boundary.md"}], "id": "af_bae8e3f3960130f291e77c04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumBoundarySources.PointsetBoundary"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/tropical-geometry/newton-polytope.md"}], "id": "af_50f17664c0a099222b300d79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TropicalVarietyWanted.newtonPolytope"}}]}

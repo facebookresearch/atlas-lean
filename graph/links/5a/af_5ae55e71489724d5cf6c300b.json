@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/static-analysis/iteration-cost.md"}], "id": "af_5ae55e71489724d5cf6c300b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.StaticAnalysis.WorkList.iterationCost"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/eilenberg-moore-base-change/comparison-iso-hom.md"}], "id": "af_a1f29cd91369766aa4bc3b8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.StrongEMBaseChange.comparisonIso_hom"}}]}

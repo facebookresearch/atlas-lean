@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/is-demand-single-minded-demand.md"}], "id": "af_a581b31b2aa3eece3c760ba2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Query.BundleQuery.isDemand_singleMindedDemand"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-biochemical-dynamics/stochastic-simulation-algorithms/grid-law-eq-card-div.md"}], "id": "af_f5db8f368bf936558bf60109", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.CRNGridChoice.gridLaw_eq_card_div"}}]}

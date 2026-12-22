@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/configuration-matrix/reduction-correct.md"}], "id": "af_89eb3dabca4feb11d59324fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ConfigurationMatrix.reduction_correct"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/semi-global-and-overlap-alignment/overlap-score-nonneg.md"}], "id": "af_64e8e15316263135c830c9ec", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.overlapScore_nonneg"}}]}

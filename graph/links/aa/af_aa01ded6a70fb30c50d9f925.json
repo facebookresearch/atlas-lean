@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/adsorption-equilibria-in-porous-solids/langmuir-loading-eq-mm-rate.md"}], "id": "af_aa01ded6a70fb30c50d9f925", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Adsorption.LangmuirIsotherm.langmuirLoading_eq_mmRate"}}]}

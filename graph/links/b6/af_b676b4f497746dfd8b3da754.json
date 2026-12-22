@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/prep-spillover-sensitivity-analysis/has-fderiv-at-field-dfe.md"}], "id": "af_b676b4f497746dfd8b3da754", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MultigroupHIVPrEP.hasFDerivAt_field_dfe"}}]}

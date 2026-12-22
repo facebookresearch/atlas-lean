@@ -11,7 +11,7 @@ Let $\mathsf A$ be a class of weakly saturated $\mathrm{FL}_{ew}$-chains with no
 
 - [Classes with no uniform contraction bound](unbounded-noncontractivity.md)
 - [Three-variable modal encoding of a Post correspondence instance](pcp-modal-encoding.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Global consequence in many-valued Kripke models](global-consequence.md)
 - [Finite successor-path frames](successor-path-frames.md)
 
