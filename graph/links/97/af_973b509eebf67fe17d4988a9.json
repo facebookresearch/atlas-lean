@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/is-max-on-ridge-posterior.md"}], "id": "af_973b509eebf67fe17d4988a9", "object": [{"location": {"declaration": "Cslib.MachineLearning.LeastSquares.isMaxOn_ridgePosterior"}}]}

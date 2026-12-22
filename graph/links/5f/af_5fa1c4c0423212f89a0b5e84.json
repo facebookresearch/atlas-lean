@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/kurtz-s-law-of-large-numbers-for-reaction-networ/scaled-coord-eq.md"}], "id": "af_5fa1c4c0423212f89a0b5e84", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNLLN.IsChainPath.scaled_coord_eq"}}]}

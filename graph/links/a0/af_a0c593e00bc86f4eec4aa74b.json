@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/list-update-competitive/trace-cost.md"}], "id": "af_a0c593e00bc86f4eec4aa74b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.CompetitiveFramework.traceCost"}}]}

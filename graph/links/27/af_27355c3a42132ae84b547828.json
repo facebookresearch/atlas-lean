@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/quad-form-bwd-shift-eq-tsum.md"}], "id": "af_27355c3a42132ae84b547828", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftNumericalRange.quadForm_bwdShift_eq_tsum"}}]}

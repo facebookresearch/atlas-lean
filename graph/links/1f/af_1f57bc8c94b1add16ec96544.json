@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/cone-ring/mem-range-first-embedding.md"}], "id": "af_1f57bc8c94b1add16ec96544", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.mem_range_firstEmbedding"}}]}

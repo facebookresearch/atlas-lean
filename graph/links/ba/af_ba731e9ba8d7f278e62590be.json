@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/graded-tensor-algebras/even-odd-eq-parity-piece.md"}], "id": "af_ba731e9ba8d7f278e62590be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CliffordAlgebra.evenOdd_eq_parityPiece"}}]}

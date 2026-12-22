@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/young-diagrams-statistics/rook-parity/mem-shape.md"}], "id": "af_27456b846e484647d361ba13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.RookParity.mem_shape"}}]}

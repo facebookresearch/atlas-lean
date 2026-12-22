@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-spectra-infinity-source/pointed-zero-map.md"}], "id": "af_6f7a9d0ee5aa8f16f789239c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableSpectraInfinitySource.pointedZeroMap"}}]}

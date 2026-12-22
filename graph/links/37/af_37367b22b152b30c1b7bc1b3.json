@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/standard-scoring-rules/expected-trade-profit-lt.md"}], "id": "af_37367b22b152b30c1b7bc1b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LMSR.expectedTradeProfit_lt"}}]}

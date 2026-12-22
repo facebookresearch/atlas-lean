@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/binary-search-tree/mem-nil.md"}], "id": "af_7fc286f8de564e0fdb75ce87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinarySearchTree.mem_nil"}}]}

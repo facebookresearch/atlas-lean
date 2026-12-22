@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/congruence-closure/cong-closure-sound.md"}], "id": "af_1fc42c05869f2393cb317e03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.congClosure_sound"}}]}

@@ -8,9 +8,9 @@ Prime ideals here are proper, and the zero ideal is omitted even when it is prim
 
 ## Depends on
 
-- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
+- [Prime ideal of a commutative ring](../../ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../ideal.md)
+- [Ideal of a ring](../../ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

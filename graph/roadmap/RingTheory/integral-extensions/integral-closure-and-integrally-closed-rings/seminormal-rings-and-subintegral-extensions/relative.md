@@ -17,8 +17,8 @@ subintegral.
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../integral-extension.md)
 - [Subintegral extension of rings](subintegral.md)
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
-- [Units characterization of the Jacobson radical of a commutative ring](../../../commutative-rings/jacobson-radical-unit-characterization.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Units characterization of the Jacobson radical of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/jacobson-radical-unit-characterization.md)
 
 ## Sources
 

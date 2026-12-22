@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/search-frictions-matching-and-efficiency/hire-prob.md"}], "id": "af_e71fc6454722f5412b825a15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoLocationPlanningWanted.hireProb"}}]}

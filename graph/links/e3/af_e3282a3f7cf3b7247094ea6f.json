@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/shadowing/prefix-close.md"}], "id": "af_e3282a3f7cf3b7247094ea6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SymbolicDynamics.FullShift.TreeShift.PrefixClose"}}]}

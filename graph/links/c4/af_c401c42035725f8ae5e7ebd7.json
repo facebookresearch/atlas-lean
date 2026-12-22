@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/nearest-plane-and-lll-potential/babai-nearest-plane-eq-rat.md"}], "id": "af_c401c42035725f8ae5e7ebd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.NumericalLinearAlgebra.Babai.babaiNearestPlane_eq_rat"}}]}

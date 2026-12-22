@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/inference-and-comparison/snp-based-divergence-time-estimation-under-the-msc/clock-prior.md"}], "id": "af_50f9230e2b126c9ad1b5828e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.AscertainmentClockCalibrationWanted.clockPrior"}}]}

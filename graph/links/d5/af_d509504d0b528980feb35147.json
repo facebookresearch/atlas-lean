@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/temporary-merge-storage-representation-invariant/multiplier.md"}], "id": "af_d509504d0b528980feb35147", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.TempStorage.multiplier"}}]}

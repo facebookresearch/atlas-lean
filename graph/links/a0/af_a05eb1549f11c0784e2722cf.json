@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/integrality-of-rational-hypergeometric-coefficie/good-scaling.md"}], "id": "af_a05eb1549f11c0784e2722cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.HypergeometricNIntegrality.GoodScaling"}}]}
