@@ -6,20 +6,27 @@ $$dX_t = \Bigl(\alpha X_t (1 - X_t) + \frac{1}{2}\bigl(\theta_1 (1 - X_t) - \the
 
 has a unique strong solution from every starting point in $[0, 1]$, and its law is the unique law of the martingale problem for $\mathcal{L}_{\alpha, \theta}$.
 
-By the [Yamada–Watanabe theorem](../../../../Probability/stochastic-calculus/stochastic-differential-equations/yamada-watanabe-theorem-weak-existence-pathwise.md) this follows from weak existence, since the solution of the martingale problem from [the exponential tilt](existence-of-the-selection-mutation-wf-diffusion.md) is a [weak solution of the equation](wf-martingale-problem-solutions-are-weak-sde-sol.md), and from [pathwise uniqueness](../wright-fisher-diffusion-with-selection-and-mutat/pathwise-uniqueness-for-the-wf-sde.md). The law is identified by [the uniqueness under the inverse tilt](uniqueness-for-the-selection-mutation-martingale.md), and in the neutral case without mutation by [the neutral uniqueness in law](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-neutral-martingale-pro.md).
-
 ## Depends on
 
-- [Yamada–Watanabe theorem: weak existence and pathwise uniqueness give a strong solution and uniqueness in law](../../../../Probability/stochastic-calculus/stochastic-differential-equations/yamada-watanabe-theorem-weak-existence-pathwise.md)
-- [Wright–Fisher martingale-problem solutions are weak solutions of the equation](wf-martingale-problem-solutions-are-weak-sde-sol.md)
-- [Pathwise uniqueness for the Wright–Fisher equation](../wright-fisher-diffusion-with-selection-and-mutat/pathwise-uniqueness-for-the-wf-sde.md)
+- [Martingale problem for the Wright-Fisher diffusion with selection and two-way mutation](two-way-mutation-and-selection-wright-fisher-mar.md)
+- [Gluing two weak solutions over a common initial value and Brownian motion](../../../../Probability/stochastic-calculus/stochastic-differential-equations/gluing-two-weak-solutions-over-a-common-initial.md)
+- [Causal version of the strong-solution functional](../../../../Probability/stochastic-calculus/stochastic-differential-equations/causal-nonanticipating-version-of-the-strong-sol.md)
+
+## Proof depends on
+
 - [Existence of the Wright–Fisher diffusion with selection and mutation by an exponential tilt](existence-of-the-selection-mutation-wf-diffusion.md)
+- [Wright–Fisher martingale-problem solutions are weak solutions of the equation](wf-martingale-problem-solutions-are-weak-sde-sol.md)
+- [Lipschitz bound for the selection–mutation drift on the unit interval](../wright-fisher-diffusion-with-selection-and-mutat/abs-genic-drift-sub-le.md)
+- [The coefficient √(x(1 − x)) is 1/2-Hölder on the unit interval](../wright-fisher-diffusion-with-selection-and-mutat/abs-sqrt-mul-one-sub-sub-le.md)
+- [Yamada–Watanabe pathwise uniqueness for Hölder-type diffusion coefficients](../../../../Probability/stochastic-calculus/stochastic-differential-equations/yamada-watanabe-pathwise-uniqueness-holder-1-2-d.md)
+- [Pathwise uniqueness for the Wright–Fisher stochastic differential equation](../wright-fisher-diffusion-with-selection-and-mutat/pathwise-uniqueness-for-the-wf-sde.md)
+- [Yamada–Watanabe theorem: weak existence and pathwise uniqueness](../../../../Probability/stochastic-calculus/stochastic-differential-equations/yamada-watanabe-theorem-weak-existence-pathwise.md)
 - [Uniqueness for the selection–mutation martingale problem by an inverse tilt](uniqueness-for-the-selection-mutation-martingale.md)
 - [Uniqueness in law for the neutral Wright–Fisher martingale problem](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-neutral-martingale-pro.md)
 
 ## Expansion
 
-The statement assembles the results it cites; a full proof page checks that their hypotheses match for all $\alpha \in \mathbb{R}$ and $\theta_i \ge 0$.
+- Lipschitz continuity of the extended drift $x \mapsto b(\max(0, \min(x, 1)))$ on $\mathbb{R}$.
 
 ## Sources
 
