@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/hermitian-objects-and-specified-adjoints/kernel-lift-adjoint.md"}], "id": "af_d5c8813361f070f190f3b3c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.HermitianDuality.HermitianObject.Hom.kernelLift_adjoint"}}]}

@@ -12,8 +12,8 @@ The reduction produces Boolean queries and full tgds over a fixed signature of f
 
 ## Depends on
 
-- [Join tree](../join-processing/has-join-tree.md)
-- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Join tree](../conjunctive-queries-and-join-processing/join-processing/has-join-tree.md)
+- [Answers of a conjunctive query](../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Tuple- and equality-generating dependencies and the chase](../dependencies-and-the-chase/tuple-and-equality-generating-dependencies-and-the-chase.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

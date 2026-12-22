@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-radiator-temperature-bounds-and-batte/battery-loss-heat-lower-sign.md"}], "id": "af_a4580b61b5bd5a008bceb2b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ThermalPowerPorts.batteryLossHeat_lower_sign"}}]}

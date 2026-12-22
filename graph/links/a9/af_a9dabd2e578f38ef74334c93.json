@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/position-weight-matrices/window-2.md"}], "id": "af_a9dabd2e578f38ef74334c93", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Regulatory.ConvolutionPWM.window"}}]}

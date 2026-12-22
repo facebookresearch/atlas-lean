@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/linear-yoneda-cochain-pairing/linear-yoneda-cochain-pair-coefficient-n.md"}], "id": "af_fe55b557a01a33e7fdd4f15c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.linearYonedaCochainPair_coefficient_naturality"}}]}

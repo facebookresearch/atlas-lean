@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/polynomially-bounded-functions/mono-bound.md"}], "id": "af_77f7fdd9c0b90a91262f0fc5", "object": [{"location": {"declaration": "Cslib.PolynomiallyBounded.mono_bound"}}]}

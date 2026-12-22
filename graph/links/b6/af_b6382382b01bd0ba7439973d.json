@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/eccentricity-vector-eq-zero-iff.md"}], "id": "af_b6382382b01bd0ba7439973d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OrbitalPorts.eccentricityVector_eq_zero_iff"}}]}

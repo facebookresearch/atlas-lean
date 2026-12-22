@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/descriptive-complexity/monadic-graph-coloring/rel.md"}], "id": "af_7dcd3363defe184f6be59785", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "FirstOrder.MonadicColoring.Rel"}}]}

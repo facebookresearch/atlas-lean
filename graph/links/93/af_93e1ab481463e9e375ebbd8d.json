@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross-anticomm.md"}], "id": "af_93e1ab481463e9e375ebbd8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanSpace.cross_anticomm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/replicator-and-lotka-volterra-equivalence/time-change-lt-self.md"}], "id": "af_138784ad0cb9fec9b66917a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ReplicatorLotkaVolterra.timeChange_lt_self"}}]}

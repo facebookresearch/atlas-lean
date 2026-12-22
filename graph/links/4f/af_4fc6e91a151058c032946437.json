@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/erdos-problem1036/erdos-hajnal.md"}], "id": "af_4fc6e91a151058c032946437", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ErdosProblem1036Wanted.erdosHajnal"}}]}

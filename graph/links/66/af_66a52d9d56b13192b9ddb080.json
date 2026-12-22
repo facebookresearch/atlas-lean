@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/sum-of-squares-lower-bounds-and-pseudocalibration/is-separator.md"}], "id": "af_66a52d9d56b13192b9ddb080", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.GraphMatricesNormBoundsWanted.IsSeparator"}}]}

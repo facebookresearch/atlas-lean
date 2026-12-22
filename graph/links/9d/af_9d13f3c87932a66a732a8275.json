@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/choi-theorem/of-choi-matrix-choi-matrix.md"}], "id": "af_9d13f3c87932a66a732a8275", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.ofChoiMatrix_choiMatrix"}}]}

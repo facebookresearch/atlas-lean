@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/one-le-right-slope-dilate-curve.md"}], "id": "af_8f2a43f6a1d6f49cbf13a3e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.one_le_rightSlope_dilateCurve"}}]}

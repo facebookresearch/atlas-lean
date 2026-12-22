@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/reduced-splitting-trees/has-deriv-at-homogeneous-scale.md"}], "id": "af_2fcb0b8b7a31cdc1eb5942d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ReducedSplitting.hasDerivAt_homogeneousScale"}}]}

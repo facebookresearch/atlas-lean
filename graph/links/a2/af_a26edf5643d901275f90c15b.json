@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/erd-s-szekeres-theorem/subseq-len-le.md"}], "id": "af_a26edf5643d901275f90c15b", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Order.ErdosSzekeres.subseqLen_le"}}]}

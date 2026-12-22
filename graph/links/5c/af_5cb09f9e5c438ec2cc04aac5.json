@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/counting-partitions/partition-function-and-the-pentagonal-number-the/coeff-expand-pentagonal-series.md"}], "id": "af_5cb09f9e5c438ec2cc04aac5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PowerSeries.coeff_expand_pentagonalSeries"}}]}
