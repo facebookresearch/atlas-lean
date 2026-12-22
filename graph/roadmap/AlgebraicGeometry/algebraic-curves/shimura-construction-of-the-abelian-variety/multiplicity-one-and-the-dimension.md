@@ -64,7 +64,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Sources
 
 - G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
-  Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 527, proof of Theorem 1 (from "Now suppose that $(A', \nu', \theta')$ satisfies (i, ii)" to
+  Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 527, proof of Theorem 1 (up to
   "$\delta\nu'(D_{A'}) = \mu(\sum_{\sigma \in I} \mathbf{C} f_\sigma)$", including the existence of the $f_\sigma$); Theorem 1, p. 526 (the
   set $I$ and the $f_\sigma$).
 - W. Stein, *Modular Forms: A Computational Approach*, Graduate Studies in Mathematics 79, American Mathematical
