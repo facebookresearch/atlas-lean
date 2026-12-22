@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/folkman-graphs/clique-free-edge-ramsey-graph.md"}], "id": "af_316cafec6890bea16c8545df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.CliqueFreeEdgeRamseyErdosProblem924Wanted.cliqueFreeEdgeRamseyGraph"}}]}

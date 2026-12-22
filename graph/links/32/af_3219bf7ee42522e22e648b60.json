@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/van-emde-boas-tree/successor-gt.md"}], "id": "af_3219bf7ee42522e22e648b60", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.VanEmdeBoas.successor_gt"}}]}

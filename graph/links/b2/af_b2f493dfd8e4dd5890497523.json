@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/superprocesses/generator.md"}], "id": "af_b2f493dfd8e4dd5890497523", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MultitypeFellerDiffusion.generator"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/line-cohomology/evaluation-iso.md"}], "id": "af_e5fa9285fb0333d26b54e8d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.ProjectiveLine.evaluationIso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/is-trap-winning-region.md"}], "id": "af_caf176fbb665cf7cb2b2daf1", "object": [{"location": {"declaration": "Cslib.Games.ParityGame.isTrap_winningRegion"}}]}

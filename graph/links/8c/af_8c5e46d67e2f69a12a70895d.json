@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/donaldson-thomas-theory/stack-behrend-models/weighted-generator.md"}], "id": "af_8c5e46d67e2f69a12a70895d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StackBehrendModels.weightedGenerator"}}]}

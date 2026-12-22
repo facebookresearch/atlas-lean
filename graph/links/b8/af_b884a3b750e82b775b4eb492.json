@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/exponential-sums/watson-s-cosecant-and-cosine-sums/has-deriv-at-cot.md"}], "id": "af_b884a3b750e82b775b4eb492", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.hasDerivAt_cot"}}]}

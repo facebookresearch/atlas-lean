@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/derived-categories-of-coherent-sheaves/fourier-mukai/convolution.md"}], "id": "af_7c841ba011210bb1b4fc89ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FourierMukai.convolution"}}]}

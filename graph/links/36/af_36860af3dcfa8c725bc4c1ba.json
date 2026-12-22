@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/round-cake/exists-first-safe-stop.md"}], "id": "af_36860af3dcfa8c725bc4c1ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.RoundCake.exists_first_safe_stop"}}]}

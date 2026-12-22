@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/checking-stack-automata-with-counters/marked-word.md"}], "id": "af_97bedd6af85c4130217d486d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CheckingStackCountersWanted.markedWord"}}]}

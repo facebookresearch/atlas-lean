@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/top-k-query-processing/stopping-rule-holds.md"}], "id": "af_56a862327a7bc073f928d3fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.GradedLists.ThresholdRun.StoppingRuleHolds"}}]}

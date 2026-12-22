@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/prefix-codes/delimited-encode-injective.md"}], "id": "af_8efcb502ee0f72205b938b39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.delimitedEncode_injective"}}]}

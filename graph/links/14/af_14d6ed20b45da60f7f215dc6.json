@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/two-pow-factorial-div-factorial-le.md"}], "id": "af_14d6ed20b45da60f7f215dc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.SplitExamples.DistinctTuples.two_pow_factorial_div_factorial_le"}}]}

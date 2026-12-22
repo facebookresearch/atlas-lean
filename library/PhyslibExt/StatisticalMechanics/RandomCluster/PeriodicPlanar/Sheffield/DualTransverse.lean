@@ -266,53 +266,6 @@ lemma PeriodicGraph.finiteInfinitePairConnectionEvent_measureReal_ge
 
 /-! ## C. High-probability pair connections under uniqueness -/
 
-/-- Under translation invariance and a.s. existence and uniqueness of the infinite cluster, orbit
-boxes around any two translates are joined with probability `> 1 - ε` for large enough radii. -/
-lemma PeriodicGraph.exists_highProbability_translatedBoxPairConnection
-    (P : PeriodicGraph V)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
-    (hTI : P.IsTranslationInvariant mu)
-    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
-    (zL zR : Site 2) {epsilon : Real} (hepsilon : 0 < epsilon) :
-    ∃ n N : Nat,
-      1 - epsilon < mu.real
-        (P.finiteInfinitePairConnectionEvent
-          ((P.orbitBox n).image (P.shift zL))
-          ((P.orbitBox n).image (P.shift zR)) N) := by
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun omega h => h.1
-  have hhit := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
-  have hev : ∀ᶠ n in atTop,
-      1 - epsilon / 4 < mu.real (P.orbitBoxHitsInfinite n) :=
-    (tendsto_order.1 hhit).1 _ (by linarith)
-  obtain ⟨n, hn⟩ := hev.exists
-  let L := (P.orbitBox n).image (P.shift zL)
-  let R := (P.orbitBox n).image (P.shift zR)
-  have hmergeT := P.pairMergeErrorUnion_real_tendsto_zero mu hunique L R
-  have hmergeEv : ∀ᶠ N in atTop,
-      mu.real (P.pairMergeErrorUnion L R N) < epsilon / 2 :=
-    (tendsto_order.1 hmergeT).2 _ (half_pos hepsilon)
-  obtain ⟨N, hN⟩ := hmergeEv.exists
-  have hL : mu.real (P.finiteSetHitsInfinite L) =
-      mu.real (P.orbitBoxHitsInfinite n) := by
-    rw [P.finiteSetHitsInfinite_image_shift]
-    exact congrArg ENNReal.toReal
-      (P.translatedOrbitBoxHitsInfinite_measure_eq mu hTI zL n)
-  have hR : mu.real (P.finiteSetHitsInfinite R) =
-      mu.real (P.orbitBoxHitsInfinite n) := by
-    rw [P.finiteSetHitsInfinite_image_shift]
-    exact congrArg ENNReal.toReal
-      (P.translatedOrbitBoxHitsInfinite_measure_eq mu hTI zR n)
-  refine ⟨n, N, ?_⟩
-  have hbound := P.finiteInfinitePairConnectionEvent_measureReal_ge
-    mu L R N
-  dsimp only [L, R] at hbound ⊢
-  rw [hL, hR] at hbound
-  dsimp only [L, R] at hN
-  linarith
-
 /-- Uniform version: one orbit-box radius `n` works for all pairs of translates `zL`, `zR`, with a
 connection radius `N` depending on the pair (translation invariance, a.s. existence and uniqueness
 of the infinite cluster). -/
@@ -361,5 +314,23 @@ lemma PeriodicGraph.exists_uniformRadius_highProbability_translatedBoxPairConnec
   dsimp only [L, R] at hbound hN ⊢
   rw [hL, hR] at hbound
   linarith
+
+/-- Under translation invariance and a.s. existence and uniqueness of the infinite cluster, orbit
+boxes around any two translates are joined with probability `> 1 - ε` for large enough radii. -/
+lemma PeriodicGraph.exists_highProbability_translatedBoxPairConnection
+    (P : PeriodicGraph V)
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (hTI : P.IsTranslationInvariant mu)
+    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
+    (zL zR : Site 2) {epsilon : Real} (hepsilon : 0 < epsilon) :
+    ∃ n N : Nat,
+      1 - epsilon < mu.real
+        (P.finiteInfinitePairConnectionEvent
+          ((P.orbitBox n).image (P.shift zL))
+          ((P.orbitBox n).image (P.shift zR)) N) := by
+  obtain ⟨n, hn⟩ := P.exists_uniformRadius_highProbability_translatedBoxPairConnection mu hTI
+    hunique hepsilon
+  obtain ⟨N, hN⟩ := hn zL zR
+  exact ⟨n, N, hN⟩
 
 end StatMech.FK.PeriodicPlanar

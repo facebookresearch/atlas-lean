@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/naive-string-matching/naive-matches-ret-replicate.md"}], "id": "af_e97857de0031e54d2194252d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.naiveMatches_ret_replicate"}}]}

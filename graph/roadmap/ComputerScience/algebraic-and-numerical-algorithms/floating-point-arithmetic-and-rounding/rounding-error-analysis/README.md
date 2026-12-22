@@ -47,7 +47,10 @@ A sum of $n$ rounded products is accurate to $\gamma_n = nu/(1 - nu)$ relative t
 ## Compensated summation and iterative refinement
 
 - [Mixed-precision iterative refinement: error recursion and limiting accuracy](mixed-precision-iterative-refinement-convergence-contract.md)
-- [Accurate summation and dot product (Sum2 / Dot2 / DotK)](accurate-summation-and-dot-product.md)
+- [Forward error of recursive summation with gradual underflow](recursive-summation-error.md)
+- [Forward error of Sum2](sum2-error.md)
+- [Forward error of Dot2](dot2-error.md)
+- [Forward error of DotK](dotk-error.md)
 - [Kahan compensated summation error bound](kahan-compensated-summation-error-bound.md)
 - [Kahan compensated summation](kahan-compensated-summation/README.md)
 - [Pairwise (tree) summation and reduction-order contracts](pairwise-summation-and-reduction-order-contracts.md)

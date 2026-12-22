@@ -14,3 +14,4 @@ Chain homotopy equivalences, the homotopy category of complexes and its bounded 
 - [The homotopy category of complexes](the-homotopy-category-of-complexes/README.md)
 - [Acyclic objects in the homotopy category](acyclic-objects-in-the-homotopy-category/README.md)
 - [Strict boundedness below in the homotopy quotient](strict-boundedness-below-in-the-homotopy-quotien/README.md)
+- [A contractible quotient detects a chain homotopy equivalence](a-contractible-quotient-detects-a-chain-homotopy/README.md)

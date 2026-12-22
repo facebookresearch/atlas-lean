@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/idempotent-monads-and-modalities/cohesive-modal-absorption/sharp-flat-absorption-iso-hom-app.md"}], "id": "af_bad2efc8a9abb7b1bbbd49f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Cohesive.sharpFlatAbsorptionIso_hom_app"}}]}

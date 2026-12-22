@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/exponential-time-k-sat-algorithms/satisfies-of-mem-trial-support.md"}], "id": "af_843fca1fbfe369714add3e8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.Schoening.satisfies_of_mem_trial_support"}}]}

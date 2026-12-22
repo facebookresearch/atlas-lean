@@ -29,3 +29,4 @@ The accuracy and cost of these algorithms are analysed in three steps. [Perturba
 - [Special matrices](special-matrices/README.md)
 - [Affine spaces](affine-spaces/README.md)
 - [Projective spaces](projective-spaces/README.md)
+- [Root systems](root-systems/README.md)

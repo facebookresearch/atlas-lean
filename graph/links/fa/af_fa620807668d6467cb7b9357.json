@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/bounds-on-quantum-codes/shor-laflamme-a.md"}], "id": "af_fa620807668d6467cb7b9357", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.QuantumCode.shorLaflammeA"}}]}

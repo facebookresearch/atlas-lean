@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/rod-cutting/bottom-up-cut-rod-time-sum.md"}], "id": "af_3a4b467ad381e334b2cd93a8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RodCutting.bottomUpCutRod_time_sum"}}]}

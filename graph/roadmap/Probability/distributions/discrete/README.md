@@ -22,3 +22,5 @@ Laws on countable sets, with their mass functions, moments and tails: discrete u
 - [Expectation of a constant plus a function on a finite type](expect-const-add.md)
 - [Expectation under a bind of probability mass functions on finite types](expect-bind.md)
 - [Root criterion for a product of normalised linear factors](poisson-binomial-odds-roots.md)
+- [The geometric law counting failures before success](the-geometric-law-counting-failures-before-succe/README.md)
+- [Sampling in two stages with probability mass functions](sampling-in-two-stages-with-probability-mass-fun/README.md)

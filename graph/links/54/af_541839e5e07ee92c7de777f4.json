@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/quadratic-packing-polynomials/bij-on.md"}], "id": "af_541839e5e07ee92c7de777f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsQuadraticPackingPolynomial.bijOn"}}]}

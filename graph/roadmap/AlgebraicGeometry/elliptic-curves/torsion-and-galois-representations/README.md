@@ -2,6 +2,7 @@
 
 Torsion points and division polynomials, torsion fields, the Galois action on points and on torsion as discrete modules, residual and unramified representations, tame inertia at supersingular primes, and families with a fixed mod n representation. Kummer maps and Selmer groups are under descent.
 
+- [A univariate formula for the squared second division polynomial](a-univariate-formula-for-the-squared-second-divi/README.md)
 - [Galois action on torsion points](galois-action-on-torsion-points/README.md)
 - [Multiplication formula predicates for division polynomials](multiplication-formula-predicates-for-division-p/README.md)
 - [Rubin–Silverberg families](rubin-silverberg-families/README.md)
