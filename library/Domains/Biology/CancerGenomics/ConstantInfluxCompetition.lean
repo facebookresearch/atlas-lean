@@ -18,10 +18,14 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 import MathlibExt.Analysis.ODE.LinearizedStability
 import MathlibExt.Analysis.ODE.LyapunovStability
 import MathlibExt.Analysis.ODE.RectangularInvariant
+import MathlibExt.Analysis.ODE.ScalarAutonomous
+import MathlibExt.Analysis.ODE.ScalarLinearPositivity
+import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.ForwardFlow
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pi
 import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -30,8 +34,12 @@ import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.ODE.ExistUnique
+import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Topology.EMetricSpace.Lipschitz
+import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Topology.Order.MonotoneConvergence
 
 /-!
 # The constant-influx normal–tumour competition model
@@ -71,6 +79,12 @@ the cancer-free equilibrium is `P₀ = (r_N / μ_N, 0)` and the tumour equilibri
   from nonnegative data exist, stay nonnegative and bounded, never leave the box
   `[0, r_N / μ_N] × [0, l_A K_A / r_A]` once in it, and eventually enter every neighbourhood of
   it; `IsSolution.tendsto_P₀_of_A_eq_zero`: the `N`-axis is invariant and is attracted to `P₀`.
+* `WantedExt.Biology.CancerGenomics.ConstantInfluxCompetitionWanted.equilibrium_regimes`:
+  every state in the quadrant is attracted to $P_0$ in the first regime, and every state with
+  $A>0$ is attracted to $P_2$ in the third. Once the two components of the velocity have
+  opposite weak signs, they keep them, giving convergence even on the boundary of the quadrant.
+  In the bistable regime, distinct states ordered by increasing $N$ and decreasing $A$ cannot
+  both approach the saddle. Thus $N+A$ parametrizes the curve separating the two sink basins.
 
 ## Conventions
 
@@ -82,9 +96,9 @@ when `β₃ > β₃th`.
 
 ## References
 
-* A. C. Fassoni and H. M. Yang, *An ecological resilience perspective on cancer: insights from a
-  toy model*, arXiv:1604.08921 (2016), Sections 2 and 3, equations (1)–(6) and Theorem 1.
-  <https://doi.org/10.48550/arXiv.1604.08921>
+* [A. C. Fassoni and H. M. Yang, *An ecological resilience perspective on cancer: insights from
+  a toy model* (§§2–3, equations (1)–(6) and Theorem 1)][fassoni2016resilience]. The model,
+  thresholds and three regimes are from this paper. The parametrization by $N+A$ is derived here.
 -/
 
 @[expose] public noncomputable section
@@ -1098,3 +1112,656 @@ theorem IsSolution.tendsto_P₀_of_A_eq_zero {x : ℝ → Fin 2 → ℝ} (hx : p
 end Params
 
 end Domains.Biology.CancerGenomics.ConstantInfluxCompetition
+
+end
+
+open Set Filter Matrix
+open scoped Topology
+open Domains.Biology.CancerGenomics.ConstantInfluxCompetition
+
+namespace WantedExt.Biology.CancerGenomics.ConstantInfluxCompetitionWanted
+
+private abbrev State := Fin 2 → ℝ
+
+private theorem integral {p : Params} {x : ℝ → State} (hx : p.IsSolution x) :
+    IsIntegralCurveOn x (fun _ => p.field) (Ici 0) := fun t ht => (hx t ht).hasDerivWithinAt
+
+private theorem mem_basin_of_tendsto {p : Params} {x : ℝ → State} (hx : p.IsSolution x)
+    {P : State} (h : Tendsto x atTop (𝓝 P)) : x 0 ∈ p.basin P := by
+  intro y hy hy0
+  have he := MathlibExt.Analysis.ODE.eqOn_Ici_of_isIntegralCurveOn p.locallyLipschitz_field
+    (integral hx) (integral hy) hy0.symm
+  exact h.congr' ((eventually_ge_atTop 0).mono fun _ ht => he ht)
+
+private theorem basin_axis (p : Params) {z : State} (hz : 0 ≤ z 0) (ha : z 1 = 0) :
+    z ∈ p.basin p.P₀ := by
+  intro x hx h
+  exact (hx.tendsto_P₀_of_A_eq_zero p (h ▸ hz) (h ▸ ha)).2
+
+-- A row-vector linear system with continuous, nonnegative off-diagonal rates preserves signs.
+private theorem cone_forward {Q : ℝ → Matrix (Fin 2) (Fin 2) ℝ} {v : ℝ → State} {s t : ℝ}
+    (hst : s ≤ t) (hc : ∀ i j, ContinuousOn (fun r => Q r i j) (Icc s t))
+    (hoff : ∀ r ∈ Icc s t, 0 ≤ Q r 0 1 ∧ 0 ≤ Q r 1 0)
+    (hd : ∀ r ∈ Icc s t, HasDerivAt v (vecMul (v r) (Q r)) r) (hs : 0 ≤ v s) : 0 ≤ v t := by
+  have hf : ProbabilityTheory.IsForwardFlow Q s t v :=
+    ⟨fun r hr => (hd r hr).continuousAt.continuousWithinAt,
+      fun r hr => hd r (Ioo_subset_Icc_self hr)⟩
+  choose M hM using fun i j => isCompact_Icc.exists_bound_of_continuousOn (hc i j)
+  apply hf.nonneg (M := ∑ i, ∑ j, M i j) _ _ hs t (right_mem_Icc.2 hst)
+  · intro r hr i j hij
+    have h := hoff r (Ioo_subset_Icc_self hr)
+    fin_cases i <;> fin_cases j <;> simp_all
+  · intro r hr i j
+    have hn (i j : Fin 2) : 0 ≤ M i j := (norm_nonneg _).trans (hM i j s (left_mem_Icc.2 hst))
+    calc |Q r i j| ≤ M i j := hM i j r (Ioo_subset_Icc_self hr)
+      _ ≤ ∑ k, M i k := Finset.single_le_sum (fun k _ => hn i k) (Finset.mem_univ j)
+      _ ≤ ∑ l, ∑ k, M l k := Finset.single_le_sum (fun l _ => Finset.sum_nonneg fun k _ => hn l k)
+        (Finset.mem_univ i)
+
+-- Signs are reversed in the second coordinate, so the cross interactions become cooperative.
+private noncomputable def rates (p : Params) (x y : State) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![-(p.μN + p.β₁ * y 1), p.β₃ * y 1; p.β₁ * x 0,
+    p.lA - p.rA / p.KA * (x 1 + y 1) - p.β₃ * x 0]
+
+private theorem cone_rates {p : Params} {x y v : ℝ → State} (hx : p.IsSolution x)
+    (hy : p.IsSolution y) (hx0 : 0 ≤ x 0) (hy0 : 0 ≤ y 0) {s t : ℝ} (hs : 0 ≤ s) (ht : s ≤ t)
+    (hd : ∀ r, 0 ≤ r → HasDerivAt v (vecMul (v r) (rates p (x r) (y r))) r)
+    (h : 0 ≤ v s) : 0 ≤ v t := by
+  apply cone_forward (Q := fun r => rates p (x r) (y r)) ht _ _ (fun r hr => hd r (hs.trans hr.1)) h
+  · intro i j
+    have cx (i : Fin 2) : ContinuousOn (fun r => x r i) (Icc s t) := fun r hr =>
+      (hasDerivAt_pi.1 (hx r (hs.trans hr.1)) i).continuousAt.continuousWithinAt
+    have cy (i : Fin 2) : ContinuousOn (fun r => y r i) (Icc s t) := fun r hr =>
+      (hasDerivAt_pi.1 (hy r (hs.trans hr.1)) i).continuousAt.continuousWithinAt
+    fin_cases i <;> fin_cases j
+    · exact (continuousOn_const.add ((cy 1).const_mul p.β₁)).neg
+    · exact (cy 1).const_mul p.β₃
+    · exact (cx 0).const_mul p.β₁
+    · exact (continuousOn_const.sub (((cx 1).add (cy 1)).const_mul (p.rA / p.KA))).sub
+        ((cx 0).const_mul p.β₃)
+  · intro r hr
+    exact ⟨mul_nonneg p.β₃_pos.le ((hy.mem_Icc_sup p hy0 (hs.trans hr.1)).1 1),
+      mul_nonneg p.β₁_pos.le ((hx.mem_Icc_sup p hx0 (hs.trans hr.1)).1 0)⟩
+
+private theorem vel_sign {p : Params} {x : ℝ → State} (hx : p.IsSolution x) (hx0 : 0 ≤ x 0)
+    {s t σ : ℝ} (hs : 0 ≤ s) (ht : s ≤ t) (h : 0 ≤ σ * p.field (x s) 0 ∧ σ * p.field (x s) 1 ≤ 0) :
+    0 ≤ σ * p.field (x t) 0 ∧ σ * p.field (x t) 1 ≤ 0 := by
+  let v (r : ℝ) : State := ![σ * p.field (x r) 0, -(σ * p.field (x r) 1)]
+  have hd (r : ℝ) (hr : 0 ≤ r) : HasDerivAt v (vecMul (v r) (rates p (x r) (x r))) r := by
+    have hv := (p.hasFDerivAt_field (x r)).comp_hasDerivAt r (hx r hr)
+    apply hasDerivAt_pi.2
+    intro i
+    fin_cases i
+    · apply ((hasDerivAt_pi.1 hv 0).const_mul σ).congr_deriv
+      simp [v, rates, Params.jacobian, Matrix.toLin'_apply, vecMul, dotProduct, Fin.sum_univ_two]
+      ring
+    · apply ((hasDerivAt_pi.1 hv 1).const_mul σ).neg.congr_deriv
+      simp [v, rates, Params.jacobian, Matrix.toLin'_apply, vecMul, dotProduct, Fin.sum_univ_two]
+      ring
+  have h0 : 0 ≤ v s := by
+    intro i
+    fin_cases i
+    · exact h.1
+    · exact neg_nonneg.mpr h.2
+  have hn := cone_rates hx hx hx0 hx0 hs ht hd h0
+  exact ⟨hn 0, neg_nonneg.mp (hn 1)⟩
+
+-- The field is competitive on the closed quadrant, but not on an open neighborhood of it
+-- as required by `PlanarCompetitive.exists_tendsto_of_competitive`. Apply sign preservation
+-- along the trajectory itself. A velocity that never enters a mixed-sign cone has no zero
+-- component, so continuity again fixes the sign of each component.
+private theorem eventual_drift {p : Params} {x : ℝ → State} (hx : p.IsSolution x) (hx0 : 0 ≤ x 0) :
+    ∃ s ≥ 0, ∀ i, (∀ t ≥ s, 0 ≤ p.field (x t) i) ∨ (∀ t ≥ s, p.field (x t) i ≤ 0) := by
+  let f (t : ℝ) := p.field (x t)
+  by_cases h : ∃ s ≥ 0, (0 ≤ f s 0 ∧ f s 1 ≤ 0) ∨ (f s 0 ≤ 0 ∧ 0 ≤ f s 1)
+  · obtain ⟨s, hs, h | h⟩ := h
+    · have hh (t) (ht : s ≤ t) := vel_sign hx hx0 (σ := 1) hs ht (by simpa [f] using h)
+      refine ⟨s, hs, fun i => ?_⟩
+      fin_cases i
+      · exact Or.inl fun t ht => by simpa using (hh t ht).1
+      · exact Or.inr fun t ht => by simpa using (hh t ht).2
+    · have hh (t) (ht : s ≤ t) := vel_sign hx hx0 (σ := -1) hs ht (by simpa [f] using h)
+      refine ⟨s, hs, fun i => ?_⟩
+      fin_cases i
+      · exact Or.inr fun t ht => by simpa using (hh t ht).1
+      · exact Or.inl fun t ht => by simpa using (hh t ht).2
+  · refine ⟨0, le_rfl, fun i => ?_⟩
+    have hc := (continuous_apply i).comp_continuousOn
+      (p.contDiff_field.continuous.comp_continuousOn (integral hx).continuousOn)
+    have hn (t : ℝ) (ht : 0 ≤ t) : f t i ≠ 0 := by
+      intro he
+      apply h
+      refine ⟨t, ht, ?_⟩
+      fin_cases i <;> change _ = 0 at he
+      · rcases le_total (f t 1) 0 with ha | ha
+        exacts [Or.inl ⟨he.ge, ha⟩, Or.inr ⟨he.le, ha⟩]
+      · rcases le_total (f t 0) 0 with hn | hn
+        exacts [Or.inr ⟨hn, he.ge⟩, Or.inl ⟨hn, he.le⟩]
+    rcases isPreconnected_Ici.mapsTo_Ioi_or_Iio hc hn with hp | hp
+    · exact Or.inl fun _ ht => le_of_lt (hp ht)
+    · exact Or.inr fun _ ht => le_of_lt (hp ht)
+
+private theorem coordinate_limit {u w : ℝ → ℝ} {s b : ℝ}
+    (hd : ∀ t ≥ s, HasDerivAt u (w t) t) (hb : ∀ t ≥ s, u t ≤ b)
+    (hw : ∀ t ≥ s, 0 ≤ w t) : ∃ l, Tendsto u atTop (𝓝 l) := by
+  have hm := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici s)
+    (f := u) (f' := w) (fun t ht => (hd t ht).continuousAt.continuousWithinAt)
+    (fun t ht => (hd t (interior_subset ht)).hasDerivWithinAt)
+    (fun t ht => hw t (interior_subset ht))
+  let v (t : ℝ) := u (max t s)
+  have hv : Monotone v := fun a b h =>
+    hm (le_max_right a s) (le_max_right b s) (max_le_max h le_rfl)
+  have hvb : BddAbove (range v) := ⟨b, by rintro _ ⟨t, rfl⟩; exact hb _ (le_max_right t s)⟩
+  refine ⟨_, (tendsto_atTop_ciSup hv hvb).congr' ?_⟩
+  filter_upwards [eventually_ge_atTop s] with t ht using by simp [v, max_eq_left ht]
+
+private theorem limit_eqm {p : Params} {x : ℝ → State} (hx : p.IsSolution x) (h0 : 0 ≤ x 0) :
+    ∃ e : State, 0 ≤ e ∧ p.field e = 0 ∧ Tendsto x atTop (𝓝 e) := by
+  obtain ⟨s, hs, h⟩ := eventual_drift hx h0
+  have hb (t) (ht : s ≤ t) := hx.mem_Icc_sup p h0 (hs.trans ht)
+  have hl (i : Fin 2) : ∃ l, Tendsto (fun t => x t i) atTop (𝓝 l) := by
+    have hd (t) (ht : s ≤ t) := hasDerivAt_pi.1 (hx t (hs.trans ht)) i
+    rcases h i with hw | hw
+    · exact coordinate_limit hd (fun t ht => (hb t ht).2 i) hw
+    · obtain ⟨l, hl⟩ := coordinate_limit (fun t ht => (hd t ht).fun_neg) (b := 0)
+        (fun t ht => neg_nonpos.mpr ((hb t ht).1 i)) (fun t ht => neg_nonneg.mpr (hw t ht))
+      exact ⟨-l, by simpa using hl.neg⟩
+  choose e he using hl
+  have hlim := tendsto_pi_nhds.2 he
+  exact ⟨e, fun i => ge_of_tendsto (he i) ((eventually_ge_atTop s).mono fun t ht => (hb t ht).1 i),
+    MathlibExt.Analysis.ODE.apply_eq_zero_of_tendsto (integral hx)
+      p.contDiff_field.continuous.continuousAt hlim, hlim⟩
+
+private theorem not_limit_P₀ {p : Params} (h₃ : p.β₃ < p.β₃th) {x : ℝ → State}
+    (hx : p.IsSolution x) (ha : 0 < x 0 1) : ¬ Tendsto x atTop (𝓝 p.P₀) := by
+  intro hlim
+  let g (z : State) := p.lA - p.rA / p.KA * z 1 - p.β₃ * z 0
+  have hg : Continuous g := by dsimp [g]; fun_prop
+  have hd (t) (ht : 0 ≤ t) : HasDerivAt (fun r => x r 1) (g (x t) * x t 1) t := by
+    simpa [g, p.fieldA_eq, mul_comm] using hasDerivAt_pi.1 (hx t ht) 1
+  have hpos (t) (ht : 0 ≤ t) :=
+    MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_hasDerivAt_eq_mul
+      hd (fun r hr _ => (hg.continuousAt.comp (hx r hr).continuousAt).continuousWithinAt) ha ht
+  have hgp : 0 < g p.P₀ := by
+    have hμ := p.μN_pos
+    have hr := p.rN_pos
+    simp only [Params.β₃th] at h₃
+    simp [g, Params.P₀]
+    field_simp at h₃ ⊢
+    linarith
+  obtain ⟨s, hs⟩ := eventually_atTop.1 (((hg.tendsto _).comp hlim).eventually (Ioi_mem_nhds hgp))
+  let T := max s 0
+  have hmono : MonotoneOn (fun t => x t 1) (Ici T) := by
+    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici T) (f' := fun t => g (x t) * x t 1)
+    · exact fun t ht => (hd t ((le_max_right _ _).trans ht)).continuousAt.continuousWithinAt
+    · exact fun t ht => (hd t ((le_max_right _ _).trans (interior_subset ht))).hasDerivWithinAt
+    · intro t ht
+      have ht' : T ≤ t := interior_subset ht
+      exact mul_nonneg (le_of_lt (hs t ((le_max_left _ _).trans ht')))
+        (hpos t ((le_max_right _ _).trans ht')).le
+  have hle := ge_of_tendsto (tendsto_pi_nhds.1 hlim 1) ((eventually_ge_atTop T).mono
+    fun t ht => hmono self_mem_Ici ht ht)
+  exact (hpos T (le_max_right _ _)).not_ge hle
+
+-- On a common trapping box, the time-T map is Lipschitz in its initial state.
+private theorem close_at {p : Params} {u : State} {K : NNReal}
+    (hK : LipschitzOnWith K p.field (Icc 0 u))
+    {x y : ℝ → State} (hx : p.IsSolution x) (hy : p.IsSolution y)
+    (hxb : ∀ t ≥ 0, x t ∈ Icc 0 u) (hyb : ∀ t ≥ 0, y t ∈ Icc 0 u) {T : ℝ} (hT : 0 ≤ T) :
+    dist (x T) (y T) ≤ dist (x 0) (y 0) * Real.exp (K * T) := by
+  simpa using dist_le_of_trajectories_ODE_of_mem (v := fun _ => p.field)
+    (s := fun _ => Icc 0 u) (fun _ _ => hK) ((integral hx).continuousOn.mono Icc_subset_Ici_self)
+    (fun r hr => (hx r hr.1).hasDerivWithinAt) (fun r hr => hxb r hr.1)
+    ((integral hy).continuousOn.mono Icc_subset_Ici_self) (fun r hr => (hy r hr.1).hasDerivWithinAt)
+    (fun r hr => hyb r hr.1) le_rfl T (right_mem_Icc.mpr hT)
+
+private theorem open_basin {p : Params} {P : State} (hP : p.IsLocallyAsymptoticallyStable P) :
+    ∃ U : Set State, IsOpen U ∧ p.basin P ∩ Ici 0 = U ∩ Ici 0 := by
+  let Q := Ici (0 : State)
+  refine ⟨(closure (Q \ p.basin P))ᶜ, isClosed_closure.isOpen_compl, ?_⟩
+  ext z
+  constructor
+  · rintro ⟨hz, hzQ⟩
+    refine ⟨?_, hzQ⟩
+    obtain ⟨x, hx, hxz⟩ := p.exists_isSolution hzQ
+    obtain ⟨δ, hδ, hatt⟩ := hP.2
+    obtain ⟨T, hd, hT⟩ := ((hz x hx hxz).eventually (Metric.ball_mem_nhds P (half_pos hδ)) |>.and
+      (eventually_ge_atTop 0)).exists
+    let u : State := (z + 1) ⊔ p.boxUpper
+    obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
+      (isCompact_Icc : IsCompact (Icc 0 u)) p.locallyLipschitz_field.locallyLipschitzOn
+    have hbox {y : ℝ → State} (hy : p.IsSolution y) (h0 : 0 ≤ y 0) (hu : y 0 ≤ z + 1) :
+        ∀ t ≥ 0, y t ∈ Icc 0 u := fun t ht =>
+      (Icc_subset_Icc le_rfl (sup_le_sup_right hu _)) (hy.mem_Icc_sup p h0 ht)
+    let ε := min 1 (δ / 2 / Real.exp (K * T))
+    have hε : 0 < ε := lt_min one_pos (div_pos (half_pos hδ) (Real.exp_pos _))
+    intro hcl
+    obtain ⟨w, ⟨hw, hn⟩, hwz⟩ := Metric.mem_closure_iff.1 hcl ε hε
+    apply hn
+    intro y hy hyw
+    have hdist : dist w z < ε := by rwa [dist_comm]
+    have hnear : ∀ i, dist (w i) (z i) < 1 := fun i =>
+      (dist_le_pi_dist w z i).trans_lt (hdist.trans_le (min_le_left _ _))
+    have hyle : y 0 ≤ z + 1 := by
+      intro i
+      have hh := abs_lt.mp (show |w i - z i| < 1 from hnear i)
+      rw [hyw]; change w i ≤ z i + 1; linarith [hh.2]
+    have hxle : x 0 ≤ z + 1 := by rw [hxz]; exact fun i => by change z i ≤ z i + 1; linarith
+    have he := close_at hK hy hx (hbox hy (hyw ▸ hw) hyle) (hbox hx (hxz ▸ hzQ) hxle) hT
+    rw [hxz, hyw] at he
+    have hdt : dist (y T) (x T) < δ / 2 := he.trans_lt
+      ((lt_div_iff₀ (Real.exp_pos _)).mp (hdist.trans_le (min_le_right _ _)))
+    have hnearP : dist (y T) P < δ := by
+      have htri := dist_triangle (y T) (x T) P
+      change dist (x T) P < δ / 2 at hd
+      linarith
+    have hlim := hatt _ (hy.comp_add p hT) (by simpa [dist_eq_norm] using hnearP)
+    have hh := hlim.comp (tendsto_atTop_add_const_left atTop (-T) tendsto_id)
+    simpa [Function.comp_def] using hh
+  · rintro ⟨hu, hz⟩
+    exact ⟨not_not.mp (fun hn => hu (subset_closure ⟨hz, hn⟩)), hz⟩
+
+-- The southeast order: more normal cells and fewer tumour cells.
+private def southeast (x y : State) : Prop := x 0 ≤ y 0 ∧ y 1 ≤ x 1
+
+private def gap (x y : State) : State := ![y 0 - x 0, x 1 - y 1]
+
+private theorem gap_nonneg {x y : State} : 0 ≤ gap x y ↔ southeast x y := by
+  simp [Pi.le_def, Fin.forall_fin_two, gap, southeast]
+
+private theorem deriv_gap {p : Params} {x y : ℝ → State} (hx : p.IsSolution x) (hy : p.IsSolution y)
+    {r : ℝ} (hr : 0 ≤ r) : HasDerivAt (fun t => gap (x t) (y t))
+      (vecMul (gap (x r) (y r)) (rates p (x r) (y r))) r := by
+  have X := hasDerivAt_pi.1 (hx r hr)
+  have Y := hasDerivAt_pi.1 (hy r hr)
+  apply hasDerivAt_pi.2
+  intro i
+  fin_cases i
+  · apply ((Y 0).sub (X 0)).congr_deriv
+    simp [gap, rates, vecMul, dotProduct, Fin.sum_univ_two, Params.fieldN]
+    ring
+  · apply ((X 1).sub (Y 1)).congr_deriv
+    simp [gap, rates, vecMul, dotProduct, Fin.sum_univ_two, p.fieldA_eq]
+    ring
+
+private theorem ordered_flow {p : Params} {x y : ℝ → State} (hx : p.IsSolution x)
+    (hy : p.IsSolution y) (hx0 : 0 ≤ x 0) (hy0 : 0 ≤ y 0) (h : southeast (x 0) (y 0))
+    {t : ℝ} (ht : 0 ≤ t) : southeast (x t) (y t) :=
+  gap_nonneg.mp (cone_rates hx hy hx0 hy0 le_rfl ht (fun _ hr => deriv_gap hx hy hr)
+    (gap_nonneg.mpr h))
+
+private theorem distinct_flow {p : Params} {x y : ℝ → State}
+    (hx : p.IsSolution x) (hy : p.IsSolution y)
+    (h0 : x 0 ≠ y 0) {t : ℝ} (ht : 0 ≤ t) : x t ≠ y t := by
+  intro he
+  have X : ContinuousOn x (Icc 0 t) := (integral hx).continuousOn.mono Icc_subset_Ici_self
+  have Y : ContinuousOn y (Icc 0 t) := (integral hy).continuousOn.mono Icc_subset_Ici_self
+  obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
+    ((isCompact_Icc.image_of_continuousOn X).union (isCompact_Icc.image_of_continuousOn Y))
+    p.locallyLipschitz_field.locallyLipschitzOn
+  apply h0
+  exact ODE_solution_unique_of_mem_Icc_left (v := fun _ => p.field)
+    (s := fun _ => x '' Icc 0 t ∪ y '' Icc 0 t) (fun _ _ => hK) X
+    (fun r hr => (hx r hr.1.le).hasDerivWithinAt)
+    (fun r hr => Or.inl ⟨r, Ioc_subset_Icc_self hr, rfl⟩)
+    Y (fun r hr => (hy r hr.1.le).hasDerivWithinAt)
+    (fun r hr => Or.inr ⟨r, Ioc_subset_Icc_self hr, rfl⟩)
+    he (left_mem_Icc.mpr ht)
+
+-- At the saddle the matrix of the gap equation has negative determinant. Hence a positive
+-- linear combination of the two gaps is increasing when both solutions are close to it.
+private theorem saddle_weights {p : Params} {e : State} (he : p.field e = 0) (hn : 0 < e 0)
+    (ha : 0 < e 1) (hd : (p.jacobian e).det < 0) : ∃ k > 0,
+    0 < k * rates p e e 0 0 + rates p e e 0 1 ∧ 0 < k * rates p e e 1 0 + rates p e e 1 1 := by
+  let M := rates p e e
+  have hm : M 1 1 = -(p.rA / p.KA * e 1) := by
+    have h := (p.field_eq_zero_iff_components.mp he).2
+    rw [p.fieldA_eq] at h
+    have h' := (mul_eq_zero.mp h).resolve_left ha.ne'
+    change p.lA - p.rA / p.KA * (e 1 + e 1) - p.β₃ * e 0 = _
+    linarith
+  have ha' : 0 < -M 0 0 := by simpa [M, rates] using p.den_pos ha.le
+  have hb : 0 < M 1 0 := mul_pos p.β₁_pos hn
+  have hc : 0 < M 0 1 := mul_pos p.β₃_pos ha
+  have hd' : 0 < -M 1 1 := by rw [hm, neg_neg]; exact mul_pos (div_pos p.rA_pos p.KA_pos) ha
+  have hprod : (-M 1 1) * (-M 0 0) < M 0 1 * M 1 0 := by
+    simp [M, rates, Matrix.det_fin_two, Params.jacobian] at hd ⊢
+    nlinarith
+  obtain ⟨k, hk₁, hk₂⟩ := exists_between ((div_lt_div_iff₀ hb ha').mpr hprod)
+  refine ⟨k, (div_pos hd' hb).trans hk₁, ?_, ?_⟩
+  · change 0 < k * M 0 0 + M 0 1
+    linarith [(lt_div_iff₀ ha').mp hk₂]
+  · change 0 < k * M 1 0 + M 1 1
+    linarith [(div_lt_iff₀ hb).mp hk₁]
+
+private theorem saddle_unordered {p : Params} {e a b : State} (he : p.field e = 0) (hn : 0 < e 0)
+    (ha : 0 < e 1) (hd : (p.jacobian e).det < 0) (hA : 0 ≤ a) (hB : 0 ≤ b) (hab : southeast a b)
+    (h₁ : a ∈ p.basin e) (h₂ : b ∈ p.basin e) : a = b := by
+  by_contra hne
+  obtain ⟨x, hx, hxa⟩ := p.exists_isSolution hA
+  obtain ⟨y, hy, hyb⟩ := p.exists_isSolution hB
+  subst a; subst b
+  have X := tendsto_pi_nhds.1 (h₁ x hx rfl)
+  have Y := tendsto_pi_nhds.1 (h₂ y hy rfl)
+  obtain ⟨k, hk, hk₀, hk₁⟩ := saddle_weights he hn ha hd
+  let c (i : Fin 2) (r : ℝ) := k * rates p (x r) (y r) i 0 + rates p (x r) (y r) i 1
+  have lim (i : Fin 2) : Tendsto (c i) atTop (𝓝 (k * rates p e e i 0 + rates p e e i 1)) := by
+    fin_cases i
+    · exact (((tendsto_const_nhds.add ((Y 1).const_mul p.β₁)).neg).const_mul k).add
+        ((Y 1).const_mul p.β₃)
+    · exact (((X 0).const_mul p.β₁).const_mul k).add
+        ((tendsto_const_nhds.sub (((X 1).add (Y 1)).const_mul (p.rA / p.KA))).sub
+          ((X 0).const_mul p.β₃))
+  obtain ⟨T, hT⟩ := eventually_atTop.1 (((lim 0).eventually (Ioi_mem_nhds hk₀)).and
+    ((lim 1).eventually (Ioi_mem_nhds hk₁)))
+  let S := max T 0
+  let w (r : ℝ) := gap (x r) (y r)
+  let d (r : ℝ) := k * w r 0 + w r 1
+  have hw {r} (hr : 0 ≤ r) : 0 ≤ w r := gap_nonneg.mpr (ordered_flow hx hy hA hB hab hr)
+  have hder (r) (hr : S ≤ r) : HasDerivAt d (w r 0 * c 0 r + w r 1 * c 1 r) r := by
+    have hh := hasDerivAt_pi.1 (deriv_gap hx hy ((le_max_right _ _).trans hr))
+    apply (((hh 0).const_mul k).add (hh 1)).congr_deriv
+    simp [w, c, vecMul, dotProduct, Fin.sum_univ_two]; ring
+  have hm : MonotoneOn d (Ici S) := by
+    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici S) (f' := fun r => _)
+      (fun r hr => (hder r hr).continuousAt.continuousWithinAt)
+      (fun r hr => (hder r (interior_subset hr)).hasDerivWithinAt)
+    intro r hr
+    have hr' : S ≤ r := interior_subset hr
+    have hw' := hw ((le_max_right _ _).trans hr')
+    have hc := hT r ((le_max_left _ _).trans hr')
+    exact add_nonneg (mul_nonneg (hw' 0) (le_of_lt hc.1)) (mul_nonneg (hw' 1) (le_of_lt hc.2))
+  have hl : Tendsto d atTop (𝓝 0) := by
+    simpa [d, w, gap] using (((Y 0).sub (X 0)).const_mul k).add ((X 1).sub (Y 1))
+  have hle : d S ≤ 0 :=
+    ge_of_tendsto hl ((eventually_ge_atTop S).mono fun _ ht => hm self_mem_Ici ht ht)
+  have hws := hw (r := S) (le_max_right _ _)
+  have h0 : 0 ≤ w S 0 := hws 0
+  have h1 : 0 ≤ w S 1 := hws 1
+  change k * w S 0 + w S 1 ≤ 0 at hle
+  have hzero : w S 0 = 0 ∧ w S 1 = 0 := by
+    have hmul := (mul_nonneg hk.le h0).antisymm' (by linarith : k * w S 0 ≤ 0)
+    exact ⟨(mul_eq_zero.mp hmul).resolve_left hk.ne', by linarith⟩
+  apply distinct_flow hx hy hne (le_max_right T 0)
+  funext i
+  fin_cases i
+  · exact (sub_eq_zero.mp hzero.1).symm
+  · exact sub_eq_zero.mp hzero.2
+
+-- Two open attracting basins, with strictly ordered perturbations of every point on their boundary.
+private structure Separation where
+  U : Set State
+  V : Set State
+  W : Set State
+  openU : IsOpen U
+  openV : IsOpen V
+  apart : ∀ {x}, 0 ≤ x → x ∈ U → x ∉ V
+  wall : ∀ x, x ∈ W ↔ 0 ≤ x ∧ x ∉ U ∧ x ∉ V
+  axis : ∀ {x}, 0 ≤ x 0 → x 1 = 0 → x ∈ U
+  right : ∀ {x y}, x ∈ W → 0 ≤ y → southeast x y → x ≠ y → y ∈ U
+  left : ∀ {x y}, x ∈ W → 0 ≤ y → southeast y x → x ≠ y → y ∈ V
+
+private theorem boundary_eq (h : Separation) :
+    h.W = Ici 0 ∩ closure (h.U ∩ Ici 0) ∩ closure (h.V ∩ Ici 0) := by
+  ext x
+  constructor
+  · intro hx
+    obtain ⟨hq, hnu, -⟩ := (h.wall x).mp hx
+    have ha : 0 < x 1 := (hq 1).lt_of_ne fun he => hnu (h.axis (hq 0) he.symm)
+    refine ⟨⟨hq, Metric.mem_closure_iff.mpr fun ε hε => ?_⟩,
+      Metric.mem_closure_iff.mpr fun ε hε => ?_⟩
+    · let d := min (x 1) ε / 2
+      have hd : 0 < d := half_pos (lt_min ha hε)
+      have hda : d < x 1 := (half_lt_self (lt_min ha hε)).trans_le (min_le_left _ _)
+      have hde : d < ε := (half_lt_self (lt_min ha hε)).trans_le (min_le_right _ _)
+      let y : State := ![x 0, x 1 - d]
+      have hy : 0 ≤ y := by intro i; fin_cases i; exacts [hq 0, sub_nonneg.mpr hda.le]
+      have hne (he : x = y) : False := by
+        have he' : x 1 = x 1 - d := congrFun he 1
+        linarith
+      refine ⟨y, ⟨h.right hx hy ⟨le_rfl, sub_le_self _ hd.le⟩ hne, hy⟩, (dist_pi_lt_iff hε).mpr ?_⟩
+      intro i; fin_cases i <;> simp [y, abs_of_pos hd, hε, hde]
+    · let y : State := ![x 0, x 1 + ε / 2]
+      have hy : 0 ≤ y := by intro i; fin_cases i; exacts [hq 0, add_nonneg ha.le (half_pos hε).le]
+      have hne (he : x = y) : False := by
+        have he' : x 1 = x 1 + ε / 2 := congrFun he 1
+        linarith
+      refine ⟨y, ⟨h.left hx hy ⟨le_rfl, le_add_of_nonneg_right (half_pos hε).le⟩ hne, hy⟩,
+        (dist_pi_lt_iff hε).mpr ?_⟩
+      intro i; fin_cases i <;> simp [y, abs_of_pos hε, hε, half_lt_self hε]
+  · rintro ⟨⟨hq, hU⟩, hV⟩
+    apply (h.wall x).mpr
+    refine ⟨hq, fun hu => ?_, fun hv => ?_⟩
+    · obtain ⟨z, hzU, hzV, hzQ⟩ := mem_closure_iff_nhds.mp hV h.U (h.openU.mem_nhds hu)
+      exact h.apart hzQ hzU hzV
+    · obtain ⟨z, hzV, hzU, hzQ⟩ := mem_closure_iff_nhds.mp hU h.V (h.openV.mem_nhds hv)
+      exact h.apart hzQ hzU hzV
+
+private abbrev level (x : State) : ℝ := x 0 + x 1
+
+-- Every diagonal segment with opposite ends in the two basins meets their complement.
+private theorem meets_wall (h : Separation) {d : ℝ} (hd : 0 ≤ d) (hv : (![0, d] : State) ∈ h.V) :
+    ∃ x ∈ h.W, level x = d := by
+  let f (s : ℝ) : State := ![d - s, s]
+  have hc : Continuous f := continuous_pi fun i => by
+    fin_cases i
+    · exact continuous_const.sub continuous_id
+    · exact continuous_id
+  have hq {s : ℝ} (hs : s ∈ Icc 0 d) : 0 ≤ f s := by
+    intro i; fin_cases i; exacts [sub_nonneg.mpr hs.2, hs.1]
+  by_contra! hn
+  have hcover : f '' Icc 0 d ⊆ h.U ∪ h.V := by
+    rintro _ ⟨s, hs, rfl⟩
+    by_contra hh
+    exact hn (f s) ((h.wall _).mpr ⟨hq hs, fun hu => hh (Or.inl hu), fun hv => hh (Or.inr hv)⟩)
+      (by simp [f, level])
+  have hpre := isPreconnected_Icc.image f (s := Icc 0 d) hc.continuousOn
+  obtain ⟨_, ⟨s, hs, rfl⟩, hu, hv'⟩ := hpre h.U h.V h.openU h.openV hcover
+    ⟨_, mem_image_of_mem f (left_mem_Icc.mpr hd), h.axis (by simpa [f] using hd) rfl⟩
+    ⟨_, mem_image_of_mem f (right_mem_Icc.mpr hd), by simpa [f] using hv⟩
+  exact h.apart (hq hs) hu hv'
+
+private theorem wall_at (h : Separation) {x : State} (hx : x ∈ h.W) {d : ℝ} (hd : x 1 < d) :
+    ∃ y ∈ h.W, level y = d := by
+  have hq := ((h.wall _).mp hx).1
+  have hd0 : 0 ≤ d := (hq 1).trans hd.le
+  apply meets_wall h hd0
+  have hq' : 0 ≤ (![0, d] : State) := by intro i; fin_cases i; exacts [le_rfl, hd0]
+  refine h.left hx hq' ⟨hq 0, hd.le⟩ fun he => hd.ne ?_
+  exact congrFun he 1
+
+-- Ordered wall points in the southeast order coincide; hence both coordinates vary in the
+-- same direction along the wall, and their sum controls distance in the maximum norm.
+private theorem wall_dist (h : Separation) {x y : State} (hx : x ∈ h.W) (hy : y ∈ h.W) :
+    dist x y ≤ dist (level x) (level y) := by
+  have heq {a b : State} (ha : a ∈ h.W) (hb : b ∈ h.W) (hab : southeast a b) : a = b := by
+    by_contra hne
+    exact ((h.wall b).mp hb).2.1 (h.right ha ((h.wall b).mp hb).1 hab hne)
+  have ho : x ≤ y ∨ y ≤ x := by
+    rcases le_total (x 0) (y 0) with h0 | h0 <;> rcases le_total (x 1) (y 1) with h1 | h1
+    · left; intro i; fin_cases i; exacts [h0, h1]
+    · exact Or.inl (heq hx hy ⟨h0, h1⟩).le
+    · exact Or.inr (heq hy hx ⟨h0, h1⟩).le
+    · right; intro i; fin_cases i; exacts [h0, h1]
+  refine (dist_pi_le_iff dist_nonneg).mpr fun i => ?_
+  rcases ho with ho | ho
+  · simp only [Real.dist_eq, level, abs_of_nonpos (sub_nonpos.mpr (ho i)),
+      abs_of_nonpos (sub_nonpos.mpr (add_le_add (ho 0) (ho 1)))]
+    fin_cases i <;> linarith! only [ho 0, ho 1]
+  · simp only [Real.dist_eq, level, abs_of_nonneg (sub_nonneg.mpr (ho i)),
+      abs_of_nonneg (sub_nonneg.mpr (add_le_add (ho 0) (ho 1)))]
+    fin_cases i <;> linarith! only [ho 0, ho 1]
+
+private theorem wall_curve (h : Separation) {e : State} (he : e ∈ h.W) (hne : 0 < e 0) :
+    ∃ γ : ℝ → State, ∃ I : Set ℝ, I.OrdConnected ∧ (0 : ℝ) ∈ interior I ∧
+      ContinuousOn γ I ∧ InjOn γ I ∧ γ 0 = e ∧ γ '' I = h.W := by
+  classical
+  let I := {t : ℝ | ∃ x ∈ h.W, level x = level e + t}
+  let γ (t : ℝ) : State := if ht : t ∈ I then ht.choose else e
+  have spec {t} (ht : t ∈ I) : γ t ∈ h.W ∧ level (γ t) = level e + t := by
+    simpa only [γ, dite_eq_left ht] using ht.choose_spec
+  have h0 : 0 ∈ I := ⟨e, he, (add_zero _).symm⟩
+  have ctrl {x y : State} (hx : x ∈ h.W) (hy : y ∈ h.W) (hxy : level x = level y) : x = y :=
+    dist_le_zero.mp (by simpa [hxy] using wall_dist h hx hy)
+  refine ⟨γ, I, ⟨?_⟩, ?_, (LipschitzOnWith.mk_one ?_).continuousOn, ?_,
+    ctrl (spec h0).1 he ((spec h0).2.trans (add_zero _)), ?_⟩
+  · intro s hs t _ u hu
+    rcases hu.1.eq_or_lt with heq | hlt
+    · exact heq ▸ hs
+    obtain ⟨x, hx, heq⟩ := hs
+    have hn : 0 ≤ x 0 := ((h.wall x).mp hx).1 0
+    apply wall_at h hx
+    change x 0 + x 1 = level e + s at heq
+    linarith
+  · apply mem_interior_iff_mem_nhds.mpr
+    refine mem_of_superset (Ioi_mem_nhds (show -(e 0) < 0 by linarith)) fun t ht => ?_
+    apply wall_at h he
+    change -(e 0) < t at ht
+    change e 1 < e 0 + e 1 + t
+    linarith
+  · intro s hs t ht
+    simpa only [(spec hs).2, (spec ht).2, dist_add_left] using wall_dist h (spec hs).1 (spec ht).1
+  · intro s hs t ht hst
+    exact add_left_cancel ((spec hs).2.symm.trans ((congrArg level hst).trans (spec ht).2))
+  · ext x
+    constructor
+    · rintro ⟨t, ht, rfl⟩; exact (spec ht).1
+    · intro hx
+      have hh : level x = level e + (level x - level e) := by ring
+      have ht : level x - level e ∈ I := ⟨x, hx, hh⟩
+      exact ⟨_, ht, ctrl (spec ht).1 hx ((spec ht).2.trans hh.symm)⟩
+
+private theorem ordered_limits {p : Params} {x y e f : State} (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (hxy : southeast x y) (he : x ∈ p.basin e) (hf : y ∈ p.basin f) : f 1 ≤ e 1 := by
+  obtain ⟨u, hu, rfl⟩ := p.exists_isSolution hx
+  obtain ⟨v, hv, rfl⟩ := p.exists_isSolution hy
+  exact le_of_tendsto_of_tendsto (tendsto_pi_nhds.1 (hf v hv rfl) 1)
+    (tendsto_pi_nhds.1 (he u hu rfl) 1) ((eventually_ge_atTop 0).mono
+      fun _ ht => (ordered_flow hu hv hx hy hxy ht).2)
+
+private theorem three_basins {p : Params} (h₃ : p.β₃th < p.β₃) (h₁ : p.β₁Δth < p.β₁) :
+    Ici 0 ⊆ p.basin p.P₀ ∪ p.basin p.P₁ ∪ p.basin p.P₂ := by
+  intro z hz
+  obtain ⟨x, hx, rfl⟩ := p.exists_isSolution hz
+  obtain ⟨e, he, heq, hlim⟩ := limit_eqm hx hz
+  rcases ((p.equilibria_regime_two h₃ h₁).2.2.2.1 e (he 1)).mp heq with h | h | h <;> subst e
+  exacts [Or.inl (Or.inl (mem_basin_of_tendsto hx hlim)),
+    Or.inl (Or.inr (mem_basin_of_tendsto hx hlim)), Or.inr (mem_basin_of_tendsto hx hlim)]
+
+private theorem bistable_geometry {p : Params} (h₃ : p.β₃th < p.β₃) (h₁ : p.β₁Δth < p.β₁) :
+    (∃ U V : Set State, IsOpen U ∧ IsOpen V ∧ p.basin p.P₀ ∩ Ici 0 = U ∩ Ici 0 ∧
+      p.basin p.P₂ ∩ Ici 0 = V ∩ Ici 0) ∧
+    p.basin p.P₁ ∩ Ici 0 = Ici 0 ∩ closure (p.basin p.P₀ ∩ Ici 0) ∩ closure (p.basin p.P₂ ∩ Ici 0) ∧
+    ∃ γ : ℝ → State, ∃ I : Set ℝ, I.OrdConnected ∧ (0 : ℝ) ∈ interior I ∧
+      ContinuousOn γ I ∧ InjOn γ I ∧ γ 0 = p.P₁ ∧ γ '' I = p.basin p.P₁ ∩ Ici 0 := by
+  obtain ⟨ha, ha', hd, -, -, -, -, hn, hp, -, -⟩ := p.equilibria_regime_two h₃ h₁
+  obtain ⟨he, -, hdet, -⟩ := p.jacobian_P₁ hd ha
+  obtain ⟨U, hU, eU⟩ := open_basin (p.isLocallyAsymptoticallyStable_P₀ h₃)
+  obtain ⟨V, hV, eV⟩ := open_basin (p.isLocallyAsymptoticallyStable_P₂ hd (ha.trans ha'))
+  have hu {x : State} (hx : 0 ≤ x) : x ∈ p.basin p.P₀ ↔ x ∈ U := by
+    simpa [Set.mem_inter_iff, hx] using Set.ext_iff.mp eU x
+  have hv {x : State} (hx : 0 ≤ x) : x ∈ p.basin p.P₂ ↔ x ∈ V := by
+    simpa [Set.mem_inter_iff, hx] using Set.ext_iff.mp eV x
+  have h01 : p.P₀ 1 < p.P₁ 1 := ha
+  have h12 : p.P₁ 1 < p.P₂ 1 := ha'
+  have hrefl (x : State) : southeast x x := ⟨le_rfl, le_rfl⟩
+  have uniq {a b : State} := saddle_unordered (a := a) (b := b) he hn hp hdet
+  let W := p.basin p.P₁ ∩ Ici 0
+  let sep : Separation := {
+    U := U, V := V, W := W, openU := hU, openV := hV
+    apart := fun hx hxU hxV => (h01.trans h12).not_ge
+      (ordered_limits hx hx (hrefl _) ((hu hx).mpr hxU) ((hv hx).mpr hxV))
+    wall := fun x => by
+      constructor
+      · rintro ⟨h, hx⟩
+        exact ⟨hx, fun hU => h01.not_ge (ordered_limits hx hx (hrefl _) ((hu hx).mpr hU) h),
+          fun hV => h12.not_ge (ordered_limits hx hx (hrefl _) h ((hv hx).mpr hV))⟩
+      · rintro ⟨hx, hU, hV⟩
+        rcases three_basins h₃ h₁ hx with (h | h) | h
+        exacts [False.elim (hU ((hu hx).mp h)), ⟨h, hx⟩, False.elim (hV ((hv hx).mp h))]
+    axis := fun {x} hn ha =>
+      (hu (fun i => by fin_cases i; exacts [hn, ha.ge])).mp (basin_axis p hn ha)
+    right := fun {x y} ⟨h, hx⟩ hy hxy hne => by
+      rcases three_basins h₃ h₁ hy with (hh | hh) | hh
+      exacts [(hu hy).mp hh, False.elim (hne (uniq hx hy hxy h hh)),
+        False.elim (h12.not_ge (ordered_limits hx hy hxy h hh))]
+    left := fun {x y} ⟨h, hx⟩ hy hyx hne => by
+      rcases three_basins h₃ h₁ hy with (hh | hh) | hh
+      exacts [False.elim (h01.not_ge (ordered_limits hy hx hyx hh h)),
+        False.elim (hne (uniq hy hx hyx hh h).symm), (hv hy).mp hh] }
+  have heS : p.IsSolution (fun _ => p.P₁) := fun t _ => he ▸ hasDerivAt_const t _
+  have heW : p.P₁ ∈ W := ⟨mem_basin_of_tendsto heS tendsto_const_nhds,
+    fun i => by fin_cases i; exacts [hn.le, hp.le]⟩
+  refine ⟨⟨U, V, hU, hV, eU, eV⟩, ?_, wall_curve sep heW hn⟩
+  rw [eU, eV]
+  exact boundary_eq sep
+
+/-- **Equilibrium regimes of the constant-influx normal–tumour competition model.** Let
+`N' = r_N - μ_N N - β₁ N A` and `A' = r_A A (1 - A / K_A) - β₃ N A - (μ_A + ε_A) A` with
+`r_N, μ_N, r_A, K_A, β₁, β₃ > 0`, `μ_A, ε_A ≥ 0` and `l_A = r_A - (μ_A + ε_A) > 0`, states
+`x = (N, A)` with `x 0 = N` and `x 1 = A`, and the nonnegative quadrant `Q = {x | x ≥ 0}`. Let
+`β₁th = μ_N r_A / (l_A K_A)`, `β₃th = (μ_N / r_N) l_A`, `η = r_A r_N (β₃ - β₃th) / (K_A l_A²)`
+and `β₁Δth = β₁th + 2 η + 2 √(η (β₁th + η))`; let `P₀ = (r_N / μ_N, 0)` and
+`Pᵢ = (r_N / (μ_N + β₁ Aᵢ), Aᵢ)`, where `A₁ ≤ A₂` are the roots of `a A² + b A + c = 0` with
+`a = β₁ r_A / K_A`, `b = l_A (β₁th - β₁)` and `c = r_N (β₃ - β₃th)`.
+
+A forward solution has two-sided derivative given by the field at every `t ≥ 0`. A point is
+locally asymptotically stable if it is Lyapunov stable and attracts every forward solution that
+starts close enough to it; its basin is the set of initial states from which every forward
+solution converges to it; it is globally asymptotically stable on a set `S` if it is locally
+asymptotically stable and `S` lies in its basin.
+
+1. (Cure.) If `β₃ > β₃th` and `β₁ < β₁Δth`, then `P₀` is the only equilibrium in `Q`, and it is
+   globally asymptotically stable on `Q`.
+2. (Bistability.) If `β₃ > β₃th` and `β₁ > β₁Δth`, then `0 < A₁ < A₂`, the equilibria in `Q` are
+   exactly `P₀`, `P₁` and `P₂`, `P₀` and `P₂` are locally asymptotically stable, and `P₁` is a
+   saddle (its Jacobian has negative determinant). Its stable set `W = basin P₁ ∩ Q` is the
+   separatrix between the basins of `P₀` and `P₂`: every state of `Q` lies in the basin of one
+   of the three equilibria; the basins of `P₀` and `P₂` are relatively open in `Q`; `W` is the
+   set of points of `Q` in the closure of both of them; and `W` is a curve through `P₁`, the
+   image of an interval `I` having `0` in its interior under a map `γ` continuous and injective
+   on `I` with `γ 0 = P₁`.
+3. (Cancer.) If `β₃ < β₃th`, then the equilibria in `Q` are exactly `P₀` and `P₂`, and `P₂` is
+   globally asymptotically stable on the states of `Q` with `A > 0`.
+
+Source: A. C. Fassoni and H. M. Yang, *An ecological resilience perspective on cancer: insights
+from a toy model*, arXiv:1604.08921 (2016), Section 3.1 (cases I–III) and Section 3.3,
+Theorem 1. -/
+public theorem equilibrium_regimes (p : Params) :
+    (p.β₃th < p.β₃ → p.β₁ < p.β₁Δth →
+      (∀ x ∈ Set.Ici (0 : Fin 2 → ℝ), p.field x = 0 ↔ x = p.P₀) ∧
+        p.IsGloballyAsymptoticallyStableOn (Set.Ici 0) p.P₀) ∧
+    (p.β₃th < p.β₃ → p.β₁Δth < p.β₁ →
+      (∀ x ∈ Set.Ici (0 : Fin 2 → ℝ), p.field x = 0 ↔ x = p.P₀ ∨ x = p.P₁ ∨ x = p.P₂) ∧
+        0 < p.A₁ ∧ p.A₁ < p.A₂ ∧
+        p.IsLocallyAsymptoticallyStable p.P₀ ∧ p.IsLocallyAsymptoticallyStable p.P₂ ∧
+        (p.jacobian p.P₁).det < 0 ∧
+        Set.Ici 0 ⊆ p.basin p.P₀ ∪ p.basin p.P₁ ∪ p.basin p.P₂ ∧
+        (∃ U V : Set (Fin 2 → ℝ), IsOpen U ∧ IsOpen V ∧
+          p.basin p.P₀ ∩ Set.Ici 0 = U ∩ Set.Ici 0 ∧ p.basin p.P₂ ∩ Set.Ici 0 = V ∩ Set.Ici 0) ∧
+        p.basin p.P₁ ∩ Set.Ici 0 =
+          Set.Ici 0 ∩ closure (p.basin p.P₀ ∩ Set.Ici 0) ∩ closure (p.basin p.P₂ ∩ Set.Ici 0) ∧
+        ∃ γ : ℝ → Fin 2 → ℝ, ∃ I : Set ℝ, I.OrdConnected ∧ (0 : ℝ) ∈ interior I ∧
+          ContinuousOn γ I ∧ Set.InjOn γ I ∧ γ 0 = p.P₁ ∧ γ '' I = p.basin p.P₁ ∩ Set.Ici 0) ∧
+    (p.β₃ < p.β₃th →
+      (∀ x ∈ Set.Ici (0 : Fin 2 → ℝ), p.field x = 0 ↔ x = p.P₀ ∨ x = p.P₂) ∧
+        p.IsGloballyAsymptoticallyStableOn {x | 0 ≤ x ∧ 0 < x 1} p.P₂) := by
+  refine ⟨fun h₃ h₁ => ?_, fun h₃ h₁ => ?_, fun h₃ => ?_⟩
+  · have he := (p.equilibria_regime_one h₃ h₁).2
+    refine ⟨fun x hx => he x (hx 1), p.isLocallyAsymptoticallyStable_P₀ h₃, ?_⟩
+    intro z hz x hx hxz
+    obtain ⟨e, heQ, heq, hlim⟩ := limit_eqm hx (hxz ▸ hz)
+    rwa [(he e (heQ 1)).mp heq] at hlim
+  · obtain ⟨ha, hlt, hd, he, -⟩ := p.equilibria_regime_two h₃ h₁
+    exact ⟨fun x hx => he x (hx 1), ha, hlt, p.isLocallyAsymptoticallyStable_P₀ h₃,
+      p.isLocallyAsymptoticallyStable_P₂ hd (ha.trans hlt), (p.jacobian_P₁ hd ha).2.2.1,
+      three_basins h₃ h₁, bistable_geometry h₃ h₁⟩
+  · obtain ⟨-, ha, hd, he, -⟩ := p.equilibria_regime_three h₃
+    refine ⟨fun x hx => he x (hx 1), p.isLocallyAsymptoticallyStable_P₂ hd ha, ?_⟩
+    rintro z ⟨hz, hA⟩ x hx rfl
+    obtain ⟨e, heQ, heq, hlim⟩ := limit_eqm hx hz
+    rcases (he e (heQ 1)).mp heq with rfl | rfl
+    · exact False.elim (not_limit_P₀ h₃ hx hA hlim)
+    · exact hlim
+
+end WantedExt.Biology.CancerGenomics.ConstantInfluxCompetitionWanted
