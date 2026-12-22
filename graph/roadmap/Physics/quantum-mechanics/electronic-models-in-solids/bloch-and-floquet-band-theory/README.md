@@ -12,6 +12,7 @@ Periodic Schrödinger operators and quasiperiodic cell spectra, one-dimensional 
 - [Kronig–Penney dispersion relation and energy band gaps](kronig-penney-dispersion-and-band-gaps.md)
 - [Spectral bands from cell eigenvalues](spectral-bands-from-cell-eigenvalues/README.md)
 - [Finitely many open gaps for a periodic continuum potential](finitely-many-open-gaps-for-a-periodic-continuum-potential.md)
+- [Defect eigenvalues in a gap of a periodic potential](defect-eigenvalues-in-a-gap-of-a-periodic-potential.md)
 
 ## Related topics
 
