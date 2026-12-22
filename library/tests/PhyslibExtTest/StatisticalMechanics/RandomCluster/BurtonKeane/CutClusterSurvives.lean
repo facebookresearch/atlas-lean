@@ -57,7 +57,7 @@ example : removeSite (0 : Site 2) closed2 ≤ removeSite 0 (forceOpenFinset W cl
 
 -- The origin stays isolated when the forced edges avoid it.
 example : ¬ (openSubgraph 2 (removeSite 0 (forceOpenFinset W closed2))).Adj 0 ![1, 0] :=
-  bc9_origin_isolated_of_avoiding W closed2 W_avoid _
+  bc9_origin_isolated_of_avoiding W closed2 _
 
 -- After forcing, `(1,0)` and `(2,0)` share a cut cluster.
 example : cluster 2 (removeSite 0 (forceOpenFinset W closed2)) ![1, 0]

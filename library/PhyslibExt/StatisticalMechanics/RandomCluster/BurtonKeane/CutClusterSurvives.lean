@@ -121,7 +121,7 @@ lemma bc9_cut_survives
 
 lemma bc9_origin_isolated_of_avoiding
     (W : Finset (Sym2 (Site d))) (ω : ConfigSpace (Sym2 (Site d)))
-    (_hW : ∀ e ∈ W, (0 : Site d) ∉ e) (v : Site d) :
+    (v : Site d) :
     ¬ (openSubgraph d (removeSite (0 : Site d) (forceOpenFinset W ω))).Adj 0 v := by
   rw [openSubgraph_adj]
   rintro ⟨_hadj, hopen⟩
