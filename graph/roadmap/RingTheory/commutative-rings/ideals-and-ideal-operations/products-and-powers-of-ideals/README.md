@@ -1,6 +1,8 @@
 # Products and powers of ideals
 
 
+- [Generators of a product of left ideals](generators-of-an-ideal-product.md)
+- [Equality with the product of a principal ideal and an ideal](equality-with-a-principal-ideal-times-an-ideal.md)
 - [Ratliff–Rush closure and powers of an ideal](ratliff-rush-closure-and-ideal-powers/README.md)
 - [Symbolic powers of prime ideals](symbolic-powers-of-prime-ideals/README.md)
 - [Radical of an ideal](radical-of-ideal.md)
