@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/adjacency-operators-and-periodicity-of-digraphs/adj-operator.md"}], "id": "af_e55e8823e65295b933d70e8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.adjOperator"}}]}

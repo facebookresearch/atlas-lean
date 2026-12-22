@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/hermitian-lattices/hermitian-lattice-definitions/class-weight.md"}], "id": "af_af03358accac89cde52d5289", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HermitianLattice.classWeight"}}]}

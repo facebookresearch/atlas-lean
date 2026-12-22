@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/possible-idb.md"}], "id": "af_26aaee33fbe8bc41a447816b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.Datalog.Program.possibleIDB"}}]}

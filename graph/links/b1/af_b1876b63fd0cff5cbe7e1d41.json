@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/merkle-trees/length-auth-path-aux-of-length-eq-two-po.md"}], "id": "af_b1876b63fd0cff5cbe7e1d41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.MerkleTree.length_authPathAux_of_length_eq_two_pow"}}]}

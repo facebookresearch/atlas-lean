@@ -22,12 +22,12 @@ In the first condition, `$p(\phi)=f$` includes equality of the mapped endpoints 
 Statement prerequisites:
 
 - [Functor](../../../CategoryTheory/categories-and-functors/functor.md)
-- [Equivalence of categories](../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md)
+- [Equivalence of categories](../../../CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/equivalence-of-categories.md)
 
 Proof prerequisites:
 
 - [Functor](../../../CategoryTheory/categories-and-functors/functor.md)
-- [Equivalence of categories](../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md)
+- [Equivalence of categories](../../../CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/equivalence-of-categories.md)
 
 ## Sources
 

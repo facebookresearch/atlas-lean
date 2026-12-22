@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/linear-independent-and-saturated-of-dvd.md"}], "id": "af_304940be4ea0d17741014387", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicInt.linearIndependent_and_saturated_of_dvd"}}]}

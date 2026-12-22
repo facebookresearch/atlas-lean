@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/neighbor-joining/side-splits-eq-edge-splits.md"}], "id": "af_22bc8086001757b9a2888a1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.TreeBridge.sideSplits_eq_edgeSplits"}}]}

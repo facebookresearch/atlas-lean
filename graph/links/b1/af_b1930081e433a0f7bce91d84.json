@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/augmentation/is-unit-iff-apply-ne-zero-of-ker-le-jaco.md"}], "id": "af_b1930081e433a0f7bce91d84", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgHom.isUnit_iff_apply_ne_zero_of_ker_le_jacobson"}}]}

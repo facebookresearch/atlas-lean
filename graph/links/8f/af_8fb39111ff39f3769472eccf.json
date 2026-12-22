@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/online-convex-optimization-algorithms/is-ftrlrun.md"}], "id": "af_8fb39111ff39f3769472eccf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.FollowTheRegularizedLeader.IsFTRLRun"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/monotonic/cond-mass-sum.md"}], "id": "af_1d6ec9b3662a942833fd94cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.Monotonic.condMass_sum"}}]}

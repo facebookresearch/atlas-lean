@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/subspace-sections/is-internal-of-separated-covers.md"}], "id": "af_eb9352428a8d0c24235b34c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Submodule.Section.isInternal_of_separated_covers"}}]}

@@ -9,13 +9,13 @@ Two interleaved codewords within column distance $e$ of $W$ differ in at most $2
 ## Depends on
 
 - [Interleaved linear codes](interleaved-linear-code.md)
-- [Reed-Solomon code](../reed-solomon-codes/code.md)
+- [Reed-Solomon code](../polynomial-codes-and-finite-field-roots/reed-solomon-codes/code.md)
 
 ## Proof depends on
 
-- [Berlekamp-Welch decoder](../reed-solomon-codes/decode.md)
-- [Berlekamp-Welch corrects every error of weight at most $\lfloor (n-k)/2 \rfloor$](../reed-solomon-codes/decode-encode-add.md)
-- [Reed-Solomon codes are MDS](../reed-solomon-codes/min-dist-code.md)
+- [Berlekamp-Welch decoder](../polynomial-codes-and-finite-field-roots/reed-solomon-codes/decode.md)
+- [Berlekamp-Welch corrects every error of weight at most $\lfloor (n-k)/2 \rfloor$](../polynomial-codes-and-finite-field-roots/reed-solomon-codes/decode-encode-add.md)
+- [Reed-Solomon codes are MDS](../polynomial-codes-and-finite-field-roots/reed-solomon-codes/min-dist-code.md)
 
 ## Sources
 

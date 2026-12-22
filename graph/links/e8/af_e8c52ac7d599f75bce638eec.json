@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/ring-sheaf-map-operations/localization-map.md"}], "id": "af_e8c52ac7d599f75bce638eec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.RingSheafMapOperations.localizationMap"}}]}

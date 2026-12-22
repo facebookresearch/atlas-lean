@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/tail-encode-mid.md"}], "id": "af_b398db7ea9e2c70d513ddf28", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.tailEncodeMid"}}]}

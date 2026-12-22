@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/is-min-on-saturating-iff.md"}], "id": "af_bc0c1318bbef6a90e0ac22b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.isMinOn_saturating_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/blocking-flows-and-push-relabel/is-valid-labeling-iff.md"}], "id": "af_80cf0531aa57c5c068090397", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PushRelabel.isValidLabeling_iff"}}]}

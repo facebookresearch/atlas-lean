@@ -18,7 +18,7 @@ A **rate-optimal** solution is a maximizer $x^*_r$ of $c^{\mathsf T}x$ over $P$,
 
 ## Remarks
 
-**The source's version.** Klamt, Müller, Regensburger and Zanghellini (2018), Section 2.2.1, after Equation (12): "We note that, given rate- and yield-optimal solutions, … and …, respectively, the inequalities … and … imply …. In biological terms, the substrate uptake in yield-optimal states is never larger than the substrate uptake in rate-optimal states." (formulas elided; stated below): $x^*_r$, $x^*_y$, $c^{\mathsf T}x^*_r \ge c^{\mathsf T}x^*_y > 0$, $Y(x^*_y) \ge Y(x^*_r) > 0$ and $d^{\mathsf T}x^*_r \ge d^{\mathsf T}x^*_y$.
+**The source's version.** Klamt, Müller, Regensburger and Zanghellini (2018), Section 2.2.1, after Equation (12): for a rate-optimal solution $x^*_r$ and a yield-optimal solution $x^*_y$, the inequalities $c^{\mathsf T}x^*_r \ge c^{\mathsf T}x^*_y > 0$ and $Y(x^*_y) \ge Y(x^*_r) > 0$ imply $d^{\mathsf T}x^*_r \ge d^{\mathsf T}x^*_y$; biologically, yield-optimal states never take up more substrate than rate-optimal states.
 
 ## Related topics
 

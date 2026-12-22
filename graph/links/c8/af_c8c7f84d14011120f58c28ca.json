@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/topological-groups/proper-and-properly-discontinuous-group-actions/is-compact-stabilizer.md"}], "id": "af_c8c7f84d14011120f58c28ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProperSMul.isCompact_stabilizer"}}]}

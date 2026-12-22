@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/log-sum-exp-softmax-and-softplus/has-gradient-at-log-sum-exp.md"}], "id": "af_9bd7386d01eacff3072f214e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.hasGradientAt_logSumExp"}}]}

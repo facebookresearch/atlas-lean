@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/ac-3-algorithm/mem-ac3-of-is-solution.md"}], "id": "af_749fe1c374459f84bacebb11", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ArcConsistency.mem_ac3_of_isSolution"}}]}

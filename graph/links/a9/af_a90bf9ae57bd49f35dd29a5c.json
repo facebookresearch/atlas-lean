@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/next-row-eq.md"}], "id": "af_a90bf9ae57bd49f35dd29a5c", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.NeedlemanWunsch.nextRow_eq"}}]}

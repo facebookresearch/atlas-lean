@@ -22,5 +22,6 @@
 - [The order of orthogonal projections is inclusion of their ranges](order-of-orthogonal-projections-by-range-inclusion.md)
 - [Projection onto the complementary orthogonal summand](projection-onto-the-complementary-summand.md)
 - [Even and odd projections in $L^2(\mathbb{R})$](even-and-odd-projections-on-the-real-line.md)
+- [Sharp decay for alternating projections onto two parity subspaces](sharp-decay-for-two-parity-projections.md)
 - [Orthogonal projection onto the line of a unit vector](orthogonal-projection-onto-a-unit-vector-line.md)
 - [Orthogonal projection onto constants on the circle](projection-onto-constants-on-the-circle.md)
