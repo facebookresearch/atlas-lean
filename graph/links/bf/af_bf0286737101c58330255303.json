@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/no-early-exercise-of-american-calls/call-payoff.md"}], "id": "af_bf0286737101c58330255303", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.BinomialOptimalStopping.callPayoff"}}]}

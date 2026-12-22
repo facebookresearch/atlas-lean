@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/rural-hospitals-theorem/partner-order-with-single-last.md"}], "id": "af_ed6d673ead718e79ed4a12a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RuralHospitals.partnerOrder_withSingleLast"}}]}

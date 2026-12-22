@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/beatty-chromatic-nim/loses-iff-integer-pair.md"}], "id": "af_c3c474cb4c1a9ca6e4edb731", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ChromaticNim.loses_iff_integer_pair"}}]}

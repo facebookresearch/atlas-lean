@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/upper-envelope/best-response-iff-touches.md"}], "id": "af_c7b5f26296a682988fffb3fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.UpperEnvelope.bestResponse_iff_touches"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/covariance-propagation-and-lipschitz-error-bound/taylor-first-order-bound.md"}], "id": "af_ae9218ea5f8097f1847ea401", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Statistics.UncertaintyPropagation.taylor_first_order_bound"}}]}

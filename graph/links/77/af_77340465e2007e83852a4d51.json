@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/financial-accounting/dupont-decomposition/asset-turnover.md"}], "id": "af_77340465e2007e83852a4d51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Accounting.DuPontInputs.assetTurnover"}}]}

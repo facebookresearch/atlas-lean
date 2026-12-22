@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/singly-linked-list/search-eq-none-iff.md"}], "id": "af_60517723930cb8eac4d8dbc6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SinglyLinkedList.search_eq_none_iff"}}]}

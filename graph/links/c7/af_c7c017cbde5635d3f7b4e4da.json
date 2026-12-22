@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/exists-cyclotomic-dvr-of-maximal-ideal-e.md"}], "id": "af_c7c017cbde5635d3f7b4e4da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDiscreteValuationRing.exists_cyclotomic_dvr_of_maximalIdeal_eq_span_prime"}}]}

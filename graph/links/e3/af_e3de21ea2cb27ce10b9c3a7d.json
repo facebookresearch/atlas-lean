@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/bridges-from-the-statement-vocabulary-to-the-can/ap-revenue-at-eq-integral.md"}], "id": "af_e3de21ea2cb27ce10b9c3a7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SharpOptCrosswalk.apRevenueAt_eq_integral"}}]}

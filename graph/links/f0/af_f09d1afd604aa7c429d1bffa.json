@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/rational-hodge-structures/complexified-subspace.md"}], "id": "af_f09d1afd604aa7c429d1bffa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.RationalHodgeStructures.complexifiedSubspace"}}]}

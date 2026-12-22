@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/adaptive-event-count/success-count.md"}], "id": "af_dd6eec253682d8b63c6b35f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.AdaptiveCount.successCount"}}]}

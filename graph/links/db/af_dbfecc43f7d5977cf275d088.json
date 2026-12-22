@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/ld-based-haplotype-blocks/is-haplotype-block.md"}], "id": "af_dbfecc43f7d5977cf275d088", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.PopulationGenetics.GabrielHaplotypeBlocks.IsHaplotypeBlock"}}]}

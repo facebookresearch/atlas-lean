@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/idempotent-monads-and-modalities/eilenberg-moore-algebras-of-an-idempotent-monad/fixed-point-algebra.md"}], "id": "af_430cf263027f9161efe65754", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.fixedPointAlgebra"}}]}

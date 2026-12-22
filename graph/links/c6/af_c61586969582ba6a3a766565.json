@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/inaccessible-entropy-and-universal-one-way-hashing/shoup-xor-masking-composition.md"}], "id": "af_c61586969582ba6a3a766565", "object": [{"location": {"declaration": "Cslib.Crypto.ShoupComposition.shoupComposition"}}]}

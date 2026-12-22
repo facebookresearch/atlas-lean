@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/ideal-transformer/net-port-power-adapter-eq-zero.md"}], "id": "af_af9ddf67de57567f05fac3d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.IdealTransformerPort.netPortPower_adapter_eq_zero"}}]}

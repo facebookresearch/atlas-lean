@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/mod-quotient/mod-quotient-homology-zero-iso.md"}], "id": "af_e3fbedb3d04eab8da00618dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.modQuotientHomologyZeroIso"}}]}

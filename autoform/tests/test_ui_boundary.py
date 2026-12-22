@@ -1,7 +1,7 @@
 """Contract modules never import the display code.
 
 autoform_cli/ui/__init__.py states the rule this test enforces. Every command
-except render, site check, dashboard and check loads no display code; check
+except render and check loads no display code; check
 loads the renderer for its publication warnings, so a broken UI module can
 still stop it. Inside ui/, modules import one another in no cycle, counting
 imports in a function body or under TYPE_CHECKING.
@@ -18,9 +18,7 @@ _ENTRY = "autoform_cli/__main__.py"
 #: The functions in _ENTRY that may import ui/: the (module, names) one may import, or None for any.
 _HANDLERS: dict[str, tuple[str, tuple[str, ...]] | None] = {
     "_check": (f"{_UI}.render", ("publication_issues",)),
-    "_dashboard": None,
     "_render": None,
-    "_site_check": None,
 }
 #: A string naming a ui/ module (importlib.import_module, also relatively; __import__; `-m`), or an
 #: object in one ("autoform_cli.ui.render:render_site", as pkgutil.resolve_name reads it), or one
@@ -87,7 +85,7 @@ def test_contract_modules_never_import_the_ui(repo_root: Path) -> None:
             taken = f" ({', '.join(names)})" if names else ""
             found.append(f"{where}:{line}: {module}{taken}" + (f" in {holder}" if holder else ""))
     assert not found, (
-        f"autoform_cli/ must not import {_UI}, so that commands other than render, site check, dashboard and check"
+        f"autoform_cli/ must not import {_UI}, so that commands other than render and check"
         f" load no display code; only {_ENTRY} may, inside {', '.join(_HANDLERS)} (_check for publication_issues"
         " alone):\n" + "\n".join(found)
     )

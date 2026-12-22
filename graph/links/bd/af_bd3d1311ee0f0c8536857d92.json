@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/polygons-and-triangulations/is-reflex-vertex.md"}], "id": "af_bd3d1311ee0f0c8536857d92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.MonotonePolygons.IsReflexVertex"}}]}

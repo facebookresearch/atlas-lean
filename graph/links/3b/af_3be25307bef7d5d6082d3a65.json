@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/ordered-inorder.md"}], "id": "af_3be25307bef7d5d6082d3a65", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.ordered_inorder"}}]}

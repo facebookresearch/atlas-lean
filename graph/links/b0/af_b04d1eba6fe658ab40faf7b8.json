@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-function-evaluation/left-level-unit.md"}], "id": "af_b04d1eba6fe658ab40faf7b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumFunctionEvaluation.leftLevelUnit"}}]}

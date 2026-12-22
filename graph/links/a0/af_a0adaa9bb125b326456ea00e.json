@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/network-control-and-stability/antithetic-integral-feedback/stoich-matrix.md"}], "id": "af_a0adaa9bb125b326456ea00e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.Biophysics.AntitheticIntegralFeedbackWanted.OpenLoop.stoichMatrix"}}]}

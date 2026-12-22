@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/invariant-theory/invariant-localization/exists-not-mem-dvd-of-forall-smul-not-me.md"}], "id": "af_b6228c683722b89ce790bdce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.exists_notMem_dvd_of_forall_smul_notMem"}}]}
