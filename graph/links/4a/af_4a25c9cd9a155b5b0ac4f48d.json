@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/safe-walks-in-metagenomic-assembly/read-law.md"}], "id": "af_4a25c9cd9a155b5b0ac4f48d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.HaplotypeAssemblyCoverage.readLaw"}}]}

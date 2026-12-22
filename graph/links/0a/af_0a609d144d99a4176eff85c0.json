@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/propositional-dynamic-logic/propositional-dynamic-logic-pdl/sat-iff-satisfies-to-model.md"}], "id": "af_0a609d144d99a4176eff85c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PDL.sat_iff_satisfies_toModel"}}]}

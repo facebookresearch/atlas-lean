@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/variances-and-covariances/covariance-matrices/pos-semidef-covariance-matrix.md"}], "id": "af_3c8726387cf7d636888983ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.posSemidef_covariance_matrix"}}]}

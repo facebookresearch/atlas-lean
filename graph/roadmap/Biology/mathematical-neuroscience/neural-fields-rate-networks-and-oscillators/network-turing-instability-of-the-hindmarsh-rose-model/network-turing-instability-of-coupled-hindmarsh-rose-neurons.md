@@ -28,7 +28,7 @@ holds at $\Lambda=\Lambda_k$. Write $a_2+a_3=b_1\Lambda^2+b_2\Lambda+b_3$ and $a
 
 ## Proof depends on
 
-- [Routh–Hurwitz criterion for cubic polynomials](../../../../Analysis/control-theory/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
+- [Routh–Hurwitz criterion for cubic polynomials](../../../../Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/metric-embeddings/doubling-hilbert-euclidean-embedding/conjecture.md"}], "id": "af_017ceb848d27b26d93dd1f88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.DoublingHilbertEuclideanEmbeddingWanted.conjecture"}}]}

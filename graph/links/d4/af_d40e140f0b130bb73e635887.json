@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/edge-equivalence/to-ho-iso-inv.md"}], "id": "af_d40e140f0b130bb73e635887", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Edge.InvStruct.toHoIso_inv"}}]}

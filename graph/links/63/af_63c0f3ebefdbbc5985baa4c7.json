@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/complete-combustion-and-the-adiabatic-flame-temp/species.md"}], "id": "af_63c0f3ebefdbbc5985baa4c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionPorts.Species"}}]}

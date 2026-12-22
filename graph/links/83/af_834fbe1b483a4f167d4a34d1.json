@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/form-class-group-proof/mk-eq-mk-iff.md"}], "id": "af_834fbe1b483a4f167d4a34d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryQuadraticForm.FormClass.mk_eq_mk_iff"}}]}

@@ -9,7 +9,7 @@ Let $k$ be an algebraically closed field and $m,n$ positive integers. Write $f=\
 
 - [Field](../../../rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../polynomial-ring.md)
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 - [Sylvester matrix of two polynomials](sylvester-matrix-of-two-polynomials.md)
 - [Resultant as a Sylvester determinant](resultant-as-a-sylvester-determinant.md)
 

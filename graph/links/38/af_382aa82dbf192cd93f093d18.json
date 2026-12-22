@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/neutral-drift-of-population-genetic-values/standardize.md"}], "id": "af_382aa82dbf192cd93f093d18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.GeneticValueDrift.standardize"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/normal-modal-logics/derivable-output.md"}], "id": "af_fab4d5a418c659faf5e32043", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.InputOutput.derivableOutput"}}]}

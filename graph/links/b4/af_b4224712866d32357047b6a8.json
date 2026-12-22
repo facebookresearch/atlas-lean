@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/markov-chain-sampling-of-rna-plane-trees/mixing-time.md"}], "id": "af_b4224712866d32357047b6a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.RnaGibbsRelaxationWanted.mixingTime"}}]}

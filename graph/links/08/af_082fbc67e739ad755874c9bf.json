@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/filtered-vector-spaces/hodge-number-eq-sum.md"}], "id": "af_082fbc67e739ad755874c9bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DecreasingFiltration.hodgeNumber_eq_sum"}}]}

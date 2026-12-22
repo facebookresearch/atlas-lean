@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/mixed-models-and-correction-for-confounding/bolt-lmm-mixed-model-association/log-lik-le-log-lik-gls.md"}], "id": "af_909d8bcb1429fef6f84a44b6", "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.BOLTLMM.Model.logLik_le_logLik_gls"}}]}

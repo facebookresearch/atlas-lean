@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/geometry-of-banach-spaces/forest-segment-spaces/norm-coordinate-le.md"}], "id": "af_e6750e7fb671ec0392324329", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ForestSegmentSpace.SegmentVector.norm_coordinate_le"}}]}

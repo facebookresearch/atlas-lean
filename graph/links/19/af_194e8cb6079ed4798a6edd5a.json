@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/triple-comonad/is-equivalence-comonad-comparison.md"}], "id": "af_194e8cb6079ed4798a6edd5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.Triple.isEquivalence_comonadComparison"}}]}

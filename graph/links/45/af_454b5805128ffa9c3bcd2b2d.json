@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/hodge-tate-action-c-mul-t.md"}], "id": "af_454b5805128ffa9c3bcd2b2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicComplex.hodgeTateAction_C_mul_T"}}]}

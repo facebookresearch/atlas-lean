@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/bilinear-groups-and-pairing-based-assumptions/eq-one-of-forall-e-eq-one-right.md"}], "id": "af_0492ff27f8d02d502e13da11", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BilinearGroupData.eq_one_of_forall_e_eq_one_right"}}]}

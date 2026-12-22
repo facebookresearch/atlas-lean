@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/subobjects-and-subfunctors/union-pushout/union-pushout-iso-naturality.md"}], "id": "af_58144cd9675b4cb900cffcd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Subfunctor.unionPushoutIso_naturality"}}]}

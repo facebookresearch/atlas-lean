@@ -22,7 +22,7 @@ Two local facts justify performing this calculation on the distance level. First
 ## Proof depends on
 
 - [Local inversion at a nonsingular differential](../../../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md)
-- [Taylor remainder in one real variable](../../../../../Analysis/real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
+- [Taylor remainder in one real variable](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
 
 ## Sources
 

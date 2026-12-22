@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/linear-shallow-water-waves/shallow-water-wave-speed.md"}], "id": "af_fc7089dd808bab46cf75a14b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.shallow_water_wave_speed"}}]}

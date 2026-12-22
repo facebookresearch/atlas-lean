@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/local-global-facts-about-the-rationals/absolute-value-is-nontrivial.md"}], "id": "af_e9d494366b07e24ebf51f2ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.Place.absoluteValue_isNontrivial"}}]}

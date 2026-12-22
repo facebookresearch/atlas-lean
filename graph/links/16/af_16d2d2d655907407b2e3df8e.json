@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sensitivity-specificity-and-predictive-values/ppv-one-one-one.md"}], "id": "af_16d2d2d655907407b2e3df8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Diagnostics.BinaryObservation.ppv_one_one_one"}}]}

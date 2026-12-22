@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/rabin-karp-algorithm/rabin-karp-matches-ret-eq-naive-matches.md"}], "id": "af_14c90dcd44c28940b7e5579b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.rabinKarpMatches_ret_eq_naiveMatches"}}]}
