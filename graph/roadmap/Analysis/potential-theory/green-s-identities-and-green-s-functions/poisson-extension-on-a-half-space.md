@@ -12,7 +12,7 @@ Then $u$ is harmonic in $H$. As $t\downarrow0$, the functions $x'\mapsto u(x',t)
 
 - [Green's function and Poisson kernel of a half-space](green-and-poisson-kernels-of-a-half-space.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
+- [Surface measure on the boundary](../../../Biology/biophysics/active-matter-and-continuum-mechanics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
 - [Bounded functions](../../partial-differential-equations/singularity-formation-for-the-euler-equations/is-bounded-fun.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Compact space](../../../Topology/topological-spaces/compact-space.md)
