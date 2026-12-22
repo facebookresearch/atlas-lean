@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogenies-of-elliptic-curves/coordinate-ring-eval-mk-y.md"}], "id": "af_20d7a549b5d7f6bfd8342865", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.coordinateRingEval_mk_Y"}}]}

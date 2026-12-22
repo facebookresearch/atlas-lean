@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/origin-relabeling-through-policy-and-scan-evalua/mirror-finish-list-sort.md"}], "id": "af_27bba825ab8272f5c9322532", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mirrorFinishListSort"}}]}

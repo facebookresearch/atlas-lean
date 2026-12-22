@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/simplicial-homotopy-limits/kan-path-model.md"}], "id": "af_3d91b2ee02a8940f29a8897c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SimplicialHomotopyLimits.KanPathModel"}}]}

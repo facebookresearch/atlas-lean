@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/hecke-characters/adele-fin.md"}], "id": "af_1ff51f733561684c5624135f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicLevel.adeleFin"}}]}

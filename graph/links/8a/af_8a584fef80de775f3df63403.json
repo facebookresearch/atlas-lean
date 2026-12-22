@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/finite-support/has-finite-support-iff-exists-rectangle.md"}], "id": "af_8a584fef80de775f3df63403", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.LocallyFinite.hasFiniteSupport_iff_exists_rectangle"}}]}

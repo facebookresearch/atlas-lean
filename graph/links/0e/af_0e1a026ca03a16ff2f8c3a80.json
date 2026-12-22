@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/relative-cyclic-gluing/gluing-degree-interior-z.md"}], "id": "af_0e1a026ca03a16ff2f8c3a80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.RelativeCyclicGluing.gluingDegree_interiorZ"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/boundary-class/boundary-pair-top-chain-iso.md"}], "id": "af_0745df1a29e90af2da7471f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SSet.stdSimplex.boundaryPairTopChainIso"}}]}

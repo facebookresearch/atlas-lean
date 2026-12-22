@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/gtr-identifiability-and-estimation/log-det-estimation-of-the-gtr-rate-matrix/log-generator.md"}], "id": "af_96219ceb3352c6c4a28d0c71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.GTRLogDetRecovery.logGenerator"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/routing-protocols/asynchronous-distributed-iterations/update-times.md"}], "id": "af_ea748abf1c52d7319c2729f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.TotallyAsynchronousIteration.UpdateTimes"}}]}

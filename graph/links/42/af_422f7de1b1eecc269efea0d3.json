@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/completion/completion-embedding-apply-to-completion.md"}], "id": "af_422f7de1b1eecc269efea0d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.HaarL2.completionEmbedding_apply_toCompletion"}}]}

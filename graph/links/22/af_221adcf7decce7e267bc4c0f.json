@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/hierarchy-theorems-and-barriers/time-hierarchy-theorem/decides-within.md"}], "id": "af_221adcf7decce7e267bc4c0f", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.DecidesWithin"}}]}

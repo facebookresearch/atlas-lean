@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/mg1-embedded-departure-chain.md"}], "id": "af_54cd58900860916ccb8ccfea", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Queueing.mg1_embedded_departure_chain"}}]}

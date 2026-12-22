@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/jordan-separation-conditional/jsc-unit-square-loop-inside-odd.md"}], "id": "af_e3b1e536c20561b08565b8f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.jsc_unitSquareLoop_inside_odd"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/translates-restart-iff.md"}], "id": "af_c2ca1f0455633e7918bc359d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Coding.FrameLengthDiscipline.translates_restart_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/formal-differential-equations-and-cole-hopf-series/the-formal-cole-hopf-transformation/cole-hopf-residual.md"}], "id": "af_b56a53c43bf3b3b696e9d05d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.coleHopf_residual"}}]}

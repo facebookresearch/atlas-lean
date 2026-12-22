@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/invariant-subspaces-and-orbits/orbit-subspace/orbit-subspace-eq-span-image.md"}], "id": "af_eda1f824ec0dfbdc31971593", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.orbitSubspace_eq_span_image"}}]}

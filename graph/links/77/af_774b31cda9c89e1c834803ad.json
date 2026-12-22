@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/ech-cochains-of-ordered-affine-covers/preimage-i-inf-fin.md"}], "id": "af_774b31cda9c89e1c834803ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.OrderedAffineCover.preimage_iInf_fin"}}]}

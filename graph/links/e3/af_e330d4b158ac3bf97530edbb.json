@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/segment-tree/segment-tree-queries-visit-logarithmically-many-nodes.md"}], "id": "af_e330d4b158ac3bf97530edbb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SegmentTree.query_visits_logarithmically"}}]}

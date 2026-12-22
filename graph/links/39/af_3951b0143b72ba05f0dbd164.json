@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/databases-and-concurrency/k-anonymity/kanonymity-instance.md"}], "id": "af_3951b0143b72ba05f0dbd164", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KAnonymity.KAnonymityInstance"}}]}

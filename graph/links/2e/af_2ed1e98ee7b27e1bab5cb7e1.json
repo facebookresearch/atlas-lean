@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/optimistic-optimization/number-of-expanded-nodes.md"}], "id": "af_2ed1e98ee7b27e1bab5cb7e1", "object": [{"location": {"declaration": "Cslib.MachineLearning.OptimisticOptimization.IsExplorationTreeAfter.ncard_expandedNodes"}}]}

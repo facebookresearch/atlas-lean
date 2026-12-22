@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-02/encode-nat-inj.md"}], "id": "af_b745f68d404b17f1d87f621a", "object": [{"location": {"declaration": "Cslib.Complexity.SatVerifier.encodeNat_inj"}}]}

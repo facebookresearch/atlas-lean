@@ -1,4 +1,4 @@
-# Statement of Erdős Problem 1112 for gaps in $(2, 3)$ and triple sums
+# Statement of Erdős Problem 1112 for gaps in $[2, 3]$ and triple sums
 
 The threshold
 $r_3(2, 3)$ exists: there is a natural number $r$ such that for every strictly increasing

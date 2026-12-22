@@ -8,3 +8,6 @@ The joint embedding and joint homomorphism properties of hereditary classes give
 - [Joint homomorphism for hereditary graph classes is undecidable](joint-homomorphism-for-hereditary-graph-classes.md)
 - [Joint embedding for 3-dimensional permutation classes is undecidable](joint-embedding-for-3-dimensional-permutation.md)
 - [Joint embedding for universal Horn sentences is undecidable](joint-embedding-for-universal-horn-sentences-is.md)
+- [Wheel graph](wheel-graph.md)
+- [Augmenting a graph with five-rim wheels](wheel-augmentation.md)
+- [Proper homomorphic images of the five-rim wheel contain a four-clique](w5-proper-images-contain-k4.md)
