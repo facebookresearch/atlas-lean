@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/potential-outcomes-and-causal-identification/integral-indicator-div-eq.md"}], "id": "af_f66e9e6a28a39f8ef1b4cda6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.integral_indicator_div_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/analytical-calibration-and-inverse-prediction/has-deriv-at-inverse-prediction-gradient.md"}], "id": "af_811563cf09e0da3ae0149072", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Calibration.hasDerivAt_inversePredictionGradient"}}]}

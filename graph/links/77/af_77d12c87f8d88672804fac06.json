@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/distribution-of-fitness-effects/tendsto-dfe-sfs-add-dirac-at-bot.md"}], "id": "af_77d12c87f8d88672804fac06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.GammaLethalDFE.tendsto_dfeSFS_add_dirac_atBot"}}]}

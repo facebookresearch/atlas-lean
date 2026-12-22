@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/polynomial-approximation-and-interpolation/bspline/b-local-support.md"}], "id": "af_fa6184c054f19120a5a60ae2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Interpolation.BSpline.B_local_support"}}]}

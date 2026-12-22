@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/vector-identities-and-inequalities/best-approx-of-inner-map-map-eq-smul.md"}], "id": "af_469c68fef467edce8caa2072", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.best_approx_of_inner_map_map_eq_smul"}}]}

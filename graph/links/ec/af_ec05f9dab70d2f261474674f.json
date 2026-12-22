@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/cram-r-s-theorem/exists-empirical-mean-measure-vec-le-of.md"}], "id": "af_ec05f9dab70d2f261474674f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CramerLDPUpperBound.exists_empiricalMeanMeasureVec_le_of_isCompact"}}]}

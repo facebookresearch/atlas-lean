@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/fixed-point-theory/labelled-fixed-point-error/coordinates.md"}], "id": "af_ffb0cca13f1c0d06e958e3ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LabelledFixedPointError.coordinates"}}]}

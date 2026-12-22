@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/snake-lemma-functor/map-exact-functor-2.md"}], "id": "af_28f0c241715f16370d72e2f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.SnakeInput.mapExactFunctor_δ"}}]}

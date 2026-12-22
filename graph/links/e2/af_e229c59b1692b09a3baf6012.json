@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/exists-small-prime-large-order.md"}], "id": "af_e229c59b1692b09a3baf6012", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.exists_small_prime_large_order"}}]}

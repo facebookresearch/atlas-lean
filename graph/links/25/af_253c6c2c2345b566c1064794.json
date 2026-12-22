@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/min-entropy-leakage/leakage-det-uniform.md"}], "id": "af_253c6c2c2345b566c1064794", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.QuantitativeInformationFlow.leakage_det_uniform"}}]}

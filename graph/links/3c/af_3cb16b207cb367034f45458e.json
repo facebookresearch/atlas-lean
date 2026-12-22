@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/submodular-maximization-and-oracle-complexity/of-has-sum.md"}], "id": "af_3cb16b207cb367034f45458e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SetFunction.IsSupermodularOn.of_hasSum"}}]}

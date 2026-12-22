@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/subobjects-and-subfunctors/union-pushout/union-pushout-iso-legs.md"}], "id": "af_1b48db1b351eb805d56bb33f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Subfunctor.unionPushoutIso_legs"}}]}

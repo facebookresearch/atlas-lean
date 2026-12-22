@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exact/cokernel-desc-iso-of-exact-of-epi.md"}], "id": "af_369b5ef5f5a43aab64a4d047", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.cokernelDescIsoOfExactOfEpi"}}]}

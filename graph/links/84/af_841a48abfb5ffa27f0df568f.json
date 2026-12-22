@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/lorentzian-inequalities-and-angles/lorentz-form-le.md"}], "id": "af_841a48abfb5ffa27f0df568f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.IsFutureTimelike.lorentzForm_le"}}]}

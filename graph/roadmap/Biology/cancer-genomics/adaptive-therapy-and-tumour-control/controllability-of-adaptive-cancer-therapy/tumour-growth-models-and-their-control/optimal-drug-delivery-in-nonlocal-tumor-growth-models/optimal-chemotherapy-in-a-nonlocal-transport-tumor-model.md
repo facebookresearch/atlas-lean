@@ -30,9 +30,9 @@ $$I^*(t)=\max\Bigl\{0,\ \min\Bigl\{M_{tol},\ -\frac{1}{2\beta}\int_{\mathbb{R}^N
 
 ## Remarks
 
-Bouhamidi, El Harraki and Melouani state Theorem 3.1 "for $I \in L^\infty(\mathbb{R}^N)$ fixed"; its estimates (9) and (10) take the norms $\|I\|_{L^2(0,T)}$ and $\|I\|_{L^\infty(0,T)}$ of the infusion rate, a function of $t$. They prove the non-negativity "For $I \in U_{ad}$ fixed" (Lemma 3.1).
+Bouhamidi, El Harraki and Melouani state Theorem 3.1 for a fixed $I \in L^\infty(\mathbb{R}^N)$; its estimates (9) and (10) take the norms $\|I\|_{L^2(0,T)}$ and $\|I\|_{L^\infty(0,T)}$ of the infusion rate, a function of $t$. They prove the non-negativity for a fixed $I \in U_{ad}$ (Lemma 3.1).
 
-Their assumptions (A4) and (A7) read "There exists $g \in L^2(\mathbb{R}^N) \cap L^\infty(\mathbb{R}^N)$ such that: $\forall (t,x) \in [0,T]\times\mathbb{R}^N$, $|\Gamma(I(t)),d(t,x))| \le g(x)(1 + |I(t)| + |d(t,x)|)$" and "There exists $h \in L^1(\mathbb{R}^N) \cap L^\infty(\mathbb{R}^N)$ such that: $\forall (t,x) \in [0,T]\times\mathbb{R}^N$, $|F(p(t,x)) - C(d(t,x),p(t,x))| \le h(x)(1 + |p(t,x)|)$" (Section 2), and the hypotheses above state them as written, along the solution $(p,d)$. Read as conditions on $\Gamma$, $F$ and $C$ for all values of their arguments, they force $\Gamma = 0$ and $F(p) = C(d,p)$ for all $d, p$; see the Expansion.
+Their assumptions (A4) and (A7) (Section 2): some $g \in L^2(\mathbb{R}^N) \cap L^\infty(\mathbb{R}^N)$ satisfies, for all $(t,x) \in [0,T]\times\mathbb{R}^N$, $|\Gamma(I(t)),d(t,x))| \le g(x)(1 + |I(t)| + |d(t,x)|)$; and some $h \in L^1(\mathbb{R}^N) \cap L^\infty(\mathbb{R}^N)$ satisfies, for all $(t,x) \in [0,T]\times\mathbb{R}^N$, $|F(p(t,x)) - C(d(t,x),p(t,x))| \le h(x)(1 + |p(t,x)|)$. The hypotheses above state them as written, along the solution $(p,d)$. Read as conditions on $\Gamma$, $F$ and $C$ for all values of their arguments, they force $\Gamma = 0$ and $F(p) = C(d,p)$ for all $d, p$; see the Expansion.
 
 ## Expansion
 

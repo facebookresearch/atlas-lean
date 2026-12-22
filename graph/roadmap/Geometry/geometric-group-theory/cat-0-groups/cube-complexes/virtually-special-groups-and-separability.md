@@ -10,22 +10,24 @@ Every virtually special group $G$ is linear over $\mathbb{Z}$, residually finite
 
 ## Expansion
 
-Decompose the proof into modular steps:
-
-1. **Linearity of right-angled Artin groups over $\mathbb{Z}$**: embedding every finite-graph RAAG $A_\Gamma$ as a finite-index subgroup of a right-angled Coxeter group (Davis–Januszkiewicz, 2000) and via its Tits representation into $\mathrm{GL}_m(\mathbb{Z})$ (Hsu–Wise, 1999); induced representations transfer linearity from $G_0 \hookrightarrow A_\Gamma$ to $G$.
-2. **Canonical completion and virtual retracts (Haglund–Wise, Sections 6–7, Theorem 7.3)**: for any local isometry $Y \to X$ from a compact cube complex into a compact special cube complex, canonical completion constructs a finite cover $\widehat{X} \to X$ containing $Y$ as a cubical retract, proving $H = \pi_1(Y)$ is a virtual retract of $G_0$ and hence separable in $G_0$ and $G$ (Corollary 7.9).
-3. **RAAGs are RFRS (Agol 2008)**: constructing the residual rational-solvable tower for $A_\Gamma$, which passes to subgroups $G_0 \hookrightarrow A_\Gamma$ and yields virtual RFRS for $G$.
+1. **Integral linearity.** Realize each finite-graph right-angled Artin group as a finite-index subgroup of a right-angled Coxeter group using Davis–Januszkiewicz, obtain a faithful integral representation via the Tits representation as in Hsu–Wise, and induce the resulting representation of $G_0$ to $G$. Account for the residual-finiteness and virtual torsion-freeness consequences.
+2. **Canonical completion, virtual retraction, and separability.** For a local isometry from a compact cube complex into a compact special cube complex, construct the finite cover in which the domain embeds as a cubical retract. Account for the finite C-special cover with simplicial $1$-skeleton, the virtual retraction for convex-cocompact subgroups there, and the passage from virtual retraction to separability in the relevant finite-index subgroup and in $G$. In the hyperbolic case, account for the passage from quasiconvexity to the cubical hypothesis and the return to $G$ (Haglund–Wise, Sections 6–7, Theorem 7.3, Corollary 7.4, Lemma 7.5, and Corollary 7.9).
+3. **Virtual RFRS and virtual fibering.** The [RFRS definition](rfrs-group.md) specifies the tower, and the [normal-core criterion](rfrs-criterion-without-normality.md) reduces the construction to a tower without a normality requirement. Construct the reflection-cover tower in Agol's Theorem 2.2 and justify the finite-index passage to right-angled Artin groups in Corollary 2.3, which asserts virtual RFRS rather than RFRS of the entire group. Justify inheritance by subgroups, apply it to the intersection of $G_0$ with a finite-index RFRS subgroup of the ambient right-angled Artin group, and pass to virtual RFRS of $G$. Account separately for the virtual-fibering application, retaining the infinite-fundamental-group hypothesis and passing to an orientable cover when needed.
 
 ## Depends on
+
 
 - [Local isometries of special cube complexes into RAAG Salvetti complexes](haglund-wise-special-embedding-into-raags.md)
 - [Haglund–Wise special cube complexes](haglund-wise-special-cube-complex.md)
 - [Index of a subgroup](../../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md)
+- [Residually finite rationally solvable groups](rfrs-group.md)
 
 ## Proof depends on
 
+
 - [Local isometries of special cube complexes into RAAG Salvetti complexes](haglund-wise-special-embedding-into-raags.md)
 - [Basic algebraic and algorithmic properties of CAT(0) groups](../cat-0-geometry-and-flat-torus/cat0-group-basic-properties.md)
+- [RFRS criterion without normality](rfrs-criterion-without-normality.md)
 
 ## Sources
 

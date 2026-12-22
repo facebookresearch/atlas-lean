@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/linearization-of-has-fderiv-at.md"}], "id": "af_bf86b1f8ede74710ed4a6f1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.GEE.linearization_of_hasFDerivAt"}}]}

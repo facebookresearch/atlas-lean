@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/selection-bias/diff-in-group-means.md"}], "id": "af_d8c633acf46bfcd0dcfbfca2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.diffInGroupMeans"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/likelihood-and-parsimony/cas9-lineage-tracing-phylogeny-reconstruction/is-mrca.md"}], "id": "af_5ab3d2513492ea70d213fa9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.GreedyPerfectPhylogenyWanted.IsMrca"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/homotopy-and-derived-categories/twisted-complexes-and-closures-of-dg-categories/dgkaroubi/dg-hom-equiv.md"}], "id": "af_0ab4b6437f3c1f50e96e0c3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGKaroubi.dgHomEquiv"}}]}

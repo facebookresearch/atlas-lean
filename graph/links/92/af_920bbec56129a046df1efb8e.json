@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/kaplan-meier-estimator/km-tail.md"}], "id": "af_920bbec56129a046df1efb8e", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.KaplanMeier.CensoredData.kmTail"}}]}

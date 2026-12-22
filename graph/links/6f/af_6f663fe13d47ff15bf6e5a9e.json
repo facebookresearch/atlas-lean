@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/double-tree-approximation-for-metric-tsp/tour-cost.md"}], "id": "af_6f663fe13d47ff15bf6e5a9e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MetricTSP.tourCost"}}]}

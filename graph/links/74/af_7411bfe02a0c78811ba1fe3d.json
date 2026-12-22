@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/hat-mem-p1-space.md"}], "id": "af_7411bfe02a0c78811ba1fe3d", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.FiniteElement1D.hat_mem_p1Space"}}]}
