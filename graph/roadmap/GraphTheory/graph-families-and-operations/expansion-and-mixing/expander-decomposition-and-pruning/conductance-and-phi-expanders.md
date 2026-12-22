@@ -6,14 +6,11 @@ $$
 \Phi_G(S) = \frac{\delta_G(S)}{\min\{\mathrm{vol}_G(S), \mathrm{vol}_G(V \setminus S)\}},
 $$
 
-and the conductance $\Phi_G$ of $G$ is the minimum of $\Phi_G(S)$ over all such cuts, with $\Phi_G = 1$ when there is none (for instance when $|V| = 1$ or $G$ has no edges). Cuts with a side of volume $0$, such as an isolated vertex against the rest, are excluded, as their conductance would be $0/0$. For $\varphi \in (0, 1]$, the graph $G$ is a *$\varphi$-expander* if $\Phi_G \ge \varphi$.
+and the conductance $\Phi_G$ of $G$ is the minimum of $\Phi_G(S)$ over all such cuts, with $\Phi_G = 1$ when there is none (for instance when $|V| = 1$ or $G$ has no edges). Cuts with a side of volume $0$, such as an isolated vertex against the rest, are excluded, as their conductance would be $0/0$. For $\varphi \in (0, 1]$, the graph $G$ is a *$\varphi$-expander* (`FiniteMultigraph.IsExpander`) if $\Phi_G \ge \varphi$.
 
-For $S \subseteq V$, $G[S]$ is the induced subgraph, and $G\{S\}$ is obtained from $G[S]$ by attaching $\deg_G(v) - \deg_{G[S]}(v)$ self-loops at every $v \in S$, so that $\deg_{G\{S\}}(v) = \deg_G(v)$. Its degrees and conductance are compared with those of $G$ and $G[S]$ in [Cut conductance and degree-preserving induced subgraphs](cut-conductance-and-degree-preserving-in.md). A set $A \subseteq V$ is *nearly $\varphi$-expanding in $G$* if $\delta_G(T) \ge \varphi \cdot \mathrm{vol}_G(T)$ for every $T \subseteq A$ with $\mathrm{vol}_G(T) \le \mathrm{vol}_G(A)/2$ (cut edges leaving $A$ count).
+For $S \subseteq V$, $G[S]$ is the induced subgraph, and $G\{S\}$ (`FiniteMultigraph.degreePreservingInduce`) is obtained from $G[S]$ by attaching $\deg_G(v) - \deg_{G[S]}(v)$ self-loops at every $v \in S$, so that $\deg_{G\{S\}}(v) = \deg_G(v)$. Its degrees and conductance are compared with those of $G$ and $G[S]$ in [Cut conductance and degree-preserving induced subgraphs](cut-conductance-and-degree-preserving-in.md).
 
-## Depends on
-
-- [Volume of a vertex set](../../../algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/conductance-and-cheeger-s-inequality/volume.md)
-- [Weighted degree](../../../algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/conductance-and-cheeger-s-inequality/weighted-degree.md)
+For $\varphi \in (0, 1]$, a set $A \subseteq V$ is *nearly $\varphi$-expanding in $G$* (`FiniteMultigraph.IsNearlyExpanding`) if $\delta_G(T) \ge \varphi \cdot \mathrm{vol}_G(T)$ for every $T \subseteq A$ with $\mathrm{vol}_G(T) \le \mathrm{vol}_G(A)/2$ (cut edges leaving $A$ count).
 
 ## Sources
 

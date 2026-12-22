@@ -4,6 +4,8 @@ Finite-state machines that communicate through unbounded FIFO channels, in peer-
 
 - [Synchronizability of communicating machines](synchronizability-of-communicating-machines.md)
 - [Lossy channel systems](lossy-channel-systems.md)
+- [FIFO automata and their traces](fifo-automata.md)
+- [The message reception problem for FIFO automata is undecidable](message-reception-problem-for-fifo-automata-is-undecidable.md)
 - [Synchronizability of communicating finite-state machines is undecidable](synchronizability-is-undecidable.md)
 - [Almost-sure reachability in probabilistic lossy channel systems is undecidable](almost-sure-reachability-in-probabilistic-lossy.md)
 - [Boundedness of two identical communicating finite-state machines is undecidable](boundedness-of-two-identical-communicating.md)

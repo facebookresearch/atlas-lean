@@ -8,9 +8,15 @@ If the logarithmic image of a complete Reinhardt domain $U\subseteq\mathbb C^n$ 
 - [Logarithmic convexity of a complete Reinhardt domain](logarithmic-image.md)
 - [Domain of holomorphy in complex coordinate space](domain-of-holomorphy.md)
 
+## Proof depends on
+
+- [Weighted modulus representation of complete Reinhardt domains](weighted-modulus-representation.md)
+- [Convergence of the rounded monomial series](rounded-monomial-series-convergence.md)
+
 ## Expansion
 
-Supply the proof of Proposition 2.6.4(i) ⇒ (ii). The route to holomorphic convexity is posed as an exercise in §2.6, Exercises 2.6.17, 2.6.19 and 2.6.20, p. 102; Cartan–Thullen (Theorem 2.6.3, pp. 100–101) gives the domain-of-holomorphy conclusion for proper domains. The whole space is covered separately on p. 100.
+
+The weighted modulus representation and the rounded monomial series cover Exercises 2.6.17 and 2.6.19 (§2.6, p. 102). It remains to show that the holomorphic hull of each compact subset is relatively compact in the domain, as requested in Exercise 2.6.20 (p. 102). Cartan–Thullen (Theorem 2.6.3, pp. 100–101) then gives the domain-of-holomorphy conclusion for proper domains; the whole space is covered separately on p. 100.
 
 ## Sources
 

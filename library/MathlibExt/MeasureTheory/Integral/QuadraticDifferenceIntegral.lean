@@ -67,7 +67,7 @@ For real $p$, put $K_p(x,y)=(x^2-y^2)/(x^2+y^2)^p$ away from the origin and set
 $K_p(0,0)=0$. This function on the real plane is continuous if and only if $p<1$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
-Exercise 11.9, p. 98. -/
+Exercise 11.9, p. 98 (not read; unverified). -/
 theorem continuous_quadratic_difference_ratio_iff (p : ℝ) : Continuous (K p) ↔ p < 1 := by
   refine ⟨?_, continuous_kernel⟩
   intro hc
@@ -90,7 +90,7 @@ at the origin, is Lebesgue integrable. Its iterated Bochner interval integral fr
 each variable has the same value in either order.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
-Exercise 11.9, p. 98. -/
+Exercise 11.9, p. 98 (not read; unverified). -/
 theorem quadratic_difference_log_sine_integral_swap :
     let F := fun z : ℝ × ℝ ↦ K (3 / 4) z * log (4 + sin z.1)
     IntegrableOn F (Icc (0 : ℝ) 1 ×ˢ Icc 0 1) (volume.prod volume) ∧

@@ -53,19 +53,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+Membership in NP, `directedTwoCommodityIntegralFlowCommonTerminals_mem_NP`, is proved in
+`CSLibExt.Complexity.NPComplete.DirectedTwoCommodityIntegralFlowCommonTerminalsMemNP`.
 -/
-
-open DirectedTwoCommodityIntegralFlow
-  (DirectedTwoCommodityIntegralFlowInstance arcs capacity CommodityFlow)
-
-/-- **DIRECTED TWO-COMMODITY INTEGRAL FLOW with `s₁ = s₂`, `t₁ = t₂` and commodity-restricted arcs
-belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial
-time. -/
-public theorem_wanted directedTwoCommodityIntegralFlowCommonTerminals_mem_NP :
-    directedTwoCommodityIntegralFlowCommonTerminalsDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to DIRECTED TWO-COMMODITY INTEGRAL FLOW with `s₁ = s₂`, `t₁ = t₂` and
 commodity-restricted arcs.** The reduction is polynomial-time and preserves the decision on every

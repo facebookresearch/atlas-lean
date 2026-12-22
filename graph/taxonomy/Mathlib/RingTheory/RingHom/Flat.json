@@ -1,1 +1,1 @@
-{"module": "Mathlib/RingTheory/RingHom/Flat", "title": "Locality and base change of flatness", "to": "RingTheory/modules/flatness-and-faithfully-flat-descent"}
+{"module": "Mathlib/RingTheory/RingHom/Flat", "title": "Flatness of a ring map follows from flatness of its local maps at all target primes", "to": "RingTheory/modules/flatness-and-faithfully-flat-descent"}

@@ -389,8 +389,9 @@ def arcEqRaw (k q : List Bool) : Bool :=
   decide (decodeNat (firstFrame q) = decodeNat (firstFrame k)) &&
     decide (decodeNat (afterFrame q) = decodeNat (afterFrame k))
 
--- `(a, b)` is an arc of the raw arc list `E`.
-private def arcRaw (E a b : List Bool) : Bool := anyF arcEqRaw (delimit a ++ b) E
+/-- Test for a pair in a list of pairs of naturals, comparing decoded endpoint values.
+The arguments are the raw list and the two binary payloads, respectively. -/
+def arcRaw (E a b : List Bool) : Bool := anyF arcEqRaw (delimit a ++ b) E
 
 -- An arc `e`, read on `delimit (delimit N ++ E) ++ e`.
 private def arcOkRaw (c e : List Bool) : Bool :=
@@ -465,7 +466,8 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem arcRaw_eq {Er : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Er = some E)
+/-- On a decodable list, `arcRaw` checks membership of the pair of decoded naturals. -/
+theorem arcRaw_eq {Er : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Er = some E)
     (a b : List Bool) : arcRaw Er a b = E.contains (decodeNat a, decodeNat b) := by
   rw [arcRaw, ← List.any_beq', anyF_decode hE]
   intro q e hq
@@ -609,7 +611,8 @@ private theorem verify_of_decode_none_right {w : List Bool}
 
 /-! ### The verifier is polynomial-time -/
 
-private theorem polyArcRaw {e a b : List Bool → List Bool} (he : IsPolyTime e)
+/-- Checking for a pair takes polynomial time given polynomial-time inputs. -/
+theorem polyArcRaw {e a b : List Bool → List Bool} (he : IsPolyTime e)
     (ha : IsPolyTime a) (hb : IsPolyTime b) : IsPolyTime fun s => arcRaw (e s) (a s) (b s) := by
   have hF := polyFirstFrame
   have hA := polyAfterFrame

@@ -115,10 +115,6 @@ noncomputable def obsFailMeasure (P : Measure (ℝ × Bool)) : Measure ℝ :=
 observed-data law it is `{s | P(X ≥ s) ≠ 0}`. -/
 def atRiskSet (P : Measure (ℝ × Bool)) : Set ℝ := {s | obsAtRisk P s ≠ 0}
 
-/-- The at-risk mass is antitone in `s`, hence measurable. -/
-theorem measurable_obsAtRisk (P : Measure (ℝ × Bool)) : Measurable (obsAtRisk P) :=
-  Antitone.measurable fun _ _ h => measure_mono (prod_mono (Ici_subset_Ici.2 h) subset_rfl)
-
 /-- The at-risk set is a down-set. -/
 theorem atRiskSet_downward {P : Measure (ℝ × Bool)} {s s' : ℝ} (hs : s ∈ atRiskSet P)
     (hs' : s' ≤ s) : s' ∈ atRiskSet P :=
@@ -180,7 +176,9 @@ theorem hazardMeasure_restrict_Iic_eq_peterson [IsFiniteMeasure F] [IsFiniteMeas
   rw [hazardMeasure, restrict_withDensity measurableSet_Iic, obsFailMeasure_censoredObsLaw,
     restrict_withDensity measurableSet_Iic,
     ← withDensity_mul _ (f := fun t => G (Ici t)) (g := fun s => (obsAtRisk P s)⁻¹)
-      (measurable_measure_Ici G) (measurable_obsAtRisk P).inv]
+      (measurable_measure_Ici G)
+      (Antitone.measurable fun _ _ h =>
+        measure_mono (prod_mono (Ici_subset_Ici.2 h) subset_rfl)).inv]
   refine withDensity_congr_ae ((ae_restrict_iff' measurableSet_Iic).2
     (Eventually.of_forall fun s hs => ?_))
   have hpos : obsAtRisk P s ≠ 0 := atRiskSet_downward hh hs

@@ -18,6 +18,9 @@ Let $P$ be a prime ideal of a Boolean ring $B$: it is proper, and $xy\in P$ impl
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../domain.md)
 - [Idempotents in a monoid with zero and left cancellation away from zero](idempotents-under-cancellation.md)
 - [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/maximal-ideal-field.md)
+- [An ideal is prime if and only if its quotient ring is an integral domain](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal-iff-quotient-domain.md)
+- [Two-element commutative rings with identity are isomorphic to Z/2Z](two-element-ring-is-z-mod-2.md)
+- [Prime moduli characterize integer residue fields and domains](../integral-domains-and-fields-of-fractions/integer-residue-fields-and-domains.md)
 
 ## Expansion
 
@@ -26,3 +29,4 @@ The argument in Altman–Kleiman (2.19) uses that a quotient by a prime ideal is
 ## Sources
 
 - Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), version of 1 September 2013, p. 9: the result is posed as an exercise in (2.19) and proved in the published solution on p. 165. See also (1.2), p. 1, (2.9), p. 8, and (2.17), p. 9.
+- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), version of 1 September 2013 (PDF SHA-256 `d3273e492ae9f1fd26d05c54755e20cd5b2707975a3857be3ab31ae11a8376fc`), (1.1)–(1.2), p. 1; Corollary (2.9), p. 8; Corollary (2.17), p. 9.

@@ -22,3 +22,4 @@ Constraints on sequences of variables defined by context-free grammars, automata
 - [An exact Boolean-status MDD for SEQUENCE](exact-sequence-mdd.md)
 - [MDD intersection and support pruning](mdd-intersection-support-pruning.md)
 - [Fixed-parameter MDD consistency for SEQUENCE](sequence-mdd-consistency-fpt.md)
+- [Row differencing turns consecutive signed blocks into an incidence matrix](veinott-wagner-row-differencing.md)

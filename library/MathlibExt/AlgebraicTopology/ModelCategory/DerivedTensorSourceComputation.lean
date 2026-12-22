@@ -17,8 +17,9 @@ public import MathlibExt.AlgebraicTopology.ModelCategory.DerivedTensorSourceUnit
 /-!
 # Computation of the derived associator and unitors
 
-In a monoidal model category with tensor criteria and functorial cofibrant replacement `Q`,
-the maps `qX ⊗ qY` define comparisons from the derived tensor to the projected tensor at
+Let `C` be a model category with a monoidal structure and `TensorCriteria C`. Fix a functorial
+cofibrant replacement `Q`.
+The maps `qX ⊗ qY` define comparisons from the derived tensor to the projected tensor at
 arbitrary objects. Cofibrancy of both objects is sufficient for these comparisons to be
 isomorphisms.
 

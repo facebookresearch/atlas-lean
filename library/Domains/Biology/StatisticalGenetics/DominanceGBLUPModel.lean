@@ -319,7 +319,7 @@ $0$.
 Source: derived here, for the dominance GBLUP model (1) of G. P. Ramstein, S. J. Larsson,
 J. P. Cook et al., "Dominance effects and functional enrichments improve prediction of agronomic
 traits in hybrid maize", Genetics 215(1) (2020), 215–230,
-https://doi.org/10.1534/genetics.120.303025; in its PubMed Central copy, PMC7198274, Materials
+https://doi.org/10.1534/genetics.120.303025 (not read; unverified); Materials
 and Methods, "Genomic models", which states the model in its kernel form. -/
 theorem map_eq_map_markerModel {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
     {P : Measure Ω} [IsProbabilityMeasure P] {P' : Measure Ω'} [IsProbabilityMeasure P']

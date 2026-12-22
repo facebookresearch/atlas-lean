@@ -117,10 +117,10 @@ $S_q=\prod_k\sinh(\beta\varepsilon_{q,k}/2)$, regarded as complex scalars.
 
 For $N=n+1\ge1$ and real $\beta,J,h$, define the thermal matrix $\mathcal T=e^{-\beta H}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), (280)–(284), p. 66; (287), p. 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def spinThermalOperator (n : ℕ) (β J h : ℝ) : Operator (n + 1) :=
   NormedSpace.exp (-(β : ℂ) • spinHamiltonian n J h)
 
@@ -187,10 +187,10 @@ $S_q=\prod_k\sinh(\beta\varepsilon_{q,k}/2)$, regarded as complex scalars.
 For $N=n+1\ge1$ and real $\beta,J,h$, define the original-spin partition function
 $Z=\operatorname{tr}e^{-\beta H}$, valued in $\mathbb C$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), (280)–(284), p. 66; (287), p. 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def spinPartitionFunction (n : ℕ) (β J h : ℝ) : ℂ :=
   Matrix.trace (spinThermalOperator n β J h)
 

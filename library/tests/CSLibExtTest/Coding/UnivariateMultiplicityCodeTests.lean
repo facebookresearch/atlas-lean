@@ -82,7 +82,7 @@ example : (Module.finrank (ZMod 2)
 
 example : 1 - (3 : ℝ) / (2 * 2) ≤
     (hammingDist (encode points 3 2 square) (encode points 3 2 0) : ℝ) / 2 := by
-  apply le_relative_hammingDist_encode (by decide) (by decide) (by decide) (by decide) (by decide)
+  apply le_relative_hammingDist_encode (by decide) (by decide) (by decide) (by decide)
   intro h
   have h₂ := congrArg (fun f : degreeLT (ZMod 5) 3 ↦ (f : (ZMod 5)[X]).coeff 2) h
   simp [square, coeff_X_pow] at h₂

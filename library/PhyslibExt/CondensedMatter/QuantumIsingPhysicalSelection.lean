@@ -118,11 +118,11 @@ or on the parity of $N$ is imposed.
 
 For every configuration $\sigma$, define its occupation count $|\sigma|=\sum_k\sigma_k$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (27)–(33), pp. 10–11; (62)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 def occupationCount (config : ZMod N → Bool) : ℕ :=
   ∑ k : ZMod N, if config k then 1 else 0
 
@@ -183,11 +183,11 @@ or on the parity of $N$ is imposed.
 
 Define the physical-configuration predicate by $(m_q+|\sigma|)\bmod2=q$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (27)–(33), pp. 10–11; (62)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 def physicalConfiguration (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) : Prop :=
   (negativeFixedCount (N := N) J h odd + occupationCount config) % 2 =
     if odd then 1 else 0
@@ -318,11 +318,11 @@ or on the parity of $N$ is imposed.
 
 Define $D_q=\#\{\sigma\in\{0,1\}^N:(m_q+|\sigma|)\bmod2=q\}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (27)–(33), pp. 10–11; (62)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def physicalConfigurationCount (J h : ℝ) (odd : Bool) : ℕ := by
   classical
   exact (Finset.univ.filter fun config : ZMod N → Bool =>

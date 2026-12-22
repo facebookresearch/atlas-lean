@@ -46,8 +46,8 @@ private theorem test_law_root_branch_right_leaf {p : ℝ} (hp0 : 0 ≤ p) (hp1 :
 event at the left-child address, with the root mass. -/
 private theorem test_law_shiftLeft_preimage_root_branch {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     law p hp0 hp1 (shiftLeft ⁻¹' branchAt []) = ENNReal.ofReal p := by
-  have hinv := law_shift_preimage hp0 hp1 [false] (measurableSet_branchAt [])
-  unfold shiftLeft
-  unfold shiftLeft at hinv
-  rw [hinv, branchAt_eq_cylinder, law_cylinder hp0 hp1, cylinder_mass_singleton]
+  change law p hp0 hp1 (shift [false] ⁻¹' branchAt []) = ENNReal.ofReal p
+  rw [← MeasureTheory.Measure.map_apply (measurable_shift [false]) (measurableSet_branchAt []),
+    map_shift_law hp0 hp1 [false], branchAt_eq_cylinder, law_cylinder hp0 hp1,
+    cylinder_mass_singleton]
   simp

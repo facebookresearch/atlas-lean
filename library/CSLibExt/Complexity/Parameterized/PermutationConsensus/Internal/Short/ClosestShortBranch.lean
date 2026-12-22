@@ -104,7 +104,7 @@ lemma within_iff_local {x y : Perm (Fin n)} {d : ℕ} :
       ∀ m ∈ ms, ∀ i ∈ m.span, ∃ j ∈ disagreement x y, Close (3 * d) i j := by
   constructor
   · rintro ⟨ms, hlen, hact, hlegal⟩
-    refine ⟨retain ms (disagreement x y), (retain_length_le ..).trans hlen,
+    refine ⟨retain ms (disagreement x y), (List.length_filter_le ..).trans hlen,
       repair_with_retain hact (fun _ _ => rfl), fun m hm => hlegal m (mem_retain.mp hm).1, ?_⟩
     intro m hm i hi
     obtain ⟨j, hj, hclose⟩ := retained_span_close hm hi
@@ -118,7 +118,7 @@ lemma violation_has_near_disagreement {x c y : Perm (Fin n)} {d : ℕ}
   by_contra h
   obtain ⟨ms, hlen, hact, hlegal⟩ := hcy
   apply hxy
-  refine ⟨retain ms (disagreement x y), (retain_length_le ..).trans hlen,
+  refine ⟨retain ms (disagreement x y), (List.length_filter_le ..).trans hlen,
     repair_with_retain hact ?_, fun m hm => hlegal m (mem_retain.mp hm).1⟩
   rintro i ⟨j, hj, hclose⟩
   by_contra hne

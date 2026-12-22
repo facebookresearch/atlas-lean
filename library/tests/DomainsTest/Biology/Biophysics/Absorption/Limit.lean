@@ -29,6 +29,5 @@ example : Filter.Tendsto
     (fun t => (1:ℝ) * 10 * 2 * (Real.exp (-1 * t) - Real.exp (-2 * t)) / (2 - 1))
     Filter.atTop (𝓝 0) :=
   central_amount_tendsto (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
 
 end MathlibExtTest.Biology.Biophysics.Absorption.Limit

@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/transitive-sets-and-von-neumann-ordinals/zf-ordinal-not-member-of-itself.md"}], "id": "af_e936f7b555b6b0a6df8f5efc", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/transitive-sets-and-von-neumann-ordinals/zf-ordinal-not-member-of-itself.md"}], "id": "af_e936f7b555b6b0a6df8f5efc", "object": [{"location": {"declaration": "Cslib.Logic.FOL.zfTheory_provable_ordinal_not_mem_self"}}]}

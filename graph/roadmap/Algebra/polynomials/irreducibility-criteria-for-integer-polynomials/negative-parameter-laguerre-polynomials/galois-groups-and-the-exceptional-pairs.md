@@ -26,14 +26,22 @@ In this permutation action, $G_{n,r}=A_n$ for $(n,r)\in E$ and $G_{n,r}=S_n$ for
 
 ## Proof depends on
 
+
 - [Irreducibility of the negative-parameter Laguerre family over the rationals](irreducibility-over-the-rationals.md), used at the start of §5.
 - [Separability of irreducibles in characteristic zero](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/irreducibles-in-characteristic-zero.md), for the distinct roots in characteristic zero.
 - [Sign of a permutation of a finite set](../../../../GroupTheory/permutation-groups/symmetric-groups/sign-of-a-permutation/sign-of-a-permutation.md), for the distinction between even and odd permutations.
 - The authors use the Newton-index and discriminant criteria recalled in Lemmas 2.3–2.4 (v1, p. 4), Schur’s discriminant formula as recalled on p. 2, and the finite group computations and remaining cases in §5.
+- [Finite degree ranges for the Laguerre Galois computation](finite-galois-degree-ranges.md)
+- [A Laguerre Newton polygon edge of slope one over a prime](laguerre-newton-slope-one-over-p.md)
+- [Nonsquare products in a short progression of odd integers](odd-progression-nonsquare-products.md)
 
 ## Expansion
 
-Use §5 of arXiv v1 for the finite cases and the alternating-group containment and discriminant tests outside them.
+For $23\le r\le60$, the finite ranges $B_r$ are defined separately. The finite computation in §5 must identify the group for every $n\in B_r$: $A_n$ for all 17 pairs in $E$ and $S_n$ for the other pairs in these ranges.
+
+For $n\notin B_r$, let $C_r$ consist of the positive integers $n<8+5r/3$ for which no prime satisfies $(n+r)/2<p<n-2$. Account for containment outside $C_r$ using Lemma 2.4(i)–(ii). For $n\in C_r\setminus B_r$, verify the existence of a prime with $n/2<p<n-2$ and $r<p$. Use the slope $1/p$ to show that $p$ divides the Newton index, the least common multiple of the reduced slope denominators over all primes, and account for the application of Hajir’s criterion in Lemma 2.3 to deduce containment of $A_n$.
+
+To distinguish $A_n$ from $S_n$ outside $B_r$, account for Schur’s discriminant product and the square-discriminant criterion in Lemma 2.4(iii). In §5 the discriminant is negative for $n\equiv2,3\pmod4$. In the remaining cases of opposite parity of $n$ and $r$, account for the prime argument when $n>3(r-1)/2$ and the direct finite checks at or below that bound. In the remaining cases of matching parity, account for the bounded prime check through $n=1089$ using Lemma 3.9, and for the squarefree factors and deletion counts in Tables 1–2 above that cutoff. The short-progression nonsquare lemma supplies the final contradiction once two distinct terms with the same squarefree part have been located.
 
 ## Sources
 

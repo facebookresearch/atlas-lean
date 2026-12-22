@@ -152,7 +152,7 @@ lemma bc74_fiber_count_of_fiberForest (ω : ConfigSpace (Sym2 (Site d))) (L R : 
         flc2_forest_internal_le_leaves G hacyc hmin
     _ ≤ boxSV_boundaryCard d R :=
         flc2_leaf_card_le_boundary G R (Subtype.val : (↑S : Type) → Site d) hlammap
-          (bc69_subtypeVal_injOn _)
+          Subtype.val_injective.injOn
 
 lemma bc74_sublatticeForest_of_fiberForests (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ)
     (h : ∀ c : Fin d → Fin (2 * L + 1), bc74_FiberForest ω L R c) :
