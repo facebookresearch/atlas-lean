@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/thompson-s-construction/one-aut.md"}], "id": "af_5dff35d19c302165f6d344ca", "object": [{"location": {"declaration": "Cslib.Automata.Thompson.oneAut"}}]}

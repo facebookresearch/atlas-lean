@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/confounded-exponential-family-glms/proj-coef.md"}], "id": "af_2d1163bd11e8948bddccc205", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.ConfoundedGLM.projCoef"}}]}

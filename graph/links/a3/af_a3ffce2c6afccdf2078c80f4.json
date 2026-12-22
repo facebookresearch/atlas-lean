@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/completeness-other-classes/semialgebraic-motion-planning/exp-sum-le-two-pow-size.md"}], "id": "af_a3ffce2c6afccdf2078c80f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SemialgebraicInstance.expSum_le_two_pow_size"}}]}

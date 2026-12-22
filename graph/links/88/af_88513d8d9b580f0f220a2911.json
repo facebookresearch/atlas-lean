@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/variance-counts-blackwell-mac-queen.md"}], "id": "af_88513d8d9b580f0f220a2911", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.variance_counts_blackwellMacQueen"}}]}

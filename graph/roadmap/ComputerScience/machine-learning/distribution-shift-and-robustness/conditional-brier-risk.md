@@ -1,6 +1,6 @@
 # Reading conditional Brier risk through least squares
 
-Start from the [Pythagorean identity for the conditional mean](../../../Probability/foundations/conditional-expectation-as-the-best-predictor/integral-sq-sub-eq-integral-sq-sub-cond.md). It is an identity for **integrated** loss. This worked example derives a different quantity: the expected loss conditional on the information available when the forecast is issued.
+Start from the [Pythagorean identity for the conditional mean](../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation-as-the-best-predictor/integral-sq-sub-eq-integral-sq-sub-cond.md). It is an identity for **integrated** loss. This worked example derives a different quantity: the expected loss conditional on the information available when the forecast is issued.
 
 ## The source result
 
@@ -28,12 +28,12 @@ In a stratum with event probability $1/4$, reporting $1/2$ rather than $1/4$ add
 
 ## Depends on
 
-- [Conditional expectation given a sigma-field](../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Conditional expectation given a sigma-field](../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 
-- [Conditional expectation given a sigma-field](../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
-- [Pythagorean identity for the conditional mean](../../../Probability/foundations/conditional-expectation-as-the-best-predictor/integral-sq-sub-eq-integral-sq-sub-cond.md) (the integrated starting point, not a proof of the conditional identity).
+- [Conditional expectation given a sigma-field](../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Pythagorean identity for the conditional mean](../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation-as-the-best-predictor/integral-sq-sub-eq-integral-sq-sub-cond.md) (the integrated starting point, not a proof of the conditional identity).
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/random-graphs-exponential-families-and-block-mod/ergm-log-lik-eq-log-ergm-prob.md"}], "id": "af_b55f7637346a37558073766c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Networks.ergmLogLik_eq_log_ergmProb"}}]}

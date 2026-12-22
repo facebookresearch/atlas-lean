@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/csp-semantic-models/mem-csp-flooded-traces-iff.md"}], "id": "af_8dc8f9b2a0984b7fd14454e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.mem_csp_flooded_traces_iff"}}]}

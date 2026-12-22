@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exact/exists-exact-of-iso.md"}], "id": "af_3162c086d21bbb01247bf5b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.exists_exact_of_iso"}}]}

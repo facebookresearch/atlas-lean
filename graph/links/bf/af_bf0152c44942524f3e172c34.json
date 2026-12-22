@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/online-list-labeling/relabeling-cost.md"}], "id": "af_bf0152c44942524f3e172c34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OnlineListLabeling.relabelingCost"}}]}

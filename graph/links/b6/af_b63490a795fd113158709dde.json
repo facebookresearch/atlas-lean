@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/semidefinite-rounding-for-two-variable-csps/sign-assignment.md"}], "id": "af_b63490a795fd113158709dde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MaxTwoSat.Relaxation.signAssignment"}}]}

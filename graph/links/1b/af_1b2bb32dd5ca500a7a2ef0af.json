@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/denominators-of-rational-polynomials/polynomial-denominator-nat-cast-mul.md"}], "id": "af_1b2bb32dd5ca500a7a2ef0af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.polynomialDenominator_natCast_mul"}}]}

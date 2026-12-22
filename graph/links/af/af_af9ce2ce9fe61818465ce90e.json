@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/critical-path-scheduling-statements-sch-001-prov/makespan-exists.md"}], "id": "af_af9ce2ce9fe61818465ce90e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Scheduling.CriticalPath.makespan_exists"}}]}

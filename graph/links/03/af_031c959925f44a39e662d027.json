@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/coalescing-brownian-paths/total-mean-of-edge-mean.md"}], "id": "af_031c959925f44a39e662d027", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.CoalescingBrownian.Drivers.total_mean_of_edge_mean"}}]}

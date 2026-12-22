@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/congestion-control/is-bounded-feasible-iff.md"}], "id": "af_726b10bd939a4d6ef8c1abbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.RateNetwork.isBounded_feasible_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/golden-rule-of-capital-accumulation/deriv-eq-break-even-of-is-local-max.md"}], "id": "af_555d557a3c390724c5a6046d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.SolowGoldenRule.deriv_eq_breakEven_of_isLocalMax"}}]}

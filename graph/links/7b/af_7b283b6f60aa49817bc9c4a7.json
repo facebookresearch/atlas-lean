@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-annihilators/nsmul-eq-zero-of-right.md"}], "id": "af_7b283b6f60aa49817bc9c4a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.nsmul_eq_zero_of_right"}}]}

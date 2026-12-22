@@ -4,7 +4,7 @@ Consider a diploid quantitative trait determined additively by $n$ loci with no 
 
 $$\mathbb{E}[p_\ell] = \bar p_\ell, \qquad \operatorname{Var}(p_\ell) = F_{ST}\, \bar p_\ell (1 - \bar p_\ell)$$
 
-for a common $F_{ST} \in [0, 1)$ (the same drift acts on every locus, whatever its effect on the trait). Assume Hardy–Weinberg and linkage equilibrium within populations. Let $V_B$ be the variance among populations of the population mean trait value and $V_W$ the expected additive genetic variance within a population, and put
+for a common $F_{ST} \in \mathbb{R}$ (the same drift acts on every locus, whatever its effect on the trait). Assume Hardy–Weinberg and linkage equilibrium within populations. Let $V_B$ be the variance among populations of the population mean trait value and $V_W$ the expected additive genetic variance within a population, and put
 
 $$A = \sum_\ell 4a_\ell^2\, \bar p_\ell(1 - \bar p_\ell).$$
 
