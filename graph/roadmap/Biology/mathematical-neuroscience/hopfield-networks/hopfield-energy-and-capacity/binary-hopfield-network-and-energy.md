@@ -26,9 +26,9 @@ with $\theta = 0$, which is symmetric ($W = W^\top$) with zero self-couplings. W
 
 ## Depends on
 
-- [Local Field](../../../../ComputerScience/not-yet-classified/hopfield/local-field.md)
-- [Step](../../../../ComputerScience/not-yet-classified/hopfield/step.md)
-- [Energy](../../../../ComputerScience/not-yet-classified/hopfield/energy.md)
+- [Local Field](../../../../ComputerScience/machine-learning/neural-networks/hopfield/local-field.md)
+- [Step](../../../../ComputerScience/machine-learning/neural-networks/hopfield/step.md)
+- [Energy](../../../../ComputerScience/machine-learning/neural-networks/hopfield/energy.md)
 
 ## Proof depends on
 

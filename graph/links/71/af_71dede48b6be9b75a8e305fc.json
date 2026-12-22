@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/lattice-of-stable-matchings/men-join-symm-eq-or.md"}], "id": "af_71dede48b6be9b75a8e305fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.StableMatchingLattice.menJoin_symm_eq_or"}}]}

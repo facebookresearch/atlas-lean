@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/nonlinear-controllability-and-stabilisation/rashevskii-chow.md"}], "id": "af_cbeea0567b54e864a650e771", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.NonlinearControlWanted.rashevskii_chow"}}]}

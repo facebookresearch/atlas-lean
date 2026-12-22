@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/backward-rate-affine.md"}], "id": "af_fad8243bc6d56b6cc1913145", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.AncestralHazards.backwardRate_affine"}}]}

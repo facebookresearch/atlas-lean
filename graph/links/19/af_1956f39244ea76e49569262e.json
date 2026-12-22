@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/frame-step-start.md"}], "id": "af_1956f39244ea76e49569262e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Coding.FixedLengthCRCFrames.frame_step_start"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/nilpotent/exists-dpow-eq-zero.md"}], "id": "af_72687af477df7d89af6371b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DividedPowers.IsPDNilpotent.exists_dpow_eq_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/synthetic-differential-geometry/differential-forms-and-de-rham-theory/pairwise-neighbour-simplices/lift.md"}], "id": "af_591bee106b524f76f9dbcedc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PairwiseNeighbour.lift"}}]}

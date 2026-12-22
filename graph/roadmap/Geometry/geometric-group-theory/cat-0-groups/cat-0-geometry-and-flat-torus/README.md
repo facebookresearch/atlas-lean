@@ -1,6 +1,6 @@
 # CAT(0) geometry, fixed-point theorems, and the Flat Torus theorem
 
-Metric convexity and the CN inequality in $\mathrm{CAT}(0)$ spaces, the Bruhat–Tits circumcenter lemma, the Cartan fixed-point theorem, $\mathrm{CAT}(0)$ groups and their fundamental properties, the Flat Torus theorem, and restrictions on solvable and nilpotent subgroups of $\mathrm{CAT}(0)$ groups.
+The pages cover metric convexity, circumcentres, fixed points and flat tori in the study of groups acting on CAT(0) spaces.
 
 - [Metric convexity, uniqueness of geodesics, and CN inequality in CAT(0) spaces](cat-0-comparison-and-metric-convexity.md)
 - [Bruhat–Tits circumcenter lemma](bruhat-tits-circumcenter-lemma.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/stock-level-arc-balance.md"}], "id": "af_b6dbb3692d14e68918944e0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.ArcNetwork.stock_level_arc_balance"}}]}

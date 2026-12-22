@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/probabilistic-analysis-tools/las-vegas-and-monte-carlo-algorithms.md"}], "id": "af_62463cf9c15665c4420e459e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RandomizedConversion.LasVegasOn"}}]}

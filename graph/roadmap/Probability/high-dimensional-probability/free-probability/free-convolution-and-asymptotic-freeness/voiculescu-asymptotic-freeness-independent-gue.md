@@ -13,7 +13,7 @@ where $s_1, \dots, s_m$ are standard semicircular elements such that $\{s_1\}, \
 ## Depends on
 
 - [Free independence](../is-freely-independent.md)
-- [Wigner's semicircle law](../../wigner-s-semicircle-law/wigner-semicircle.md)
+- [Wigner's semicircle law](../../random-matrices/wigner-s-semicircle-law/wigner-semicircle.md)
 - [The free central limit theorem](../free-central-limit.md)
 - [$C^*$-probability space](c-star-probability-space-and-analytic-r-transform.md)
 - [Spectral distribution of a self-adjoint element](spectral-distribution-of-a-self-adjoint-element.md)
@@ -21,9 +21,9 @@ where $s_1, \dots, s_m$ are standard semicircular elements such that $\{s_1\}, \
 ## Proof depends on
 
 - [Free independence](../is-freely-independent.md)
-- [Wigner's semicircle law](../../wigner-s-semicircle-law/wigner-semicircle.md)
+- [Wigner's semicircle law](../../random-matrices/wigner-s-semicircle-law/wigner-semicircle.md)
 - [The free cumulants of the semicircle law](../free-cumulant-semicircle.md)
-- [Concentration of linear spectral statistics](../../wigner-s-semicircle-law/concentration-trace-lipschitz.md)
+- [Concentration of linear spectral statistics](../../random-matrices/wigner-s-semicircle-law/concentration-trace-lipschitz.md)
 - [$C^*$-probability space](c-star-probability-space-and-analytic-r-transform.md)
 - [Spectral distribution of a self-adjoint element](spectral-distribution-of-a-self-adjoint-element.md)
 

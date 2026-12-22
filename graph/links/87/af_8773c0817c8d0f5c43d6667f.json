@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/convolution-on-p/norm-shift-lp.md"}], "id": "af_8773c0817c8d0f5c43d6667f", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.IntConvolution.norm_shiftLp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/difference-equations-in-sequences/right-shift-action-of-list.md"}], "id": "af_f96b20daf60a7b2d2559d9cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MonoidSequences.rightShiftAction_ofList"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md"}], "id": "af_905ae4af6ab8646763f15c32", "extensions": {"org.atlas-wiki": {"counterpart": [{"mathlib": "Module.finrank", "relation": "variant", "needs": [{"mathlib": "Module.finrank_eq_card_basis"}, {"mathlib": "Module.finBasis"}]}]}}}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/cancer-cell-fraction-estimation/two-point-rate-volume-invariant.md"}], "id": "af_2b9d71eaf5c7a18e18be9249", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ClonalGrowthRate.twoPointRate_volume_invariant"}}]}

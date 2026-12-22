@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/global-behaviour-of-the-sir-model/final-size-root-unique.md"}], "id": "af_c3be74e7d2403763b69b6d66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SIR.final_size_root_unique"}}]}

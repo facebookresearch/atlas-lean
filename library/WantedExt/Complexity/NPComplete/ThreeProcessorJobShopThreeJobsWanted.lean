@@ -1,0 +1,69 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# THREE-PROCESSOR JOB-SHOP SCHEDULING with three jobs (J3|n=3|Cmax) is NP-complete
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [SS18] JOB-SHOP SCHEDULING (the
+parent problem);
+Yu. N. Sotskov and N. V. Shakhlevich, "NP-hardness of shop-scheduling problems with three
+jobs", Discrete Applied Mathematics 59 (1995), 237-266, doi:10.1016/0166-218X(95)80004-N;
+P. Brucker and S. Knust, *Complexity results for scheduling problems*,
+http://www2.informatik.uni-osnabrueck.de/knust/class/, class `j_nop`, entry `J3|n=3|C_max`
+(minimal NP-hard in the ordinary sense, citing Sotskov and Shakhlevich 1995).
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.ThreeProcessorJobShopThreeJobsDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.ThreeProcessorJobShopThreeJobs
+
+/-!
+# THREE-PROCESSOR JOB-SHOP SCHEDULING with three jobs (J3|n=3|Cmax) is NP-complete
+
+INSTANCE: a set `J` of `|J| = 3` jobs, each job `j ∈ J` consisting of an ordered collection of
+tasks `t_k[j]`, `1 ≤ k ≤ n_j`, for each such task `t` a length `l(t) ∈ ℤ₀⁺` and a processor
+`p(t) ∈ {1, 2, 3}`, where `p(t_k[j]) ≠ p(t_{k+1}[j])` for all `j ∈ J` and `1 ≤ k < n_j`, and a
+deadline `D ∈ ℤ⁺`. QUESTION: is there a job-shop schedule for `J` on the `m = 3` processors
+that meets the overall deadline `D`, i.e. whose makespan `max_j C_j` is at most `D`?
+
+This is `J3|n=3|C_max` in the Brucker-Knust classification: the restriction of JOB-SHOP
+SCHEDULING (`CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs`) to instances with `m = 3`
+processors and exactly three jobs. The number `n_j` of tasks of a job is not bounded. The
+instance type, its `WellFormed` and `JobShopSchedulingFeasible` are reused unchanged; the
+restriction is added to well-formedness. Lengths and the deadline use the canonical binary
+encoding; Sotskov and Shakhlevich prove NP-hardness in the ordinary sense.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.ThreeProcessorJobShopThreeJobsMemNP`. This module states the
+remaining polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`).
+-/
+
+/-- **SAT reduces to JOB-SHOP SCHEDULING with `m = 3` processors and three jobs
+(`J3|n=3|C_max`).** The reduction is polynomial-time and preserves the decision on every bit
+string.
+
+For the underlying NP-hardness result: Sotskov and Shakhlevich (1995); Brucker and Knust's
+classification; Garey and Johnson (1979), [SS18] (the parent problem). -/
+public theorem_wanted satDec_polyManyOneRed_threeProcessorJobShopThreeJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeProcessorJobShopThreeJobsDec
+
+end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorJobShopThreeJobs

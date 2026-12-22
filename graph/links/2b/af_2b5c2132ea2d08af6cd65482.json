@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/complete-combustion-and-the-adiabatic-flame-temp/enthalpy-residual-eq-add-integral.md"}], "id": "af_2b5c2132ea2d08af6cd65482", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionPorts.enthalpyResidual_eq_add_integral"}}]}

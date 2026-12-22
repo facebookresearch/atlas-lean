@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/pullback-monoidal/adj.md"}], "id": "af_43cec1774d255860d3d06afa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.PullbackMonoidal.adj"}}]}

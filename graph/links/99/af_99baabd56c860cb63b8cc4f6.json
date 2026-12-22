@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/quotient-homotopy/of-quotient-map.md"}], "id": "af_99baabd56c860cb63b8cc4f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.Homotopy.ofQuotientMap"}}]}

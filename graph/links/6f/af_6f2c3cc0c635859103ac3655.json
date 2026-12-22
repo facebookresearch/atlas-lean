@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/lehmer-s-mahler-measure-problem/lehmer-constant-eq-one-iff.md"}], "id": "af_6f2c3cc0c635859103ac3655", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.LehmerConstant.lehmerConstant_eq_one_iff"}}]}

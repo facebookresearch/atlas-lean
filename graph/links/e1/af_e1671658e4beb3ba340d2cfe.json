@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/exists-code-regular-red-fun.md"}], "id": "af_e1671658e4beb3ba340d2cfe", "object": [{"location": {"declaration": "Cslib.Decidability.exists_code_regularRedFun"}}]}

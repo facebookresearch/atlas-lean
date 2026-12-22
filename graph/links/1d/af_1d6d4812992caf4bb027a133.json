@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/interval-wedge-product/vertex-mem-closure-sdiff.md"}], "id": "af_1d6d4812992caf4bb027a133", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Topology.IntervalWedge.vertex_mem_closure_sdiff"}}]}

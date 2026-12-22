@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/tendsto-extinction-prob-of-le.md"}], "id": "af_11c325acb83eeaed4ef03e4e", "object": [{"location": {"declaration": "MathlibExt.Probability.LinearBirthDeath.tendsto_extinctionProb_of_le"}}]}

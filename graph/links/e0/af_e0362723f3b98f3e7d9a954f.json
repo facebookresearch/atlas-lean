@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/adaptive-walk-invasion/invasion-step-mul-le.md"}], "id": "af_e0362723f3b98f3e7d9a954f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationDynamics.AdaptiveWalkInvasion.invasionStep_mul_le"}}]}
