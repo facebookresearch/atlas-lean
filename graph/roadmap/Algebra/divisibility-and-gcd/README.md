@@ -25,3 +25,4 @@
 - [The universal property of a finite least common multiple](the-universal-property-of-a-finite-least-common/README.md)
 - [Two-sided non-zero-divisors](two-sided-non-zero-divisors/README.md)
 - [Hereditary atomicity of Laurent polynomial rings](hereditary-atomicity-of-laurent-polynomial-rings/README.md)
+- [Atomicity after polynomial extension](atomicity-after-polynomial-extension/README.md)
