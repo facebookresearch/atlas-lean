@@ -2071,8 +2071,8 @@ $$
 $$
 The size limit is taken before the distance limit.
 
-Source: the successive limiting argument is derived here. The critical covariance normalization agrees with the formula
-stated in the preprint
+Source: the successive limiting argument is derived here. The critical covariance
+normalization agrees with the formula stated in the preprint
 [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for
 beginners* (§8, (232), p. 55)][mbeng2024quantumIsing]. -/
 lemma critical_connected_covariance_scaled_limit (J : ℝ) (hJ : 0 < J) :
