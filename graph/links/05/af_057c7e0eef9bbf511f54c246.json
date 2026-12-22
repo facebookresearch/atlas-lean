@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/crcregister/crc-byte4.md"}], "id": "af_057c7e0eef9bbf511f54c246", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CRC.crcByte4"}}]}

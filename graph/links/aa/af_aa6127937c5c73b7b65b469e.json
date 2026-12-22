@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/weighted-projective-space-simplices/sum-mod-eq.md"}], "id": "af_aa6127937c5c73b7b65b469e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SatisfiesSupportIDPNecessary.sum_mod_eq"}}]}

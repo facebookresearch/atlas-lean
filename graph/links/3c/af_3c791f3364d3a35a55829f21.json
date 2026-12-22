@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/generalized-amplitude-damping/rate.md"}], "id": "af_3c791f3364d3a35a55829f21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.QuantumInfo.GeneralizedAmplitudeDamping.Code.rate"}}]}

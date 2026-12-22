@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/zero-sum-subset-sums/exists-even-card-sum-eq-zero-zmod-two.md"}], "id": "af_2e00a0d861dfe2d7ab1bc2ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.exists_even_card_sum_eq_zero_zmod_two"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/counted-bottom-up-construction-of-a-binary-heap/heapify-down-time-le.md"}], "id": "af_0fe19e36931f59a62458cdf0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.heapifyDown_time_le"}}]}

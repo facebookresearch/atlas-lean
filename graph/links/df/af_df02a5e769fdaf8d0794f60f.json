@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/global-constraint-propagation/grammar-and-sequence-constraints/symbol-size.md"}], "id": "af_df02a5e769fdaf8d0794f60f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GrammarConstraint.symbolSize"}}]}

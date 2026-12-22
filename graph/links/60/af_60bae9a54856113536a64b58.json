@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/multivariable-calculus/apply-eq-apply-add-zero-of-fderiv-eq.md"}], "id": "af_60bae9a54856113536a64b58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Calculus.EqualPartialsFactorSumWanted.apply_eq_apply_add_zero_of_fderiv_eq"}}]}

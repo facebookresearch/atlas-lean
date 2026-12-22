@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/topological-sorting/acyclic-implies-success.md"}], "id": "af_079beecc30b6e972d17b9f88", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TopologicalSort.acyclic_implies_success"}}]}

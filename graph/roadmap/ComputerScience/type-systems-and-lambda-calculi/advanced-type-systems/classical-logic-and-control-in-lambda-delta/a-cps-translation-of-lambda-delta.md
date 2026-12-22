@@ -13,11 +13,11 @@ type $\bot$: a closed $M : \bot$ would give the closed simply typed term $t(M)\,
 ## Depends on
 
 - [The λΔ-calculus](the-lambda-delta-calculus.md)
-- [Simple type assignment à la Curry](../../simply-typed-lambda-calculus/decision-problems-for-simple-types/simple-type-assignment-a-la-curry.md)
+- [Simple type assignment à la Curry](../../simply-typed-lambda-calculus-semantics-typing-normalization/simply-typed-lambda-calculus/decision-problems-for-simple-types/simple-type-assignment-a-la-curry.md)
 
 ## Proof depends on
 
-- [No closed term of a base type](../../normalization-of-the-simply-typed-lambda-calculu/no-closed-base.md): with $\bot$ as the base type, the translation of a closed inhabitant of $\bot$ would be a closed simply typed term of type $\bot$
+- [No closed term of a base type](../../simply-typed-lambda-calculus-semantics-typing-normalization/normalization-of-the-simply-typed-lambda-calculu/no-closed-base.md): with $\bot$ as the base type, the translation of a closed inhabitant of $\bot$ would be a closed simply typed term of type $\bot$
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/dot-product-excess-demand-eq-zero.md"}], "id": "af_9404192c093af91ff0d097bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEquilibriumExistence.ExchangeEconomy.dotProduct_excessDemand_eq_zero"}}]}

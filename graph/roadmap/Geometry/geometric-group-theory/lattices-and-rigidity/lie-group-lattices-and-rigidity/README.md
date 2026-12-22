@@ -20,3 +20,4 @@ The pages introduce lattices, covolumes and arithmeticity and discuss density, s
 - [Arithmetic lattice](arithmetic-lattice.md)
 - [Margulis arithmeticity theorem](margulis-arithmeticity-theorem.md)
 - [Margulis normal subgroup theorem](margulis-normal-subgroup-theorem.md)
+- [Primewise denominator bounds give a common denominator](common-denominator-for-matrix-groups.md)

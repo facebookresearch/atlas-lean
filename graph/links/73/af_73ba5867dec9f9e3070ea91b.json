@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/cyclic-bicomplex/homology-map-cyclic-cochain-complex-to-t.md"}], "id": "af_73ba5867dec9f9e3070ea91b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.homologyMap_cyclicCochainComplexToTotal_mk"}}]}

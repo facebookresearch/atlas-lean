@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/set-of-le-accept-prob-tri-law.md"}], "id": "af_0b0ae9e3d3b888d26b9d90ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.setOf_le_acceptProb_triLaw"}}]}

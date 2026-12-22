@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-sconstruction/gap-spine-restriction.md"}], "id": "af_ebd4e9b2aa7c213d6c7aae6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinitySConstruction.gapSpineRestriction"}}]}

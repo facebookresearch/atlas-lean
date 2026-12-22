@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/fine-grained-complexity/tensor-network-contraction/transposition-of-finite-grid-tensor-evaluations/transpose-rectangle-kernel-transpose-rec.md"}], "id": "af_a663792409c1083010395c2a", "object": [{"location": {"declaration": "TensorNetwork.transposeRectangleKernel_transposeRectangleKernel"}}]}

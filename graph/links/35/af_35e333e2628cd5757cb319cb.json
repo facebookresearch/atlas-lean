@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/extensions-of-ltl-with-counting-and-data/satisfies-at-check.md"}], "id": "af_35e333e2628cd5757cb319cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.TSL.Computation.satisfiesAt_check"}}]}

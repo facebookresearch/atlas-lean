@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/spherical-geometry/spherical-metric-and-its-isometries/linear-isometry-ext-sphere.md"}], "id": "af_bfad6e2b2d18221a63b66203", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductGeometry.linearIsometry_ext_sphere"}}]}

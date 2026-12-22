@@ -8,7 +8,7 @@ For $r\ne0$ the values $W',x',u',r'_W,r'_E$ are uniform because $W_{\$},x_{\$},u
 
 ## Depends on
 
-- [Zero-knowledge interactive proofs](../zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
+- [Zero-knowledge interactive proofs](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
 - [Relaxed R1CS instances with slack vector and scalar](../relaxed-r1cs-folding-schemes/relaxed-r1cs.md)
 - [Folding scheme for an NP relation](../relaxed-r1cs-folding-schemes/folding-scheme.md)
 

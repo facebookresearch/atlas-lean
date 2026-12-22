@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/recursive-sessions-through-replicated-services/session-and-reentry.md"}], "id": "af_3b17bc59a7ba75375f94f6a8", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Runtime.session_and_reentry"}}]}

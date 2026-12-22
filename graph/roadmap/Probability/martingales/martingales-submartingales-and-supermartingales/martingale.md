@@ -14,7 +14,7 @@ and a *submartingale* if it is replaced by $E(X_{n+1} \mid \mathcal F_n) \ge X_n
 
 ## Depends on
 
-- [Conditional expectation given a σ-field](../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Conditional expectation given a σ-field](../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 - [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 - [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/adversary-output-condition/inner-eq-cross-terms.md"}], "id": "af_1cb882d0de7ac064c66c0ff3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AdversaryOutputCondition.inner_eq_cross_terms"}}]}

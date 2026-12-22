@@ -9,7 +9,7 @@ $$\mathbb{P}(\text{identical in state}) = \sum_i \pi_i\, \mathbb{E}\bigl[(e^{\th
 ## Depends on
 
 - [Transition function of a rate matrix is stochastic](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-mem-row-stochastic.md)
-- [Detailed balance](../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/detailed-balance.md)
+- [Detailed balance](../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/detailed-balance.md)
 
 ## Expansion
 

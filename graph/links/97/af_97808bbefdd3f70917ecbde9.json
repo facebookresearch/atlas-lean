@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/timetabling-and-staff-scheduling/staff-scheduling-dec.md"}], "id": "af_97808bbefdd3f70917ecbde9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.StaffScheduling.staffSchedulingDec"}}]}
