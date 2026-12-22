@@ -10,6 +10,7 @@ The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\
 - [Time integration exchanges displacement and velocity data for a line wave](time-integration-exchanges-the-two-wave-data.md)
 - [Duhamel's formula for the forced wave equation on the line](duhamel-s-formula-for-the-forced-wave-equation-on-the-line.md)
 - [Wave equation with variable speed on the line](wave-equation-with-variable-speed-on-the-line.md)
+- [All layered strings with prescribed power reflectance](all-layered-strings-with-prescribed-power-reflectance.md)
 
 ## Related topics
 
