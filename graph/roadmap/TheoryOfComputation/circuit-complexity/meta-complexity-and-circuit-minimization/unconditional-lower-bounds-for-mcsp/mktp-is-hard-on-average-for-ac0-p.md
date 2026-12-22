@@ -6,12 +6,11 @@ For every prime $p$, no polynomial-size $\mathrm{AC}^0[p]$ circuit family solves
 
 ## Expansion
 
-The proof breaks the Fefferman–Shaltiel–Umans–Viola generator $G(x_1,\dots,x_k)=x_1\cdots x_k\cdot\mathrm{PARITY}(x_1)\cdots\mathrm{PARITY}(x_k)$ (for odd $p$). Its outputs are implicitly computable, so $\mathrm{KT}(G(x))\le nk+n\,\mathrm{polylog}(n)$, which for $k=n^3$ is below the threshold, while uniform strings exceed it except with probability $o(1)$. Replacing "?" by $1$, an average-case circuit for $\mathrm{MKTP}[s]$ accepts every output of $G$ and at most an $\varepsilon+o(1)$ fraction of uniform strings, so it distinguishes $G$. By resamplability of parity, any such distinguisher gives an $\mathrm{AC}^0$ circuit with oracle gates computing parity exactly, which an $\mathrm{AC}^0[p]$ circuit for odd $p$ cannot do by Razborov–Smolensky. For $p=2$ the generator is replaced by one based on the connectivity matrix determinant problem, whose outputs satisfy $\mathrm{KT}\le nk+n^{O(1)}$ and whose distinguishers give $\mathrm{AC}^0[2]$ oracle circuits for majority, contradicting Razborov's lower bound.
+For odd $p$, use the parity-block generator with $k=n^3$ and output length $N=nk+k$. The KT bound is below $N-\sqrt N$ for all sufficiently large $n$, while counting KT descriptions shows that at most a $2^{-\sqrt N}$ fraction of uniform strings meet the threshold. Treating abstention as acceptance therefore accepts every generator output and gives an acceptance gap of at least $1-\varepsilon-2^{-\sqrt N}$ over uniform strings.
 
+The remaining odd-prime step is the Fefferman–Shaltiel–Umans–Viola resampling reduction summarized in Lemma 32: obtain a predictor for parity from a constant-gap distinguisher, then use resampling and approximate majority to compute parity exactly at every input with a constant-depth oracle circuit. Substituting an $\mathrm{AC}^0[p]$ distinguisher for the oracle gates gives an $\mathrm{AC}^0[p]$ circuit for parity, contrary to the linked Smolensky lower bound.
 
-Known unstated proof prerequisites needed before this node is ready for formalization:
-
-- Fefferman–Shaltiel–Umans–Viola resamplability lemmas (Hirahara–Santhanam Lemmas 32 and 36)
+For $p=2$, the remaining steps are to specify the connectivity matrix determinant (CMD) generator and its parameters, establish the $nk+n^{O(1)}$ KT bound of Fact 35, and use the resulting gap between the generator outputs and typical uniform strings to turn an abstaining MKTP solver into a constant-gap distinguisher. Lemma 36 also requires the CMD resampling reduction to exact computation with distinguisher-oracle gates and the reduction from majority to CMD. Substituting the $\mathrm{AC}^0[2]$ distinguisher then gives an $\mathrm{AC}^0[2]$ circuit for majority, contrary to the linked Razborov lower bound.
 
 ## Depends on
 
@@ -20,8 +19,12 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
+
 - [Razborov: majority is not in AC0(2)](../../lower-bounds-for-restricted-circuits/razborov-majority-not-in-ac0-mod-two.md)
 - [Smolensky's theorem: MOD_q is not in AC0(p)](../../lower-bounds-for-restricted-circuits/constant-depth-circuit-lower-bounds/smolensky-s-theorem-mod-q-is-not-in-ac0-p.md)
+- [The parity-block generator](parity-block-generator.md)
+- [KT bound for parity-block generator outputs](parity-block-generator-kt-bound.md)
+- [An abstaining MKTP solver distinguishes parity-block outputs](mktp-distinguishes-parity-generator.md)
 
 ## Sources
 
