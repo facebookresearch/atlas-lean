@@ -33,7 +33,7 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 - [Absorbing-state MDP lemma](absorbing-state-mdp-lemma.md)
 - [Decoupled Bernstein bound for empirical optimal values](decoupled-bernstein-bound-for-empirical-values.md)
 - [Plug-in planning with a generative model is minimax optimal](plug-in-planning-is-minimax-optimal.md)
-- [Perturbed model-based planning attains the minimax rate for every accuracy](perturbed-model-based-planning.md)
+- [Planning with a generative model](planning-with-a-generative-model/README.md)
 
 ## Related topics
 
