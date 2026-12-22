@@ -12,9 +12,11 @@ import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumFloorDifference
 import Mathlib.Tactic.NormNum.GCD
 
 /-!
-# Tests for the difference of the tower floor sums
+# Tests for the floor sums and their difference for the tower ratios
 
 Concrete instances of `sum_floor_difference` with nonintegral tower ratios and with `p = 2`.
+Instances of `sum_pow_sub_floor` at `p = 5`: the sum for `x = 3/2` and `n = 1`, the period `2`
+of the correction for `x = 3/2`, and, for `x = 5/2`, a correction whose delay `1` is needed.
 
 Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
 *Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
@@ -110,5 +112,84 @@ example :
       norm_num only [floorSumCorrection, primeToPDen, hval]
       simp only [Int.fract]
       norm_num [← Int.floor_toNat]
+
+private instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+
+-- `v_5(3/2) = 0`.
+private lemma padicValRat_three_halves : padicValRat 5 (3 / 2) = 0 := by
+  have hnum : (3 / 2 : ℚ).num = 3 := Rat.num_div_eq_of_coprime (by norm_num) (by decide)
+  have hden : (3 / 2 : ℚ).den = 2 := by
+    have hd : ((3 / 2 : ℚ).den : ℤ) = 2 := Rat.den_div_eq_of_coprime (by norm_num) (by decide)
+    omega
+  have h3 : multiplicity (5 : ℕ) 3 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
+  have h2 : multiplicity (5 : ℕ) 2 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
+  norm_num [padicValRat_def, padicValInt, hnum, hden, h3, h2]
+
+-- At `p = 5`, `x = 3/2` and `n = 1` the sum is `(5 - 1) + (5 - 3) + (5 - 4) = 7`.
+example : ∑ i ∈ Icc 1 ⌊(5 : ℚ) ^ 1 / (3 / 2)⌋₊, ((5 : ℚ) ^ 1 - ⌊(3 / 2 : ℚ) * i⌋) = 7 := by
+  have hval : padicValNat 5 2 = 0 := by
+    rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 2)]
+  have h := (sum_pow_sub_floor 5 (by norm_num) padicValRat_three_halves.ge).1 1
+  simp only [Nat.cast_ofNat] at h
+  rw [h]
+  norm_num only [floorSumCorrection, primeToPDen, hval]
+  simp only [Int.fract]
+  norm_num [← Int.floor_toNat]
+
+-- At `p = 5` and `x = 3/2`, `x⁻¹ = 2/3` has period `2` and delay `0`, so the correction has
+-- period `2` from `n = 0` on.
+example (n : ℕ) : floorSumCorrection 5 (3 / 2) (n + 2) = floorSumCorrection 5 (3 / 2) n := by
+  have hinv : (3 / 2 : ℚ)⁻¹ = 2 / 3 := by norm_num
+  have hden : primeToPDen 5 (2 / 3) = 3 := by
+    have hd : (2 / 3 : ℚ).den = 3 := by
+      have hd : ((2 / 3 : ℚ).den : ℤ) = 3 := Rat.den_div_eq_of_coprime (by norm_num) (by decide)
+      omega
+    have h3 : multiplicity (5 : ℕ) 3 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
+    norm_num [primeToPDen, Nat.padicValNat_def, hd, h3]
+  have hL : basePPeriod 5 (2 / 3) = 2 := by
+    unfold basePPeriod
+    rw [hden]
+    exact orderOf_eq_prime (by decide) (by decide)
+  have hD : basePDelay 5 (2 / 3) = 0 := by
+    have h : padicValRat 5 (2 / 3) = 0 := by
+      rw [← hinv, padicValRat.inv, padicValRat_three_halves, neg_zero]
+    simp [basePDelay, h]
+  have h := (sum_pow_sub_floor 5 (by norm_num) padicValRat_three_halves.ge).2 n
+    (by rw [hinv, hD]; positivity)
+  rwa [hinv, hL] at h
+
+-- At `p = 5` and `x = 5/2`, `x⁻¹ = 2/5` has period `1` and delay `1`. The correction is `0` at
+-- `n = 1` and `n = 2`, but `1/5` at `n = 0`, below the delay.
+example : floorSumCorrection 5 (5 / 2) 2 = floorSumCorrection 5 (5 / 2) 1 ∧
+    floorSumCorrection 5 (5 / 2) 0 ≠ floorSumCorrection 5 (5 / 2) 1 := by
+  have hinv : (5 / 2 : ℚ)⁻¹ = 2 / 5 := by norm_num
+  have hnum : (5 / 2 : ℚ).num = 5 := Rat.num_div_eq_of_coprime (by norm_num) (by decide)
+  have hden : (5 / 2 : ℚ).den = 2 := by
+    have hd : ((5 / 2 : ℚ).den : ℤ) = 2 := Rat.den_div_eq_of_coprime (by norm_num) (by decide)
+    omega
+  have hden' : (2 / 5 : ℚ).den = 5 := by
+    have hd : ((2 / 5 : ℚ).den : ℤ) = 5 := Rat.den_div_eq_of_coprime (by norm_num) (by decide)
+    omega
+  have h5 : multiplicity (5 : ℕ) 5 = 1 := Nat.Prime.multiplicity_self
+  have h2 : multiplicity (5 : ℕ) 2 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
+  have hv : padicValRat 5 (5 / 2) = 1 := by
+    norm_num [padicValRat_def, padicValInt, hnum, hden, h5, h2]
+  have hL : basePPeriod 5 (2 / 5) = 1 := by
+    have hp : primeToPDen 5 (2 / 5) = 1 := by
+      norm_num [primeToPDen, Nat.padicValNat_def, hden', h5]
+    unfold basePPeriod
+    rw [hp]
+    exact orderOf_eq_one_iff.mpr (Subsingleton.elim _ _)
+  have hD : basePDelay 5 (2 / 5) = 1 := by
+    rw [basePDelay, ← hinv, padicValRat.inv, hv, neg_neg]
+  have hval : padicValNat 5 2 = 0 := by
+    rw [Nat.padicValNat_def, h2]
+  have h := (sum_pow_sub_floor 5 (x := 5 / 2) (by norm_num) (by rw [hv]; norm_num)).2 1
+    (by rw [hinv, hD]; norm_num)
+  rw [hinv, hL] at h
+  refine ⟨h, ?_⟩
+  norm_num only [floorSumCorrection, primeToPDen, hden, hval]
+  simp only [Int.fract]
+  norm_num [← Int.floor_toNat]
 
 end MathlibExtTest.NumberTheory.HigherANumbersPeriodicSumSumFloorDifference

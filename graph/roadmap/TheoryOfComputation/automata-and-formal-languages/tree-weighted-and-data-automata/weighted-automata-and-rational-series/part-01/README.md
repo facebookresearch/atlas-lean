@@ -1,6 +1,10 @@
 # Weighted automata and rational series (part 1 of 3)
 
-- [Semirings and formal power series on a free monoid](semirings-and-formal-power-series.md)
+- [Formal power series on a free monoid](semirings-and-formal-power-series.md)
+- [Semirings for weighted automata](semirings-for-weighted-automata.md)
+- [Support of a formal series](support-of-a-formal-series.md)
+- [Characteristic series of a language](characteristic-series.md)
+- [Hadamard product of formal series](hadamard-product-of-formal-series.md)
 - [Weighted automata over a semiring](weighted-automata-over-a-semiring.md)
 - [Linear representations of recognizable series](linear-representations-of-recognizable-series.md)
 - [Rational series](rational-series.md)

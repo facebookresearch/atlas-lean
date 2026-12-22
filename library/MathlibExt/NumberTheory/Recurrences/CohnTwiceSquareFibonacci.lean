@@ -423,7 +423,7 @@ private theorem fib_two_mul_eq_two_mul_sq (m x : ℕ) (hm : 0 < m)
         have : lucasNumber m = g * c ^ 2 := hc
         rw [hg1, one_mul] at this
         exact this
-      rcases cohn_square_lucas m c hm hsq with h1 | h3
+      rcases cohn_square_lucas m c hsq with h1 | h3
       · exact Or.inl h1
       · exact Or.inr (Or.inl h3)
     · have hsq : lucasNumber m = 2 * c ^ 2 := by
@@ -435,7 +435,7 @@ private theorem fib_two_mul_eq_two_mul_sq (m x : ℕ) (hm : 0 < m)
         have : lucasNumber m = g * c ^ 2 := hc
         rw [hg4v] at this
         rw [this]; ring
-      rcases cohn_square_lucas m (2 * c) hm hsq with h1 | h3
+      rcases cohn_square_lucas m (2 * c) hsq with h1 | h3
       · exact Or.inl h1
       · exact Or.inr (Or.inl h3)
   rcases hm136 with h1 | h3 | h6

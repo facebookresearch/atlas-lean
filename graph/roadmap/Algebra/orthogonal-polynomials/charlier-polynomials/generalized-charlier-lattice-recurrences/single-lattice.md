@@ -36,13 +36,18 @@ $$
 
 ## Proof depends on
 
+
 - [Abel summation by parts](../../../../Combinatorics/riordan-arrays-transforms/sequence-transforms/hypersequences/sum-mul-eq-hypersequence-one-mul-add-sum.md), for the finite summation-by-parts step. Smet–Van Assche use the discrete Pearson identity (2.2), the vanishing boundary weight at $-1$ and summation by parts to get the forward-difference relation (2.5) in Lemma 1 (v1, pp. 4–5).
 - Smet–Van Assche, (2.6)–(2.18) (v1, pp. 6–8): compatibility of (2.4) with (2.5) gives coefficient identities; the low-degree identities fix the constants when these relations are summed.
 - Smet–Van Assche, proof of Theorem 2.1, (2.19) and its surrounding moment evaluations (v1, pp. 8–9): the first moment divided by the zeroth gives $b_0$, and the Pearson identity supplies the second moment used in (2.9).
+- [Pearson identity for the generalized Charlier lattice weight](single-lattice-pearson-identity.md)
+- [Two-term forward difference of monic generalized Charlier polynomials](single-lattice-forward-difference.md)
+- [Trailing coefficient in the generalized Charlier forward difference](single-lattice-difference-coefficient.md)
+- [Bessel evaluation of the zeroth and first generalized Charlier moments](single-lattice-bessel-moments.md)
 
 ## Expansion
 
-Formalize (2.8) and (2.9) with the initial coefficients in Theorem 2.1.
+For (2.8), derive the compatibility identity (2.12), substitute the explicit trailing coefficient (2.14), and sum the resulting unnumbered identity $(b_n-b_{n-2}-1)/a=n/r_n-(n-1)/r_{n-1}$ on p. 7, starting at $n=2$ and using the degree-one base identity (2.6). For (2.9), derive (2.15), $na(b_n-b_{n-1}-1)=r_n(r_{n-1}-r_{n+1})$, by substituting (2.14) into the compatibility identity (2.11). Use (2.15) together with (2.8) to obtain the telescoping identities (2.16)–(2.17) and combine them into (2.18). Use the Pearson identity to prove $m_2=am_0-(\beta-1)m_1$, and evaluate $r_1=m_2/m_0-(m_1/m_0)^2$ to fix the constant and verify the case $n=0$. For the initial coefficients, use $r_0=0$ as the recurrence convention and derive $b_0=m_1/m_0$ from degree-one orthogonality before substituting the linked Bessel moment evaluations to obtain (2.19).
 
 ## Sources
 

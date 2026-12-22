@@ -25,3 +25,4 @@ Propositional logics: classical truth-table semantics, natural deduction and its
 
 - [Proof certificates](proof-certificates/README.md)
 - [SAT solving](sat-solving/README.md)
+- [Propositional Horn form of a ground definite program](ground-definite-program-horn-form.md)

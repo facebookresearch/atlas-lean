@@ -17,7 +17,12 @@ Pure strategies give matrix entries as expected payoffs. In a `1 × 2` game wher
 strictly prefers the second column, the best responses are computed, the game is nondegenerate,
 the pure profile `(0, 1)` is an equilibrium and `(0, 0)` is not, and the theorem applies. The
 all-zero `2 × 2` game is degenerate and every profile is an equilibrium, so its set of
-equilibria is infinite and `ncard` is `0`: the conclusion fails without nondegeneracy. -/
+equilibria is infinite and `ncard` is `0`: the conclusion fails without nondegeneracy.
+
+On a matrix with rows indexed by `Bool` and columns by `Fin 3`, transposing the matrix and swapping
+the strategies keeps the expected payoff, and in constant-sum games the two expected payoffs add up
+to the constant. At the pure equilibrium of a `2 × 1` game, the row and the column in the supports
+earn the equilibrium payoffs, and the row outside the support earns less. -/
 
 namespace MathlibExtTest.GameTheory.LemkeHowson
 
@@ -27,6 +32,26 @@ open Convexity MathlibExt.GameTheory.LemkeHowsonWanted
 example (C : Fin 2 → Fin 3 → ℝ) (i : Fin 2) (j : Fin 3) :
     bilinPayoff C (StdSimplex.single i) (StdSimplex.single j) = C i j := by
   simp [bilinPayoff, Finsupp.single_apply]
+
+-- The transpose of a matrix with rows indexed by `Bool` and columns by `Fin 3`, at a pair of pure
+-- strategies: its expected payoff is the entry of the original matrix.
+example (C : Bool → Fin 3 → ℝ) :
+    bilinPayoff (fun j i => C i j) (StdSimplex.single 2) (StdSimplex.single true) = C true 2 := by
+  rw [bilinPayoff_swap]
+  simp [bilinPayoff, Finsupp.single_apply]
+
+-- In the constant-sum game `(C, 1 - C)`, the two expected payoffs add up to `1` at every pair of
+-- mixed strategies.
+example (C : Bool → Fin 3 → ℝ) (x : StdSimplex ℝ Bool) (y : StdSimplex ℝ (Fin 3)) :
+    bilinPayoff C x y + bilinPayoff (fun i j => 1 - C i j) x y = 1 := by
+  rw [bilinPayoff_eq_sub_of_add_eq fun i j => add_sub_cancel (C i j) 1]
+  ring
+
+-- In the zero-sum game `(C, -C)`, the column player's expected payoff is the negative of the row
+-- player's.
+example (C : Bool → Fin 3 → ℝ) (x : StdSimplex ℝ Bool) (y : StdSimplex ℝ (Fin 3)) :
+    bilinPayoff (fun i j => -C i j) x y = -bilinPayoff C x y := by
+  rw [bilinPayoff_eq_sub_of_add_eq fun i j => add_neg_cancel (C i j), zero_sub]
 
 -- Test section: a nondegenerate `1 × 2` game. Player 1 has one strategy; player 2 gets `0` from
 -- column `0` and `1` from column `1`.
@@ -173,6 +198,21 @@ private lemma twoByOne_isBimatrixNash :
   · simp only [bestResponses₂, Finset.mem_filter, Finset.mem_univ, true_and]
     intro j'
     rw [Subsingleton.elim j' j]
+
+-- At that equilibrium, row `0`, in the support of the row strategy, earns the row player's
+-- expected payoff against the column strategy, while row `1`, outside the support, earns less.
+example : ∑ j, twoByOneA 0 j * (StdSimplex.single 0 : StdSimplex ℝ (Fin 1)).weights j =
+      bilinPayoff twoByOneA (StdSimplex.single 0) (StdSimplex.single 0) ∧
+    ∑ j, twoByOneA 1 j * (StdSimplex.single 0 : StdSimplex ℝ (Fin 1)).weights j <
+      bilinPayoff twoByOneA (StdSimplex.single 0) (StdSimplex.single 0) := by
+  refine ⟨twoByOne_isBimatrixNash.row_payoff_eq_bilinPayoff (by simp), ?_⟩
+  norm_num [bilinPayoff, Finsupp.single_apply, twoByOneA]
+
+-- The only column, in the support of the column strategy, earns the column player's expected
+-- payoff `2` against the row strategy.
+example : ∑ i, (StdSimplex.single 0 : StdSimplex ℝ (Fin 2)).weights i * twoByOneB i 0 = 2 := by
+  rw [twoByOne_isBimatrixNash.col_payoff_eq_bilinPayoff (by simp)]
+  norm_num [bilinPayoff, Finsupp.single_apply, twoByOneB]
 
 -- Rescaling that equilibrium by the payoffs gives the completely labelled pair `((1/2, 0), 1/3)`
 -- checked by hand above.

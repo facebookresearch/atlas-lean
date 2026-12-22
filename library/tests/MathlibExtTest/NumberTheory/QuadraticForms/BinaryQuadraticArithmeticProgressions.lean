@@ -37,21 +37,15 @@ example (a b c : ℤ) (u0 d : ℚ) :
 -- With `p = q = g = h = 1` the nine terms `7010, 6170, …, 290` are sums of two squares.
 example : ∀ i : ℕ, i < 9 → ∃ x y : ℤ, 7010 - 840 * (i : ℤ) = x ^ 2 + y ^ 2 := by
   intro i hi
-  obtain ⟨x, y, hxy⟩ := exists_representation_nine_term_diagonal_quadratic 1 1 1 1
-    (fun ⟨r, hr⟩ => by nlinarith [mul_self_nonneg r]) i hi
+  obtain ⟨x, y, hxy⟩ := exists_representation_nine_term_diagonal_quadratic 1 1 1 1 i hi
   exact ⟨x, y, by linear_combination hxy⟩
 
 -- For the indefinite form `x ^ 2 - 2 y ^ 2` (here `-4 p q = 8`), the nine terms
 -- `50018, 42626, …, -9118` change sign.
 example : ∀ i : ℕ, i < 9 → ∃ x y : ℤ, 50018 - 7392 * (i : ℤ) = x ^ 2 - 2 * y ^ 2 := by
-  have hirr : ¬IsSquare (-4 * 1 * -2 : ℤ) := by
-    rintro ⟨r, hr⟩
-    have h₁ : r ≤ 2 := by nlinarith
-    have h₂ : -2 ≤ r := by nlinarith
-    interval_cases r <;> omega
   intro i hi
   obtain ⟨x, y, hxy⟩ :=
-    exists_representation_nine_term_diagonal_quadratic 1 (-2) 1 1 hirr i hi
+    exists_representation_nine_term_diagonal_quadratic 1 (-2) 1 1 i hi
   exact ⟨x, y, by linear_combination hxy⟩
 
 end MathlibExt.NumberTheory.QuadraticForms.BinaryQuadraticArithmeticProgressionsWanted
