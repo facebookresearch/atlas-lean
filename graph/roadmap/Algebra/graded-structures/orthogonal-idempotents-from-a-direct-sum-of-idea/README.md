@@ -8,4 +8,4 @@ For a product of two rings the two components of the identity are $(1,0)$ and $(
 
 ## Statements
 
-- [Orthogonal idempotents from a direct sum of ideals](statement.md) (`DirectSum.completeOrthogonalIdempotents_idempotent`)
+- [Orthogonal idempotents from a direct sum of ideals](statement.md)

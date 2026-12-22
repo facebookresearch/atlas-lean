@@ -8,4 +8,4 @@ A tensor $s\otimes a$ with $a\in A_i$ lands in the degree-$i$ component, but it 
 
 ## Statements
 
-- [Base change of a graded algebra](statement.md) (`GradedAlgebra.baseChange`)
+- [Base change of a graded algebra](statement.md)
