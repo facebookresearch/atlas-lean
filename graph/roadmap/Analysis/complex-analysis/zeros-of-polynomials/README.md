@@ -27,3 +27,4 @@ Analytic behaviour of complex polynomials: location of zeros (Eneström–Kakeya
 - [Fibres of rational functions counted with multiplicity](rational-fiber-degree/README.md)
 - [An annulus bound for the roots of a complex polynomial](annulus-root-count-bound.md)
 - [Angular distribution of polynomial roots by sparsity (Erdős Problem 990)](erdos-problem990/README.md)
+- [The symmetric coefficients of a sheet component extend across the discriminant](the-symmetric-coefficients-of-a-sheet-component-extend-across-the-discriminant.md)
