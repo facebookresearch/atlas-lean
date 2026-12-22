@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cosimplicial-hom-input-naturality/input-restriction-hom.md"}], "id": "af_5474481c9ebb9c4a9c21b85f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CosimplicialObject.inputRestriction_hom"}}]}

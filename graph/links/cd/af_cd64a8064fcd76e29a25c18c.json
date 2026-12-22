@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/assembly-graph-repeat-resolution/is-biclique-union-iff.md"}], "id": "af_cd64a8064fcd76e29a25c18c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Digraph.OverlapReadability.isBicliqueUnion_iff"}}]}

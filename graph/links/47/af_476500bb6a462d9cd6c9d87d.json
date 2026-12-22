@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/finite-limits/product-weil-lift.md"}], "id": "af_476500bb6a462d9cd6c9d87d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AugmentedWeilAlgebra.productWeilLift"}}]}

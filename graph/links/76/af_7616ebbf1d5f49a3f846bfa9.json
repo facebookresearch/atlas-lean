@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/imitation-dynamics-of-behavior-in-epidemics/is-solution-const-iff.md"}], "id": "af_7616ebbf1d5f49a3f846bfa9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.PolettiImitationEntryExit.isSolution_const_iff"}}]}

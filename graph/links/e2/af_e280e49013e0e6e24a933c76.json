@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/determinants-and-deligne-pairings/bounded-scalar-determinants/unit-map.md"}], "id": "af_e280e49013e0e6e24a933c76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.BoundedScalarDeterminants.unitMap"}}]}

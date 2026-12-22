@@ -68,7 +68,7 @@ information** is the operator `I(θ) = E_θ [s sᵀ]` (`fisherInformation`), wit
   `I(θ₀)`, known under the simple null. Versions with an estimated information (`I(θhat n)` or
   the observed information) and the consistency of the observed information, which the
   one-parameter `LikelihoodRatioTests` provides (`_of_estimator` variants,
-  `tendstoInMeasure_observedInformation`), are not covered here.
+  `tendstoInMeasure_observedInformation`), are proved in `EstimatedInformation`.
 * **Wilks at the root.** The likelihood-ratio statistic is `2 (ℓₙ(θhat n) - ℓₙ(θ₀))` evaluated
   at the consistent root `θhat n`, not the supremum form `2 (sup_θ ℓₙ θ - ℓₙ θ₀)`.
 
@@ -669,21 +669,6 @@ theorem ae_tendsto_average {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F
     (hX_law 0).integral_comp hgm.aestronglyMeasurable
   simpa only [Function.comp_apply, e] using h
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [IsProbabilityMeasure P] in
-private theorem tendstoInMeasure_add_zero' {U V : ℕ → Ω → ℝ}
-    (hU : TendstoInMeasure P U atTop 0) (hV : TendstoInMeasure P V atTop 0) :
-    TendstoInMeasure P (fun i ω => U i ω + V i ω) atTop 0 := by
-  rw [tendstoInMeasure_iff_norm] at hU hV ⊢
-  intro ε hε
-  have h2 := (hU (ε / 2) (by positivity)).add (hV (ε / 2) (by positivity))
-  rw [add_zero] at h2
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2 (fun _ => zero_le)
-    fun i => (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
-  simp only [Set.mem_ofPred_eq, Pi.zero_apply, sub_zero, Real.norm_eq_abs] at hω ⊢
-  by_contra h
-  simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_le] at h
-  linarith [abs_add_le (U i ω) (V i ω)]
-
 /-- The central limit theorem for a measurable (`hg`), mean-zero, square-integrable transform
 `g ∘ X i` of an i.i.d. sequence under the probability measure `P`, with values in the
 finite-dimensional space `E`. Let `Y` be a.e. measurable (`hY_meas`) under the probability
@@ -821,7 +806,7 @@ theorem tendstoInDistribution_sqrt_smul_sub_of_estimatingEquation
     have h := (hMb.tendstoInDistribution_of_aemeasurable hMb_meas aemeasurable_const
       ).mul_tendstoInMeasure_zero hdθ (fun n => ((hθ_meas n).sub_const _).norm)
     simpa only [mul_comm] using h
-  have hη : TendstoInMeasure P η atTop 0 := tendstoInMeasure_add_zero' hBD hrem
+  have hη : TendstoInMeasure P η atTop 0 := tendstoInMeasure_add_zero hBD hrem
   -- the good events
   set G : ℕ → Set Ω := fun n => {ω | ∑ i ∈ Finset.range n, ψ (θhat n ω) (X i ω) = 0} ∩
     {ω | ‖θhat n ω - θ₀‖ < δ} ∩ {ω | η n ω ≤ 1 / (2 * κ)} with hG_def
@@ -1278,21 +1263,13 @@ theorem tendstoInDistribution_scoreStatistic {ν : Measure 𝓧} {p : E → 𝓧
     A.continuous.aemeasurable hAI
   exact h2.of_map_eq hQ.aemeasurable (by rw [hQ.map_eq, ← hchi.map_eq]; rfl)
 
-/-- **Wilks' theorem, vector parameter, simple null.** Under the hypotheses of
-`tendstoInDistribution_waldStatistic`, if moreover the log-density `θ ↦ log p θ x` is
-differentiable on the ball (so the score is its true gradient there) and `(θ, x) ↦ p θ x` is
-jointly measurable, then the likelihood-ratio statistic
-`2 (ℓₙ(θhat n) - ℓₙ(θ₀))`, `ℓₙ θ = ∑_{i<n} log p θ (X i)`, evaluated at the consistent root
-`θhat n` (not the supremum `sup_θ ℓₙ θ`), converges in distribution to `χ²_d`, `d = dim E ≥ 1`.
-Composite nulls with `r` restrictions (limit `χ²_r`) are not covered.
-
-The proof expands `ℓₙ` to second order around `θ₀` (`abs_log_sub_sub_sub_le`) and shows
-`2 (ℓₙ(θhat n) - ℓₙ(θ₀)) - n ⟪I(θ₀) (θhat n - θ₀), θhat n - θ₀⟫ → 0` in probability.
-
-Source: Wilks (1938); van der Vaart (1998), Theorem 16.7. -/
-theorem tendstoInDistribution_two_mul_logLikelihood_sub
+-- The quadratic expansion of the log-likelihood ratio at the root,
+-- `2 (ℓₙ(θhat n) - ℓₙ(θ₀)) - n ⟪I(θ₀) (θhat n - θ₀), θhat n - θ₀⟫ → 0` in probability, under the
+-- hypotheses of Wilks' theorem without joint measurability and `dim E ≥ 1`, and with
+-- `IsUnit (fisherInformation ν p θ₀)` in place of positive definiteness.
+-- `EstimatedInformation.tendstoInMeasure_two_mul_logLikelihood_sub_sub` states it publicly.
+private theorem tendstoInMeasure_two_mul_logLikelihood_sub_sub
     {ν : Measure 𝓧} {p : E → 𝓧 → ℝ} {θ₀ : E} {δ : ℝ} (hδ : 0 < δ)
-    (hp_meas : Measurable (Function.uncurry p))
     {X : ℕ → Ω → 𝓧} (hX_law : ∀ i, HasLaw (X i) (lawOf ν p θ₀) P) (hX_indep : iIndepFun X P)
     (hℓ_diff : ∀ x, ∀ θ ∈ Metric.ball θ₀ δ, DifferentiableAt ℝ (fun t => Real.log (p t x)) θ)
     (hs_diff : ∀ x, ∀ θ ∈ Metric.ball θ₀ δ, DifferentiableAt ℝ (fun t => score p t x) θ)
@@ -1307,19 +1284,17 @@ theorem tendstoInDistribution_two_mul_logLikelihood_sub
     (hs'_int : Integrable (fun x => fderiv ℝ (fun t => score p t x) θ₀) (lawOf ν p θ₀))
     (h_info : ∫ x, fderiv ℝ (fun t => score p t x) θ₀ ∂(lawOf ν p θ₀) =
       -fisherInformation ν p θ₀)
-    (hI_pos : ∀ u, u ≠ 0 → 0 < ⟪fisherInformation ν p θ₀ u, u⟫)
-    (hd : 0 < Module.finrank ℝ E)
+    (hI : IsUnit (fisherInformation ν p θ₀))
     {θhat : ℕ → Ω → E} (hθ_meas : ∀ n, AEMeasurable (θhat n) P)
     (hroot : Tendsto (fun n => P {ω | ∑ i ∈ Finset.range n, score p (θhat n ω) (X i ω) ≠ 0})
       atTop (𝓝 0))
-    (hcons : TendstoInMeasure P θhat atTop (fun _ => θ₀))
-    {Q : Ω' → ℝ} (hQ : HasLaw Q (chiSquareMeasure (Module.finrank ℝ E)) P') :
-    TendstoInDistribution
+    (hcons : TendstoInMeasure P θhat atTop (fun _ => θ₀)) :
+    TendstoInMeasure P
       (fun (n : ℕ) ω => 2 * ∑ i ∈ Finset.range n,
-        (Real.log (p (θhat n ω) (X i ω)) - Real.log (p θ₀ (X i ω))))
-      atTop Q (fun _ => P) P' := by
+          (Real.log (p (θhat n ω) (X i ω)) - Real.log (p θ₀ (X i ω))) -
+        n * ⟪fisherInformation ν p θ₀ (θhat n ω - θ₀), θhat n ω - θ₀⟫)
+      atTop 0 := by
   set I := fisherInformation ν p θ₀
-  have hI : IsUnit I := isUnit_of_inner_self_pos hI_pos
   have : IsProbabilityMeasure (lawOf ν p θ₀) := (hX_law 0).isProbabilityMeasure_iff.1 inferInstance
   have hXm : ∀ i, AEMeasurable (X i) P := fun i => (hX_law i).aemeasurable
   have hs : MemLp (score p θ₀) 2 (lawOf ν p θ₀) :=
@@ -1333,8 +1308,6 @@ theorem tendstoInDistribution_two_mul_logLikelihood_sub
   have hT := tendstoInDistribution_sqrt_smul_sub_inverse_of_likelihoodEquation hδ hX_law
     hX_indep hs_diff hM_meas hM_int hM hs_meas hs_sq hs_mean hs'_meas hs'_int h_info hI
     hθ_meas hroot hcons A.continuous.aemeasurable hAI
-  have hW := tendstoInDistribution_waldStatistic hδ hX_law hX_indep hs_diff hM_meas hM_int hM
-    hs_meas hs_sq hs_mean hs'_meas hs'_int h_info hI_pos hd hθ_meas hroot hcons hQ
   -- notation
   set H : 𝓧 → E →L[ℝ] E := fun x => fderiv ℝ (fun t => score p t x) θ₀ with hH_def
   set M' : 𝓧 → ℝ := fun x => |M x| with hM'_def
@@ -1366,12 +1339,6 @@ theorem tendstoInDistribution_two_mul_logLikelihood_sub
   have hη_meas : ∀ n, AEMeasurable (η n) P := fun n =>
     ((hB_sm n).sub aestronglyMeasurable_const).norm.aemeasurable.add
       ((((hθ_meas n).sub_const _).norm.mul (hMb_meas n)).const_mul 4)
-  have hL_meas : ∀ n, AEMeasurable (L n) P := fun n => by
-    have hlog : Measurable fun q : E × 𝓧 => Real.log (Function.uncurry p q) :=
-      Real.measurable_log.comp hp_meas
-    refine (Finset.aemeasurable_fun_sum _ fun i _ => ?_).const_mul 2
-    exact (hlog.comp_aemeasurable ((hθ_meas n).prodMk (hXm i))).sub
-      (hlog.comp_aemeasurable (aemeasurable_const.prodMk (hXm i)))
   -- laws of large numbers
   have hB : TendstoInMeasure P B atTop (fun _ => -I) := by
     have h := tendstoInMeasure_of_tendsto_ae hB_sm
@@ -1399,7 +1366,7 @@ theorem tendstoInDistribution_two_mul_logLikelihood_sub
     simp only [Set.mem_ofPred_eq, Pi.zero_apply, sub_zero, Real.norm_eq_abs, abs_mul,
       abs_of_pos (by norm_num : (0 : ℝ) < 4)]
     constructor <;> intro h <;> linarith
-  have hη : TendstoInMeasure P η atTop 0 := tendstoInMeasure_add_zero' hBD hrem
+  have hη : TendstoInMeasure P η atTop 0 := tendstoInMeasure_add_zero hBD hrem
   -- good events
   set G : ℕ → Set Ω := fun n => {ω | ∑ i ∈ Finset.range n, score p (θhat n ω) (X i ω) = 0} ∩
     {ω | ‖θhat n ω - θ₀‖ < δ} with hG_def
@@ -1478,8 +1445,62 @@ theorem tendstoInDistribution_two_mul_logLikelihood_sub
   have hV : TendstoInMeasure P (fun n ω => ‖T n ω‖ ^ 2 * η n ω) atTop 0 :=
     (hT.continuous_comp (g := fun v => ‖v‖ ^ 2) (by fun_prop)).mul_tendstoInMeasure_zero hη
       hη_meas
-  have hdiff : TendstoInMeasure P (fun n ω => L n ω - W n ω) atTop 0 :=
-    tendstoInMeasure_zero_of_abs_le hV hG hbound
+  exact tendstoInMeasure_zero_of_abs_le hV hG hbound
+
+/-- **Wilks' theorem, vector parameter, simple null.** Under the hypotheses of
+`tendstoInDistribution_waldStatistic`, if moreover the log-density `θ ↦ log p θ x` is
+differentiable on the ball (so the score is its true gradient there) and `(θ, x) ↦ p θ x` is
+jointly measurable, then the likelihood-ratio statistic
+`2 (ℓₙ(θhat n) - ℓₙ(θ₀))`, `ℓₙ θ = ∑_{i<n} log p θ (X i)`, evaluated at the consistent root
+`θhat n` (not the supremum `sup_θ ℓₙ θ`), converges in distribution to `χ²_d`, `d = dim E ≥ 1`.
+Composite nulls with `r` restrictions (limit `χ²_r`) are not covered.
+
+The proof expands `ℓₙ` to second order around `θ₀` (`abs_log_sub_sub_sub_le`) and shows
+`2 (ℓₙ(θhat n) - ℓₙ(θ₀)) - n ⟪I(θ₀) (θhat n - θ₀), θhat n - θ₀⟫ → 0` in probability.
+
+Source: Wilks (1938); van der Vaart (1998), Theorem 16.7. -/
+theorem tendstoInDistribution_two_mul_logLikelihood_sub
+    {ν : Measure 𝓧} {p : E → 𝓧 → ℝ} {θ₀ : E} {δ : ℝ} (hδ : 0 < δ)
+    (hp_meas : Measurable (Function.uncurry p))
+    {X : ℕ → Ω → 𝓧} (hX_law : ∀ i, HasLaw (X i) (lawOf ν p θ₀) P) (hX_indep : iIndepFun X P)
+    (hℓ_diff : ∀ x, ∀ θ ∈ Metric.ball θ₀ δ, DifferentiableAt ℝ (fun t => Real.log (p t x)) θ)
+    (hs_diff : ∀ x, ∀ θ ∈ Metric.ball θ₀ δ, DifferentiableAt ℝ (fun t => score p t x) θ)
+    {M : 𝓧 → ℝ} (hM_meas : Measurable M) (hM_int : Integrable M (lawOf ν p θ₀))
+    (hM : ∀ x, ∀ θ ∈ Metric.ball θ₀ δ,
+      ‖fderiv ℝ (fun t => score p t x) θ - fderiv ℝ (fun t => score p t x) θ₀‖ ≤
+        M x * ‖θ - θ₀‖)
+    (hs_meas : Measurable (score p θ₀))
+    (hs_sq : Integrable (fun x => ‖score p θ₀ x‖ ^ 2) (lawOf ν p θ₀))
+    (hs_mean : ∫ x, score p θ₀ x ∂(lawOf ν p θ₀) = 0)
+    (hs'_meas : StronglyMeasurable fun x => fderiv ℝ (fun t => score p t x) θ₀)
+    (hs'_int : Integrable (fun x => fderiv ℝ (fun t => score p t x) θ₀) (lawOf ν p θ₀))
+    (h_info : ∫ x, fderiv ℝ (fun t => score p t x) θ₀ ∂(lawOf ν p θ₀) =
+      -fisherInformation ν p θ₀)
+    (hI_pos : ∀ u, u ≠ 0 → 0 < ⟪fisherInformation ν p θ₀ u, u⟫)
+    (hd : 0 < Module.finrank ℝ E)
+    {θhat : ℕ → Ω → E} (hθ_meas : ∀ n, AEMeasurable (θhat n) P)
+    (hroot : Tendsto (fun n => P {ω | ∑ i ∈ Finset.range n, score p (θhat n ω) (X i ω) ≠ 0})
+      atTop (𝓝 0))
+    (hcons : TendstoInMeasure P θhat atTop (fun _ => θ₀))
+    {Q : Ω' → ℝ} (hQ : HasLaw Q (chiSquareMeasure (Module.finrank ℝ E)) P') :
+    TendstoInDistribution
+      (fun (n : ℕ) ω => 2 * ∑ i ∈ Finset.range n,
+        (Real.log (p (θhat n ω) (X i ω)) - Real.log (p θ₀ (X i ω))))
+      atTop Q (fun _ => P) P' := by
+  have hW := tendstoInDistribution_waldStatistic hδ hX_law hX_indep hs_diff hM_meas hM_int hM
+    hs_meas hs_sq hs_mean hs'_meas hs'_int h_info hI_pos hd hθ_meas hroot hcons hQ
+  have hdiff := tendstoInMeasure_two_mul_logLikelihood_sub_sub hδ hX_law hX_indep hℓ_diff hs_diff
+    hM_meas hM_int hM hs_meas hs_sq hs_mean hs'_meas hs'_int h_info
+    (isUnit_of_inner_self_pos hI_pos) hθ_meas hroot hcons
+  have hXm : ∀ i, AEMeasurable (X i) P := fun i => (hX_law i).aemeasurable
+  set L : ℕ → Ω → ℝ := fun n ω => 2 * ∑ i ∈ Finset.range n,
+    (Real.log (p (θhat n ω) (X i ω)) - Real.log (p θ₀ (X i ω))) with hL_def
+  have hL_meas : ∀ n, AEMeasurable (L n) P := fun n => by
+    have hlog : Measurable fun q : E × 𝓧 => Real.log (Function.uncurry p q) :=
+      Real.measurable_log.comp hp_meas
+    refine (Finset.aemeasurable_fun_sum _ fun i _ => ?_).const_mul 2
+    exact (hlog.comp_aemeasurable ((hθ_meas n).prodMk (hXm i))).sub
+      (hlog.comp_aemeasurable (aemeasurable_const.prodMk (hXm i)))
   exact tendstoInDistribution_of_tendstoInMeasure_sub L Q hW hdiff hL_meas
 
 end Likelihood

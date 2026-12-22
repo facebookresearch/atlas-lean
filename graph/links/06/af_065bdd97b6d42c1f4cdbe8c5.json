@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torsors-and-quotients/group-torsor-geometry/diagonal-action.md"}], "id": "af_065bdd97b6d42c1f4cdbe8c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GroupTorsorGeometry.diagonalAction"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-bases/essential-components/hoeffding-lemma.md"}], "id": "af_79a5e2b54916d4e03511e798", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem38.hoeffding_lemma"}}]}

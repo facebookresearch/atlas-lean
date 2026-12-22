@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/hierarchy-theorems-and-barriers/time-hierarchy-theorem/not-p-subset-code-time-sq-add-one.md"}], "id": "af_b28ff479377b6d58d9a6edf6", "object": [{"location": {"declaration": "Cslib.Turing.Universal.not_P_subset_codeTime_sq_add_one"}}]}

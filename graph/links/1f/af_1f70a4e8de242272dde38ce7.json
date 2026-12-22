@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/extreme-cell/extreme-cell-turn-z.md"}], "id": "af_1f70a4e8de242272dde38ce7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.extremeCell_turnZ"}}]}

@@ -35,7 +35,7 @@ Main results:
   `x y : BitVec n` and a carry `c` (`rcaInput`), the outputs are the bits of
   `(BitVec.adc x y c).2 = x + y + c` and the carry out `(BitVec.adc x y c).1`.
 * `carryLookaheadAdder_size`: `5 n + 3 n K` gates. With `K = Nat.log2 n + 1` (`claLevels`, which
-  satisfies `n ≤ 2 ^ K`, `le_two_pow_claLevels`) this is `O(n log n)` gates.
+  satisfies `n ≤ 2 ^ K`) this is `O(n log n)` gates.
 * `carryLookaheadAdder_depth`: for `K ≥ 1` and `n ≥ 2` the depth is exactly `2 K + 3`, so
   `2 log₂ n + 5` with `claLevels n` levels (`carryLookaheadAdder_depth_claLevels`), against
   `2 n + 1` for the ripple-carry adder (`rippleCarryAdder_depth`).
@@ -387,8 +387,6 @@ levels used for $n$ bits is $\lfloor \log_2 n \rfloor + 1$, with $\lfloor \log_2
 
 This number satisfies $n \le 2^{\lfloor \log_2 n \rfloor + 1}$. -/
 def claLevels (n : ℕ) : ℕ := Nat.log2 n + 1
-
-theorem le_two_pow_claLevels (n : ℕ) : n ≤ 2 ^ claLevels n := Nat.le_of_lt Nat.lt_log2_self
 
 /-! ## Correctness -/
 

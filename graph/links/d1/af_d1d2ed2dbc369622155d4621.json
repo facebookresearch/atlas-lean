@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/lorentz-transformations/is-lightlike-apply.md"}], "id": "af_d1d2ed2dbc369622155d4621", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.IsPositiveLorentzMap.isLightlike_apply"}}]}

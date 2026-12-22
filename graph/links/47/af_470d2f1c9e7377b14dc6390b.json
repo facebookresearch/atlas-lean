@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/plug-flow-reactor/cstr-conversion.md"}], "id": "af_470d2f1c9e7377b14dc6390b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.AutocatalyticReactorComparison.cstrConversion"}}]}

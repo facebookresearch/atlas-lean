@@ -12,12 +12,11 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.ModularTotalSearch
 
 /-!
-# The modular classes `PPA_q` and the Buss–Johnson operator `&`: stated results
+# The modular classes `PPA_q`: stated results
 
 This module states, as wanted results: for an integer `q ≥ 2`, that LONELY_q and LEAF_q define the
-same class `PPA_q` as BIPARTITE_q (after Göös, Kamath, Sotiraki and Zampetakis, Theorem 5); that
-`PPA_2 = PPA` (after Hollender, Proposition 1); and, for the classes `M₀`, `M₁` with complete
-problems `S₀`, `S₁`, that `M₀ ∪ M₁ ⊆ M₀ & M₁` (after Göös, Kamath, Sotiraki and Zampetakis, §1.1).
+same class `PPA_q` as BIPARTITE_q (after Göös, Kamath, Sotiraki and Zampetakis, Theorem 5); and
+that `PPA_2 = PPA` (after Hollender, Proposition 1).
 Each docstring says how far its source covers it. The notions are those of
 `CSLibExt.Computability.Complexity.ModularTotalSearch`. The principle behind BIPARTITE_q, that a
 finite bipartite graph with a vertex whose degree is not a multiple of `q` has another such vertex,
@@ -29,8 +28,6 @@ is proved as `SimpleGraph.IsBipartite.exists_ne_not_dvd_degree`.
   Modulo-q Arguments and the Chevalley–Warning Theorem", CCC (2020), arXiv:1912.04467v2.
 * Alexandros Hollender, "The Classes PPA-k: Existence from Arguments Modulo k", WINE (2019),
   arXiv:1912.03729v2.
-* Samuel R. Buss and Alan S. Johnson, "Propositional Proofs and Reductions between NP Search
-  Problems", Annals of Pure and Applied Logic 163(9) (2012), authors' manuscript of 6 July 2011.
 -/
 
 @[expose] public section
@@ -92,31 +89,5 @@ Bipartite-mod-2 (Definitions 1 and 2), a variant of BIPARTITE$_2$, and of PPA, b
 (§2, p. 5). The source does not prove the statement for $\mathsf{PPA}_2$ defined by BIPARTITE$_2$ as
 here. -/
 public theorem_wanted PPAMod_two_eq_PPA : PPAMod 2 = PPA
-
-/-- **M₀ ∪ M₁ ⊆ M₀ & M₁.** Let $S_0$ and $S_1$ be search relations that are complete problems of the
-classes $\mathsf M_0$ and $\mathsf M_1$ they define, where the class defined by a search relation is
-the class of the total search problems that reduce to it: that is, $S_0 \in \mathsf M_0$ and
-$S_1 \in \mathsf M_1$. Then $\mathsf M_0 \cup \mathsf M_1 \subseteq \mathsf M_0 \,\&\, \mathsf M_1$,
-where $\mathsf M_0 \,\&\, \mathsf M_1$ is the class of the total search problems that reduce to
-$S_0 \,\&\, S_1$, the search relation whose inputs are pairs $(x, b)$ of a bitstring $x$ and a bit
-$b$, with the solutions of $x$ as an input of $S_b$ (an input that does not decode as such a pair
-has only the empty bitstring as a solution). Here a total search problem is a search relation in
-TFNP (polynomially balanced, decidable in polynomial time, and total: every input has a solution),
-and it reduces to a search relation $S$ when it has a search reduction to $S$: a pair of maps $A$
-and $B$ computable in polynomial time such that, for every input $x$, the input $A(x)$ of $S$ has a
-solution, and $B(x, y')$ is a solution of $x$ for every solution $y'$ of $A(x)$. The hypotheses
-$S_0 \in \mathsf M_0$ and $S_1 \in \mathsf M_1$ are the setting of the source's statement.
-
-Sources:
-- Mika Göös, Pritish Kamath, Katerina Sotiraki and Manolis Zampetakis, "On the Complexity of
-  Modulo-q Arguments and the Chevalley–Warning Theorem", CCC (2020), arXiv:1912.04467v2: §1.1, p. 2,
-  which notes this inclusion for classes with complete problems, with the operator in the form used
-  here;
-- Samuel R. Buss and Alan S. Johnson, "Propositional Proofs and Reductions between NP Search
-  Problems", Annals of Pure and Applied Logic 163(9) (2012), authors' manuscript of 6 July 2011: §6,
-  which defines the operator, on an instance of each problem and a bit. -/
-public theorem_wanted syntacticClass_union_subset_andClass (S₀ S₁ : SearchRel)
-    (_h₀ : S₀ ∈ syntacticClass S₀) (_h₁ : S₁ ∈ syntacticClass S₁) :
-    syntacticClass S₀ ∪ syntacticClass S₁ ⊆ andClass S₀ S₁
 
 end Cslib.Complexity.ModularTotalSearch

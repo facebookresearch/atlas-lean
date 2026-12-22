@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/blum-shub-smale-machine-execution/computes.md"}], "id": "af_0e5d290e4e3ff0543f91fa50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BSS.Machine.Computes"}}]}

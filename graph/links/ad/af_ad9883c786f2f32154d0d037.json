@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/splittance/splittance-eq-zero-iff.md"}], "id": "af_ad9883c786f2f32154d0d037", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.splittance_eq_zero_iff"}}]}

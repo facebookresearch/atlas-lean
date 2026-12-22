@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/star-structures/self-adjoint-skew-adjoint-and-normal-elements/commute-of-commute-mul-sub-mul-of-inner.md"}], "id": "af_ca2412baa8611c3b82187ebf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.commute_of_commute_mul_sub_mul_of_inner_map_eq_neg"}}]}

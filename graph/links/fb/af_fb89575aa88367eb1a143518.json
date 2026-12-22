@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/exists-is-best-response-to-belief-2.md"}], "id": "af_fb89575aa88367eb1a143518", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.exists_isBestResponseToBelief"}}]}

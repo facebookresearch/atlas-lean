@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/local-hamiltonian-problem/promise-reduces.md"}], "id": "af_bfe92c8f9b088277573166d9", "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QMA.PromiseReduces"}}]}

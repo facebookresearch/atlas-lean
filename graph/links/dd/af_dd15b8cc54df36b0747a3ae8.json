@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/allele-freq-fst-2.md"}], "id": "af_dd15b8cc54df36b0747a3ae8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Classical.MultiallelicLD.alleleFreqFst"}}]}

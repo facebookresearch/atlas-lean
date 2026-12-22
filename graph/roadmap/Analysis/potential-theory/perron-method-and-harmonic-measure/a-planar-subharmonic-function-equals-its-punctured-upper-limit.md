@@ -9,7 +9,7 @@ Here subharmonic means upper semicontinuous and subject to harmonic comparison o
 ## Depends on
 
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md): the punctured upper limit is the infimum, over sufficiently small $r>0$, of the suprema on $0<|z-p|<r$. Only radii with the disc contained in $U$ are needed.
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): harmonic comparison uses real-valued harmonic functions on the interior of a disc; the subharmonic function itself need not be finite or continuous.
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md): harmonic comparison uses real-valued harmonic functions on the interior of a disc; the subharmonic function itself need not be finite or continuous.
 
 ## Proof depends on
 

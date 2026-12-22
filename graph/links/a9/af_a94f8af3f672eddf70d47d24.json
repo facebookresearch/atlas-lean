@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/euler-tour-tree/tour-aux-eq.md"}], "id": "af_a94f8af3f672eddf70d47d24", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EulerTourTree.Tree.tourAux_eq"}}]}
