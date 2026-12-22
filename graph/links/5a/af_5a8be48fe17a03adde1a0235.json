@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/pseudoinverse/pseudoinverse-least-squares.md"}], "id": "af_5a8be48fe17a03adde1a0235", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.pseudoinverse_leastSquares"}}]}

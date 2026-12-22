@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/pseudoinverse/pseudoinverse-linear-equiv.md"}], "id": "af_5a9b39ee84d8fc0601376610", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.pseudoinverse_linearEquiv"}}]}
