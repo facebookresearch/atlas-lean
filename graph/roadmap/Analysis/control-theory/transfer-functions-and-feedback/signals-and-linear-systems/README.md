@@ -15,7 +15,9 @@ Three further topics treat counterexamples for signal systems, the zero extensio
 ## Causal oscillator response
 
 - [Causal impulse response of a scalar differential equation](causal-impulse-response-of-a-scalar-equation.md)
-- [Unit-impulse response of an undamped oscillator](undamped-oscillator-impulse-response.md)
+- [Laplace transform of a causal second derivative](laplace-transform-of-a-causal-second-derivative.md)
+- [One-sided Laplace transform of a sine](one-sided-laplace-transform-of-a-sine.md)
+- [Unit-impulse response of an undamped oscillator](impulse-response-of-the-undamped-oscillator.md)
 - [Zero-state displacement from the oscillator impulse response](zero-state-displacement-of-an-undamped-oscillator.md)
 
 ## Subtopics
