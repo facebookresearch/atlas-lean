@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/capacitated-spanning-tree/well-formed.md"}], "id": "af_4e80b1396de5c8c055faf0a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.CapacitatedSpanningTree.WellFormed"}}]}

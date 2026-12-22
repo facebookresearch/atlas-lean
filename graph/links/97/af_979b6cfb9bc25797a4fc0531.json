@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/poisson-mutation-on-the-kingman-genealogy/kingman-branch.md"}], "id": "af_979b6cfb9bc25797a4fc0531", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.KingmanBranch"}}]}

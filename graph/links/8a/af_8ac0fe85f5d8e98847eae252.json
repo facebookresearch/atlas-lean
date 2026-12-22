@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/chv-tal-sankoff-constant/variance-of-the-longest-common-subsequence/linear-variance-upper-bound-for-binary-lcs.md"}], "id": "af_8ac0fe85f5d8e98847eae252", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.BinaryChvatalSankoffWanted.linearVarianceUpperBound_wanted"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-bijection/hom.md"}], "id": "af_b7e499a6f9fa30517680418c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.FiniteBijection.Hom"}}]}

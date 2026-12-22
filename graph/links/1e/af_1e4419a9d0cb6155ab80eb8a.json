@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/module/rank-one-is-homogeneous-operator.md"}], "id": "af_1e4419a9d0cb6155ab80eb8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModuleGrading.rankOne_isHomogeneousOperator"}}]}

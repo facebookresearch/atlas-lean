@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/cyclic-cochains/coe-cyclic-hochschild-coboundary-apply.md"}], "id": "af_551c8160aee4a94312b7916e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.coe_cyclicHochschildCoboundary_apply"}}]}

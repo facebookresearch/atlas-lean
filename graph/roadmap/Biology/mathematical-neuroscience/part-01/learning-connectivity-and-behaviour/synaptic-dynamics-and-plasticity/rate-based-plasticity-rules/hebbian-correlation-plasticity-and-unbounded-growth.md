@@ -24,7 +24,7 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. Gerstner, Kistler, Naud and Paninski, *Neuronal Dynamics*, §19.3.2: "while the direction of the weight vector moves in the direction of the principal component, the norm of the weight vector grows without bounds. However, variants of Hebbian learning such as the Oja learning rule (19.7) allow us to normalize the length of the weight vector without changing its direction".
+The source's claims beyond the statement above. Gerstner, Kistler, Naud and Paninski, *Neuronal Dynamics*, §19.3.2: the weight vector turns towards the principal component while its norm increases without limit; Hebbian-learning variants such as Oja's rule (19.7) normalize the weight vector's length and leave its direction unchanged.
 
 ## Sources
 

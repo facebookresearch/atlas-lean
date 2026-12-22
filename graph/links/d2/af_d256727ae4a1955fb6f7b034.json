@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/radical/radical-right-smul-mk-q.md"}], "id": "af_d256727ae4a1955fb6f7b034", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.radicalRightSMul_mkQ"}}]}

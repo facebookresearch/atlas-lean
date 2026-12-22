@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/dedekind-numbers/antichain-count-log-asymptotic-holds.md"}], "id": "af_d7d50a509f3bd71290293a3a", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.DedekindAntichainCountErdosProblem497Wanted.antichainCountLogAsymptotic_holds"}}]}

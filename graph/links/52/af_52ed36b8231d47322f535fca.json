@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/topological-codes/vertex-check-x-edge.md"}], "id": "af_52ed36b8231d47322f535fca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ToricCode.vertexCheck_x_edge"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/paintbox-partitions-of-a-finite-set/weight-paint-matrix-eq-zero-of-not-le.md"}], "id": "af_37b3e5444163c74fbb72c8a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Paintbox.weightPaintMatrix_eq_zero_of_not_le"}}]}

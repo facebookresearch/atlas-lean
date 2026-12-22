@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/differential-forms/simplicial-de-rham-models/normalized-form-map.md"}], "id": "af_0da8bc26f84ca1d52e18a566", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SimplicialDeRhamModels.normalizedFormMap"}}]}

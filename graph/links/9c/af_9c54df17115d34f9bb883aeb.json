@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lamport-signature/forge-game.md"}], "id": "af_9c54df17115d34f9bb883aeb", "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.Lamport.forgeGame"}}]}

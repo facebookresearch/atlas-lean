@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/compression-based-metabolic-network-alignment/pair-setoid.md"}], "id": "af_e87eb15fbd1b72c3d89802f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Combinatorics.MinimumDegree.History.pairSetoid"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/iterate-comp-fin-rotate.md"}], "id": "af_4468581a75af144a2b816d85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.iterate_comp_finRotate"}}]}
