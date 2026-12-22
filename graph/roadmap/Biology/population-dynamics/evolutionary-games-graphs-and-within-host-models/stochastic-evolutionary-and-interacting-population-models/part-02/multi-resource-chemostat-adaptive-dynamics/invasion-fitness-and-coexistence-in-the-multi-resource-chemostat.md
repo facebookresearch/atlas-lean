@@ -18,7 +18,7 @@ For $n = 1$ the two parts together are the dimorphic criterion above.
 ## Depends on
 
 - [Global convergence of the multi-resource chemostat system](global-convergence-of-the-multi-resource-chemostat-system.md)
-- [Mutual invasibility](../../../../classification-of-adaptive-dynamics-singular-str/mutual-invasibility.md)
+- [Mutual invasibility](../../../../adaptive-dynamics-and-selection-mutation-models/classification-of-adaptive-dynamics-singular-str/mutual-invasibility.md)
 
 ## Expansion
 

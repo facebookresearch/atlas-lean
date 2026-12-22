@@ -2,24 +2,10 @@
 
 Differential-equation and matrix models of population growth, structure, species interaction and evolutionary change, such as logistic growth, predator–prey systems, metapopulations, replicator dynamics, quasispecies and Leslie matrices, and the life tables and direct standardization of demography.
 
-- [Evolutionary games, graph dynamics and within-host models](evolutionary-games-graphs-and-within-host-models/README.md)
-- [Classification of adaptive-dynamics singular strategies](classification-of-adaptive-dynamics-singular-str/README.md)
-- [Eigen's quasispecies error threshold](eigen-s-quasispecies-error-threshold/README.md)
-- [Folk theorem of evolutionary game theory](folk-theorem-of-evolutionary-game-theory/README.md)
-- [Logistic and delayed logistic growth](logistic-and-delayed-growth/README.md)
-- [Isothermal theorem for evolutionary graph dynamics](isothermal-theorem-for-evolutionary-graph-dynami/README.md)
-- [Structured population models and demography](structured-population-models-and-demography/README.md)
-- [Levins metapopulation model](levins-metapopulation-model/README.md)
-- [Levins metapopulation on a patch network](levins-metapopulation-on-a-patch-network/README.md)
-- [Lotka–Volterra predator–prey model](lotka-volterra-predator-prey-model/README.md)
-- [Replicator and Lotka–Volterra equivalence](replicator-and-lotka-volterra-equivalence/README.md)
-- [Replicator dynamics](replicator-dynamics/README.md)
-- [Stability of boundary evolutionarily stable strategies](stability-of-boundary-evolutionarily-stable-stra/README.md)
-
-- [Chemostat dynamics](chemostat/README.md)
-
-- [Stability of evolutionarily stable states](stability-of-evolutionarily-stable-states/README.md)
-- [Zero-determinant strategies in iterated games](zero-determinant-strategies-in-iterated-games/README.md)
-- [Nonlocal selection–mutation equations](nonlocal-selection-mutation-equations/README.md)
-- [Phase-field models of tumor growth](phase-field-models-of-tumor-growth/README.md)
-- [Adaptive walks by successive invasions](adaptive-walk-invasion/README.md)
+- [Logistic and delayed logistic growth](logistic-and-delayed-growth/README.md): logistic growth, delayed logistic equations, Hopf bifurcations and piecewise-constant growth models.
+- [Structured population models and demography](structured-population-models-and-demography/README.md): Leslie and matrix population models, life tables, demography, moment recursions and phenotype-structured models.
+- [Species interactions and chemostats](species-interactions-and-chemostats/README.md): Lotka–Volterra predator–prey and competition systems, harvesting and microbial chemostat models.
+- [Metapopulations](metapopulations/README.md): Levins metapopulation models and patch-network occupancy dynamics.
+- [Replicator dynamics and evolutionary stability](replicator-dynamics-and-evolutionary-stability/README.md): replicator equations, Lotka–Volterra equivalence, evolutionarily stable states, evolutionary graphs and iterated games.
+- [Adaptive dynamics, selection–mutation and tumour growth](adaptive-dynamics-and-selection-mutation-models/README.md): adaptive dynamics singular strategies, invasion, quasispecies error thresholds, nonlocal selection–mutation equations and tumour growth.
+- [Evolutionary games, graph dynamics and within-host models](evolutionary-games-graphs-and-within-host-models/README.md): evolutionary games on graphs, social dilemmas and within-host evolutionary models.

@@ -17,7 +17,7 @@ By Tikhonov-type quasi-stationarity, solutions of the full epidemiological syste
 ## Depends on
 
 - [N-strain SIS model with co-colonization](n-strain-sis-model-with-co-colonization.md)
-- [Solution of the replicator equation](../../../population-dynamics/replicator-dynamics/is-solution.md)
+- [Solution of the replicator equation](../../../population-dynamics/replicator-dynamics-and-evolutionary-stability/replicator-dynamics/is-solution.md)
 
 ## Expansion
 

@@ -37,7 +37,7 @@ when $\Delta > \zeta_0 \eta c / \zeta_1$.
 
 ## Depends on
 
-- [Replicator Field](../../../population-dynamics/stability-of-boundary-evolutionarily-stable-stra/replicator-field.md)
+- [Replicator Field](../../../population-dynamics/replicator-dynamics-and-evolutionary-stability/stability-of-boundary-evolutionarily-stable-stra/replicator-field.md)
 
 ## Expansion
 

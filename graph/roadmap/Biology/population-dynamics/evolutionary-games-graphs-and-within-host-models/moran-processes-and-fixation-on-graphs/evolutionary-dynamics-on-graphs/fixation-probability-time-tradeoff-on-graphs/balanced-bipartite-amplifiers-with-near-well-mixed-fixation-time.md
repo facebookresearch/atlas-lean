@@ -15,7 +15,7 @@ Use the Moran birth-death process on graphs with mutant fitness $r > 1$, as in t
 ## Depends on
 
 - [Absorption-time lower bound for the Moran process on graphs](absorption-time-lower-bound-for-the-moran-process-on-graphs.md)
-- [Moran Fixation](../../../../isothermal-theorem-for-evolutionary-graph-dynami/moran-fixation.md)
+- [Moran Fixation](../../../../replicator-dynamics-and-evolutionary-stability/isothermal-theorem-for-evolutionary-graph-dynami/moran-fixation.md)
 
 ## Proof sketch
 

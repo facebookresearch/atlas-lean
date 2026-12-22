@@ -9,7 +9,7 @@ It is a contraction of the **ambient** Hessian with the unit normal twice; no fl
 ## Depends on
 
 - [Squared Hessian energy of a scalar field](squared-hessian-energy-of-a-scalar-field.md)
-- [Is Outward Unit Normal](../../../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/is-outward-unit-normal.md): the double contraction is unchanged if the normal orientation is reversed.
+- [Is Outward Unit Normal](../../../../../Biology/population-dynamics/species-interactions-and-chemostats/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/is-outward-unit-normal.md): the double contraction is unchanged if the normal orientation is reversed.
 - [Gradient of a function on Euclidean coordinate space](../../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md)
 
 ## Proof depends on

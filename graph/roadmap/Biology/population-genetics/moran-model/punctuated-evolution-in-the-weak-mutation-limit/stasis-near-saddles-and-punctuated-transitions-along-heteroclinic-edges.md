@@ -24,7 +24,7 @@ The Jacobian entries at $e^{(k)}$ are $\partial_kb_k=-f_k$, $\partial_ib_k=-f_i$
 
 - [Fluid limit and logarithmic fixation time in the multitype Moran model](fluid-limit-and-logarithmic-fixation-time-in-the-multitype-moran-model.md)
 - [Weak-mutation limit justifies the origination-fixation chain](../../../molecular-evolution/origination-fixation-dynamics/weak-mutation-limit-justifies-the-origination-fi.md)
-- [Rest point of the replicator equation](../../../population-dynamics/replicator-dynamics/is-rest-point.md)
+- [Rest point of the replicator equation](../../../population-dynamics/replicator-dynamics-and-evolutionary-stability/replicator-dynamics/is-rest-point.md)
 
 ## Sources
 

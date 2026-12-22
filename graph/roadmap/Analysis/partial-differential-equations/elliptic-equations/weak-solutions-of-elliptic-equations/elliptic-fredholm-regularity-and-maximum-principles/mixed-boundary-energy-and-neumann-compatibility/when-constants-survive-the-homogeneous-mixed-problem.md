@@ -7,7 +7,7 @@ Let $D$ be a connected bounded smooth domain with Dirichlet portion $\Gamma_-$ a
 - [Connected space](../../../../../../Topology/general-topology/connectedness/connected-space.md): the domain is connected in its subspace topology.
 - [Has Smooth Boundary](../../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/has-smooth-boundary.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
-- [Normal Derivative](../../../../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md): use the negative of the linked outward normal derivative.
+- [Normal Derivative](../../../../../../Biology/population-dynamics/species-interactions-and-chemostats/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md): use the negative of the linked outward normal derivative.
 
 ## Proof depends on
 

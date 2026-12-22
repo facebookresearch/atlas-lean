@@ -45,7 +45,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 ### 2005
 
-- [Evolutionary dynamics on graphs](<https://doi.org/10.1038/nature03204>). *Nature*. Cited on the roadmap: [Universality of Moran fixation on random graphs](../../../isothermal-theorem-for-evolutionary-graph-dynami/universality-of-moran-fixation-on-random-graphs.md).
+- [Evolutionary dynamics on graphs](<https://doi.org/10.1038/nature03204>). *Nature*. Cited on the roadmap: [Universality of Moran fixation on random graphs](../../../replicator-dynamics-and-evolutionary-stability/isothermal-theorem-for-evolutionary-graph-dynami/universality-of-moran-fixation-on-random-graphs.md).
 - [Population extinction in discrete-time stochastic population models with an Allee effect](<https://doi.org/10.1080/10236190412331335373>). *The Journal of Difference Equations and Applications*.
 - [Temporal Autocorrelation Can Enhance the Persistence and Abundance of Metapopulations Comprised of Coupled Sinks](<https://doi.org/10.1086/431286>). *The American Naturalist*.
 - [Scale-Free Networks Provide a Unifying Framework for the Emergence of Cooperation](<https://doi.org/10.1103/physrevlett.95.098104>). *Physical Review Letters*.
@@ -54,7 +54,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 ### 2006
 
 - [On the linearized stability of age‐structured multispecies populations](<https://doi.org/10.1155/jam/2006/60643>). *Journal of Applied Mathematics*.
-- [Unifying evolutionary dynamics: From individual stochastic processes to macroscopic models](<https://doi.org/10.1016/j.tpb.2005.10.004>). *Theoretical Population Biology*. Cited on the roadmap: [Canonical equation of adaptive dynamics from a logistic birth–death–mutation process](../../../classification-of-adaptive-dynamics-singular-str/canonical-equation-of-adaptive-dynamics.md).
+- [Unifying evolutionary dynamics: From individual stochastic processes to macroscopic models](<https://doi.org/10.1016/j.tpb.2005.10.004>). *Theoretical Population Biology*. Cited on the roadmap: [Canonical equation of adaptive dynamics from a logistic birth–death–mutation process](../../../adaptive-dynamics-and-selection-mutation-models/classification-of-adaptive-dynamics-singular-str/canonical-equation-of-adaptive-dynamics.md).
 - [A microscopic interpretation for adaptive dynamics trait substitution sequence models](<https://doi.org/10.1016/j.spa.2006.01.004>). *Stochastic Processes and their Applications*.
 - [A simple rule for the evolution of cooperation on graphs and social networks](<https://doi.org/10.1038/nature04605>). *Nature*.
 - [Fixation of Strategies for an Evolutionary Game in Finite Populations](<https://doi.org/10.1007/s11538-006-9061-4>). *Bulletin of Mathematical Biology*.
@@ -161,14 +161,14 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 ### 2020
 
-- [A temporal model of territorial defence with antagonistic interactions](<https://doi.org/10.1016/j.tpb.2020.03.005>). *Theoretical Population Biology*. Cited on the roadmap: [Intake rate and active fraction in time-constrained encounter models](../../../lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/ecological-evolutionary-and-tumour-population-models/time-constrained-encounter-models/intake-rate-and-active-fraction.md).
+- [A temporal model of territorial defence with antagonistic interactions](<https://doi.org/10.1016/j.tpb.2020.03.005>). *Theoretical Population Biology*. Cited on the roadmap: [Intake rate and active fraction in time-constrained encounter models](../../../species-interactions-and-chemostats/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/ecological-evolutionary-and-tumour-population-models/time-constrained-encounter-models/intake-rate-and-active-fraction.md).
 - [Intuitive and broadly applicable definitions of niche and fitness differences](<https://doi.org/10.1111/ele.13511>). *Ecology Letters*.
 
 ### 2021
 
 - [A general theory of coexistence and extinction for stochastic ecological communities](<https://doi.org/10.1007/s00285-021-01606-1>). *Journal of Mathematical Biology*. Cited on the roadmap: [Extinction from negative weighted invasion rates](stochastic-coexistence-and-invasion-rates/extinction-from-negative-invasion-rates.md).
 - [Applying symmetries of elasticities in matrix population models](<https://doi.org/10.1007/s12080-021-00513-x>). *Theoretical Ecology*.
-- [Bifurcation analysis of the predator–prey model with the Allee effect in the predator](<https://doi.org/10.1007/s00285-021-01707-x>). *Journal of Mathematical Biology*. Cited on the roadmap: [Local bifurcations of the predator–prey model with predator Allee effect](../../../lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/predator-prey-model-with-allee-effect-in-the-predator/local-bifurcations.md).
+- [Bifurcation analysis of the predator–prey model with the Allee effect in the predator](<https://doi.org/10.1007/s00285-021-01707-x>). *Journal of Mathematical Biology*. Cited on the roadmap: [Local bifurcations of the predator–prey model with predator Allee effect](../../../species-interactions-and-chemostats/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/predator-prey-model-with-allee-effect-in-the-predator/local-bifurcations.md).
 
 ### 2022
 

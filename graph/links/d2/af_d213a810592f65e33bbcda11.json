@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/replicator-dynamics/mean-fitness.md"}], "id": "af_d213a810592f65e33bbcda11", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.Replicator.meanFitness"}}]}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/replicator-dynamics-and-evolutionary-stability/replicator-dynamics/mean-fitness.md"}], "id": "af_d213a810592f65e33bbcda11", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.Replicator.meanFitness"}}]}

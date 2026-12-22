@@ -20,7 +20,7 @@ Each mutant invasion has three phases: a branching-process phase in which the mu
 
 Statement prerequisites:
 
-- [Fitness gradient](../../../../classification-of-adaptive-dynamics-singular-str/fitness-gradient.md)
+- [Fitness gradient](../../../../adaptive-dynamics-and-selection-mutation-models/classification-of-adaptive-dynamics-singular-str/fitness-gradient.md)
 
 ## Sources
 

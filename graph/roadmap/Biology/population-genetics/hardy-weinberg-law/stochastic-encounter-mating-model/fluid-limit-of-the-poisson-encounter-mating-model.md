@@ -24,7 +24,7 @@ so $Q_{ij}(\infty) = x_iy_j$ (panmixia in the limit).
 ## Depends on
 
 - [Fine balance characterization of panmixia in the stochastic encounter-mating model](fine-balance-characterization-of-panmixia-in-encounter-mating.md)
-- [Orbital equivalence, replicator to Lotka–Volterra](../../../population-dynamics/replicator-and-lotka-volterra-equivalence/replicator-orbit-equiv-lotka-volterra.md)
+- [Orbital equivalence, replicator to Lotka–Volterra](../../../population-dynamics/replicator-dynamics-and-evolutionary-stability/replicator-and-lotka-volterra-equivalence/replicator-orbit-equiv-lotka-volterra.md)
 
 ## Expansion
 

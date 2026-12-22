@@ -6,7 +6,7 @@ Consider a smooth stationary field for $\tfrac12\int_\Omega(\alpha|Du|^2+\beta|\
 
 - [Boundary term for gradient and divergence energy](boundary-term-for-gradient-and-divergence-energy.md): fixes the smooth domain, stationary field and variations supported away from the complement of the boundary patch.
 - [Gradient and divergence energy of a vector field](gradient-and-divergence-energy-of-a-vector-field.md)
-- [Is Outward Unit Normal](../../../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/is-outward-unit-normal.md): use the inward unit normal, the negative of the outward one; tangent vectors are perpendicular to this line independently of its orientation.
+- [Is Outward Unit Normal](../../../../../Biology/population-dynamics/species-interactions-and-chemostats/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/is-outward-unit-normal.md): use the inward unit normal, the negative of the outward one; tangent vectors are perpendicular to this line independently of its orientation.
 
 ## Proof depends on
 

@@ -15,7 +15,7 @@ where $\partial_\nu u=\nabla u\cdot\nu$ uses the **inward** unit normal. The fre
 - [Scalar domain functional with a free boundary term](scalar-domain-functional-with-a-free-boundary-term.md)
 - [Stationarity with fixed values on part of the boundary](stationarity-with-fixed-values-on-part-of-the-boundary.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
-- [Normal Derivative](../../../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md): negate the outward normal derivative to use the inward convention.
+- [Normal Derivative](../../../../../Biology/population-dynamics/species-interactions-and-chemostats/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md): negate the outward normal derivative to use the inward convention.
 
 ## Proof depends on
 
