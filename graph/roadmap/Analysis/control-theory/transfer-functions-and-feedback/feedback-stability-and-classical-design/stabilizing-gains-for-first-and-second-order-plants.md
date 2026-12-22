@@ -14,7 +14,7 @@ The polynomials follow by clearing denominators: $s(s + a) + b(k_p s + k_i)$ and
 
 ## Background
 
-- [Routh–Hurwitz criterion for $2 \times 2$ matrices](../../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/exists-eigenvalue-re-pos-iff.md): the non-strict form, applied to the companion matrix of $s^2 + \beta s + \gamma$: no root has positive real part exactly when $\beta \ge 0$ and $\gamma \ge 0$
+- [Routh–Hurwitz criterion for $2 \times 2$ matrices](../../../../Biology/pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-patterns-and-diffusion-driven-instability/exists-eigenvalue-re-pos-iff.md): the non-strict form, applied to the companion matrix of $s^2 + \beta s + \gamma$: no root has positive real part exactly when $\beta \ge 0$ and $\gamma \ge 0$
 - [Routh–Hurwitz criterion for cubic polynomials](routh-hurwitz-criterion-for-cubic-polynomials.md): the third-order analogue
 
 ## Sources

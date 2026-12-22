@@ -10,12 +10,12 @@ with $0 < p < 1$, $a, b, c > 0$, flat positive initial data, and a fear function
 
 ## Depends on
 
-- [Linearly unstable Fourier mode](../../../../../pattern-formation/turing-patterns-and-diffusion-driven-instability/is-unstable-mode.md)
+- [Linearly unstable Fourier mode](../../../../../pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-patterns-and-diffusion-driven-instability/is-unstable-mode.md)
 - [Equilibria and bifurcations of the Lotka–Volterra competition model with Allee and fear effects](equilibria-and-bifurcations-of-the-allee-fear-competition-model.md)
 
 ## Proof depends on
 
-- [Mode instability iff the dispersion polynomial is negative](../../../../../pattern-formation/turing-patterns-and-diffusion-driven-instability/is-unstable-mode-iff-dispersion-det-neg.md)
+- [Mode instability iff the dispersion polynomial is negative](../../../../../pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-patterns-and-diffusion-driven-instability/is-unstable-mode-iff-dispersion-det-neg.md)
 
 ## Expansion
 

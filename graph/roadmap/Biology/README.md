@@ -78,7 +78,7 @@ These articles explain what is being estimated, computed or proved. Their depend
 - [Mathematical neuroscience](mathematical-neuroscience/spiking-neurons-coding-learning-and-control/mathematical-neuroscience-reading-guide.md): Rates, interval laws and higher-order coordination: goodness of fit for spike-train models.
 - [Microbial community statistics](microbiology/microbiology-reading-guide.md): Compositional measurement of microbial communities: closure, scale and multiplicative bias.
 - [Molecular evolution](molecular-evolution/origination-fixation-dynamics/molecular-evolution-reading-guide.md): Mutation input, fixation and substitution rates.
-- [Pattern formation](pattern-formation/turing-and-wave-instabilities-in-n-component-systems/pattern-formation-reading-guide.md): From a Turing band to a pattern: what linear diffusion-driven instability decides.
+- [Pattern formation](pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-and-wave-instabilities-in-n-component-systems/pattern-formation-reading-guide.md): From a Turing band to a pattern: what linear diffusion-driven instability decides.
 - [Statistical pharmacokinetics](pharmacokinetics/pharmacokinetics-reading-guide.md): Identifiability in pharmacokinetic models: structural, population and practical.
 - [Phylogenetics](phylogenetics/principal-loci-of-frechet-means-in-tree-space/phylogenetics-reading-guide.md): Averaging trees depends on the geometry of tree space.
 - [Population dynamics](population-dynamics/structured-population-models-and-demography/matrix-population-models/stochastic-and-random-environment-dynamics/population-dynamics-reading-guide.md): Long-run growth, invasion rates and stochastic persistence in fluctuating environments.

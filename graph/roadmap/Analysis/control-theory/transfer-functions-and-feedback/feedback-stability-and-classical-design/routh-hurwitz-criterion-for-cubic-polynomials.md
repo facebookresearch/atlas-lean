@@ -19,7 +19,7 @@ $$a_2 a_1 - a_0 = (r + b)(rb + c) - rc = b\,(r^2 + rb + c).$$
 
 ## Background
 
-- [Routh–Hurwitz criterion for $2 \times 2$ matrices](../../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/exists-eigenvalue-re-pos-iff.md): the non-strict form, applied to the companion matrix of $s^2 + bs + c$: no root has positive real part exactly when $b \ge 0$ and $c \ge 0$
+- [Routh–Hurwitz criterion for $2 \times 2$ matrices](../../../../Biology/pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-patterns-and-diffusion-driven-instability/exists-eigenvalue-re-pos-iff.md): the non-strict form, applied to the companion matrix of $s^2 + bs + c$: no root has positive real part exactly when $b \ge 0$ and $c \ge 0$
 
 ## Sources
 

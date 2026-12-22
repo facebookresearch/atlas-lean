@@ -16,7 +16,7 @@ $$
 ## Depends on
 
 - [Dirichlet data on the open edges of a rectangle](one-edge-dirichlet-problem.md)
-- [Laplacian](../../../../../Biology/pattern-formation/chemotaxis-alignment-and-wavetrains/keller-segel-critical-mass-and-blow-up/laplacian.md)
+- [Laplacian](../../../../../Biology/pattern-formation/chemotaxis-aggregation-and-swarming/chemotaxis-alignment-and-wavetrains/keller-segel-critical-mass-and-blow-up/laplacian.md)
 - [A normalized sine mode for the rectangular Dirichlet problem](normalized-dirichlet-sine-mode.md)
 - [Convergence of a series in order](../../../../sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md)
 

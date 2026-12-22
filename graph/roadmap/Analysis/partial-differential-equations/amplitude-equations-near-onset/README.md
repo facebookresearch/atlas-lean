@@ -3,7 +3,7 @@
 Which plane waves exist, and which amplify long-wave modulations?
 These pages treat the one-dimensional Ginzburg–Landau
 models and the energy law for real coefficients. For interacting modes see
-[resonant triads in Turing patterns](../../../Biology/pattern-formation/turing-and-wave-instabilities-in-n-component-systems/weakly-nonlinear-turing-pattern-selection/hexagonal-lattice-resonant-triad-amplitude-equations.md).
+[resonant triads in Turing patterns](../../../Biology/pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-and-wave-instabilities-in-n-component-systems/weakly-nonlinear-turing-pattern-selection/hexagonal-lattice-resonant-triad-amplitude-equations.md).
 For the distinct water-wave problem see the
 [Benjamin–Feir threshold for Stokes waves](../../../Physics/free-boundary-water-waves/stokes-waves-and-asymptotic-regimes/benjamin-feir-modulational-instability-threshold.md).
 

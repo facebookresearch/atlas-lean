@@ -39,5 +39,5 @@ Attach the sum rule for derivatives of real functions used with the product rule
 
 ## Related topics
 
-- [Is Linear ODESolution On](../../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/is-linear-odesolution-on.md): the interval-relative $C^2$ homogeneous second-order solution predicate.
+- [Is Linear ODESolution On](../../../../Biology/pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-patterns-and-diffusion-driven-instability/is-linear-odesolution-on.md): the interval-relative $C^2$ homogeneous second-order solution predicate.
 - [Variation of constants for time-varying linear systems](../variation-of-parameters-time-varying.md)

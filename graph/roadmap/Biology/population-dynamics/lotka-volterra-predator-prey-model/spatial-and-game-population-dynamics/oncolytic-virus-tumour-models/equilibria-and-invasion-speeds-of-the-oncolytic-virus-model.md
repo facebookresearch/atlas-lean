@@ -16,7 +16,7 @@ $$(u^*, i^*) = \Big( \frac{qK}{\beta},\ \frac{pK(\beta - q)}{\beta(\beta + p)} \
 
 ## Depends on
 
-- [Every Fisher–KPP front speed is at least the minimal speed](../../../../pattern-formation/fisher-kpp-travelling-waves/two-mul-sqrt-le-of-is-front.md)
+- [Every Fisher–KPP front speed is at least the minimal speed](../../../../pattern-formation/travelling-waves-fronts-and-excitable-pulses/fisher-kpp-travelling-waves/two-mul-sqrt-le-of-is-front.md)
 
 ## Expansion
 

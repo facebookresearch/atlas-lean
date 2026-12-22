@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/fisher-kpp-travelling-waves/az-rate.md"}], "id": "af_09ebff47e8f612b41fbdea79", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.FisherKPP.azRate"}}]}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/travelling-waves-fronts-and-excitable-pulses/fisher-kpp-travelling-waves/az-rate.md"}], "id": "af_09ebff47e8f612b41fbdea79", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.FisherKPP.azRate"}}]}

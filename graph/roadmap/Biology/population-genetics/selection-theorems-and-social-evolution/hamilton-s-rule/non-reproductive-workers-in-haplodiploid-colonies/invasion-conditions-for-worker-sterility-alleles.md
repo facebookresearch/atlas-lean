@@ -33,7 +33,7 @@ so the recessive sterility allele invades even when sterile workers lower colony
 ## Proof depends on
 
 - [Lyapunov's indirect method, instability](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/exists-unstable-of-has-fderiv-at.md)
-- [Real 2 × 2 matrices: an eigenvalue with Re > 0 iff tr > 0 or det < 0](../../../../pattern-formation/turing-patterns-and-diffusion-driven-instability/exists-eigenvalue-re-pos-iff.md)
+- [Real 2 × 2 matrices: an eigenvalue with Re > 0 iff tr > 0 or det < 0](../../../../pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-patterns-and-diffusion-driven-instability/exists-eigenvalue-re-pos-iff.md)
 
 ## Expansion
 

@@ -7,7 +7,7 @@ In the one-edge problem the bottom data are $u(x,0)=f(x)$ for $0<x<a$, and all t
 ## Depends on
 
 - [Is Harmonic On](../../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
-- [Laplacian](../../../../../Biology/pattern-formation/chemotaxis-alignment-and-wavetrains/keller-segel-critical-mass-and-blow-up/laplacian.md)
+- [Laplacian](../../../../../Biology/pattern-formation/chemotaxis-aggregation-and-swarming/chemotaxis-alignment-and-wavetrains/keller-segel-critical-mass-and-blow-up/laplacian.md)
 
 ## Sources
 

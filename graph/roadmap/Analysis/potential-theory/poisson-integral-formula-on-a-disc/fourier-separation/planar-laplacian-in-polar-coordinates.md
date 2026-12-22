@@ -7,7 +7,7 @@ $$ (U_{xx}+U_{yy})(r\cos\theta,r\sin\theta)=u_{rr}(r,\theta)+\frac{1}{r}u_r(r,\t
 ## Depends on
 
 - [Dirichlet boundary data in polar coordinates on the unit disc](boundary-data-in-polar-coordinates.md): the radius and angle convention; the differential identity itself is local at positive radius.
-- [Laplacian](../../../../Biology/pattern-formation/chemotaxis-alignment-and-wavetrains/keller-segel-critical-mass-and-blow-up/laplacian.md)
+- [Laplacian](../../../../Biology/pattern-formation/chemotaxis-aggregation-and-swarming/chemotaxis-alignment-and-wavetrains/keller-segel-critical-mass-and-blow-up/laplacian.md)
 - [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): here of order two near the point in Cartesian coordinates.
 
