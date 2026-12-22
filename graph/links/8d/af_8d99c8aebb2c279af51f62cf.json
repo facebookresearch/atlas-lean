@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/cobar/comonad-pow-zero.md"}], "id": "af_8d99c8aebb2c279af51f62cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.comonadPow_zero"}}]}

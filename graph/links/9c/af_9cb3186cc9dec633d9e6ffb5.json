@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/degree-suspension/coordinate-negation.md"}], "id": "af_9cb3186cc9dec633d9e6ffb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.coordinateNegation"}}]}

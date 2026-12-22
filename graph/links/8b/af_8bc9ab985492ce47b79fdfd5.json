@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/fixed-points-domain-theory/bounded-reachability-in-finite-relations/exists-mem-reach-within-fin-iff.md"}], "id": "af_8bc9ab985492ce47b79fdfd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Relation.exists_mem_reachWithinFin_iff"}}]}

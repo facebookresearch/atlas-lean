@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/analytical-calibration-and-inverse-prediction/fderiv-inverse-prediction-map-single.md"}], "id": "af_b02a60d42f1801ffe2985f49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Calibration.fderiv_inversePredictionMap_single"}}]}

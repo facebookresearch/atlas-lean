@@ -9,18 +9,18 @@ for all sufficiently large $n$. In particular $M_n/\log_{1/p}n\to2$ almost surel
 ## Depends on
 
 - [Longest Match](longest-match-shifts/longest-match.md)
-- [Finite-state Markov chain with a given transition matrix](../../markov-chains/finite-markov-chains/is-finite-markov-chain.md)
-- [Irreducible stochastic matrix](../../markov-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
+- [Finite-state Markov chain with a given transition matrix](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
+- [Irreducible stochastic matrix](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
 - [Collision probabilities for two copies of a finite Markov chain](markov-word-collision-probability.md)
 
 ## Proof depends on
 
 - [Strong Markov property for a.s.-finite stopping times](../../markov-chains/markov-and-strong-markov-properties/strong-markov-chain-ae-finite.md)
-- [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
-- [Functions of disjoint blocks of independent random variables](../../foundations/independent-events-and-random-variables/pi-systems-and-independence/independent-disjoint-blocks-functions.md)
+- [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
+- [Functions of disjoint blocks of independent random variables](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/pi-systems-and-independence/independent-disjoint-blocks-functions.md)
 - [First moment method](../../../Combinatorics/probabilistic-combinatorics/first-and-second-moment-methods/measure-real-one-le-le-integral.md)
 - [Second moment method](../../../Combinatorics/probabilistic-combinatorics/first-and-second-moment-methods/measure-real-eq-zero-le-variance-div-sq.md)
-- [First Borel–Cantelli lemma for outer measures](../../foundations/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
+- [First Borel–Cantelli lemma for outer measures](../../foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
 
 ## Proof
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/pointwise-modules-of-internal-linear-maps/postcomp-add.md"}], "id": "af_19e63e470a2dcaa8dad5c7ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ModuleObjCat.postcomp_add"}}]}

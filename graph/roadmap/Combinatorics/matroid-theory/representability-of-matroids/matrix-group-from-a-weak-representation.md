@@ -15,4 +15,4 @@ To read the homomorphism, put the three vertex spaces on the coordinate axes in 
 
 ## Sources
 
-- L. Kühne and G. Yashfe, “Representability of matroids by $c$-arrangements is undecidable”, *Israel Journal of Mathematics* 252 (2022), 95–147, [doi:10.1007/s11856-022-2345-z](https://doi.org/10.1007/s11856-022-2345-z). In [arXiv:1912.06123v2](https://arxiv.org/abs/1912.06123v2): Definition 4.3 (line-intersection condition); Proposition 4.5 and its proof, steps (a)–(d), the inverse-label circuits and equation (1).
+- L. Kühne and G. Yashfe, “Representability of matroids by $c$-arrangements is undecidable”, *Israel Journal of Mathematics* 252 (2022), 95–147, [doi:10.1007/s11856-022-2345-z](https://doi.org/10.1007/s11856-022-2345-z). In [arXiv:1912.06123v2](https://arxiv.org/abs/1912.06123v2): Definition 4.3 (line-intersection condition); Proposition 4.5 and its proof, steps (a)–(d), the inverse-label circuits and equation (1). (not read; unverified)

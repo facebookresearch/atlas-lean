@@ -18,4 +18,4 @@ ending at $\mathfrak p$. Length counts strict inclusions, so a one-term chain ha
 
 - Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, version of September 1, 2013, author-hosted at https://web.mit.edu/18.705/www/13Ed.pdf, Section 21 (Dimension), (21.7) (Height), including formula (21.7.1).
 - Andreas Gathmann, *Commutative Algebra*, class notes, TU Kaiserslautern, 2013/14, https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf, Chapter 11 (Dimension), Definition 11.1 (b) and the convention following Definition 11.1.
-- The Stacks Project, version 58aa526 (9 December 2026), Section 10.60 (Dimension), Definition 10.60.3 (height via localization), <https://stacks.math.columbia.edu/tag/00KF>.
+- The Stacks Project, version 58aa526, Section 10.60 (Dimension), Definition 10.60.3 (height via localization), <https://stacks.math.columbia.edu/tag/00KF>.

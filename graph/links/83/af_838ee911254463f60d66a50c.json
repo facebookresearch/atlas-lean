@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/special-primes/oeis-a108129/smallest-riesel-index-holds.md"}], "id": "af_838ee911254463f60d66a50c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA108129Wanted.smallestRieselIndex_holds"}}]}

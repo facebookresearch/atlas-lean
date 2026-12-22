@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-01/degeneracy-and-greedy-coloring/exists-inj-on-ordering.md"}], "id": "af_47bd9ad6ab374f2f89cf94f2", "object": [{"location": {"declaration": "SimpleGraph.IsDegenerateOn.exists_injOn_ordering"}}]}

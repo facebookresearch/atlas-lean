@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/partition-congruences/oeis-a41/is-proper-natural-power.md"}], "id": "af_41aa83d36ac8c773c6b61b11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA41Wanted.IsProperNaturalPower"}}]}
