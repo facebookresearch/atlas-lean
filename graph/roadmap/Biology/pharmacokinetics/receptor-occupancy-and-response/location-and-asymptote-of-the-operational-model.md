@@ -32,7 +32,7 @@ Graduate pharmacology. The source's example with $n=1$ and $\tau=10$ has $\alpha
 
 - [Operational model of agonism](operational-model-of-agonism.md)
 - [Baseline-plus-increment Hill response](../pharmacodynamic-response-models/response.md)
-- [Equilibrium occupancy of one class of independent binding sites](../../biochemistry/molecular-foundations/ligand-binding-equilibria/single-class-binding-isotherm.md)
+- [Equilibrium occupancy of one class of independent binding sites](../../biochemistry/protein-structure-and-function/ligand-binding-equilibria/single-class-binding-isotherm.md)
 
 ## Expansion
 

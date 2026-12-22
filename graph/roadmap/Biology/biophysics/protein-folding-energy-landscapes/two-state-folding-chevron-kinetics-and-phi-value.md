@@ -28,8 +28,8 @@ The ratio $\phi_f$ is undefined when $\Delta\Delta G_{\mathrm{eq}} = 0$.
 
 ## Depends on
 
-- [Linear extrapolation of chemical denaturation](../../biochemistry/molecular-foundations/folding-and-hybridization-thermodynamics/linear-extrapolation-of-chemical-denaturation.md)
-- [Two-state unfolding and the van't Hoff slope](../../biochemistry/molecular-foundations/folding-and-hybridization-thermodynamics/two-state-unfolding-and-the-van-t-hoff-slope.md)
+- [Linear extrapolation of chemical denaturation](../../biochemistry/protein-structure-and-function/folding-and-hybridization-thermodynamics/linear-extrapolation-of-chemical-denaturation.md)
+- [Two-state unfolding and the van't Hoff slope](../../biochemistry/protein-structure-and-function/folding-and-hybridization-thermodynamics/two-state-unfolding-and-the-van-t-hoff-slope.md)
 
 ## Proof depends on
 

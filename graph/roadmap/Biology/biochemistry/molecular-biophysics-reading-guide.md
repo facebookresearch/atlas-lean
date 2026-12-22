@@ -114,7 +114,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 ### 2012
 
 - [Estimating the Eigenvalue Error of Markov State Models](<https://doi.org/10.1137/100798910>). *Multiscale Modeling & Simulation*.
-- [Speed, dissipation, and error in kinetic proofreading](<https://doi.org/10.1073/pnas.1119911109>). *Proceedings of the National Academy of Sciences*. Cited on the roadmap: [Kinetic proofreading of molecular recognition](molecular-foundations/ligand-binding-equilibria/kinetic-proofreading-of-molecular-recognition.md).
+- [Speed, dissipation, and error in kinetic proofreading](<https://doi.org/10.1073/pnas.1119911109>). *Proceedings of the National Academy of Sciences*. Cited on the roadmap: [Kinetic proofreading of molecular recognition](storage-and-expression-of-genetic-information/kinetic-proofreading-of-molecular-recognition.md).
 - [Stochastic thermodynamics under coarse graining](<https://doi.org/10.1103/physreve.85.041125>). *Physical Review E*.
 - [Thermodynamic Metrics and Optimal Paths](<https://doi.org/10.1103/physrevlett.108.190602>). *Physical Review Letters*.
 

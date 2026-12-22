@@ -14,11 +14,11 @@ This model does not treat either finite reservoir as a perfect sink.
 
 ## Depends on
 
-- [Solubility–diffusion permeability and areal flux](../../biochemistry/molecular-foundations/membrane-equilibria-and-permeation/solubility-diffusion-permeation-of-nonelectrolytes.md)
+- [Solubility–diffusion permeability and areal flux](../../biochemistry/further-topics/membrane-equilibria-and-permeation/solubility-diffusion-permeation-of-nonelectrolytes.md)
 
 ## Proof depends on
 
-- [Solubility–diffusion permeability and areal flux](../../biochemistry/molecular-foundations/membrane-equilibria-and-permeation/solubility-diffusion-permeation-of-nonelectrolytes.md)
+- [Solubility–diffusion permeability and areal flux](../../biochemistry/further-topics/membrane-equilibria-and-permeation/solubility-diffusion-permeation-of-nonelectrolytes.md)
 
 ## Sources
 
