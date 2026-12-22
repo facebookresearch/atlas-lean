@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/batch-scheduling/due-date-2.md"}], "id": "af_b2830e95fdaa147375cb3e44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.SerialBatchingWeightedLateJobs.dueDate"}}]}

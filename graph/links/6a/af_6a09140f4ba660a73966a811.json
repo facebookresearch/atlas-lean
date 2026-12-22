@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/digits/of-bytes-le-eq-of-digits.md"}], "id": "af_6a09140f4ba660a73966a811", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ofBytesLE_eq_ofDigits"}}]}

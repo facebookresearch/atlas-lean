@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/de-bruijn-graph-genome-assembly/compacted-de-bruijn-graph-and-unitigs.md"}], "id": "af_2edf49580f9d7e77c3c86d34", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.CompactedDeBruijn.compactedVertices"}}]}

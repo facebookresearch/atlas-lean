@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/finite-permutation-groups/wreath-products-primitive-actions/invariant-partition.md"}], "id": "af_46b6a427e39b62d414de0650", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "MulAction.IsBlockSystem", "relation": "weaker"}]}}}

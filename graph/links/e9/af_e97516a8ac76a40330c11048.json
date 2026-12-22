@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/kannan-lov-sz-simonovits-conjecture/mono.md"}], "id": "af_e97516a8ac76a40330c11048", "object": [{"location": {"declaration": "MathlibExt.Probability.KLS.IsSmoothPoincareBound.mono"}}]}

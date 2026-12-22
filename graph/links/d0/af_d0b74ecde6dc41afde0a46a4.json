@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/factorization/zero-composite-apply.md"}], "id": "af_d0b74ecde6dc41afde0a46a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.ContractionFactorization.zero_composite_apply"}}]}

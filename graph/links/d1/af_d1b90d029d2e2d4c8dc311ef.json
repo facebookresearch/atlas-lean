@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/symplectic-basis.md"}], "id": "af_d1b90d029d2e2d4c8dc311ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.symplecticBasis"}}]}

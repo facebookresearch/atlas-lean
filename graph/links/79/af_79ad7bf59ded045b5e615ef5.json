@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/directed-submodule-colimit/coefficient-diagram-map.md"}], "id": "af_79ad7bf59ded045b5e615ef5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.DirectedSubmoduleColimit.coefficientDiagramMap"}}]}

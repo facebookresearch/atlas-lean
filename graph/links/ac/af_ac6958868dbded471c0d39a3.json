@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/computable-reduction-of-context-free-grammars/mem-unit-reach-iff.md"}], "id": "af_ac6958868dbded471c0d39a3", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.mem_unitReach_iff"}}]}

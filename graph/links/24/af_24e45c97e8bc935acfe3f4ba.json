@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/raise-or-tail-form.md"}], "id": "af_24e45c97e8bc935acfe3f4ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.raise_or_tailForm"}}]}

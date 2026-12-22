@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/replicable-private-and-universal-learning/is-littlestone-tree.md"}], "id": "af_5a32255a68b4ada096d12fa8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Littlestone.IsLittlestoneTree"}}]}

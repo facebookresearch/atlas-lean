@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/weighted-perfect-numbers/is-sperfect-neg-one-one-twelve.md"}], "id": "af_f47fe01623fe149e2ba00c56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isSPerfect_neg_one_one_twelve"}}]}

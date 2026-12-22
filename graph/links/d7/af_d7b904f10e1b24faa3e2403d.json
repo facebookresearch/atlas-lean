@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/hausdorff-moment-problem/monomial-apply.md"}], "id": "af_d7b904f10e1b24faa3e2403d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HausdorffMomentsWanted.Analysis.monomial_apply"}}]}

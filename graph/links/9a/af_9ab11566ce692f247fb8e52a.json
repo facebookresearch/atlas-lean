@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/toric-and-tropical-geometry/toric-minkowski-weights/weights.md"}], "id": "af_9ab11566ce692f247fb8e52a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ToricMinkowskiWeights.weights"}}]}

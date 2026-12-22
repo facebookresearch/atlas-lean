@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/symmetric-groups/permutations-preserving-a-function/mem-fiber-subgroup.md"}], "id": "af_d32cfffe527212c49b6371e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.mem_fiberSubgroup"}}]}

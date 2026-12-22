@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/split-conformal-prediction/coordinate-perm-action-smul-apply.md"}], "id": "af_2063a6711b2891f774dab824", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.SplitConformal.coordinatePermAction_smul_apply"}}]}

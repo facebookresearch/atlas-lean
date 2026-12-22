@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/continuous-stirred-tank-reactor/eq-solution-of-has-deriv-at.md"}], "id": "af_be27b465af01d98dfd1bbab8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.CSTR.eq_solution_of_hasDerivAt"}}]}

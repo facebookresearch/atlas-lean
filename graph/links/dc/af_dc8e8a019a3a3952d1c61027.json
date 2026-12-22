@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/binary-polynomial-arithmetic-on-bitvectors/eval-mul-xmod.md"}], "id": "af_dc8e8a019a3a3952d1c61027", "object": [{"location": {"declaration": "BitVec.eval₂_mulXMod"}}]}

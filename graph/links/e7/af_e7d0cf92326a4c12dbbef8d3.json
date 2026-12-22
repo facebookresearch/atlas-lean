@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/excess-pore-pressure-and-effective-stress/effective-stress-round-trip.md"}], "id": "af_e7d0cf92326a4c12dbbef8d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.effectiveStress_roundTrip"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/simulating-component-machines-in-a-host-machine/verifier.md"}], "id": "af_5bd5426d18f4ca46919e7050", "object": [{"location": {"declaration": "Cslib.Complexity.Host.verifier"}}]}
