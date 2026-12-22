@@ -6,6 +6,7 @@ There are open neighborhoods $V$ and $D$ of $0$ in the $z$- and $w$-planes and a
 
 ## Depends on
 
+- [Reducibility and irreducibility of an analytic set germ](../zero-sets-of-holomorphic-functions/irreducible-germs-and-plane-branches/reducibility-of-an-analytic-set-germ.md)
 - [Is Weierstrass Polynomial](is-weierstrass-polynomial.md): specialization at the parameter origin gives a pure power of the fiber coordinate.
 - [Zero Set](../analytic-nullstellensatz/zero-set.md): use the zero set of the given equation as a representative of the analytic set germ.
 - [Irreducible Analytic](../../../../AlgebraicGeometry/hodge-theory/k3-surfaces-hyperkahler-manifolds-and-kahler-cones/analytic-cycle-pairings/irreducible-analytic.md): apply the analytic, not topological, notion to germs: a decomposition into two proper analytic subgerms is excluded.
