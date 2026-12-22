@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/cone-ring/tail-projection.md"}], "id": "af_bf6d9f323802ffefe106c837", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.tailProjection"}}]}

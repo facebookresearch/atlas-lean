@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-coefficient-convergence-and-positivity/bernstein-error-constant-nonneg.md"}], "id": "af_4995935099c058e518de9b95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.bernsteinErrorConstant_nonneg"}}]}

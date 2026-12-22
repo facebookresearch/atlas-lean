@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/branching-process-models-of-antibiotic-killing/model-data.md"}], "id": "af_00c18326189b808aacb1df17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TwoTypeGaltonWatsonAntibioticWanted.ModelData"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/rings-of-convergent-power-series/l1-norm-z1-coeff-le.md"}], "id": "af_ada16a7112d1b709d8f605e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.l1Norm_z1Coeff_le"}}]}

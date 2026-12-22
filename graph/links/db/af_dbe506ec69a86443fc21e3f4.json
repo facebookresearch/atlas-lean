@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtind-sigma-functor-maps/exact-sequence-map.md"}], "id": "af_dbe506ec69a86443fc21e3f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTIndSigmaFunctorMaps.SigmaKappaFunctorMap.exactSequenceMap"}}]}

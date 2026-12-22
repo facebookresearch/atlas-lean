@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/is-eisenberg-gale-optimal.md"}], "id": "af_245165da771b9f540d6a5fc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.IsEquilibrium.isEisenbergGaleOptimal"}}]}

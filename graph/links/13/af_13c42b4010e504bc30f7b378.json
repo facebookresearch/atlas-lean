@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/universal-ctl-and-state-run-semantics/disj.md"}], "id": "af_13c42b4010e504bc30f7b378", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CTLStar.StateFormula.disj"}}]}

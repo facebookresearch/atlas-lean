@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/extensions-of-ltl-with-counting-and-data/satisfiable-in-iff-not-valid-in-not.md"}], "id": "af_d87f6ffde93e9ac4a5907985", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.TSL.Formula.satisfiableIn_iff_not_validIn_not"}}]}

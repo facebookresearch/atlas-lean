@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/provenance-and-incremental-maintenance/restrictions-mem-of-mem-join.md"}], "id": "af_2e40da35ba1f3f150d6f0b82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.KRelation.restrictions_mem_of_mem_join"}}]}

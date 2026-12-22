@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/dividends-and-share-repurchases/dividend-total.md"}], "id": "af_b5c59e0b27d6db21c7b8c787", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.PayoutNeutrality.dividendTotal"}}]}

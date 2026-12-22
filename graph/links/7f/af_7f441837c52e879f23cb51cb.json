@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/marginal-mass-common-only.md"}], "id": "af_7f441837c52e879f23cb51cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SharedFactorPoisson.marginal_mass_common_only"}}]}

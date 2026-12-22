@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/weighted-shifts/backward-comp-shift-apply.md"}], "id": "af_3fd4b4f5ce94afcd0ae84e21", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.WeightedShiftOperator.backward_comp_shift_apply"}}]}

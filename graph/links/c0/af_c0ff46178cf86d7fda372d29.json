@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/code-and-lattice-based-schemes/mceliece-and-information-set-decoding/binary-goppa-codes.md"}], "id": "af_c0ff46178cf86d7fda372d29", "object": [{"location": {"declaration": "Cslib.CodingTheory.binaryGoppaCode"}}]}

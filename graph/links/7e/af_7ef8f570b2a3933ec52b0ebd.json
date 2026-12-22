@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/primality-and-modular-arithmetic/aks-primality-on-the-word-ram/bisect-root.md"}], "id": "af_7ef8f570b2a3933ec52b0ebd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PerfectPower.bisectRoot"}}]}

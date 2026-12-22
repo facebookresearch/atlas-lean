@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/idempotent-range/coe-range-equiv-of-retract-symm-apply.md"}], "id": "af_98c9c92067099b7b409f7d82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.coe_rangeEquivOfRetract_symm_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/complex-analytic-spaces-and-gaga/general-analytic-geometry/gaga.md"}], "id": "af_9f9278aec9b7e15822561cb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeneralAnalyticGeometry.AnalyticSpace.GAGA"}}]}

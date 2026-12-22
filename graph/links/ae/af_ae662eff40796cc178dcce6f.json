@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/lookahead-scoring-for-pssm-matching/p-value-threshold.md"}], "id": "af_ae662eff40796cc178dcce6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.Lookahead.pValueThreshold"}}]}

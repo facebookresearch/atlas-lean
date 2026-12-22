@@ -9,7 +9,7 @@ Let $A$ be a Boolean algebra with operators and $\Diamond_i$ one of its operator
 
 ## Proof depends on
 
-- [Meets distribute over existing joins in a Boolean algebra](../../../../../Order/lattices-boolean-algebras/meets-distribute-over-existing-joins.md)
+- [Meets distribute over existing joins in a Boolean algebra](../../../../../Order/lattices-boolean-algebras/boolean-and-heyting-algebras/meets-distribute-over-existing-joins.md)
 
 ## Sources
 

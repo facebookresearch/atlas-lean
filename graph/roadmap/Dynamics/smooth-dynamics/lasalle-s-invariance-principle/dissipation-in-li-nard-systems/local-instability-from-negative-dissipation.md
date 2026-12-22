@@ -5,8 +5,8 @@ Let $f\in C^1(\mathbb R)$ satisfy $f(0)=0$. If $uf(u)<0$ whenever $0<|u|<r$ for 
 ## Depends on
 
 - [Planar Liénard system with linear restoring term](planar-lienard-system.md)
-- [Is Stable](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-stable.md)
-- [Forward solution of an autonomous ODE](../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/is-forward-solution.md)
+- [Is Stable](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-stable.md)
+- [Forward solution of an autonomous ODE](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/is-forward-solution.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 
 ## Proof depends on
@@ -16,7 +16,8 @@ Let $f\in C^1(\mathbb R)$ satisfy $f(0)=0$. If $uf(u)<0$ whenever $0<|u|<r$ for 
 
 ## Expansion
 
-Attach the exclusion of a confined nonzero orbit by the constant-energy argument referred to immediately after Teschl’s Theorem 7.5, §7.2, p. 216.
+- Prove that $W(x,y) = (x^2+y^2)/2$ is nondecreasing along every solution while it stays in the strip $|x| < r$ (Teschl, 2012, §7.2, remark after the proof of Theorem 7.5, with (7.27)).
+- Prove that no solution starting at a point other than $(0,0)$ stays in the disc of radius $r$ about the origin for all $t \ge 0$ (not covered in Teschl, 2012, §7.2, remark after the proof of Theorem 7.5).
 
 ## Sources
 

@@ -9,7 +9,7 @@ Let $A$ be a unique factorization domain with field of fractions $F$, and let $f
 
 ## Proof depends on
 
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Sources
 

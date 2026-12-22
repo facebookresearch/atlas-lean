@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/multiple-sequence-alignment/alignment-score-induced-pair.md"}], "id": "af_d753a049c23fa28eb5589247", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.alignmentScore_inducedPair"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/powersort-policy-step-for-a-newly-found-run/found-new-run-success-eq.md"}], "id": "af_6258721fdc3c447715eacd5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.foundNewRunSuccess_eq"}}]}

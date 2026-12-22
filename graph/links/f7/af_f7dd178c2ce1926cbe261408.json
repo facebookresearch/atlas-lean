@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/lie-rinehart-algebras/is-zero-low-degree-h1-iff.md"}], "id": "af_f7dd178c2ce1926cbe261408", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LieRinehartCohomology.isZero_lowDegreeH1_iff"}}]}
