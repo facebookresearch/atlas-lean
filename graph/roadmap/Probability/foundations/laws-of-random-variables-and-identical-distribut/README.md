@@ -9,3 +9,4 @@
 - [Probability mass functions: uniform distributions and coin fixing](probability-mass-functions-uniform-distributions/README.md)
 - [Law of a Lévy process started at $x$](levy-process-law.md)
 - [The identity map has the law of its measure](has-law-id.md)
+- [Law of a composition](has-law-comp.md)
