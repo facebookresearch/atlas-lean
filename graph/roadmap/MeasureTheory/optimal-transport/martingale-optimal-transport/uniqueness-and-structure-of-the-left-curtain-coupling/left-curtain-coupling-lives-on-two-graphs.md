@@ -14,7 +14,7 @@ Let $\mu \preceq_C \nu$ be probability measures with finite first moment, and le
 
 - [The left-curtain transport plan is left-monotone](../left-curtain-martingale-coupling/left-curtain-transport-plan-is-left-monotone.md)
 - [Two-sided accumulation of fibers of uncountably many sizes](../left-curtain-martingale-coupling/two-sided-accumulation-of-fibers.md)
-- [Borel sets with fibers of at most two points are two graphs](borel-sets-with-two-point-fibers-are-two-graphs.md)
+- [Borel sets with fibers of at most two points are two graphs](ordered-borel-graphs-of-two-point-sections.md)
 
 ## Proof route
 

@@ -12,7 +12,7 @@ Let $\mu \preceq_C \nu$ be probability measures with finite first moment and let
 - [The variational lemma for martingale optimal transport](../left-curtain-martingale-coupling/variational-lemma-for-martingale-optimal-transport.md)
 - [Comparison of rerouted absolute-value costs](comparison-of-rerouted-absolute-value-costs.md)
 - [Two-sided accumulation of fibers of uncountably many sizes](../left-curtain-martingale-coupling/two-sided-accumulation-of-fibers.md)
-- [Borel sets with fibers of at most two points are two graphs](../uniqueness-and-structure-of-the-left-curtain-coupling/borel-sets-with-two-point-fibers-are-two-graphs.md)
+- [Borel sets with fibers of at most two points are two graphs](../uniqueness-and-structure-of-the-left-curtain-coupling/ordered-borel-graphs-of-two-point-sections.md)
 - [Convex sets of martingale plans on two-point fibers are singletons](../uniqueness-and-structure-of-the-left-curtain-coupling/martingale-plans-on-two-point-fibers.md)
 
 ## Proof
