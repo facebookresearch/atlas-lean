@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/is-lattice-symmetric.md"}], "id": "af_d3911038959795fe970372e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.BiasedVoterStackedLattice.IsLatticeSymmetric"}}]}

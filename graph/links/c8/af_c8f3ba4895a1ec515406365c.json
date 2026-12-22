@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/compact-operators/map-lcompletion.md"}], "id": "af_c8f3ba4895a1ec515406365c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCompactOperator.mapLCompletion"}}]}

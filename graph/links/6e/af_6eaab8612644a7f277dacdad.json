@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cotangent/cotangent-algebra.md"}], "id": "af_6eaab8612644a7f277dacdad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.cotangentAlgebra"}}]}

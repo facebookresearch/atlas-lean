@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/support-enumeration/exists-short-support-system.md"}], "id": "af_28f2283d71a8151dbf264edc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SupportSystemEncoding.exists_short_supportSystem"}}]}

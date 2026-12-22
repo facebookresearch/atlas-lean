@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/logarithmic-inequalities/pazuki-s-lemma-on-logarithmic-errors/log-two-mul-add-le.md"}], "id": "af_816f48caf10666e6503070ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Pazuki.log_two_mul_add_le"}}]}

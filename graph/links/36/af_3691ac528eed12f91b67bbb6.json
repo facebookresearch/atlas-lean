@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/transport-of-the-original-finite-typing-api/lift-of-finite.md"}], "id": "af_3691ac528eed12f91b67bbb6", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.lift_ofFinite"}}]}

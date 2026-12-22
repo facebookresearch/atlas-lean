@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/binding-laws-for-scoped-f-terms/lift-sub-comp.md"}], "id": "af_b23406e5c0afbf8ff2710c1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Ty.liftSub_comp"}}]}

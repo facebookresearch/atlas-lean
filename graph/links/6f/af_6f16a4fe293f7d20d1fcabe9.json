@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/pram-and-work-stealing/step-by-sorting.md"}], "id": "af_6f16a4fe293f7d20d1fcabe9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Parallel.PRAM.stepBySorting"}}]}

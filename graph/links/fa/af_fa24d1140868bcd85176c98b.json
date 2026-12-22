@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/toeplitz-block-and-offset-diagonal-means-sample-correlation/toeplitz-hessenberg-determinants/toeplitz-hessenberg-det-eq-trudi-partiti.md"}], "id": "af_fa24d1140868bcd85176c98b", "object": [{"location": {"declaration": "MetaMathlibExt.toeplitzHessenbergDet_eq_trudiPartitionSum_one"}}]}

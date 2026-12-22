@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/infinite-volume-random-cluster-measures/burton-keane/lmg-box-axis-assignment.md"}], "id": "af_6079c2ad49d45bccc05950e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.lmg_BoxAxisAssignment"}}]}

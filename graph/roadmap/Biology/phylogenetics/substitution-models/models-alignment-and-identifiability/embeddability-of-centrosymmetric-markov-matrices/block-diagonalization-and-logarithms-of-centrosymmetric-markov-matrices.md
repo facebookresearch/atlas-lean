@@ -12,7 +12,7 @@ and the generalized Fourier transform $F_n(A)=S_n^{-1}AS_n$.
 
 1. $A$ has a CS logarithm if and only if both blocks $A_1$ and $A_2$ admit a (real) logarithm.
 2. If $A$ is invertible, it has infinitely many complex CS logarithms (matrices $Q\in M_n(\mathbb C)$ with $J_nQJ_n=Q$ and $\exp Q=A$), while a real CS logarithm need not exist (e.g. $A=J_2$, with $F_2(A)=\mathrm{diag}(1,-1)$); if its principal logarithm $\mathrm{Log}(A)$ is defined, then $\mathrm{Log}(A)$ is CS.
-3. If $A$ is an invertible CS Markov matrix with Jordan decompositions $A_i=N_iD_iN_i^{-1}$, then $S_n\,\mathrm{diag}(N_1,N_2)\,\mathrm{diag}(D_1',D_2')\,\mathrm{diag}(N_1,N_2)^{-1}S_n^{-1}$, with $D_i'$ any logarithm of $D_i$, gives countably many (primary, CS) logarithms of $A$.
+3. If $A$ is an invertible CS Markov matrix with Jordan decompositions $A_i=N_iD_iN_i^{-1}$, then $S_n\,\mathrm{diag}(N_1,N_2)\,\mathrm{diag}(D_1',D_2')\,\mathrm{diag}(N_1,N_2)^{-1}S_n^{-1}$, with $D_i'$ any logarithm of $D_i$, gives infinitely many CS logarithms of $A$; such a logarithm is primary only when the same branch is chosen for every occurrence of each eigenvalue.
 4. **(Necessary condition, $n\in\{3,4\}$.)** If $n\in\{3,4\}$ and $A=(a_{ij})$ is an embeddable CS Markov matrix with a CS Markov generator, then
 
     $$a_{11}+a_{1n}+a_{22}+a_{2,n-1}>1\quad(n=4),\qquad a_{11}+a_{13}+a_{22}>1\quad(n=3).$$

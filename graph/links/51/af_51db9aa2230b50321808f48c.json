@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/decode-cnfaux.md"}], "id": "af_51db9aa2230b50321808f48c", "object": [{"location": {"declaration": "Cslib.CookLevin.decodeCNFAux"}}]}

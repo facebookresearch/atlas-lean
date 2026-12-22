@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/fibonacci-nim/take-least-wins.md"}], "id": "af_ddb9d0bdc4748a8d0797e710", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SpragueGrundy.FibonacciNim.take_least_wins"}}]}

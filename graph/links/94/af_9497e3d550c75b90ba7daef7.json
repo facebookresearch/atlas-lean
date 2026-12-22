@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-algorithms/partial-order-reduction-and-stutter-equivalence/cond-a4.md"}], "id": "af_9497e3d550c75b90ba7daef7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.AmpleSystem.CondA4"}}]}

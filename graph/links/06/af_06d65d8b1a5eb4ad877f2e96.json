@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/projective-hilbert-growth/macaulay-growth.md"}], "id": "af_06d65d8b1a5eb4ad877f2e96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ProjectiveHilbertGrowth.macaulay_growth"}}]}

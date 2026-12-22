@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/viscoelasticity/maxwell-branch-energy-balance-and-held-strain-re/relaxation-time.md"}], "id": "af_ec5bffc2ed3902b582f5305c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Viscoelasticity.MaxwellBranch.relaxationTime"}}]}

@@ -16,7 +16,7 @@ The proof has two independent parts: [EDGE-DISJOINT PATHS in planar graphs belon
 - [EDGE-DISJOINT PATHS in planar graphs belongs to NP](edge-disjoint-paths-planar-mem-np.md)
 - [SAT reduces to EDGE-DISJOINT PATHS in planar graphs](sat-dec-poly-many-one-red-edge-disjoint.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

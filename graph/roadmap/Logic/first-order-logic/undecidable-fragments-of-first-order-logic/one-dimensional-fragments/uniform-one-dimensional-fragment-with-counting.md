@@ -19,11 +19,22 @@ In contrast, satisfiability and finite satisfiability of $\mathrm{UF}_1^{=}$ its
 
 ## Proof depends on
 
+
 - [The tiling problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
+- [Horizontal and vertical adjacency in a grid encoding](grid-adjacency-interpretation.md)
+- [Counting axioms for grid encodings](counting-grid-axioms.md)
+- [The quarter-plane grid maps homomorphically into every model of the counting grid axioms](grid-homomorphism-into-counting-model.md)
+- [A square torus maps homomorphically into every finite model of the counting grid axioms](torus-homomorphism-into-finite-model.md)
 
 ## Expansion
 
-Membership in $\Pi^0_1$ and $\Sigma^0_1$ holds because $\mathrm{UFC}_1^{=}$ is a fragment of first-order logic, whose unsatisfiable sentences are recursively enumerable and whose finitely satisfiable sentences can be enumerated. Hardness comes from tiling: a $\mathrm{UFC}_1^{=}$ sentence $\eta$ over a ternary relation $R$ and a unary relation $E$ (marking even rows) axiomatizes grid-like structures, where $R(a, b, c)$ holds when $b$ is the horizontal successor of $a$ and $c$ the vertical successor of $b$, or with the roles exchanged on odd rows; counting quantifiers force each element to have exactly the right number of $R$-neighbours. Every grid-like model contains a homomorphic image of the infinite grid $\mathbb{N} \times \mathbb{N}$, so a tile set tiles the grid exactly when $\eta$ together with the tiling conditions is satisfiable, and periodic tilings correspond to finite models. The tiling problem is $\Pi^0_1$-complete and the periodic tiling problem $\Sigma^0_1$-complete. The tiling problem for the quarter plane is equivalent to that for the whole plane by a compactness argument. A complete expansion links pages for the $\Pi^0_1$-completeness of tiling $\mathbb{N} \times \mathbb{N}$ and for the $\Sigma^0_1$-completeness of the periodic tiling problem, which the two hardness results need.
+The linked proof dependencies give the interpreted horizontal and vertical relations, the counting sentence $\eta$, and the homomorphisms from the quarter-plane grid into every interpreted model and from some square torus into every finite interpreted model.
+
+The arithmetical upper bounds require the effective translation of counting quantifiers into first-order logic, the enumeration of first-order unsatisfiable sentences for the $\Pi^0_1$ bound, and the enumeration of finite models for the $\Sigma^0_1$ bound.
+
+The reductions also require checking that $\eta$ lies in the counting fragment and has models interpreting the quarter-plane grid and every even-sided square torus. For each finite nonempty tile set, the tile sentence must be expressible in the fragment: it assigns exactly one tile to each element and excludes edge-color mismatches along both interpreted relations. The two reduction equivalences use pullback of tile assignments along the homomorphisms in one direction and the grid and torus realizations in the other, with the passage from an arbitrary square period to an even period in the finite case. Thus quarter-plane tilability must be linked to satisfiability of the combined sentence, and periodic tilability to its finite satisfiability.
+
+The hardness inputs still require pages for the $\Pi^0_1$-completeness of tiling $\mathbb N\times\mathbb N$ and the $\Sigma^0_1$-completeness of periodic tiling. The equivalence of quarter-plane and whole-plane tilability by compactness also remains a separate prerequisite.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/toeplitz-operators/not-is-compact-operator-toeplitz-operato.md"}], "id": "af_3dcf67829a30e1480b410da1", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ToeplitzOperator.not_isCompactOperator_toeplitzOperator_of_ne"}}]}

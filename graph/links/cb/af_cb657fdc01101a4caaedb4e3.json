@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/kleene-s-recursion-theorem/exists-quine.md"}], "id": "af_cb657fdc01101a4caaedb4e3", "object": [{"location": {"declaration": "Cslib.Decidability.exists_quine"}}]}

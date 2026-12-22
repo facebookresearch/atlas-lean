@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/tree-width/has-width-at-most.md"}], "id": "af_468da86d3a37006574b6d40a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.TreeDecomposition.HasWidthAtMost"}}]}

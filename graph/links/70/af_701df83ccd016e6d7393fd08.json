@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/simulating-component-machines-in-a-host-machine/is-poly-time-verifier.md"}], "id": "af_701df83ccd016e6d7393fd08", "object": [{"location": {"declaration": "Cslib.Complexity.Host.isPolyTime_verifier"}}]}

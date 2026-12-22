@@ -13,7 +13,7 @@ Correlated sampling from a shared enumeration makes two table entries drawn from
 
 - [Replicable algorithms with shared randomness](replicable-algorithms-with-shared-seed.md)
 - [Lovász local lemma, general form](../../../../Combinatorics/probabilistic-combinatorics/lovasz-local-lemma-general-finite.md)
-- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 
