@@ -13,8 +13,8 @@ The action is evaluated along the chosen smooth family, not along arbitrary path
 ## Depends on
 
 - [Legendre transform and hyperregular Lagrangians](legendre-transform-and-hyperregular-lagrangian.md): use the local inverse of the fiber derivative at fixed time; a global diffeomorphism is not required.
-- [Euler–Lagrange equation](../../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/euler-lagrange-equation.md): the equations that define the trajectories, taken coordinate by coordinate.
-- [Variational extremum](../../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/is-variational-extremum.md): stationarity of the action with fixed endpoints gives the interior equations, taken coordinate by coordinate.
+- [Euler–Lagrange equation](../../../../Analysis/convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/euler-lagrange-equation.md): the equations that define the trajectories, taken coordinate by coordinate.
+- [Variational extremum](../../../../Analysis/convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/is-variational-extremum.md): stationarity of the action with fixed endpoints gives the interior equations, taken coordinate by coordinate.
 
 ## Proof depends on
 
