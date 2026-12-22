@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/endocrine-feedback/mathematical-homeostasis/circadian-pacemaker-models/mean-phase.md"}], "id": "af_244016e21976097ebd2c361b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TwoPopulationSCNWanted.meanPhase"}}]}

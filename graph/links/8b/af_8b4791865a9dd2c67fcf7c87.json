@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/tm2-decidable-matches-infinite.md"}], "id": "af_8b4791865a9dd2c67fcf7c87", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.tm2Decidable_matches_infinite"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/mission-resource-ledgers-and-burn-costs/remaining-fraction-burns.md"}], "id": "af_dc916ecef46afaa0579eefeb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MissionLedger.remaining_fraction_burns"}}]}

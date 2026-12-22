@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/binary-relative-entropy/exp-binary-relative-entropy-convex-comb.md"}], "id": "af_c3eb9a6ef781d29d8c0f72bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.exp_binaryRelativeEntropy_convexComb_le"}}]}

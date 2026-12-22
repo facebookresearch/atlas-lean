@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/source-cut-elimination-for-the-locked-cll-calcul/cut-adm-of-smaller.md"}], "id": "af_cb8e35f2b80b1dc07d5cdea8", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Proof.cutAdmOfSmaller"}}]}

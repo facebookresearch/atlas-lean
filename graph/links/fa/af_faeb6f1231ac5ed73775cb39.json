@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/order-and-stability-algebra-for-reverse-mode/values-perm.md"}], "id": "af_faeb6f1231ac5ed73775cb39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.Stable.values_perm"}}]}

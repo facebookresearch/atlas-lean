@@ -1,0 +1,148 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import MathlibExt.NumberTheory.NLagrangeSpectrumDivisibility
+public import Mathlib.Algebra.ContinuedFractions.Computation.Basic
+public import Mathlib.Data.EReal.Basic
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.NumberTheory.DiophantineApproximation.Basic
+public import Mathlib.Order.LiminfLimsup
+public import MathlibExt.NumberTheory.ContinuedFractions.CommonPrefix
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+open Filter Topology
+
+/-- **Scaled classical spectra lie in the $n$-spectra.** Let $n \ge 1$ be a natural number and
+write $L_k$ and $M_k$ for the $k$-Lagrange and $k$-Markoff spectra, so that $L_1$ and $M_1$
+are the classical Lagrange and Markoff spectra. Then $n\alpha \in L_n$ for every
+$\alpha \in L_1$ and $n\alpha \in M_n$ for every $\alpha \in M_1$; that is,
+$n L_1 \subseteq L_n$ and $n M_1 \subseteq M_n$.
+
+Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
+Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
+Proposition 13 (`integers-2025-A47-prop-13`). -/
+public theorem_wanted smul_spectrum_subset_nSpectrum (n : ℕ) (hn : 1 ≤ n) :
+    (fun α => (n : ℝ) * α) '' nLagrangeSpectrum 1 ⊆ nLagrangeSpectrum n ∧
+      (fun α => (n : ℝ) * α) '' nMarkoffSpectrum 1 ⊆ nMarkoffSpectrum n
+
+/-- **Hall's ray in the $n$-Lagrange spectrum.** Let $L_1$ be the classical Lagrange spectrum and
+let $F$ (Freĭman's constant) be the infimum of the real numbers $c$ with
+$[c, \infty) \subseteq L_1$. Then for every integer $n \ge 1$,
+$[nF, \infty) \subseteq L_n \subseteq M_n$, where $L_n$ is the $n$-Lagrange spectrum and
+$M_n$ is the $n$-Markoff spectrum.
+
+Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
+Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
+Proposition 14 (`integers-2025-A47-prop-14`). -/
+public theorem_wanted hall_ray_nLagrangeSpectrum (n : ℕ) (hn : 1 ≤ n) :
+    Set.Ici ((n : ℝ) * sInf {F : ℝ | Set.Ici F ⊆ nLagrangeSpectrum 1}) ⊆ nLagrangeSpectrum n ∧
+      nLagrangeSpectrum n ⊆ nMarkoffSpectrum n
+
+/-- **The $n$-Lagrange spectrum is closed.** For every integer $n \ge 1$, the $n$-Lagrange spectrum
+$L_n$ is a closed subset of $\mathbb{R}$.
+
+Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
+Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
+Proposition 19 (`integers-2025-A47-prop-19`). -/
+public theorem_wanted isClosed_nLagrangeSpectrum (n : ℕ) (hn : 1 ≤ n) :
+    IsClosed (nLagrangeSpectrum n)
+
+/-- **Isolated minimum of the $p$-Lagrange spectrum for primes below 2000.** For every prime
+$p < 2000$, the $p$-Lagrange spectrum $L_p$ has a least element $\alpha$ with the following
+properties: $\alpha$ is an isolated point of $L_p$, that is, there is $\varepsilon > 0$ such that
+every $\beta \in L_p$ with $|\beta - \alpha| < \varepsilon$ equals $\alpha$; $\alpha$ is
+irrational; and $\alpha = \sqrt{r}$ for some rational number $r$.
+
+This is Conjecture 1 of the source for primes below 2000.
+
+Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
+Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
+Theorem 2 (`integers-2025-A47-thm-2`), with Conjecture 1. -/
+public theorem_wanted min_nLagrangeSpectrum_isolated_sqrt_rat_of_prime_lt_2000 (p : ℕ)
+    (hp : p.Prime) (hp2000 : p < 2000) :
+    ∃ α : ℝ, IsLeast (nLagrangeSpectrum p) α ∧
+      (∃ ε > 0, ∀ β ∈ nLagrangeSpectrum p, |β - α| < ε → β = α) ∧
+      Irrational α ∧ ∃ r : ℚ, α = Real.sqrt r
+
+/-- **The prime $67$ and continued fraction digits $1$ and $2$.** For an irrational real
+number $\xi$, define its complete quotients by $\xi_0 = \xi$ and $\xi_{k+1} = 1/\{\xi_k\}$,
+where $\{\cdot\}$ denotes the fractional part, and its continued fraction digits by
+$a_k = \lfloor \xi_k \rfloor$. Let $p < 2000$ be a prime. Then there is no irrational $\xi$
+such that the digits of both $\xi$ and $p\xi$ eventually all lie in $\{1, 2\}$ if and only
+if $p = 67$.
+
+Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
+Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
+Theorem 3 (`integers-2025-A47-thm-3`). -/
+public theorem_wanted no_eventually_one_two_contFrac_pair_iff_eq_67 (p : ℕ) (hp : p.Prime)
+    (hp2000 : p < 2000) :
+    (¬ ∃ ξ : ℝ, Irrational ξ ∧ ∀ᶠ k in atTop,
+        ⌊(fun x : ℝ => (Int.fract x)⁻¹)^[k] ξ⌋ ∈ ({1, 2} : Set ℤ) ∧
+          ⌊(fun x : ℝ => (Int.fract x)⁻¹)^[k] ((p : ℝ) * ξ)⌋ ∈ ({1, 2} : Set ℤ)) ↔
+      p = 67
+
+/-- **Markoff points in the $p$-Lagrange spectrum.** Let $x \le y \le z$ be positive integers with
+$x^2 + y^2 + z^2 = 3xyz$ (a sorted Markoff triple), let $\lambda_z = \sqrt{9 - 4/z^2}$, let
+$D = 9z^2 - 4$ if $z$ is odd and $D = (9z^2 - 4)/4$ if $z$ is even, and let $p$ be a prime.
+Call $p$ a principal norm if $|u^2 + Duv + \frac{D^2 - D}{4} v^2| = p$ for some integers $u, v$,
+that is, if some element $u + v \frac{D + \sqrt{D}}{2}$ of the quadratic order $\mathcal{O}_D$ has
+norm $\pm p$. Then: (a) if $p$ is a principal norm, then $\lambda_z$ lies in the $p$-Lagrange
+spectrum $L_p$; (b) if $\lambda_z \in L_p$ and, for every sorted Markoff triple
+$(x', y', z') \ne (x, y, z)$ with $z' \le z$, the rational number $(9z^2 - 4)/(9z'^2 - 4)$ is not
+a square in $\mathbb{Q}$, then $p$ is a principal norm.
+
+Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
+Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
+Proposition 26 (`integers-2025-A47-prop-26`); the printed `λ_p ∈ L_p` is read as `λ_z ∈ L_p`, as in
+the proof. -/
+public theorem_wanted markoff_point_mem_nLagrangeSpectrum_iff_principal_norm (x y z p : ℕ)
+    (hx : 0 < x) (hxy : x ≤ y) (hyz : y ≤ z) (hM : x ^ 2 + y ^ 2 + z ^ 2 = 3 * x * y * z)
+    (hp : p.Prime) :
+    let D : ℤ := if z % 2 = 1 then 9 * (z : ℤ) ^ 2 - 4 else (9 * (z : ℤ) ^ 2 - 4) / 4
+    let principalNorm : Prop :=
+      ∃ u v : ℤ, |u ^ 2 + D * u * v + (D ^ 2 - D) / 4 * v ^ 2| = (p : ℤ)
+    (principalNorm → Real.sqrt (9 - 4 / (z : ℝ) ^ 2) ∈ nLagrangeSpectrum p) ∧
+      (Real.sqrt (9 - 4 / (z : ℝ) ^ 2) ∈ nLagrangeSpectrum p →
+        (∀ x' y' z' : ℕ, 0 < x' → x' ≤ y' → y' ≤ z' →
+          x' ^ 2 + y' ^ 2 + z' ^ 2 = 3 * x' * y' * z' → z' ≤ z → (x', y', z') ≠ (x, y, z) →
+          ¬ IsSquare ((9 * (z : ℚ) ^ 2 - 4) / (9 * (z' : ℚ) ^ 2 - 4))) →
+        principalNorm)
+
+/-- **Congruence conditions for Markoff points in the $p$-Lagrange spectrum.** Let $p$ be a prime
+and let $L_p$ be the $p$-Lagrange spectrum. Then: (a) $\sqrt{5} \in L_p$ if and only if
+$p \equiv 0, \pm 1 \pmod 5$; (b) $2\sqrt{2} \in L_p$ if and only if $p \equiv 2, \pm 1 \pmod 8$;
+(c) $\sqrt{221}/5 \in L_p$ if and only if $p$ is a square modulo $13$ and modulo $17$;
+(d) $\sqrt{1517}/13 \in L_p$ if and only if $p$ is a square modulo $37$ and modulo $41$;
+(e) $\sqrt{7565}/29 \in L_p$ if and only if $p$ is a square modulo $5$, modulo $17$ and modulo
+$89$. Here $p$ is a square modulo $m$ when $p \equiv a^2 \pmod m$ for some integer $a$; this
+includes the case $p \equiv 0 \pmod m$.
+
+Part (f) of the source, for $10\sqrt{26}/17$, is omitted: as printed it fails at $p = 17$.
+
+Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
+Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
+Corollary 27 (`integers-2025-A47-cor-27`). -/
+public theorem_wanted markoff_points_mem_nLagrangeSpectrum_iff (p : ℕ) (hp : p.Prime) :
+    (Real.sqrt 5 ∈ nLagrangeSpectrum p ↔ p % 5 = 0 ∨ p % 5 = 1 ∨ p % 5 = 4) ∧
+      (2 * Real.sqrt 2 ∈ nLagrangeSpectrum p ↔ p % 8 = 1 ∨ p % 8 = 2 ∨ p % 8 = 7) ∧
+      (Real.sqrt 221 / 5 ∈ nLagrangeSpectrum p ↔
+        IsSquare (p : ZMod 13) ∧ IsSquare (p : ZMod 17)) ∧
+      (Real.sqrt 1517 / 13 ∈ nLagrangeSpectrum p ↔
+        IsSquare (p : ZMod 37) ∧ IsSquare (p : ZMod 41)) ∧
+      (Real.sqrt 7565 / 29 ∈ nLagrangeSpectrum p ↔
+        IsSquare (p : ZMod 5) ∧ IsSquare (p : ZMod 17) ∧ IsSquare (p : ZMod 89))
+
+end
+
+end MetaMathlibExt

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/hidden-action-and-observable-outcomes/signal-profit-gap.md"}], "id": "af_2ff56121a110b9742fb6412e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.BinaryContracts.signal_profit_gap"}}]}

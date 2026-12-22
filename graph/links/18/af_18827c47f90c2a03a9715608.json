@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/power-opposite/monad-pow-op-naturality.md"}], "id": "af_18827c47f90c2a03a9715608", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.monadPow_op_naturality"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-foundations/quantum-logic/forms-boolean-algebra-on.md"}], "id": "af_b4b0e9f6af32328c8ba76c0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.PartialBooleanAlgebra.PartialBooleanStructure.FormsBooleanAlgebraOn"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/rings-trees-quorums-and-clocks/join.md"}], "id": "af_45f7d5acf11664319331c25d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.GallagerHumbletSpira.join"}}]}

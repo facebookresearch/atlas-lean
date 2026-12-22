@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/neighbor-joining/to-unrooted-binary-tree-label.md"}], "id": "af_03cffd7988ad4b43c61f3d45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.TreeBridge.toUnrootedBinaryTree_label"}}]}

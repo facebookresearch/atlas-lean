@@ -1,11 +1,16 @@
 # Frame theorem for nonterminating runs of memory-safe programs
 
-**Theorem (Frame Loop).** In the [memory-safe language](syntax-and-semantics-of-the-memory-safe-language.md), if $[\![c]\!](s_1) = \bot$, $\mathrm{vars}(c) \subseteq \mathrm{vars}(s_1)$ and
+**Theorem (Frame Loop).** Under [Command evaluation in the memory-safe language](command-evaluation.md), if $[\![c]\!](s_1) = \bot$, $\mathrm{vars}(c) \subseteq \mathrm{vars}(s_1)$ and
 $\mathrm{blocks}(s_1) \cap \mathrm{blocks}(s_2) = \emptyset$, then $[\![c]\!](s_1 \cup s_2) = \bot$: extending the initial state cannot make a diverging program terminate.
 
 ## Depends on
 
-- [Syntax and semantics of the memory-safe language](syntax-and-semantics-of-the-memory-safe-language.md)
+- [Command evaluation in the memory-safe language](command-evaluation.md)
+- [State operations for the memory-safety frame theorems](state-operations-for-frame-theorems.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

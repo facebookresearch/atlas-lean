@@ -118,10 +118,9 @@ command (Batteries elaborates each into a private placeholder). With two or
 more public declarations (a file no library builds counts too), or only private
 and wanted ones, the name has none: `check --lean-root` fails with
 `declaration defined more than once`, `render` warns (`--require-declarations`
-exits 1), `audit` reports `lean-target-ambiguous`, `skeleton` leaves it
-unresolved, and search reports no `source_file`; each diagnostic lists the
-`path:line` of every declaration of the name. `work impact` locates a
-compiled constant in its own module's file. The rule sees only indexed
+exits 1), `audit` reports `lean-target-ambiguous`, and search reports no
+`source_file`; each diagnostic lists the `path:line` of every declaration of the
+name. The rule sees only indexed
 declarations: a public one behind an unindexed prefix such as `open X in`, or
 written `«main»` where the article writes `main`, leaves a private one as the
 name's only declaration. In a file that starts with `module`, a declaration
@@ -141,7 +140,7 @@ local declaration names and kinds are checked against the Lean source index,
 along with the elaboration limits each target runs under; a `node-too-large`
 warning names a node whose resolved `lean:` declarations span at least 200 lines
 and at least four times this project's median, each from its first line to the
-line before the next declaration. `review_approved` is left to `review check`.
+line before the next declaration.
 
 An alias has its target's kind, size, and elaboration limits when the index can
 be sure what the target is (`alias_target` in `lean.py`); otherwise it matches
@@ -197,6 +196,13 @@ root. Deeper ones, such as `definitions/` and `theorems/` buckets, are exempt.
 `overfull-container` reports a mathematical article with more than 24 direct
 children. A roadmap root whose children are all chapter pages may hold 64; one
 root-level leaf returns it to 24. A `navigation: module` page may hold 120.
+
+The audit warns, without failing, with `map-overwide` at a folder article
+with more than 30 parts directly below it in the project map, which shows them
+in generated groups titled as pages of it (render reports the same level). A
+folder article is a part of the map unless its navigation is `collection` or
+`transparent`, which lends the parts below it to the part above it; the
+roadmap root is not counted, as the map groups its parts by area first.
 
 ### Elaboration limits
 

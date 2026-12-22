@@ -16,11 +16,11 @@ and $B = -\mu_0 \nabla\psi$ with the magnetic scalar potential $\psi(r) = m \cdo
 
 The source's claims beyond the statement above.
 
-Feynman, Leighton and Sands, Volume II, Section 14–5, Eq. (14.33) and the sentences after it, where $\mu$ is the magnetic moment: "The vector potential of a small plane loop of *any* shape (circle, triangle, etc.) is also given by Eqs. (14.30) and (14.31) provided we replace $Iab$ by"
+Feynman, Leighton and Sands, Volume II, Section 14–5, Eq. (14.33) and the sentences after it, where $\mu$ is the magnetic moment: Eqs. (14.30) and (14.31) also give the vector potential that a small plane loop produces, whatever its shape (a circle, a triangle and so on), once $Iab$ is replaced by
 
 $$\mu=I\cdot(\text{area of the loop}). \qquad (14.33)$$
 
-"We leave the proof of this to you. We can put our equation in vector form if we define the direction of the vector $\boldsymbol\mu$ to be the normal to the plane of the loop, with a positive sense given by the right-hand rule (Fig. 14–8)."
+The proof is left to the reader; the equation takes vector form when the vector $\boldsymbol\mu$ is directed along the normal to the loop's plane, its positive sense following the right-hand rule (Fig. 14–8).
 
 ## Expansion
 

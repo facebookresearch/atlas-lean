@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/kernels-images-complements-and-exactness/equivalence/range-eq-iff-exists-comp-linear-equiv.md"}], "id": "af_c6ad6dd941dd7574f074e6d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.range_eq_iff_exists_comp_linearEquiv"}}]}

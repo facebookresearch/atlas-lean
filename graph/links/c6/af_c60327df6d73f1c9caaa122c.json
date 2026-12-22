@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/specht-representation-inner.md"}], "id": "af_c60327df6d73f1c9caaa122c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TabloidSpecht.spechtRepresentation_inner"}}]}

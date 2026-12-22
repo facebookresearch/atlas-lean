@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/alpha-beta-pruning/alpha-beta-list-spec.md"}], "id": "af_70a1063bd39fe1fa6456a3ca", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AlphaBeta.alphaBetaList_spec"}}]}
