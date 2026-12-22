@@ -14,8 +14,8 @@ The displacement tends to zero. Changing the phase alone does not change the env
 
 - [Mass–spring–damper as a damped harmonic oscillator](../forced-damped-oscillator-and-resonance/mass-spring-damper.md)
 - [Damping rate of the forced-oscillator convention](../forced-damped-oscillator-and-resonance/atlas-damping.md)
-- [Frequency](../../../../Analysis/control-theory/feedback-stability-and-classical-design/frequency.md): with $\omega_0=\sqrt{k/m}$ and damping ratio $p/\omega_0$, this is the damped angular frequency $\omega_1$.
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Frequency](../../../../Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/frequency.md): with $\omega_0=\sqrt{k/m}$ and damping ratio $p/\omega_0$, this is the damped angular frequency $\omega_1$.
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/codon-model-tests-for-positive-selection/neb-selected-prob-eq-zero.md"}], "id": "af_06f89d3583bb4882d5d62669", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.EmpiricalBayesSites.nebSelectedProb_eq_zero"}}]}

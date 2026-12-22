@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/empirical-joint-laws-of-repeated-play/sum-expect-mul.md"}], "id": "af_0838cc3f6587785d90f13519", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalJointLaw.sum_expect_mul"}}]}

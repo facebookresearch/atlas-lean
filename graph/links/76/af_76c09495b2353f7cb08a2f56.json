@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/information-retrieval/cosine-sim.md"}], "id": "af_76c09495b2353f7cb08a2f56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.cosineSim"}}]}

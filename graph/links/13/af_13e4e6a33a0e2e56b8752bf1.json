@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/matrix-mortal-one-iff.md"}], "id": "af_13e4e6a33a0e2e56b8752bf1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.matrixMortal_one_iff"}}]}

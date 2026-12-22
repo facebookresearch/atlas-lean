@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/enriched-representations/whole-representation-functor/comm.md"}], "id": "af_85067f5ab9b798feb92ce593", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.WholeEnrichedFunctor.Hom.comm"}}]}

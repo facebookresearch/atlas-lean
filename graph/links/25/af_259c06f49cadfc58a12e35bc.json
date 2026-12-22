@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/binding-laws-for-scoped-f-terms/ty-subst-rename.md"}], "id": "af_259c06f49cadfc58a12e35bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Tm.tySubst_rename"}}]}

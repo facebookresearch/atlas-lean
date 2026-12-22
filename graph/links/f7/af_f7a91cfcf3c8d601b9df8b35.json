@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/is-proportional-of-is-envy-free.md"}], "id": "af_f7a91cfcf3c8d601b9df8b35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.SelfridgeConway.isProportional_of_isEnvyFree"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/steady-states-of-post-translational-modification-systems/is-admissible.md"}], "id": "af_66f295b0820cd30ee678e5a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TwoSiteModificationQuarticsWanted.IsAdmissible"}}]}

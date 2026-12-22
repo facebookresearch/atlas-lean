@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/is-btree.md"}], "id": "af_2eba28d9da2c07fa0d150ff6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.IsBTree"}}]}

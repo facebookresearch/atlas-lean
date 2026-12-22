@@ -13,7 +13,7 @@ The endpoint expressions are equal by the two periodic conditions.
 ## Depends on
 
 - [Eigenfunctions with Neumann or periodic endpoint conditions](endpoint-eigenfunctions.md): here both eigenfunctions satisfy the periodic, not the Neumann, conditions on the same interval.
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the integral uses ordinary length measure, with unit weight.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the integral uses ordinary length measure, with unit weight.
 
 ## Proof depends on
 

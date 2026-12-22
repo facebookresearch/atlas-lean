@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/css-codes/is-correctable-css.md"}], "id": "af_81e66022b07ceb92caa9aa3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CSSWanted.isCorrectable_css"}}]}

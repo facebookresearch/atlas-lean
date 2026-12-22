@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/exists-factor-sub-eval.md"}], "id": "af_9f0f54952934d1009f44a0f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HolomorphicNearSpectrum.exists_factor_sub_eval"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/completeness/has-limits-of-size.md"}], "id": "af_48c15fa1065e7c1ee1eadac5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.Completeness.hasLimitsOfSize"}}]}

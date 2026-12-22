@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/splay-tree/num-nodes-splay.md"}], "id": "af_f103790e6f741659be7c952e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SplayTree.numNodes_splay"}}]}

@@ -11,8 +11,8 @@ For $R = \{s, t\}$ this is the minimum $s$-$t$ cut value $\lambda_G(s,t)$, and f
 ## Depends on
 
 - [Minimum cut size](../../../../randomized-algorithms/karger-s-algorithm/is-min-cut.md)
-- [Edge cuts separating two vertices](../../../../../GraphTheory/paths-cycles-connectivity/menger-s-theorem/is-stedge-cut.md)
-- [Cut capacity](../../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/cut-capacity.md)
+- [Edge cuts separating two vertices](../../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/is-stedge-cut.md)
+- [Cut capacity](../../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/cut-capacity.md)
 
 ## Sources
 

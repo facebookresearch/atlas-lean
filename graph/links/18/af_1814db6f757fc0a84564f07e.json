@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/ordered-copies-and-edits-of-square-binary-matric/min-edits.md"}], "id": "af_1814db6f757fc0a84564f07e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OrderedBinaryMatrix.minEdits"}}]}

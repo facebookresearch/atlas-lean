@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/string-indexes-sketches-and-sequence-complexity/external-memory-bwt-and-lcp-construction/is-xbwt.md"}], "id": "af_15d137e8a947cd8dd9d90b38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Tree.XBWT.LabelledForest.IsXBWT"}}]}

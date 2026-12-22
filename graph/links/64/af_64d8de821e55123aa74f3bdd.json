@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/has-law-sibling-counts.md"}], "id": "af_64d8de821e55123aa74f3bdd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.DeNovoTransmissionFDR.hasLaw_siblingCounts"}}]}

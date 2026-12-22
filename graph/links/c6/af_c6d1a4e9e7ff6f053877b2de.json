@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-unification/subst-2.md"}], "id": "af_c6d1a4e9e7ff6f053877b2de", "object": [{"location": {"declaration": "Cslib.Unification.Term.subst"}}]}

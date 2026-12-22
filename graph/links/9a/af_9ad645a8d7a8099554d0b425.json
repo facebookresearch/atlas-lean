@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/mem-form-lang-of-yields.md"}], "id": "af_9ad645a8d7a8099554d0b425", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.mem_formLang_of_yields"}}]}

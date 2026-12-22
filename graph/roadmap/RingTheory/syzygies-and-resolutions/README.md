@@ -6,3 +6,8 @@ Free resolutions of modules over polynomial rings, Hilbert's syzygy theorem, and
 - [Hilbert's syzygy theorem](hilbert-syzygy.md)
 - [Multigraded Betti numbers and Poincaré series](multigraded-betti-numbers-and-poincar-series/README.md)
 - [Projective, injective and global dimension](projective-and-global-dimension/README.md)
+- [Multigraded Hilbert–Serre theorem](hilbert-serre.md)
+- [Existence of minimal graded free resolutions over polynomial rings](minimal-graded-resolution/README.md)
+- [Minimal graded free resolutions and graded Betti numbers](graded-minimal-resolutions-and-betti-numbers/README.md)
+- [Multigraded Hilbert series of quotients of polynomial rings](multigraded-hilbert-series/README.md)
+- [Hilbert functions of graded quotients and Macaulay expansions](projective-hilbert-growth/README.md)

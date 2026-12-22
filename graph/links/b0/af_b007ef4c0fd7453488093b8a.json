@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/term-list-collection/mem-eval-set-to-corpus-iff.md"}], "id": "af_b007ef4c0fd7453488093b8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.TermListCollection.mem_evalSet_toCorpus_iff"}}]}

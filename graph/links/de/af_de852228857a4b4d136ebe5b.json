@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/normed-groups-and-fields/direct-limit/seminormed-ring-of-eventually-bounded.md"}], "id": "af_de852228857a4b4d136ebe5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectLimit.seminormedRingOfEventuallyBounded"}}]}

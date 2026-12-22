@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/dra-recognizable-iff-nra-and-co-nra-nest-2.md"}], "id": "af_387b0db7cbbd8b7f76b1cfff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.draRecognizable_iff_nra_and_coNra_nestedEq_nat"}}]}

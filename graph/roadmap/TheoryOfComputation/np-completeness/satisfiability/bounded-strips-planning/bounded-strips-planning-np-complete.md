@@ -15,8 +15,8 @@ The proof has two independent parts: [BOUNDED STRIPS PLANNING with the plan leng
 
 - [BOUNDED STRIPS PLANNING with the plan length in unary belongs to NP](bounded-strips-planning-mem-np.md)
 - [3SAT reduces to BOUNDED STRIPS PLANNING with the plan length in unary](sat3-dec-poly-many-one-red-bounded-strip.md)
-- [3SAT is NP-complete](../3-satisfiability/sat3-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [3SAT is NP-complete](../boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
