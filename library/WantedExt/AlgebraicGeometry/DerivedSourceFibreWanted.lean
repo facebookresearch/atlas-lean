@@ -95,8 +95,4 @@ def_wanted native_fibre_source_frame [IsNoetherianRing k] (X Y T : DerivedStack 
     (lt : IsLocallyOfFinitePresentationStack T) :
     FibreSourceFrame (U := U) (R := R) (L := L) (D := D) (NC := NC) Z n
 
-/-- Realize the exact closed NC cochain h+u-j-s0(left), with the native form degree n-1. -/
-def_wanted native_residue_closed_vertex {X : Prestack k} {F : GlobalNCModel D 2 NC X}
-    {n : ℤ} (P : ResiduePaths F n) : ResidueClosedFormSource P
-
 end WantedExt.AlgebraicGeometry.DerivedSourceFibreWanted
