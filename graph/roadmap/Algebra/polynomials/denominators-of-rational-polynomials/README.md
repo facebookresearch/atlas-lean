@@ -9,3 +9,4 @@
 - [Denominator after natural scaling](polynomial-denominator-nat-cast-mul.md)
 - [Denominator one characterizes integer polynomials](polynomial-denominator-eq-one-iff.md)
 - [Prime-power fixed divisors of integer polynomials](prime-power-fixed-divisors-of-integer-polynomial/README.md)
+- [Denominators on bounded-degree algebras](denominators-on-bounded-degree-algebras/README.md)
