@@ -10,7 +10,7 @@ Write $z_k = y_1 + \dots + y_k$ for the expected cumulative development pattern.
 
 ## Depends on
 
-- [Independence of σ-fields, random variables and events](../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md): assumption (BF1).
+- [Independence of σ-fields, random variables and events](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md): assumption (BF1).
 - [Expected value of a random variable](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md): assumptions (BF2)-(BF3).
 
 ## Proof depends on

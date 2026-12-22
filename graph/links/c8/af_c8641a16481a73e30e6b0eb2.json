@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/merkle-signature-scheme/signer-of.md"}], "id": "af_c8641a16481a73e30e6b0eb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.MerkleSig.signerOf"}}]}

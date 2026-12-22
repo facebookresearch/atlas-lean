@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/single-machine-scheduling/edd-order.md"}], "id": "af_3650a8fa4c14ff42a5b6d3fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Scheduling.SingleMachine.eddOrder"}}]}

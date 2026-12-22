@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/gaussian-mixture-pearson.md"}], "id": "af_bc6dd3b08adea1d8c81538c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.gaussian_mixture_pearson"}}]}

@@ -1,34 +1,31 @@
 # Quantum adiabatic evolution and instantaneous spectral gap
 
-Given a smooth path of finite-dimensional Hermitian Hamiltonians $H(s)$ ($s \in [0, 1]$) and total run time $T > 0$, adiabatic quantum evolution solves $i \frac{d}{ds}|\psi_T(s)\rangle = T H(s)|\psi_T(s)\rangle$ from the initial ground state $|\phi_0(0)\rangle$, with evolution governed by the instantaneous spectral gap $\Delta(s) = E_1(s) - E_0(s)$.
+Let $H(s)$ act on a finite-dimensional complex Hilbert space of dimension at least two. Consider a [path of Hermitian operators](../../not-yet-classified/part-01/adiabatic-evolution/is-hermitian-c2-path.md) defined for real $s$ and twice continuously differentiable on $[0,1]$. For example, the [linear interpolation](../../not-yet-classified/part-01/adiabatic-evolution/linear-interpolation.md) $H(s)=(1-s)H_0+sH_1$ between Hermitian operators $H_0$ and $H_1$ [has these properties](../../not-yet-classified/part-01/adiabatic-evolution/is-hermitian-c2-path-linear-interpolatio.md).
 
-Let $\mathcal{H}$ be a finite-dimensional complex Hilbert space of dimension $d \ge 2$, and let $H : [0, 1] \to \mathcal{L}(\mathcal{H})$ be a $C^2$ family of Hermitian operators (for example, the linear interpolation $H(s) = (1 - s) H_0 + s H_1$ between an easily prepared initial Hamiltonian $H_0$ and a problem Hamiltonian $H_1$).
+At each $s$, the [ground energy](../../not-yet-classified/part-01/adiabatic-evolution/ground-energy.md) $E_0(s)$ is [an eigenvalue](../../not-yet-classified/part-01/adiabatic-evolution/has-eigenvalue-ground-energy.md) of $H(s)$ and [the least one](../../not-yet-classified/part-01/adiabatic-evolution/ground-energy-le.md). Write $P_0(s)$ for the [orthogonal projector](../../not-yet-classified/part-01/adiabatic-evolution/ground-projection.md) onto the [ground space](../../not-yet-classified/part-01/adiabatic-evolution/ground-space.md) $\ker(H(s)-E_0(s)I)$, where $I$ is the identity.
 
-**(1)** For each $s \in [0, 1]$, let $E_0(s)$ be the smallest eigenvalue of $H(s)$ and $P_0(s)$ be the orthogonal projector onto the ground-state eigenspace $\ker(H(s) - E_0(s)I)$. When $E_0(s)$ is isolated from the rest of the spectrum $\sigma(H(s)) \setminus \{E_0(s)\}$, the *instantaneous spectral gap* is
-
-$$
-\Delta(s) = \min\bigl(\sigma(H(s)) \setminus \{E_0(s)\}\bigr) - E_0(s) > 0,
-$$
-
-and the *minimum spectral gap* along the path is $\Delta_{\min} = \min_{s \in [0, 1]} \Delta(s) > 0$.
-
-**(2)** For total evolution time $T > 0$, the *rescaled Schrödinger adiabatic evolution* $|\psi_T(s)\rangle$ ($s \in [0, 1]$) is the unique solution of the initial-value problem
+The [instantaneous spectral gap](../../not-yet-classified/part-01/adiabatic-evolution/spectral-gap.md) uses the next **distinct** eigenvalue. If the spectrum $\sigma(H(s))$ contains another eigenvalue, [the gap is positive](../../not-yet-classified/part-01/adiabatic-evolution/spectral-gap-pos.md):
 
 $$
-i \frac{d}{ds} |\psi_T(s)\rangle = T H(s)\, |\psi_T(s)\rangle, \qquad |\psi_T(0)\rangle \in \operatorname{ran}(P_0(0)), \quad \||\psi_T(0)\rangle\| = 1.
+\Delta(s)=\min\bigl(\sigma(H(s))\setminus\{E_0(s)\}\bigr)-E_0(s)>0.
 $$
 
-The *adiabatic error* at the endpoint $s = 1$ is $\|(I - P_0(1))|\psi_T(1)\rangle\| = \sqrt{1 - \|P_0(1)|\psi_T(1)\rangle\|^2}$.
+With no other eigenvalue, the real infimum of the empty set is taken as zero, so the formula with an infimum gives $-E_0(s)$, not a separation between levels. The [gap along the path](../../not-yet-classified/part-01/adiabatic-evolution/min-spectral-gap.md) is the infimum $\Delta_{\min}=\inf_{s\in[0,1]}\Delta(s)$. Its definition does not require positivity or attainment.
 
-## Depends on
+For a run time $T>0$, a [rescaled adiabatic evolution](../../not-yet-classified/part-01/adiabatic-evolution/is-adiabatic-evolution.md) is a state path $\psi_T$ starting at a unit vector in the ground space of $H(0)$ and satisfying
 
-- [Time evolution by a Hermitian Hamiltonian is unitary](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/unitary-time-evolution.md)
+$$
+i\,\psi_T'(s)=T H(s)\psi_T(s),\qquad 0\le s\le 1,
+$$
 
-## Proof depends on
+with derivatives taken within the interval. Two solutions with the [same initial vector agree](../../not-yet-classified/part-01/adiabatic-evolution/eq-on.md) on that interval. The evolution [preserves unit norm](../../not-yet-classified/part-01/adiabatic-evolution/norm-eq-one.md), and its [endpoint error](../../not-yet-classified/part-01/adiabatic-evolution/adiabatic-error.md) has the [equivalent expression](../../not-yet-classified/part-01/adiabatic-evolution/adiabatic-error-eq.md)
 
-None.
+$$
+\|(I-P_0(1))\psi_T(1)\|=\sqrt{1-\|P_0(1)\psi_T(1)\|^2}.
+$$
 
 ## Sources
 
-- S. Jansen, M.-B. Ruskai and R. Seiler, *Bounds for the adiabatic approximation with applications to quantum computation*, J. Math. Phys. 48 (2007), 102111, Sections I and II. <https://doi.org/10.1063/1.2798382>
-- E. Farhi, J. Goldstone, S. Gutmann and M. Sipser, *Quantum computation by adiabatic evolution*, MIT-CTP-2936 (2000), restated in J. Roland and N. J. Cerf, *Quantum search by local adiabatic evolution*, Phys. Rev. A 65 (2002), 042308, Section II. <https://doi.org/10.1103/PhysRevA.65.042308>
+- Source: `MathlibExt.QuantumInformation.AdiabaticEvolution`, definitions and theorems linked above.
+- S. Jansen, M.-B. Ruskai and R. Seiler, *Bounds for the adiabatic approximation with applications to quantum computation*, J. Math. Phys. 48 (2007), 102111, Sections I and II (not read; unverified). <https://doi.org/10.1063/1.2798382>
+- For the interpolation attributed to E. Farhi, J. Goldstone, S. Gutmann and M. Sipser: J. Roland and N. J. Cerf, *Quantum search by local adiabatic evolution*, Phys. Rev. A 65 (2002), 042308, Section II (not read; unverified). <https://doi.org/10.1103/PhysRevA.65.042308>

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/structure-map/smash-pow-structure-map-naturality.md"}], "id": "af_f24ffd9b475308e92db09f99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.smashPowStructureMap_naturality"}}]}

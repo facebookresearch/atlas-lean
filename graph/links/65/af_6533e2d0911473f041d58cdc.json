@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-finite-automata/accepts-b.md"}], "id": "af_6533e2d0911473f041d58cdc", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.acceptsB"}}]}

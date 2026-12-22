@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/functorial-resolution/quasi-iso-sigma-map.md"}], "id": "af_377f172dcf1a9b9b0b3ddf9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.quasiIso_sigmaMap"}}]}

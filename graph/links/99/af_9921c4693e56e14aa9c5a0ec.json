@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/double-ended-queue/pop-back-eq-none-iff.md"}], "id": "af_9921c4693e56e14aa9c5a0ec", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Deque.popBack_eq_none_iff"}}]}

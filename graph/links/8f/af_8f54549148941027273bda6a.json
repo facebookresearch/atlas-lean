@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/dual-function-le-of-feasible.md"}], "id": "af_8f54549148941027273bda6a", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LagrangeDuality.dualFunction_le_of_feasible"}}]}
