@@ -28,3 +28,7 @@
 - [Quotient Decompose](quotient-decompose.md)
 - [Graded Algebra](graded-algebra.md)
 - [Decompose mk](decompose-mk.md)
+
+## Bounds and prime intersections
+
+- [The radical of a homogeneous ideal as an intersection of homogeneous primes](homogeneous-bounds-and-prime-intersections/README.md)
