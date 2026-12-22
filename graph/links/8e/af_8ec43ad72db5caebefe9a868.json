@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/seeded-sample-algorithms/output-law.md"}], "id": "af_8ec43ad72db5caebefe9a868", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.SeededSampleAlgorithm.outputLaw"}}]}

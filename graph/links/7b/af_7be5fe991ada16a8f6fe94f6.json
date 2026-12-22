@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/free/free-map-hom.md"}], "id": "af_7be5fe991ada16a8f6fe94f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.free_map_hom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/triangle-density-and-flag-algebras/induced-density-eq-average.md"}], "id": "af_be322590da50ce9cd9762356", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.InducedDensity.inducedDensity_eq_average"}}]}

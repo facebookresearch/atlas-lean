@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/hamiltonian-cycles/has-hamiltonian-cycle.md"}], "id": "af_27a4e99e1cf67d0c25ec6330", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.DisjointSpanningTreesHamiltonianOpenGardenProblem567Wanted.HasHamiltonianCycle"}}]}

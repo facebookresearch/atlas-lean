@@ -14,7 +14,7 @@ The proof has three steps.
 
 - [Is Gamma0 Newform](../../../oldforms-and-level-raising/is-gamma0-newform.md), for normalized newforms
 - [Fricke eigenvalue of a newform](../../../../../../zeta-l-functions/root-number-and-parity/fricke-eigenvalue-of-a-newform.md), for the sign $\varepsilon$
-- [q-expansion coefficients](../../../../fourier-expansions-of-modular-forms/q-coeff.md), for $a_p$
+- [q-expansion coefficients](../../../../modular-group-slash-action-and-q-expansions/fourier-expansions-of-modular-forms/q-coeff.md), for $a_p$
 
 ## Proof depends on
 

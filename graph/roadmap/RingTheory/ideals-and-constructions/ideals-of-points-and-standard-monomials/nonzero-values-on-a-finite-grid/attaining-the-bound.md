@@ -25,7 +25,7 @@ Formalize the equality construction for the generalized Alon–Füredi bound in 
 ## Related results
 
 - [Covering the cube minus a vertex by hyperplanes (Alon–Füredi)](../../../../Combinatorics/additive-combinatorics/combinatorial-nullstellensatz/le-card-of-covers.md)
-- [Minimum distance of q-ary Reed-Muller codes](../../../../InformationTheory/error-correcting-codes/reed-muller-codes-and-local-decoding/minimum-distance-of-q-ary-reed-muller-codes.md)
+- [Minimum distance of q-ary Reed-Muller codes](../../../../InformationTheory/error-correcting-codes/local-testing-and-decoding/reed-muller-codes-and-local-decoding/minimum-distance-of-q-ary-reed-muller-codes.md)
 
 ## Sources
 

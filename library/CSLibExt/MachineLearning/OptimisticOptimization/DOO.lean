@@ -75,7 +75,7 @@ theorem expansionTrees_succ (e : ℕ → Node K) (t : ℕ) :
 
 theorem expansionTrees_subset_succ (e : ℕ → Node K) (t : ℕ) :
     expansionTrees e t ⊆ expansionTrees e (t + 1) :=
-  subset_expand _ _
+  Set.subset_union_left
 
 theorem expansionTrees_mono (e : ℕ → Node K) : Monotone (expansionTrees e) :=
   monotone_nat_of_le_succ (expansionTrees_subset_succ e)

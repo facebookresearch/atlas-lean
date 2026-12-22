@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/construction-of-markov-chains/partial-traj-succ-map-drop-kernel.md"}], "id": "af_4255c55c2ca8999b50a20a53", "object": [{"location": {"declaration": "MathlibExt.Probability.MarkovChainPath.partialTraj_succ_map_drop_kernel"}}]}

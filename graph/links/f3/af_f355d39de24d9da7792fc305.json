@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/grouped-edge-reachability/well-formed-iff.md"}], "id": "af_f355d39de24d9da7792fc305", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Complexity.NPComplete.AtomTransferPathway.wellFormed_iff"}}]}

@@ -25,3 +25,4 @@ The Epstein zeta function of a binary quadratic form with its continuation, pole
 - [Symm binary Theta FEPair](symm-binary-theta-fepair.md)
 - [The functional equation](completed-epstein-zeta-one-sub.md)
 - [Functional equation of the Epstein zeta function of a binary form](epstein-zeta-binary-functional-equation.md)
+- [The product expansion of the modular discriminant](the-product-expansion-of-the-modular-discriminan/README.md)

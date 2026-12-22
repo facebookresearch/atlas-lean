@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/free-presentations-and-path-categories/fixed-label-path-maps/map-path.md"}], "id": "af_5429fb11dd60e1ecac331246", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FixedLabelPathMaps.mapPath"}}]}

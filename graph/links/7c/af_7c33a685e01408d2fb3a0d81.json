@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-groups-as-smooth-manifolds/cont-mdiff-of-comp.md"}], "id": "af_7c33a685e01408d2fb3a0d81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalDiffeomorph.contMDiff_of_comp"}}]}

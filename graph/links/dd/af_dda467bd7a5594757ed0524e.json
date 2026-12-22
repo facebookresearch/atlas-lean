@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/beurling-ahlfors-transform/beurling-trunc.md"}], "id": "af_dda467bd7a5594757ed0524e", "object": [{"location": {"declaration": "MathlibExt.Analysis.BeurlingAhlfors.beurlingTrunc"}}]}

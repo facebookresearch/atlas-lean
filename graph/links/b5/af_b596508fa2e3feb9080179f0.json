@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/float-interval/ru-eq-neg-rd-neg.md"}], "id": "af_b596508fa2e3feb9080179f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloatInterval.ru_eq_neg_rd_neg"}}]}

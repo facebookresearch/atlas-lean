@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residues/residue-add.md"}], "id": "af_dfd07b9e93b9c9d9fdd3f9fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.residue_add"}}]}

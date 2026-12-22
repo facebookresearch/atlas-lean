@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/wealth-and-income-distribution/is-stationary-law.md"}], "id": "af_ee5bcf7eec050f06ff913db8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.MarkovMultiplicativeProcessWithResetWanted.IsStationaryLaw"}}]}

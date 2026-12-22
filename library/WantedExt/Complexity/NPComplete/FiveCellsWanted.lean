@@ -54,11 +54,6 @@ polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `fiveC
 NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
 
-/-- **FIVE CELLS belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
-public theorem_wanted fiveCells_mem_NP :
-    fiveCellsDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to FIVE CELLS.** The reduction is polynomial-time and preserves the decision on
 every bit string.
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/minimum-uncovering-branching/desc-set-subset-iff.md"}], "id": "af_f7dcf4763c046553a2ac4c52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MultiStatePerfectPhylogeny.CompleteTree.descSet_subset_iff"}}]}

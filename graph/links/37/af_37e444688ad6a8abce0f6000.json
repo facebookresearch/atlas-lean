@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/work-span-model-and-brent-s-theorem/exists-le-time.md"}], "id": "af_37e444688ad6a8abce0f6000", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.Brent.Schedule.exists_le_time"}}]}

@@ -22,6 +22,7 @@ public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumFloorMulPowModEq
 public import MathlibExt.NumberTheory.HigherANumbersTowerTauAdjacentDigits
 public import MathlibExt.NumberTheory.HigherANumbersDeltaDigitCriterion
 public import MathlibExt.NumberTheory.HigherANumbersLatticeCountSums
+public import MathlibExt.NumberTheory.HigherANumbersLatticeCountShift
 public import MathlibExt.NumberTheory.HigherANumbersBasePDigitPeriod
 public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumHigherANumberLatticeCountPeriodSmallD
 public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaByExponent
@@ -44,6 +45,7 @@ periods (`basePDigit`, `basePPeriod`, `basePDelay`), the rounding indicator `δ`
 `a^r(X_n)` use the lattice-point expression of Theorem 1 (`higherANumberLatticeCount`). The
 theorem `higherANumberLatticeCount_period_small_d` is proved in
 `MathlibExt.NumberTheory.HigherANumbersPeriodicSumHigherANumberLatticeCountPeriodSmallD`,
+`higherANumberLatticeCount_shift` in `MathlibExt.NumberTheory.HigherANumbersLatticeCountShift`,
 `sum_higherANumberDelta_by_exponent` in
 `MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaByExponent`,
 `sum_higherANumberDelta_eq` in
@@ -199,34 +201,6 @@ public theorem_wanted sum_higherANumberDelta_difference (p d : ℕ) [Fact p.Prim
                 basePPeriod p (towerGamma p d r)⁻¹) * n +
             C n
 
-/-- **Asymptotic formula for higher $a$-numbers.** Let $p$ be a prime, let $d$ be a natural number
-dividing $p - 1$, let $r \ge 1$, and for each natural number $n$ let $A_r(n)$ be the lattice-point
-count for the $r$-th higher $a$-number at level $n$. Let $D_r$ be the prime-to-$p$ part of the
-denominator of $d/((p - 1) r + (p + 1))$, and let
-$M_r = \operatorname{lcm}(2, \operatorname{ord}_{D_r} p)$, where $\operatorname{ord}_{D_r} p$ is
-the multiplicative order of $p$ modulo $D_r$. Then there are a positive integer $N_r$, a rational
-number $\lambda_r$ and a function $\nu_r$ from the natural numbers to the rationals such that
-$\nu_r(n + M_r) = \nu_r(n)$ for every $n \ge N_r$, and
-$$A_r(n) = \frac{r}{r + (p + 1)/(p - 1)} \cdot \frac{d}{2(p + 1)} \cdot p^{2n} + \lambda_r n +
-\nu_r(n)$$
-for every $n \ge N_r$.
-
-By Theorem 1 of the source, $A_r(n)$ is the higher $a$-number $a^r(X_n)$ of the $n$-th layer of
-a $\mathbb{Z}_p$-tower with minimal break ratios and ramification invariant $d$; the source
-states the periodicity as: the minimal period of $\nu_r$ divides $M_r$.
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Theorem 2 (`integers-2026-A78-thm-2`). -/
-public theorem_wanted higherANumberLatticeCount_asymptotic (p d : ℕ) [Fact p.Prime]
-    (hd : d ∣ p - 1) (r : ℕ) (hr : 0 < r) :
-    ∃ N : ℕ, 0 < N ∧ ∃ lam : ℚ, ∃ ν : ℕ → ℚ,
-      (∀ n ≥ N, ν (n + Nat.lcm 2
-          (orderOf (p : ZMod (primeToPDen p ((d : ℚ) / (((p : ℚ) - 1) * r + (p + 1))))))) = ν n) ∧
-      ∀ n ≥ N, higherANumberLatticeCount p d r n =
-        r / (r + ((p : ℚ) + 1) / ((p : ℚ) - 1)) * (d / (2 * ((p : ℚ) + 1))) * (p : ℚ) ^ (2 * n) +
-          lam * n + ν n
-
 /-- **Explicit linear term and period for higher $a$-numbers.** Let $p$ be a prime, let $d$ be a
 natural number dividing $p - 1$, let $r \ge 1$, let $\tau = (p + 1)/d$ and
 $\gamma = ((p - 1) r + (p + 1))/d$, let $\tau_D$ be the denominator of $\tau$ in lowest terms, let
@@ -306,39 +280,6 @@ public theorem_wanted higherANumberLatticeCount_linear_coeff_mul_period (p d : �
     (hexp : ∀ n ≥ N, higherANumberLatticeCount p d r n =
       1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d r)⁻¹) * (p : ℚ) ^ (2 * n) + lam * n + ν n) :
     ∃ z : ℤ, lam * L = z
-
-/-- **Passing from $r_0$ to $(r_0 + 1)p + 1$.** Let $p$ be a prime, $d$ a natural number
-dividing $p - 1$ and $r_0$ a natural number, and put $r_1 = (r_0 + 1)p + 1$. Write
-$\tau = (p + 1)/d$, $\gamma_k = ((p - 1) r_k + (p + 1))/d$ for $k = 0, 1$, and $a^r(X_n)$ for
-the lattice-point expression of Theorem 1. For a rational $\lambda$ and $k = 0, 1$ let
-$f_k(n) = a^{r_k}(X_n) - \tfrac12 (\tau^{-1} - \gamma_k^{-1}) p^{2n} - \lambda n$. Then for every
-rational $\lambda$: if there are $N$ and $L > 0$ with $f_0(n + L) = f_0(n)$ for all $n \ge N$,
-then there are $N'$ and $L' > 0$ with $f_1(n + L') = f_1(n)$ for all $n \ge N'$. Moreover
-$D_{\gamma_1^{-1}} = D_{\gamma_0^{-1}} + 1$, where $D_x = -v_p(x)$ is the delay of the base-$p$
-expansion of a rational $x$.
-
-The first part is the paper's statement that the linear coefficients agree, $\lambda_1 = \lambda_0$.
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Proposition 7 (`integers-2026-A78-prop-7`). -/
-public theorem_wanted higherANumberLatticeCount_shift (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1)
-    (r₀ : ℕ) :
-    (∀ lam : ℚ,
-        (∃ N L : ℕ, 0 < L ∧ ∀ n ≥ N,
-          higherANumberLatticeCount p d r₀ (n + L) -
-              1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d r₀)⁻¹) * (p : ℚ) ^ (2 * (n + L)) -
-              lam * (n + L : ℕ) =
-            higherANumberLatticeCount p d r₀ n -
-              1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d r₀)⁻¹) * (p : ℚ) ^ (2 * n) - lam * n) →
-        ∃ N L : ℕ, 0 < L ∧ ∀ n ≥ N,
-          higherANumberLatticeCount p d ((r₀ + 1) * p + 1) (n + L) -
-              1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d ((r₀ + 1) * p + 1))⁻¹) *
-                (p : ℚ) ^ (2 * (n + L)) - lam * (n + L : ℕ) =
-            higherANumberLatticeCount p d ((r₀ + 1) * p + 1) n -
-              1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d ((r₀ + 1) * p + 1))⁻¹) *
-                (p : ℚ) ^ (2 * n) - lam * n) ∧
-      basePDelay p (towerGamma p d ((r₀ + 1) * p + 1))⁻¹ = basePDelay p (towerGamma p d r₀)⁻¹ + 1
 
 end
 

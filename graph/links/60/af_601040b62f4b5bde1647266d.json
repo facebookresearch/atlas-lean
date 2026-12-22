@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/weighted-file-placements-on-ferrers-boards/m-falling-factorial-succ.md"}], "id": "af_601040b62f4b5bde1647266d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.mFallingFactorial_succ"}}]}

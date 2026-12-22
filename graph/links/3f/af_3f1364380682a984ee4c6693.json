@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/ringed-complex-inverse-image-sources/filtered-transfer.md"}], "id": "af_3f1364380682a984ee4c6693", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.RingedComplexInverseImageSources.filteredTransfer"}}]}

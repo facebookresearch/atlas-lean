@@ -2,7 +2,7 @@
 
 - [A common prime divisor of $x - 1$ and $\Phi_p(x)$ is $p$](prime-eq-of-dvd-sub-one-of-dvd-cyclotomi.md)
 - [Divisibility of $x^p - 1$ by $p$](prime-dvd-pow-self-sub-one-iff.md)
-- [A common prime divisor of $y - 1$ and $\Phi_p(y^{p^{a-1}})$ is $p$](prime-eq-of-dvd-sub-one-of-dvd-cyclotomi-2.md)
+- [A common prime divisor of $y - 1$ and $\Phi_p(y^{p^{\max(a-1,0)}})$ is $p$](prime-eq-of-dvd-sub-one-of-dvd-cyclotomi-2.md)
 - [Divisibility of $x^{rp^a} - 1$ by $p$](prime-dvd-pow-sub-one-iff-cyclotomic.md)
 - [Prime divisors of $\Phi_p(x)$ other than $p$ are $1$ modulo $p$](prime-mod-eq-one-of-dvd-cyclotomic-eval.md)
 - [Hybrid bound for prime divisors of $x^n - 1$](hybrid-bound-prime-divisors.md)

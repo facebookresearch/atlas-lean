@@ -39,7 +39,7 @@ None.
 
 ## Proof depends on
 
-- [Gaussian conditioning](../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-of-has-gaussian-law.md): conditioning a Gaussian vector on full-rank linear observations
+- [Gaussian conditioning](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-of-has-gaussian-law.md): conditioning a Gaussian vector on full-rank linear observations
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/ky-fan-s-trace-maximum-principle/leading-frame-orthonormal.md"}], "id": "af_e3d91f786572445e55ed9bfc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsHermitian.leadingFrame_orthonormal"}}]}

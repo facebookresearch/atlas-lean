@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/cone-ring/scalar-hom-has-finite-support-iff.md"}], "id": "af_731edccdacfc2b5106707fcd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.scalarHom_hasFiniteSupport_iff"}}]}

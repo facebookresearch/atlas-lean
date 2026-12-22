@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/split-and-zero-differential-complexes/functorial-transport-of-split-exact-complexes/has-homology-map.md"}], "id": "af_6427130d400c151d9cb4c497", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.hasHomology_map"}}]}

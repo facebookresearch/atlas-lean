@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/infinite-volume-random-cluster-measures/burton-keane/arm-regions-of-axis-rays-outside-a-box/bc6-arm-region.md"}], "id": "af_6d0a2d1b46f76e839a0e3d3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Walls.bc6_armRegion"}}]}

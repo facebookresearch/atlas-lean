@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/join-list-catenable-heap/time-insert.md"}], "id": "af_ae4372d38f7e0641a0837beb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CatenableHeap.time_insert"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/wavelets/haar-system/integral-haar-system-mul-haar-system.md"}], "id": "af_522d43e52fc5fcbe30610cb9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Wavelet.Haar.integral_haarSystem_mul_haarSystem"}}]}

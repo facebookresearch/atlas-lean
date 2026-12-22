@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/basic/numerical-semigroup-multiplicity-propert.md"}], "id": "af_86d7e54d7352a1d2ccd2513b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddSubmonoid.IsNumericalSemigroup.numericalSemigroupMultiplicity_properties"}}]}

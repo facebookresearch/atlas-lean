@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/role-based-access-control/satisfies-lattice-access-control-iff.md"}], "id": "af_15dda6f0ead21bbd5008d4b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.AccessControl.satisfiesLatticeAccessControl_iff"}}]}

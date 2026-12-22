@@ -34,7 +34,8 @@ example (m : Modulus K) :
     (⟨toPrincipalIdeal (𝓞 K) K 1,
       Subgroup.mem_comap.mp (Modulus.isRayElementOne_one m).1⟩ :
       Modulus.coprimeFractionalIdeals m) ∈ Modulus.rayGroup m :=
-  Modulus.mem_rayGroup_of_isRayElementOne m 1 (Modulus.isRayElementOne_one m)
+  Subgroup.subset_closure
+    (Modulus.rayGenerators_mem_of_isRayElementOne m 1 (Modulus.isRayElementOne_one m))
 
 example (m : Modulus K) : CommGroup (Modulus.coprimeFractionalIdeals m) :=
   inferInstance

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/heapsort/heap-sort-perm.md"}], "id": "af_701cbc6868915925756efdf2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.heapSort_perm"}}]}

@@ -7,8 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, total completion time
-(`P;S1|s_i=1|ΣC_i`) is NP-complete
+# SAT reduces to PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, total completion time
+(`P;S1|s_i=1|ΣC_i`)
 
 Source:
 P. Brucker, C. Dhaenens-Flipo, S. Knust, S. A. Kravchenko and F. Werner, "Complexity results
@@ -33,7 +33,7 @@ public import CSLibExt.Complexity.NPComplete.SingleServerUnitSetupTotalCompletio
 namespace MetaMathlibExt.Complexity.NPComplete.SingleServerUnitSetupTotalCompletion
 
 /-!
-# PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, total completion time, is NP-complete
+# SAT reduces to PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, total completion time
 
 INSTANCE: `m` identical parallel machines (`m` part of the input), each processing at most one
 job at a time; jobs `1, …, n`, job `i` with a processing time `p_i ∈ ℤ₀⁺`; and an integer bound
@@ -57,16 +57,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.SingleServerUnitSetupTotalCompletionMemNP`.
 -/
-
-/-- **PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, total completion time
-(`P;S1|s_i=1|ΣC_i`) belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted singleServerUnitSetupTotalCompletion_mem_NP :
-    singleServerUnitSetupTotalCompletionDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, total completion time
 (`P;S1|s_i=1|ΣC_i`).** The reduction is polynomial-time and preserves the decision on every bit

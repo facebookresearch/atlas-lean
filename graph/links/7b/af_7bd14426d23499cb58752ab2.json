@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/paging-and-k-server/opt-cost-eq-alg-cost-wfa-one.md"}], "id": "af_7bd14426d23499cb58752ab2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.KServer.optCost_eq_algCost_wfa_one"}}]}

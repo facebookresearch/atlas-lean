@@ -39,10 +39,10 @@ of `V'` has this property? Equivalently, is the upper domination number `Γ(G)` 
 Cheston, Fricke, Hedetniemi and Jacobs (1990, abstract) study "`Γ(G)`, the maximum cardinality
 of a minimal dominating set in a graph `G = (V, E)`" and show that "the decision problems
 corresponding to the problems of computing `Γ(G)` and `Γ_f(G)` are NP-complete". Membership in
-NP: `V'` is a certificate; it is dominating, and it is minimal exactly when `V' - {v}` is not
-dominating for every `v ∈ V'` (domination is preserved by supersets), which is checked in
-polynomial time. `K ≤ |V|` follows the convention of Garey and Johnson: for `K > |V|` the answer
-is trivially no.
+NP: the certificate lists the vertices outside `V'`. Each is incident to an edge, even when the
+binary vertex count allows many isolated vertices. Minimality is tested by deleting one selected
+endpoint at a time; no isolated vertex can be deleted.
+`K ≤ |V|` follows the convention of Garey and Johnson: for `K > |V|` the answer is trivially no.
 
 The instance, the graph and the simple-graph condition are those of
 `CSLibExt.Complexity.NPComplete.DominatingSetDefs` ([GT2]: `DominatingSet.DominatingSetInstance`,
@@ -55,15 +55,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+`CSLibExt.Complexity.NPComplete.UpperDominationMemNP` proves membership in `Cslib.Complexity.NP`.
+This module states the remaining polynomial-time many-one reduction from SAT
+(`Cslib.CookLevin.satDec`).
 -/
-
-/-- **UPPER DOMINATION belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted upperDomination_mem_NP :
-    upperDominationDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to UPPER DOMINATION.** The reduction is polynomial-time and preserves the
 decision on every bit string.
