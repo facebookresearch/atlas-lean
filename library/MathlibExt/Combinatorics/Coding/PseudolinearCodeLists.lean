@@ -114,7 +114,7 @@ as zero, and `some j` as $Ah_j$. Distinct labels are not required to have distin
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §7.6, Exercise 7.11, p. 154 (augmented column table). -/
-def encode (h : J → Fin r → F) (A : Matrix (Fin n) (Fin r) F) : Option J → Fin n → F
+@[expose] def encode (h : J → Fin r → F) (A : Matrix (Fin n) (Fin r) F) : Option J → Fin n → F
   | none => 0
   | some j => A *ᵥ h j
 
