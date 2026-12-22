@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/solutions-and-aqueous-equilibria/electric-double-layer-capacitance/debye-capacitance.md"}], "id": "af_3291d72d1472ce80903cb3c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Electrochemistry.DebyeHueckelCapacitance.debyeCapacitance"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-strong-equilibrium-iff-exists-cost-le.md"}], "id": "af_26e0b068ab48c0f81c38f4f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.isStrongEquilibrium_iff_exists_cost_le"}}]}

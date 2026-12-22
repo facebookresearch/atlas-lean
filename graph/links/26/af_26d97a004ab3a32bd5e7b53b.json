@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/average-power-of-sinusoidal-signals/peak-waveform.md"}], "id": "af_26d97a004ab3a32bd5e7b53b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.RMSAveragePower.peakWaveform"}}]}

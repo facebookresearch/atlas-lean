@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/rabin-karp-algorithm/rabin-karp-matches-time-eq.md"}], "id": "af_cd992fa73892279ea5c43c64", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.rabinKarpMatches_time_eq"}}]}

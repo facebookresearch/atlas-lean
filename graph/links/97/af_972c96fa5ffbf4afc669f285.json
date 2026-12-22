@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/bauer-fike-theorem/norm-ring-inverse-sub-smul-one-le.md"}], "id": "af_972c96fa5ffbf4afc669f285", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BauerFike.norm_ringInverse_sub_smul_one_le"}}]}

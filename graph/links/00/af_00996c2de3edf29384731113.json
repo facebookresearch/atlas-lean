@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/outer/coe-mul-normalized.md"}], "id": "af_00996c2de3edf29384731113", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DoubleCentralizer.coe_mul_normalized"}}]}

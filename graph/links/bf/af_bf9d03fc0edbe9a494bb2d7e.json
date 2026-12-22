@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-05/junction-boundary-flow/is-supply-feasible.md"}], "id": "af_bf9d03fc0edbe9a494bb2d7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.JunctionBoundaryFlow.IsSupplyFeasible"}}]}

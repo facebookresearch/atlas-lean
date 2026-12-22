@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/bounded/norm-to-continuous-linear-map-le-one.md"}], "id": "af_2116fd72dda12d3db1fc1a08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.norm_toContinuousLinearMap_le_one"}}]}

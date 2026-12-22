@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/rank-and-permutation-tests/mann-whitney-statistic-and-roc-area/mann-whitney-kernel-measurable.md"}], "id": "af_b558a39ef545b633fe538684", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.mannWhitneyKernel_measurable"}}]}

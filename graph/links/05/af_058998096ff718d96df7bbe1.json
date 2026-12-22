@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/cbc-mac/cbc-mac-from-succ-eq-cbc-chain.md"}], "id": "af_058998096ff718d96df7bbe1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Modes.cbcMacFrom_succ_eq_cbcChain"}}]}

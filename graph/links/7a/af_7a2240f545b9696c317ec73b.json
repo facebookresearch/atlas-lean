@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/kernel-matrix-pos-semidef-train.md"}], "id": "af_7a2240f545b9696c317ec73b", "object": [{"location": {"declaration": "Cslib.MachineLearning.GaussianProcessRegression.kernelMatrix_posSemidef_train"}}]}

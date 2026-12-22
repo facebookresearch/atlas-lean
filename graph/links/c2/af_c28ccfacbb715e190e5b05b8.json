@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/weighted-shifts/weighted-shift-clm-apply-coe.md"}], "id": "af_c28ccfacbb715e190e5b05b8", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.WeightedShiftOperator.weightedShiftCLM_apply_coe"}}]}

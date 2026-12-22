@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/tur-n-s-power-sum-method/power-sum-max-bounded-below.md"}], "id": "af_56283c59a9773d2363477d08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.TuranPowerSumLowerBoundErdosProblem519Wanted.powerSumMaxBoundedBelow"}}]}

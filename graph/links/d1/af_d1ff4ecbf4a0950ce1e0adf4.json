@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/diagram-compactness-cardinal/endpoint-rank.md"}], "id": "af_d1ff4ecbf4a0950ce1e0adf4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.DiagramCompactnessCardinal.endpoint_rank"}}]}

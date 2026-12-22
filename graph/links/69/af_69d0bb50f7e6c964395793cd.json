@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/bilateral-shift/approx-eigen-vec.md"}], "id": "af_69d0bb50f7e6c964395793cd", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BilateralShiftSpectrum.approxEigenVec"}}]}

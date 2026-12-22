@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/condition-numbers-of-sign-matrices/realize.md"}], "id": "af_dfea9727f372a2f1f0605ce8", "object": [{"location": {"declaration": "Matrix.SignConditionNumber.SignMatrix.realize"}}]}

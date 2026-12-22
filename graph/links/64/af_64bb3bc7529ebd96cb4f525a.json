@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/has-sum-fourier-series-of-has-deriv-at.md"}], "id": "af_64bb3bc7529ebd96cb4f525a", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.AddCircle.C1FourierSummable.hasSum_fourier_series_of_hasDerivAt"}}]}

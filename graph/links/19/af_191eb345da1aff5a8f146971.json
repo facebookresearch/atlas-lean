@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/subgraphs-minors-and-embeddings/uniconnected-subgraph/well-formed.md"}], "id": "af_191eb345da1aff5a8f146971", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.UniconnectedSubgraphAcyclic.WellFormed"}}]}

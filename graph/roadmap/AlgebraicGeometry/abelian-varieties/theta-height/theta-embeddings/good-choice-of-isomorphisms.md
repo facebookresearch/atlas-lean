@@ -6,7 +6,7 @@ line bundle on $A$ that is
 [symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md),
 $[-1]^* L \cong L$ for the multiplication $[-1] \colon A \to A$ by $-1$, is rigidified at the origin
 and defines a principal
-[polarization](../../polarization.md), and $r > 0$ an even integer such that every point of $A$ of
+[polarization](../../rigidity-line-bundles-and-duality/polarization.md), and $r > 0$ an even integer such that every point of $A$ of
 order dividing $r^2$ is rational over $K$. For an integer $n \ge 1$ write $A_n(K)$ for the set of
 $K$-rational points of $A$ of order dividing $n$; write $t_x$ for the translation by a point $x$,
 and $[n] \colon A \to A$ for multiplication by an integer $n$.
@@ -24,7 +24,7 @@ coincides with $i_{x+y}$ up to multiplication by an $r^2$-th root of unity.
 
 - [Abelian scheme](../../abelian-schemes/abelian-scheme.md)
 - [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md)
-- [Polarization](../../polarization.md)
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/boolean-circuits/output-depths-snoc-line-cast-succ.md"}], "id": "af_11c37f7a34bcf28ac1d8fd10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.Circuit.outputDepths_snocLine_castSucc"}}]}

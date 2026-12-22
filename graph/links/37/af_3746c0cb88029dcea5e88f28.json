@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/normal-form-game-adapters/is-weakly-dominant.md"}], "id": "af_3746c0cb88029dcea5e88f28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.IsWeaklyDominant"}}]}

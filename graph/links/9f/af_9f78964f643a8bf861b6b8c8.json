@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/region-quadtree/boolean-region-quadtree-operations/get-qt-union-correct.md"}], "id": "af_9f78964f643a8bf861b6b8c8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.QTree.Boolean.get_qtUnion_correct"}}]}
