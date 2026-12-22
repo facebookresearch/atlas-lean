@@ -2,6 +2,7 @@
 
 - [Sensor spacing for recovering a point heat source history](sensor-spacing-for-recovering-a-point-heat-source-history.md)
 - [The heat solution at positive times](heat-solution-of-pos.md)
+- [The even and odd heat images do not impose a Robin condition](one-reflected-gaussian-cannot-impose-a-robin-condition.md)
 - [The heat solution at nonpositive times](heat-solution-of-nonpos.md)
 - [Heat evolution at time zero](heat-solution-zero.md)
 - [Integrability of the heat convolution integrand](integrable-heat-kernel-mul.md)
