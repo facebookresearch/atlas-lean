@@ -25,3 +25,4 @@ Courant–Fischer, Weyl, Ky Fan, Cauchy interlacing, Schur–Horn, Eckart–Youn
 - [Refined Ritz vectors for quadratic eigenvalue problems](refined-ritz/README.md)
 - [Lieb–Thirring inequalities on the line](lieb-thirring-inequalities-on-the-line/README.md)
 - [Expectation of a state in a spectral subspace](expectation-of-a-state-in-a-spectral-subspace.md)
+- [Strict variational index for two Robin endpoints](strict-variational-index-for-two-robin-endpoints.md)
