@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/affine-chart-alg-equiv.md"}], "id": "af_6fcfb2a5b5d80276ea74d467", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.affineChartAlgEquiv"}}]}

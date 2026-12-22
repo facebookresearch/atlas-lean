@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/fontaine-s-crystalline-and-semistable-period-rin/to-bde-rham-c.md"}], "id": "af_4f228b416722c8599b888e79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicComplexInt.BSt.toBDeRham_C"}}]}

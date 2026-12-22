@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/elementary-derivatives-and-integrals/integral-exp-decay.md"}], "id": "af_bbaab1bd935391d63cb4eff4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarCalculus.integral_expDecay"}}]}

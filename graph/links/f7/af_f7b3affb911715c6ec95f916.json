@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-08/reduced-integral-comp-comm.md"}], "id": "af_f7b3affb911715c6ec95f916", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.reducedIntegral_comp_comm"}}]}

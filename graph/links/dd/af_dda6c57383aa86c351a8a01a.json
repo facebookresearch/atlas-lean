@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/type-soundness/not-stuck-of-refl-trans-gen.md"}], "id": "af_dda6c57383aa86c351a8a01a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.TypeSafety.not_stuck_of_reflTransGen"}}]}

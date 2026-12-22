@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reedy-structure/reedy-of-latching-index.md"}], "id": "af_ba5499c9f3eba6b074ae0e77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.reedyOfLatchingIndex"}}]}

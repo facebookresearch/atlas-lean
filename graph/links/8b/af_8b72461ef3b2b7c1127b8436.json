@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/vanishing-ideal/vanishing-ideal-carrier.md"}], "id": "af_8b72461ef3b2b7c1127b8436", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BoundedContinuousFunction.vanishingIdeal_carrier"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/linear-multistep-methods/nonlinear-stability/is-one-leg-step-iff.md"}], "id": "af_4ab00eb91e6237b49b740d40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.isOneLegStep_iff"}}]}

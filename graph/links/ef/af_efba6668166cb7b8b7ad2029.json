@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/renewal-processes/mean-gap-eq-of-has-law.md"}], "id": "af_efba6668166cb7b8b7ad2029", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RenewalProcess.meanGap_eq_of_hasLaw"}}]}

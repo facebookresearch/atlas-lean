@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/least-recently-used-cache/get-size-le.md"}], "id": "af_de655a35b6b503f45f3b3510", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LruCache.get_size_le"}}]}

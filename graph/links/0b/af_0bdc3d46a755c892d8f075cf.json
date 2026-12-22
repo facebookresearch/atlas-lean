@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/f-statistics/estimating-admixture-proportions-from-f4-statist/reversed-weight.md"}], "id": "af_0bdc3d46a755c892d8f075cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Admixture.reversedWeight"}}]}

@@ -2,6 +2,8 @@
 
 Convexity and smoothness of norms (uniform convexity, Kadec–Klee, Birkhoff–James), extreme points of balls, Auerbach and Schauder bases, approximation property, isometries (Banach–Stone, Mazur–Ulam), Banach–Mazur, Dvoretzky–Rogers, Grothendieck, Rademacher type, Daugavet, Bishop–Phelps.
 
+- [Strictly convex normed spaces](strictly-convex-normed-spaces/README.md)
+- [The norm is not differentiable at the origin](the-norm-is-not-differentiable-at-the-origin/README.md)
 - [Approximation property](approximation-property/README.md)
 - [Auerbach bases](auerbach-bases/README.md)
 - [Birkhoff–James orthogonality](birkhoff-james-orthogonality/README.md)
@@ -21,6 +23,7 @@ Convexity and smoothness of norms (uniform convexity, Kadec–Klee, Birkhoff–J
 - [Dvoretzky–Rogers theorem](dvoretzky-rogers-unconditional-not-absol.md)
 - [Grothendieck's inequality (real case)](grothendieck-inequality-real.md)
 - [Milman–Pettis theorem](milman-pettis.md)
+- [Bounded sequences in a uniformly convex Banach space have weakly convergent subsequences](exists-subseq-tendsto-real-dual-of-norm.md)
 - [Banach–Saks theorem for uniformly convex spaces](banach-saks.md)
 
 - [Daugavet moduli and examples](daugavet-moduli-and-examples/README.md)

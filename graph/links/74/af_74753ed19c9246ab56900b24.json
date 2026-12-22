@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/prophet-inequalities/reward-le-offline-optimum.md"}], "id": "af_74753ed19c9246ab56900b24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MatroidPrefix.PrefixRule.reward_le_offlineOptimum"}}]}

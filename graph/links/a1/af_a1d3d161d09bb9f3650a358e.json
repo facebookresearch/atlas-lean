@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/cross-population-haplotype-homozygosity/measure-le-log-ratio.md"}], "id": "af_a1d3d161d09bb9f3650a358e", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.SelectionScan.IsExchangeablePair.measure_le_logRatio"}}]}

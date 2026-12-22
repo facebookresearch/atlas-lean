@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-logics-on-data-words/satisfies-at-of-ltl.md"}], "id": "af_bf4b1831f1d131e9d317c510", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.NestedData.PositionFormula.satisfiesAt_ofLTL"}}]}

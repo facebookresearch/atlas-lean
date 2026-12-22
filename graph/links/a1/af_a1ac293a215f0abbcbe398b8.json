@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-performance-models/roofline-model.md"}], "id": "af_a1ac293a215f0abbcbe398b8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.rooflineModel"}}]}

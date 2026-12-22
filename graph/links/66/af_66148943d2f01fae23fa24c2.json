@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/structured-coalescent/edge-length-negligible.md"}], "id": "af_66148943d2f01fae23fa24c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.CoalescingBrownian.edgeLength_negligible"}}]}

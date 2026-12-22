@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/lz78/ne-nil-of-mem-parse.md"}], "id": "af_236d15d47a2fdf057fd1bc07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LZ78.ne_nil_of_mem_parse"}}]}

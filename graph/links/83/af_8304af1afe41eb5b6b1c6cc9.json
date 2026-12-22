@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-04/unary.md"}], "id": "af_8304af1afe41eb5b6b1c6cc9", "object": [{"location": {"declaration": "Cslib.Complexity.SatVerifier.Tokenizer.unary"}}]}

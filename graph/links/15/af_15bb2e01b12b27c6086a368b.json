@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/projective-varieties-and-ample-line-systems/is-ample-line.md"}], "id": "af_15bb2e01b12b27c6086a368b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ProjectiveLineSystems.IsAmpleLine"}}]}

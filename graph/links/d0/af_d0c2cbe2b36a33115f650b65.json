@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/initial-domains-le-relevant-domains.md"}], "id": "af_d0c2cbe2b36a33115f650b65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.EssentiallyUninterpreted.initialDomains_le_relevantDomains"}}]}
