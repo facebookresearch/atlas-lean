@@ -169,7 +169,7 @@ private theorem coefficientVectorReturn {r p a : ℕ} (hp : p.Prime) (ha : 0 < a
     ext i j
     simp [A, one_def, coeff_single, Finsupp.single_apply, sub_eq_zero, eq_comm, apply_ite]
     split <;> simp_all
-  obtain ⟨s, hs⟩ := exists_gammaZero_pow_eq_single_zmod hp a ha r m
+  obtain ⟨s, hs⟩ := exists_gammaZero_pow_eq_single_zmod hp a r m
   have reset (n : ℕ) : V (p ^ s * n) = V n z • V 0 := by
     have h := word s 0 n (pow_pos hp.pos _)
     rw [word_zero, zero_digit, hs s le_rfl, Matrix.single_mulVec_eq, one_mul, ← initial,
