@@ -9,7 +9,7 @@
 - [Expected time to find a bichromatic closest pair](bichromatic-closest-pair-time.md)
 - [Expected time to construct a Euclidean minimum spanning tree](euclidean-spanning-tree-expected-time.md)
 - TOPP 6: [Exact minimum-length planar matching](exact-minimum-length-planar-matching.md)
-- [TOPP 8](https://topp.openproblem.net/p8): [Strongly polynomial linear programming](../../../../TheoryOfComputation/polynomial-time-problems/strongly-polynomial-linear-programming.md).
+- [TOPP 8](https://topp.openproblem.net/p8): [Strongly polynomial linear programming](../../../../TheoryOfComputation/computational-complexity/polynomial-time-problems/strongly-polynomial-linear-programming.md).
 - TOPP 12: [Updates and queries on a planar convex hull](updates-and-queries-on-a-planar-convex-hull.md)
 - TOPP 13: [Point location in three-dimensional subdivisions](point-location-in-three-dimensional-subdivisions.md)
 - TOPP 14: [Fragment counts in binary space partitions](fragment-counts-in-binary-space-partitions.md)

@@ -30,5 +30,4 @@ The boundaries are about the question, not the machine. A Turing-machine simulat
 - [NP-completeness](np-completeness/README.md)
 - [Probabilistically checkable proofs and inapproximability](pcp-and-inapproximability/README.md)
 - [Completeness for other complexity classes](completeness-other-classes/README.md)
-- [Problems solvable in polynomial time](polynomial-time-problems/README.md)
 - [Fine-grained and exponential-time complexity](fine-grained-complexity/README.md)
