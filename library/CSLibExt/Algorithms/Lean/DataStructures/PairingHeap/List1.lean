@@ -94,8 +94,6 @@ def sizeHeap : Heap α → ℕ
   | .empty => 0
   | .hp _ hs => 1 + (hs.map sizeHeap).sum
 
-theorem sizeHeap_empty : sizeHeap (Heap.empty : Heap α) = 0 := by simp [sizeHeap]
-
 theorem sizeHeap_hp (x : α) (hs : List (Heap α)) :
     sizeHeap (.hp x hs) = 1 + (hs.map sizeHeap).sum := by simp [sizeHeap]
 
