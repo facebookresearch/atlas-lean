@@ -16,12 +16,13 @@ public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import MathlibExt.NumberTheory.ArithmeticFunction.SquarefulTwoPowOmega
 public import MathlibExt.NumberTheory.KFull
 public import MathlibExt.NumberTheory.LSeries.LindelofOfRiemannHypothesis
+public import MathlibExt.NumberTheory.ArithmeticFunction.SquarefulTwoPowOmegaZetaFourthMomentLeUniform
 
 /-!
 # Venkatasubbareddy–Sankaranarayanan, `2^{ω(n)}` on squareful integers — wishlist
 
 Statement-only records for the classical zeta estimates quoted by Venkatasubbareddy and
-Sankaranarayanan, INTEGERS 24 (2024), Article A110 (Lemmas 4, 5 and 6), and their
+Sankaranarayanan, INTEGERS 24 (2024), Article A110 (Lemmas 5 and 6 (Lemma 4 is proved and re-exported below)), and their
 asymptotic for the weighted count of squareful integers. This module re-exports the
 factorizations of `F(s) = ∑_{n squareful} 2^{ω(n)} n^{-s}` through zeta products
 (Lemmas 1 and 2), with squareful expressed as `Nat.IsKFull 2`, and the Lindelöf bound for `ζ`
@@ -31,6 +32,9 @@ in `MathlibExt.NumberTheory.LSeries.LindelofOfRiemannHypothesis`. A positive int
 squareful when `p ∣ n` implies `p^2 ∣ n` for every prime `p`; `n = 1` is squareful. The
 paper's Lemma 7 (`N(T) ≪ T log T`) is implied by
 `MetaMathlibExt.bellotti_wong_zero_count_bound`.
+
+Proved targets (`zeta_fourth_moment_le_uniform`) are re-exported via the module header
+above.
 -/
 
 open Complex
@@ -38,18 +42,6 @@ open Complex
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Uniform fourth-moment bound for the Riemann zeta function.** There are real constants $C$
-and $T_0$ such that for every real $\sigma$ with $1/2 \le \sigma \le 1$ and every real
-$T \ge T_0$,
-$$\int_1^T |\zeta(\sigma + it)|^4 \, dt \le C T (\log T)^4.$$
-
-Source: Kampamolla Venkatasubbareddy and Ayyadurai Sankaranarayanan, *On the
-Distribution of the Restricted Sequence of Integers 2^{ω(n)}*, INTEGERS 24
-(2024), Article A110, Lemma 4 (`integers-2024-A110-lem-4`). -/
-public theorem_wanted zeta_fourth_moment_le_uniform :
-    ∃ C T₀ : ℝ, ∀ σ : ℝ, 1 / 2 ≤ σ → σ ≤ 1 → ∀ T : ℝ, T₀ ≤ T →
-      ∫ t in (1 : ℝ)..T, ‖riemannZeta (σ + t * I)‖ ^ 4 ≤ C * T * Real.log T ^ 4
 
 /-- **Vinogradov–Korobov bound for $1/\zeta$.** Write $s = \sigma + it$ and
 $g(T) = (\log T)^{2/3} (\log \log T)^{1/3}$. There are real constants $C > 0$, $K$ and
