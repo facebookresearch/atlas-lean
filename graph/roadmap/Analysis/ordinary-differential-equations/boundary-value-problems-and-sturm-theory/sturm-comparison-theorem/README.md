@@ -12,3 +12,4 @@
 - [Upper bound by the model sine](le-model-sin-sq-mul-of-mul-sub-mul-nonpo.md)
 - [Monotone ratio of integrals against the model sine](antitone-on-integral-div-integral-model.md)
 - [Whole-line eigenfunction nodes and Weyl zeros](whole-line-eigenfunction-nodes-and-weyl-zeros/README.md)
+- [An inverse-square tail test for the number of negative eigenvalues](inverse-square-tail-test-for-negative-eigenvalues.md)
