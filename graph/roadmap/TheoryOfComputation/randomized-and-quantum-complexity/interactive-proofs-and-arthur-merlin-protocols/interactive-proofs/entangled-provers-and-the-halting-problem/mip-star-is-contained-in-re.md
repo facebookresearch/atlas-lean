@@ -4,7 +4,7 @@ Every language $L \in \mathrm{MIP}^*$ is recursively enumerable: there is a Turi
 
 ## Proof sketch
 
-Given $z$, enumerate all dimensions $d$ and all strategies with algebraic (or rational, then approximately normalized) entries in a dense countable set, compute their values on $G_z$ to increasing precision, and halt as soon as some strategy is certified to have value strictly above $1/2$. If $z \in L$ then $\omega^*(G_z) = 1$, so some finite-dimensional strategy exceeds $1/2$ and the search halts; if $z \notin L$ every strategy has value below $1/2$ and the search never halts.
+Given $z$, enumerate all dimensions $d$ and all strategies with algebraic (or rational, then approximately normalized) entries in a dense countable set, compute their values on $G_z$ to increasing precision, and halt as soon as some strategy is certified to have value strictly above $1/2$. If $z \in L$ then $\omega^*(G_z) = 1$, so some finite-dimensional strategy exceeds $1/2$ and the search halts; if $z \notin L$ every strategy has value at most $1/2$ and the search never halts.
 
 ## Depends on
 
