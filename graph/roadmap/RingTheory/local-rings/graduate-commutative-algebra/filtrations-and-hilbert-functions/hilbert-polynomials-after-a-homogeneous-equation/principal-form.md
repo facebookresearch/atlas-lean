@@ -9,7 +9,7 @@ The variable $T$ records the degree of a graded piece. The coefficients in this 
 ## Depends on
 
 - [Field](../../../../../Algebra/rings-and-fields/field.md)
-- [Quotient ring of a commutative ring by an ideal](../../../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Graded Algebra](../../../../commutative-rings/homogeneous-ideals-and-their-radicals/graded-algebra.md), for the grading inherited from a homogeneous ideal.
 - [Image of a homogeneous component in a quotient of a polynomial ring](../../../../../AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/points-of-the-hilbert-functor/piece.md), for the meaning of $B_n$.
 - [Hilbert function as the dimension of a graded piece](../../../../../AlgebraicGeometry/not-yet-classified/projective-hilbert-growth/hilbert-function-eq-finrank-piece.md), for the dimension that defines the Hilbert function.

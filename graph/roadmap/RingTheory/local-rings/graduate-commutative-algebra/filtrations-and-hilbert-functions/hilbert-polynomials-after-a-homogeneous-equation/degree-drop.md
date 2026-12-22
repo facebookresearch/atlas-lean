@@ -11,7 +11,7 @@ Regularity is required on the ring, not on $M$. The localization hypothesis does
 ## Depends on
 
 - [Artinian ring](../../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-ring.md)
-- [Finitely generated algebra](../../../../algebras-and-differentials/finitely-generated-algebra.md), here with generators of degree one.
+- [Finitely generated algebra](../../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md), here with generators of degree one.
 - [Finitely generated module](../../../../modules/finitely-generated-module.md)
 - [Graded Module Cat](../../../../../Algebra/graded-structures/integer-graded-modules-and-degree-zero-homogeneo/graded-module-cat.md), for the compatible integer grading.
 - [Regular sequence on a module](../../../regular-sequence.md), for the injectivity condition on the regular module $R$; no regular sequence on $M$ is assumed.

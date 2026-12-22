@@ -8,7 +8,7 @@ A homogeneous equation gives a degree shift in the multiplication map. In three 
 ## Related results
 
 - [Hilbert polynomial of a finitely generated graded module](../hilbert-polynomial-graded-module.md)
-- [Multigraded Hilbert–Serre theorem](../../../../../AlgebraicGeometry/not-yet-classified/hilbert-serre.md), the case of quotients of a graded polynomial ring over a field
+- [Multigraded Hilbert–Serre theorem](../../../../syzygies-and-resolutions/hilbert-serre.md), the case of quotients of a graded polynomial ring over a field
 
 ## Sources
 
