@@ -34,4 +34,7 @@ A good expansion links:
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=140), AMS Graduate Studies in Mathematics 157 (2014), §3.4: p. 119, for the convention that the domain is the open upper half-plane and the target is its closure; and Problem 3.26, printed p. 128, for the setting: rational functions with $F(z^*)=F(z)^*$ and $\lim_{|z|\to\infty}|zF(z)|=M<\infty$. Problem 3.28, p. 128, supplies the simplicity of the real poles and zeros and their interlacing for the discrete representing measure.
 
-The main result here is the classification and converse with the total mass, the zero-mass case, the remaining zero count, the zero at infinity and the one-pole case. The main result is derived here.
+- Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., Problem 3.27, printed p. 128, for strict positivity of the imaginary part of a nonzero solution in the upper half-plane (not read; unverified).
+- O. Holtz and M. Tyaglov, *Structured matrices, continued fractions, and root localization of polynomials*, SIAM Review **54** (2012), no. 3, 421–509, DOI: 10.1137/090781127. Locators follow arXiv:0912.4703v3, §3.1, pp. 45–46: Lemma 3.3 and Theorem 3.4, equivalences 1), 2) and 6). Applied to $-F$ with the stated decay, these give the partial-fraction classification and its converse, as well as the simplicity and interlacing of the finite zeros and poles.
+
+The total mass $M=\sum_j c_j$, the zero-mass case, the simple zero at infinity for a nonzero solution, and the one-pole case follow directly from this form.
