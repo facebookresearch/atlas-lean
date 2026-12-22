@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/energy-source-removal-steady-slab-heated-cylinde/le-outlet.md"}], "id": "af_454707ab2d8478a34f696a8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.IsSteadyCoolantProfile.le_outlet"}}]}

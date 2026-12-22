@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/molecular-timing-of-copy-number-gains/complete-score-stops-iff.md"}], "id": "af_2d50d5c36eb9f8ddd2d171fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SNVMix.completeScore_stops_iff"}}]}

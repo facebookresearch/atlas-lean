@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/complementary-sequences/nth-non-value-of-gap.md"}], "id": "af_da323a68f6dd9cdd8e99f973", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.nthNonValue_of_gap"}}]}

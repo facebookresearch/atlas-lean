@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/codon-model-tests-for-positive-selection/sum-beb-weight.md"}], "id": "af_f6cbd9ceef89bf379f908ae2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.EmpiricalBayesSites.sum_bebWeight"}}]}

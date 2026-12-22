@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/of-matrix-symm-mul.md"}], "id": "af_3df792a6a47495173c55115c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.ofMatrix_symm_mul"}}]}

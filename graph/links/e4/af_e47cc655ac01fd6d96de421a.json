@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/hermitian-matrices-and-singular-values/not-pos-semidef-iff-exists-unit-vector-n.md"}], "id": "af_e47cc655ac01fd6d96de421a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.not_posSemidef_iff_exists_unitVector_neg"}}]}

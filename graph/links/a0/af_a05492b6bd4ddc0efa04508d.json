@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/atmosphere-and-climate/isothermal-atmosphere-and-scale-height/has-deriv-at-isothermal-pressure.md"}], "id": "af_a05492b6bd4ddc0efa04508d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.hasDerivAt_isothermalPressure"}}]}

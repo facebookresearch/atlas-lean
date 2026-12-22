@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/regional-somatic-mutation-burden/tendsto-one-sub-exp-neg-div.md"}], "id": "af_ff1ada5de2930656b9620505", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.IntermutationDistance.tendsto_one_sub_exp_neg_div"}}]}

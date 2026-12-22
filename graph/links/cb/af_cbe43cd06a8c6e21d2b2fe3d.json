@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/filters/filter-bases/filters-on-a-type/filters-on-a-type.md"}], "id": "af_cbe43cd06a8c6e21d2b2fe3d", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"module": "Mathlib.Order.Filter.Defs", "declaration": "Filter"}}]}

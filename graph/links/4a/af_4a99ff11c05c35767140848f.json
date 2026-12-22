@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/recursively-inseparable.md"}], "id": "af_4a99ff11c05c35767140848f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.SentenceFragments.RecursivelyInseparable"}}]}

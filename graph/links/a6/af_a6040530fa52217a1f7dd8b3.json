@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/final-amplitudes-eq-of-zero.md"}], "id": "af_a6040530fa52217a1f7dd8b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.QueryAlgorithm.finalAmplitudes_eq_of_zero"}}]}

@@ -11,10 +11,10 @@ A long curve in a small ball cannot keep travelling nearly straight. What matter
 
 ## Depends on
 
-- [A convex body in the plane](../../../../convex-geometry/convex-bodies/hyperplane-slicing-problem/is-convex-body.md)
+- [A convex body in the plane](../../../../convex-geometry/convex-bodies/hyperplane-sections/hyperplane-slicing-problem/is-convex-body.md)
 - [Ordered samples and their supremum](polygonal-samples.md)
 - [Smooth pieces, cyclic turns and polygonal angles](joints.md)
-- [Length of a differentiable traversal](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+- [Length of a differentiable traversal](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 
 ## Sources
 

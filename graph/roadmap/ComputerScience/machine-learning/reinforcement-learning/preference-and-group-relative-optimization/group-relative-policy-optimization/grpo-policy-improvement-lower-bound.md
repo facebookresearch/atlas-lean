@@ -19,7 +19,7 @@ where $x \sim \rho_X$ and $M_{\alpha,r,\varepsilon} = \bigl(\mathbb{E}_{x}\, (1 
 ## Depends on
 
 - [Group-relative advantage](group-relative-advantage.md)
-- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 - [Total variation norm is twice the supremum over events](../../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/tv-dist-eq-two-mul-total-variation-dist.md)
 
 ## Proof depends on

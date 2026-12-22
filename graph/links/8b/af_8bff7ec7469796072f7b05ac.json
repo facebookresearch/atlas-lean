@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/bonami-beckner-hypercontractivity/bnt-qnorm-two-sq.md"}], "id": "af_8bff7ec7469796072f7b05ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.bnt_qnorm_two_sq"}}]}
