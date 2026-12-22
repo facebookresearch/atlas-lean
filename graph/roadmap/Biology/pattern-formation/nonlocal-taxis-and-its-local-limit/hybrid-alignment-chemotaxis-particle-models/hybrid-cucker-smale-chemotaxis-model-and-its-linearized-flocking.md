@@ -20,6 +20,19 @@ $$\bar C(s)=\frac{\pi R^2\,C(s)\,e^{-R^2/(4sD)}}{2sD},\qquad C(s)=\frac{\gamma\x
 
 For this linear system, all particles converge as $t\to\infty$ to a common velocity and a common position (their centre of mass), and the centre-of-mass velocity tends to zero.
 
+## Depends on
+
+- [Nonlinear particle acceleration](../acceleration.md)
+- [Linearized particle system](../is-linearized-solution.md)
+
+## Proof depends on
+
+- Local contraction estimates for the particle integral equation.
+- A priori bounds for global continuation.
+- [Centre-of-mass equations](../centre-of-mass.md)
+- Decay of relative positions and velocities in the linearized system.
+- Long-time convergence of the centre of mass and decay of its velocity.
+
 ## Expansion
 
 Alignment alone (Cucker–Smale) yields velocity consensus but not spatial aggregation; the self-generated signal adds a delayed attraction towards where other cells were in the past. In the linearized system, the attraction acts like a damped spring towards past positions of the group, which both pulls particles together and slows the centre of mass. The model was introduced as a minimal version of collective migration in the zebrafish lateral line primordium.
