@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/hash-table-erasure-and-scan-event-bounds/lookup-chain-with-cost-cons-eq.md"}], "id": "af_7ef73073314c290466b0cce0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HashTable.lookupChainWithCost_cons_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/reed-muller-codes-and-local-decoding/sudan-candidates.md"}], "id": "af_c2b4886bf2bcc2a61b7496fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedMuller.sudanCandidates"}}]}

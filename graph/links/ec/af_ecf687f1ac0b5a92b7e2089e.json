@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/extractor-sampler-tradeoff/boolean-to-real.md"}], "id": "af_ecf687f1ac0b5a92b7e2089e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.ExtractorSampler.boolean_to_real"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/cbc-mac-and-mac-security/mac-security-with-verification-queries.md"}], "id": "af_697ff004565d847c6e2f03de", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.macStrongVerificationSecure"}}]}

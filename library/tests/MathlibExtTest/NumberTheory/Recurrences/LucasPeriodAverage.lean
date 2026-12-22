@@ -330,7 +330,7 @@ example : lucasAllAveragesIntegral params 2 := by
     obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hk)
     exact (hstep (j + 1)).trans (hstep j)
   simpa only [show Nat.lcm 1 2 = 2 by decide] using
-    lucasAllAveragesIntegral_lcm params 1 2 (by decide) hper havg hm
+    lucasAllAveragesIntegral_lcm params 1 2 hper havg hm
 
 private abbrev arithmeticParams : LucasSequenceParams := ⟨2, 1, by decide⟩
 
@@ -361,7 +361,7 @@ example : Nat.lcm 9 15 = 45 ∧ (∑ i ∈ Finset.Icc 1 45, lucasU arithmeticPar
     ring
   have hlcm : Nat.lcm 9 15 = 45 := by decide
   refine ⟨hlcm, ?_, hlcm ▸ lucasAllAveragesIntegral_lcm arithmeticParams 9 15
-    (by decide) hper havg hm⟩
+    hper havg hm⟩
   simp only [hU]
   decide
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/backtracking-with-forward-checking-enumerating-a/mem-enumerate-fc.md"}], "id": "af_9d98a61520110fb36f1e35b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CSPBacktracking.mem_enumerateFC"}}]}

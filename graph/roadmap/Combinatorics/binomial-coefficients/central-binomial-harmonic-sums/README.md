@@ -10,3 +10,4 @@ Finite sums and power series involving central binomial coefficients or their re
 - [Aerated central binomial numbers](aerated-central-binomial-number.md)
 - [Self-convolution of the central binomial coefficients](central-binom-self-convolution.md)
 - [Central binomial power sums via Stirling numbers](central-binom-power-sum-stirling.md)
+- [Central Binomial Square Moment](sum-range-succ-sq-mul-choose.md)

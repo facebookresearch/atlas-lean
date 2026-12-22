@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/chordal-clique-tree/weight-certificate.md"}], "id": "af_98e5708aa47b2f4ef5bd2edc", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.CliqueTree.weight_certificate"}}]}

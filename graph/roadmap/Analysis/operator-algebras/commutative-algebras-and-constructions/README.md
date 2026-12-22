@@ -2,6 +2,7 @@
 
 C⋆-algebras of continuous functions (bounded, vanishing at infinity, Stone–Čech, suspensions, gluing), Gelfand-duality functors, c₀ direct sums, unitizations and universe lifts. Ideals are in their own subfield; graded versions under graded C⋆-algebras.
 
+- [The Gelfand star isomorphism](the-gelfand-star-isomorphism/README.md)
 - [Postcomposition on bounded continuous C⋆-algebra-valued functions](bounded-hom/README.md)
 - [Bounded continuous functions and the Stone–Čech compactification](bounded-stone-cech/README.md)
 - [Direct sums of C⋆-algebras in the c₀ sense and their gradings](c0-direct-sum/README.md)

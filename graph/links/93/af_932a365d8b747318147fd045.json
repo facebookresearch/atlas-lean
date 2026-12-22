@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/blackwell-approachability/sum-range-strategy-payoffs.md"}], "id": "af_932a365d8b747318147fd045", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BlackwellApproachability.sum_range_strategyPayoffs"}}]}

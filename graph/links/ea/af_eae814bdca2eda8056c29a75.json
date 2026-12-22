@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/freivalds-algorithm/freivalds-trial-acceptance-card-bound.md"}], "id": "af_eae814bdca2eda8056c29a75", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.freivaldsTrial_acceptanceCard_bound"}}]}

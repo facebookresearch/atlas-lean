@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/base-change-for-koszul-complexes/base-change-component-iso.md"}], "id": "af_ff33ed05ad0058dac6c3156f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KoszulComplex.baseChangeComponentIso"}}]}

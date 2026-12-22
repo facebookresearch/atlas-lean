@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/logarithmic-inequalities/solving-x-u-v-log-x/pow-mul-bound-p-pow-le.md"}], "id": "af_574457bd184cb753a799b4d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GaudronRemond.pow_mul_boundP_pow_le"}}]}

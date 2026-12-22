@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/forall-add-smul-eq-iff-eq-or-eq-neg.md"}], "id": "af_e01b710fb493a6460950f584", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.forall_add_smul_eq_iff_eq_or_eq_neg"}}]}

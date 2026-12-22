@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reduced/coefficient-biprod-reduced-iso-cohomolog.md"}], "id": "af_d55c7d0fef463129a03d78af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopPair.CohomologyTheoryData.IsExact.coefficientBiprodReducedIsoCohomologyNatIso"}}]}

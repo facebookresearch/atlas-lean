@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/lintegral-gamma-pdf-mul-rpow.md"}], "id": "af_c59d0f4a004ae30cb5ac9635", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.lintegral_gammaPDF_mul_rpow"}}]}

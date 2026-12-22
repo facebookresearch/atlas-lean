@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/spherical-geometry/area-of-spherical-triangles-girard-s-theorem/region.md"}], "id": "af_1e7a821203873c20dd5a1ea8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductGeometry.SphericalTriangle.region"}}]}

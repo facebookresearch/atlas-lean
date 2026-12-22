@@ -16,7 +16,7 @@ containing its zeroth Fitting ideal.
 - [Fitting ideals of a finitely generated module](fitting-ideal.md)
 - [Support of a module](../../module-support.md)
 - [Finitely generated module](../../finitely-generated-module.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
 
 ## Proof depends on

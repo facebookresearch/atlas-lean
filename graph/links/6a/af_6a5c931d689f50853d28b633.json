@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/convex-comparison-under-sub-gaussian-tails/gaussian-tail-envelope.md"}], "id": "af_6a5c931d689f50853d28b633", "object": [{"location": {"declaration": "MathlibExt.Probability.ConvexSubGaussianComparison.gaussianTailEnvelope"}}]}
