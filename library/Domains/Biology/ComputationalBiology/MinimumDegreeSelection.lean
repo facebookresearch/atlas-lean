@@ -58,7 +58,7 @@ private theorem roundSteps_pick {W : Type u} [Finite W] {D G : SimpleGraph W}
       exact ⟨edge, least⟩
     · exact ih mem
 
-/-- Minimum-degree selection on a finite directed reaction network, for `c ≥ 1` compression
+/-- Minimum-degree selection on a finite directed reaction network, for `c` compression
 levels. `History` starts with singleton reactions, merges disjoint adjacent pairs at each
 level until its matching is maximal, and carries unmatched nodes forward. `Round` chooses
 a vertex of minimum positive residual arc degree and any available neighbor; arc degree
@@ -85,7 +85,7 @@ network compression", BMC Bioinformatics 13, Suppl. 3 (2012), S2, Methods,
 "Optimality analysis for MDS", https://doi.org/10.1186/1471-2105-13-s3-s2,
 PMCID PMC3402922. -/
 public theorem minimumDegreeSelection_optimalityBound
-    {A V : Type u} [Finite A] (E : A → A → Prop) (c : ℕ) (hc : 1 ≤ c)
+    {A V : Type u} [Finite A] (E : A → A → Prop) (c : ℕ)
     (f : A → V) (h : History E c f) :
     (∀ (x : Fin c) (U : Type u) (g : A → U) (p : History E x.val g),
       letI : Finite U := Finite.of_surjective g p.onto
@@ -103,7 +103,6 @@ public theorem minimumDegreeSelection_optimalityBound
     h.levelOpt ≤ h.noLeaf + h.merges ∧
     h.levelOpt ≤ min (2 * h.merges) (h.noLeaf + h.merges)
     := by
-  have _hc := hc
   refine ⟨?_, ?_, ?_⟩
   · intro x U g p
     let : Finite U := Finite.of_surjective g p.onto

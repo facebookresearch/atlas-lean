@@ -19,8 +19,9 @@ import Mathlib.Algebra.MvPolynomial.CommRing
 /-!
 # Jacobian factorization threshold and admissible reproduction numbers
 
-For a rational polynomial presentation of the parameter dependence of a disease-free
-equilibrium Jacobian, factor the symbolic characteristic polynomial, normalize to positive
+For a rational polynomial presentation of the parameter dependence of an equilibrium
+Jacobian (for example, at a disease-free equilibrium) with the stated block structure,
+factor the symbolic characteristic polynomial, normalize to positive
 leading coefficients, discard linear factors with negative roots throughout the parameter
 domain, and select exactly the Descartes factors whose constant coefficient is negative
 somewhere on the domain. At an evaluation point `a` in a domain of nonnegative parameters,
@@ -209,8 +210,9 @@ private theorem mem_spectrum_of_isRoot {ι : Type*} [Fintype ι] [DecidableEq ι
     Polynomial.eval_map, hcast, Polynomial.eval₂_at_apply, h, map_zero]
 
 /-- **Jacobian factorization threshold and admissible reproduction numbers.**
-For a rational polynomial presentation of the parameter dependence, factor the symbolic
-DFE characteristic polynomial, normalize to positive leading coefficients, discard linear
+Let `xstar` be an equilibrium of `f` (`f xstar = 0`, for example a disease-free equilibrium),
+and let `J` have rational polynomial entries in the parameters and evaluate at `a` to the
+stated block Jacobian of `f` at `xstar`. Factor the symbolic characteristic polynomial of `J`, normalize to positive leading coefficients, discard linear
 factors with negative roots throughout the parameter domain, and select exactly the
 Descartes factors whose constant coefficient is negative at some point of the domain.
 For each selected factor the ratio of its expanded negative and positive constant terms
@@ -221,7 +223,7 @@ one admissible decomposition with `R0 ≤ 1` forces the factorization maximum to
 
 This states the result at an arbitrary point of a domain of nonnegative parameters.
 The block form and Hurwitz condition are the linearization consequences of assumptions
-(A1)–(A5). The disease coordinates vanish at the equilibrium. The finite selected family
+(A1)–(A5). The finite selected family
 is assumed nonempty, and the expanded positive constant part is strictly positive at the
 evaluation point so that the ratio is defined with positive denominator. The expanded
 negative part may be zero there. `C¹` regularity is supplied for nonlinear instability, expressed
@@ -245,13 +247,12 @@ public theorem factorization_threshold
       fromBlocks (A.map (MvPolynomial.eval₂Hom (algebraMap ℚ ℝ) a)) 0 C D)
     (hD : D.IsHurwitz)
     (f : (ι ⊕ κ → ℝ) → ι ⊕ κ → ℝ) (xstar : ι ⊕ κ → ℝ)
-    (hf : f xstar = 0) (hzero : ∀ i, xstar (Sum.inl i) = 0)
+    (hf : f xstar = 0)
     (hfC1 : ContDiff ℝ 1 f)
     (hfJ : HasFDerivAt f (LinearMap.toContinuousLinearMap
       (Matrix.toLin' (J.map (MvPolynomial.eval₂Hom (algebraMap ℚ ℝ) a)))) xstar)
     (p : Fin n → Polynomial (MvPolynomial (Fin k) ℚ))
     (hfactor : J.charpoly = ∏ i, p i)
-    (hirreducible : ∀ i, Irreducible (p i))
     (hnormalized : ∀ i, ∀ b ∈ Ω, 0 < (evaluateFactor (p i) b).leadingCoeff)
     (S : Finset (Fin n)) (hS : S.Nonempty)
     (hselected : ∀ i, i ∈ S ↔ IsDescartesFactor Ω (p i) ∧
@@ -273,8 +274,6 @@ public theorem factorization_threshold
     ((∃ F V : Matrix ι ι (MvPolynomial (Fin k) ℚ),
       IsAdmissible Ω A F V ∧ R0 (F.map e) (V.map e) ≤ 1) → RJ ≤ 1) := by
   intro e ratio RJ
-  have _hirr_unused := hirreducible
-  have _hzero_unused := hzero
   have h1 : ∀ i ∈ S, 1 < ratio i ↔ (evaluateFactor (p i) a).coeff 0 < 0 :=
     fun i hi => one_lt_ratio_iff p a i (hparts i hi)
   have heig : 1 < RJ

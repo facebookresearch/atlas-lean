@@ -433,12 +433,13 @@ private theorem markovChain_exists_aux (M : ℕ) (P : StochasticMatrix M)
     exact congrFun hω ⟨0, Finset.mem_Iic.mpr le_rfl⟩
 
 /-- The discrete fixation-event chain of the duplication–degeneration–complementation
-(DDC) model exists for any positive number of independently mutable subfunctions and
-positive subfunction-loss and coding-null rates. Its states are exactly the nonempty
-carrier-set tuples, indexed bijectively by a finite interval. It starts with both copies
+(DDC) model exists for any number `z : ℕ` of independently mutable subfunctions and
+positive subfunction-loss and coding-null rates. Its states are the tuples of nonempty
+carrier sets, indexed bijectively by a finite interval. It starts with both copies
 retaining every subfunction, permits precisely the two mutation classes in `Permitted`,
-and normalizes the sum of event rates into each destination by the positive total rate.
-Both nonfunctionalization and subfunctionalization are absorbing. The coordinate process
+and on each unresolved state normalizes the sum of event rates into each destination by
+the positive total rate (for `z = 0`, the unique empty tuple is already resolved and
+absorbing). Both nonfunctionalization and subfunctionalization are absorbing. The coordinate process
 on discrete path space realizes the chain, with its initial state fixed almost surely.
 The labels `0` and `1` represent copies `1` and `2` in the sources.
 
@@ -447,7 +448,7 @@ mutations", Genetics 151 (1999), 1531–1545, pp. 1533–1535, equation 1 and Fi
 https://doi.org/10.1093/genetics/151.4.1531; M. Lynch and A. Force, "The probability of
 duplicate gene preservation by subfunctionalization", Genetics 154 (2000), 459–473,
 pp. 461–466, Figures 1, 3 and 6, https://doi.org/10.1093/genetics/154.1.459. -/
-public theorem fixationChain_exists (z : ℕ) (hz : 1 ≤ z)
+public theorem fixationChain_exists (z : ℕ)
     (μ_r μ_c : ℝ) (hμ_r : 0 < μ_r) (hμ_c : 0 < μ_c) :
     ∃ (M : ℕ) (encode : State z ≃ Fin (M + 1)) (P : StochasticMatrix M)
       (μ : Measure (ℕ → Fin (M + 1)))
@@ -462,7 +463,6 @@ public theorem fixationChain_exists (z : ℕ) (hz : 1 ≤ z)
       (∀ s t : State z, P.prob (encode s) (encode t) = transitionProbability μ_r μ_c s t)
     := by
   classical
-  have _ : Nonempty (Fin z) := ⟨⟨0, hz⟩⟩
   let : Fintype (State z) := by infer_instance
   have hpos : 0 < Fintype.card (State z) := Fintype.card_pos_iff.mpr ⟨initialState z⟩
   have h1le : 1 ≤ Fintype.card (State z) := hpos

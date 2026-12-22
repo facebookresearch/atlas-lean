@@ -1,6 +1,6 @@
 # Fixation chain of a duplicate gene pair in the duplication–degeneration–complementation model
 
-Fix an integer $z \ge 1$, the number of independently mutable subfunctions of a gene, a rate $\mu_r > 0$ at which
+Fix a natural number $z \in \mathbb{N}$, the number of independently mutable subfunctions of a gene, a rate $\mu_r > 0$ at which
 mutation eliminates one subfunction of a gene copy, and a rate $\mu_c > 0$ at which mutation of the coding region of a
 gene copy produces a null allele, which lacks every subfunction. A state of the two gene copies $1$ and $2$ is a tuple
 $S = (S_1, \ldots, S_z)$ of nonempty sets $S_j \subseteq \{1, 2\}$, where $S_j$ is the set of copies that retain
@@ -61,7 +61,8 @@ The following are derived here, not stated in the sources.
   every $S_j$ containing it shares with the other copy, so every $S_j$ stays nonempty. Some copy $c$ is the sole
   carrier of no subfunction, and $c$ belongs to some $S_j$, which is then $\{1, 2\}$; so the loss of $j$ by $c$ is
   permitted, the rates of an unresolved state sum to at least $\mu_r > 0$, and its row of the transition matrix sums
-  to $1$. The initial state is unresolved.
+  to $1$. For $z \ge 1$ the initial state is unresolved; for $z = 0$ the unique empty tuple
+  is already resolved by nonfunctionalization (vacuously) and absorbing.
 - The chain is resolved after at most $z$ fixations. A state has at least $z$ pairs $(j, c)$ with $c \in S_j$, and
   exactly $z$ only when every $S_j$ is a singleton, which makes it resolved; the initial state has $2z$ pairs, and every
   permitted fixation removes at least one. So the probabilities of the two resolutions sum to $1$.
