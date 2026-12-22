@@ -13,3 +13,4 @@ Multiple integrals, line integrals of differential forms and integral theorems i
 - [Divergence theorem on a bounded domain in ℝ³ with C¹ boundary](divergence-theorem-on-a-bounded-domain-with-c1-boundary.md)
 - [Poincaré lemma for differential forms](poincar-lemma-for-differential-forms/README.md)
 - [Radial homotopy on a star-shaped open set](radial-homotopy-on-a-star-shaped-open.md)
+- [Polar coordinates for the nonnegative plane integral](polar-coordinates-for-the-nonnegative-plane-integral.md)
