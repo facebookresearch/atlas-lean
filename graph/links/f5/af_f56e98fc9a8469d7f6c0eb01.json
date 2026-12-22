@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/words-morphisms-and-patterns/inclusion-and-equivalence-of-pattern-languages/subst-word.md"}], "id": "af_f56e98fc9a8469d7f6c0eb01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PatternLanguageInclusionWanted.substWord"}}]}

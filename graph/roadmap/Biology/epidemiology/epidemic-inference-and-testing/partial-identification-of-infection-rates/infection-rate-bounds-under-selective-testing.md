@@ -22,9 +22,10 @@ By the law of total probability, $P(C_d=1) = P(C_d=1\mid R_d=1)P(R_d=1) + P(C_d=
 
 $$P(C_d=1,R_d=0) = P(C_d=1\mid T_d=0)P(T_d=0) + P(C_d=1\mid T_d=1,R_d=0)P(R_d=0\mid T_d=1)P(T_d=1).$$
 
-Every term other than the two unknown conditional infection rates is observed or fixed by the specificity assumption, and the expression is increasing and linear in each unknown; substituting their lower and upper bounds gives the interval, which is sharp because any pair of values in the assumed boxes is compatible with the data. The width formula shows that uncertainty about test accuracy and about infection among the untested add linearly, weighted by the tested and untested fractions.
+The expression is affine and nondecreasing in the two unknown conditional infection rates, so substituting the lower and upper bounds gives the interval. If $[L_{d0},U_{d0}]$ and $[L_{d10},U_{d10}]$ are contained in $[0,1]$, every point in the interval is an infection rate of some population with the same surveillance probabilities and the stated assumptions. The two terms in the width are the widths of the conditional-rate intervals weighted by the fractions of the population that were untested and that tested negative, respectively.
 
 ## Sources
 
-- C. F. Manski, F. Molinari, "Estimating the COVID-19 infection rate: anatomy of an inference problem", Journal of Econometrics 220(1) (2021) 181–192, Section 2.1, Equations 1–7, <https://doi.org/10.1016/j.jeconom.2020.04.041>, PMCID PMC7200382.
+- C. F. Manski, F. Molinari, "Estimating the COVID-19 infection rate: anatomy of an inference problem", Journal of Econometrics 220(1) (2021) 181–192, Section 2.1, Equations 1–6, and Section 2.2, Equation 7, <https://doi.org/10.1016/j.jeconom.2020.04.041>, PMCID PMC7200382.
+- [SelectiveTestingInfectionBounds.infectionRate_bounds](https://github.com/facebookresearch/atlas-lean/blob/8891e1114463720420d60729af2ab0d6a786688d/Domains/Biology/Epidemiology/SelectiveTestingInfectionBounds.lean#L209-L227), for sharpness.
 - C. F. Manski, "Anatomy of the selection problem", Journal of Human Resources 24(3) (1989) 343–360, <https://doi.org/10.2307/145818>.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/laws-of-large-numbers/russian-roulette-path-weights-and-masses/completed-weight.md"}], "id": "af_cfeae52c44f6a5f30bd311aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RussianRoulette.completedWeight"}}]}

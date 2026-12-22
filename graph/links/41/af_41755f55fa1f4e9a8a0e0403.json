@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/infinite-green-comm.md"}], "id": "af_41755f55fa1f4e9a8a0e0403", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CableTimeDependent.infiniteGreen_comm"}}]}

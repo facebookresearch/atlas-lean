@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/adaptive-therapy-and-tumour-control/colon-cancer-fokker-planck-variation/lagrangian.md"}], "id": "af_3b011c44e12dd89d29a9f360", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ColonCancerFokkerPlanck.lagrangian"}}]}

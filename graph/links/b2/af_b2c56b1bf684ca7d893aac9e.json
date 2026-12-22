@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/multiway-matching-and-connected-cuts/cut-weight.md"}], "id": "af_b2c56b1bf684ca7d893aac9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MinimumKCut.cutWeight"}}]}

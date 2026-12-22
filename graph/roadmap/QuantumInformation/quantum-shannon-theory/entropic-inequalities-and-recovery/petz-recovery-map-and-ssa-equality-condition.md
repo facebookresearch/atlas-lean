@@ -38,7 +38,7 @@ Sufficiency of $\mathcal{R}_{\sigma,\mathcal{N}}(\mathcal{N}(\rho)) = \rho$ in (
 
 - [Data processing for quantum relative entropy under Kraus channels](../../quantum-states-distances-and-entropy/quantum-relative-entropy/relative-entropy-kraus-data-processing.md)
 - [Monotonicity of quantum relative entropy under partial trace](../../quantum-states-distances-and-entropy/quantum-relative-entropy/relative-entropy-partial-trace-monotonicity.md)
-- [Lieb's concavity theorem, joint form](../../../LinearAlgebra/positive-definite-matrices/lieb-s-concavity-theorem/lieb-concavity-trace-rpow.md)
+- [Lieb's concavity theorem, joint form](../../../LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/lieb-s-concavity-theorem/lieb-concavity-trace-rpow.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/simultaneous-alignment-and-folding-of-rnas/sparse-loop-table.md"}], "id": "af_cbaffed9f382b12003837532", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.SparseSankoff.sparseLoopTable"}}]}

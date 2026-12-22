@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/finite-instrumental-variable-models/defier-model.md"}], "id": "af_1a5d52d9c549990e5b4f80a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.MendelianRandomization.PotentialOutcomes.defierModel"}}]}

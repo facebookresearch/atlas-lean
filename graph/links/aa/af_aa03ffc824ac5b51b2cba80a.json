@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/automorphic-representations/adelic-height/arch-local-height.md"}], "id": "af_aa03ffc824ac5b51b2cba80a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicHeight.archLocalHeight"}}]}

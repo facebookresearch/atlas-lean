@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/reed-muller-codes-and-local-decoding/local-decode.md"}], "id": "af_9fbd06663747577fee8be5ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Hadamard.localDecode"}}]}

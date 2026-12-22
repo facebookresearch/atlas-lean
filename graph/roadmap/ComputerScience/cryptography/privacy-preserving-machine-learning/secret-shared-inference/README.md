@@ -15,3 +15,5 @@ Fixed-point arithmetic, truncation, comparison and sign tests on additive shares
 - [Function secret sharing and distributed point functions](function-secret-sharing.md)
 - [A two-party distributed point function from a pseudorandom generator](tree-based-distributed-point-function.md)
 - [Query-independent preprocessing for secret-shared linear layers](preprocessed-linear-layer-shares.md)
+- [Affine evaluation on encrypted vectors](affine-evaluation-on-encrypted-vectors.md)
+- [Reconstruction of preprocessed linear-layer shares](linear-layer-share-reconstruction.md)

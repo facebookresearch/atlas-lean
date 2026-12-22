@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/counting-regular-languages/inf-regular.md"}], "id": "af_e32f16327efb43e70d6b2c99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.IsStronglyCountingRegular.inf_regular"}}]}

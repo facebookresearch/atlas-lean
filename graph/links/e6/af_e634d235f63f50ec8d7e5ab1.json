@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/2-3-tree/flatten-insert.md"}], "id": "af_e634d235f63f50ec8d7e5ab1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TwoThreeTree.Root.flatten_insert"}}]}

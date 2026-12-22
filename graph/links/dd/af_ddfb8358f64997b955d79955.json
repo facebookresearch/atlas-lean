@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/not-yet-classified/part-01/shor-factoring/shor-factoring.md"}], "id": "af_ddfb8358f64997b955d79955", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.ShorFactoringWanted.shor_factoring"}}]}

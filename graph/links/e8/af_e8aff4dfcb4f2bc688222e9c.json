@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/universality-problem-for-context-free-grammars/bit-codes-ne-append-bit-code.md"}], "id": "af_e8aff4dfcb4f2bc688222e9c", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.bitCodes_ne_append_bitCode"}}]}

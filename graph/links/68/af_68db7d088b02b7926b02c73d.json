@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/concurrency-logics/auxiliary-iff-no-occurs-erase.md"}], "id": "af_68db7d088b02b7926b02c73d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.OwickiGries.Program.auxiliary_iff_no_occurs_erase"}}]}

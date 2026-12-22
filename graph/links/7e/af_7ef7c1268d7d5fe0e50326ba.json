@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/hard-core-predicates-and-stretch/decode-candidates.md"}], "id": "af_7ef7c1268d7d5fe0e50326ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GoldreichLevinOracleListDecodingWanted.decodeCandidates"}}]}

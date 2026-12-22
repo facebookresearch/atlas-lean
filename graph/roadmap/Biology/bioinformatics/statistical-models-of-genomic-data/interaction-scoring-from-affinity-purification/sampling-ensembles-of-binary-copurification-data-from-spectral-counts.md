@@ -18,7 +18,7 @@ the Poisson approximation, for large studies, of a hypergeometric tail under ran
 
 ## Depends on
 
-- [Poisson distribution function as a function of the mean](../../../../Probability/distributions/continuous/poisson-gamma-duality/poisson-gamma-duality-identity/poisson-cdf.md)
+- [Poisson distribution function as a function of the mean](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/poisson-gamma-duality/poisson-gamma-duality-identity/poisson-cdf.md)
 
 ## Remarks
 

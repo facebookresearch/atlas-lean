@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/euler-tour-tree/tour-link.md"}], "id": "af_6232a5002a4f2d20ec5c9644", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EulerTourTree.Tree.tour_link"}}]}

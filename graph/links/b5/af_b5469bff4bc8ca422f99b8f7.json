@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/comparative-age-period-cohort-analysis/apcmodel.md"}], "id": "af_b5469bff4bc8ca422f99b8f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.CrossHazardProportionality.APCModel"}}]}

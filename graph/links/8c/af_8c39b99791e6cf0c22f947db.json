@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/torsion-functor/functor-preserves-finite-limits.md"}], "id": "af_8c39b99791e6cf0c22f947db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Torsion.functor_preservesFiniteLimits"}}]}

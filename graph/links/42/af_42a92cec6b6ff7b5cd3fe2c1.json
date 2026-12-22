@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/exists-int-vec.md"}], "id": "af_42a92cec6b6ff7b5cd3fe2c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsTotallyUnimodular.exists_int_vec"}}]}
