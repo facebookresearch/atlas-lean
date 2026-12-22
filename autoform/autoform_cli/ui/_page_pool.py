@@ -2,20 +2,21 @@
 
 Most of a large render or check goes to
 :func:`~autoform_cli.ui.publishable.publishable_article`, a pure function of a
-page's text. A :class:`Reader` hands each node page, its links already
-rewritten, to a spawn pool a bounded window ahead of the loop that publishes
-it, and the loop takes the result where it would have called the function
-itself. A page a worker could not read, or a pool that broke or would not
-start, leaves the loop to read the page as before, so the site and the
-warnings are the same either way. Only the CLI, started as the autoform
-script or with python -m, allows a pool: spawn starts each worker by importing
-the main module again, and a library caller, or a script that hands main its
-arguments, may not guard its own call.
+page's text, and to :func:`~autoform_cli.ui.publishable.layout_warnings`, a
+pure function of the page as written and of what the site prints of it. A
+:class:`Reader` hands each node page, its links already rewritten, to a spawn
+pool a bounded window ahead of the loop that publishes it, and the loop takes
+the results where it would have called the functions itself. A page a worker
+could not read or lay out, or a pool that broke or would not start, leaves the
+loop to do it as before, so the site and the warnings are the same either way.
+Only the CLI, started as the autoform script or with python -m, allows a pool:
+spawn starts each worker by importing the main module again, and a library
+caller, or a script that hands main its arguments, may not guard its own call.
 
 Python-Markdown and pymdown-extensions catch some exceptions broadly, so a
 page nested deep enough to exhaust the recursion limit can read differently,
 without raising, at another depth. Each worker therefore sets its recursion
-limit so that it calls the function with the headroom the loop has.
+limit so that it calls each function with the headroom the loop calls it with.
 """
 
 from __future__ import annotations
@@ -33,11 +34,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from .publishable import publishable_article
+from ..markdown import published_markdown
+from .publishable import layout_warnings, publishable_article
 
 # Render and check load this module, so multiprocessing and the
 # process pool are imported only where a pool starts or runs.
 if TYPE_CHECKING:
+    from collections.abc import Iterable
     from concurrent.futures import ProcessPoolExecutor
 
 #: Smaller sites read their pages in one process, without the workers'
@@ -54,11 +57,17 @@ MIN_HEADROOM = 200
 #: could wait forever in shutdown (gh-94777).
 MIN_PYTHON = (3, 11, 5)
 
+#: What the site prints of a node page, whose layout a worker finds: the page
+#: whole, or a leaf's statement and notes boxes on its chapter's page.
+PAGE, BOXES = "page", "boxes"
+
 _ALLOWED: ContextVar[bool] = ContextVar("_ALLOWED", default=False)
-# What workers run: a test that patches render's copy reads every page itself.
+# What workers run: a test that patches render's copy of either reads every page itself.
 _READ = publishable_article
+_LAY_OUT = layout_warnings
 
 Read = tuple[str, tuple[str, ...], tuple[str, ...]]
+Layout = tuple[str, ...]
 
 
 @contextmanager
@@ -91,20 +100,23 @@ def headroom() -> int:
 
 
 def reader(
-    jobs: Iterator[tuple[str, Path, Path]],
+    jobs: Iterator[tuple[str, Path, Path, str | None]],
     rewrite: Callable[[str, Path, Path], tuple[str, list[str]]],
     *,
     articles: int,
     read: Callable[[str], Read],
+    lay_out: Callable[[str, Iterable[str]], Layout],
 ) -> Reader | None:
-    """A :class:`Reader` for ``jobs``, the node pages as ``(text, source, page)``
-    in the order the loop publishes them, or None, when the loop should read
+    """A :class:`Reader` for ``jobs``, the node pages as ``(text, source, page,
+    prints)`` in the order the loop publishes them, where ``prints`` is what
+    the site prints of the page, :data:`PAGE` or :data:`BOXES`, or None when
+    the loop finds its layout itself; or None, when the loop should read
     every page itself: outside :func:`allowed`, for fewer than
     :data:`MIN_ARTICLES` pages, with fewer than two processors, before
-    :data:`MIN_PYTHON`, off POSIX, off the main thread, or when ``read``,
-    render's copy of the function, is not the one workers run."""
+    :data:`MIN_PYTHON`, off POSIX, off the main thread, or when ``read`` or
+    ``lay_out``, render's copies of the functions, are not the ones workers run."""
 
-    if not _ALLOWED.get() or articles < MIN_ARTICLES or read is not _READ:
+    if not _ALLOWED.get() or articles < MIN_ARTICLES or read is not _READ or lay_out is not _LAY_OUT:
         return None
     if os.name != "posix" or threading.current_thread() is not threading.main_thread():
         return None
@@ -125,9 +137,10 @@ class _Page:
     text: str
     source: Path
     page: Path
+    prints: str | None
     rewritten: str
     dropped: list[str]
-    future: Future[list[Read | None]] | None = None
+    future: Future[list[tuple[Read | None, Layout | None] | None]] | None = None
     index: int = 0
 
 
@@ -135,15 +148,17 @@ class Reader:
     """The node pages, read in workers a bounded window ahead of the loop.
 
     :meth:`take` is called with each page as the loop reaches it. It returns
-    the page's rewritten text, the links the rewrite dropped, and the read,
-    or None in place of the read for the loop to compute; or None altogether,
+    the page's rewritten text, the links the rewrite dropped, the read, and
+    the layout warnings of what the site prints of it, with None in place of
+    the read or the warnings for the loop to compute; or None altogether,
     when the loop must rewrite and read the page itself. A rewrite that
-    raises stops the reading ahead, so the loop raises it in order.
+    raises stops the reading ahead, so the loop raises it in order. The
+    results are the loop's page by page, whichever worker finishes first.
     """
 
     def __init__(
         self,
-        jobs: Iterator[tuple[str, Path, Path]],
+        jobs: Iterator[tuple[str, Path, Path, str | None]],
         rewrite: Callable[[str, Path, Path], tuple[str, list[str]]],
         workers: int,
     ) -> None:
@@ -159,13 +174,15 @@ class Reader:
         self._started = self._broken = self._exhausted = self._closed = False
         self.hits = self.misses = 0
 
-    def take(self, text: str, source: Path, page: Path) -> tuple[str, list[str], Read | None] | None:
+    def take(
+        self, text: str, source: Path, page: Path, prints: str | None = None
+    ) -> tuple[str, list[str], Read | None, Layout | None] | None:
         if self._closed:
             return None
         if not self._started:
             self._started = True
-            # Measured here: the loop calls this and _read_page from the same frame,
-            # and _read_page calls publishable_article.
+            # Measured here: the loop calls this, _read_page and _lay_out from
+            # the same frame, which call publishable_article and layout_warnings.
             self._target = headroom()
             if self._target < MIN_HEADROOM:
                 self.close()
@@ -187,19 +204,19 @@ class Reader:
             self.close()
             return None
         head = self._window.popleft()
-        if (head.source, head.page, head.text) != (source, page, text):
+        if (head.source, head.page, head.text, head.prints) != (source, page, text, prints):
             self.close()
             return None
-        read = None
+        read = laid_out = None
         if not self._broken:
             if head.future is None:
                 self._submit()
-            read = self._result(head)
+            read, laid_out = self._result(head) or (None, None)
         if read is None:
             self.misses += 1
         else:
             self.hits += 1
-        return head.rewritten, head.dropped, read
+        return head.rewritten, head.dropped, read, laid_out
 
     def close(self) -> None:
         """Stop the workers; the loop reads every later page itself."""
@@ -222,12 +239,12 @@ class Reader:
         ahead = AHEAD * self._workers * CHUNK
         while not self._exhausted and len(self._window) < ahead:
             try:
-                text, source, page = next(self._jobs)
+                text, source, page, prints = next(self._jobs)
                 rewritten, dropped = self._rewrite(text, source, page)
             except Exception:  # StopIteration included; the loop raises anything else itself
                 self._exhausted = True
                 break
-            entry = _Page(text, source, page, rewritten, dropped)
+            entry = _Page(text, source, page, prints, rewritten, dropped)
             self._window.append(entry)
             if not self._broken:
                 self._chunk.append(entry)
@@ -238,15 +255,16 @@ class Reader:
         chunk, self._chunk = self._chunk, []
         if not chunk or self._broken or self._executor is None:
             return
+        jobs = [(entry.rewritten, None if entry.prints is None else (entry.text, entry.prints)) for entry in chunk]
         try:
-            future = self._executor.submit(_read_chunk, self._target, [entry.rewritten for entry in chunk])
+            future = self._executor.submit(_read_and_lay_out, self._target, jobs)
         except Exception:
             self._broken = True
             return
         for index, entry in enumerate(chunk):
             entry.future, entry.index = future, index
 
-    def _result(self, entry: _Page) -> Read | None:
+    def _result(self, entry: _Page) -> tuple[Read | None, Layout | None] | None:
         future = entry.future
         if future is None:
             return None
@@ -317,27 +335,47 @@ def _calibrate(target: int) -> bool:
     return target - 1 == headroom()
 
 
-def _read_chunk(target: int, texts: list[str]) -> list[Read | None]:
-    """:data:`_READ` of each of ``texts``, called with ``target`` headroom, or
-    None for each text it raised on, which the loop then reads itself."""
+def _read_and_lay_out(
+    target: int, jobs: list[tuple[str, tuple[str, str] | None]]
+) -> list[tuple[Read | None, Layout | None]]:
+    """For each of ``jobs``, a page's rewritten text and, unless the loop
+    finds its layout itself, the page as written and what the site prints of
+    it: :data:`_READ` of the text, and :data:`_LAY_OUT`'s warnings for a page
+    the read found nothing to show as typed in. None stands for each the
+    worker did not work out or raised on, which the loop then works out
+    itself.
 
+    Both are called with ``target`` headroom, as the loop calls them, one page
+    after the other, so a page is laid out from the HTML its read has just
+    converted it to."""
+
+    results: list[tuple[Read | None, Layout | None]] = []
     limit = sys.getrecursionlimit()
     try:
         if not _calibrate(target):
-            return [None] * len(texts)
-        results: list[Read | None] = []
-        for text in texts:  # not a comprehension: before Python 3.12 that is a frame of its own
+            return [(None, None)] * len(jobs)
+        for rewritten, layout in jobs:  # not a comprehension: before Python 3.12 that is a frame of its own
             try:
-                results.append(_READ(text))
+                read = _READ(rewritten)
             except Exception:
-                results.append(None)
+                results.append((None, None))
+                continue
+            laid_out = None
+            if layout is not None and not read[1]:
+                text, prints = layout
+                pieces = [markdown for _part, markdown in published_markdown(read[0])]
+                try:
+                    laid_out = _LAY_OUT(text, pieces[1:] if prints == BOXES else pieces[:1])
+                except Exception:
+                    pass
+            results.append((read, laid_out))
         return results
     finally:
         sys.setrecursionlimit(limit)
 
 
 def _calibrated_headroom(target: int) -> int:
-    """The headroom :func:`_read_chunk` gives what it calls, for tests."""
+    """The headroom :func:`_read_and_lay_out` gives what it calls, for tests."""
 
     limit = sys.getrecursionlimit()
     try:

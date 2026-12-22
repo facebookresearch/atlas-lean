@@ -19,10 +19,12 @@ from pathlib import Path
 import pytest
 
 import autoform_cli.ui._page_pool as page_pool
+import autoform_cli.ui.publishable as publishable
 import autoform_cli.ui.vault_pages as vault_pages_module
 from autoform_cli.__main__ import main
 from autoform_cli.graph import load_graph
-from autoform_cli.ui.publishable import publishable_article
+from autoform_cli.markdown import published_markdown
+from autoform_cli.ui.publishable import layout_warnings, publishable_article
 from autoform_cli.ui.render import publication_issues, render_site
 from autoform_cli.ui.vault_pages import _read_page
 from tests.facts_fixture import write_annotated
@@ -47,6 +49,14 @@ _BODIES = [
     "Text with an attribute list.\n{: .wide }\n",
     "| a | b |\n| --- | --- |\n| $1$ | $2$ |",
 ]
+#: Bodies the site prints otherwise than an editor shows them, by what their layout warning says.
+_LAYOUTS = {
+    "a list directly under a line of text": "The cases:\n- the first, $x > 0$;\n- the second.",
+    "numbered lists that start at 2": "1. First, $a$.\n\n$$b = c$$\n\n2. Then $d$.",
+    "display formulas print as text": "So $$e^{i\\pi} + 1 = 0$$ follows.",
+}
+# Leaves whose bodies another leaf of a two-chapter vault also has.
+_LAID_OUT = dict(zip(("chapter-1-leaf-0", "chapter-1-leaf-3", "chapter-1-leaf-4"), _LAYOUTS.values(), strict=True))
 
 
 def _vault(
@@ -220,6 +230,61 @@ def test_publishable_article_reads_each_page_alike_in_any_order(tmp_path: Path) 
             assert publishable_article(text) == expected[text]
 
 
+def _laid_out(text: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """The layout warnings of ``text`` printed whole, and of its boxes,
+    converted again rather than read from the HTML its read converted."""
+
+    pieces = [markdown for _part, markdown in published_markdown(publishable_article(text)[0])]
+    publishable._READ_HTML.clear()
+    return layout_warnings(text, pieces[:1]), layout_warnings(text, pieces[1:])
+
+
+def test_layout_warnings_read_each_page_alike_in_any_order(tmp_path: Path) -> None:
+    """Workers lay pages out in another order than the loop, after other
+    pages and one the converter failed on, so the warnings of each must be
+    the same whatever was read before."""
+
+    blueprint = _vault(tmp_path, extra=_LAID_OUT)
+    texts = [path.read_text(encoding="utf-8") for path in sorted(blueprint.rglob("*.md"))]
+    expected = {text: _laid_out(text) for text in texts}
+    found = "\n".join(warning for both in expected.values() for warnings in both for warning in warnings)
+    assert all(kind in found for kind in _LAYOUTS)
+    limit = sys.getrecursionlimit()
+    for order in (list(reversed(texts)), random.Random(7).sample(texts, len(texts))):
+        for text in order:
+            sys.setrecursionlimit(limit - page_pool.headroom() + 120)
+            try:
+                with pytest.raises(RecursionError):
+                    layout_warnings(_nested(60), [_nested(60)])
+            finally:
+                sys.setrecursionlimit(limit)
+            assert _laid_out(text) == expected[text]
+
+
+def test_layout_warnings_read_alike_under_any_hash_seed(tmp_path: Path) -> None:
+    """Each worker is a new interpreter, with its own string hash seed."""
+
+    blueprint = _vault(tmp_path, extra=_LAID_OUT)
+    script = (
+        "import json, sys; from pathlib import Path; from autoform_cli.markdown import published_markdown; "
+        "from autoform_cli.ui.publishable import layout_warnings, publishable_article; "
+        "texts = [Path(p).read_text(encoding='utf-8') for p in sys.argv[1:]]; "
+        "pieces = [[m for _p, m in published_markdown(publishable_article(t)[0])] for t in texts]; "
+        "print(json.dumps([[layout_warnings(t, p[:1]), layout_warnings(t, p[1:])] for t, p in zip(texts, pieces)]))"
+    )
+    pages = [str(path) for path in sorted(blueprint.rglob("*.md"))]
+    outputs = [
+        subprocess.run(
+            [sys.executable, "-c", script, *pages],
+            capture_output=True, text=True, check=True, cwd=_ROOT,
+            env={**os.environ, "PYTHONHASHSEED": seed, "PYTHONPATH": str(_ROOT)},
+        ).stdout
+        for seed in ("1", "2")
+    ]
+    assert outputs[0] == outputs[1]
+    assert all(kind in outputs[0] for kind in _LAYOUTS)
+
+
 def test_publishable_article_reads_alike_under_any_hash_seed(tmp_path: Path) -> None:
     """Each worker is a new interpreter, with its own string hash seed."""
 
@@ -259,12 +324,15 @@ def test_a_spawned_worker_calls_with_the_headroom_the_loop_has() -> None:
 
 
 def test_the_pool_publishes_the_site_and_warnings_the_loop_does(tmp_path: Path, shallow, pooled) -> None:
-    blueprint = _vault(tmp_path, extra={"chapter-1-leaf-2": _nested(200)})
+    blueprint = _vault(tmp_path, extra={"chapter-1-leaf-2": _nested(200), **_LAID_OUT})
     serial = _rendered(blueprint, tmp_path / "out")
     assert pooled == [None]
     warnings = "\n".join(serial[1])
     assert f"/chapter-1-leaf-2: {_DEEP}" in warnings
     assert "the site shows it as typed" in warnings and "a folder the site leaves out" in warnings
+    # Spawned workers find these, and send them back pickled.
+    for leaf, kind in zip(_LAID_OUT, _LAYOUTS):
+        assert any(f"/{leaf}: line" in issue and kind in issue for issue in serial[1]), kind
 
     with page_pool.allowed():
         assert _rendered(blueprint, tmp_path / "out") == serial
@@ -382,14 +450,16 @@ pool.MIN_ARTICLES = 1
 pool._processors = lambda: 2
 pool._executor = lambda workers: ProcessPoolExecutor(
     workers, mp_context=multiprocessing.get_context("spawn"), initializer=os._exit, initargs=(1,))
-pages = [(f"{index} " + "x" * 4096, Path(f"{index}.md"), Path(f"{index}.html")) for index in range(300)]
+pages = [(f"{index} " + "x" * 4096, Path(f"{index}.md"), Path(f"{index}.html"), pool.PAGE) for index in range(300)]
 with pool.allowed():
-    reader = pool.reader(iter(pages), lambda text, source, page: (text, []), articles=len(pages), read=pool._READ)
+    reader = pool.reader(
+        iter(pages), lambda text, source, page: (text, []), articles=len(pages), read=pool._READ, lay_out=pool._LAY_OUT
+    )
 if reader is None:
     print("declined")
 else:
     for page in pages:
-        assert reader.take(*page) == (page[0], [], None)
+        assert reader.take(*page) == (page[0], [], None, None)
     reader.close()
     print(reader.hits, reader.misses)
 """
@@ -440,6 +510,22 @@ def test_a_patched_reader_in_render_sees_every_page(tmp_path: Path, monkeypatch:
     assert not in_process and len(seen) > 2 * 5
 
 
+def test_a_patched_layout_warnings_in_render_sees_every_page(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, in_process
+) -> None:
+    seen: list[str] = []
+
+    def counted(text: str, pieces):
+        seen.append(text)
+        return layout_warnings(text, pieces)
+
+    monkeypatch.setattr(vault_pages_module, "layout_warnings", counted)
+    with page_pool.allowed():
+        _rendered(_vault(tmp_path, extra=_LAID_OUT), tmp_path / "out")
+    assert not in_process
+    assert all(any(f"# Leaf 1.{k}\n" in text for text in seen) for k in (0, 3, 4))
+
+
 class _Breaking(_InProcess):
     """Its third task and every later one find the pool broken."""
 
@@ -470,6 +556,92 @@ class _Unread(_InProcess):
         future: Future = Future()
         future.set_result([None] * len(texts))
         return future
+
+
+class _Reversed(_InProcess):
+    """Runs no task until the loop waits for one, then every task waiting,
+    the latest first: workers that finish in the reverse of the order the
+    loop takes their pages in."""
+
+    def __init__(self, workers: int) -> None:
+        super().__init__(workers)
+        self.waiting: list = []
+        self.finished: list[int] = []
+
+    def submit(self, fn, *args):
+        self.submitted += 1
+        executor = self
+
+        class Deferred(Future):
+            def done(self) -> bool:
+                executor.run()
+                return super().done()
+
+        future = Deferred()
+        self.waiting.append((self.submitted, fn, args, future))
+        return future
+
+    def run(self) -> None:
+        while self.waiting:
+            number, fn, args, future = self.waiting.pop()
+            self.finished.append(number)
+            try:
+                future.set_result(fn(*args))
+            except BaseException as exc:  # a task's failure belongs to its future
+                future.set_exception(exc)
+
+
+def test_the_pool_warns_in_the_loops_order_whichever_worker_finishes_first(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pooled
+) -> None:
+    leaves = ["chapter-0-leaf-1", "chapter-1-leaf-3", "chapter-2-leaf-5", "chapter-0-leaf-6", "chapter-2-leaf-7"]
+    bodies = [*_LAYOUTS.values(), *_LAYOUTS.values()]
+    # A list glued to the line above it on the page, in a section the leaf's box leaves out.
+    proof = {"chapter-1-leaf-6": "A claim.\n\n## Proof depends on\nThe lemma:\n- [Base](../base.md)"}
+    blueprint = _vault(tmp_path, chapters=3, leaves=8, extra={**dict(zip(leaves, bodies)), **proof}, drafts=False)
+    graph = load_graph(blueprint)
+    serial = publication_issues(graph, blueprint)
+    assert pooled == [None]
+    named = [issue for issue in serial if any(kind in issue for kind in _LAYOUTS)]
+    assert sorted(issue.partition(": ")[0].rpartition("/")[2] for issue in named) == sorted(leaves)
+
+    executors: list[_Reversed] = []
+    monkeypatch.setattr(page_pool, "_executor", lambda workers: executors.append(_Reversed(workers)) or executors[-1])
+    with page_pool.allowed():
+        assert publication_issues(graph, blueprint) == serial
+    assert pooled[-1] is not None and pooled[-1].hits
+    # Later tasks finished first.
+    assert executors[0].finished != sorted(executors[0].finished)
+
+
+def test_check_lays_out_each_page_from_the_html_its_read_converted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, in_process
+) -> None:
+    """In the loop and in the workers alike, layout_warnings converts none of
+    a page's pieces again, since its read has just converted each with as
+    many frames left, but a chapter's stretches: its read converts each as a
+    page of its own, less the blank lines that keep its lines in place. Here
+    that is the roadmap's list of chapters."""
+
+    blueprint = _vault(tmp_path, extra=_LAID_OUT, drafts=False)
+    graph = load_graph(blueprint)
+    real = publishable._rendered_article
+    again: list[str] = []
+
+    def recorded(piece: str):
+        if sys._getframe(1).f_code.co_name == "layout_warnings":
+            again.append(piece.lstrip("\n"))
+        return real(piece)
+
+    monkeypatch.setattr(publishable, "_rendered_article", recorded)
+    chapters = "## Chapters\n\n" + "".join(f"- [Chapter {c}](chapter-{c}/README.md)\n" for c in range(2))
+    serial = publication_issues(graph, blueprint)
+    assert all(any(kind in issue for issue in serial) for kind in _LAYOUTS)
+    assert again == [chapters]
+    again.clear()
+    with page_pool.allowed():
+        assert publication_issues(graph, blueprint) == serial
+    assert in_process[0].submitted and again == [chapters]
 
 
 @pytest.mark.parametrize("case", ["start", "broken", "unread", "drift"])
@@ -638,8 +810,123 @@ def test_a_chunk_reads_each_page_with_the_target_headroom(shallower) -> None:
         except RecursionError:
             expected.append(None)
     assert expected[0] is not None and expected[-1] is None
+    jobs = [(text, None) for text in ladder]
     for extra in (0, 3, 11):
-        assert _at_depth(extra, page_pool._read_chunk, target, ladder) == expected, extra
+        assert _at_depth(extra, page_pool._read_and_lay_out, target, jobs) == [(read, None) for read in expected], extra
+
+
+def _measured() -> int:
+    return page_pool.headroom()
+
+
+def _read_or_none(text: str):
+    # As _read_page calls publishable_article from its own frame, but None for a page too deep to read.
+    try:
+        return publishable_article(text)
+    except RecursionError:
+        return None
+
+
+def _lay_out_or_none(text: str, page_text: str, prints: str):
+    # As _lay_out calls layout_warnings from its own frame, but None for warnings that raised.
+    pieces = [markdown for _part, markdown in published_markdown(page_text)]
+    try:
+        return layout_warnings(text, pieces[1:] if prints == page_pool.BOXES else pieces[:1])
+    except RecursionError:
+        return None
+
+
+def _as_published(text: str, prints: str):
+    """What render's published does with a node page, from one frame: the
+    headroom the reader measures in a callee, the read in a callee, and the
+    layout warnings in a callee; None for warnings of a page whose read
+    raised or found it shown as typed, and for warnings that raised."""
+
+    target = _measured()
+    read = _read_or_none(text)
+    if read is None or read[1]:
+        return target, read, None
+    return target, read, _lay_out_or_none(text, read[0], prints)
+
+
+def test_a_chunk_lays_out_each_page_with_the_headroom_the_loop_does(shallower) -> None:
+    """The loop finds a page's layout warnings from a frame as deep as the
+    one it reads the page from. Called deeper than that, a chunk finds the
+    same warnings, for pages around the recursion limit too."""
+
+    deepest = _limit_for(120)
+    leaf = "---\ndeclaration: theorem\n---\n\n# Leaf\n\n{}\n"
+    # A dependency list glued to the line above it, which a leaf's boxes leave out.
+    depends = leaf.format("A claim.\n\n## Depends on\nThe base:\n- [Base](../base.md)")
+    bodies = (*_LAYOUTS.values(), *(_nested(deepest + step) for step in range(-3, 3)))
+    texts = [depends, *(leaf.format(body) for body in bodies)]
+    ladder = 1 + len(_LAYOUTS)
+    for prints in (page_pool.PAGE, page_pool.BOXES):
+        expected = []
+        for text in texts:  # not a comprehension: before Python 3.12 that is a frame of its own
+            expected.append(_as_published(text, prints))
+        target = expected[0][0]
+        assert all(measured == target for measured, _read, _laid in expected)
+        assert bool(expected[0][2]) == (prints == page_pool.PAGE)
+        assert all(laid for _target, _read, laid in expected[1:ladder])
+        # The ladder runs from pages read to pages too deep to read.
+        assert expected[ladder][1] is not None and expected[-1][1] is None
+        jobs = [(text, (text, prints)) for text in texts]
+        for extra in (0, 3, 11):
+            assert _at_depth(extra, page_pool._read_and_lay_out, target, jobs) == [
+                (read, laid) for _target, read, laid in expected
+            ], (prints, extra)
+
+
+def _fresh(piece: str) -> tuple[int, str | None]:
+    """The frames left here, and the HTML of converting ``piece`` from here,
+    as publishable_article converts each piece from its own frame; None when
+    that raises."""
+
+    left = publishable._frames_left()
+    try:
+        return left, publishable._rendered_article(piece)[0]
+    except RecursionError:
+        return left, None
+
+
+def test_a_page_is_laid_out_from_its_reads_html_only_with_as_many_frames_left(
+    shallower, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """layout_warnings reads each piece from the HTML publishable_article last
+    converted it to when it has as many frames left, and that HTML is what
+    converting the piece afresh there gives, for pages around the recursion
+    limit too. With a frame more or less, it converts the piece again."""
+
+    deepest = _limit_for(120)
+    leaf = "---\ndeclaration: theorem\n---\n\n# Leaf\n\n{}\n"
+    stored = 0
+    for body in (*_LAYOUTS.values(), *(_nested(deepest + step) for step in range(-3, 3))):
+        _read_or_none(leaf.format(body))
+        for (piece, left), html in dict(publishable._READ_HTML).items():
+            # _at_depth's callee is as deep as _read_or_none's publishable_article.
+            assert _at_depth(0, _fresh, piece) == (left, html), body[:40]
+            stored += 1
+    assert stored
+
+    real = publishable._rendered_article
+    converted: list[str] = []
+
+    def counted(piece: str):
+        converted.append(piece)
+        return real(piece)
+
+    monkeypatch.setattr(publishable, "_rendered_article", counted)
+    for body in _LAYOUTS.values():
+        text = leaf.format(body)
+        pieces = [markdown for _part, markdown in published_markdown(_at_depth(1, publishable_article, text)[0])]
+        converted.clear()
+        warnings = _at_depth(1, layout_warnings, text, pieces)
+        assert warnings and not converted, body
+        for extra in (0, 2):
+            assert _at_depth(extra, layout_warnings, text, pieces) == warnings
+            assert converted, (body, extra)
+            converted.clear()
 
 
 def test_pages_at_the_recursion_limit_read_alike_from_any_depth(shallower, in_process) -> None:
@@ -654,7 +941,7 @@ def test_pages_at_the_recursion_limit_read_alike_from_any_depth(shallower, in_pr
     for extra in range(8):
         serial = [_at_depth(extra, _published, None, text) for text in ladder]
         flips.add(tuple(_DEEP in "".join(found) for _, found, _ in serial))
-        reader = page_pool.Reader(iter((text, Path("page.md"), Path("page.md")) for text in ladder),
+        reader = page_pool.Reader(iter((text, Path("page.md"), Path("page.md"), None) for text in ladder),
                                   lambda text, source, page: (text, []), 2)
         try:
             assert [_at_depth(extra, _published, reader, text) for text in ladder] == serial, extra

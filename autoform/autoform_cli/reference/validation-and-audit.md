@@ -61,12 +61,12 @@ open where an article, a statement, its notes, or a stretch of a chapter ends;
 and a list nested hundreds of levels deep, past what the site's converter reads.
 
 `check` also warns about a formula that defines a command or uses one the site
-turns off ([MathJax](site.md#mathjax) lists them), and about a quote in a
-link's destination that the site reads as the start of a title; the page is
+turns off ([MathJax](site.md#mathjax) lists them), a quote in a link's
+destination that starts a title on the site, a `$$` display or list it folds
+into the text around it, and a numbered list it renumbers from 1; the page is
 published as written. Put the project's notation in `blueprint/tex-macros.json`.
 
-`check --no-site-warnings` leaves these warnings, and what would stop `render`,
-to `render`, which prints the same.
+`check --no-site-warnings` leaves these, and what would stop `render`, to it.
 
 Lean indexing reads the whole Lean root or nothing. It stops with an error when
 an entry it must read cannot be read safely: a `.lean` file that cannot be read,
