@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/topological-data-analysis/persistence-modules-and-barcodes/hausdorff-edist-icc-icc.md"}], "id": "af_640819cd63e59fe02a779073", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.TDA.hausdorffEDist_Icc_Icc"}}]}

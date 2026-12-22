@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/derivatives-of-determinants/has-deriv-at-log-det-curve.md"}], "id": "af_600d57c7022d365dc0c89ee2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.hasDerivAt_logDet_curve"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/the-actual-tensor-monad-on-right-modules/forget-right.md"}], "id": "af_8260e6d60e9e64b188d4c302", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.forgetRight"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/lattice-of-stable-matchings/men-join.md"}], "id": "af_19a57349ba64a76854ed7c14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.StableMatchingLattice.menJoin"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/guarded-darcy-friction-loss-and-its-dissipated-p/sign-friction-pressure-drop.md"}], "id": "af_cbffff102bf7b4951fd0c64f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PipeFrictionPorts.sign_frictionPressureDrop"}}]}

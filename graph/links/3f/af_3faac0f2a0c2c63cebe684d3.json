@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/block-cipher-modes-of-operation/nonce-cpa-advantage.md"}], "id": "af_3faac0f2a0c2c63cebe684d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Modes.nonceCpaAdvantage"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/randomized-and-dag-like-lifting/protocol.md"}], "id": "af_c0a3180b41da5164e927582b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Computability.CommunicationComplexity.GreaterThanSearch.protocol"}}]}

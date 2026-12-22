@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/multiparty-session-types-finite-global-types-and/well-formed.md"}], "id": "af_7e89a73ba57c78a63d408504", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SessionTypes.LocalType.WellFormed"}}]}

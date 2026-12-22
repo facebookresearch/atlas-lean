@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/three-firm-advertising-times/expected-eq.md"}], "id": "af_d4d403b70fa23d319fb30b7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.AdvertisingTimes.expected_eq"}}]}

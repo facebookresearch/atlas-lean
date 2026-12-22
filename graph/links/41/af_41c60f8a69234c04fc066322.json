@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-quarantine-and-vaccination-with-distributed-delay/endemic-cubic.md"}], "id": "af_41c60f8a69234c04fc066322", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MemoryDrivenSVQI.endemicCubic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/functional-graphs/minimal-period-dvd-recurrent-period.md"}], "id": "af_2fca360f5025383ebb5fbddb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Function.minimalPeriod_dvd_recurrentPeriod"}}]}

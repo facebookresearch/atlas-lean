@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/poisson-laws-and-binomial-thinning/binomial-thinning-singleton.md"}], "id": "af_9bdad08627287e34b0ec2f33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.binomialThinning_singleton"}}]}

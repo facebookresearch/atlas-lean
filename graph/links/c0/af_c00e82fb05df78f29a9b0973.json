@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/minimum-degree-matching/covers.md"}], "id": "af_c00e82fb05df78f29a9b0973", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Combinatorics.MinimumDegree.Round.covers"}}]}

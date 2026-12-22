@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/computational-indistinguishability-of-ensembles/averaging-bound-for-two-stage-games.md"}], "id": "af_a094766f564aa179016267c6", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.advantage_bind_le"}}]}

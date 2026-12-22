@@ -18,15 +18,6 @@ with strict inequality whenever $\theta > 0$ (in particular, whenever $B$ is non
 
 For any feasible $x$, the dictionary identity $c^\top x = c^\top x^B + \bar{c}_N^\top x_N$ and $x_N \ge 0$ immediately yield (1) when $\bar{c}_N \le 0$, with $A^\top y \ge c$ and $b^\top y = c_B^\top A_B^{-1} b = c^\top x^B$ giving dual optimality by weak duality. Substituting $x(t)$ into $A x = b$ checks $A_B(\bar{b} - t d) + t A_j = b$, giving (2) when $d \le 0$. For (3), the Sherman–Morrison rank-one update confirms $\det(A_{B'}) \ne 0$ from $d_i > 0$, while the choice of $\theta$ ensures $\bar{b}_k - \theta d_k \ge 0$ for all $k \in B$ and $\bar{b}_i - \theta d_i = 0$.
 
-## Depends on
-
-- [Simplex dictionary, reduced costs, and pivot step](simplex-dictionary-and-reduced-costs.md)
-
-## Proof depends on
-
-- [Simplex dictionary, reduced costs, and pivot step](simplex-dictionary-and-reduced-costs.md)
-- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/weak-linear-programming-duality.md)
-
 ## Sources
 
 - A. Schrijver, *Theory of Linear and Integer Programming*, Wiley, 1986 (paperback 1998), Ch. 11 (§11.1), <https://www.wiley.com/en-us/Theory+of+Linear+and+Integer+Programming-p-9780471982326>

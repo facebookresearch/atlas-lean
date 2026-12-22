@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/generalized-hypertree-decompositions/width-values.md"}], "id": "af_b37345e5502c279861975ad9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.GeneralizedHypertreewidth.widthValues"}}]}

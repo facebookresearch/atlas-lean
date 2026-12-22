@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/is-exposed-convex-hull-of-forall-le.md"}], "id": "af_5c32ef98213cf71540138746", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.isExposed_convexHull_of_forall_le"}}]}

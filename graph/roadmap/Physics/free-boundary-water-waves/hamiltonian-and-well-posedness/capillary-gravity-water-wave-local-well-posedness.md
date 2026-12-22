@@ -8,11 +8,23 @@ Then there exists $T > 0$ such that the Zakharov–Craig–Sulem gravity–capil
 
 ## Depends on
 
+- [Sobolev space of real order](../../../Analysis/function-spaces/fourier-sobolev-spaces/sobolev-space-of-real-order.md)
+- [Irrotational free-boundary Euler water-wave system](incompressible-euler-free-boundary-water-waves.md)
+- [Dirichlet–Neumann operator for a free-surface fluid domain](dirichlet-neumann-operator-for-fluid-domains.md)
+- [Zakharov–Craig–Sulem Hamiltonian formulation of water waves](zakharov-craig-sulem-hamiltonian-formulation.md)
+- [Bony paradifferential calculus and Alinhac's good unknown](bony-paradifferential-calculus-and-good-unknown.md)
 - [Paralinearization of the Dirichlet–Neumann operator and water-wave system](paralinearization-of-dirichlet-neumann-and-water-waves.md)
+- [Strip-separation condition for a free-surface fluid domain](surface-strip-separation-condition.md)
+- [Mean curvature of a water-wave surface](mean-curvature-of-a-water-wave-surface.md)
+- [Water-wave Cauchy problem with unit surface tension](unit-surface-tension-water-wave-cauchy-problem.md)
+- [Local well-posedness for water waves with unit surface tension](unit-surface-tension-water-wave-local-well-posedness.md)
+- [Uniqueness for water waves with unit surface tension](unit-surface-tension-water-wave-uniqueness.md)
 
 ## Proof depends on
 
 - [Paralinearization of the Dirichlet–Neumann operator and water-wave system](paralinearization-of-dirichlet-neumann-and-water-waves.md)
+- [Local well-posedness for water waves with unit surface tension](unit-surface-tension-water-wave-local-well-posedness.md)
+- [Uniqueness for water waves with unit surface tension](unit-surface-tension-water-wave-uniqueness.md)
 
 ## Expansion
 

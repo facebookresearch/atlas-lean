@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/signal-processing/first-order-complementary-filter-responses/first-order-high-pass-sq-norm.md"}], "id": "af_44f3e185b290640204c4e59d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ControlTheory.firstOrderHighPass_sq_norm"}}]}

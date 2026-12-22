@@ -1,7 +1,7 @@
 # The Cassels–Tate pairing on a class divisible by m
 
 Let $K$ be a number field, $A$ an [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md) over
-$K$ with [dual](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md) $A^\vee$, $\langle\,,\rangle$ the
+$K$ with [dual](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md) $A^\vee$, $\langle\,,\rangle$ the
 [Cassels–Tate pairing](../construction-of-the-cassels-tate-pairing/cassels-tate-pairing-of-an-abelian-variety.md), and $m \ge 1$. Let $a \in \text{Ш}(K, A)$ and
 $a' \in \text{Ш}(K, A^\vee)[m]$, and suppose that $a = ma_1$ for some $a_1 \in H^1(K, A)$. Choose
 $t' \in H^1(K, A^\vee[m])$ mapping to $a'$ and, for each place $v$, a class $c_v \in H^1(K_v, A[m])$ mapping to
@@ -31,7 +31,7 @@ coefficient pairings. Either way the kernels are the same.
 - [The Weil pairing through a Poincaré divisor](../construction-of-the-cassels-tate-pairing/weil-pairing-through-a-poincare-divisor.md), for the cup product
 - [The Shafarevich–Tate and Selmer groups of an abelian variety](../selmer-and-shafarevich-tate-groups/selmer-and-shafarevich-tate-groups.md), for the local groups
 - [The reduction lemma for isogenies over the ring of S-integers](../selmer-and-shafarevich-tate-groups/reduction-lemma-for-isogenies.md), for the Kummer sequences
-- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the local invariant maps (its item 2)
+- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the local invariant maps (its item 2)
 
 ## Proof depends on
 
