@@ -44,14 +44,4 @@ checkable in polynomial time. -/
 public theorem_wanted maximumCoverage_mem_NP :
     maximumCoverageDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MAXIMUM COVERAGE.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), SET COVER: maximum coverage with target `M = n` is exactly set cover (at
-most `K` sets covering all `n` elements). -/
-public theorem_wanted satDec_polyManyOneRed_maximumCoverage :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec maximumCoverageDec
-
 end MetaMathlibExt.Complexity.NPComplete.MaximumCoverage
