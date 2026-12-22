@@ -4,6 +4,7 @@ Ideals of commutative rings and the operations on them: generation, sums, produc
 
 - [Congruences, comaximal ideals and the Chinese remainder theorem](congruences-and-the-chinese-remainder-theorem/README.md)
 - [Minimal primes and total rings of fractions](minimal-primes-and-total-fractions/README.md)
+- [A minimal prime inside a given prime](a-minimal-prime-inside-a-given-prime.md)
 - [Ideals and ideal operations](ideals-and-ideal-operations/README.md)
 - [Finitely many local witnesses generate the unit ideal](exists-finite-span-range-eq-top-of-foral.md)
 - [Lifting a residual character through a characteristic-zero minimal prime](exists-char-zero-eigenvector-of-residual.md)
