@@ -10,6 +10,7 @@ Three further topics treat counterexamples for signal systems, the zero extensio
 - [Conjugate symmetry of the Fourier transform of a real signal](fourier-neg-eq-conj-of-real.md)
 - [Time-shift rule for the Fourier transform](fourier-shift.md)
 - [Modulation rule for the Fourier transform](fourier-modulation.md)
+- [Fourier spectra of modulated Gaussian moments](fourier-spectra-of-modulated-gaussian-moments.md)
 - [Time-shift rule for the angular Fourier transform](fourier-angular-shift.md)
 
 ## Causal oscillator response
