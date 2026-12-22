@@ -44,16 +44,29 @@ Paulin’s E.72 gives a nonempty, convex, $g$-invariant set of minimisers for ea
 - If $g^m$ fixes a point of $X$ for some nonzero integer $m$, then $g$ fixes a point of $X$, not necessarily the same one.
 - A positive attained infimum is equivalent to the existence of an axis. In this axial case the translation magnitude is $L$, the axes cover exactly $M$, and axes oriented by the forward translation are parallel.
 - If closed metric balls are compact and $M$ is empty, a minimising sequence escapes with bounded displacement and $g$ fixes at least one ideal point, not necessarily a unique one.
+- Prove that for a hyperbolic (axial) isometry $g$ of a CAT(0) metric space $(X, d)$, the minimal displacement set $\min(g) = \{x \in X : d(x, gx) = \ell(g)\}$ is nonempty, closed, and convex, and for every $x \in \min(g)$ the union $D_x = \bigcup_{n \in \mathbb{Z}} [g^n x, g^{n+1} x]$ is a $g$-invariant geodesic line on which $g$ translates by $\ell(g)$, with $D_x$ and $D_y$ parallel for all $x, y \in \min(g)$ (Paulin, *Groupes et géométries*, 2026, Section 3.6, Proposition 3.70, p. 341).
+- Prove that for a hyperbolic isometry $g$ of a CAT(0) metric space $X$, $\min(g)$ is isometric to a product $Y \times \mathbb{R}$ for a CAT(0) metric space $Y$, by Corollary 3.69 applied in the convex subspace $\min(g)$ (Paulin, *Groupes et géométries*, 2026, Section 3.6, proof of Proposition 3.70, p. 341).
+- Prove that if moreover $X$ is $\mathrm{CAT}(\kappa)$ for some $\kappa < 0$, then $Y$ is a single point (stated without proof in Paulin, *Groupes et géométries*, 2026, Section 3.6, Proposition 3.70, p. 341).
+- Find a source for the splitting of the union of all geodesic lines parallel to a geodesic line $c$ of a CAT(0) metric space as a product $Y \times \mathbb{R}$ with $Y$ CAT(0) (Paulin, *Groupes et géométries*, 2026, Corollary 3.69, p. 340, refers to Bridson and Haefliger, Chapter II.2).
+- Find a source for: if $X$ is a proper CAT(0) space and $\delta : X \to \mathbb{R}$ is a continuous convex function that does not attain its infimum, then there is a point $p \in X(\infty)$ such that every isometry $g$ of $X$ with $\delta \circ g = \delta$ fixes $p$ and leaves each horosphere centred at $p$ invariant (Fujiwara, Shioya, and Yamagata, 2004, *Algebraic & Geometric Topology* 4, Section 3.2, Lemma 3.1, p. 869, refer to Bridson and Haefliger, Chapter II.8, 8.26).
+- Prove that if $X$ is a proper CAT(0) space and $f$ is a parabolic isometry of $X$, then there exists $p \in X(\infty)$ fixed by every isometry commuting with $f$ (in particular by $f$) and leaving each horosphere centered at $p$ invariant, deduced from Lemma 3.1 applied to the displacement function $d_f$ (Fujiwara, Shioya, and Yamagata, 2004, *Algebraic & Geometric Topology* 4, Section 3.2, Proposition 3.1, pp. 869–870).
+- Prove that a parabolic isometry of a CAT(0) space may fix more than one ideal point, via the product $X = T \times \mathbb{H}^2$ and $f = \mathrm{id}_T \times g$ for a tree $T$ containing a geodesic ray (so that $T(\infty) \neq \emptyset$) and a parabolic isometry $g$ of $\mathbb{H}^2$, whose fixed ideal points form the join of $T(\infty)$ and the fixed point of $g$ (stated without proof in Fujiwara, Shioya, and Yamagata, 2004, *Algebraic & Geometric Topology* 4, Section 3.2, example after Proposition 3.1, p. 870).
+- Find a source for: if $X$ is a complete, connected, simply connected Riemannian manifold with strictly negative [sectional curvature](../../../differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/sectional-curvature-le.md) and a group $\Gamma$ acts on $X$ by isometries freely, properly, and with $\Gamma C = X$ for a compact $C$, then for every $g \in \Gamma$ the set of points where $d(x, gx)$ attains $L_g$ is nonempty, convex, and $g$-invariant.
+- Find a source for: under the same hypotheses, every $g \neq 1$ in $\Gamma$ has $L_g > 0$ and an axis $c$ with $gc(t) = c(t + L_g)$, unique up to shifting the parameter.
+- Find a source for: under the same hypotheses, every nontrivial abelian subgroup of $\Gamma$ is infinite cyclic.
 
 ## Depends on
 
 - [CAT(0) metric spaces](is-catzero.md)
 - [Distance-realising segments](../../geodesics-in-metric-spaces/is-geodesic-segment.md)
 - [Geodesic rays parametrised by arclength](../almost-geodesic-completeness/is-geodesic-ray-from.md)
+- [Sectional curvature bounded above](../../../differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/sectional-curvature-le.md)
 
 ## Proof depends on
 
 - [Local geodesics with specified speed](../../geodesics-in-metric-spaces/local-and-closed-geodesics/is-geodesic-on-with-speed.md): the local condition at a join; global minimisation here uses CAT(0) comparison.
+- [Metric convexity, uniqueness of geodesics, and CN inequality in CAT(0) spaces](../../../geometric-group-theory/cat-0-groups/cat-0-geometry-and-flat-torus/cat-0-comparison-and-metric-convexity.md)
+- [Cartan fixed-point theorem in complete CAT(0) spaces](../../../geometric-group-theory/cat-0-groups/cat-0-geometry-and-flat-torus/cartan-fixed-point-theorem-cat0.md)
 
 ## Related topics
 
@@ -71,3 +84,5 @@ Paulin’s E.72 gives a nonempty, convex, $g$-invariant set of minimisers for ea
 - Y. Wu, [*Translation Lengths of Parabolic Isometries of CAT(0) Spaces and Their Applications*](https://archive.ymsc.tsinghua.edu.cn/pacm_download/400/9484-s12220-017-9824-1.pdf), p. 376 (PDF p. 2): horizontal motion in the upper half-plane with and without a translation factor.
 - S. R. B. Poulsen, [*A gentle introduction to CAT(0) spaces*](https://arxiv.org/html/2406.09883v2), v2 of the Aarhus University project report, Proposition 4(1)–(2): uniqueness of segments and why a local geodesic is global.
 - T. Sato, [*An alternative proof of Berg and Nikolaev’s characterization of CAT(0)-spaces via quadrilateral inequality*](https://www.math.kyoto-u.ac.jp/preprint/2008/08sato.pdf), Theorem 1.1 and §2, preprint pp. 1–3 (the CAT(0) convention).
+- Frédéric Paulin, *Groupes et géométries*, Paris-Saclay / Institut Polytechnique de Paris, 2026–27 (PDF dated 10 December 2026, <https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_georiem.pdf>, PDF SHA-256 `2801df3b5edfb1e29f5f217e2403799918244b0c4c568fd0b4474eafa1635bb3`): Section 3.6, Corollary 3.69 and Proposition 3.70, pp. 340–341.
+- K. Fujiwara, T. Shioya, and S. Yamagata, "Parabolic isometries of CAT(0) spaces and CAT(0) dimensions", *Algebraic & Geometric Topology* 4 (2004), 861–892 (read in the arXiv-hosted PDF `arXiv:math/0308274`, <https://arxiv.org/pdf/math/0308274>, carrying the published AGT journal header and ISSN, PDF SHA-256 `e3c42ce005a2ef9cad6ed17dd39ff76cd73ce8eb3b12514a34a397266fa7fcc3`): Section 3.2, Lemma 3.1, Proposition 3.1, and the example on pp. 869–870.
