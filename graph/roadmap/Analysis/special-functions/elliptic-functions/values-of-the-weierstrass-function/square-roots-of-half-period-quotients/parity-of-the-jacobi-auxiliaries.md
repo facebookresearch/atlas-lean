@@ -15,6 +15,7 @@ $$
 - [When two values of $\wp$ agree](../weierstrass-p-eq-weierstrass-p-iff.md): evenness of $\wp$ gives even squares.
 - [$\wp - c$ has a double pole at each lattice point](../meromorphic-order-at-weierstrass-p-sub-o.md): each shifted Weierstrass function has a pole of order two at every lattice point.
 - [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): equality on a neighborhood propagates across the connected plane with the isolated poles removed.
+- [Continuous square roots agreeing at one point](../../../../../Topology/topological-rings-fields/topological-division-rings/continuous-square-roots-agreeing-at-one-point.md): the local sign test at $0$ comparing $H(-z)$ with $H(z)$ on a disk where $H$ is holomorphic and nonvanishing, for $H$ equal to the extension of $S(z)/z$, to $C$ or to $D$.
 
 ## Expansion
 

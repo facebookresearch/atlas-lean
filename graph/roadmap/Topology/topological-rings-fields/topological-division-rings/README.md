@@ -9,3 +9,4 @@ Multiplication by a nonzero denominator can be undone locally by inversion. The 
 ## Statements
 
 - [Continuity of division-ring operations (`IsTopologicalDivisionRing`)](continuity-of-division-ring-operations.md)
+- [Continuous square roots agreeing at one point](continuous-square-roots-agreeing-at-one-point.md)
