@@ -17,9 +17,9 @@ $$
 ## Depends on
 
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) specifies the underlying spaces of the rational representations in the supremum (Elmer–Kohls, v1, pp. 1–2).
-- [Algebraically closed field](../../../FieldTheory/extensions-and-closure/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md) is the hypothesis on the base field $k$.
+- [Algebraically closed field](../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md) is the hypothesis on the base field $k$.
 - [Characteristic of a field](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) gives the hypothesis that $k$ has characteristic $p>0$.
-- [The symmetric algebra of a semimodule](../../../LinearAlgebra/multilinear-algebra/tensor-algebras/symmetric-algebras-of-modules/symmetric-algebra.md) defines the graded ring $k[V]=\operatorname{Sym}_k(V^*)$ of polynomial functions.
+- [The symmetric algebra of a semimodule](../../../LinearAlgebra/multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/tensor-algebras/symmetric-algebras-of-modules/symmetric-algebra.md) defines the graded ring $k[V]=\operatorname{Sym}_k(V^*)$ of polynomial functions.
 - [Fixed points of an action](../../../GroupTheory/permutation-groups/group-actions/fixed-points-of-an-action.md) defines $k[V]^G$ as the fixed points of $G$ on $k[V]$ under the action $(g\cdot f)(v)=f(g^{-1}v)$ (v1, p. 1).
 
 ## Proof depends on
