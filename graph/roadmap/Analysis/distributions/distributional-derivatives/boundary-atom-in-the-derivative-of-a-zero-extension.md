@@ -9,7 +9,7 @@ where $\delta_0(\varphi)=\varphi(0)$. Thus extension by zero commutes with the f
 ## Depends on
 
 - [The full derivative of a distribution](exists-fderiv-distribution.md): the derivative acts by transferring one derivative to the test function with a minus sign.
-- [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): test on a smooth function compactly supported on the whole line; its value at zero need not vanish.
+- [Test function on an open set](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): test on a smooth function compactly supported on the whole line; its value at zero need not vanish.
 - [Delta distribution](../tempered-distributions/definitions-and-examples/delta-distribution.md): evaluation at $0$; restricted to compactly supported smooth tests, it is the point mass $\delta_0$ used here.
 
 ## Proof depends on
