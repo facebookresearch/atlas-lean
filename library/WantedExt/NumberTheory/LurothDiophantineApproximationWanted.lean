@@ -111,35 +111,6 @@ public theorem_wanted dimH_lurothWellApproximableSet_rpow_of_one_le (τ : ℝ) (
     dimH (lurothWellApproximableSet (fun q => ((q : ℝ) ^ τ)⁻¹)) =
       ENNReal.ofReal (1 / (1 + τ))
 
-/-- **Dimension bounds for Lüroth well approximable sets via denominators.** Let $\psi$ be a
-function from the natural numbers to $(0, 1]$. Let $L(\psi)$ be the set of $x \in (0, 1]$ such
-that $|x - P_n(x)/Q_n(x)| < \psi(Q_n(x))/Q_n(x)$ for infinitely many $n$, where $P_n(x)/Q_n(x)$
-is the $n$-th Lüroth convergent of $x$ and $Q_n(x)$ its Lüroth denominator. For $k \ge 0$ let
-$S_k$ be the set of numbers $d_k \prod_{j < k} d_j (d_j - 1)$, where $d_0, \ldots, d_k$ are
-integers at least $2$ (the $k$-th Lüroth denominators, indexed from $0$). For $q \ge 2$ put
-$r(q) = -\log \psi(q) / \log q$, and let
-$\lambda_\psi = \liminf_{k \to \infty} \liminf_{q \in S_k, q \to \infty} r(q)$,
-$\bar\lambda_\psi = \liminf_{k \to \infty} \limsup_{q \in S_k, q \to \infty} r(q)$,
-$\tau_\psi = \liminf_{q \to \infty} r(q)$ and $\bar\tau_\psi = \limsup_{q \to \infty} r(q)$,
-all taken in $[0, \infty]$. Then $\tau_\psi \le \lambda_\psi$, $\bar\lambda_\psi \le \bar\tau_\psi$
-and $1/(1 + \bar\lambda_\psi) \le \dim_H L(\psi) \le 1/(1 + \lambda_\psi)$, where $1/\infty = 0$.
-
-Since $S_k$ is indexed from $0$, it is the paper's $S_{k+1}$; this does not change the outer
-limit inferior.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, Theorem 8. -/
-public theorem_wanted dimH_lurothWellApproximableSet_bounds_denominators (ψ : ℕ → ℝ)
-    (hψ0 : ∀ q, 0 < ψ q) (hψ1 : ∀ q, ψ q ≤ 1) :
-    let S : ℕ → Set ℕ := fun k =>
-      {q | ∃ d : ℕ → ℕ, (∀ n, 2 ≤ d n) ∧ lurothDenominator d k = q}
-    let f : ℕ → ℝ≥0∞ := fun q => ENNReal.ofReal (-Real.log (ψ q) / Real.log q)
-    let lowerLam : ℝ≥0∞ := liminf (fun k => liminf f (atTop ⊓ Filter.principal (S k))) atTop
-    let upperLam : ℝ≥0∞ := liminf (fun k => limsup f (atTop ⊓ Filter.principal (S k))) atTop
-    lowerOrderAtInfinity ψ ≤ lowerLam ∧ upperLam ≤ upperOrderAtInfinity ψ ∧
-      (1 + upperLam)⁻¹ ≤ dimH (lurothWellApproximableSet ψ) ∧
-      dimH (lurothWellApproximableSet ψ) ≤ (1 + lowerLam)⁻¹
-
 end
 
 end MetaMathlibExt
