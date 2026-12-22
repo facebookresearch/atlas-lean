@@ -22,5 +22,5 @@ Attach Morera's theorem for a continuous function with vanishing integrals over 
 ## Sources
 
 - Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, Proposition 2.4.2 (pp. 46–47) for complex differentiability throughout every disc of convergence; Proposition 2.3.4 (p. 44) for compact convergence, including when the radius is infinite.
-- Dan Romik, *Complex Analysis Lecture Notes*, May 14, 2020, Theorem 8 (p. 17) and proof of Theorem 19 (p. 27): the Morera argument for locally uniform limits, applied to the polynomial partial sums.
-- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Theorem 8.1.1 (§8.1, p. 120); Corollary 5.2.1 (§5.2, p. 84).
+- Dan Romik, *Complex Analysis Lecture Notes*, May 14, 2020, Theorem 8 (p. 17) and proof of Theorem 19 (p. 27): the Morera argument for locally uniform limits, applied to the polynomial partial sums (not read; unverified).
+- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Theorem 8.1.1 (§8.1, p. 120); Corollary 5.2.1 (§5.2, p. 84) (not read; unverified).

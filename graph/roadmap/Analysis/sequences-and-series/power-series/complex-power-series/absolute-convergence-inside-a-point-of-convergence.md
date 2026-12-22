@@ -20,4 +20,4 @@ Attach the facts that the terms of a convergent complex series tend to $0$ and a
 - Jiří Lebl, *Basic Analysis II*, v6.3, §11.3.2, paragraph after the proof of Proposition 11.3.1 (p. 155): convergence at one point gives absolute convergence strictly closer to the centre.
 - David R. Wilkins, *Course 214*, second semester 2008, §2 (pp. 25–26) and Proposition 2.4 (pp. 26–27) for the null-term condition, geometric series and comparison; Theorem 2.9, proof (p. 32), for the bounded terms and geometric majorant.
 - Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, Proposition A.3.4 (p. 246): a convergent sequence is bounded.
-- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Proposition 7.4.5 (§7.4, pp. 111–112); Exercise 7.5.6; Corollary 7.2.6.
+- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Proposition 7.4.5 (§7.4, pp. 111–112); Exercise 7.5.6; Corollary 7.2.6 (not read; unverified).

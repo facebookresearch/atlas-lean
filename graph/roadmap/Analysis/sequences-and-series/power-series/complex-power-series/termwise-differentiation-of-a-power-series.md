@@ -30,6 +30,6 @@ Attach Cauchy's integral formula for the first derivative, applied to the sum an
 ## Sources
 
 - Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, Proposition 2.4.2 (pp. 46–47) for the termwise derivative on the disc, and Theorem 3.3.4 (pp. 74–75) for its Cauchy formula.
-- Dan Romik, *Complex Analysis Lecture Notes*, May 14, 2020, proof of Theorem 4 (p. 12) for equality of the two radii, in the translated variable $z-z_0$.
+- Dan Romik, *Complex Analysis Lecture Notes*, May 14, 2020, proof of Theorem 4 (p. 12) for equality of the two radii, in the translated variable $z-z_0$ (not read; unverified).
 - George Cain, *Complex Analysis* (1999), §§8.4–8.5 (pp. 8.8–8.10) for termwise integration against the first-derivative Cauchy kernel on an interior circle.
-- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Theorem 8.1.2 (§8.1, p. 121); Theorem 5.1.1 (§5.1, p. 81).
+- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Theorem 8.1.2 (§8.1, p. 121); Theorem 5.1.1 (§5.1, p. 81) (not read; unverified).
