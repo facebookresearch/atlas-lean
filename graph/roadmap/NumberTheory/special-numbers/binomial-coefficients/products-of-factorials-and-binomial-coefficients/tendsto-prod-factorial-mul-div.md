@@ -13,4 +13,4 @@ The divergent asymptotic expansion (4) of the source is not part of this stateme
 
 ## Sources
 
-- Bernd C. Kellner, *Asymptotic Products of Binomial and Multinomial Coefficients Revisited*, INTEGERS 24 (2024), Article A59, Theorem 1 (Kellner 2009, Theorems 12 and 13).
+- Bernd C. Kellner, *Asymptotic Products of Binomial and Multinomial Coefficients Revisited*, INTEGERS 24 (2024), Article A59, equation (2), p. 1, for the limit, and Theorem 1, equation (3), p. 2, for $F_k$ (originally Kellner 2009, Theorems 12 and 13).
