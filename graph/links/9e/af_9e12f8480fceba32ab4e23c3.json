@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/holds-2.md"}], "id": "af_9e12f8480fceba32ab4e23c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Spatiotemporal.Binary.holds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/braun-tree-arrays/min-height-le-height.md"}], "id": "af_4c3f710d923c23608e035f29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BraunTree.minHeight_le_height"}}]}

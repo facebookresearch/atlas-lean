@@ -15,7 +15,7 @@ Satisfiability of a single negated containment predicate with regular membership
 
 ## Proof depends on
 
-- [3SAT is NP-hard](../../np-completeness/satisfiability/3-satisfiability/sat3-dec-np-hard.md)
+- [3SAT is NP-hard](../../np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec-np-hard.md)
 
 ## Sources
 

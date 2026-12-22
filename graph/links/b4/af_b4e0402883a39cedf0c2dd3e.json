@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/replicable-learning/is-replicable-iff.md"}], "id": "af_b4e0402883a39cedf0c2dd3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.SeededSampleAlgorithm.isReplicable_iff"}}]}

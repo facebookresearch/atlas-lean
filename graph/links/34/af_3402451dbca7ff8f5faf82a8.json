@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/primality-and-modular-arithmetic/modular-exponentiation/modular-exponentiation-ret-is-reduced.md"}], "id": "af_3402451dbca7ff8f5faf82a8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ModularExponentiation.modularExponentiation_ret_is_reduced"}}]}

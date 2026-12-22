@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/information-flow/delimited-release.md"}], "id": "af_c2c2676b9a57d59d900e25d1", "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.DelimitedRelease"}}]}

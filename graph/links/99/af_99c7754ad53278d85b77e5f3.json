@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/hash-table-erasure-and-scan-event-bounds/erase-bucket-with-cost-cost-le.md"}], "id": "af_99c7754ad53278d85b77e5f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HashTable.eraseBucketWithCost_cost_le"}}]}

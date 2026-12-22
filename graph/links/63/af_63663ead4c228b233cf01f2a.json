@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regrets-and-cycling-in-matrix-games/duality-gap-avg-le.md"}], "id": "af_63663ead4c228b233cf01f2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MatrixGameCycling.dualityGap_avg_le"}}]}

@@ -79,8 +79,8 @@ example (z₀ : Fin 4 → EuclideanSpace ℝ (Fin 1)) : ∃ p : unitInterval,
         (Measure.pi fun _ : Fin 4 => stdGaussian (EuclideanSpace ℝ (Fin 1))) := by
   convert
     (certify_failure_probability_le (n₀ := 4) (n := 4) threshold measurable_threshold
-      1 (by norm_num) 0 (1 / 4) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      select select_is_top).1 z₀ using 1
+      1 (by norm_num) 0 (1 / 4) (by norm_num) (by norm_num)
+      select).1 z₀ using 1
   dsimp only [candidate, count]
   simp only [zero_add, one_smul]
   congr! 2
@@ -94,8 +94,8 @@ example :
             smoothedProb threshold 1 δ a ≤ smoothedProb threshold 1 δ c} ≤ 3 / 4 := by
   convert
     (certify_failure_probability_le (n₀ := 4) (n := 4) threshold measurable_threshold
-      1 (by norm_num) 0 (3 / 4) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      select select_is_top).2 using 1
+      1 (by norm_num) 0 (3 / 4) (by norm_num) (by norm_num)
+      select).2 using 1
   dsimp only [certify, lower, count, candidate]
   simp only [zero_add, one_smul, one_mul]
   congr! 2

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/compiling-imp-to-a-stack-machine/deterministic.md"}], "id": "af_278e934c8f2f26e9969c66d0", "object": [{"location": {"declaration": "Cslib.IMP.StackMachine.Step.deterministic"}}]}

@@ -16,7 +16,7 @@ Let $\gamma : [0, \infty) \to \overline{\mathbb{H}}$ be the chordal $\mathrm{SLE
 
 ## Proof depends on
 
-- [Strong Markov property of Brownian motion](../../stochastic-calculus/strong-markov-property-and-reflection-principle/strong-markov.md)
+- [Strong Markov property of Brownian motion](../../stochastic-calculus/markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/strong-markov.md)
 - [Schramm's characterization of chordal $\mathrm{SLE}_\kappa$](schramm-conformal-invariance-domain-markov-characterization.md)
 - [Rohde–Schramm theorem on existence of the chordal $\mathrm{SLE}_\kappa$ trace](rohde-schramm-existence-of-sle-trace.md)
 

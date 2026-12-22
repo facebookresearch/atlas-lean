@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/signed-riesz-parts-mutually-singular.md"}], "id": "af_cb536eb6a3e84ff8c6f7d170", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.signedRieszParts_mutuallySingular"}}]}

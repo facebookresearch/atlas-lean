@@ -20,17 +20,17 @@ positive-degree coefficients across the transition to the third row.
 
 namespace MetaMathlibExt.GeneralizedBuchstabTaylorTests
 
-variable (K : ℝ) (hK : 0 < K)
+variable (K : ℝ)
   (Ω : ℝ → ℝ) (h₁ : ∀ x ∈ Set.Ico (1 : ℝ) 2, Ω x = 1)
   (h₂ : ∀ x : ℝ, 2 ≤ x → Ω x = 1 + K * ∫ u in (2 : ℝ)..x, Ω (u - 1) / (u - 1))
   (c : ℕ → ℕ → ℝ)
   (hc : ∀ n : ℕ, 1 ≤ n → ∀ z ∈ Set.Ico (-1 : ℝ) 1,
     HasSum (fun i ↦ c n i * z ^ i) (Ω (n + (1 + z) / 2)))
 
-include hK h₁ h₂ hc
+include h₁ h₂ hc
 
 private theorem second_constant : c 2 0 = 1 + K * Real.log (3 / 2) := by
-  have h := generalized_buchstab_taylor_coeff_recursion K hK Ω h₁ h₂ c hc
+  have h := generalized_buchstab_taylor_coeff_recursion K Ω h₁ h₂ c hc
   have hlog := (Real.hasSum_pow_div_log_of_abs_lt_one (by norm_num : |(-1 / 2 : ℝ)| < 1)).neg
   have hsum : HasSum (fun i : ℕ ↦ (-1 : ℝ) ^ i / (((i : ℝ) + 1) * 2 ^ (i + 1)))
       (Real.log (3 / 2)) := by
@@ -42,7 +42,7 @@ private theorem second_constant : c 2 0 = 1 + K * Real.log (3 / 2) := by
   rw [h.2.2.1, hsum.tsum_eq]
 
 private theorem second_linear : c 2 1 = K / 3 := by
-  have h := generalized_buchstab_taylor_coeff_recursion K hK Ω h₁ h₂ c hc
+  have h := generalized_buchstab_taylor_coeff_recursion K Ω h₁ h₂ c hc
   have hgeom := (hasSum_geometric_of_abs_lt_one (by norm_num : |(-1 / 2 : ℝ)| < 1)).div_const 2
   have hsum : HasSum (fun j : ℕ ↦ (-1 : ℝ) ^ (j + 1 - 1) * ((j + 1).choose 1 : ℝ) /
       (((j : ℝ) + 1) * 2 ^ (j + 1))) (1 / 3) := by
@@ -57,10 +57,10 @@ private theorem second_linear : c 2 1 = K / 3 := by
   ring
 
 example : c 3 2 = K * (K / 3 - (1 + K * Real.log (3 / 2)) / 5) / 10 := by
-  have h := generalized_buchstab_taylor_coeff_recursion K hK Ω h₁ h₂ c hc
+  have h := generalized_buchstab_taylor_coeff_recursion K Ω h₁ h₂ c hc
   have hquad := h.2.2.2.2.2 3 (by decide) 2 (by decide)
   norm_num [Finset.sum_range_succ] at hquad
-  rw [hquad, second_constant K hK Ω h₁ h₂ c hc, second_linear K hK Ω h₁ h₂ c hc]
+  rw [hquad, second_constant K Ω h₁ h₂ c hc, second_linear K Ω h₁ h₂ c hc]
   ring
 
 end MetaMathlibExt.GeneralizedBuchstabTaylorTests

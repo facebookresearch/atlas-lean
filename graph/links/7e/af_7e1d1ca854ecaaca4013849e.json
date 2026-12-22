@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/wealth-and-income-distribution/process-law.md"}], "id": "af_7e1d1ca854ecaaca4013849e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.MarkovMultiplicativeProcessWithResetWanted.processLaw"}}]}

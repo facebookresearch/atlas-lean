@@ -17,7 +17,8 @@ In particular, if $K_0$ and $K_1$ are smoothly concordant (connected by a smooth
 
 ## Proof depends on
 
-- [Cobordism-induced maps on Lee homology and canonical generators](lee-homology-cobordism-map-on-canonical-generators.md)
+- [Filtration shift of a Lee movie](filtration-shift-of-a-lee-movie.md)
+- [Lee isomorphism for a connected knot cobordism](lee-isomorphism-for-a-connected-knot-cobordism.md)
 - [Structure theorem: s_max(K) = s_min(K) + 2 and integrality of s(K)](rasmussen-s-max-equals-s-min-plus-two.md)
 
 ## Sources

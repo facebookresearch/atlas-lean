@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/quadratic-lower-bound-for-exp-concave-functions.md"}], "id": "af_e6e0a84865d0d36badbee3b3", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.ExpConcave.quadratic_lower_bound"}}]}

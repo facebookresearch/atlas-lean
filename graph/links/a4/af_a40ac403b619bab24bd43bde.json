@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/convex-projection-eq-iff.md"}], "id": "af_a40ac403b619bab24bd43bde", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.MoreauDecomposition.convexProjection_eq_iff"}}]}

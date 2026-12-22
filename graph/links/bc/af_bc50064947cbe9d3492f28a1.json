@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjoint-strings-and-cohesion/ordinary-cohesive-adjoint-strings/flat-sharp-adj.md"}], "id": "af_bc50064947cbe9d3492f28a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Cohesive.flatSharpAdj"}}]}

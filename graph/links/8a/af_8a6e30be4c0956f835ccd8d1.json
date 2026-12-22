@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/lattices-boolean-algebras/boolean-and-heyting-algebras/implicative-structure/is-least-app.md"}], "id": "af_8a6e30be4c0956f835ccd8d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ImplicativeStructure.isLeast_app"}}]}

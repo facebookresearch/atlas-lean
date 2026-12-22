@@ -12,7 +12,7 @@ These pages cover coordinatewise rotation and contraction, convexity in logarith
 
 ## Convergence and holomorphic extension
 
-- [A power-series convergence domain is complete Reinhardt](convergence-implies-completeness.md)
+- [A power-series convergence domain is complete Reinhardt](complete-reinhardt-interior-of-absolute-convergence.md)
 - [Hartogs pseudoconvexity implies logarithmic convexity](exhaustion-implies-logarithmic-convexity.md)
 - [Logarithmic convexity gives a domain of holomorphy](logarithmic-convexity-implies-holomorphy.md)
 - [Realization of a Reinhardt domain of holomorphy by a power series](holomorphy-implies-convergence-domain.md)

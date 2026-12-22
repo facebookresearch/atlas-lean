@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-02/encode-e-of-decode-e.md"}], "id": "af_f729681af5f4e001fe16b872", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.encodeE_of_decodeE"}}]}

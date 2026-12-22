@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-kresilient-one-iff-is-pure-nash.md"}], "id": "af_20f0886437c25f3f75a87637", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.isKResilient_one_iff_isPureNash"}}]}

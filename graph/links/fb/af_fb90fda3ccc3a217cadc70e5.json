@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/harris-fkg-bk/russo-formula/rus-open-count.md"}], "id": "af_fb90fda3ccc3a217cadc70e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.rus_openCount"}}]}

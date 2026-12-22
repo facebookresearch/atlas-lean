@@ -133,14 +133,6 @@ def Classes (X Y : C) := _root_.Quotient (setoid X Y)
 def classOf (S : WithEndpoints X Y) : Classes X Y :=
   _root_.Quotient.mk _ S
 
-theorem classOf_eq_of_rel {S T : WithEndpoints X Y} (h : Rel S T) :
-    classOf S = classOf T :=
-  _root_.Quotient.sound h
-
-theorem rel_of_classOf_eq {S T : WithEndpoints X Y} (h : classOf S = classOf T) :
-    Rel S T :=
-  _root_.Quotient.exact h
-
 end WithEndpoints
 
 end ZeroMorphisms

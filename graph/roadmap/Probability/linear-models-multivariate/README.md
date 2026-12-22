@@ -34,3 +34,5 @@ Multivariate normal theory and linear models: Gaussian maximum likelihood, Cochr
 - [Gauss–Markov covariance minimality](gauss-markov-covariance-minimality.md)
 - [Row relative entropy under deterministic message refinement](gaussian-row-kl-message-refinement.md)
 - [Gauss–Markov inequality](gauss-markov-sum-sq-le.md)
+- [Alpha-optimal and reliability-optimal scalings differ for heterogeneous loadings](congeneric-alpha-optimum.md)
+- [Tilted discordance odds recover the ordering of two distinct item slopes](discordant-item-slope-order.md)

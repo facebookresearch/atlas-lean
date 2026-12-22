@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-matrices/stirling-vmatrix-pow-apply-of-le.md"}], "id": "af_8942d86273ce3d5d25a07f6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.stirlingVMatrix_pow_apply_of_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/gtr-identifiability-and-estimation/sampling-model-for-log-det-estimation-of-the-gtr/sample-law.md"}], "id": "af_117398bebe5fb2d687476125", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.GTRTwoStateSampling.sampleLaw"}}]}

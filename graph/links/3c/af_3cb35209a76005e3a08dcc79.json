@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-06/moving-front/inventory-has-deriv-at.md"}], "id": "af_3cb35209a76005e3a08dcc79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.MovingFront.inventory_hasDerivAt"}}]}

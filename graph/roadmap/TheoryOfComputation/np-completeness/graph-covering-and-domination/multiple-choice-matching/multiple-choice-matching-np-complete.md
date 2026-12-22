@@ -21,4 +21,4 @@ The proof has two independent parts: [MULTIPLE CHOICE MATCHING belongs to NP](mu
 - [MULTIPLE CHOICE MATCHING belongs to NP](multiple-choice-matching-mem-np.md)
 - [SAT reduces to MULTIPLE CHOICE MATCHING](sat-dec-poly-many-one-red-multiple-choic-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)

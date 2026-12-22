@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/sum-sibling-pattern-prob.md"}], "id": "af_d0c11d97a7d5b8e1d91b9e5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.DeNovoTransmissionFDR.sum_siblingPatternProb"}}]}

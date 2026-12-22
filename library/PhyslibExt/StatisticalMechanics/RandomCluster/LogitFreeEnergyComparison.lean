@@ -181,9 +181,6 @@ lemma fsc_deriv_softplus : deriv fsc_softplus = fsc_logistic := by
 lemma fsc_softplus_differentiable : Differentiable ℝ fsc_softplus :=
   fun t => (fsc_softplus_hasDerivAt t).differentiableAt
 
-lemma fsc_softplus_convexOn : ConvexOn ℝ univ fsc_softplus :=
-  Real.convexOn_softplus
-
 lemma fsc_softplus_pressureRightDeriv (t : ℝ) :
     pressureRightDeriv fsc_softplus t = fsc_logistic t := by
   unfold pressureRightDeriv
@@ -200,7 +197,7 @@ lemma fsc_freeEnergyData_satisfiable :
     ∃ g : ℝ → ℝ, ConvexOn ℝ univ g
       ∧ (∀ t, fsc_logistic t = pressureRightDeriv g t)
       ∧ (∀ t, fsc_logistic t = pressureLeftDeriv g t) :=
-  ⟨fsc_softplus, fsc_softplus_convexOn,
+  ⟨fsc_softplus, Real.convexOn_softplus,
     fun t => (fsc_softplus_pressureRightDeriv t).symm,
     fun t => (fsc_softplus_pressureLeftDeriv t).symm⟩
 

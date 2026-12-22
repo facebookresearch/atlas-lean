@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-03/complex-box-point-mem-cells-prepartition.md"}], "id": "af_c488aa566741bc904bbe584c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.complexBoxPoint_mem_cellsPrepartition_iUnion_iff"}}]}

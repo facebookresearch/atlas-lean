@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/root-height-bound/abs-log-height-root-le-coeff.md"}], "id": "af_2c1e8decfee8a2431d0d9a6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicCurve.absLogHeight₁_root_le_coeff"}}]}
