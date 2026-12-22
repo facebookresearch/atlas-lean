@@ -20,7 +20,7 @@ $$
 
 ## Depends on
 
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md) implements the relations $x_{i,j}-1=0$ for the boundary edges, so all edge values in a point of this algebra are $1$ (Beyer–Muller, v1, p. 8).
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md) implements the relations $x_{i,j}-1=0$ for the boundary edges, so all edge values in a point of this algebra are $1$ (Beyer–Muller, v1, p. 8).
 - [Multivariate polynomials over a commutative semiring](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md) gives the polynomial ring over $\mathbb Z$ in the generators $x_{i,j}$.
 - [Field](../../../Algebra/rings-and-fields/field.md) is the target of the points, and [Characteristic of a field](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) gives the condition $\operatorname{char}(k)=2$.
 - [Cluster variables of a seed pattern](../seed-mutation-and-the-laurent-phenomenon/cluster-variables.md) are realized here by the internal diagonals, with clusters indexed by triangulations, as recalled from Fomin–Zelevinsky in Theorem 3.1 (v1, p. 8).
