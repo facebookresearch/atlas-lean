@@ -108,7 +108,7 @@ $\Psi$ = `sutherlandCyclicFour`.
 Source: Andrew Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2017, Lecture 21,
 Example 21.8, p. 3 and Remark 21.10, p. 6,
 <https://math.mit.edu/classes/18.783/2017/LectureNotes21.pdf#page=6>. The level-two cubic
-and the square-level nonprimitivity are stated there; the level-four factors are derived. -/
+and the square-level nonprimitivity are stated there; the factors are derived. -/
 public theorem cyclic_four_modular_diagonal {K : Type*} [Field K] [IsAlgClosed K] :
     (∀ T : ZMod 4 × ZMod 4, T ≠ 0 → 2 • T = 0 →
       ∃ P Q : ZMod 4 × ZMod 4, 2 • P = T ∧ 2 • Q = T ∧ Q ≠ P ∧ Q ≠ -P ∧
