@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/sir-epidemics-on-configuration-model-graphs/sir-rate-matrix.md"}], "id": "af_3c85ec967ab1763b78fcf995", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.Epidemiology.ConfigurationModelSIRWanted.sirRateMatrix"}}]}

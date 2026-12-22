@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/approximate-differential-privacy/is-approx-dp-bind.md"}], "id": "af_576f1414641e465501c4a855", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.DifferentialPrivacy.isApproxDP_bind"}}]}

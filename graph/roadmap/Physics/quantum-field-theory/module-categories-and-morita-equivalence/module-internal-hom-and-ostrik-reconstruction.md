@@ -2,7 +2,7 @@
 
 Every finite semisimple module category $\mathcal{M}$ over a fusion category $\mathcal{C}$ admits an internal Hom functor $\underline{\mathrm{Hom}} : \mathcal{M}^{\mathrm{op}} \times \mathcal{M} \to \mathcal{C}$, and every indecomposable $\mathcal{M}$ is equivalent to the category of right modules over a separable algebra $A = \underline{\mathrm{Hom}}(M, M)$ in $\mathcal{C}$.
 
-Let $\mathbb{F}$ be an algebraically closed field of characteristic $0$, let $\mathcal{C}$ be a [fusion category over $\mathbb{F}$](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md), and let $\mathcal{M}$ be a finite semisimple left [$\mathcal{C}$-module category](module-category-over-a-fusion-category.md).
+Let $\mathbb{F}$ be an algebraically closed field of characteristic $0$, let $\mathcal{C}$ be a [fusion category over $\mathbb{F}$](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md), and let $\mathcal{M}$ be a finite semisimple left [$\mathcal{C}$-module category](module-category-over-a-fusion-category.md).
 
 **Theorem (Internal Hom and Ostrik's reconstruction theorem).**
 
@@ -23,12 +23,12 @@ is an equivalence of left $\mathcal{C}$-module categories from $\mathcal{M}$ to 
 
 ## Depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 - [Semisimple module category over a fusion category](module-category-over-a-fusion-category.md)
 
 ## Proof depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 - [Semisimple module category over a fusion category](module-category-over-a-fusion-category.md)
 
 ## Sources

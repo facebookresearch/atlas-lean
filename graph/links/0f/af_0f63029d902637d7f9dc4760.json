@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/coefficient/coefficient-pullback.md"}], "id": "af_0f63029d902637d7f9dc4760", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KaehlerDifferential.coefficientPullback"}}]}

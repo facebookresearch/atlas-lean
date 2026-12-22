@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/iterated-log/lt-iterate-pow-iterated-log.md"}], "id": "af_4df10e315273dbfb6972f876", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.lt_iterate_pow_iteratedLog"}}]}

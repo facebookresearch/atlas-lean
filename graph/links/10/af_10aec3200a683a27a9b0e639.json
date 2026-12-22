@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/bounded-symbolic-execution-for-imp/path.md"}], "id": "af_10aec3200a683a27a9b0e639", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.Symbolic.Path"}}]}

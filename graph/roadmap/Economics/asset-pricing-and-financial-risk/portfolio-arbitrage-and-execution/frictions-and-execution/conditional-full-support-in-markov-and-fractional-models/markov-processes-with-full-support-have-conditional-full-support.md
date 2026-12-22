@@ -1,11 +1,11 @@
 # Markov processes with full support have conditional full support
 
-Let $(S_t)_{t \in [0, T]}$ be a continuous adapted $\mathbb R^d_{++}$-valued process on a filtered probability space satisfying the standing assumptions of the page on [conditional full support](../consistent-price-systems-and-face-lifting/conditional-full-support.md). Suppose there are probability measures $P_x$ on $C^+_x[0, T]$, $x \in \mathbb R^d_{++}$, each with full support $C^+_x[0, T]$, such that $x \mapsto P_x(B)$ is measurable for every Borel set $B$ and, for every $v \in [0, T)$, a [regular conditional distribution](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md) of the path $(S_{v + s})_{s \in [0, T - v]}$ given $\mathcal F_v$ is $\omega \mapsto P_{S_v(\omega)} \circ r_v^{-1}$, where $r_v$ restricts a path on $[0, T]$ to $[0, T - v]$. This holds for a time-homogeneous Markov process with continuous paths whose laws $P_x$ started at $x$ have full support. Then $S$ has conditional full support.
+Let $(S_t)_{t \in [0, T]}$ be a continuous adapted $\mathbb R^d_{++}$-valued process on a filtered probability space satisfying the standing assumptions of the page on [conditional full support](../consistent-price-systems-and-face-lifting/conditional-full-support.md). Suppose there are probability measures $P_x$ on $C^+_x[0, T]$, $x \in \mathbb R^d_{++}$, each with full support $C^+_x[0, T]$, such that $x \mapsto P_x(B)$ is measurable for every Borel set $B$ and, for every $v \in [0, T)$, a [regular conditional distribution](../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md) of the path $(S_{v + s})_{s \in [0, T - v]}$ given $\mathcal F_v$ is $\omega \mapsto P_{S_v(\omega)} \circ r_v^{-1}$, where $r_v$ restricts a path on $[0, T]$ to $[0, T - v]$. This holds for a time-homogeneous Markov process with continuous paths whose laws $P_x$ started at $x$ have full support. Then $S$ has conditional full support.
 
 ## Depends on
 
 - [Conditional full support and consistent price systems](../consistent-price-systems-and-face-lifting/conditional-full-support.md)
-- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 
 ## Proof depends on
 

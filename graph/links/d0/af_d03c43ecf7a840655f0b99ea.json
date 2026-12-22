@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/fderiv-comp-vadd-eq-inner-grad.md"}], "id": "af_d03c43ecf7a840655f0b99ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.fderiv_comp_vadd_eq_inner_grad"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/has-greedy-cut-property.md"}], "id": "af_1ed47cda28b30dc7ed4bf965", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Kruskal.HasGreedyCutProperty"}}]}

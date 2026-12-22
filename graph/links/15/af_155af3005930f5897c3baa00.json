@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/shor-per-outcome-probability-bound.md"}], "id": "af_155af3005930f5897c3baa00", "object": [{"location": {"declaration": "Cslib.Shor.exists_le_outcomeProb_of_two_mul_abs_le"}}]}

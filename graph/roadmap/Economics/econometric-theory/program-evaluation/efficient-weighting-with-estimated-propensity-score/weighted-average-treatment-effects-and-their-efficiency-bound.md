@@ -16,7 +16,7 @@ This page states parts (i) and (ii) of the source's Theorem 3. The source's vari
 
 ## Proof depends on
 
-- [Hahn's variance formula](../../../../Probability/causal-inference/hahn-variance/variance-aipw-score.md)
+- [Hahn's variance formula](../../../../Probability/causal-inference/augmented-inverse-probability-weighting/hahn-variance/variance-aipw-score.md)
 - [Multivariate central limit theorem](../../../../Probability/central-limit-theorems/multivariate-central-limit-theorem/tendsto-in-distribution-inv-sqrt-smul-su.md)
 
 ## Sources

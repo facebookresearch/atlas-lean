@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/total-search-problems/fnphard.md"}], "id": "af_c1c76d31d90ef33ee5f1592d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SearchProblemsWanted.FNPHard"}}]}

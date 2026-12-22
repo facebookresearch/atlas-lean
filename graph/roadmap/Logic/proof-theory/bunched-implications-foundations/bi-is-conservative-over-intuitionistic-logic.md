@@ -21,7 +21,7 @@ None.
 
 ## Expansion
 
-Missing prerequisite of the statement: intuitionistic propositional logic with a primitive truth constant $\top$. The existing page [natural deduction for intuitionistic propositional logic](../../propositional-logic/intuitionistic-propositional-logic/natural-deduction-for-intuitionistic-propositional-logic.md) has no truth constant, so it does not state the right-hand side as O'Hearn and Pym do.
+Missing prerequisite of the statement: intuitionistic propositional logic with a primitive truth constant $\top$. The existing page [natural deduction for intuitionistic propositional logic](../../propositional-logic/intuitionistic-many-valued-and-substructural-logics/intuitionistic-propositional-logic/natural-deduction-for-intuitionistic-propositional-logic.md) has no truth constant, so it does not state the right-hand side as O'Hearn and Pym do.
 
 Missing prerequisites of a proof page, for future pages:
 

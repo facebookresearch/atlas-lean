@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/bernoulli-numbers/bernoulli-sign-growth/tendsto-abs-bernoulli-even.md"}], "id": "af_71fec421dee4630ef90fbf02", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.tendsto_abs_bernoulli_even"}}]}

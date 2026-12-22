@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/brauer-coefficients/invariant-corestriction.md"}], "id": "af_cd483f522ca1b8546a3b1dd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.BrauerCoefficients.invariantCorestriction"}}]}

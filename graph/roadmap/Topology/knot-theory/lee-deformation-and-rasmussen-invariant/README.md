@@ -1,0 +1,28 @@
+# Lee deformation and Rasmussen's s-invariant
+
+Lee's filtered deformation $A_{\mathrm{Lee}} = \mathbb{Q}[X]/(X^2 - 1)$, the Lee spectral sequence and canonical orientation generators $\mathfrak{s}_o$, Rasmussen's $s_{\min}$, $s_{\max}$, and $s(K)$ invariants, filtered cobordism behavior, mirror symmetry, connected-sum additivity, positive-diagram formulas, and crossing-change bounds. Builds on [Khovanov homology](../khovanov-homology/README.md) and [Bar-Natan cobordisms and functoriality](../bar-natan-cobordisms/README.md).
+
+- [Lee's filtered Frobenius algebra deformation](lee-filtered-frobenius-algebra.md)
+- [Lee's filtered cochain complex and filtered homotopy invariance](lee-filtered-chain-complex.md)
+- [Lee spectral sequence from Khovanov homology to Lee homology](lee-spectral-sequence.md)
+- [Lee canonical orientation generators](lee-canonical-orientation-generators.md)
+- [Lee's theorem on the dimension and canonical basis of Lee homology](lee-homology-dimension-and-basis-theorem.md)
+- [Rasmussen invariants s_min, s_max, and s(K)](rasmussen-s-min-s-max-and-s-invariant.md)
+- [Structure theorem: s_max(K) = s_min(K) + 2 and integrality of s(K)](rasmussen-s-max-equals-s-min-plus-two.md)
+- [The Lee map of a movie](lee-map-of-a-movie.md)
+- [Labels of parallel arcs in a Lee state](parallel-arcs-in-a-lee-state.md)
+- [Reidemeister moves on canonical Lee classes](reidemeister-moves-on-lee-classes.md)
+- [Birth of a circle on canonical Lee classes](birth-of-a-lee-circle.md)
+- [Death of a circle on canonical Lee classes](death-of-a-lee-circle.md)
+- [Orientation test for a Lee saddle](orientation-test-for-a-lee-saddle.md)
+- [Filtration shift of a Lee movie](filtration-shift-of-a-lee-movie.md)
+- [Independence of the Lee movie map up to sign](lee-movie-independence-up-to-sign.md)
+- [Extensions of orientations in Lee movies](extensions-of-orientations-in-lee-movies.md)
+- [Lee generators when each surface component meets the input](incoming-boundary-and-lee-generators.md)
+- [Lee isomorphism for a connected knot cobordism](lee-isomorphism-for-a-connected-knot-cobordism.md)
+- [Filtered Lee sequence for a connected sum](filtered-lee-sequence-for-a-connected-sum.md)
+- [Cobordism inequality for Rasmussen's s-invariant](rasmussen-s-invariant-cobordism-inequality.md)
+- [Mirror symmetry of Rasmussen's s-invariant](rasmussen-s-invariant-mirror-symmetry.md)
+- [Additivity of Rasmussen's s-invariant under connected sum](rasmussen-s-invariant-connected-sum-additivity.md)
+- [Rasmussen's s-invariant for positive knot diagrams](rasmussen-s-invariant-positive-diagrams.md)
+- [Crossing-change inequality for Rasmussen's s-invariant](rasmussen-s-invariant-crossing-change-bound.md)

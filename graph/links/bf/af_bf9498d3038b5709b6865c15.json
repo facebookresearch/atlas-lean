@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/factorization/norm-right-smul-cfc-sq.md"}], "id": "af_bf9498d3038b5709b6865c15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.norm_right_smul_cfc_sq"}}]}

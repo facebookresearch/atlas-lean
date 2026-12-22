@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/sweep-line-segment-intersection-detection/exists-leftmost-mem-inter.md"}], "id": "af_90db60d8e84aafc637fa2f84", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.exists_leftmost_mem_inter"}}]}

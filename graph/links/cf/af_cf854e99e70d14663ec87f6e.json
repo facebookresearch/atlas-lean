@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/weighted-interval-scheduling/wis-pred.md"}], "id": "af_cf854e99e70d14663ec87f6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.WeightedIntervalScheduling.wisPred"}}]}

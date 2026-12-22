@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/geometric-vec-ne-zero.md"}], "id": "af_376fed6a9db84d86b800a0b9", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpShiftOperatorSpectrum.geometricVec_ne_zero"}}]}
