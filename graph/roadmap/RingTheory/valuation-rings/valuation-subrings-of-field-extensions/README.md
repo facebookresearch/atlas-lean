@@ -27,3 +27,6 @@ Valuation subrings under field extensions and isomorphisms: Galois conjugacy, va
 - [Adjoin Maximality](is-maximal-of-lies-over-adjoin-of-forall.md)
 
 For the order-reversing correspondence between prime ideals and overrings, see [Rank of a Krull valuation and correspondence with convex subgroups](../../../AlgebraicGeometry/nonarchimedean-geometry/valuations-and-milnor-k-theory/krull-valuation-rank-and-convex-subgroups.md).
+- [Extension of a valuation up to equivalence](extension-of-a-valuation-up-to-equivalence/README.md)
+- [Extending a valuation across localization away from its support](extending-a-valuation-across-localization-away-f/README.md)
+- [A nonzero valuation power from a unit's minimal polynomial in a finite field extension](a-nonzero-valuation-power-from-a-unit-s-minimal/README.md)

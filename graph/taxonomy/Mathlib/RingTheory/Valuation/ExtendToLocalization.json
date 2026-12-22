@@ -1,1 +1,1 @@
-{"module": "Mathlib/RingTheory/Valuation/ExtendToLocalization", "title": "Extension of valuations", "to": "RingTheory/valuation-rings"}
+{"module": "Mathlib/RingTheory/Valuation/ExtendToLocalization", "title": "Extending a valuation across localization away from its support", "to": "RingTheory/valuation-rings/valuation-subrings-of-field-extensions"}
