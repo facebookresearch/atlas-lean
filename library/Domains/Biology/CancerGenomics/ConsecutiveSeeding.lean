@@ -557,7 +557,7 @@ theorem measureReal_cloneSize (h : IsClonalSeeding P lam b d T X) (hlam : 0 < la
     exact measureReal_le_one
   have hnb1 : ∀ m, |nb m| ≤ 1 := fun m ↦ by
     rw [abs_of_nonneg (hnb0 m)]
-    exact le_hasSum (hasSum_negBinomialPMF hk hq hq1) m fun j _ ↦ hnb0 j
+    exact le_hasSum (hasSum_negBinomialPMF hq hq1) m fun j _ ↦ hnb0 j
   have hsum : ∀ c : ℕ → ℝ, (∀ m, |c m| ≤ 1) → ∀ x : ℝ, |x| < 1 →
       Summable fun m ↦ c m * x ^ m := fun c hc x hx ↦
     Summable.of_norm_bounded (g := fun m ↦ |x| ^ m)

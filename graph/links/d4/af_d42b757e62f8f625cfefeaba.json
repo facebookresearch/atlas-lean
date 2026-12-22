@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/weighted-multiway-cuts/fiber-weight-nonneg.md"}], "id": "af_d42b757e62f8f625cfefeaba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeightedMultiwayCut.fiberWeight_nonneg"}}]}

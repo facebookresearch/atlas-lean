@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/mutant-prob.md"}], "id": "af_c96d4272774eabba7aabe2bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CloneSizeIndexed.mutantProb"}}]}

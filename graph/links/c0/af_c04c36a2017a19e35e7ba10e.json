@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/clause-vote/half.md"}], "id": "af_c04c36a2017a19e35e7ba10e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.MaxSAT.ClauseVote.half"}}]}

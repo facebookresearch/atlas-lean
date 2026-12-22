@@ -29,10 +29,13 @@ open GenContFract (of)
 
 namespace BoundedPartialQuotients
 
-private theorem dens_monotone (x : ℝ) : Monotone (of x).dens :=
+/-- The convergent denominators of the continued fraction of a real number form a monotone
+sequence. -/
+public theorem dens_monotone (x : ℝ) : Monotone (of x).dens :=
   monotone_nat_of_le_succ fun _ ↦ of_den_mono
 
-private theorem den_pos (x : ℝ) (n : ℕ) : 0 < (of x).dens n :=
+/-- Every convergent denominator of the continued fraction of a real number is positive. -/
+public theorem den_pos (x : ℝ) (n : ℕ) : 0 < (of x).dens n :=
   calc
     0 < (of x).dens 0 := by simp
     _ ≤ (of x).dens n := dens_monotone x (Nat.zero_le n)
@@ -53,9 +56,12 @@ private theorem exists_int_cross {x : ℝ} (hinf : ∀ i, ¬(of x).TerminatedAt 
     dsimp
     ring
 
-/-- The determinant with the next convergent shows that even an unreduced representation
-of a convergent has denominator at least the continuant denominator. -/
-private theorem den_le_of_convs_eq {x : ℝ} (hinf : ∀ i, ¬(of x).TerminatedAt i) {n : ℕ}
+/-- If the continued fraction of `x` does not terminate and its `n`-th convergent equals `p / q`
+for integers `p` and `q` with `q > 0`, then the `n`-th convergent denominator is at most `q`.
+
+The determinant with the next convergent shows that even an unreduced representation of a
+convergent has denominator at least the continuant denominator. -/
+public theorem den_le_of_convs_eq {x : ℝ} (hinf : ∀ i, ¬(of x).TerminatedAt i) {n : ℕ}
     {p q : ℤ} (hq : 0 < (q : ℝ)) (heq : (of x).convs n = (p : ℝ) / q) :
     (of x).dens n ≤ q := by
   let g := of x
@@ -76,9 +82,13 @@ private theorem den_le_of_convs_eq {x : ℝ} (hinf : ∀ i, ¬(of x).TerminatedA
   rw [← habs]
   simpa using mul_le_mul_of_nonneg_right hz₁ (den_pos x n).le
 
-/-- The next complete quotient is strictly below its integer part plus one. The preceding
-denominator contributes at most one more copy of the current denominator. -/
-private theorem convergent_lower_bound {x A : ℝ} {n : ℕ} (hinf : ¬(of x).TerminatedAt n)
+/-- If the continued fraction of `x` does not terminate at index `n` and its partial denominator
+`(of x).partDens.get? n` is at most `A`, then `x` differs from its `n`-th convergent `pₙ / qₙ`
+by more than `1 / ((A + 2) qₙ ^ 2)`.
+
+The next complete quotient is strictly below its integer part plus one. The preceding denominator
+contributes at most one more copy of the current denominator. -/
+public theorem convergent_lower_bound {x A : ℝ} {n : ℕ} (hinf : ¬(of x).TerminatedAt n)
     (ha : ∀ b : ℝ, (of x).partDens.get? n = some b → b ≤ A) :
     1 / ((A + 2) * (of x).dens n ^ 2) < |x - (of x).convs n| := by
   obtain ⟨next, hnext⟩ := Option.ne_none_iff_exists'.mp
@@ -110,26 +120,27 @@ end BoundedPartialQuotients
 
 open BoundedPartialQuotients
 
-set_option linter.unusedVariables false in
 /-- **Lower bound for $|x - p/q|$ from bounded partial quotients.** Let $x$ be an irrational real
 number with continued fraction expansion $[a_0; a_1, a_2, \dots]$, where $a_0 = \lfloor x \rfloor$,
-and with convergents $p_k / q_k$. Let $M \ge 1$ and $N \ge 0$ be integers with
-$q_N \le M < q_{N+1}$, and let $a$ be a real number with $a \ge a_j$ for every $0 \le j \le N + 1$.
-Then
+and with convergents $p_k / q_k$. Let $M$ and $N$ be natural numbers with $M < q_{N+1}$, and let
+$a$ be a real number with $a \ge a_j$ for every $1 \le j \le N + 1$. Then
 
 $$\left|x - \frac{p}{q}\right| > \frac{1}{(a + 2) q^2}$$
 
 for all integers $p$ and $q$ with $0 < q < M$.
 
 The source takes $a$ to be the maximum of $a_0, \dots, a_{N+1}$; since the bound weakens as $a$
-grows, the two forms are equivalent.
+grows, and $a_0$ does not enter the convergent lower bound, any upper bound on $a_1, \dots, a_{N+1}$
+suffices.
 
 Source: Karen J. Sacanamboy, Eric F. Bravo, and Jhon J. Bravo, *Perrin Squares
 Which Are Again Perrin*, INTEGERS 25 (2025), Article A70, Lemma 3
-(`integers-2025-A70-lem-3`). -/
+(`integers-2025-A70-lem-3`).
+The source assumes $q_N \le M$ and $a_0 \le a$; the version without those two hypotheses is derived
+here. -/
 public theorem one_div_partialQuotient_bound_lt_abs_sub {x : ℝ} (hx : Irrational x)
-    {M N : ℕ} (hNM : (GenContFract.of x).dens N ≤ M)
-    (hMN : (M : ℝ) < (GenContFract.of x).dens (N + 1)) {aM : ℝ} (ha0 : (⌊x⌋ : ℝ) ≤ aM)
+    {M N : ℕ}
+    (hMN : (M : ℝ) < (GenContFract.of x).dens (N + 1)) {aM : ℝ}
     (ha : ∀ j ≤ N, ∀ b : ℝ, (GenContFract.of x).partDens.get? j = some b → b ≤ aM)
     {p q : ℤ} (hq : 0 < q) (hqM : q < M) :
     1 / ((aM + 2) * (q : ℝ) ^ 2) < |x - p / q| := by

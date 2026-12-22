@@ -41,12 +41,12 @@ $$
 - [Alon–Roichman bound for words without a singleton](alon-roichman-no-singleton-word-bound.md)
 - [Alon–Roichman singleton-assignment bound](alon-roichman-singleton-assignment-bound.md)
 - [Identity probability for a random free word](alon-roichman-free-word-identity-bound.md)
-- [Multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md)
+- [Multigraph](../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogeny-volcanoes/multigraph.md)
 
 ## Expansion
 
-- Define the Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) $X(G;x_1,\ldots,x_k)$ of a finite group $G$ with respect to a list $x_1,\ldots,x_k$ of elements of $G$: its vertex set is $G$, and the multiplicity $m(g,h)$ is the number of pairs $(i,\varepsilon)$ with $1\le i\le k$, $\varepsilon\in\{1,-1\}$ and $h=gx_i^{\varepsilon}$, so that every vertex has degree $2k$ (used without proof in Alon and Roichman, 1994, Section 2.1).
-- Define the random walk on a finite [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) with multiplicity function $m$ in which every vertex $v$ has positive degree $d(v)=\sum_w m(v,w)$: a sequence of vertices $v_0,v_1,\ldots$ in which, given $v_0,\ldots,v_j$, the vertex $v_{j+1}$ is $w$ with probability $m(v_j,w)/d(v_j)$; a walk $v_0,\ldots,v_\ell$ of length $\ell$ is closed when $v_\ell=v_0$ (used without proof in Alon and Roichman, 1994, Section 2.1).
+- Define the Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogeny-volcanoes/multigraph.md) $X(G;x_1,\ldots,x_k)$ of a finite group $G$ with respect to a list $x_1,\ldots,x_k$ of elements of $G$: its vertex set is $G$, and the multiplicity $m(g,h)$ is the number of pairs $(i,\varepsilon)$ with $1\le i\le k$, $\varepsilon\in\{1,-1\}$ and $h=gx_i^{\varepsilon}$, so that every vertex has degree $2k$ (used without proof in Alon and Roichman, 1994, Section 2.1).
+- Define the random walk on a finite [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogeny-volcanoes/multigraph.md) with multiplicity function $m$ in which every vertex $v$ has positive degree $d(v)=\sum_w m(v,w)$: a sequence of vertices $v_0,v_1,\ldots$ in which, given $v_0,\ldots,v_j$, the vertex $v_{j+1}$ is $w$ with probability $m(v_j,w)/d(v_j)$; a walk $v_0,\ldots,v_\ell$ of length $\ell$ is closed when $v_\ell=v_0$ (used without proof in Alon and Roichman, 1994, Section 2.1).
 
 ## Sources
 

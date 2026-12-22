@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/basis-approximation/proj-eq-sum-rank-one.md"}], "id": "af_4e2ade6cf7203f42d8219080", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HilbertBasis.proj_eq_sum_rankOne"}}]}

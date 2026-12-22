@@ -14,5 +14,5 @@ Periodic Schrödinger operators and quasiperiodic cell spectra, one-dimensional 
 
 ## Related topics
 
-- [Bravais lattices](../../../../Geometry/discrete-geometry/part-02/bravais-lattices-and-lattice-relabeling/bravais-lattice.md)
+- [Bravais lattices](../../../../Geometry/discrete-geometry/lattices-and-point-patterns/crystallography/bravais-lattices-and-lattice-relabeling/bravais-lattice.md)
 - [First Brillouin zone](../../../../Geometry/discrete-geometry/part-02/reciprocal-lattices-and-brillouin-zones/first-brillouin-zone.md)

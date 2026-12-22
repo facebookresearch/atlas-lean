@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/exists-reflected-first-step.md"}], "id": "af_a60d681a7b34512f20fc7999", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.exists_reflectedFirstStep"}}]}

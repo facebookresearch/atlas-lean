@@ -26,17 +26,17 @@ turns the rising factorial into a signed falling factorial.
 
 namespace MetaMathlibExt
 
-set_option linter.unusedVariables false in
-/-- **Binomial coefficients $\binom{n+k}{k}$ modulo an odd prime.** Let $l$ be an odd prime, $k$
-an integer with $1 \le k < l$, $n$ a natural number, and $r$ the remainder of $n$ modulo $l$. If
+/-- **Binomial coefficients $\binom{n+k}{k}$ modulo a prime.** Let $l$ be a prime, $k$ a
+natural number with $k < l$, $n$ a natural number, and $r$ the remainder of $n$ modulo $l$. If
 $r \le l - k - 1$, then $\binom{n+k}{k} \equiv (-1)^r \binom{l-k-1}{r} \pmod l$; otherwise
 $\binom{n+k}{k} \equiv 0 \pmod l$.
 
 Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
 Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Lemma 1 (`integers-2024-A39-lem-1`). -/
-public theorem choose_add_modEq_prime (l : ℕ) (hl : l.Prime) (hodd : Odd l) (k : ℕ)
-    (hk : 1 ≤ k) (hkl : k < l) (n : ℕ) :
+Article A39, Lemma 1 (`integers-2024-A39-lem-1`), stated there for an odd prime $l$ and
+$1 \le k < l$; the cases $l = 2$ and $k = 0$ are derived here. -/
+public theorem choose_add_modEq_prime (l : ℕ) (hl : l.Prime) (k : ℕ)
+    (hkl : k < l) (n : ℕ) :
     ((n + k).choose k : ℤ) ≡
       (if n % l ≤ l - k - 1 then (-1 : ℤ) ^ (n % l) * ((l - k - 1).choose (n % l) : ℤ)
         else 0) [ZMOD l] := by

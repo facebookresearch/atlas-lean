@@ -132,7 +132,7 @@ example : kappa 0 2 = 0 := by decide +kernel
 
 example : kappa 4 7 = 0 := kappa_eq_zero_of_lt (by norm_num)
 example : kappa 4 12 = 0 := kappa_eq_zero_of_le (by norm_num)
-example : 0 < kappa 5 12 := kappa_pos (by norm_num) (by norm_num) (by norm_num)
+example : 0 < kappa 5 12 := kappa_pos (by norm_num) (by norm_num)
 example : 0 ≤ kappa 7 3 := kappa_nonneg 7 3
 
 /-! ### The central binomial series and the Harer–Zagier series -/

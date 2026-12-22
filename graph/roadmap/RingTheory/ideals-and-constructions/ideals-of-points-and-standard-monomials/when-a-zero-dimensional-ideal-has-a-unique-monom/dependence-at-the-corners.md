@@ -13,7 +13,7 @@ is linearly dependent over $F$. The inequalities are coordinatewise, so the test
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
 

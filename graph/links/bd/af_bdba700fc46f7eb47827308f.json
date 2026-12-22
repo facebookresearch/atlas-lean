@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/class-set-hecke/finite-adele-quad-subring.md"}], "id": "af_bdba700fc46f7eb47827308f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionAlgebra.finiteAdeleQuadSubring"}}]}

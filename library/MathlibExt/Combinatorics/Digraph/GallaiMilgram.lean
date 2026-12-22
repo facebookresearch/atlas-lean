@@ -197,7 +197,7 @@ partition of the vertices into directed paths with a choice of one vertex on eac
 no arc of $D$ joins two distinct chosen vertices in either direction.
 
 Source: Reinhard Diestel, *Graph Theory*, 6th ed., Theorem 2.5.1 (Gallai–Milgram), p. 55
-([Chapter 2](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch2.pdf)). -/
+(Chapter 2) (not read; unverified). -/
 theorem exists_pathCover_independent_representatives (D : Digraph V) [Finite V] :
     ∃ P : Finset (Finset V), IsPathCover D P ∧ ∃ f : P → V,
       (∀ p, f p ∈ p.val) ∧ D.toSimpleGraphInclusive.IsIndepSet (Set.range f) := by
@@ -253,7 +253,7 @@ number of vertex-disjoint directed paths covering its vertices is at most the in
 of the simple graph obtained by forgetting arc directions and loops.
 
 Source: Reinhard Diestel, *Graph Theory*, 6th ed., Theorem 2.5.1, p. 55 (cardinality consequence)
-([Chapter 2](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch2.pdf)). -/
+(Chapter 2) (not read; unverified). -/
 theorem minPathCoverSize_le_indepNum (D : Digraph V) [Fintype V] :
     minPathCoverSize D ≤ D.toSimpleGraphInclusive.indepNum := by
   classical

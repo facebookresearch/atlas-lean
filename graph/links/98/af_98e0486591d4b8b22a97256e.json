@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/strong-data-processing-and-dobrushin-s-coefficie/dobrushin-coeff.md"}], "id": "af_98e0486591d4b8b22a97256e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.DobrushinContraction.dobrushinCoeff"}}]}

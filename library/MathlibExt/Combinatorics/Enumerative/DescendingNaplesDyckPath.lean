@@ -621,18 +621,17 @@ public noncomputable def decreasingParkingPreferenceEquivPath {n : ℕ} (j : Fin
   (classicalParkingPathEquiv (Nat.one_le_of_lt j.isLt)).subtypeEquiv fun f =>
     (classicalParkingPath_column_iff f j).symm
 
-set_option linter.unusedVariables false in
 open descendingNaplesCount_eq_card_kDyckPath in
 /-- **Descending $k$-Naples parking functions and $k$-Dyck paths.** For all natural numbers
-$n \ge 1$ and $k \ge 1$, the number of weakly decreasing $k$-Naples parking functions of length
+$n \ge 1$ and $k$, the number of weakly decreasing $k$-Naples parking functions of length
 $n$ equals the number of $k$-Dyck paths of length $n$: sequences of $2n$ Up and Down steps that
 end at height $0$, never go below height $-k$, and end with a Down step.
 
 Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
 *Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Proposition 2 (citing Christensen et al., Theorem 1.3). -/
-public theorem descendingNaplesCount_eq_card_kDyckPath {n k : ℕ} (hn : 1 ≤ n)
-    (hk : 1 ≤ k) :
+Article A44, Proposition 2 (citing Christensen et al., Theorem 1.3).
+The source states it for $k \ge 1$; the case $k = 0$ is derived here. -/
+public theorem descendingNaplesCount_eq_card_kDyckPath {n k : ℕ} (hn : 1 ≤ n) :
     descendingNaplesCount n k = (Finset.univ.filter (IsKDyckPath n k)).card := by
   exact card_kDyckPath hn
 
@@ -886,7 +885,7 @@ public theorem descendingNaplesCount_eq_choose {n k : ℕ} (hn : 1 ≤ n) (hk : 
         ((k : ℚ) + 1) / n * Nat.choose (2 * n) (n + k + 1)
  := by
   have hcount := card_kDyckPath_add_choose (n := n) (k := k) hn
-  rw [← descendingNaplesCount_eq_card_kDyckPath hn hk] at hcount
+  rw [← descendingNaplesCount_eq_card_kDyckPath hn] at hcount
   refine ⟨by omega, ?_⟩
   have hprev := card_kDyckPath_add_choose (n := n) (k := k - 1) hn
   rw [← card_kDyckPath hn, show n + (k - 1) + 1 = n + k by omega] at hprev

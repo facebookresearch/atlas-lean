@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-motive-presheaf-sources/representation-map.md"}], "id": "af_17bf32ca92cb587721c19361", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeMotivePresheafSources.SpectralCompactSource.representationMap"}}]}

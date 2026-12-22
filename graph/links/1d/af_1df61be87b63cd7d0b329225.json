@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/polynomials-over-finite-fields/searching-for-irreducible-polynomials-over-gf-2/passes-inverse-test-iff-irreducible.md"}], "id": "af_1df61be87b63cd7d0b329225", "object": [{"location": {"declaration": "BitVec.passesInverseTest_iff_irreducible"}}]}

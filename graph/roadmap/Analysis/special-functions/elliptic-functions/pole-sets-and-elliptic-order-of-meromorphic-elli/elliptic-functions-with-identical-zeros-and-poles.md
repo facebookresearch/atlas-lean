@@ -10,16 +10,16 @@ at every $z$ outside their common pole set, including their common zeros. Here d
 
 ## Depends on
 
-- [Meromorphic function on a region](../../../complex-analysis/cauchy-theory/isolated-singularities/meromorphic-function-on-a-region.md)
+- [Meromorphic function on a region](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/meromorphic-function-on-a-region.md)
 - [Elliptic functions](../is-elliptic-function.md): elliptic here means meromorphic and doubly periodic, with nonconstancy also assumed.
 - [Lattice-periodic functions](../is-lattice-periodic.md): each lattice element is a period; the full period group is $\Lambda$ under the hypothesis here.
-- [Multiplicity of a root of $f = w$](../../../complex-analysis/entire-functions/tur-n-s-three-value-problem/root-mult.md): orders of zeros refer to their multiplicities as roots at value zero.
+- [Multiplicity of a root of $f = w$](../../../complex-analysis/entire-functions/value-distribution-and-zeros/tur-n-s-three-value-problem/root-mult.md): orders of zeros refer to their multiplicities as roots at value zero.
 - [Pole multiplicity](pole-multiplicity.md): orders of poles are counted positively.
 
 ## Proof depends on
 
-- [Local normal form at a zero, meromorphic order](../../../complex-analysis/cauchy-theory/local-normal-form-of-holomorphic-functions/exists-eq-pow-of-meromorphic-order-at-eq.md): at a common zero of order $m$, the functions are $u^m$ and $v^m$ in local coordinates with simple zeros. The ratio $v/u$ has a finite nonzero limit, the ratio of the coordinate derivatives. At a common pole apply the zero calculation to the reciprocals.
-- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../../complex-analysis/cauchy-theory/isolated-singularities/riemann-removable-singularity.md): after cancellation of matching local orders the quotient extends across each common zero and pole.
+- [Local normal form at a zero, meromorphic order](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/exists-eq-pow-of-meromorphic-order-at-eq.md): at a common zero of order $m$, the functions are $u^m$ and $v^m$ in local coordinates with simple zeros. The ratio $v/u$ has a finite nonzero limit, the ratio of the coordinate derivatives. At a common pole apply the zero calculation to the reciprocals.
+- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/riemann-removable-singularity.md): after cancellation of matching local orders the quotient extends across each common zero and pole.
 - [The normal form of a pole-free elliptic function is constant](../elliptic-functions-without-poles-are-constant.md): the entire doubly periodic extension of the quotient is constant.
 
 ## Expansion

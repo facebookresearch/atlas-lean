@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/stable-marriage-problem/is-stable.md"}], "id": "af_d38c9eddd3a138405f710a8a", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matching.GaleShapley.IsStable"}}]}

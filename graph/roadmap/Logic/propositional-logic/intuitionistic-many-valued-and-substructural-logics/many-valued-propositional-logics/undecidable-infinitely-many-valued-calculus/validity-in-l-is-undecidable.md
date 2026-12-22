@@ -22,7 +22,7 @@ The page adds the coding of formulas; the source does not fix one.
 - [A Surányi reduction form whose translation is valid in L is universally valid](validity-in-l-implies-universal-validity.md)
 - The translation into L of a universally valid Surányi reduction form is valid
 - [Validity of first-order sentences is undecidable](../../../../../TheoryOfComputation/undecidable-problems/church-s-theorem/validity-of-first-order-sentences-is-undecidable.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

@@ -23,18 +23,17 @@ where $C$ is a constant and $C_n$ depends only on $n$.
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Volume of the unit ball](../../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/unit-ball-volume.md)
-- [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
 - [Derivatives and integrals of power laws](../../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md)
-
-## Expansion
-
-Attach integration over concentric spheres, the scaling of their areas and the radial logarithmic integral used in Step 3 of Kinnunen’s proof of Theorem 4.19 (p. 112).
+- [Concentric-sphere integration of the Laplace kernel](concentric-sphere-integration-of-the-laplace-kernel.md)
+- [Sphere area in terms of unit ball volume](sphere-area-in-terms-of-unit-ball-volume.md)
+- [Radial logarithmic integral](radial-logarithmic-integral.md)
 
 ## Sources
 

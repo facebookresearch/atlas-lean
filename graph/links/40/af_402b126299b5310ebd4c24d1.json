@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/molecular-timing-of-copy-number-gains/zero-agnostic-copy-number-transformations/event.md"}], "id": "af_402b126299b5310ebd4c24d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Rearrangement.ZeroAgnosticCopyNumber.event"}}]}

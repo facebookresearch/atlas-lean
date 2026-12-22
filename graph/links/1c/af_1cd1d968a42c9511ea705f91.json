@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/resolution-size-and-width/tree-refutation-narrow.md"}], "id": "af_1cd1d968a42c9511ea705f91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.TheoryOfComputation.BenSassonWigdersonWanted.tree_refutation_narrow"}}]}

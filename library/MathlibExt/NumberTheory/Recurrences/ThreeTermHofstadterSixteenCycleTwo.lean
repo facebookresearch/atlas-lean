@@ -142,8 +142,7 @@ end threeTermHofstadter_sixteenCycle_two
 
 open threeTermHofstadter_sixteenCycle_two
 
-set_option linter.unusedVariables false in
-/-- **Second sixteen-cycle lemma for the three-term Hofstadter-like recurrence.** Let $K \ge 1$
+/-- **Second sixteen-cycle lemma for the three-term Hofstadter-like recurrence.** Let $K$
 be a natural number and let $\lambda$, $\mu_1$, $\mu_2$, $\gamma_1$, $\gamma_2$, $\gamma_3$ be
 integers with $\lambda > 31 + K$ and $\mu_1, \mu_2, \gamma_1, \gamma_2, \gamma_3 > \lambda$. Let
 $a_1, \dots, a_K$ be arbitrary integers and let $B$ be the padded three-term Hofstadter-like
@@ -160,7 +159,7 @@ $B(K + 16k + 14) = \lambda$ and $B(K + 16k + 15) = 16$.
 Source: Nathan Fox, *The Behavior of a Three-Term Hofstadter-Like Recurrence with Linear
 Initial Conditions*, Journal of Integer Sequences 27 (2024), Article 24.7.4, Lemma 7,
 citing the author's thesis, Proposition 9.16 (`jis-2024-24.7.4-lem-7`). -/
-public theorem threeTermHofstadter_sixteenCycle_two {K : ℕ} (hK : 1 ≤ K)
+public theorem threeTermHofstadter_sixteenCycle_two {K : ℕ}
     {lam mu₁ mu₂ ga₁ ga₂ ga₃ : ℤ} (hlam : 31 + (K : ℤ) < lam) (hmu₁ : lam < mu₁)
     (hmu₂ : lam < mu₂) (hga₁ : lam < ga₁) (hga₂ : lam < ga₂) (hga₃ : lam < ga₃)
     (a : List ℤ) (ha : a.length = K) (k r : ℕ) (hr : r < 16) (hlo : K + 1 ≤ K + 16 * k + r)

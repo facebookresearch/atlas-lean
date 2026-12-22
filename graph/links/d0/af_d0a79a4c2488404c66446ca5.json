@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/sublinear-expectations-and-model-uncertainty/sublinear-expectations/is-greatest-linear-le.md"}], "id": "af_d0a79a4c2488404c66446ca5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SublinearExpectation.isGreatest_linear_le"}}]}

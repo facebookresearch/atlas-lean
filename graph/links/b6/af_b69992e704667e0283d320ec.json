@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/monotone-chain-convex-hull-algorithm/the-computed-convex-hull-equals-the-convex-hull.md"}], "id": "af_b69992e704667e0283d320ec", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.convexHull_correct"}}]}

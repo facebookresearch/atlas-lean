@@ -14,7 +14,7 @@ $$\mathbb E(X_n)=4\cdot\frac{(2n-13)!}{(2n-4)!}\cdot\frac{(n-2)!}{(n-12)!}\sim n
 
 ## Proof depends on
 
-- [Chebyshev's inequality](../../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
+- [Chebyshev's inequality](../../../../Probability/moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 
 ## Expansion
 

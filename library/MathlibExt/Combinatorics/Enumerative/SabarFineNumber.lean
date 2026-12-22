@@ -103,15 +103,14 @@ end fineNumber_eq_half_neg_one_pow_add_sum
 open fineNumber_eq_half_neg_one_pow_add_sum
 
 -- The partial sum calculation also covers the two indices below the stated bound.
-set_option linter.unusedVariables false in
-/-- **Fine numbers as an alternating binomial sum.** For every natural number $n \ge 2$, the Fine
+/-- **Fine numbers as an alternating binomial sum.** For every natural number $n$, the Fine
 number $F(n)$ satisfies
 $$F(n) = \frac{1}{2} (-1)^n +
 \frac{1}{2} \sum_{k=0}^{n} (-1)^{n-k} \left(1 - \frac{n}{k+1}\right) \binom{n+k}{k}.$$
 
 Source: Sabar Taoufik, *A New Triangle of Numbers: Properties and Observations*, INTEGERS 26
 (2026), Article A27, Corollary 3 (`integers-2026-A27-cor-3`). -/
-public theorem fineNumber_eq_half_neg_one_pow_add_sum (n : ℕ) (hn : 2 ≤ n) :
+public theorem fineNumber_eq_half_neg_one_pow_add_sum (n : ℕ) :
     fineNumber n = (1 / 2) * (-1 : ℚ) ^ n +
       (1 / 2) * ∑ k ∈ Finset.range (n + 1),
         (-1 : ℚ) ^ (n - k) * (1 - (n : ℚ) / (k + 1)) * ((n + k).choose k : ℚ) := by

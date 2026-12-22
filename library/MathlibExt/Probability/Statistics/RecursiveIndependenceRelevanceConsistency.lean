@@ -52,7 +52,7 @@ tends to zero when every marginal decision (nulls and alternatives) is consisten
 theorem tendsto_relevance_error {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ] (ν : ∀ i, Measure (E i))
     [∀ i, SigmaFinite (ν i)] (hp : IsPCWT μ ν) (y : V)
-    (P : ℕ → Measure Ω) [∀ m, IsProbabilityMeasure (P m)]
+    (P : ℕ → Measure Ω)
     (test : ℕ → Ω → V → V → Bool) (output : ℕ → Ω → Finset V)
     (run : ∀ m ω, ∃ c, SearchRun (test m ω) {y} (Finset.univ.erase y) (output m ω) c)
     (consistent : ∀ i j, Filter.Tendsto (fun m => P m {ω |

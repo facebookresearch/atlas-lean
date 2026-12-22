@@ -9,7 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.HeterogeneousSISMediaWanted
+public import Domains.Biology.Epidemiology.NextGenerationMatrix
+public import MathlibExt.Analysis.ODE.LocalExponentialStability
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
+public import Domains.Biology.Epidemiology.HeterogeneousSISMedia
 
 /-! # Unique endemic equilibrium of the network SIS model with media coverage -/
 

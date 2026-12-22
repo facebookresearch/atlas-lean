@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/cyclotomic-fields/seventh-cyclotomic-periods.md"}], "id": "af_cf380f0c5c1e8cf27b63d99f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.seventh_cyclotomic_periods"}}]}

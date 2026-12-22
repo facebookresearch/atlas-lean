@@ -8,7 +8,7 @@ Let $R$ be a finite commutative local ring with maximal ideal $\mathfrak m$ and 
 - [The annihilator count for a finite local ring](common-annihilator.md)
 - [The zero-divisor graph](../zero-divisor-graph.md)
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
-- [Vertex cuts separating two vertices](../../../../GraphTheory/paths-cycles-connectivity/menger-s-theorem/is-stvertex-cut.md)
+- [Vertex cuts separating two vertices](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/is-stvertex-cut.md)
 - [Dominating set](../../../../GraphTheory/independence-and-domination/dominating-sets/is-dominating.md), applied to a singleton whose vertex is adjacent to all others.
 
 ## Proof depends on
@@ -17,7 +17,7 @@ Let $R$ be a finite commutative local ring with maximal ideal $\mathfrak m$ and 
 - [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Vertices are the nonzero zero divisors](../exists-vertex-iff.md)
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
-- [Vertex cuts separating two vertices](../../../../GraphTheory/paths-cycles-connectivity/menger-s-theorem/is-stvertex-cut.md)
+- [Vertex cuts separating two vertices](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/is-stvertex-cut.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/total-variation-signed-riesz-measure.md"}], "id": "af_be65bf933f310e6a63264dc9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.totalVariation_signedRieszMeasure"}}]}

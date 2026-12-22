@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/g-bel-sequences/gobel-residue-walk-le.md"}], "id": "af_a902080532de5301a773e1ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.gobelResidueWalk_le"}}]}

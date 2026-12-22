@@ -190,7 +190,6 @@ theorem partitionPolynomial_iteratedDeriv_eq_sum_stirlingSecond_general
   rw [hcomb]; ring
 
 
-set_option linter.unusedVariables false in
 /--
 **Derivatives of the partition polynomial via Stirling numbers.** Let $k \ge 1$, let
 $m \colon \mathbb{N} \to \mathbb{N}$, and write $m_i = m(i)$. Assume $m_k \ne 0$ and $m_i = 0$
@@ -203,6 +202,10 @@ $$f^{(d)}(x) = \sum_{i=1}^{k} i^d m_i x^{i-d} -
 where $S(d, j)$ are the Stirling numbers of the second kind and $f^{(j)}$ is the $j$th
 derivative of $f$; for $d = 0$ the second sum is empty.
 
+The four hypotheses (`_hk`, `_hm_top`, `_hm_support`, `_hd`) are retained to match the source
+statement; `partitionPolynomial_iteratedDeriv_eq_sum_stirlingSecond_general` proves the same
+identity without them.
+
 Proves `Wanted` entry `partitionPolynomial_iteratedDeriv_eq_sum_stirlingSecond`.
 
 Source: Madeline Locus Dawsey, Tyler Russell, and Dannie Urban, "Derivatives and Integrals
@@ -210,12 +213,11 @@ of Polynomials Associated with Integer Partitions," Journal of Integer Sequences
 Article 22.5.1, Theorem 1 (label `derivativethm`), lines 108–114,
 <https://cs.uwaterloo.ca/journals/JIS/VOL25/Dawsey/dawsey3.tex>.
 -/
-@[nolint unusedArguments]
 theorem partitionPolynomial_iteratedDeriv_eq_sum_stirlingSecond
-    (k d : ℕ) (m : ℕ → ℕ) (hk : 0 < k)
-    (hm_top : m k ≠ 0)
-    (hm_support : ∀ i, m i ≠ 0 → i ∈ Finset.Icc 1 k)
-    (x : ℝ) (hx : x ≠ 0) (hd : d ≤ k) :
+    (k d : ℕ) (m : ℕ → ℕ) (_hk : 0 < k)
+    (_hm_top : m k ≠ 0)
+    (_hm_support : ∀ i, m i ≠ 0 → i ∈ Finset.Icc 1 k)
+    (x : ℝ) (hx : x ≠ 0) (_hd : d ≤ k) :
     let f : ℝ → ℝ := fun y => ∑ i ∈ Finset.Icc 1 k, (m i : ℝ) * y ^ i
     iteratedDeriv d f x =
       (∑ i ∈ Finset.Icc 1 k,

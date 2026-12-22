@@ -9,8 +9,8 @@ For a linear code, a generator matrix with a nonzero codeword of low weight is d
 ## Depends on
 
 - [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](range-avoidance-problem.md)
-- [Gilbert–Varshamov bound for linear codes](../../../../InformationTheory/error-correcting-codes/bounds-on-code-size/exists-linear-code-finrank-eq.md)
-- [List-decoding capacity, achievability](../../../../InformationTheory/error-correcting-codes/list-decoding/exists-encoding-list-decodable.md)
+- [Gilbert–Varshamov bound for linear codes](../../../../InformationTheory/error-correcting-codes/hamming-space-bounds/bounds-on-code-size/exists-linear-code-finrank-eq.md)
+- [List-decoding capacity, achievability](../../../../InformationTheory/error-correcting-codes/list-decoding-bounds/list-decoding/exists-encoding-list-decodable.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/garbled-circuits-and-the-correctness-of-yao-s.md"}], "id": "af_4e8524c7d6f37ff4e65aa899", "object": [{"location": {"declaration": "Cslib.Crypto.ProjectiveGarbling.yao"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/model-count-preserving-cnf-transformations/bounded-clause-length-compact-iff.md"}], "id": "af_285d5a046840386bd6495381", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.boundedClauseLength_compact_iff"}}]}

@@ -664,16 +664,17 @@ public theorem isUltimatelyPeriodicSet_iff_isUltimatelyPeriodic (S : Set ℕ) :
     exact ⟨N, p, hp, fun n hn => Iff.symm (Eq.to_iff (h n hn))⟩
 
 /-- **Cobham's theorem for characteristic sequences.** Let $k$ and $l$ be multiplicatively
-independent natural numbers with $l \ge 2$, and let $S$ be a set of natural numbers that is
-recognizable in base $k$ and whose characteristic sequence $n \mapsto (n \in S)$, a sequence of
-truth values, is not ultimately periodic. Then $S$ is not recognizable in base $l$. -/
+independent natural numbers, and let $S$ be a set of natural numbers that is recognizable in
+base $k$ and whose characteristic sequence $n \mapsto (n \in S)$, a sequence of truth values, is
+not ultimately periodic. Then $S$ is not recognizable in base $l$. Recognizability in base $l$
+already requires $l \ge 2$, so that bound is not assumed separately. -/
 public theorem cobham_base_dependence_isUltimatelyPeriodic {k l : ℕ} {S : Set ℕ}
-    (hl : 2 ≤ l)
     (hindependent : BasesMultiplicativelyIndependent k l)
     (hrecognizable : IsBaseRecognizable k S)
     (haperiodic : ¬ IsUltimatelyPeriodic (fun n => n ∈ S)) :
-    ¬ IsBaseRecognizable l S :=
-  cobham_base_dependence hl hindependent hrecognizable
-    (fun h => haperiodic ((isUltimatelyPeriodicSet_iff_isUltimatelyPeriodic S).mp h))
+    ¬ IsBaseRecognizable l S := fun hlR =>
+  -- Base-`l` recognizability includes `2 ≤ l`.
+  cobham_base_dependence hlR.1 hindependent hrecognizable
+    (fun h => haperiodic ((isUltimatelyPeriodicSet_iff_isUltimatelyPeriodic S).mp h)) hlR
 
 end MetaMathlibExt

@@ -17,7 +17,7 @@ The modification has a law $Q_\nu$ on $D([0,\infty),E)$, the space of paths whos
 - [Operator composition corresponds to kernel composition](markov-kernel-of-positive-operator-comp.md).
 - [Markov kernels are determined by integrals of continuous functions](kernel-ext-of-forall-integral-continuous.md).
 - [Dynkin's π–λ theorem](../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md).
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md).
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md).
 - [One-sided limits on rational times for a compact Feller process](one-sided-limits-on-rational-times-for-a-feller-process.md).
 - [Càdlàg paths from left limits along rational times](cadlag-from-left-rational-limits.md).
 - [Uniform small-time kernel tails on a compact state space](uniform-small-time-tail.md).
@@ -47,4 +47,4 @@ For a finite list of times the coordinate vectors therefore agree almost surely.
 ## Sources
 
 - Rui Dong, [*Feller Processes and Semigroups*](https://www.stat.berkeley.edu/~pitman/s205s03/lecture27.pdf), Berkeley Stat 205B, Lecture 27 (Spring 2003), Theorem 27.8 and its proof, pp. 4–6. The proof there establishes fixed-time agreement by testing against continuous functions; the small-time kernel bound gives the convergence-in-probability argument above.
-- S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986), Ch. 3, Proposition 7.1 for the path sigma-algebra and Ch. 4, Theorem 2.7 for the existence of the Feller path law.
+- S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986), Ch. 3, Proposition 7.1 for the path sigma-algebra and Ch. 4, Theorem 2.7 for the existence of the Feller path law (not read; unverified).

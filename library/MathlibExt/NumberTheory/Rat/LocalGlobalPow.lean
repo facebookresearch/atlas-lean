@@ -32,7 +32,7 @@ so the numerator and denominator of `r` are `n`-th powers up to sign (Mathlib's
 ## References
 
 * K. Conrad, *The local-global principle*, expository note,
-  <https://kconrad.math.uconn.edu/blurbs/gradnumthy/localglobal.pdf>, Section 5, Theorem 5.1, p. 6.
+  Section 5, Theorem 5.1, p. 6 (not read; unverified).
 -/
 
 public section

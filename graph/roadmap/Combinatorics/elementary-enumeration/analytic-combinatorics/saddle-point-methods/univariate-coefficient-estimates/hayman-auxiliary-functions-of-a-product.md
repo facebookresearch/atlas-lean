@@ -17,7 +17,7 @@ Consequently, if all four functions $a_G,b_G,a_H,b_H$ tend to $+\infty$ as $r\to
 
 ## Proof depends on
 
-- [Logarithmic derivative of a product](../../../../../Analysis/complex-analysis/cauchy-theory/argument-principle/logarithmic-derivative-of-a-product.md): the first identity, at $z=r$
+- [Logarithmic derivative of a product](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/logarithmic-derivative-of-a-product.md): the first identity, at $z=r$
 
 ## Sources
 

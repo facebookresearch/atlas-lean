@@ -216,10 +216,13 @@ namespace hyperharmonicEulerSum_duality
 open Finset Filter Polynomial
 open scoped Topology
 
-private noncomputable def rising (z : ℂ) (n : ℕ) : ℂ[X] :=
+/-- The rising factorial of $X+z$ of length $n$, as a polynomial in $X$. -/
+noncomputable def rising (z : ℂ) (n : ℕ) : ℂ[X] :=
   ∏ j ∈ range n, (X + C (z + j))
 
-private lemma harmonic_eq_coeff (z : ℂ) (n k : ℕ) :
+/-- The depth-$k$ generalized hyperharmonic number is the coefficient of $X^k$ in the
+rising factorial of $X+z$ of length $n$, divided by $n!$. -/
+lemma harmonic_eq_coeff (z : ℂ) (n k : ℕ) :
     generalizedHyperharmonic n k z = (rising z n).coeff k / n.factorial := by
   unfold generalizedHyperharmonic rising
   split_ifs with h
@@ -232,7 +235,9 @@ private lemma harmonic_eq_coeff (z : ℂ) (n k : ℕ) :
           smul_eq_mul, mul_one]
 
 -- Normalizing the rising factorial gives a difference whose sum telescopes.
-private noncomputable def boundary (z : ℂ) (b n d : ℕ) : ℂ :=
+/-- The coefficient of $X^d$ in the rising factorial of $X+z$ of length $n$, scaled
+by $b!/(n+b)!$. -/
+noncomputable def boundary (z : ℂ) (b n d : ℕ) : ℂ :=
   (rising z n).coeff d * b.factorial / (n + b).factorial
 
 private lemma boundary_step (z : ℂ) (b n d : ℕ) :
@@ -244,14 +249,17 @@ private lemma boundary_step (z : ℂ) (b n d : ℕ) :
   rw [h, mul_add, coeff_add, coeff_mul_C, Nat.succ_add, Nat.factorial_succ]
   cases d <;> simp [Nat.cast_add, coeff_mul_X, div_eq_mul_inv, mul_inv_rev] <;> ring
 
-private noncomputable def majorant (z : ℂ) (b : ℕ) (ε : ℝ) (n : ℕ) : ℝ :=
+/-- The product of $(|z+j|+ε)/(j+b+1)$ for $0 ≤ j < n$. -/
+noncomputable def majorant (z : ℂ) (b : ℕ) (ε : ℝ) (n : ℕ) : ℝ :=
   ∏ j ∈ range n, ((‖z + j‖ + ε) / (j + b + 1))
 
 private lemma majorant_nonneg (z : ℂ) (b : ℕ) {ε : ℝ} (hε : 0 < ε) (n : ℕ) :
     0 ≤ majorant z b ε n :=
   prod_nonneg fun _ _ => by positivity
 
-private lemma boundary_bound (z : ℂ) (b : ℕ) {ε : ℝ} (hε : 0 < ε) (n d : ℕ) :
+/-- For $ε>0$, the absolute value of the scaled coefficient of degree $d$, times
+$ε^d$, is bounded by the product of $(|z+j|+ε)/(j+b+1)$ for $0 ≤ j < n$. -/
+lemma boundary_bound (z : ℂ) (b : ℕ) {ε : ℝ} (hε : 0 < ε) (n d : ℕ) :
     ‖boundary z b n d‖ * ε ^ d ≤ majorant z b ε n := by
   induction n generalizing d with
   | zero =>
@@ -463,6 +471,27 @@ private lemma kernel_row (k p : ℕ) (r t : ℂ) (ht : t.re < k + 1) (n : ℕ) :
   · rw [add_sub_assoc]
 
 end hyperharmonicEulerSum_duality
+
+open hyperharmonicEulerSum_duality Filter
+open scoped Topology
+
+/-- For complex order $z$ and natural numbers $n,k$,
+$(n+1)H_{n+1}^{[z]}(k)=(z+n)H_n^{[z]}(k)+H_n^{[z]}(k-1)$,
+where the last summand is taken to be zero at depth $k=0$. -/
+theorem generalizedHyperharmonic_succ (z : ℂ) (n k : ℕ) :
+    ((n : ℂ) + 1) * generalizedHyperharmonic (n + 1) k z =
+      (z + n) * generalizedHyperharmonic n k z +
+        (if k = 0 then 0 else generalizedHyperharmonic n (k - 1) z) := by
+  have h := boundary_step z 0 n k
+  simp only [boundary, Nat.factorial_zero, Nat.cast_one, mul_one, Nat.cast_zero,
+    add_zero, ← harmonic_eq_coeff] at h
+  exact (mul_comm _ _).trans ((eq_div_iff (by norm_cast : (n : ℂ) + 1 ≠ 0)).mp h)
+
+/-- At any fixed depth, generalized hyperharmonic numbers tend to zero for `Re z < 1`. -/
+theorem tendsto_generalizedHyperharmonic (z : ℂ) (k : ℕ) (hz : z.re < 1) :
+    Tendsto (fun n => generalizedHyperharmonic n k z) atTop (𝓝 0) := by
+  simpa only [boundary, Nat.factorial_zero, Nat.cast_one, mul_one, Nat.add_zero,
+    ← harmonic_eq_coeff] using (boundary_convergence z 0 k (by simpa using hz)).1
 
 open hyperharmonicEulerSum_duality in
 /-- **Duality for hyperharmonic Euler sums.** Let $k, p \ge 0$ be integers and let $r, t$ be

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/improving-move.md"}], "id": "af_58a721e5b2ff3d5f85c9f617", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["IsStrictBetterResponse"]}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.ImprovingMove"}}]}
