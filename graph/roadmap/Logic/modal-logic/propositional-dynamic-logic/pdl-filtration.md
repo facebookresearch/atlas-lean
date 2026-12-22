@@ -11,13 +11,6 @@ Only the atomic data are taken by direct image. Composite relations in $N/S$ are
 using standard PDL semantics, so neither iteration nor a test is an independently
 assigned edge relation.
 
-## Depends on
-
-- [Fischer–Ladner closure for PDL](fischer-ladner-closure.md)
-- [Nonstandard interpretations for the PDL completeness proof](pdl-nonstandard-interpretation.md)
-- [PDL model](propositional-dynamic-logic-pdl/model.md)
-- [Relation denoted by a PDL program](propositional-dynamic-logic-pdl/prog-rel.md)
-
 ## Sources
 
 - D. Harel, D. Kozen and J. Tiuryn, *Dynamic Logic*, MIT Press, 2000, §6.2, pp. 195–196 (quotient construction), and §6.3, p. 200 (same construction from a nonstandard input).
