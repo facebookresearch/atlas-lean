@@ -514,7 +514,7 @@ theorem circuit_word {x : X} (p q : Path x x) :
     Path.cast_trans _ _ _ (c 1 1 posEnd posEnd).symm _,
     Path.cast_trans _ _ _ (c 1 0 posEnd negEnd).symm _, Path.cast_symm, Path.cast_symm, l, r, l, r]
 
-/-- **A noncommuting loop pair obstructs extension over the torus.** If the Whitehead
+/-- **A nullhomotopic Whitehead representative makes two loops commute.** If the Whitehead
 representative of the circle maps of two loops is nullhomotopic, their classes commute
 in the fundamental group at the common basepoint.
 
