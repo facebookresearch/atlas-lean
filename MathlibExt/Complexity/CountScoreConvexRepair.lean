@@ -23,7 +23,11 @@ minorant satisfying all the discrete Jensen inequalities. Half the largest diffe
 between the original score and this minorant is the minimum uniform repair radius. Raising
 the minorant by that radius gives the pointwise greatest optimal fit, including at endpoints.
 
-Source: the sharp uniform convex repair and its extremal lower envelope are proved here. -/
+Source: M. P. Cullinan, *Piecewise Convex-Concave Approximation in the ℓ∞ Norm*,
+arXiv:1007.4518v1, §2.1, Theorem 2, p. 6, and its proof, pp. 7–8, for data at strictly
+increasing abscissae (here $0,\ldots,n$): the largest minorant with nonnegative second
+differences, raised by half its largest gap to the data, is a best uniform approximation with
+nonnegative second differences. -/
 theorem count_score_convex_repair {n : ℕ} (f : Fin (n + 1) → ℝ) :
     let E := fun (p h : Fin (n+1) → ℝ) => ∑ i,p i*h i
     let law := fun (j : Fin (n+1)) p => (∀ i,0≤p i) ∧ (∑ i,p i)=1 ∧ E p (fun k => (k.val:ℝ))=j.val
