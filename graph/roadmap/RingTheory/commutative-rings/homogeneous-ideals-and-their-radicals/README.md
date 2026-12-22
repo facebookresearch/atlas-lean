@@ -32,3 +32,7 @@
 ## Graded maps
 
 - [Extension and contraction of homogeneous ideals](extension-and-contraction-of-homogeneous-ideals/README.md)
+
+## Bounds and prime intersections
+
+- [The radical of a homogeneous ideal as an intersection of homogeneous primes](homogeneous-bounds-and-prime-intersections/README.md)
