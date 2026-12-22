@@ -13,12 +13,12 @@ In particular $\mu_{v_{j+1}}\ll\mu_{v_j}$ whenever a next vector is present. Dom
 - [Orthogonal complement in a Hilbert space](../hilbert-projection-theorem/orthogonal-complement.md)
 - [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Hilbert space](../inner-product-spaces-and-their-completions/hilbert-space.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Densely defined Hilbert operators and their adjoints](../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the self-adjoint operator need not be bounded.
 - [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): the separability assumption is on the ambient Hilbert space.
-- [Projection-valued measures on a Hilbert space](../../operator-theory/spectral-theory/projection-valued-measures.md): use the real spectral projections of the given operator.
-- [Finite complex coefficient measure of a PVM](../../not-yet-classified/scalar-measure/scalar-measure.md): the diagonal coefficient measure is a positive measure, with total mass the squared norm of the vector.
-- [Spectral integration against a projection-valued measure](../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md): use the bounded Borel calculus to define the cyclic subspace.
+- [Projection-valued measures on a Hilbert space](../../operator-theory/spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md): use the real spectral projections of the given operator.
+- [Finite complex coefficient measure of a PVM](../../operator-theory/spectral-theory/spectral-measures-and-integrals/scalar-measure/scalar-measure.md): the diagonal coefficient measure is a positive measure, with total mass the squared norm of the vector.
+- [Spectral integration against a projection-valued measure](../../operator-theory/spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md): use the bounded Borel calculus to define the cyclic subspace.
 - [Absolute continuity of a vector measure with respect to another](../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/absolute-continuity-of-measures/absolutely-continuous.md): here the measures are finite positive scalar measures associated to vectors. For every Borel $E$, $\mu_{v_j}(E)=0$ implies $\mu_w(E)=0$ for every $w$ in the indicated orthogonal complement.
 
 ## Proof depends on
