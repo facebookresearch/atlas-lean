@@ -126,7 +126,7 @@ lemma ab_perco_meanfield_sqrt_of_core (M : ℝ → ℝ → ℝ) (J βc : ℝ)
     ∃ c > 0, ∀ h ∈ Ioc (0 : ℝ) (βc * J / 4),
       c * Real.sqrt h ≤ M βc h := by
   have hAB : AizenmanBarskyInequality M J :=
-    aizenmanBarskyInequality_of_russo_bk M J (le_of_lt hJ) hhu
+    aizenmanBarskyInequality_of_russo_bk M J hhu
   have heq6 : ∀ h ∈ Ici (0 : ℝ), 1 - M βc h ≤ βc * deriv (fun β => M β h) βc :=
     eq6_of_russo_meanfield M βc hβc h6
   exact ab_perco_meanfield_sqrt M J βc hβc hJ hAB hdiff hmono hmnn hm0 heq6
@@ -153,7 +153,7 @@ lemma ab_perco_meanfield_sqrt_of_core_physical
     ∃ c > 0, ∀ h ∈ Ioc (0 : ℝ) (βc * J / 4),
       c * Real.sqrt h ≤ M βc h := by
   have hAB : AizenmanBarskyInequality M J :=
-    aizenmanBarskyInequality_of_russo_bk M J hJ.le hhu
+    aizenmanBarskyInequality_of_russo_bk M J hhu
   have hABphysical : AizenmanBarskyInequalityPhysical M J := by
     intro β hβ h hh
     exact hAB β h

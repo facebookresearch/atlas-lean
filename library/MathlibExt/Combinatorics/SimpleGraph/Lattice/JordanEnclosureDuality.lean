@@ -265,7 +265,7 @@ theorem jed_reachable_of_separated (H : SimpleGraph (Site 2)) (hfin : H.edgeSet.
   have hKq : Odd (K.degree q) := by rw [hdeg]; exact hoq
   have hKoth : ∀ v, v ≠ p → v ≠ q → Even (K.degree v) := by
     intro v hvp hvq; rw [hdeg]; exact hoth v hvp hvq
-  have hKreach : K.Reachable p q := jeb_two_odd_reachable K hKsupp p q hKp hKq hKoth
+  have hKreach : K.Reachable p q := jeb_two_odd_reachable K hKsupp p q hKp hKoth
   exact hKreach.mono hKleH
 
 theorem jed_finiteKeepReconnect : jkr_FiniteKeepReconnectResidue := by
