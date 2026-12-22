@@ -19,5 +19,5 @@ or equivalently, taking complex conjugates, $\langle \psi_n, \varphi \rangle \to
 
 ## Sources
 
-- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, [Chapter 8 (author-hosted)](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf), §8.6, p. 204 (definition of weak convergence, in the form $\langle x_n, y \rangle \to \langle x, y \rangle$); complex inner products linear in the second argument are fixed in Definition 6.1, p. 125.
+- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 8, §8.6, p. 204 (definition of weak convergence, in the form $\langle x_n, y \rangle \to \langle x, y \rangle$); complex inner products linear in the second argument are fixed in Definition 6.1, p. 125 (not read; unverified).
 - G. Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, American Mathematical Society, 2014, §1.6, (1.49), p. 55.
