@@ -28,11 +28,11 @@ with $Z$ self-adjoint on $\mathcal F$, and this operator interval is not empty. 
 
 ## Depends on
 
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): the resolvent of a bounded self-adjoint operator at nonreal $z$, and $\sigma(A)\subset[c-r,c+r]$ exactly when $\|A-cI\|\le r$.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): the resolvent of a bounded self-adjoint operator at nonreal $z$, and $\sigma(A)\subset[c-r,c+r]$ exactly when $\|A-cI\|\le r$.
 
 ## Proof depends on
 
-- [Ordered first resolvent identity](../../not-yet-classified/riesz-integral/resolvent-mul-resolvent.md): the Gram blocks $K_{ij}$ of the resolvent columns.
+- [Ordered first resolvent identity](../../operator-algebras/banach-algebras-and-functional-calculus/riesz-integral/resolvent-mul-resolvent.md): the Gram blocks $K_{ij}$ of the resolvent columns.
 - [Cauchy–Schwarz inequality in an inner product space](../inner-product-spaces-and-their-completions/cauchy-schwarz.md): null vectors of the nonnegative form defining $\mathcal H_0$.
 - [Douglas' lemma: majorization gives a norm-bounded factor](../../operator-theory/bounded-operators/douglas-factorization-lemma/exists-factorization-of-majorization.md): the contraction $\Gamma$.
 
