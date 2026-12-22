@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/size-bounds-for-the-canonical-framed-codecs/blocks-length-le.md"}], "id": "af_d4a8d566416966b0c05877e1", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.blocks_length_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/pipe-mean-velocity.md"}], "id": "af_42e33d2a5a102fe25ad460de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.pipeMeanVelocity"}}]}

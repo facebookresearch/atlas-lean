@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/reduced-splitting-trees/solves-integrated-tail.md"}], "id": "af_a357a6e3fdbe70f5104547c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ReducedSplitting.SolvesIntegratedTail"}}]}

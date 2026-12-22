@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/lexicographic-density-prefix-grammars.md"}], "id": "af_00ed35131e6c9714cdef0d49", "object": [{"location": {"declaration": "Cslib.Decidability.not_tm2Decidable_isLexDense_prefixGrammar"}}]}

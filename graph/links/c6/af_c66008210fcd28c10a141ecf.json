@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/cylinder.md"}], "id": "af_c66008210fcd28c10a141ecf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.NeumannCylinder.cylinder"}}]}

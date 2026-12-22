@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/markov-equivalence-and-bayesian-network-scores/bde-score-eq-of-refl-trans-gen.md"}], "id": "af_4f4f137e4dd58916e6de3256", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesianDirichlet.bdeScore_eq_of_reflTransGen"}}]}

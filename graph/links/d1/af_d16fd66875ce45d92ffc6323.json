@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/weighted-negative-cyclic-diagrams/weight-functor.md"}], "id": "af_d16fd66875ce45d92ffc6323", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.WeightedNegativeCyclicDiagrams.weightFunctor"}}]}

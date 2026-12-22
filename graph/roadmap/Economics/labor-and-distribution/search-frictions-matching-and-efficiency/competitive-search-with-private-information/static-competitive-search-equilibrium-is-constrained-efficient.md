@@ -12,7 +12,7 @@ In the [static competitive search economy with private match-specific disutility
 
 - [The static planner problem reduces to surplus maximization under a free-entry inequality](static-planner-problem-reduces-to-surplus-maximization.md): constrained efficiency of the allocation means that $(\hat v^*, \theta^*)$ maximizes the expected surplus $J$ over the free-entry inequality set $S$ and that the allocation binds the resource constraint; it binds by part 2 of that page, because $(\hat v^*, \theta^*)$ satisfies free entry with equality and the allocation has $C^U = b$, $c = \hat v^* + b$.
 - [Every static competitive search equilibrium solves the constrained surplus problem](every-static-equilibrium-solves-the-constrained-surplus-problem.md): $\theta^*$ is finite, $(\hat v^*, \theta^*)$ lies in the set $\mathcal F$ of pairs with $\hat v \ge -b$ satisfying free entry with equality, and $J(\hat v^*, \theta^*) \ge J$ on $\mathcal F$.
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): below.
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): below.
 
 *$J(\hat v^*, \theta^*) \ge J$ on $S$.* Take $(\hat v, \theta) \in S$, that is $m(\theta) F(\hat v)(y - \hat v - b) \ge \theta k$.
 

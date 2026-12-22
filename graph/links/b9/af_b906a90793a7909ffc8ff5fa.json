@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/random-to-top-untouched-suffix/shuffle.md"}], "id": "af_b906a90793a7909ffc8ff5fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.RandomToTopUntouchedSuffix.shuffle"}}]}

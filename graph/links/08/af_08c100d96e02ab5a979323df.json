@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/walks-and-edge-volumes-in-arc-networks/walk-append-mk.md"}], "id": "af_08c100d96e02ab5a979323df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.ArcNetwork.walk_append_mk"}}]}

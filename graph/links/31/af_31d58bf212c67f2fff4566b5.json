@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/kemperman-s-inequality-and-monotonicity/is-f.md"}], "id": "af_31d58bf212c67f2fff4566b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ErdosProblem1125.IsF"}}]}

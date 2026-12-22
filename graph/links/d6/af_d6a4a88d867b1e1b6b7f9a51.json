@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/universality-problem-for-context-free-grammars/malformed-lang.md"}], "id": "af_d6a4a88d867b1e1b6b7f9a51", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.malformedLang"}}]}

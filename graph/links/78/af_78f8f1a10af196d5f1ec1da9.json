@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/minimax-property-of-the-chebyshev-polynomials/eq-chebyshev-monic-of-forall-abs-eval-le.md"}], "id": "af_78f8f1a10af196d5f1ec1da9", "object": [{"location": {"declaration": "MathlibExt.Analysis.Approximation.ChebyshevMinimax.eq_chebyshevMonic_of_forall_abs_eval_le"}}]}

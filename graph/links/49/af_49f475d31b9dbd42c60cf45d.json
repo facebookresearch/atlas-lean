@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/aubin-nitsche-lemma/aubin-nitsche-core.md"}], "id": "af_49f475d31b9dbd42c60cf45d", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.AubinNitsche.aubinNitsche_core"}}]}

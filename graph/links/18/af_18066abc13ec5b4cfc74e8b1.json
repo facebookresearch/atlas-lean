@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/critical-probability-of-the-square-lattice/pc-two-eq-half.md"}], "id": "af_18066abc13ec5b4cfc74e8b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.pc_two_eq_half"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/flatness-and-faithfully-flat-descent/the-initial-tensor-ech-sequence-for-a-faithfully/cech-difference-comp-unit.md"}], "id": "af_43578db48f3ddaec4ecd1e56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.cechDifference_comp_unit"}}]}

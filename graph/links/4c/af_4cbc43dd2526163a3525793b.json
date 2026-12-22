@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/symmetric-semigroup-chomp/full-opening-one.md"}], "id": "af_4cbc43dd2526163a3525793b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SemigroupChomp.full_opening_one"}}]}

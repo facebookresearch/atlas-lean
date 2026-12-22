@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/pollution-game/equilibrium-iff-sorted.md"}], "id": "af_69264a79e0200a7c0f46b9d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PollutionGame.equilibrium_iff_sorted"}}]}

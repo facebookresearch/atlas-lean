@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/coppersmith-winograd1982-upper.md"}], "id": "af_be0398443c7c3d09f7b95a6a", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted.coppersmithWinograd1982Upper"}}]}

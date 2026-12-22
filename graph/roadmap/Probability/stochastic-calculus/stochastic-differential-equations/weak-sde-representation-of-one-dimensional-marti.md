@@ -8,7 +8,7 @@ is a [continuous local martingale](../../martingales/quadratic-variation-of-cont
 
 $$W_t=\int_0^t a(X_s)^{-1/2}\,\mathbf 1_{\{a(X_s)>0\}}\,dM_s+\int_0^t\mathbf 1_{\{a(X_s)=0\}}\,dW'_s$$
 
-is a Brownian motion, by [Lévy's characterization](../construction-and-sample-paths-of-brownian-motion/levy-characterization-of-brownian-motion.md), and
+is a Brownian motion, by [Lévy's characterization](../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/levy-characterization-of-brownian-motion.md), and
 
 $$X_t=X_0+\int_0^tb(X_s)\,ds+\int_0^t\sqrt{a(X_s)}\,dW_s ,$$
 
@@ -21,7 +21,7 @@ so $X$ is a weak solution of the corresponding SDE.
 - [Quadratic variation of continuous local martingales](../../martingales/quadratic-variation-of-continuous-local-martingales/quadratic-variation-process-m-for-continuous-loc.md)
 - [Stochastic integral against continuous local martingales (localized)](../it-integral/stochastic-integral-against-continuous-local-mar.md)
 - [Martingales and martingale problems are preserved by the usual augmentation](../../martingales/stopping-times-and-martingale-problems/martingales-and-martingale-problems-are-preserve.md)
-- [Lévy characterization of Brownian motion](../construction-and-sample-paths-of-brownian-motion/levy-characterization-of-brownian-motion.md)
+- [Lévy characterization of Brownian motion](../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/levy-characterization-of-brownian-motion.md)
 
 ## Expansion
 

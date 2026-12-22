@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/erdos-problem1141/infinitely-many-good-refuted.md"}], "id": "af_c762cf15d914db0ed987bfed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem1141Wanted.infinitelyManyGood_refuted"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tensor-restriction-coherence/cancellation-diagram-iso-hom-app.md"}], "id": "af_edbd89490ec8614308ab5eec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.TensorRestriction.cancellationDiagramIso_hom_app"}}]}

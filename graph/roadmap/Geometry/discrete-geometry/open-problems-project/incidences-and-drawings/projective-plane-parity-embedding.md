@@ -5,7 +5,7 @@ A parity embedding of a finite simple graph in the real projective plane is a cr
 ## Depends on
 
 - [Graph embeddings in the plane and projective plane](graph-embeddings-in-the-two-planes.md).
-- [Cycles in a graph](../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md): parity is the parity of the cycle length.
+- [Cycles in a graph](../../../../GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycle-covers/cycle.md): parity is the parity of the cycle length.
 
 ## Proof depends on
 
