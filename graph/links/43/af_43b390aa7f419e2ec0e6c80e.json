@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/amount-of-substance-and-molar-mass/clear-denominators-cast.md"}], "id": "af_43b390aa7f419e2ec0e6c80e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Amounts.clearDenominators_cast"}}]}

@@ -1,7 +1,17 @@
 # Logistic loss has no minimizer on separable data
 
-Let $(x_i, y_i)_{i=1}^n$ with $x_i \in \mathbb{R}^d$ and $y_i \in \{\pm 1\}$ be linearly separable: some $w^\star$ has $y_i \langle w^\star, x_i \rangle > 0$ for every $i$. Then the logistic
-loss $\mathcal{L}(w) = \sum_i \log(1 + e^{-y_i \langle w, x_i \rangle})$ has infimum $0$ over $\mathbb{R}^d$ and no minimizer.
+Let $n \ge 1$ and $d \ge 0$ be integers. Suppose the examples $(x_i,y_i)_{i=1}^n$ with
+$x_i \in \mathbb{R}^d$ and $y_i \in \{-1,1\}$ are linearly separable: there is a
+$w^\star \in \mathbb{R}^d$ such that $y_i \langle w^\star,x_i \rangle > 0$ for every $i$
+(a condition that cannot hold when $d=0$). Then the logistic loss
+
+$$\mathcal{L}(w) = \sum_{i=1}^n \log(1 + e^{-y_i \langle w,x_i \rangle})$$
+
+has infimum $0$ over $\mathbb{R}^d$ and no minimizer.
+
+The linked lemma uses binary labels $b_i \in \{0,1\}$, with $y_i = 2b_i - 1$.
+For $z_i = \langle w,x_i \rangle$, its negative log-likelihood term
+$\log(1+e^{z_i}) - b_i z_i$ equals $\log(1+e^{-y_i z_i})$.
 
 ## Proof
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/hurwitz-division/mem-hurwitz-order-iff.md"}], "id": "af_8dbe52e14a15821fba77f077", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quaternion.mem_hurwitzOrder_iff"}}]}

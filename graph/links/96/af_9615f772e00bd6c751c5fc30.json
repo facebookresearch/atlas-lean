@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/product-depth.md"}], "id": "af_9615f772e00bd6c751c5fc30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.HomomorphicSquareMatrixProduct.product_depth"}}]}

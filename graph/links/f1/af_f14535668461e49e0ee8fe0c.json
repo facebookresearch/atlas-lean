@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/inner-apply-eq-zero-of-disjoint.md"}], "id": "af_f14535668461e49e0ee8fe0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ProjectionValuedMeasure.inner_apply_eq_zero_of_disjoint"}}]}

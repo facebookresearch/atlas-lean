@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/intersection-problem-for-context-free-languages/derives-side-word.md"}], "id": "af_4f0cf022dd4c1d9b6371afbf", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.derives_sideWord"}}]}

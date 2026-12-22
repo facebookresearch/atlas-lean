@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/message-sequence-chart-graphs/active.md"}], "id": "af_0ad0cfdaffa574d6981c778d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MessageSequenceCharts.Graph.Active"}}]}

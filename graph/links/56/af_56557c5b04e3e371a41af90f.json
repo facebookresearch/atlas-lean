@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-03/ham-edges-of-infix.md"}], "id": "af_56557c5b04e3e371a41af90f", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.hamEdges_of_infix"}}]}

@@ -2,6 +2,12 @@
 
 Counting basic objects under simple constraints: subsets, multisets and functions with prescribed values, Schreier-type and weighted Schreier sets, combinations avoiding given differences, necklaces and counting up to rotation, fibre and double counting, introductory catalogues of special counting sequences, and small extremal puzzles such as the bridge and torch problem.
 
+- [Counting injections between finite types](counting-injections-between-finite-types/README.md)
+- [Cardinalities of symmetric powers](cardinalities-of-symmetric-powers/README.md)
+- [Double factorials](double-factorials/README.md)
+- [Factorials and factorial powers](factorials-and-factorial-powers/README.md)
+- [Inclusion–exclusion principle](inclusion-exclusion-principle/README.md)
+- [Pigeonhole principle](pigeonhole-principle/README.md)
 - [Analytic combinatorics](analytic-combinatorics/README.md)
 - [Counting binary phylogenetic trees](counting-binary-phylogenetic-trees/README.md)
 - [Counting partial bijections](counting-partial-bijections/README.md)
@@ -19,3 +25,4 @@ Counting basic objects under simple constraints: subsets, multisets and function
 - [Symmetric powers as nondecreasing finite tuples](symmetric-powers-as-nondecreasing-finite-tuples/README.md)
 - [Symmetric words containing a fixed multiset](symmetric-words-containing-a-fixed-multiset/README.md)
 - [Exactly `g` of finitely many events](measure-real-set-of-ncard-eq.md)
+- [Common Element Of Dense Sets](exists-sq-card-div-sum-le-card-filter-me.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/gravitation-and-orbits/restricted-three-body-problem-and-thrust-only-re/rendezvous.md"}], "id": "af_0cdf546fc13cbdfada86e45e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.SpaceTrajectoryModels.rendezvous"}}]}

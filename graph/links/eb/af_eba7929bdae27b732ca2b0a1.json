@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/string-matching-with-finite-automata/compute-transition.md"}], "id": "af_eba7929bdae27b732ca2b0a1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.computeTransition"}}]}

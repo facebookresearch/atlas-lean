@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/erdos-problem1026/lower-bound-sqrt-two.md"}], "id": "af_d92280c662eab37da4b44189", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem1026Wanted.lowerBoundSqrtTwo"}}]}

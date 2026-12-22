@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/valid-of-preferred-nil.md"}], "id": "af_91b4691c792d2aa49c477ebd", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.State.valid_of_preferred_nil"}}]}

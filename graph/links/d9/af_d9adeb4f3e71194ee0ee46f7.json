@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/restriction-homology/restriction-homology-iso-at.md"}], "id": "af_d9adeb4f3e71194ee0ee46f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.restrictionHomologyIsoAt"}}]}

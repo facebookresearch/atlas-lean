@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/num-internal.md"}], "id": "af_21603a248ecf2a4fed73f953", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.FelsensteinPruning.Tree.numInternal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/mg1-queue/busy-set-eq-of-same-arrivals.md"}], "id": "af_017b244aed08fa9d3ba8c372", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Queueing.busySet_eq_of_same_arrivals"}}]}
