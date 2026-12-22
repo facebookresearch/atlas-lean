@@ -14,7 +14,11 @@ Then the least width of an interval of energies containing the spectral law of t
 
 ## Depends on
 
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): the spectral law $\langle v,P_A(\cdot)v\rangle$ of the state for a possibly unbounded generator, and the moments $c_j$ as integrals of $e^{-ijTE}$ against it.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](unbounded-self-adjoint-and-trace-class-operators.md): the spectral law $\langle v,P_A(\cdot)v\rangle$ of the state for a possibly unbounded generator, and the moments $c_j$ as integrals of $e^{-ijTE}$ against it.
+
+## Proof depends on
+
+- [Spectrum of the Cayley transform](../cayley-transform/spectrum-cayley-transform.md): Step 6 uses $U=-u(X-iI)(X+iI)^{-1}$, so rotating the Cayley-transform spectrum by $-u$ gives the required spectral arc.
 
 ## Expansion
 
@@ -22,7 +26,6 @@ A good expansion links:
 
 - The arc-supported truncated trigonometric moment criterion: for $|u|=1$ and $0<\alpha<\pi$, data with $T_n\succ0$ are the moments $c_0,\dots,c_n$ of a probability measure on the closed arc $\operatorname{Re}(\bar uz)\ge\cos\alpha$ of the unit circle exactly when $\operatorname{Re}(\bar uD)-\cos\alpha\,B\succeq0$.
 - Self-adjoint extension of a symmetric partial operator of norm at most $b$ on a finite-dimensional inner product space to a self-adjoint operator of norm at most $b$.
-- The Cayley transform between self-adjoint operators with spectrum in $[-b,b]$ and unitary operators with spectrum in a closed arc of the unit circle.
 - Lifting a circle law on an arc of length $l<2\pi$ to an energy interval of width $l/T$, and wrapping an energy interval back onto the circle.
 
 ## Sources
