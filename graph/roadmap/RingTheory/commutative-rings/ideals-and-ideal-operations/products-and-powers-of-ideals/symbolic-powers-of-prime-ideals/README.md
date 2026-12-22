@@ -19,6 +19,7 @@ quotient by this ideal has just one associated prime, namely $P$.
 - [Ordinary and symbolic powers of a regular-sequence ideal](regular-sequence.md)
 - [Successive symbolic powers of ideal sums](successive-symbolic-powers-of-ideal-sums/README.md)
 - [Flat extension of symbolic powers when the extended ideal is prime](flat-extension.md)
+- [Prescribed depths of symbolic power quotients](prescribed-depths-of-symbolic-power-quotients/README.md)
 
 ## Related statements
 
