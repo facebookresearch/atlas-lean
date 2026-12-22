@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/signed-binary-representations/set-of-is-sperfect-zero-infinite.md"}], "id": "af_dab4a27c0ad6eab106101b4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.setOf_isSPerfect_zero_infinite"}}]}

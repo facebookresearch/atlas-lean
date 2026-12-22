@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-sfunctor-maps/multi-core-functor.md"}], "id": "af_4f1b3047f22129dc81e8a37f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinitySFunctorMaps.multiCoreFunctor"}}]}

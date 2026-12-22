@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/graph-based-and-expander-codes/explicit-and-graph-based-codes/card-code.md"}], "id": "af_806ad7cd29c65bb5bd9ea084", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Justesen.card_code"}}]}

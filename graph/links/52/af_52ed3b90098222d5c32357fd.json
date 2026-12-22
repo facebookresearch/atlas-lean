@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-systems-for-the-integers/sum-injective.md"}], "id": "af_52ed3b90098222d5c32357fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.CanonicalIntegerData.sum_injective"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stabilization/free-stabilization-map-comp-free-desc.md"}], "id": "af_8e8713f5e1b0607bb970503c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.SymmetricSpectrum.freeStabilizationMap_comp_freeDesc"}}]}

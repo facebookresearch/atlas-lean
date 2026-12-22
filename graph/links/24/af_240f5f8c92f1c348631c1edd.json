@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/kramers-wannier/closed-dual-walks-bound-regions/cross-edge-pullback-iff.md"}], "id": "af_240f5f8c92f1c348631c1edd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Ising.crossEdge_pullback_iff"}}]}

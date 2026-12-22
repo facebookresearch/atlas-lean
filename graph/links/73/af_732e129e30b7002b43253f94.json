@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/revelation-principle/is-pure-nash-of-is-dominant-strategy-pro.md"}], "id": "af_732e129e30b7002b43253f94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.isPureNash_of_isDominantStrategyProfile"}}]}

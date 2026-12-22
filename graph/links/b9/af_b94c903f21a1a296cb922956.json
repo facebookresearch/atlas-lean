@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/chain-graded-pairing/left-factor-of-chain-map.md"}], "id": "af_b94c903f21a1a296cb922956", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.ChainGradedPairing.left_factor_of_chainMap"}}]}

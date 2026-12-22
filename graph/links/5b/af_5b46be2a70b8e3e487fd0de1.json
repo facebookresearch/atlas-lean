@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/sampled-coordinate-pruning/mem-kernel.md"}], "id": "af_5b46be2a70b8e3e487fd0de1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.SampledPruning.mem_kernel"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-generator-machine-for-the-initial-row/phase-run.md"}], "id": "af_fc47eb6858fe70c423ccc393", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.InitFamily.phase_run"}}]}

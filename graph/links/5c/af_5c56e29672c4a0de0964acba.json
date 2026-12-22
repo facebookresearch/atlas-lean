@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/comma-slice-and-arrow-categories/under-projection-chains/chain-from-initial-arrow-obj.md"}], "id": "af_5c56e29672c4a0de0964acba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Under.chainFromInitialArrow_obj"}}]}

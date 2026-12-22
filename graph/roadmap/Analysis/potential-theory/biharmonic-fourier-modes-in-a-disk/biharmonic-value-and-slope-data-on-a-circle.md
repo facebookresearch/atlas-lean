@@ -9,7 +9,7 @@ Here $\Delta^2u$ denotes $\Delta(\Delta u)$, with $\Delta=\partial_x^2+\partial_
 ## Depends on
 
 - [The Euclidean plane](../../../Dynamics/low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
-- [Partial derivative along a coordinate axis](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
 ## Sources
 

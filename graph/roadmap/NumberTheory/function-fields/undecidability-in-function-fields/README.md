@@ -11,4 +11,6 @@ Undecidability of Hilbert's tenth problem and of the first-order theory for func
 - [Hilbert's tenth problem is undecidable over the rational function field in two variables over the complex numbers](h10-over-complex-rational-functions-in-two-variables.md)
 - [The existential theory of the rational function field over a p-adic field is undecidable](existential-theory-of-p-adic-rational-function-field.md)
 - [Hilbert's tenth problem is undecidable for function fields of varieties of dimension at least two over algebraically closed fields of characteristic zero](h10-for-function-fields-of-varieties-over-c.md)
+- [The swapping relation on integer pairs is definable from the other relations](swap-relation-definable-on-integer-pairs.md)
+- [The existential theory of integer pairs with addition, divisibility, zero-test and swapping is undecidable](undecidable-model-z-times-z.md)
 - [Hilbert's tenth problem is undecidable over holomorphy rings of one-variable function fields of characteristic zero](h10-over-holomorphy-rings-of-char-zero-function-fields.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/power-of-two-nim/least-bit-winning-move.md"}], "id": "af_6f459e5960a2a096836adb14", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PowerOfTwoNim.least_bit_winning_move"}}]}

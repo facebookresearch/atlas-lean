@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-complex-homology/map-homological-complex-comp-homology-fu.md"}], "id": "af_8a5187e9d050b8d98d06239a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.mapHomologicalComplexCompHomologyFunctorIso"}}]}

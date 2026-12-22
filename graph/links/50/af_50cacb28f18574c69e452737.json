@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/split-homology/quasi-iso-homology-inclusion.md"}], "id": "af_50cacb28f18574c69e452737", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.quasiIso_homologyInclusion"}}]}

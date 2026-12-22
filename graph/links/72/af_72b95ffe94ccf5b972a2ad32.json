@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/kron-reduction-and-thevenin-norton-equivalents/thevenin-voltage.md"}], "id": "af_72b95ffe94ccf5b972a2ad32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.TheveninNortonPort.theveninVoltage"}}]}

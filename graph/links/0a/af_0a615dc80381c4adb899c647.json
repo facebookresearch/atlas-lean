@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/crystalline-cohomology-and-dieudonne-theory/pdcrystalline-frobenius-maps/reindex.md"}], "id": "af_0a615dc80381c4adb899c647", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PDCrystallineFrobeniusMaps.reindex"}}]}

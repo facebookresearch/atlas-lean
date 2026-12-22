@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/grading/mem-even-part-iff-generator.md"}], "id": "af_0a9cf3cd4f66cf37953c825e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.mem_evenPart_iff_generator"}}]}

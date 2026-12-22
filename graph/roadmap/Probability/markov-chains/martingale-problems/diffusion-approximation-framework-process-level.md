@@ -14,7 +14,7 @@ Then $X^N\Rightarrow X$ in $D([0,T],E)$, where $X$ is the unique solution. If th
 
 ## Expansion
 
-Cover compactness of the path laws, identification of subsequential limits, uniqueness in law, and the separate C-tightness condition for continuity. For the neutral Wright–Fisher example, distinguish the [generator normalization](../../../Biology/population-genetics/diffusion-theory/diffusion-limit-of-the-wright-fisher-model/tendsto-wf-generator.md) ($M$ gene copies, $M$ generations per unit of time, coefficient $x(1-x)/2$) from convergence of the processes.
+Cover compactness of the path laws, identification of subsequential limits, uniqueness in law, and the separate C-tightness condition for continuity. For the neutral Wright–Fisher example, distinguish the [generator normalization](../../../Biology/population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/diffusion-limit-of-the-wright-fisher-model/tendsto-wf-generator.md) ($M$ gene copies, $M$ generations per unit of time, coefficient $x(1-x)/2$) from convergence of the processes.
 
 ## Depends on
 

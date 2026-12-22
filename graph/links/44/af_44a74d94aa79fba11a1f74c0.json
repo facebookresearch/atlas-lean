@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/finite-schedule-filtration.md"}], "id": "af_44a74d94aa79fba11a1f74c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.finiteScheduleFiltration"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/ricardian-equivalence/tax-timing-shift-present-value-invariant.md"}], "id": "af_c87b4931f1dd1b6dc0ac5d30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.RicardianTwoPeriod.taxTimingShift_presentValue_invariant"}}]}
