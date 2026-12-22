@@ -11,16 +11,6 @@ Let $(X, \mathcal{B}, \mu)$ be a probability space and $T : X \to X$ a measurabl
 
     $$\lim_{n \to \infty} \frac{1}{n} \sum_{k=0}^{n-1} \mu(T^{-k}A \cap A) = \mu(A)^2.$$
 
-## Depends on
-
-- [Invariant set of a map](../../birkhoff-ergodic-theorem/is-invariant-set.md)
-- [Ergodic iff invariants Trivial](../../../ergodic-structure/ergodic-iff-invariants-trivial.md)
-
-## Proof depends on
-
-- [Birkhoff's ergodic theorem in $L^1$ (ergodic case)](../../birkhoff-ergodic-theorem/birkhoff-ergodic-theorem-l1.md): applied to the indicator function $1_A$ of $A$, whose Birkhoff averages integrate over $B$ to the averages in 2, it gives 1 ⇒ 2.
-- [Invariant set is invariant under every iterate](../../birkhoff-ergodic-theorem/iterate.md): for an invariant set $A$ every term of the average in 3 equals $\mu(A)$, which gives 3 ⇒ 1.
-
 ## Sources
 
 - F. Paulin, [*Introduction à la théorie ergodique et aux systèmes dynamiques topologiques et différentiables*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_TheoErgSysDynM2.pdf#page=66), Master's course notes, Université Paris-Saclay, preliminary version for 2026–2027: §2.1 (definition of ergodicity), p. 39; exercise E.13, assertions (1), (4) and (5), p. 66; its solution, (5) ⇒ (4) on p. 71 and (4) ⇒ (1) and (1) ⇒ (5) on p. 72.

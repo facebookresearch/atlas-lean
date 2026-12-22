@@ -13,9 +13,9 @@ public import CSLibExt.ComputerScience.WitnessRank
 /-!
 # Witness-rank characterization tests
 
-Three-stage corollaries with positive scale and factorization bound, contextual-decision-process
-models, and optimal measurable policies, on a measurable context space with a finite nonempty
-action space and measurable singletons.
+Three-stage corollaries with positive scale `0 < κ ≤ 1` and real factorization bound `β`,
+measurable-kernel models, and deterministic policies, on a measurable context space with a finite
+nonempty action space and measurable singletons.
 
 ## Main results
 
@@ -43,15 +43,12 @@ example {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
     [MeasurableSingletonClass A] [Fintype A] [Nonempty A]
     (level : X → Fin 4) (Mstar : Model X A) (pol : Model X A → X → A)
     (models : Finset (Model X A)) (tests : Set (X × A × ℝ × X → ℝ)) (κ β : ℝ)
-    (hcdpStar : IsContextualDecisionProcess level Mstar)
-    (hcdp : ∀ M ∈ models, IsContextualDecisionProcess level M)
-    (hpol : ∀ M ∈ models, IsOptimalPolicy level M (pol M))
     (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hβ : 0 < β) (h : Fin 3) :
     witnessRank level Mstar pol models tests κ β h = 0 ↔
       (0 : Matrix models models ℝ) ∈
         witnessMatrices level Mstar pol models tests κ h := by
   have hs := witnessRank_characterization (by decide) level Mstar pol models
-    tests κ β hcdpStar hcdp hpol hκ0 hκ1 hβ
+    tests κ β hκ0 hκ1
   constructor
   · intro hr
     obtain ⟨U, V, hmem, -⟩ := ((hs.1 h).1 0).mp hr.le
@@ -70,10 +67,7 @@ example {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
     [MeasurableSingletonClass A] [Fintype A] [Nonempty A]
     (level : X → Fin 4) (Mstar : Model X A) (pol : Model X A → X → A)
     (models : Finset (Model X A)) (tests : Set (X × A × ℝ × X → ℝ)) (κ β : ℝ)
-    (hcdpStar : IsContextualDecisionProcess level Mstar)
-    (hcdp : ∀ M ∈ models, IsContextualDecisionProcess level M)
-    (hpol : ∀ M ∈ models, IsOptimalPolicy level M (pol M))
-    (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hβ : 0 < β) (h : Fin 3)
+    (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (h : Fin 3)
     (U V : Matrix models (Fin 1) ℝ)
     (hmem : U * Vᵀ ∈ witnessMatrices level Mstar pol models tests κ h)
     (hUV : ∀ i j, ‖WithLp.toLp 2 (U i)‖ * ‖WithLp.toLp 2 (V j)‖ ≤ β)
@@ -87,7 +81,7 @@ example {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
       ∃ B ∈ witnessMatrices level Mstar pol models tests κ h,
         B.boundedFactorizationRank β = 1 := by
   have hs := witnessRank_characterization (by decide) level Mstar pol models
-    tests κ β hcdpStar hcdp hpol hκ0 hκ1 hβ
+    tests κ β hκ0 hκ1
   have hle := ((hs.1 h).1 1).mpr ⟨U, V, hmem, hUV⟩
   have hn : witnessRank level Mstar pol models tests κ β h ≠ 0 := by
     intro hz
@@ -106,14 +100,11 @@ example {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
     [MeasurableSingletonClass A] [Fintype A] [Nonempty A]
     (level : X → Fin 4) (Mstar : Model X A) (pol : Model X A → X → A)
     (models : Finset (Model X A)) (tests : Set (X × A × ℝ × X → ℝ)) (κ β : ℝ)
-    (hcdpStar : IsContextualDecisionProcess level Mstar)
-    (hcdp : ∀ M ∈ models, IsContextualDecisionProcess level M)
-    (hpol : ∀ M ∈ models, IsOptimalPolicy level M (pol M))
-    (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hβ : 0 < β)
+    (hκ0 : 0 < κ) (hκ1 : κ ≤ 1)
     (hne : models.Nonempty) (hF : tests = ∅) (h : Fin 3) :
     witnessRank level Mstar pol models tests κ β h = ⊤ := by
   have hs := witnessRank_characterization (by decide) level Mstar pol models
-    tests κ β hcdpStar hcdp hpol hκ0 hκ1 hβ
+    tests κ β hκ0 hκ1
   classical
   apply ((hs.1 h).2.1).mpr
   rintro ⟨k, U, V, hmem, -⟩
@@ -126,10 +117,7 @@ example {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
     [MeasurableSingletonClass A] [Fintype A] [Nonempty A]
     (level : X → Fin 4) (Mstar : Model X A) (pol : Model X A → X → A)
     (models : Finset (Model X A)) (tests : Set (X × A × ℝ × X → ℝ)) (κ β : ℝ)
-    (hcdpStar : IsContextualDecisionProcess level Mstar)
-    (hcdp : ∀ M ∈ models, IsContextualDecisionProcess level M)
-    (hpol : ∀ M ∈ models, IsOptimalPolicy level M (pol M))
-    (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hβ : 0 < β) (h : Fin 3)
+    (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (h : Fin 3)
     (hdom : IsBellmanDominated level Mstar pol models tests)
     (hpos : ∃ i j : models,
       β < κ * averageBellmanError level Mstar (pol i) (pol j) j h) :
@@ -137,7 +125,7 @@ example {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
       ∃ B ∈ witnessMatrices level Mstar pol models tests κ h,
         B.boundedFactorizationRank β = ⊤ := by
   have hs := witnessRank_characterization (by decide) level Mstar pol models
-    tests κ β hcdpStar hcdp hpol hκ0 hκ1 hβ
+    tests κ β hκ0 hκ1
   obtain ⟨-, B, hB, hr⟩ := (hs.1 h).2.2 hdom
   obtain ⟨i, j, hij⟩ := hpos
   have ht : B.boundedFactorizationRank β = ⊤ :=
@@ -149,10 +137,7 @@ example {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
     [MeasurableSingletonClass A] [Fintype A] [Nonempty A]
     (level : X → Fin 4) (Mstar : Model X A) (pol : Model X A → X → A)
     (models : Finset (Model X A)) (tests : Set (X × A × ℝ × X → ℝ)) (κ β : ℝ)
-    (hcdpStar : IsContextualDecisionProcess level Mstar)
-    (hcdp : ∀ M ∈ models, IsContextualDecisionProcess level M)
-    (hpol : ∀ M ∈ models, IsOptimalPolicy level M (pol M))
-    (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hβ : 0 < β)
+    (hκ0 : 0 < κ) (hκ1 : κ ≤ 1)
     (h0 : witnessRank level Mstar pol models tests κ β 0 ≤ 1)
     (h1 : witnessRank level Mstar pol models tests κ β 1 = 2)
     (h2 : witnessRank level Mstar pol models tests κ β 2 ≤ 2) :
@@ -160,7 +145,7 @@ example {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
       ∃ h : Fin 3, maxWitnessRank level Mstar pol models tests κ β =
         witnessRank level Mstar pol models tests κ β h := by
   have hs := witnessRank_characterization (by decide) level Mstar pol models
-    tests κ β hcdpStar hcdp hpol hκ0 hκ1 hβ
+    tests κ β hκ0 hκ1
   refine ⟨?_, hs.2.2⟩
   rw [hs.2.1]
   refine le_antisymm (iSup_le fun h => ?_) ?_

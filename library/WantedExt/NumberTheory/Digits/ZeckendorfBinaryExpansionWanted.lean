@@ -38,8 +38,8 @@ public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionLimsupZeck
 public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionExistsPrefixEqOfLStarNear
 public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionLStarBarDecomposition
 public import MathlibExt.NumberTheory.Digits.ZeckendorfReversal
-public import MathlibExt.NumberTheory.Digits.ZeckendorfRatio
 public import MathlibExt.NumberTheory.Digits.ZeckendorfRealExpansion
+public import MathlibExt.NumberTheory.Digits.ZeckendorfDeltaStar
 
 /-!
 # Fundamental sequences and the duality formula for Zeckendorf binary expansions
@@ -50,6 +50,9 @@ The theorem `exists_prefix_eq_of_lStar_near` is proved in
 `MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionExistsPrefixEqOfLStarNear`.
 The theorem `existsUnique_lStar_fundamentalSequence` is proved in
 `MathlibExt.NumberTheory.Digits.ZeckendorfRealExpansion`.
+The theorems `div_rpow_lt_add_div_add_rpow_of_genericBound` and
+`zeckendorfDeltaStar_lt_add_fundamental` are proved in
+`MathlibExt.NumberTheory.Digits.ZeckendorfDeltaStar`.
 Indices are shifted to start at `0`: the paper's `2^(k-1)` and Fibonacci terms `F_k`
 (`F_1 = 1`, `F_2 = 2`) become `2 ^ k` and `Nat.fib (k + 2)`. A coefficient function with entries
 at most `1` is a finite index set `s : Finset ℕ`.
@@ -99,21 +102,6 @@ public theorem IsZeckendorfCollection.zero_mem {E : Set (ℕ →₀ ℕ)} (h : I
     0 ∈ E :=
   h.1
 
-/-- **Zeckendorf collections are determined by their immediate predecessors.** Index
-coefficient functions from $0$, and for $m \in \mathbb N$ let $\beta^{(m)}$ be the coefficient
-function with entry $1$ at index $m$ and $0$ elsewhere. Suppose that for each $m \ge 1$ a finitely
-supported coefficient function $\theta^{(m)}$ is given whose entry at index $m - 1$ is nonzero and
-whose entries at all indices $j \ge m$ are $0$. Then there is a unique Zeckendorf collection $E$
-such that, for every $m \ge 1$, $\theta^{(m)}$ is the immediate predecessor of $\beta^{(m)}$ in
-$E$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 3 (`integers-2025-A25-thm-3`; arXiv:2308.12872v1, Section 2.2, quoting Chang 2021). -/
-public theorem_wanted existsUnique_zeckendorfCollection (θ : ℕ → ℕ →₀ ℕ)
-    (hθ : ∀ m, 1 ≤ m → θ m (m - 1) ≠ 0 ∧ ∀ j, m ≤ j → θ m j = 0) :
-    ∃! E : Set (ℕ →₀ ℕ), IsZeckendorfCollection E ∧
-      ∀ m, 1 ≤ m → IsImmediatePredecessor E (Finsupp.single m 1) (θ m)
-
 /-- **Periodic collections are Zeckendorf collections.** Let $L = (e_1, \dots, e_N)$ be a list of
 natural numbers with $N \ge 2$ and $e_1 \ne 0$, and let $E$ be the periodic Zeckendorf collection
 determined by $L$ (the sums of finitely many $L$-blocks with pairwise disjoint support
@@ -144,40 +132,6 @@ public theorem subcollectionCount_of_nonpos (E : Set (ℕ →₀ ℕ)) (H : ℕ 
   unfold subcollectionCount
   rw [h, Set.ncard_empty]
 
-/-- **Power-law bounds for the subcollection count.** Let $L$ and $\tilde L$ be lists of natural
-numbers of length at least $2$ with nonzero first entries, and let $E$ and $\tilde E$ be the
-periodic Zeckendorf collections they determine, with $E$ a proper subset of $\tilde E$. Let
-$\tilde H$ be a strictly increasing sequence of positive integers such that
-$\mu \mapsto \sum_k \mu_k \tilde H_k$ is a bijection from $\tilde E$ onto $\mathbb N$, and let
-$z(x)$ be the number of natural numbers $n < x$ of the form $\sum_k \mu_k \tilde H_k$ with
-$\mu \in E$. Then there are reals $\gamma$, $a$ and $b$ with $0 < \gamma < 1$, $a > 0$ and $b > 0$
-such that $a < z(x) / x^\gamma < b$ for all sufficiently large real $x$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 1 (`integers-2025-A25-thm-1`; arXiv:2308.12872v1, Section 1, with the standing
-assumption of Section 3 that `E` is a proper subcollection). -/
-public theorem_wanted exists_rpow_bounds_subcollectionCount (L L' : List ℕ) (hL : 2 ≤ L.length)
-    (he : L.getD 0 0 ≠ 0) (hL' : 2 ≤ L'.length) (he' : L'.getD 0 0 ≠ 0)
-    (hsub : periodicZeckendorfCollection L ⊂ periodicZeckendorfCollection L') {H' : ℕ → ℕ}
-    (hmono : StrictMono H') (hpos : ∀ k, 0 < H' k)
-    (hbij : Set.BijOn (zeckendorfEval H') (periodicZeckendorfCollection L') Set.univ) :
-    ∃ γ a b : ℝ, 0 < γ ∧ γ < 1 ∧ 0 < a ∧ 0 < b ∧ ∀ᶠ x in Filter.atTop,
-      a < (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ) / x ^ γ ∧
-        (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ) / x ^ γ < b
-
-/-- **Liminf of the count of binary expansions without adjacent ones.** For real $x$ let $z(x)$
-be the number of natural numbers $n < x$ (including $0$) whose binary expansion has no two
-adjacent $1$s, let $\varphi$ be the golden ratio and let $\gamma = \log_2 \varphi$. Then
-$\liminf_{x \to \infty} z(x) / x^{\gamma} = (3\varphi + 1) / 5$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 1, Equation (1) (`integers-2025-A25-thm-1`; arXiv:2308.12872v1, Section 1). -/
-public theorem_wanted liminf_zeckendorfBinaryCount_div_rpow :
-    Filter.liminf (fun x : ℝ =>
-      ({n : ℕ | (n : ℝ) < x ∧ n &&& (n >>> 1) = 0}.ncard : ℝ) /
-        x ^ Real.logb 2 Real.goldenRatio) Filter.atTop =
-      (3 * Real.goldenRatio + 1) / 5
-
 /-- **Asymptotic form of the subcollection count.** Let $L$ and $\tilde L$ be lists of natural
 numbers of length at least $2$ with nonzero first entries, and let $E$ and $\tilde E$ be the
 periodic Zeckendorf collections they determine, with $E$ a proper subset of $\tilde E$. Let
@@ -201,34 +155,6 @@ public theorem_wanted exists_isEquivalent_subcollectionCount (L L' : List ℕ) (
         (fun x : ℝ => (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ))
         (fun x : ℝ => x ^ γ * Φ (Int.fract (Real.logb φ' x))) ∧
       ∀ᵐ t ∂MeasureTheory.volume, t ∈ Set.Ioo (0 : ℝ) 1 → DifferentiableAt ℝ Φ t
-
-/-- **Growth of fundamental sequences.** Let $L$ and $\tilde L$ be lists of natural numbers of
-length at least $2$ with nonzero first entries, and let $E$ and $\tilde E$ be the periodic
-Zeckendorf collections they determine, with $E$ a proper subset of $\tilde E$. Let $H$ and
-$\tilde H$ be strictly increasing sequences of positive integers, indexed from $0$, such that
-$\mu \mapsto \sum_k \mu_k H_k$ is a bijection from $E$ onto $\mathbb N$ and
-$\mu \mapsto \sum_k \mu_k \tilde H_k$ is a bijection from $\tilde E$ onto $\mathbb N$. Then there
-are reals $\alpha > 0$, $\tilde\alpha > 0$, $\varphi$, $\tilde\varphi$ and $r$ with
-$1 < \varphi < \tilde\varphi$ and $0 < r < 1$ such that, as $n \to \infty$,
-$H_n - \alpha \varphi^n = O(\varphi^{nr})$, $\tilde H_n - \tilde\alpha \tilde\varphi^n =
-O(\tilde\varphi^{nr})$ and, with $\gamma = \log_{\tilde\varphi} \varphi$,
-$H_n / \tilde H_n^{\gamma} \to \alpha / \tilde\alpha^{\gamma}$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 7 (`integers-2025-A25-thm-7`; arXiv:2308.12872v1, Section 3.1). -/
-public theorem_wanted fundamentalSequence_div_rpow_tendsto (L L' : List ℕ) (hL : 2 ≤ L.length)
-    (he : L.getD 0 0 ≠ 0) (hL' : 2 ≤ L'.length) (he' : L'.getD 0 0 ≠ 0)
-    (hsub : periodicZeckendorfCollection L ⊂ periodicZeckendorfCollection L') {H H' : ℕ → ℕ}
-    (hmono : StrictMono H) (hpos : ∀ k, 0 < H k)
-    (hbij : Set.BijOn (zeckendorfEval H) (periodicZeckendorfCollection L) Set.univ)
-    (hmono' : StrictMono H') (hpos' : ∀ k, 0 < H' k)
-    (hbij' : Set.BijOn (zeckendorfEval H') (periodicZeckendorfCollection L') Set.univ) :
-    ∃ α α' φ φ' r : ℝ, 0 < α ∧ 0 < α' ∧ 1 < φ ∧ φ < φ' ∧ 0 < r ∧ r < 1 ∧
-      (fun n : ℕ => (H n : ℝ) - α * φ ^ n) =O[Filter.atTop] (fun n : ℕ => φ ^ ((n : ℝ) * r)) ∧
-      (fun n : ℕ => (H' n : ℝ) - α' * φ' ^ n) =O[Filter.atTop]
-        (fun n : ℕ => φ' ^ ((n : ℝ) * r)) ∧
-      Filter.Tendsto (fun n : ℕ => (H n : ℝ) / (H' n : ℝ) ^ Real.logb φ' φ) Filter.atTop
-        (nhds (α / α' ^ Real.logb φ' φ))
 
 /-- **The maximal block $\bar\beta^2$ for $L = (2, 3, 0)$.** For $L = (2, 3, 0)$, the maximal
 $L^*$-block starting at index $1$ (indices start at $0$; the paper's $\bar\beta^2$) has entries
@@ -268,66 +194,6 @@ public theorem maxLStarBlock_zero_mem_lStarClosure (L : List ℕ) :
     maxLStarBlock L 0 ∈ lStarClosure L :=
   mem_lStarClosure_iff.mpr (Or.inr ⟨0, ∅,
     isLStarBlockSum_iff.mpr ⟨by simp, by simp, by simp⟩, by simp, fun _ _ => rfl⟩)
-
-/-- **The function $\delta_1^\ast$.** Let $L$ and $\tilde L$ be lists of natural numbers and $Q$
-and $\tilde Q$ real sequences with first terms $\omega = Q_0$ and $\tilde\omega = \tilde Q_0$
-(indices start at $0$), and put $\gamma = \log_{\tilde\omega} \omega$. Let $\tilde E^*$ be the
-collection $E^*$ determined by $\tilde L$, let $\overline{\mathrm{rev}}$ be the map determined by
-$L$, and write $\sum \varepsilon R = \sum_k \varepsilon_k R_k$ for the evaluation of a coefficient
-function $\varepsilon$ at a real sequence $R$. For real $y$: if some $\varepsilon \in \tilde E^*$
-satisfies $\sum \varepsilon \tilde Q = y$, then
-$\delta_1^*(y) = \sum \overline{\mathrm{rev}}(\varepsilon) Q / y^\gamma$ for a chosen such
-$\varepsilon$; otherwise $\delta_1^*(y) = 0$.
-
-In the paper $\delta_1^*$ is used on $[\tilde\omega, 1)$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 23. -/
-public noncomputable def zeckendorfDeltaStarOne (L L' : List ℕ) (Q Q' : ℕ → ℝ) (y : ℝ) : ℝ := by
-  classical
-  exact if h : ∃ ε ∈ lStarCollection L', zeckendorfRealEval Q' ε = y then
-    zeckendorfRealEval Q (zeckendorfRevBar L h.choose) / y ^ Real.logb (Q' 0) (Q 0) else 0
-
-/-- **The function $\delta^*$.** Let $L$ and $\tilde L$ be lists and $Q$ and $\tilde Q$ real
-sequences, let $\tilde\omega$ be the first term of $\tilde Q$, and let $\delta_1^*$ be the function
-$\delta_1^*$ of $L$, $\tilde L$, $Q$, $\tilde Q$. For real $y$: if some natural number $m$
-satisfies $\tilde\omega^{m+1} \le y < \tilde\omega^m$, then
-$\delta^*(y) = \delta_1^*(y / \tilde\omega^m)$ for a chosen such $m$; otherwise
-$\delta^*(y) = 0$.
-
-When $0 < \tilde\omega < 1$, the intervals $[\tilde\omega^{m+1}, \tilde\omega^m)$ partition
-$(0, 1)$, so $m$ is unique and $\delta^*$ vanishes outside $(0, 1)$. The printed Definition 23
-reduces $y$ by powers of the first term $\omega$ of $Q$; since $\delta_1^*$ lives on
-$[\tilde\omega, 1)$, Proposition 2 and Equation (12) evaluate $\delta^*$ on $[\tilde\omega, 1)$ as
-$\delta_1^*$, and the proof of Theorem 9 glues
-$\delta_1^*(\tilde\omega) = \lim_{x \to 1^-} \delta_1^*(x)$, the reduction is by powers of
-$\tilde\omega$ (Notation 1).
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 23. -/
-public noncomputable def zeckendorfDeltaStar (L L' : List ℕ) (Q Q' : ℕ → ℝ) (y : ℝ) : ℝ := by
-  classical
-  exact if h : ∃ m : ℕ, Q' 0 ^ (m + 1) ≤ y ∧ y < Q' 0 ^ m then
-    zeckendorfDeltaStarOne L L' Q Q' (y / Q' 0 ^ h.choose) else 0
-
-/-- **$\delta^*$ agrees with $\delta_1^*$ on $[\tilde\omega, 1)$.** Let $L$ and $\tilde L$ be lists
-and $Q$ and $\tilde Q$ real sequences such that the first term $\tilde\omega$ of $\tilde Q$
-satisfies $0 < \tilde\omega < 1$. Then for every real $y$ with $\tilde\omega \le y < 1$, the
-functions $\delta^*$ and $\delta_1^*$ of $L$, $\tilde L$, $Q$, $\tilde Q$ agree at $y$:
-$\delta^*(y) = \delta_1^*(y)$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 23. -/
-public theorem zeckendorfDeltaStar_of_mem_Ico {L L' : List ℕ} {Q Q' : ℕ → ℝ} (h0 : 0 < Q' 0)
-    (h1 : Q' 0 < 1) {y : ℝ} (hy : Q' 0 ≤ y) (hy1 : y < 1) :
-    zeckendorfDeltaStar L L' Q Q' y = zeckendorfDeltaStarOne L L' Q Q' y := by
-  have h : ∃ m : ℕ, Q' 0 ^ (m + 1) ≤ y ∧ y < Q' 0 ^ m := ⟨0, by simpa using hy, by simpa using hy1⟩
-  have hm : h.choose = 0 := by
-    by_contra hne
-    have h2 := h.choose_spec.2
-    have h3 := pow_le_of_le_one h0.le h1.le hne
-    linarith
-  rw [zeckendorfDeltaStar, dite_eq_left h, hm, pow_zero, div_one]
 
 /-- **The set $U$ of evaluations of $\tilde E^* \setminus \bar E^*$.** For lists $L$ and
 $\tilde L$ and a real sequence $\tilde Q$, let $\tilde E^*$ be the $\tilde L^*$-collection and
@@ -690,39 +556,6 @@ public theorem_wanted zeckendorfDeltaStar_lt_genericBound {L L' : List ℕ}
           zeckendorfRealEval Q (zeckendorfRevBar L ε) / zeckendorfRealEval Q' ε ∧
         zeckendorfRealEval Q (zeckendorfRevBar L ε) / zeckendorfRealEval Q' ε <
           (Q 0 / Q' 0) ^ zeckendorfGenericExponent Q Q' / Real.logb (Q' 0) (Q 0)
-
-/-- **Monotonicity of the ratio under fundamental increments (Corollary 3).** Let $L$ and
-$\tilde L$ form a periodic Zeckendorf pair, let $Q$ be a fundamental sequence of the collection
-$E^*$ determined by $L$, and let $\tilde Q$ be a fundamental sequence of the collection
-$\tilde E^*$ determined by $\tilde L$; indices start at $0$. Put $\omega = Q_0$,
-$\tilde\omega = \tilde Q_0$ and $\gamma = \log_{\tilde\omega} \omega$, let $p$ be the generic
-exponent of $Q$ and $\tilde Q$, let $\delta^*$ be the function $\delta^*$ of $L$, $\tilde L$, $Q$,
-$\tilde Q$, and let $\overline{\mathrm{rev}}$ be the map determined by $L$. Let
-$\varepsilon \in \tilde E^*$ with $x = \sum_k \varepsilon_k \tilde Q_k \ge \tilde\omega$, put
-$y = \sum_k \overline{\mathrm{rev}}(\varepsilon)_k Q_k$, and let $m$ be a natural number with
-$p \le m + 1$. Then $\delta^*(x) = y / x^\gamma$ and
-$y / x^\gamma < (y + Q_m) / (x + \tilde Q_m)^\gamma$.
-
-The hypothesis $x \ge \tilde\omega$ follows the reading of Lemma 17; in the paper's one-based
-indexing $Q_m$ is $Q_n$ with $n = m + 1 \ge p$. As printed (for all $\varepsilon \in \tilde E^*$)
-the corollary fails for $L = (1, 0)$, $\tilde L = (1, 1)$, $n = p = 2$ and
-$\varepsilon = \beta^{11} + \beta^{13}$ (single ones in the paper's entries $11$ and $13$), for
-which $\overline{\mathrm{rev}}(\varepsilon) = \varepsilon$: the left side $1.18363\ldots$ exceeds
-the right side $1.01645\ldots$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Corollary 3 (`integers-2025-A25-cor-3`). -/
-public theorem_wanted zeckendorfDeltaStar_lt_add_fundamental {L L' : List ℕ}
-    (hp : IsPeriodicZeckendorfPair L L') {Q Q' : ℕ → ℝ} (hQ : IsLStarFundamentalSequence L Q)
-    (hQ' : IsLStarFundamentalSequence L' Q') {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L')
-    (hx : Q' 0 ≤ zeckendorfRealEval Q' ε) {m : ℕ} (hm : zeckendorfGenericExponent Q Q' ≤ m + 1) :
-    zeckendorfDeltaStar L L' Q Q' (zeckendorfRealEval Q' ε) =
-        zeckendorfRealEval Q (zeckendorfRevBar L ε) /
-          zeckendorfRealEval Q' ε ^ Real.logb (Q' 0) (Q 0) ∧
-      zeckendorfRealEval Q (zeckendorfRevBar L ε) /
-          zeckendorfRealEval Q' ε ^ Real.logb (Q' 0) (Q 0) <
-        (zeckendorfRealEval Q (zeckendorfRevBar L ε) + Q m) /
-          (zeckendorfRealEval Q' ε + Q' m) ^ Real.logb (Q' 0) (Q 0)
 
 /-- **Where $\delta^\ast$ can attain its maximum.** Let $L$ and $\tilde L$ be lists of natural
 numbers forming a periodic Zeckendorf pair, let $N$ be the length of $L$, let $E^*$ and

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Languages.StaticAnalysis.WideningNarrowing
 public import MathlibExt.Order.OmegaCompletePartialOrder.ContinuousHom
 
 /-!
@@ -18,10 +19,10 @@ value with its image under a continuous transfer function only if the image is n
 below it. This reaches a prefixed point above the least fixed point. Narrowing starts at any
 prefixed point and decreases the current value without losing either bound.
 
-The operators in this file are parameters. In each convergence theorem the chain hypothesis
-relates an input sequence `x` to the cumulative sequence `y` obtained by applying the operator to
-the preceding `y` and the next `x`. The hypothesis requires a non-strict step of `y` when `x` has
-the appropriate monotonicity; it does not require eventual constancy of `y` for arbitrary inputs.
+The convergence theorems use the widening and narrowing predicates defined on partial orders.
+Each predicate relates an input chain to the output obtained by applying the operator to the
+previous output and the next input. The iteration proofs construct the input chains and use the
+corresponding prohibition on strict increase or strict decrease.
 
 ## Main results
 
@@ -40,7 +41,7 @@ the appropriate monotonicity; it does not require eventual constancy of `y` for 
 
 namespace Cslib.StaticAnalysis
 
-open OmegaCompletePartialOrder
+open Cslib.AbstractInterpretation OmegaCompletePartialOrder
 
 /-- A deterministic recurrence is constant from its first unchanged step onward. -/
 private theorem constant_of_succ_eq {L : Type*} {step : L → L} {u : ℕ → L}
@@ -115,13 +116,12 @@ Source: P. Cousot and R. Cousot, *Comparing the Galois Connection and Widening/N
 Approaches to Abstract Interpretation*, PLILP 1992, §4, (6)–(9), and Appendix, Proposition 33
 (with bottom as the starting point). -/
 theorem guardedWidenIterate_stabilizes [DecidablePred (fun a => F a ≤ a)]
-    (widen : L → L → L) (hbound : ∀ a b, a ≤ widen a b ∧ b ≤ widen a b)
-    (hchain : ∀ x y : ℕ → L, Monotone x → y 0 = x 0 →
-      (∀ n, y (n + 1) = widen (y n) (x (n + 1))) → ∃ n, ¬ y n < y (n + 1)) :
+    (widen : L → L → L) (hwiden : IsWidening widen) :
     let u := guardedWidenIterate F widen
     ∃ n, F (u n) ≤ u n ∧ F.lfp ≤ u n ∧ ∀ m, n ≤ m → u m = u n := by
   let u := guardedWidenIterate F widen
-  have hmono : Monotone u := guardedWidenIterate_monotone F widen fun a b => (hbound a b).1
+  have hmono : Monotone u := guardedWidenIterate_monotone F widen fun a b => (hwiden.1 a b).1
+  have hstop_iff := guardedWidenIterate_succ_eq_iff F widen fun a b => (hwiden.1 a b).2
   have hstop : ∃ n, F (u n) ≤ u n := by
     by_contra h
     have hfail := not_exists.mp h
@@ -135,13 +135,13 @@ theorem guardedWidenIterate_stabilizes [DecidablePred (fun a => F a ≤ a)]
     have hy (n : ℕ) : u (n + 1) = widen (u n) (x (n + 1)) := by
       change guardedWidenIterate F widen (n + 1) = widen (u n) (F (u n))
       rw [guardedWidenIterate_succ, ite_eq_right (hfail n)]
-    obtain ⟨n, hn⟩ := hchain x u hx rfl hy
-    have heq : u (n + 1) = u n := by
-      by_contra hne
-      exact hn (lt_of_le_of_ne (hmono (Nat.le_succ n)) (Ne.symm hne))
-    exact hfail n ((guardedWidenIterate_succ_eq_iff F widen (fun a b => (hbound a b).2) n).1 heq)
+    apply hwiden.2 x hx u rfl hy
+    apply strictMono_nat_of_lt_succ
+    intro n
+    exact lt_of_le_of_ne (hmono (Nat.le_succ n))
+      (fun heq => hfail n ((hstop_iff n).mp heq.symm))
   obtain ⟨n, hn⟩ := hstop
-  have heq := (guardedWidenIterate_succ_eq_iff F widen (fun a b => (hbound a b).2) n).2 hn
+  have heq := (hstop_iff n).mpr hn
   refine ⟨n, hn, F.lfp_le hn, ?_⟩
   exact constant_of_succ_eq (step := fun a => if F a ≤ a then a else widen a (F a))
     (guardedWidenIterate_succ F widen) heq
@@ -172,10 +172,7 @@ of adjacent narrowed iterates, not $F(v_n) = v_n$.
 Source: P. Cousot and R. Cousot, *Comparing the Galois Connection and Widening/Narrowing
 Approaches to Abstract Interpretation*, PLILP 1992, §4, (10)–(12), and Appendix, Proposition 34. -/
 theorem narrowIterate_stabilizes {L : Type*} [OmegaCompletePartialOrder L] [OrderBot L]
-    (F : L →𝒄 L) (narrow : L → L → L)
-    (hbound : ∀ a b, b ≤ a → b ≤ narrow a b ∧ narrow a b ≤ a)
-    (hchain : ∀ x y : ℕ → L, Antitone x → y 0 = x 0 →
-      (∀ n, y (n + 1) = narrow (y n) (x (n + 1))) → ∃ n, ¬ y (n + 1) < y n)
+    (F : L →𝒄 L) (narrow : L → L → L) (hnarrow : IsNarrowing narrow)
     {a : L} (hlfp : F.lfp ≤ a) (ha : F a ≤ a) :
     let v := narrowIterate F narrow a
     Antitone v ∧ (∀ n, F.lfp ≤ F (v n) ∧ F (v n) ≤ v n) ∧
@@ -186,12 +183,12 @@ theorem narrowIterate_stabilizes {L : Type*} [OmegaCompletePartialOrder L] [Orde
     induction n with
     | zero => exact ⟨(F.lfp_eq).symm.le.trans (F.monotone hlfp), ha⟩
     | succ n ih =>
-      obtain ⟨hlower, hupper⟩ := hbound _ _ ih.2
+      obtain ⟨hlower, hupper⟩ := hnarrow.1 _ _ ih.2
       have hlow : F (v n) ≤ v (n + 1) := hlower
       have hupp : v (n + 1) ≤ v n := hupper
       exact ⟨(F.lfp_eq).symm.le.trans (F.monotone (ih.1.trans hlow)),
         (F.monotone hupp).trans hlow⟩
-  have hv : Antitone v := antitone_nat_of_succ_le fun n => (hbound _ _ (hsound n).2).2
+  have hv : Antitone v := antitone_nat_of_succ_le fun n => (hnarrow.1 _ _ (hsound n).2).2
   let x : ℕ → L
     | 0 => a
     | n + 1 => F (v n)
@@ -199,10 +196,11 @@ theorem narrowIterate_stabilizes {L : Type*} [OmegaCompletePartialOrder L] [Orde
     cases n with
     | zero => exact ha
     | succ n => exact F.monotone (hv (Nat.le_succ n))
-  obtain ⟨n, hn⟩ := hchain x v hx rfl (fun _ => rfl)
-  have heq : v (n + 1) = v n := by
-    by_contra hne
-    exact hn (lt_of_le_of_ne (hv (Nat.le_succ n)) hne)
+  have hstable : ∃ n, v (n + 1) = v n := by
+    by_contra! hne
+    apply hnarrow.2 x hx v rfl (fun _ => rfl)
+    exact strictAnti_nat_of_succ_lt fun n => lt_of_le_of_ne (hv (Nat.le_succ n)) (hne n)
+  obtain ⟨n, heq⟩ := hstable
   exact ⟨hv, hsound, n,
     constant_of_succ_eq (step := fun b => narrow b (F b)) (narrowIterate_succ F narrow a) heq⟩
 

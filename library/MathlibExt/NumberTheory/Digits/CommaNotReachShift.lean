@@ -94,22 +94,25 @@ private theorem dangerNum_succ_iff_digits {c k x y r s : ℕ} (hc : 2 ≤ c) (hk
   · rintro ⟨rfl, rfl⟩
     rfl
 
-/-- For `b ≥ 3` and `y > 0`, writing `overline{(x, y)}_c = c^k - c² + x c + y` (the base-`c` numeral
-`(c - 1, …, c - 1, x, y)_c` with `k` digits), `overline{(x, y)}_{b-1}` has comma successor
-`overline{(r, s)}_{b-1}` in base `b - 1` if and only if `overline{(x + 1, y)}_b` has comma successor
-`overline{(r + 1, s)}_b` in base `b`. Stated for `k ≥ 3`, so that the leading digit is `c - 1` as
-the proof uses; the paper's standing `k ≥ 2` fails at `k = 2`: for `b = 4`, `x = 0`, `y = 1`,
-`r = 1`, `s = 2`, the base-`3` successor of `1` is `5 = overline{(1, 2)}_3`, but the base-`4`
-successor of `5 = overline{(1, 1)}_4` is `11`, not `10 = overline{(2, 2)}_4`.
+/-- For `0 < y < b - 1` (which forces `b ≥ 3`), writing
+`overline{(x, y)}_c = c^k - c² + x c + y` (the base-`c` numeral `(c - 1, …, c - 1, x, y)_c` with
+`k` digits), `overline{(x, y)}_{b-1}` has comma successor `overline{(r, s)}_{b-1}` in base `b - 1`
+if and only if `overline{(x + 1, y)}_b` has comma successor `overline{(r + 1, s)}_b` in base `b`.
+Stated for `k ≥ 3`, so that the leading digit is `c - 1` as the proof uses; the paper's standing
+`k ≥ 2` fails at `k = 2`: for `b = 4`, `x = 0`, `y = 1`, `r = 1`, `s = 2`, the base-`3` successor
+of `1` is `5 = overline{(1, 2)}_3`, but the base-`4` successor of `5 = overline{(1, 1)}_4` is `11`,
+not `10 = overline{(2, 2)}_4`. The bound `b ≥ 3`, which the source assumes, is derived here from
+`0 < y < b - 1`.
 
 Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
 Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
 Lemma 14 (`jis-2025-25.5.5-lem-14`). -/
-public theorem commaSucc_overline_iff (b k x y r s : ℕ) (hb : 3 ≤ b) (hk : 3 ≤ k)
+public theorem commaSucc_overline_iff (b k x y r s : ℕ) (hk : 3 ≤ k)
     (hx : x < b - 1) (hy : 0 < y) (hyb : y < b - 1) (hr : r < b - 1) (hs : s < b - 1) :
     IsCommaSucc (b - 1) ((b - 1) ^ k - (b - 1) ^ 2 + x * (b - 1) + y)
         ((b - 1) ^ k - (b - 1) ^ 2 + r * (b - 1) + s) ↔
       IsCommaSucc b (b ^ k - b ^ 2 + (x + 1) * b + y) (b ^ k - b ^ 2 + (r + 1) * b + s) := by
+  have hb : 3 ≤ b := by omega
   change IsCommaSucc (b - 1) (dangerNum (b - 1) k x y) (dangerNum (b - 1) k r s) ↔
     IsCommaSucc b (dangerNum b k (x + 1) y) (dangerNum b k (r + 1) s)
   rw [dangerNum_succ_iff_digits (by omega) hk hx hy hyb hr hs,

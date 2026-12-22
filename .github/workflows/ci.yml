@@ -35,7 +35,7 @@ concurrency:
 jobs:
   preflight:
     name: repository integrity
-    # Pull requests skip this job, `graph`, `build` and source-diagnostics.yml's job (a skipped
+    # Pull requests skip this job, `graph` and `build` (a skipped
     # required check counts as passed); merge groups, pushes to main and manual dispatches run them.
     if: github.event_name != 'pull_request'
     # Merge groups run this job, `graph` and `build` on the standard runner, as
@@ -418,20 +418,35 @@ jobs:
           retention-days: 3
 
       # The graph scripts' unit tests, which blueprint-pages.yml ran until its retirement, with autoform's locked
-      # packages and nothing else. These read the committed graph data, so they run every time.
+      # packages and nothing else. These read the committed graph data, so they run every time. One process a suite,
+      # side by side, as the slow ones below: test_blueprint_taxonomy takes most of the time, as it checks every folder
+      # the taxonomy's placements name against the whole roadmap. In merge groups on the standard runner (December
+      # 2026) the suites took 394 to 594 s one after another, and two runs passed 10 minutes; off GitHub
+      # test_blueprint_taxonomy took 353 s alone and the other seven 33 s together. 25 leaves over twice the longest.
       - name: Test the graph scripts
-        timeout-minutes: 10
-        run: >-
-          uv run --locked --project "$AUTOFORM"
-          python -m unittest
-          scripts.graph.test_generate_wiki_navigation
-          scripts.graph.test_generate_wiki_docstrings
-          scripts.graph.test_check_mathgraph_map
-          scripts.graph.test_extract_v2_lean_dependencies
-          scripts.graph.test_blueprint_taxonomy
-          scripts.graph.test_check_pages
-          scripts.graph.test_graph_workflows
-          scripts.graph.test_refresh_wiki
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          suites=(scripts.graph.test_generate_wiki_navigation scripts.graph.test_generate_wiki_docstrings
+                  scripts.graph.test_check_mathgraph_map scripts.graph.test_extract_v2_lean_dependencies
+                  scripts.graph.test_blueprint_taxonomy scripts.graph.test_check_pages
+                  scripts.graph.test_graph_workflows scripts.graph.test_refresh_wiki)
+          pids=()
+          for suite in "${suites[@]}"; do
+            env --default-signal=INT uv run --locked --project "$AUTOFORM" python -m unittest "$suite" \
+              > "$RUNNER_TEMP/$suite.log" 2>&1 &
+            pids+=("$!")
+          done
+          status=0
+          for i in "${!suites[@]}"; do
+            wait "${pids[$i]}" || { status=1; echo "::error title=${suites[$i]}::failed (its log follows)"; }
+          done
+          for suite in "${suites[@]}"; do
+            echo "::group::${suite}"
+            cat "$RUNNER_TEMP/$suite.log"
+            echo "::endgroup::"
+          done
+          exit "$status"
 
       # The slow ones, minutes each, run only when what they test or read changed since the base, the merge group's
       # base commit or the commit a push moved main from: scripts/, website/, autoform, this workflow, or the

@@ -169,12 +169,14 @@ theorem htl_tensorStep {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ
   have hub : u ≤ ptn_qnorm p q g₀ := by
     have hsq : Eu = (ptn_qnorm p 2 F₀) ^ 2 := by
       rw [hEu, ← ptn_qnormPow2_eq_expect_sq, ptn_qnorm2_sq hp0.le hp1.le F₀]
-    rw [hu, hsq, Real.sqrt_sq (ptn_qnorm_nonneg hp0.le hp1.le 2 F₀)]
+    rw [hu, hsq, Real.sqrt_sq (x := ptn_qnorm p 2 F₀)
+      (Real.rpow_nonneg (ptn_qnormPow_nonneg hp0.le hp1.le 2 F₀) _)]
     exact ih g₀
   have hvb : v ≤ ptn_qnorm p q g₁ := by
     have hsq : Ev = (ptn_qnorm p 2 F₁) ^ 2 := by
       rw [hEv, ← ptn_qnormPow2_eq_expect_sq, ptn_qnorm2_sq hp0.le hp1.le F₁]
-    rw [hv, hsq, Real.sqrt_sq (ptn_qnorm_nonneg hp0.le hp1.le 2 F₁)]
+    rw [hv, hsq, Real.sqrt_sq (x := ptn_qnorm p 2 F₁)
+      (Real.rpow_nonneg (ptn_qnormPow_nonneg hp0.le hp1.le 2 F₁) _)]
     exact ih g₁
   have huq : u ^ q ≤ ptn_qnormPow p q g₀ := by
     rw [← ptn_qnorm_rpow_self hp0.le hp1.le (ne_of_gt hq0) g₀]
@@ -223,8 +225,9 @@ theorem htl_lowDegreeWeight_fin {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 :
     (∑ S : Finset (Fin n), (ρ ^ S.card) ^ 2 * (ptn_coeff p f S) ^ 2)
       ≤ (ptn_qnorm p q f) ^ 2 := by
   have hhc := htl_hypercontractivity_fin hp0 hp1 h0 h1 hqeq H n f
-  have hlhsnn : 0 ≤ ptn_qnorm p 2 (ptn_kop p ρ f) := ptn_qnorm_nonneg hp0.le hp1.le 2 _
-  have hrhsnn : 0 ≤ ptn_qnorm p q f := ptn_qnorm_nonneg hp0.le hp1.le q f
+  have hlhsnn : 0 ≤ ptn_qnorm p 2 (ptn_kop p ρ f) :=
+    Real.rpow_nonneg (ptn_qnormPow_nonneg hp0.le hp1.le 2 _) _
+  have hrhsnn : 0 ≤ ptn_qnorm p q f := Real.rpow_nonneg (ptn_qnormPow_nonneg hp0.le hp1.le q f) _
   have hsq : (ptn_qnorm p 2 (ptn_kop p ρ f)) ^ 2 ≤ (ptn_qnorm p q f) ^ 2 := by
     nlinarith [hhc, hlhsnn, hrhsnn]
   rw [ptn_qnorm2_sq hp0.le hp1.le, ptn_qnormPow2_eq_expect_sq, ptn_kop_eq_noiseOp hp0 hp1,

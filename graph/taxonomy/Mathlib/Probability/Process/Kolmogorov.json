@@ -1,1 +1,1 @@
-{"module": "Mathlib/Probability/Process/Kolmogorov", "title": "Kolmogorov continuity theorem", "to": "Probability/stochastic-calculus/construction-of-brownian-motion"}
+{"module": "Mathlib/Probability/Process/Kolmogorov", "title": "Processes satisfying the Kolmogorov increment condition", "to": "Probability/stochastic-calculus/construction-of-brownian-motion"}

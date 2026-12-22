@@ -20,11 +20,11 @@ The node needs: the concentrated local Whittle objective $R(d)$ obtained by prof
 
 ## Depends on
 
-- [Asymptotic normality of the Whittle estimator](asymptotic-normality-of-the-whittle-estimator.md)
+- [Asymptotic normality of the Whittle estimator](whittle-estimation-for-causal-invertible-arma-processes.md)
 
 ## Proof depends on
 
-- [Asymptotic normality of the Whittle estimator](asymptotic-normality-of-the-whittle-estimator.md)
+- [Asymptotic normality of the Whittle estimator](whittle-estimation-for-causal-invertible-arma-processes.md)
 - [Martingale CLT under the conditional-variance normalization](../../../central-limit-theorems/martingale-clt-under-the-conditional-variance-no/tendsto-in-distribution-martingale-cond.md)
 
 ## Sources

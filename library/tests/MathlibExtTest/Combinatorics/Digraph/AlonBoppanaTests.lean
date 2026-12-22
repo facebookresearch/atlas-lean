@@ -218,7 +218,7 @@ set_option maxHeartbeats 100000 in
 -- Bound the work of the concrete test.
 private theorem order_bound : ∃ N : ℕ, Fintype.card Bool ≤ N := by
   obtain ⟨N, hN⟩ := exists_card_le_of_isRNormal.{0} (k := 2) (m := 1)
-    (by decide) (by decide) 2 (ε := 1) zero_lt_one
+    (by decide) 2 (ε := 1) zero_lt_one
   refine ⟨N, hN D connected regular period rnormal ?_⟩
   rw [radius_zero]
   exact sub_nonneg.mpr Real.one_lt_sqrt_two.le
@@ -227,7 +227,7 @@ set_option maxHeartbeats 100000 in
 -- Bound the work of the concrete test.
 private theorem no_unbounded_constant_family :
     ¬ ∀ N : ℕ, ∃ _ : Unit, N < Fintype.card Bool := by
-  refine no_unbounded_isRNormal_family (k := 2) (m := 1) (by decide) (by decide) 2 (ε := 1)
+  refine no_unbounded_isRNormal_family (k := 2) (m := 1) (by decide) 2 (ε := 1)
     zero_lt_one (fun _ : Unit => D) (fun _ => connected) (fun _ => regular) (fun _ => period)
     (fun _ => rnormal) (fun _ => ?_)
   rw [radius_zero]
@@ -359,7 +359,7 @@ private theorem order_bound_degree_one : ∃ N : ℕ, Fintype.card (Fin 1) ≤ N
     rw [SimpleGraph.connected_iff]
     exact ⟨fun v w => (Subsingleton.elim (α := Fin 1) v w) ▸ SimpleGraph.Reachable.rfl, ⟨0⟩⟩
   obtain ⟨N, hN⟩ := exists_card_le_of_isRNormal.{0} (k := 1) (m := 1)
-    (by decide) (by decide) 1 (ε := 1 / 2) (by norm_num)
+    (by decide) 1 (ε := 1 / 2) (by norm_num)
   exact ⟨N, hN (loops 0) hconn (loops_regular 0) (loops_period 0) (loops_rnormal 0) (loops_gap 0)⟩
 
 set_option maxHeartbeats 100000 in

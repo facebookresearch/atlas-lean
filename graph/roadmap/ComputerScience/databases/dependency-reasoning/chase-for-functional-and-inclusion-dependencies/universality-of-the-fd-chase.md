@@ -11,6 +11,8 @@ $S$. The tableau version for functional and join dependencies is the [tableau ch
 ## Depends on
 
 - [The chase for functional dependencies on sets of atoms](the-chase-for-functional-dependencies-on-sets-of-atoms.md)
+- [Unique outcome of the functional-dependency chase](unique-outcome-of-the-fd-chase.md)
+- [Chase homomorphism of the functional-dependency chase](chase-homomorphism-of-the-fd-chase.md)
 - [Containment, equivalence and homomorphisms of conjunctive queries](../../conjunctive-queries-and-join-processing/conjunctive-queries/cores-and-minimization/containment-equivalence-and-homomorphisms-of-conjunctive-queries.md)
 - [A functional dependency holds in a relation](../../functional-dependencies/holds-in.md)
 

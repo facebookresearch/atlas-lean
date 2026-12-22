@@ -14,8 +14,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # MAX DIRECTED CUT: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.MaxDirectedCutWanted` use,
-moved here so that their proofs can import them.
+`MaxDirectedCutMemNP` and `MaxDirectedCutHardness` use these definitions for NP membership
+and the reduction from SAT, respectively.
 
 INSTANCE: a directed graph `G = (V, A)` and a positive integer `K`.
 QUESTION: is there a partition of `V` into disjoint sets `V₁` and `V₂` such that the number of

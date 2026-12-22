@@ -329,13 +329,10 @@ private theorem tsum_split (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0) {Q : �
   have := (tsum_glue hgeom η (fun i => η (i + b)) b hs).2
   rwa [hglue] at this
 
-/-- Let $L$ have length at least two and nonzero first digit, and let $Q$ be strictly decreasing
-in $(0,1)$ with evaluation bijecting the $L^*$-collection with $(0,1)$. For every $m$ there is
-$0 < \delta \le 1$ such that each member with value greater than $1-\delta$ agrees with the
-maximal block starting at zero at all indices from $0$ through $m$.
-
-Source: derived here. -/
-public theorem exists_eq_maxLStarBlock_of_near_one (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0)
+/-- **Members of `E*` with value close to `1` start like the maximal block.** If the first digit
+of `η ∈ E*` that differs from the maximal block starting at `0` has index `j ≤ m`, then the value
+of `η` is below `∑_{k ≤ m} (β̄₀)_k Q_k < 1`. -/
+private theorem exists_eq_maxLStarBlock_of_near_one (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0)
     {Q : ℕ → ℝ} (hQ : StrictAnti Q) (hQ01 : ∀ n, 0 < Q n ∧ Q n < 1)
     (hbij : Set.BijOn (fun ε : ℕ → ℕ => ∑' k, (ε k : ℝ) * Q k) (lStarCollection L)
       (Set.Ioo 0 1)) (m : ℕ) :

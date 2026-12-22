@@ -548,12 +548,11 @@ at most `L` infectives in total, centered at `m` per infective; it is `0` for `L
 noncomputable def truncDev (m : ℝ) (L : ℕ) (w : Config N) : ℝ :=
   ∑ p ∈ range (S₀.card + 1) ×ˢ range L, gate S₀ L w p * ((w.1 p : ℝ) - m)
 
-theorem measurable_cumOf (n : ℕ) : Measurable fun w : Config N => cumOf S₀ w n :=
-  Finset.measurable_sum _ fun k _ => measurable_fst.comp (measurable_epiOf S₀ k)
-
 theorem measurable_gate (L : ℕ) (p : ℕ × ℕ) : Measurable fun w : Config N => gate S₀ L w p :=
   (measurable_of_countable fun q : ℕ × ℕ => if q.1 ≤ L ∧ p.2 < q.2 then (1 : ℝ) else 0).comp
-    ((measurable_cumOf S₀ p.1).prodMk (measurable_fst.comp (measurable_epiOf S₀ p.1)))
+    ((Finset.measurable_sum (range (p.1 + 1)) fun k _ =>
+      measurable_fst.comp (measurable_epiOf S₀ k)).prodMk
+      (measurable_fst.comp (measurable_epiOf S₀ p.1)))
 
 theorem gate_nonneg (L : ℕ) (w : Config N) (p : ℕ × ℕ) : 0 ≤ gate S₀ L w p := by
   unfold gate; split_ifs <;> norm_num

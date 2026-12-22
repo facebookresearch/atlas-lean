@@ -62,6 +62,7 @@ Kaplan–Meier estimator and the Cox proportional hazards model.
 - [Nonparametric statistics and survival analysis](nonparametric-survival/README.md)
 - [Causal inference and missing data](causal-inference/README.md)
 - [Bayesian statistics](bayesian-statistics/README.md)
+- [Markov kernels and disintegration](kernels/README.md)
 - [Unsorted yet](not-yet-classified/README.md)
 
 - [Queueing theory](queueing-theory/README.md)

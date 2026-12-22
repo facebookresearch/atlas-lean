@@ -2,6 +2,7 @@
 
 Properties of finite words: Lyndon and primitive words, equilibrious words, Ulam words, keyword substitutions, universal cycles for subsets, capacity of Catalan words, rectangles in nondecreasing words, and intersections in pairs of words.
 
+- [Palindromes](palindromes/README.md)
 - [Capacity of Catalan words](capacity-of-catalan-words/README.md)
 - [Colinear matchings and ordered Jaccard index](colinear-matchings-and-ordered-jaccard-index/README.md)
 - [Consecutive patterns in words](consecutive-patterns-in-words/README.md)

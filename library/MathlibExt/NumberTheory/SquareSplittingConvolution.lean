@@ -9,8 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Algebra.Squarefree.Basic
 public import Mathlib.NumberTheory.ArithmeticFunction.Defs
 import Mathlib.Data.Finset.NatDivisors
+import Mathlib.Data.Nat.Factorization.Root
+import Mathlib.Data.Nat.Squarefree
 
 /-!
 # Square-splitting convolution
@@ -76,6 +79,26 @@ public theorem squareSplitU_mul_squareSplitV_sq {n : ℕ} (hn : n ≠ 0) :
   rw [← pow_mul, ← pow_add]
   congr 1
   omega
+
+/-- **Square-splitting coordinates of $u v^2$.** If $u$ is squarefree and $v \ne 0$, then the
+squarefree part of $u v^2$ is $u$ and its square-root part is $v$: $u(u v^2) = u$ and
+$v(u v^2) = v$. -/
+public theorem squareSplit_coords_of_squarefree {u v : ℕ} (hu : Squarefree u) (hv : v ≠ 0) :
+    squareSplitU (u * v ^ 2) = u ∧ squareSplitV (u * v ^ 2) = v := by
+  have hn := mul_ne_zero hu.ne_zero (pow_ne_zero 2 hv)
+  have hroot : Nat.floorRoot 2 (u * v ^ 2) = v := by
+    apply Nat.eq_of_factorization_eq (Nat.floorRoot_ne_zero.mpr ⟨by decide, hn⟩) hv
+    intro p
+    rw [Nat.factorization_floorRoot, Finsupp.floorDiv_apply, Nat.factorization_mul hu.ne_zero
+      (pow_ne_zero 2 hv), Nat.factorization_pow]
+    change (u.factorization p + 2 * v.factorization p) / 2 = v.factorization p
+    have := hu.natFactorization_le_one p
+    omega
+  have hV : squareSplitV (u * v ^ 2) = v := by
+    simpa [Nat.floorRoot, hn, squareSplitV] using hroot
+  have h := squareSplitU_mul_squareSplitV_sq hn
+  rw [hV] at h
+  exact ⟨Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero (pow_ne_zero 2 hv)) h, hV⟩
 
 /-- **Square-splitting divisors.** For a natural number $n \ge 1$ with prime factorization
 $n = \prod_p p^{e_p}$, let $u(n) = \prod_p p^{e_p \bmod 2}$ and
