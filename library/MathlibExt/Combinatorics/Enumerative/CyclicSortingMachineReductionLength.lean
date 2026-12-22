@@ -34,7 +34,7 @@ namespace MetaMathlibExt
 namespace length_reductionSeq_cyclicSortingMachine_123_lt
 
 open cyclicSortingMachine_123_iterate_eq_id_iff_reductionSeq
-open cyclicSortingMachine_321_superimpose (wbad_pair runW_pop_all)
+open CyclicSortingMachine321 (wbad_pair runW_pop_all)
 
 -- Processing a prefix leaves the protected bottom of the stack in place. Any continuation
 -- then runs from that stack, and the entries above the bottom came only from the prefix or stack.

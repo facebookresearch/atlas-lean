@@ -43,7 +43,7 @@ namespace CyclicSortingMachine123Iterates
 open cyclicSortingMachine_123_iterate_eq_id_iff_reductionSeq
 open reductionSeq_cyclicSortingMachine_123_reductionSeq (expansion_induction)
 open length_reductionSeq_cyclicSortingMachine_123_lt (cyclic_push_succ west_bad_cons)
-open cyclicSortingMachine_321_superimpose (runW_pop_all)
+open CyclicSortingMachine321 (runW_pop_all)
 
 private theorem reduction_perm {n : ℕ} {s : List ℕ} (hs : s.Perm (List.range' 1 n)) :
     (reductionSeq s).Perm (List.range' 1 (reductionSeq s).length) := by
