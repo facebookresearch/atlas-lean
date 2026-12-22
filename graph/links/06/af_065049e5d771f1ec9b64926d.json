@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/kolmogorov-sinai-entropy/is-isomorphic-mod0-of-measurable-equiv.md"}], "id": "af_065049e5d771f1ec9b64926d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.KolmogorovSinaiEntropy.isIsomorphicMod0_of_measurableEquiv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/modal-logics-of-model-change/satisfies-of-basic.md"}], "id": "af_764573f7e792b97591a90918", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.RelationChanging.Formula.satisfies_ofBasic"}}]}

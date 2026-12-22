@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/lift-factor-forget-factor.md"}], "id": "af_cfb9effdb4e6ecc0605a0b6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.liftFactor_forgetFactor"}}]}

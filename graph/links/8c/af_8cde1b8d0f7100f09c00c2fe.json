@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/correlated-equilibria/convex-set-of-is-correlated-eq.md"}], "id": "af_8cde1b8d0f7100f09c00c2fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CorrelatedEquilibrium.convex_setOf_isCorrelatedEq"}}]}

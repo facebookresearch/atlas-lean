@@ -10,6 +10,15 @@ The topology of Polish spaces and their definable subsets: classical characteriz
 - [Existence of a Bernstein set](bernstein-set-exists.md)
 - [Sierpinski's characterization of the rationals](sierpinski-rationals-characterization.md)
 - [Polish subspaces and embeddings into the Hilbert cube](polish-subspaces-and-embeddings-into-the-hilbert-cube/README.md)
+- [Trees on finite sequences](trees-on-finite-sequences/README.md)
+- [Sets with the Baire property](sets-with-the-baire-property/README.md)
+- [Cantor–Bendixson derivatives and perfect kernels](cantor-bendixson-derivatives-and-perfect-kernels/README.md)
+- [Countable intersections of open sets and meagre sets](countable-intersections-of-open-sets-and-meagre/README.md)
+- [Cantor’s ternary set](cantor-s-ternary-set/README.md)
+- [Cantor schemes](cantor-schemes/README.md)
+- [Hausdorff–Alexandroff theorem](hausdorff-alexandroff-theorem/README.md)
+- [Perfect sets and the perfect set theorem](perfect-sets-and-the-perfect-set-theorem/README.md)
+- [Polish spaces](polish-spaces/README.md)
 
 ## Related topics
 

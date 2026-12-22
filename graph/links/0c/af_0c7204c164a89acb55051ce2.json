@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/condition-numbers-of-sign-matrices/decay-exponent.md"}], "id": "af_0c7204c164a89acb55051ce2", "object": [{"location": {"declaration": "Matrix.SignConditionNumber.decayExponent"}}]}

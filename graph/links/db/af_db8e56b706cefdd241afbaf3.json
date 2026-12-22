@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/filtered-original-lower-colimit/union.md"}], "id": "af_db8e56b706cefdd241afbaf3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.FilteredOriginalLowerColimit.union"}}]}

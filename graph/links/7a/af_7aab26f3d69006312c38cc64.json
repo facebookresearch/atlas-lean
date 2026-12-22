@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/beta-laws-and-order-statistics/order-statistic-pvalue.md"}], "id": "af_7aab26f3d69006312c38cc64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.orderStatisticPValue"}}]}

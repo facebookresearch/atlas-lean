@@ -10,7 +10,7 @@ Fix a binomial fast flux in direction $\nu\in\mathbb R^n$ over a common denomina
 
 ## Remarks
 
-The source's claims beyond the statement above. Noel, Grigoriev, Vakulenko and Radulescu (arXiv:1109.4085v2, Section 6, Theorem 1): "If the smooth dynamics obeys QE or QSS conditions and if the pruned polynomial $\tilde P$ defining the fast dynamics is a 2-nomial, then the QE or QSS equations define a hyperplane of the tropical variety of $\tilde P$. The stability of the QE of QSS manifold implies the existence of a sliding mode of the tropicalization along this hyperplane." After the theorem: "The converse result, i.e. deducing the stability of the QE/QSS manifold from the existence of a sliding mode on the tropical variety may be wrong."
+The source's claims beyond the statement above. Noel, Grigoriev, Vakulenko and Radulescu (arXiv:1109.4085v2, Section 6, Theorem 1): if the smooth dynamics meets QE or QSS conditions and the fast dynamics has a 2-nomial as its pruned polynomial $\tilde P$, the QE or QSS equations yield a hyperplane contained in $\tilde P$'s tropical variety, and a stable QE or QSS manifold makes the tropicalization slide along that hyperplane. After the theorem: going the other way, from the tropical variety carrying a sliding mode to a stable QE/QSS manifold, may fail.
 
 ## Proof sketch
 

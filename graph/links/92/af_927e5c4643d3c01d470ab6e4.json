@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/laurent-series/summable-norm.md"}], "id": "af_927e5c4643d3c01d470ab6e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LaurentSeries.ConvergesOnPuncturedUnitDisc.summable_norm"}}]}

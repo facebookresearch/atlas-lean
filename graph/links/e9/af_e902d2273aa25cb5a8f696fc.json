@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/decision-trees-and-query-complexity/coding/prefix-set-succ-lt.md"}], "id": "af_e902d2273aa25cb5a8f696fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.prefixSet_succ_lt"}}]}

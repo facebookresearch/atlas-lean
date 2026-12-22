@@ -9,7 +9,8 @@ square to `1`, commute pairwise, and their binary vectors are linearly independe
 generate a stabilizer group (`IsStabilizerGroup`) of order `2 ^ n`, whose joint `+1` eigenspace
 is the state space of the tableau. The graph state `|G⟩` (`graphStateVec G`), equivalently the
 product `∏_{{a, b} ∈ E} CZ_ab` of one controlled-`Z` gate per edge applied to `|+⟩^{⊗ n}`
-(`graphCZ G` applied to `uniform_superposition`), is its chosen normalized stabilizer state (`IsStabilizerState`),
+(`graphCZ G` applied to `uniform_superposition`), is its chosen normalized stabilizer state
+(`IsStabilizerState`),
 the chosen normalized joint `+1` eigenvector of all `K_a`. The vectors `Z^μ |G⟩`
 (`graphZFlipVec G μ`), indexed by `μ ∈ F₂ⁿ`, form a basis of joint eigenvectors; the eigenvalue
 of `K_a` on the vector labelled by `μ` is `(-1) ^ μ_a`. Finiteness `|V| = n` is built in by

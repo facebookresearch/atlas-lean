@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/probabilistic-databases/count.md"}], "id": "af_39daad7a3bf3d0650a548917", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.PositivePartitionedCNF.count"}}]}

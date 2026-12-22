@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/subject-reduction-for-endpoint-typing/part-01/swap-name-at-injective.md"}], "id": "af_b96d8b04228e6dcd4192259a", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.swapNameAt_injective"}}]}

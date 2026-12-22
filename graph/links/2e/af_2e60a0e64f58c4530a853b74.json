@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/erd-s-faudree-triangle-conjecture/two-mul-card-edge-finset.md"}], "id": "af_2e60a0e64f58c4530a853b74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ErdosProblem1034Wanted.CliqueJoin.two_mul_card_edgeFinset"}}]}

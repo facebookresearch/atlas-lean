@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/hoare-style-program-logics-and-verification-conditions/incorrectness-logic/swap.md"}], "id": "af_67e70e6ca3d8dda5d73f3090", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IncorrectnessLogic.swap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/partition-problem/is-poly-time-transform.md"}], "id": "af_5f14a27f676b52caac1d7d92", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.Partition.DoubleStream.isPolyTime_transform"}}]}

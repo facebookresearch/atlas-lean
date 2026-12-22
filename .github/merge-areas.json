@@ -1,0 +1,18 @@
+{
+  "schema": "atlas-merge-areas/v1",
+  "about": "The areas a merge task holds (docs/infra/merging.md, Merge tasks). A path lies in the area of the longest entry that matches it: an entry ending in / matches every path under that folder, any other entry that one path. A path no entry matches lies in other.",
+  "areas": {
+    "lean": ["library/CSLibExt/", "library/tests/CSLibExtTest/", "library/Domains/", "library/tests/DomainsTest/",
+             "library/MathlibExt/", "library/tests/MathlibExtTest/", "library/PhyslibExt/",
+             "library/tests/PhyslibExtTest/", "library/WantedExt/", "lakefile.toml", "lake-manifest.json",
+             "lean-toolchain"],
+    "graph": ["graph/", "scripts/card-moves.d/", "scripts/card-moves.jsonl", "scripts/graph-batch-resolved.txt",
+              "scripts/mathgraph-map.jsonl", "scripts/mathlib-moves.d/"],
+    "workflows": [".github/"],
+    "skills": [".agents/", ".claude/", "AGENTS.md", "CLAUDE.md"],
+    "docs": ["docs/", "README.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md"],
+    "autoform": ["autoform/"],
+    "scripts": ["scripts/"],
+    "web": ["web/"]
+  }
+}

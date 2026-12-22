@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/geometric-function-theory/univalent-functions/brennan-integrability/trivial-lower-bound.md"}], "id": "af_54105829375c34fade8da39f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.BrennanIntegrabilityWanted.trivialLowerBound"}}]}

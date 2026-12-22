@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/stationary-ar-1-variance/stationary-ar1-variance.md"}], "id": "af_084f1c5055c539400d88e771", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.TimeSeries.AR1Variance.stationaryAR1_variance"}}]}

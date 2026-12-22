@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/sum-antidiagonal-tuple-prod-geometric.md"}], "id": "af_f22a96909d0237e527b364f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.sum_antidiagonalTuple_prod_geometric"}}]}

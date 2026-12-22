@@ -17,7 +17,7 @@ $$\mathrm{OEF}_{\max} \;=\; 1 - (1 + k\beta)^{-\alpha} \;=\; 1 - \Bigl(1 + \frac
 
 ## Proof depends on
 
-- [Moment generating function of the gamma distribution](../../../../../Probability/distributions/continuous/gamma-distribution/gamma-mgf/mgf-gamma-measure-of-lt.md)
+- [Moment generating function of the gamma distribution](../../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-mgf/mgf-gamma-measure-of-lt.md)
 
 ## Expansion
 

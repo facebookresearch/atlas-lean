@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/additive-number-theory/sums-of-practical-and-polygonal-numbers/le-sigma-one.md"}], "id": "af_01a97b1b87af70a42bd1479c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.le_sigma_one"}}]}
