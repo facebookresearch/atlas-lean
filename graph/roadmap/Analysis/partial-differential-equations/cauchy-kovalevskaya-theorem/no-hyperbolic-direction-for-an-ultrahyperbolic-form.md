@@ -8,7 +8,7 @@ Here hyperbolicity in a candidate time covector $e$ would require $Q(e)\ne0$ and
 
 - [Quadratic form of a real square matrix](../../../LinearAlgebra/bilinear-and-quadratic-forms/quadratic-forms-of-real-matrices-under-congruenc/quad-form.md)
 - [Eigenvalues of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
-- [Hyperbolicity in a real direction](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/smooth-multiple-and-cone-point-asymptotics/cone-point-asymptotics/hyperbolicity-in-a-real-direction.md)
+- [Hyperbolicity in a real direction](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/smooth-multiple-and-cone-point-asymptotics/cone-point-asymptotics/directional-hyperbolicity/hyperbolicity-in-a-real-direction.md)
 
 ## Proof depends on
 
