@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/eilenberg-moore-base-change/embase-change.md"}], "id": "af_564b25d013b14c0edc698ab8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.EMBaseChange"}}]}

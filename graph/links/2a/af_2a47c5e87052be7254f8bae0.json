@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/universality-problem-for-context-free-grammars/many-one-reducible-not-pcp-univ.md"}], "id": "af_2a47c5e87052be7254f8bae0", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.manyOneReducible_not_pcp_univ"}}]}

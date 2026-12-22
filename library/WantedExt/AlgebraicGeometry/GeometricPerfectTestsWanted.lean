@@ -66,10 +66,6 @@ variable (O : ∀ Z : Scheme.{u}, EtaleStructureSource Z) [SourceTheory.{u}]
 def_wanted native_small_perfect_test_model (C : CochainLiftModel T.ring) :
   SmallPerfectTestModel O L J R S C
 
-/-- Native enriched restriction fixes every original module value and every homogeneous component. -/
-def_wanted native_all_perfect_tests_restriction :
-  RestrictionModel (perfectIntoQCoh O L J R S)
-
 variable (U : RestrictionModel (perfectIntoQCoh O L J R S))
   (Q : CofibrantReplacement (qcohDGCategory O L J R S))
 

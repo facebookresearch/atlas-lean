@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-function-evaluation/evaluated-simplex.md"}], "id": "af_a08cb504a1517bdc485ca83d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumFunctionEvaluation.evaluatedSimplex"}}]}

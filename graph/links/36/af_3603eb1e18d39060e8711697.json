@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/term-list-collection/to-corpus.md"}], "id": "af_3603eb1e18d39060e8711697", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.TermListCollection.toCorpus"}}]}

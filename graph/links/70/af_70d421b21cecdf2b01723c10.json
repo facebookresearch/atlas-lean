@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/binomial-sums/hockey-stick-identity/hockey-composition-sign-ops.md"}], "id": "af_70d421b21cecdf2b01723c10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.hockeyCompositionSign_ops"}}]}

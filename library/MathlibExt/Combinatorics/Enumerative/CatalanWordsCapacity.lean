@@ -159,9 +159,8 @@ private theorem sum_rows (n i : ℕ) (hi : 2 ≤ i) (hin : i ≤ n + 1) :
 
 end sum_choose_mul_fib_odd_eq_choose_add_sum
 
-set_option linter.unusedVariables false in
 /-- **A recursion for binomial sums of odd-indexed Fibonacci numbers.** Let $F_k$ be the Fibonacci
-numbers, with the convention $F_{-1} = 1$. For all integers $n \ge 1$ and $2 \le i \le n + 1$,
+numbers, with the convention $F_{-1} = 1$. For natural numbers $n$ and $i$ with $2 \le i \le n + 1$,
 $$\sum_{m=0}^{n-i+1} \binom{n-m-1}{i-2} F_{2m-1} =
 \binom{n-1}{i-2} + \sum_{j=i}^{n} \sum_{m=0}^{n-j} \binom{n-m-2}{j-2} F_{2m-1}$$
 (Mansour and Shattuck's Lemma 5, identity (21)). All differences in the binomial coefficients and
@@ -169,7 +168,7 @@ in the summation bounds are nonnegative.
 
 Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
 to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 5 (`integers-2025-A5-lem-5`). -/
-public theorem sum_choose_mul_fib_odd_eq_choose_add_sum (n i : ℕ) (hn : 1 ≤ n)
+public theorem sum_choose_mul_fib_odd_eq_choose_add_sum (n i : ℕ)
     (hi : 2 ≤ i) (hin : i ≤ n + 1) :
     ∑ m ∈ Finset.range (n + 2 - i),
         (n - m - 1).choose (i - 2) * (if m = 0 then 1 else Nat.fib (2 * m - 1)) =
@@ -494,7 +493,7 @@ private theorem card_zero_eq : ∀ n i : ℕ, 2 ≤ i → i ≤ n →
     rw [card_zero_succ_succ n i hi, show n + 2 - i + 1 = n + 1 + 2 - i by omega]
     simp only [show ∀ m, n + 2 - m - 2 = n + 1 - m - 1 from fun m => by omega]
     -- The binomial sums of odd Fibonacci numbers satisfy the same recurrence.
-    rw [sum_choose_mul_fib_odd_eq_choose_add_sum (n + 1) i (by omega) hi (by omega),
+    rw [sum_choose_mul_fib_odd_eq_choose_add_sum (n + 1) i hi (by omega),
       show n + 1 - 1 = n from rfl, add_comm]
     congr 1
     refine Finset.sum_congr rfl fun j hj => ?_

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/erase-rules.md"}], "id": "af_086894542c4c54f4ec0eb5e4", "object": [{"location": {"declaration": "Cslib.Decidability.TMRewriting.eraseRules"}}]}

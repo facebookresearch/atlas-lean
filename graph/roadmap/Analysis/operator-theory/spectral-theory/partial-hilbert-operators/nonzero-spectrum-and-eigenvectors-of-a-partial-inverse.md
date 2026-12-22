@@ -19,7 +19,7 @@ Here $\sigma(T)$ is the complement of the resolvent set. A point $z$ is in that 
 
 ## Proof depends on
 
-- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md): if $R=R_A(z)$ exists, set $B=-zAR$. Since $AR=I+zR$, the formula $B=-zI-z^2R$ makes boundedness on $H$ clear; the first formula puts its values in $\operatorname{Ran}(A)$. For $h\in H$ one has $(A^{-1}-z^{-1}I)Bh=(A-zI)Rh=h$. Conversely, write $y=Ax$ with $x\in D(A)$: $B(A^{-1}-z^{-1}I)y=AR(A-zI)x=y$. Thus $B$ is the resolvent of $A^{-1}$ at $z^{-1}$. Interchange $A$ and $A^{-1}$ for the reverse implication: swapping the graph coordinates preserves closedness, and the inverse has dense range $D(A)$. Applying the partial inverse to an eigenvector equation gives the corresponding reciprocal equation.
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): if $R=R_A(z)$ exists, set $B=-zAR$. Since $AR=I+zR$, the formula $B=-zI-z^2R$ makes boundedness on $H$ clear; the first formula puts its values in $\operatorname{Ran}(A)$. For $h\in H$ one has $(A^{-1}-z^{-1}I)Bh=(A-zI)Rh=h$. Conversely, write $y=Ax$ with $x\in D(A)$: $B(A^{-1}-z^{-1}I)y=AR(A-zI)x=y$. Thus $B$ is the resolvent of $A^{-1}$ at $z^{-1}$. Interchange $A$ and $A^{-1}$ for the reverse implication: swapping the graph coordinates preserves closedness, and the inverse has dense range $D(A)$. Applying the partial inverse to an eigenvector equation gives the corresponding reciprocal equation.
 
 ## Sources
 

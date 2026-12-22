@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-stacks/fppf-stacks-atlases-and-small-sites/general-stack-geometry/is-surjective.md"}], "id": "af_45e0157d966249640b2f12d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.GeneralStackGeometry.AlgebraicSpaceOver.IsSurjective"}}]}

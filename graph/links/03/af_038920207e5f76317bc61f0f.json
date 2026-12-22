@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/gaussian-distortion-feasibility/rate-distortion.md"}], "id": "af_038920207e5f76317bc61f0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.GaussianDistortionFeasibility.rateDistortion"}}]}

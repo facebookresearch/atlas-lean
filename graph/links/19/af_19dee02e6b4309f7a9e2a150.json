@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/nygaard-filtration-and-syntomic-cohomology/prismatic-nygaard-cohomology/nygaard.md"}], "id": "af_19dee02e6b4309f7a9e2a150", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PrismaticNygaardCohomology.nygaard"}}]}

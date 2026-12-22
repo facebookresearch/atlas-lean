@@ -13,7 +13,7 @@ Here $\beta\le\alpha$ means $\beta_j\le\alpha_j$ for every coordinate, and $\bin
 
 - [Sobolev class `W^{k,p}(U)`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Weak derivative of order `m` on a set](../../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md)
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Test function on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 - [Multi-indices of order at most `k`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/multi-indices.md)
 - [Multi-index binomial coefficient](../../../harmonic-analysis/integral-transforms/hausdorff-moment-problem/multi-choose.md)
 - [Mixed partial derivative](../../../function-spaces/sobolev-embedding-theorem/mixed-deriv.md)

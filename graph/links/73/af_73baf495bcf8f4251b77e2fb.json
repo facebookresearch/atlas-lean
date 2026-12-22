@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/denotes-rat-iff.md"}], "id": "af_73baf495bcf8f4251b77e2fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.RealAlgebraicCode.denotes_rat_iff"}}]}

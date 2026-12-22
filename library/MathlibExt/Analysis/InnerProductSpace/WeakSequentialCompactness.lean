@@ -38,7 +38,7 @@ $\langle x_{n_j},y\rangle\to\langle z,y\rangle$ for every $y$.
 
 Source: proved here, by the weak extraction for uniformly convex spaces through the underlying real
 space. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise 19.7, p. 215, hint
-p. 452. -/
+p. 452 (not read; unverified). -/
 theorem exists_subseq_tendsto_inner (x : ℕ → H) (hx : ∀ n, ‖x n‖ ≤ 1) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ z : H, ‖z‖ ≤ 1 ∧
       ∀ y, Tendsto (fun j ↦ inner 𝕜 (x (φ j)) y) atTop (𝓝 (inner 𝕜 z y)) := by

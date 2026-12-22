@@ -2,6 +2,7 @@
 
 How an automorphism and its fixed points control a group: almost regular and fixed-point-free automorphisms, bounds on derived length and Fitting height, twisted conjugacy, e- and nil-automorphisms, squares of 2-automorphisms.
 
+- [Fixed-point-free automorphisms](fixed-point-free-automorphisms/README.md)
 - [Almost regular automorphisms of p-groups](almost-regular-automorphisms-of-p-groups/README.md)
 - [Automorphisms of order four with few fixed points](automorphisms-of-order-four-with-few-fixed-point/README.md)
 - [Coprime automorphism groups](coprime-automorphism-groups/README.md)

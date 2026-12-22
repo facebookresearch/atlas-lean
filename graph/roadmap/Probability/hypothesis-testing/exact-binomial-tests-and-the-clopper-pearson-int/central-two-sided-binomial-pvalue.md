@@ -8,15 +8,15 @@ for its [lower tail](binomial-real-iic.md) and its [upper tail](upper-tail-binom
 
 $$p_c(x) = \min\bigl\{1,\ 2 \min\bigl(F_{p_0}(x), \bar F_{p_0}(x)\bigr)\bigr\},$$
 
-twice the smaller of the two one-sided p-values of $\mathrm{Bin}(n, p_0)$, the [lower-tail p-value](../valid-p-values-and-false-discovery-proportion/lower-tail-pvalue.md) $F_{p_0}(x)$ and the [upper-tail p-value](../valid-p-values-and-false-discovery-proportion/upper-tail-pvalue.md) $\bar F_{p_0}(x)$, capped at $1$. At a level $\alpha \in \mathbb{R}$, the central two-sided exact binomial test rejects $H_0$ after $x$ successes when $p_c(x) \le \alpha$.
+twice the smaller of the two one-sided p-values of $\mathrm{Bin}(n, p_0)$, the [lower-tail p-value](../multiple-testing/valid-p-values-and-false-discovery-proportion/lower-tail-pvalue.md) $F_{p_0}(x)$ and the [upper-tail p-value](../multiple-testing/valid-p-values-and-false-discovery-proportion/upper-tail-pvalue.md) $\bar F_{p_0}(x)$, capped at $1$. At a level $\alpha \in \mathbb{R}$, the central two-sided exact binomial test rejects $H_0$ after $x$ successes when $p_c(x) \le \alpha$.
 
 ## Depends on
 
 - [Binomial law as a probability measure](../../central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md)
 - [Lower tail of the binomial law](binomial-real-iic.md)
 - [Upper tail of the binomial law](upper-tail-binomial.md)
-- [Lower-tail p-value of a count](../valid-p-values-and-false-discovery-proportion/lower-tail-pvalue.md)
-- [Exact upper-tail p-value](../valid-p-values-and-false-discovery-proportion/upper-tail-pvalue.md)
+- [Lower-tail p-value of a count](../multiple-testing/valid-p-values-and-false-discovery-proportion/lower-tail-pvalue.md)
+- [Exact upper-tail p-value](../multiple-testing/valid-p-values-and-false-discovery-proportion/upper-tail-pvalue.md)
 
 ## Remarks
 

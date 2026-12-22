@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/nerve-homotopies/nerve-prism-map-nerve-cylinder-functor.md"}], "id": "af_eca703e71e6a52e292a268bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTrans.nervePrismMap_nerveCylinderFunctor"}}]}

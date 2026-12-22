@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encoded-finite-automata/mem-closure-iff.md"}], "id": "af_f7041fec2bfec2fe50e69648", "object": [{"location": {"declaration": "Cslib.Automata.EncodedNFA.mem_εClosure_iff"}}]}

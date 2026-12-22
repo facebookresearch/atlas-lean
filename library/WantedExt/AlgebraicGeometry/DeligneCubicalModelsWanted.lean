@@ -63,12 +63,6 @@ public def_wanted fullKoszulAffine {X Y : Scheme.{0}} (f : X ⟶ Y) (m : ℕ)
     (R : CommRingCat.{0}) (a : Spec R ⟶ Y) (P : Presentations f L R a) :
     FullKoszulAffineSource f L s K R a P
 
-/-- Unit rigidity has a genuine full section Koszul source even when the
-other line bundles have no nonzero global sections. -/
-public def_wanted unitKoszul {X : Scheme.{0}} (m : ℕ) (L : Fin m → X.Modules)
-    (hL : ∀ i, IsLineBundle (L i)) (j : Fin m) (h : L j = structureModule X) :
-    FullSectionKoszul L (unitSections L j h)
-
 /-- Native open mates and tensor/cochain comparisons are constructed on the original source. -/
 public def_wanted openSources {X Y : Scheme.{0}} (f : X ⟶ Y) (n : ℕ)
     (scope : RelativeScope f n) (L : Fin (n+1) → X.Modules) (U : Y.Opens) : OpenSources f L U

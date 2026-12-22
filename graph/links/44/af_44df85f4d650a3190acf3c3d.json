@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/harmonic-functions-in-the-plane/conjugate-power-expansions-of-planar-harmonic-functions.md"}], "id": "af_44df85f4d650a3190acf3c3d", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "HarmonicAt.analyticAt", "relation": "weaker"}]}}}

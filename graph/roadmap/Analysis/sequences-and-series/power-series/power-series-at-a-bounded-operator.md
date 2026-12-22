@@ -4,12 +4,12 @@ Let $X$ be a complex Banach space and $A:X\to X$ a bounded linear operator. Supp
 
 ## Depends on
 
-- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md): the norm used for convergence is the supremum of the output norm on the closed unit ball.
+- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): the norm used for convergence is the supremum of the output norm on the closed unit ball.
 - [Complete uniform space](../../../Topology/uniform-spaces/complete-space.md): completeness of the norm metric on $X$ supplies limits of Cauchy sequences of output vectors.
 
 ## Proof depends on
 
-- [The operator norm is submultiplicative](../../operator-theory/bounded-operators/operator-norm-submultiplicative.md): $\|A^j\|\le\|A\|^j$ for $j\ge1$ by induction, and $\|I_X\|\le1$. Choose a real $r$ with $\|A\|<r<R$. Since the scalar series at $r$ converges, its terms $c_jr^j$ are bounded, say by $M$ in modulus.
+- [The operator norm is submultiplicative](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md): $\|A^j\|\le\|A\|^j$ for $j\ge1$ by induction, and $\|I_X\|\le1$. Choose a real $r$ with $\|A\|<r<R$. Since the scalar series at $r$ converges, its terms $c_jr^j$ are bounded, say by $M$ in modulus.
 - [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](../convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md): with $q=\|A\|/r<1$, the norm of each $c_j A^j$ is at most $Mq^j$ (the zeroth power is one). The scalar geometric tails go to zero. Consequently the partial sums applied to any $x$ are Cauchy, with tail bounded by $M\|x\|\sum_{j>N}q^j$. Their pointwise limit is linear, and the same bound on the whole sum gives $\|f(A)x\|\le M\|x\|/(1-q)$. Taking the supremum of the tail bound on the unit ball gives convergence in operator norm, not merely pointwise convergence.
 
 ## Sources

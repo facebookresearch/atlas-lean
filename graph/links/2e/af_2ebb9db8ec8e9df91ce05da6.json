@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/hochschild-cyclic-and-mixed-complexes/natural-number-indexed-sbi-diagrams/eval-hc.md"}], "id": "af_2ebb9db8ec8e9df91ce05da6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatSBIDiagram.evalHC"}}]}

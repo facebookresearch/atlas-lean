@@ -447,12 +447,14 @@ private theorem gen_rename_moreGeneral (Γ Γ' : Ctx B) (τ : Ty B) :
   · rw [inst_gen, inst_gen, subst_subst]
     refine subst_congr fun y _ ↦ ?_
     by_cases hy : y ∈ Γ.ftv
-    · have hyN : y < N := lt_above (Finset.mem_union_left _ hy)
+    · have hyN : y < N := Nat.lt_succ_of_le (Finset.le_sup (f := id) (Finset.mem_union_left _ hy))
       by_cases hy' : y ∈ Γ'.ftv
       · simp [hy, hy']
       · simp [hy, hy', show ¬ N ≤ y by omega]
-    · have hN : y + N ∉ Γ'.ftv := fun h ↦
-        absurd (lt_above (Finset.mem_union_right Γ.ftv h)) (by omega)
+    · have hN : y + N ∉ Γ'.ftv := fun h ↦ by
+        have : y + N < N :=
+          Nat.lt_succ_of_le (Finset.le_sup (f := id) (Finset.mem_union_right Γ.ftv h))
+        omega
       simp [hy, hN]
   · intro z hz
     rw [vars_gen, Finset.mem_filter] at hz ⊢
@@ -464,7 +466,9 @@ private theorem gen_rename_moreGeneral (Γ Γ' : Ctx B) (τ : Ty B) :
       exact ⟨hy, hyΓ⟩
     · simp only [hyΓ, ↓reduceIte, Term.vars, Finset.mem_singleton] at hzy
       subst hzy
-      exact absurd (lt_above (Finset.mem_union_right Γ.ftv hz₂)) (by omega)
+      have : y + N < N :=
+        Nat.lt_succ_of_le (Finset.le_sup (f := id) (Finset.mem_union_right Γ.ftv hz₂))
+      omega
 
 /-- **Weakening for let-polymorphic typing.** Let $\Gamma \vdash e : \tau$, and let $\Gamma'$ be
 a context in which every free name $y$ of $e$ that has a scheme $\sigma$ in $\Gamma$ has a scheme
