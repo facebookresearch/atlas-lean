@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/walks-and-distances/card-mul-le-of-two-mul-lt-dist.md"}], "id": "af_0bc34d16cded07ffd6ce6392", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.Connected.card_mul_le_of_two_mul_lt_dist"}}]}

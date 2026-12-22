@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generative-classifiers/categorical-distributions-maximum-likelihood-and/laplace.md"}], "id": "af_b15e2fb8cd11aab8233a4be8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Categorical.laplace"}}]}

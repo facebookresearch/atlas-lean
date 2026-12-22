@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtnative-nonconnective-models/cofibrant-kmap.md"}], "id": "af_24e7a4176b94444152940658", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTNativeNonconnectiveModels.cofibrantKMap"}}]}

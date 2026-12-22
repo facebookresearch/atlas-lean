@@ -4,8 +4,8 @@ Let $G = (V, E, w)$ be a connected undirected graph with positive weights and le
 
 ## Depends on
 
-- [Edge cuts separating two vertices](../../../../../GraphTheory/paths-cycles-connectivity/menger-s-theorem/is-stedge-cut.md)
-- [Flow-equivalent and cut-equivalent trees of weighted graphs](../../../../../GraphTheory/paths-cycles-connectivity/cactus-representation-and-sparse-certificates/flow-equivalent-and-cut-equivalent-trees.md)
+- [Edge cuts separating two vertices](../../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/is-stedge-cut.md)
+- [Flow-equivalent and cut-equivalent trees of weighted graphs](../../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/cactus-representation-and-sparse-certificates/flow-equivalent-and-cut-equivalent-trees.md)
 
 ## Sources
 

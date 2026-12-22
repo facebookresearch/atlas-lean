@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/sum-first-price-pay.md"}], "id": "af_a8bb696206433ec9c4b64a73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.QuasilinearMechanism.sum_firstPrice_pay"}}]}

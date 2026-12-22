@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/declassification/terminated-is-terminal.md"}], "id": "af_4282a2cc0d25d46ec6869295", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.ObservationConfig.terminated_isTerminal"}}]}

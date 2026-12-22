@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-01/decode-es-nil.md"}], "id": "af_cafd16a0af054a7b79584573", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.decodeEs_nil"}}]}

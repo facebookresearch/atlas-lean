@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/standard-scoring-rules/lmsr-cost-add-const.md"}], "id": "af_9d5e6c748108f097eb7994e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LMSR.lmsrCost_add_const"}}]}

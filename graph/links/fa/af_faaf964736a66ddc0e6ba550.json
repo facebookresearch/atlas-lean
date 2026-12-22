@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/parallel-machine-scheduling/is-non-overlapping.md"}], "id": "af_faaf964736a66ddc0e6ba550", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.UniformMachinesReleaseMakespan.IsNonOverlapping"}}]}

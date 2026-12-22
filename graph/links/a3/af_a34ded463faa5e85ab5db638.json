@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/censored-survival-data/obs-event-set-eq.md"}], "id": "af_a34ded463faa5e85ab5db638", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Censoring.obsEvent_set_eq"}}]}

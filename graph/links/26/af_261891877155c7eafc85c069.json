@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/uniform-distribution-metric/floor-and-ceiling-function-sums/tverberg-sum-two.md"}], "id": "af_261891877155c7eafc85c069", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.tverbergSum_two"}}]}

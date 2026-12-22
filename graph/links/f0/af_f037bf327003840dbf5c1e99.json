@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/copointed-endofunctors-and-their-inverse-towers/is-iso-counit-obj.md"}], "id": "af_f037bf327003840dbf5c1e99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CopointedEndofunctor.isIso_counit_obj"}}]}

@@ -24,13 +24,13 @@ When $\mathcal{L}_0^x$ admits a unique invariant Borel probability measure $\mu_
 ## Depends on
 
 - [Strong solutions of SDEs with Lipschitz coefficients](../../../stochastic-calculus/sde-lipschitz-exists-unique.md)
-- [Multidimensional Brownian motion](../../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Multidimensional Brownian motion](../../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 - [Fokker–Planck operator](../../../stochastic-calculus/fokker-planck-equation/fokker-planck-op.md)
 
 ## Proof depends on
 
 - [Strong solutions of SDEs with Lipschitz coefficients](../../../stochastic-calculus/sde-lipschitz-exists-unique.md)
-- [Multidimensional Brownian motion](../../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Multidimensional Brownian motion](../../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 - [Fokker–Planck operator](../../../stochastic-calculus/fokker-planck-equation/fokker-planck-op.md)
 
 ## Sources

@@ -11,16 +11,16 @@ The divergence of $F$ is $4(x^2+y^2)-2$, strictly positive throughout $R$. Never
 ## Depends on
 
 - [Divergence of a vector field](../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md)
-- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 - [Unit circle in the plane](../../../Topology/knot-theory/knots-links-and-ambient-isotopy/circle1.md)
-
-## Expansion
-
-Attach the check that $x=\sin t$, $y=\cos t$ solves the system on the unit circle, where it reduces to $x'=y$, $y'=-x$, as in Lebl, §8.4, Example 8.4.2, p. 374.
 
 ## Related topics
 
 - [Strict-sign Bendixson criterion for planar systems](strict-sign-bendixson-criterion.md): $R$ is not simply connected.
+
+## Proof depends on
+
+- [An explicit solution tracing the unit circle](explicit-unit-circle-solution.md)
 
 ## Sources
 
