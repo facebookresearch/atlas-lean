@@ -129,7 +129,7 @@ lemma freeInner_mul_outside_le_bcProb
         condBcProb Gout C p q F psi rho) =
         B.indicator (fun _ => (1 : ℝ)) psi := by
     simpa only [F] using condBcProb_sum_outside Gout C hp hp1
-      (lt_of_lt_of_le one_pos hq) hB hpsi.2
+      (lt_of_lt_of_le one_pos hq) hB
   have hcross :
       (∑ rho, (Aout ∩ B).indicator (fun _ => (1 : ℝ)) rho *
         condBcProb Gout C p q F psi rho) =

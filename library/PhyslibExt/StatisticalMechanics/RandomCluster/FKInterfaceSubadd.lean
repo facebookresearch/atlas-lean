@@ -228,7 +228,7 @@ end Interface
 
 /-! ## B. Subadditivity from bounded gluing cost -/
 
-lemma fis_subadditive_of_bounded {u : ℕ → ℝ} {C : ℝ} (_hC : 0 ≤ C)
+lemma fis_subadditive_of_bounded {u : ℕ → ℝ} {C : ℝ}
     (hu : ∀ m n, u (m + n) ≤ u m + u n + C) :
     Subadditive (fun n => u n + C) := by
   intro m n
