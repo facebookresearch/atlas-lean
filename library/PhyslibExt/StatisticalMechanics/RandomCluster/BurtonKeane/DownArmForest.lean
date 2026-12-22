@@ -153,19 +153,9 @@ lemma bc30_globalCutDownArmData_of_uniqueTrif (ω : ConfigSpace (Sym2 (Site d)))
   · intro x hxbox htri y hybox htriy hxy _ _
     exact absurd ((huniq x hxbox htri).trans (huniq y hybox htriy).symm) hxy
 
-/-- For pairwise distinct sites `x₀`, `m`, `g`, the chain rank sending `x₀ ↦ (0, 0)`, `m ↦ (1, 0)`
-and every other site to `(2, 0)` never puts `m` below `x₀`, `g` below `x₀`, or `g` below `m`. -/
-private lemma bc30_threeChainRank_not_lt {x₀ m g : Site d}
-    (hx0m : x₀ ≠ m) (hx0g : x₀ ≠ g) (hmg : m ≠ g) :
-    let rank : Site d → ℕ ×ₗ ℕ := fun z => if z = x₀ then toLex (0, 0)
-      else if z = m then toLex (1, 0) else toLex (2, 0)
-    ¬ rank m < rank x₀ ∧ ¬ rank g < rank x₀ ∧ ¬ rank g < rank m := by
-  intro rank
-  simp [rank, hx0m.symm, hx0g.symm, hmg.symm, Prod.Lex.toLex_lt_toLex]
-
 lemma bc30_globalCutDownArmData_of_threeChain (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x₀ m g : Site d} (b : Site d → Site d)
-    (hx0box : x₀ ∈ box d n) (hmbox : m ∈ box d n) (hgbox : g ∈ box d n)
+    (_hx0box : x₀ ∈ box d n) (_hmbox : m ∈ box d n) (_hgbox : g ∈ box d n)
     (hx0m : x₀ ≠ m) (hx0g : x₀ ≠ g) (hmg : m ≠ g)
     (hthree : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = m ∨ x = g)
     (hbx0 : b x₀ ∈ box d n ∧ Connected d ω x₀ (b x₀) ∧
@@ -180,47 +170,12 @@ lemma bc30_globalCutDownArmData_of_threeChain (ω : ConfigSpace (Sym2 (Site d)))
     bc30_GlobalCutDownArmData ω n
       (fun z => if z = x₀ then toLex (0, 0)
                 else if z = m then toLex (1, 0) else toLex (2, 0)) := by
-  obtain ⟨hmx0, hgx0, hgm⟩ := bc30_threeChainRank_not_lt hx0m hx0g hmg
-  rw [bc30_globalCutDownArmData_iff_rootedDownArmForest]
-  refine ⟨b, ?_, ?_⟩
-  · intro x hxbox htri
-    rcases hthree x hxbox htri with rfl | rfl | rfl
-    · exact hbx0
-    · exact hbm
-    · exact hbg
-  · intro x hxbox htri y hybox htriy hxy _ hlt
-    rcases hthree x hxbox htri with rfl | rfl | rfl <;>
-      rcases hthree y hybox htriy with rfl | rfl | rfl
-    · exact absurd rfl hxy
-    · exact hsxm
-    · exact hsxg
-    · exact absurd hlt hmx0
-    · exact absurd rfl hxy
-    · exact hsmg
-    · exact absurd hlt hgx0
-    · exact absurd hlt hgm
-    · exact absurd rfl hxy
-
-/-- For an injective `y : Fin 3 → Site d` with every `y i ≠ x₀`, the claw rank sending
-`x₀ ↦ (0, 0)`, `y i ↦ (1, i)` and every other site to `(2, 0)` never puts a `y j` below `x₀`, and
-puts `y j` below `y i` only when `j < i`. -/
-private lemma bc30_clawRank_lt (x₀ : Site d) (y : Fin 3 → Site d)
-    (hyinj : Function.Injective y) (hne : ∀ i, x₀ ≠ y i) :
-    let rank : Site d → ℕ ×ₗ ℕ := fun z => if z = x₀ then toLex (0, 0)
-      else if h : ∃ i, z = y i then toLex (1, (h.choose : ℕ)) else toLex (2, 0)
-    (∀ j, ¬ rank (y j) < rank x₀) ∧ ∀ i j, rank (y j) < rank (y i) → (j : ℕ) < i := by
-  intro rank
-  have hry : ∀ i, rank (y i) = toLex (1, (i : ℕ)) := by
-    intro i
-    have hex : ∃ k, y i = y k := ⟨i, rfl⟩
-    simp [rank, (hne i).symm, hex, hyinj hex.choose_spec.symm]
-  refine ⟨fun j => ?_, fun i j => ?_⟩
-  · simp [hry, rank, Prod.Lex.toLex_lt_toLex]
-  · simp [hry, Prod.Lex.toLex_lt_toLex]
+  exact ⟨b, bc29_trif_and_rankLt_of_threeChain _ rfl hx0m hx0g hmg hthree hbx0 hbm hbg hsxm hsxg
+    hsmg⟩
 
 lemma bc30_globalCutDownArmData_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (x₀ : Site d) (y : Fin 3 → Site d) (b : Site d → Site d)
-    (hx0box : x₀ ∈ box d n)
+    (_hx0box : x₀ ∈ box d n)
     (hydata : ∀ i, y i ∈ box d n ∧ x₀ ≠ y i ∧ Connected d ω x₀ (y i))
     (hyinj : Function.Injective y)
     (hsingle : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ ∃ i, x = y i)
@@ -234,21 +189,8 @@ lemma bc30_globalCutDownArmData_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : 
     bc30_GlobalCutDownArmData ω n
       (fun z => if z = x₀ then toLex (0, 0)
                 else if h : ∃ i, z = y i then toLex (1, (h.choose : ℕ)) else toLex (2, 0)) := by
-  obtain ⟨hyx0, hyy⟩ := bc30_clawRank_lt x₀ y hyinj (fun i => (hydata i).2.1)
-  rw [bc30_globalCutDownArmData_iff_rootedDownArmForest]
-  refine ⟨b, ?_, ?_⟩
-  · intro x hxbox htri
-    rcases hsingle x hxbox htri with rfl | ⟨i, rfl⟩
-    · exact hbx0
-    · exact hby i
-  · intro x hxbox htri yv hyvbox htriv hxy hconn hlt
-    rcases hsingle yv hyvbox htriv with rfl | ⟨i, rfl⟩
-    · rcases hsingle x hxbox htri with rfl | ⟨j, rfl⟩
-      · exact absurd rfl hxy
-      · exact absurd hlt (hyx0 j)
-    · rcases hsingle x hxbox htri with rfl | ⟨j, rfl⟩
-      · exact hsx0 i
-      · exact hssib i j (hyy i j hlt)
+  exact ⟨b, bc29_trif_and_rankLt_of_claw _ rfl hyinj (fun i => (hydata i).2.1) hsingle hbx0 hby
+    hsx0 hssib⟩
 
 /-! ## C. Up-arm funnelling -/
 
@@ -306,27 +248,19 @@ lemma bc30_upArmFunneling_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     bc30_UpArmFunneling ω n
       (fun z => if z = x₀ then toLex (0, 0)
                 else if h : ∃ i, z = y i then toLex (1, (h.choose : ℕ)) else toLex (2, 0)) := by
-  obtain ⟨hyx0, hyy⟩ := bc30_clawRank_lt x₀ y hyinj (fun i => (hydata i).2.1)
-  refine ⟨b, (fun z => if z = x₀ then x₀ else b x₀), ?_, ?_, ?_⟩
-  · intro x hxbox htri
-    rcases hsingle x hxbox htri with rfl | ⟨i, rfl⟩
-    · exact hbx0
-    · exact hby i
-  · intro yv hyvbox htriv
-    rcases hsingle yv hyvbox htriv with rfl | ⟨i, rfl⟩
-    · simpa using hx0down
-    · have hne : y i ≠ x₀ := (hydata i).2.1.symm
-      simp only [ite_eq_right hne]; exact hsx0 i
-  · intro x hxbox htri yv hyvbox htriv hxy hconn hlt
-    rcases hsingle yv hyvbox htriv with rfl | ⟨i, rfl⟩
-    · rcases hsingle x hxbox htri with rfl | ⟨j, rfl⟩
-      · exact absurd rfl hxy
-      · exact absurd hlt (hyx0 j)
-    · have hne : y i ≠ x₀ := (hydata i).2.1.symm
-      simp only [ite_eq_right hne]
-      rcases hsingle x hxbox htri with rfl | ⟨j, rfl⟩
-      · exact connected_rfl
-      · exact hsibfun i j (hyy i j hlt)
+  have hu : ∀ i, (if y i = x₀ then x₀ else b x₀) = b x₀ := fun i => by
+    simp [(hydata i).2.1.symm]
+  obtain ⟨hQ, hS⟩ := bc29_trif_and_rankLt_of_claw
+    (Q := fun x => b x ∈ box d n ∧ Connected d ω x (b x) ∧
+      (cluster d (removeSites (tfc_trifFinset ω n) ω) (b x)).Infinite)
+    (S := fun x z => Connected d (removeSite z ω) (b x) (if z = x₀ then x₀ else b x₀)) _ rfl hyinj
+    (fun i => (hydata i).2.1) hsingle hbx0 hby (fun i => by rw [hu])
+    (fun i j hji => by rw [hu]; exact hsibfun i j hji)
+  refine ⟨b, (fun z => if z = x₀ then x₀ else b x₀), hQ, ?_, hS⟩
+  intro yv hyvbox htriv
+  rcases hsingle yv hyvbox htriv with rfl | ⟨i, rfl⟩
+  · simpa using hx0down
+  · simp only [hu]; exact hsx0 i
 
 lemma bc30_upArmFunneling_clauses_consistent :
     ∃ (ω : ConfigSpace (Sym2 (Site 1))) (y by' uy bx₁ bx₂ : Site 1),
@@ -358,33 +292,20 @@ lemma bc30_upArmFunneling_of_threeChain (ω : ConfigSpace (Sym2 (Site d))) (n : 
     bc30_UpArmFunneling ω n
       (fun z => if z = x₀ then toLex (0, 0)
                 else if z = m then toLex (1, 0) else toLex (2, 0)) := by
-  obtain ⟨hmx0, hgx0, hgm⟩ := bc30_threeChainRank_not_lt hx0m hx0g hmg
-  refine ⟨b, (fun z => if z = x₀ then x₀ else if z = m then b x₀ else b m), ?_, ?_, ?_⟩
-  · intro x hxbox htri
-    rcases hthree x hxbox htri with rfl | rfl | rfl
-    · exact hbx0
-    · exact hbm
-    · exact hbg
-  · intro yv hyvbox htriv
-    rcases hthree yv hyvbox htriv with rfl | rfl | rfl
-    · simpa using hx0down
-    · simp only [ite_eq_right hx0m.symm]; exact hmdown
-    · simp only [ite_eq_right hx0g.symm, ite_eq_right hmg.symm]; exact hgdown
-  · intro x hxbox htri yv hyvbox htriv hxy hconn hlt
-    rcases hthree yv hyvbox htriv with rfl | rfl | rfl
-    · rcases hthree x hxbox htri with rfl | rfl | rfl
-      · exact absurd rfl hxy
-      · exact absurd hlt hmx0
-      · exact absurd hlt hgx0
-    · simp only [ite_eq_right hx0m.symm]
-      rcases hthree x hxbox htri with rfl | rfl | rfl
-      · exact connected_rfl
-      · exact absurd rfl hxy
-      · exact absurd hlt hgm
-    · simp only [ite_eq_right hx0g.symm, ite_eq_right hmg.symm]
-      rcases hthree x hxbox htri with rfl | rfl | rfl
-      · exact hfunx0g
-      · exact connected_rfl
-      · exact absurd rfl hxy
+  have hum : (if m = x₀ then x₀ else if m = m then b x₀ else b m) = b x₀ := by simp [hx0m.symm]
+  have hug : (if g = x₀ then x₀ else if g = m then b x₀ else b m) = b m := by
+    simp [hx0g.symm, hmg.symm]
+  obtain ⟨hQ, hS⟩ := bc29_trif_and_rankLt_of_threeChain
+    (Q := fun x => b x ∈ box d n ∧ Connected d ω x (b x) ∧
+      (cluster d (removeSites (tfc_trifFinset ω n) ω) (b x)).Infinite)
+    (S := fun x z => Connected d (removeSite z ω) (b x)
+      (if z = x₀ then x₀ else if z = m then b x₀ else b m)) _ rfl hx0m hx0g hmg hthree hbx0 hbm hbg
+    (by rw [hum]) (by rw [hug]; exact hfunx0g) (by rw [hug])
+  refine ⟨b, (fun z => if z = x₀ then x₀ else if z = m then b x₀ else b m), hQ, ?_, hS⟩
+  intro yv hyvbox htriv
+  rcases hthree yv hyvbox htriv with rfl | rfl | rfl
+  · simpa using hx0down
+  · simpa [hx0m.symm] using hmdown
+  · simpa [hx0g.symm, hmg.symm] using hgdown
 
 end StatMech.Walls

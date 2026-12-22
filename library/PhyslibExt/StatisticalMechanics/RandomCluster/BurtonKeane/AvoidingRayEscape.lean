@@ -173,7 +173,7 @@ lemma bc33_Tcount_le_boundary_of_TavoidingRayData (ω : ConfigSpace (Sym2 (Site 
 
 lemma bc33_TavoidingRayData_of_threeChain (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x₀ m g : Site d} (b : Site d → Site d)
-    (hx0box : x₀ ∈ box d n) (hmbox : m ∈ box d n) (hgbox : g ∈ box d n)
+    (_hx0box : x₀ ∈ box d n) (_hmbox : m ∈ box d n) (_hgbox : g ∈ box d n)
     (hx0m : x₀ ≠ m) (hx0g : x₀ ≠ g) (hmg : m ≠ g)
     (hthree : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = m ∨ x = g)
     (hbx0 : b x₀ ∈ box d n ∧ Connected d ω x₀ (b x₀) ∧
@@ -194,43 +194,12 @@ lemma bc33_TavoidingRayData_of_threeChain (ω : ConfigSpace (Sym2 (Site d))) (n 
     bc33_TavoidingRayData ω n
       (fun z => if z = x₀ then toLex (0, 0)
                 else if z = m then toLex (1, 0) else toLex (2, 0)) := by
-  classical
-  set dep : Site d → ℕ := fun z => if z = x₀ then 0 else if z = m then 1 else 2 with hdep
-  have hdepx0 : dep x₀ = 0 := by simp [hdep]
-  have hdepm : dep m = 1 := by simp [hdep, hx0m.symm]
-  have hdepg : dep g = 2 := by simp [hdep, hx0g.symm, hmg.symm]
-  have hrankeq : (fun z : Site d => if z = x₀ then toLex (0, 0)
-        else if z = m then toLex (1, 0) else toLex (2, 0))
-      = fun z => toLex (dep z, 0) := by
-    funext z; simp only [hdep]; split_ifs <;> rfl
-  rw [show (fun z : Site d => if z = x₀ then toLex (0, 0)
-        else if z = m then toLex (1, 0) else toLex (2, 0))
-      = fun z => toLex (dep z, 0) from hrankeq]
-  refine ⟨b, ?_, ?_⟩
-  · intro x hxbox htri
-    rcases hthree x hxbox htri with rfl | rfl | rfl
-    · exact hbx0
-    · exact hbm
-    · exact hbg
-  · intro x hxbox htri y hybox htriy hxy _ hlt
-    rcases hthree x hxbox htri with rfl | rfl | rfl <;>
-      rcases hthree y hybox htriy with rfl | rfl | rfl
-    · exact absurd rfl hxy
-    · exact hsxm
-    · exact hsxg
-    · simp only [] at hlt; rw [hdepm, hdepx0] at hlt
-      exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
-    · exact absurd rfl hxy
-    · exact hsmg
-    · simp only [] at hlt; rw [hdepg, hdepx0] at hlt
-      exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
-    · simp only [] at hlt; rw [hdepg, hdepm] at hlt
-      exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
-    · exact absurd rfl hxy
+  exact ⟨b, bc29_trif_and_rankLt_of_threeChain _ rfl hx0m hx0g hmg hthree hbx0 hbm hbg hsxm hsxg
+    hsmg⟩
 
 lemma bc33_TavoidingRayData_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (x₀ : Site d) (y : Fin 3 → Site d) (b : Site d → Site d)
-    (hx0box : x₀ ∈ box d n)
+    (_hx0box : x₀ ∈ box d n)
     (hydata : ∀ i, y i ∈ box d n ∧ x₀ ≠ y i ∧ Connected d ω x₀ (y i))
     (hyinj : Function.Injective y)
     (hsingle : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ ∃ i, x = y i)
@@ -248,36 +217,8 @@ lemma bc33_TavoidingRayData_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     bc33_TavoidingRayData ω n
       (fun z => if z = x₀ then toLex (0, 0)
                 else if h : ∃ i, z = y i then toLex (1, (h.choose : ℕ)) else toLex (2, 0)) := by
-  classical
-  set rank : Site d → ℕ ×ₗ ℕ := fun z =>
-    if z = x₀ then toLex (0, 0)
-    else if h : ∃ i, z = y i then toLex (1, (h.choose : ℕ)) else toLex (2, 0) with hrank
-  have hrx0 : rank x₀ = toLex (0, 0) := by simp only [hrank, ite_eq_left rfl]
-  have hry : ∀ i, rank (y i) = toLex (1, (i : ℕ)) := by
-    intro i
-    have hne : y i ≠ x₀ := (hydata i).2.1.symm
-    have hex : ∃ k, y i = y k := ⟨i, rfl⟩
-    have hchoose : hex.choose = i := hyinj hex.choose_spec.symm
-    simp only [hrank, ite_eq_right hne, dite_eq_left hex, hchoose]
-  refine ⟨b, ?_, ?_⟩
-  · intro x hxbox htri
-    rcases hsingle x hxbox htri with rfl | ⟨i, rfl⟩
-    · exact hbx0
-    · exact hby i
-  · intro x hxbox htri yv hyvbox htriv hxy hconn hlt
-    rcases hsingle yv hyvbox htriv with rfl | ⟨i, rfl⟩
-    · rcases hsingle x hxbox htri with rfl | ⟨j, rfl⟩
-      · exact absurd rfl hxy
-      · rw [hry j, hrx0] at hlt; exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
-    · rcases hsingle x hxbox htri with rfl | ⟨j, rfl⟩
-      · exact hsx0 i
-      · rw [hry j, hry i] at hlt
-        have hji : (j : ℕ) < i := by
-          rw [Prod.Lex.toLex_lt_toLex] at hlt
-          rcases hlt with h | ⟨_, h⟩
-          · exact absurd h (lt_irrefl 1)
-          · exact h
-        exact hssib i j hji
+  exact ⟨b, bc29_trif_and_rankLt_of_claw _ rfl hyinj (fun i => (hydata i).2.1) hsingle hbx0 hby
+    hsx0 hssib⟩
 
 lemma bc33_arc_ray :
     (fun k : ℕ => arc_p (1 + (k : ℤ))) 0 = arc_p 1 ∧
