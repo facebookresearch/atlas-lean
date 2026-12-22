@@ -23,6 +23,10 @@ Let $U$ be a plane region in which each loop can be deformed within $U$ to the c
 
 Attach the polygonal-loop realization of a continuation chain through its common endpoint and the locality of holomorphy on a disc cover, used in Theorem 4.9.11 (p. 43).
 
+- Prove that if $(f,D),(f^*,D^*)\in\Phi$ and $z\in D\cap D^*$, there is a closed polygonal path $\gamma$ in $U$ with initial and terminal point $z$ along which $(f,D)$ continues to $(f^*,D^*)$ (stated without proof in Ash and Novinger, 2004, §4.9, proof of Theorem 4.9.11, p. 43).
+- Prove that then $f=f^*$ on $D\cap D^*$ ([Analytic continuation along homotopic curves](continuation-along-homotopic-curves.md)).
+- Prove that the function $G$ defined on $U$ by $G=f$ on $D$ for $(f,D)\in\Phi$ has a complex derivative at every point of $U$ (Ash and Novinger, 2004, §4.9, proof of Theorem 4.9.11, p. 43).
+
 ## Sources
 
 - Robert B. Ash and W. P. Novinger, *Complex Variables*, second edition (authors’ 2004 electronic text), chapter 4, §4.9, Monodromy Theorem 4.9.11, p. 43. [Original chapter on Robert Ash’s faculty site](https://faculty.math.illinois.edu/~r-ash/CV/CV4.pdf); [copy read: Internet Archive capture of 3 October 2022](https://web.archive.org/web/20221003075635id_/https://faculty.math.illinois.edu/~r-ash/CV/CV4.pdf).
