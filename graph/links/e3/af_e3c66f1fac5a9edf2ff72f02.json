@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/generic-group-model-with-deeply-embedded-program/id-gmul.md"}], "id": "af_e3c66f1fac5a9edf2ff72f02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.GenericGroup.id_gmul"}}]}

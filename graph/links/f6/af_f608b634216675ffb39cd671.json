@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/hurwitz-division/exists-hurwitz-norm-sq-sub-le-half.md"}], "id": "af_f608b634216675ffb39cd671", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quaternion.exists_hurwitz_normSq_sub_le_half"}}]}

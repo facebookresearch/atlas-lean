@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/gamma-poisson-counts-and-empirical-bayes-shrinka/shrinkage-weight.md"}], "id": "af_ae0ad894a6a6f3ffe4ec1073", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.HierarchicalCount.shrinkageWeight"}}]}

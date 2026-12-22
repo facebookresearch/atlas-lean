@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/provability-logic-gl/irreflexive-point.md"}], "id": "af_e675f79dffa735607928f8d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.KripkeModel.irreflexivePoint"}}]}

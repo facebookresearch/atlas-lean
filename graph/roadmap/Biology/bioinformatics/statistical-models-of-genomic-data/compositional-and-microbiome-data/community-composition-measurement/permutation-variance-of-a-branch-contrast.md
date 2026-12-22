@@ -8,15 +8,15 @@ For $0\le K\le N$ this signed contrast satisfies
 
 $$\mathbb E[Z]=0,\qquad \operatorname{Var}(Z)=\frac{K(N-K)}{AB(N-1)}.$$
 
-Indeed $H$ counts the [marked items in a uniform sample](../../../../../Probability/distributions/discrete/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md). Write $Z=NH/(AB)-K/B$ and substitute the hypergeometric mean $AK/N$ and variance. At $K=0$ or $K=N$, $Z$ is identically zero; its standard deviation cannot be used as a divisor. Branches of the tree need not be independent for this single-branch result.
+Indeed $H$ counts the [marked items in a uniform sample](../../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md). Write $Z=NH/(AB)-K/B$ and substitute the hypergeometric mean $AK/N$ and variance. At $K=0$ or $K=N$, $Z$ is identically zero; its standard deviation cannot be used as a divisor. Branches of the tree need not be independent for this single-branch result.
 
 ## Depends on
 
 ## Proof depends on
 
-- [Marked items in a uniform random sample](../../../../../Probability/distributions/discrete/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md)
-- [First moment of the hypergeometric distribution](../../../../../Probability/distributions/discrete/hypergeometric-distribution/sum-mul-hypergeometric-real.md)
-- [Variance of the hypergeometric distribution](../../../../../Probability/distributions/discrete/hypergeometric-distribution/sum-sq-sub-mean-mul-hypergeometric-real.md)
+- [Marked items in a uniform random sample](../../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md)
+- [First moment of the hypergeometric distribution](../../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/sum-mul-hypergeometric-real.md)
+- [Variance of the hypergeometric distribution](../../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/sum-sq-sub-mean-mul-hypergeometric-real.md)
 
 ## Sources
 

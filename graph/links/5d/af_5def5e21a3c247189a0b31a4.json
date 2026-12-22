@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/stable-homotopy-theory/wedge.md"}], "id": "af_5def5e21a3c247189a0b31a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.SmashProductWanted.wedge"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/partition-valued-kingman-coalescent/choose-edge.md"}], "id": "af_3b504f753b93d1fe80c3b5d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.ExternalRecords.chooseEdge"}}]}

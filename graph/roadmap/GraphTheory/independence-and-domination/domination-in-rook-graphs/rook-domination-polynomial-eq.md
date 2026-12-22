@@ -1,6 +1,6 @@
 # Single-sum formula for the rook domination polynomial
 
-For natural numbers $n, m \ge 1$,
+For natural numbers $n, m$,
 the rook domination polynomial $D_{n,m}(x)$ of the $n \times m$ board, an integer polynomial,
 satisfies
 

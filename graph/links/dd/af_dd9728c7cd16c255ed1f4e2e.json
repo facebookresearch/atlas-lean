@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-ho-closed-models/sphere-level-zero-iso.md"}], "id": "af_dd9728c7cd16c255ed1f4e2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumHoClosedModels.sphereLevelZeroIso"}}]}

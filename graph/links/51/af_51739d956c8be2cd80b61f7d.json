@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/multivariable-calculus/path-independence/path-independent-iff-exists-potential.md"}], "id": "af_51739d956c8be2cd80b61f7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "pathIndependent_iff_exists_potential"}}]}

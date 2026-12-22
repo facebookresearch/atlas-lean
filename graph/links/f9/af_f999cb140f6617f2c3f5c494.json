@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-the-cell-one-hot-family/amo-lits.md"}], "id": "af_f999cb140f6617f2c3f5c494", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.OneHot.amoLits"}}]}

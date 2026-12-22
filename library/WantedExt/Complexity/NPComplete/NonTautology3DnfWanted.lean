@@ -1,0 +1,64 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# NON-TAUTOLOGY OF 3DNF is NP-complete
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [LO8] NON-TAUTOLOGY, comment: remains
+NP-complete for `E` in disjunctive normal form with three literals per disjunct;
+S. A. Cook, "The complexity of theorem-proving procedures", Proceedings of the 3rd Annual ACM
+Symposium on Theory of Computing (1971), 151-158, doi:10.1145/800157.805047.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.NonTautology3DnfDefs
+public import CSLibExt.Complexity.NPComplete.NonTautology3DnfMemNP
+public import CSLibExt.Computability.CookLevin
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.NonTautology3Dnf
+
+/-!
+# NON-TAUTOLOGY OF 3DNF is NP-complete
+
+Given a Boolean expression `E` over a set `U` of variables that is in disjunctive normal form,
+each disjunct of three literals, is `E` not a tautology, i.e., is there a truth assignment for
+`U` that makes `E` false?
+
+This is the restriction of NON-TAUTOLOGY
+(`WantedExt.Complexity.NPComplete.NonTautologyWanted`) to 3DNF expressions. The expression is
+given directly as its list of disjuncts, each a list of literals `(x, b)` (`uₓ` if `b = true`,
+`¬uₓ` if `b = false`), with the DNF semantics `KarpLuby.dnfSat` that
+`MinimumDisjunctiveNormalFormWanted` also uses: an assignment satisfies `E` when all literals of
+some disjunct hold. `U = {u₀, …, u_{n-1}}`; `E` has at least one disjunct, and every disjunct is
+a list of three literals (`WellFormed`).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Of the two halves of NP-completeness described in `WantedExt/README.md`, the module states the
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). `nonTautology3Dnf_mem_NP` is proved in
+`CSLibExt.Complexity.NPComplete.NonTautology3DnfMemNP`.
+-/
+
+/-- **SAT reduces to NON-TAUTOLOGY OF 3DNF.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [LO8], comment; Cook (1971). -/
+public theorem_wanted satDec_polyManyOneRed_nonTautology3Dnf :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec nonTautology3DnfDec
+
+end MetaMathlibExt.Complexity.NPComplete.NonTautology3Dnf

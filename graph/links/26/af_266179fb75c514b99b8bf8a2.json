@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/equivalent-tape-representations/step-of-tm0-of-step-eq-none.md"}], "id": "af_266179fb75c514b99b8bf8a2", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.step_ofTM0_of_step_eq_none"}}]}

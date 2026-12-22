@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/subset-sum/coalition-count-spec.md"}], "id": "af_adf4ab7583bd474d5754caff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CoalitionCounts.coalitionCount_spec"}}]}

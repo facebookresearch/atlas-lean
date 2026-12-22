@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/lift-and-project-and-rounding-paradigms/relaxation-value.md"}], "id": "af_52392617b2a5398f343d5d21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Combinatorics.CoveringLP.relaxationValue"}}]}

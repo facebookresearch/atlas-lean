@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/comparability-union/is-union-of-comparability-graphs-zero.md"}], "id": "af_7c5ea7cb1cfa21e055743f0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.isUnionOfComparabilityGraphs_zero"}}]}

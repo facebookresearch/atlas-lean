@@ -16,17 +16,17 @@ Distinguish chain-level commutation, specified homotopy and equality after local
 Include exact-functor transport of connecting maps and indexing comparisons, with shape-wise
 limit preservation stated separately from exactness. The exact and bounded comparisons
 provide their own starting points. The unbounded extension also uses
-[unbounded resolution models](unbounded-resolution-methods.md).
+[unbounded resolution models](derived-category-of-an-abelian-category/unbounded-resolution-methods.md).
 
 ## Depends on
 
-- [The derived category](derived-category.md)
-- [Unbounded resolution methods](unbounded-resolution-methods.md)
+- [The derived category](derived-category-of-an-abelian-category/derived-category.md)
+- [Unbounded resolution methods](derived-category-of-an-abelian-category/unbounded-resolution-methods.md)
 
 ## Proof depends on
 
-- [Homology comparison of totalized model isomorphisms](../complexes-and-homology/transporting-bicomplex-models-through-totalizati/homology-nat-iso-of-nat-iso.md)
-- [The homology-preserving functor comparison](../complexes-and-homology/functors-preserving-homology/map-homological-complex-homology-iso.md)
+- [Homology comparison of totalized model isomorphisms](../complexes-and-homology/bicomplexes-total-complexes-and-tensor-products/transporting-bicomplex-models-through-totalizati/homology-nat-iso-of-nat-iso.md)
+- [The homology-preserving functor comparison](../complexes-and-homology/homology-sequences-and-functoriality/functors-preserving-homology/map-homological-complex-homology-iso.md)
 
 ## Sources
 

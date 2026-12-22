@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/ripple-carry-adder/rca-program-eval.md"}], "id": "af_f161812d7186e065f1c50e25", "object": [{"location": {"declaration": "Cslib.Circuits.rcaProgram_eval"}}]}

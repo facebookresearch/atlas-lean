@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/commutators-and-engel-conditions/bijective-of-abelianization-map.md"}], "id": "af_023920ded8dc0038672c6de0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MonoidHom.bijective_of_abelianization_map"}}]}
