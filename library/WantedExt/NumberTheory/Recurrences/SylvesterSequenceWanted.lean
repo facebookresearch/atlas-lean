@@ -29,6 +29,9 @@ The quoted Theorem 1 is F. Luca, Sz. Tengely, and A. Togbé,
 "On the Diophantine equation `x² + C = 4yⁿ`", *Annales des Sciences
 Mathématiques du Québec* 33(2) (2009), 171--184, Theorem 1.1, for
 `C = 3` and `C = 7`, as quoted by Naciri.
+
+Proved targets (`lebesgue_nagell_seven_solutions_iff`) are re-exported via the module
+header above.
 -/
 module
 
@@ -43,6 +46,7 @@ public import MathlibExt.NumberTheory.Recurrences.SylvesterSequence
 public import MathlibExt.NumberTheory.Recurrences.SylvesterSequenceMersenneSylvesterValuesEq
 public import MathlibExt.NumberTheory.Recurrences.SylvesterSequenceModTen
 public import MathlibExt.NumberTheory.Recurrences.SylvesterSequenceSylvesterNotPerfect
+public import MathlibExt.NumberTheory.Recurrences.SylvesterSequenceLebesgueNagellSevenSolutionsIff
 
 set_option autoImplicit false
 
@@ -62,19 +66,5 @@ theorem_wanted lebesgue_nagell_three_solutions_iff
     (3 ≤ n ∧ 1 ≤ x ∧ 1 ≤ y ∧ Nat.Coprime x y ∧
         x ^ 2 + 3 = 4 * y ^ n) ↔
       (3 ≤ n ∧ ((x = 1 ∧ y = 1) ∨ (n = 3 ∧ x = 37 ∧ y = 7)))
-
-/-- **Coprime solutions of $x^2 + 7 = 4y^n$.** For natural numbers $n$, $x$ and $y$, the
-conditions $n \ge 3$, $x \ge 1$, $y \ge 1$, $\gcd(x, y) = 1$ and $x^2 + 7 = 4y^n$ hold if and only
-if $(n, x, y)$ is $(3, 5, 2)$, $(5, 11, 2)$ or $(13, 181, 2)$ (Luca–Tengely–Togbé).
-
-Source: F. Luca, Sz. Tengely, and A. Togbé, "On the Diophantine equation x² + C = 4yⁿ",
-Theorem 1.1, as quoted in Abderrahim Makki Naciri, "A Note on Sylvester's Sequence", Theorem 1,
-equation with C = 7. -/
-theorem_wanted lebesgue_nagell_seven_solutions_iff
-    (n x y : ℕ) :
-    (3 ≤ n ∧ 1 ≤ x ∧ 1 ≤ y ∧ Nat.Coprime x y ∧
-        x ^ 2 + 7 = 4 * y ^ n) ↔
-      ((n = 3 ∧ x = 5 ∧ y = 2) ∨ (n = 5 ∧ x = 11 ∧ y = 2) ∨
-        (n = 13 ∧ x = 181 ∧ y = 2))
 
 end MathlibExt.NumberTheory.Recurrences.SylvesterSequenceWanted
