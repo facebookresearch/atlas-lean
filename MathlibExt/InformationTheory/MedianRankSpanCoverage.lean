@@ -39,7 +39,7 @@ Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, 
 of August 16, 2024, §28.1, p. 559 (confidence intervals).
 Proved here: the optimal fixed-span binomial rank window and all ties.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
-public theorem median_rank_span_coverage (n k : ℕ) (hk : 0 < k) (fits : k ≤ n + 1) :
+public theorem choose_window_sum_max_iff (n k : ℕ) (hk : 0 < k) (fits : k ≤ n + 1) :
     let W := fun a : ℕ => ∑ j ∈ range k,n.choose (a+j)
     (∑ j ∈ range (n+1),n.choose j)=2^n ∧
       (∀ a, a+k ≤ n → W (a+1)+n.choose a=W a+n.choose (a+k) ∧

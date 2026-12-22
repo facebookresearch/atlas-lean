@@ -18,6 +18,6 @@ open Finset InformationTheory
 example : let W := fun i : ℕ => ∑ j ∈ range 3,Nat.choose 9 (i+j)
     W 3=336 ∧ (∀ j,j+3≤10 → W j≤W 3) ∧ (∀ j,j+3≤10 → W j≤W 4) ∧ W 2<W 3 := by
   intro W
-  have h := median_rank_span_coverage 9 3 (by decide) (by decide)
+  have h := choose_window_sum_max_iff 9 3 (by decide) (by decide)
   exact ⟨by decide,(h.2.2 3 (by decide)).mpr (by decide),
     (h.2.2 4 (by decide)).mpr (by decide),((h.2.1 2 (by decide)).2).mpr (by decide)⟩
