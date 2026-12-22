@@ -15,9 +15,38 @@ public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 /-!
 # MINIMUM ULTRAMETRIC TREE: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.MinimumUltrametricTreeWanted` use, moved here unchanged so that
-their proofs can import them.
+These are the definitions of MINIMUM ULTRAMETRIC TREE: its instances, matrix entries,
+well-formedness, feasibility and the decision problem. The reduction from SAT is proved in
+`CSLibExt.Complexity.NPComplete.MinimumUltrametricTreeHardness`, and membership in NP in
+`CSLibExt.Complexity.NPComplete.MinimumUltrametricTreeMemNP`.
+
+INSTANCE: an `n × n` metric distance matrix `M` on `n ≥ 1` species, with nonnegative integer
+entries, and an integer `K`.
+QUESTION: is there an ultrametric tree for `M` of total edge weight at most `K`, i.e. a rooted
+tree with nonnegative edge weights whose leaves are the species, in which all leaves are at the
+same distance from the root and the path distance `d_T(i, j)` between any two leaves is at least
+`M[i, j]`?
+
+This is the metric version (MMUT) of the minimum ultrametric tree problem; Wu, Chao and Tang
+(1999) show that both the general version and the metric version are NP-hard.
+
+The species are `Fin n`, the matrix is the list of its `n` rows, and the metric conditions are
+zero diagonal, positive and symmetric off-diagonal entries, and the triangle inequality. A tree is
+given as a *dated hierarchy*, the encoding of `Cslib.Bioinformatics.Phylogenetics.Splits`'
+`IsDatedTreeMetric`: its clusters (the leaf sets below its vertices) form a hierarchy `H` on the
+species (`IsHierarchy`), and each cluster `C` carries a date `h C`, `0` at the leaves and
+strictly increasing from a cluster to any cluster strictly containing it. The edge from a cluster
+`C` other than the root to its parent `par C` (the smallest cluster strictly containing `C`) has
+weight `(h (par C) - h C) / 2`, all leaves are at distance `h univ / 2` from the root, and the
+path distance between distinct leaves `i, j` is the date of the smallest cluster containing both.
+Every ultrametric tree for `M` arises this way after contracting internal edges of weight `0` and
+suppressing vertices with one child, which changes neither the leaf distances nor the total
+weight; its leaf edges have positive weight, since distinct species are at distance
+`d_T(i, j) ≥ M[i, j] > 0`. Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 B. Y. Wu, K.-M. Chao and C. Y. Tang, "Approximation and exact algorithms for constructing
