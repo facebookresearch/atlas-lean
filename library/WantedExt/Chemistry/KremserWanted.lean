@@ -29,13 +29,13 @@ public noncomputable def kremserCoefficient (N : ℕ) (A : ℝ) : ℝ :=
 
 /-- With solute-free entering liquid, the outgoing liquid solute flow is the
 loss of solute flow from the gas, by the external component balance. -/
-private theorem absorbed_component_flow (N : ℕ) (hN : 0 < N) (L V : ℝ)
-    (hL : 0 < L) (hV : 0 < V) (x y : ℕ → ℝ) (hzero : x 0 = 0)
+private theorem absorbed_component_flow (N : ℕ) (L V : ℝ)
+    (x y : ℕ → ℝ) (hzero : x 0 = 0)
     (hstage : ∀ k < N, L * x k + V * y (k + 2) =
       L * x (k + 1) + V * y (k + 1)) :
     L * x N = V * y (N + 1) - V * y 1 := by
   have h := Domains.Chemistry.Separations.CountercurrentBalance.external_component_balance
-    N hN (fun _ => L) (fun _ => V) x y (fun _ _ => hL) (fun _ _ => hV) hstage
+    N (fun _ => L) (fun _ => V) x y hstage
   simp only [hzero, mul_zero, zero_add] at h
   linarith only [h]
 

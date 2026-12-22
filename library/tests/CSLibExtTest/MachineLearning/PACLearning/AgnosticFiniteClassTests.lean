@@ -21,8 +21,8 @@ open scoped ENNReal NNReal
 /-- Use case: singleton class. The single hypothesis is PAC with the Hoeffding rate,
 with no realizability assumption. -/
 example {m : ℕ} (hm : 0 < m)
-    {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1 / 2)
-    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    {ε : ℝ} (hε0 : 0 < ε)
+    {δ : ℝ} (hδ0 : 0 < δ)
     (hm_log : Real.log (2 * ((1 : ℕ) : ℝ) / δ) / (2 * ε ^ 2) ≤ (m : ℝ))
     (ε' δ' : Set.Ioo (0 : ℝ≥0) 1)
     (hε' : (ε'.val : ℝ) = 2 * ε) (hδ' : (δ'.val : ℝ) = δ) :
@@ -38,12 +38,12 @@ example {m : ℕ} (hm : 0 < m)
     exact measurable_snd (measurableSet_singleton false)
   exact agnosticFiniteClass_isPACLearner hm (fun _ _ => true)
     (fun j p => if (fun _ : Fin 1 => fun _ : Bool => true) j p.1 ≠ p.2 then (1 : ℝ) else 0)
-    (fun j p => rfl) herr hε0 hε1 hδ0 hδ1 hm_log ε' δ' hε' hδ'
+    (fun j p => rfl) herr hε0 hδ0 hm_log ε' δ' hε' hδ'
 
 /-- Duplicate hypotheses: the bound is unchanged when two indices name the same classifier. -/
 example {m : ℕ} (hm : 0 < m)
-    {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1 / 2)
-    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    {ε : ℝ} (hε0 : 0 < ε)
+    {δ : ℝ} (hδ0 : 0 < δ)
     (hm_log : Real.log (2 * ((2 : ℕ) : ℝ) / δ) / (2 * ε ^ 2) ≤ (m : ℝ))
     (ε' δ' : Set.Ioo (0 : ℝ≥0) 1)
     (hε' : (ε'.val : ℝ) = 2 * ε) (hδ' : (δ'.val : ℝ) = δ) :
@@ -59,7 +59,7 @@ example {m : ℕ} (hm : 0 < m)
     exact measurable_snd (measurableSet_singleton false)
   exact agnosticFiniteClass_isPACLearner hm (fun _ _ => true)
     (fun j p => if (fun _ : Fin 2 => fun _ : Bool => true) j p.1 ≠ p.2 then (1 : ℝ) else 0)
-    (fun j p => rfl) herr hε0 hε1 hδ0 hδ1 hm_log ε' δ' hε' hδ'
+    (fun j p => rfl) herr hε0 hδ0 hm_log ε' δ' hε' hδ'
 
 /-- Nonempty class witness: the `[NeZero M]` class constraint supplies the `Fin M`
 inhabitant used by `ermIdx`. There is no `NeZero 0` instance, so an empty index type
@@ -108,7 +108,7 @@ example (D : Measure (Bool × Bool)) [IsProbabilityMeasure D] : True := by
 Probed: elaboration fails with `failed to synthesize instance of type class `NeZero 0``. -/
 example : True := by
   fail_if_success
-    have hbad := agnosticFiniteClass_isPACLearner (M := 0) (m := 5) _ _ _ _ _ _ _ _ _ _ _ _ _
+    have hbad := agnosticFiniteClass_isPACLearner (α := Bool) (M := 0) (m := 5)
   trivial
 
 /-- Sample-dependent class rejected at the PAC target: hypotheses must answer points, not

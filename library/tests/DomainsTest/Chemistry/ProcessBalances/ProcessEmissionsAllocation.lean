@@ -23,11 +23,11 @@ open Domains.Chemistry.ProcessEmissionsAllocation
 /-- The mass share `6/10` and the volume share `3/10` both conserve a total of `10`. -/
 example : (6 / 10 : ℝ) * 10 + (1 - 6 / 10) * 10 = 10 ∧
     (3 / 10 : ℝ) * 10 + (1 - 3 / 10) * 10 = 10 :=
-  ⟨((process_emissions_allocation 10 (6 / 10) (by norm_num) (by norm_num) (by norm_num)).2.1
+  ⟨((process_emissions_allocation 10 (6 / 10)).2.1
       (6 / 10) (by norm_num) (by norm_num)),
-    ((process_emissions_allocation 10 (6 / 10) (by norm_num) (by norm_num) (by norm_num)).2.1
+    ((process_emissions_allocation 10 (6 / 10)).2.1
       (3 / 10) (by norm_num) (by norm_num))⟩
 
 /-- Some share other than `6/10` also conserves the total. -/
 example : ∃ q : ℝ, 0 ≤ q ∧ q ≤ 1 ∧ q ≠ 6 / 10 ∧ q * 10 + (1 - q) * 10 = 10 :=
-  (process_emissions_allocation 10 (6 / 10) (by norm_num) (by norm_num) (by norm_num)).2.2
+  (process_emissions_allocation 10 (6 / 10)).2.2
