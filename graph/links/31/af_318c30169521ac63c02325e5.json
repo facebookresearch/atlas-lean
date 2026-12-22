@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/quadratic-overhead-of-single-tape-simulation/tm0-step-eq-none-of-step-eq-none.md"}], "id": "af_318c30169521ac63c02325e5", "object": [{"location": {"declaration": "Cslib.Turing.TM2Time.tm0_step_eq_none_of_step_eq_none"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/strict-anti-on-q.md"}], "id": "af_ce95c33c173628b5f90ae123", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant.strictAntiOn_Q"}}]}

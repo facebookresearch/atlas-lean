@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/mordell-equations-and-cubic-curves/area-five-doubled-triangle.md"}], "id": "af_8d61f85878b5f3a63242d3a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.area_five_doubled_triangle"}}]}

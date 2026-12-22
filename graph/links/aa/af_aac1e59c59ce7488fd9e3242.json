@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/generalized-amplitude-damping/basis.md"}], "id": "af_aac1e59c59ce7488fd9e3242", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.QuantumInfo.GeneralizedAmplitudeDamping.Basis"}}]}

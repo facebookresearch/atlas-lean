@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homology-zero/homology-zero-iso-coequalizer.md"}], "id": "af_dd41a4211e4775a0483035bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.AlternatingFaceMapComplex.homologyZeroIsoCoequalizer"}}]}

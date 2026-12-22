@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/covering-integer-programming/well-formed.md"}], "id": "af_e4cdae5c826aa47105871a1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.CoveringIntegerProgramming.WellFormed"}}]}

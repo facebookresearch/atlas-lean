@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/mordell-equations-and-cubic-curves/rat-cube-add-cube-eq-two-iff.md"}], "id": "af_c1cdb8715f3395abfac1caf9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.rat_cube_add_cube_eq_two_iff"}}]}

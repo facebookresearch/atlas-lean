@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/mem-language-with-final-states-iff.md"}], "id": "af_0e8ea9fbcbdb07aa08c6d7dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.OneCounterAutomaton.mem_language_withFinalStates_iff"}}]}

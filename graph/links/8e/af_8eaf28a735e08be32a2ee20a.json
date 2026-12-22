@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/accepts-mono.md"}], "id": "af_8eaf28a735e08be32a2ee20a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.SecretSharing.MonotoneSpanProgram.accepts_mono"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/bounded/to-continuous-linear-map.md"}], "id": "af_4c4d7e9b2e20b318fe52b157", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.toContinuousLinearMap"}}]}

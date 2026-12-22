@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/polynomial-universal-hashing/poly-hash.md"}], "id": "af_c2846f2017e4432f52adac7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PolynomialHashing.polyHash"}}]}

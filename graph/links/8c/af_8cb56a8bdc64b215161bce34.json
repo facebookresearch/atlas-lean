@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/wold-decomposition/exists-wandering-add-range.md"}], "id": "af_8cb56a8bdc64b215161bce34", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.WoldDecomposition.exists_wandering_add_range"}}]}

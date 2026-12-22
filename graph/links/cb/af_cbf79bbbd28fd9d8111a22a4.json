@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/deadlock-detection/reduce-aux-disjoint.md"}], "id": "af_cbf79bbbd28fd9d8111a22a4", "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.DeadlockDetection.State.reduceAux_disjoint"}}]}

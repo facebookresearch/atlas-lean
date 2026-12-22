@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/subharmonic-functions/sub-harmonic-on-nhd.md"}], "id": "af_916cad2b5bfd2d6e0b9d66d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.IsContinuousSubharmonicOn.sub_harmonicOnNhd"}}]}

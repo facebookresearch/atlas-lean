@@ -12,7 +12,7 @@ which is well-defined because $\iota^*(x^u)$ is invertible on $X$ so $|\iota^*(x
 
 ## Depends on
 
-- [Berkovich analytification of a scheme of locally finite type](../berkovich-spaces/berkovich-analytification-of-schemes.md)
+- [Berkovich analytification of a scheme of locally finite type](../affinoid-algebras-and-berkovich-spaces/berkovich-spaces/berkovich-analytification-of-schemes.md)
 - [Tropicalization of an ideal of Laurent polynomials](../../varieties-and-projective-geometry/tropical-varieties/tropical-variety.md)
 
 ## Proof depends on

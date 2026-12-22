@@ -90,10 +90,12 @@ Nonatomic routing games: infinitely many users each control a negligible amount 
 - [Best-response map of an interdependent security game](best-response.md)
 - [Interdependent security game with a tax on non-investment](taxed-game.md)
 - [Equilibria, Pigouvian taxation and tipping in interdependent security games](equilibria-pigouvian-taxation-tipping.md)
+- [Socially optimal effort profile](is-social-optimum.md)
+- [Exponential reliability](exp-reliability.md)
 
 ## Related topics
 
-- [Max-flow min-cut theorem](../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/README.md): network flows, of which routing flows are the congestion-dependent version; a feasible path flow decomposes an $s$–$t$ flow into paths.
+- [Max-flow min-cut theorem](../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/README.md): network flows, of which routing flows are the congestion-dependent version; a feasible path flow decomposes an $s$–$t$ flow into paths.
 - [Potential games](../potential-games/README.md): the atomic counterpart, where Rosenthal's potential plays the role of Beckmann's.
 - [Atomic congestion games with affine delays](../atomic-congestion-games-with-affine-delays/README.md): with atomic players the affine bound becomes $5/2$.
 - [No-regret dynamics](../no-regret-dynamics/README.md): price-of-anarchy bounds proved by smoothness extend to learning outcomes.

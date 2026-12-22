@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/two-word-reductions/two-word-reduction.md"}], "id": "af_ea49d23dd436bdd8a66b3772", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.two_word_reduction"}}]}

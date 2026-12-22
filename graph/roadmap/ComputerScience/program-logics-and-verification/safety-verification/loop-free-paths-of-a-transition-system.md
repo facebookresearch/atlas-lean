@@ -1,6 +1,10 @@
-# Loop-free paths of a transition system
+# Loop-free path
 
-Let $T$ be a transition relation on a set of states, $I$ a set of initial states and $P$ a set of states, the property. A sequence of states $s_0, \dots, s_n$ is a *path* of length $n$ if $T(s_i, s_{i+1})$ for all $0 \le i < n$; a path of length $0$ is a single state. It is *loop-free* if moreover $s_i \ne s_j$ for all $0 \le i < j \le n$. Subpaths of loop-free paths are loop-free, and shortest paths between two states are loop-free. The system is *$P$-safe* if every state reachable from $I$ satisfies $P$.
+A state sequence $s_0, s_1, \dots$ of a transition system is a loop-free path of length $n$ if each consecutive pair $s_i, s_{i+1}$ with $i < n$ is joined by a transition with some label, and the $n + 1$ states $s_0, \dots, s_n$ at indices $0$ through $n$ are pairwise distinct. A path of length zero visits only its first state, and states after index $n$ are unconstrained. A transition relation is the case of a single label.
+
+## Remarks
+
+A sequence is a loop-free path of length $n$ exactly when [each consecutive pair is a transition and the states at distinct indices differ](loop-free-path-iff.md). [Contiguous subpaths of loop-free paths are loop-free](subpath.md), and [a path of least length among the paths with the same endpoints is loop-free](shortest-loop-free-path.md). A system is [$P$-safe](is-psafe.md) from a set $I$ of initial states if every state reachable from $I$ satisfies the property $P$.
 
 ## Sources
 

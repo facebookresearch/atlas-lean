@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/x-fast-trie/successor-eq-some-iff.md"}], "id": "af_05b25422d40bc32055093e37", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.XFastTrie.successor_eq_some_iff"}}]}

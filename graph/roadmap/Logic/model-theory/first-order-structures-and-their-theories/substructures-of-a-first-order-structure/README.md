@@ -1,0 +1,11 @@
+# Substructures of a first-order structure
+
+In a structure for a first-order language, a substructure consists of a subset of the carrier closed under every interpreted function symbol: applying the function to a tuple from the subset gives an element of the subset.
+
+## Idea
+
+In particular the subset must contain the interpretations of constants. There is no extra closure test for relation symbols.
+
+## Statements
+
+- [Closure under interpreted functions (`FirstOrder.Language.Substructure`)](closure-under-interpreted-functions.md).

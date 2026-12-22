@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/crossing-column-arc/jcb-upcross-pair.md"}], "id": "af_79a83a68f13335f56d392d18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.jcb_upcross_pair"}}]}

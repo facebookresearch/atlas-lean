@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/parent-edge.md"}], "id": "af_eed176e33c8c14824757f9c8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.parent_edge"}}]}

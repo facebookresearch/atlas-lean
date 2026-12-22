@@ -15,12 +15,12 @@ By contrast, improper learners such as Hanneke's majority-of-ERMs rule attain $O
 ## Depends on
 
 - [Proper and improper PAC learners and sample complexity](proper-and-improper-pac-sample-complexity.md)
-- [Optimal sample complexity of realizable PAC learning](../../../optimal-sample-complexity-of-realizable-pac-learning.md)
+- [Optimal sample complexity of realizable PAC learning](../../../sample-complexity-dimensions-compression-and-occam-bounds/optimal-sample-complexity-of-realizable-pac-learning.md)
 - [ERM learner](../../../empirical-risk-minimization/is-ermlearner.md)
 
 ## Proof depends on
 
-- [The fundamental theorem of PAC learning](../../../is-paclearnable-realizable-family-iff-ha.md)
+- [The fundamental theorem of PAC learning](../../../sample-complexity-dimensions-compression-and-occam-bounds/is-paclearnable-realizable-family-iff-ha.md)
 - [Shattering lower bound for PAC learning](../../../../generalization-bounds-and-concentration/shattering-lower-bound-for-pac-learning.md)
 
 ## Sources

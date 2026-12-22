@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/symmetrical-components-of-three-phase-systems/phase-vector.md"}], "id": "af_292abd408445bf0b37dc55ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.SymmetricalComponentCoordinates.phaseVector"}}]}

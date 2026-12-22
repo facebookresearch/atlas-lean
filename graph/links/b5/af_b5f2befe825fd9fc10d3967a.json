@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-strong-equilibrium-iff-is-kresilient.md"}], "id": "af_b5f2befe825fd9fc10d3967a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.isStrongEquilibrium_iff_isKResilient_card"}}]}

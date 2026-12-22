@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/sheaves-of-modules-on-schemes/divisorial-module-sheaves/of-le-inclusion.md"}], "id": "af_edcf1e58d37a963688cdf8ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DivisorialModuleSheaves.ofLE_inclusion"}}]}

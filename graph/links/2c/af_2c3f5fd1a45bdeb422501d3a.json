@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/cancer-cell-fraction-estimation/tendsto-fraction-of-rescaled.md"}], "id": "af_2c3f5fd1a45bdeb422501d3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PassengerMutationFraction.tendsto_fraction_of_rescaled"}}]}

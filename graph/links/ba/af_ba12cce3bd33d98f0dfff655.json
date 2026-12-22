@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/program-schemes/is-flow-path.md"}], "id": "af_ba12cce3bd33d98f0dfff655", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.NonFreedomForLoopFreeProgramSchemes.IsFlowPath"}}]}
