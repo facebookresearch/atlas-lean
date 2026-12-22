@@ -22,10 +22,13 @@ The limits concern both ends of the line. Neither implication decides the critic
 ## Proof depends on
 
 - [Carathéodory solutions of linear systems with locally integrable inputs](../../linear-systems-and-fundamental-matrices/caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md): for the Euler comparison potential $\mu/x^2$, setting $x=e^s$, $u(x)=\sqrt{x}\,v(s)$ gives the constant-coefficient equation $v\!\,^{\prime\prime}=(\mu+1/4)v$. Uniqueness for its two-dimensional first-order system identifies the two independent model solutions with a fundamental system.
+- [Zero count for a whole-line bound state](whole-line-eigenfunction-nodes-and-weyl-zeros/zero-count-for-a-whole-line-bound-state.md)
+- [Spectral rank below the energy of a Weyl solution](whole-line-eigenfunction-nodes-and-weyl-zeros/spectral-rank-below-the-energy-of-a-weyl-solution.md)
+- [Oscillation of the inverse-square model](../../../asymptotic-analysis/oscillation-of-half-line-differential-equations/oscillation-of-the-inverse-square-model.md)
 
 ## Expansion
 
-Attach the unit-cell form estimate (Lemma 9.33, (9.121), pp. 250–251); Sturm's comparison theorem (Theorem 9.39, p. 253) and Kneser's criterion (Theorem 9.42, (9.128)–(9.129), pp. 254–255), applied at each end of the line; and the correspondence between oscillation at energy zero and infinitely many spectral points below zero (Theorem 9.40 and Corollary 9.41, p. 254, and the paragraph before Theorem 9.42, p. 254).
+Attach the unit-cell form estimate (Lemma 9.33, (9.121), pp. 250–251); Sturm's comparison theorem (Theorem 9.39, p. 253) and Kneser's criterion (Theorem 9.42, (9.128)–(9.129), pp. 254–255), applied at each end of the line; and the correspondence between oscillation at energy zero and infinitely many spectral points below zero (the paragraph before Theorem 9.42, p. 254).
 
 ## Sources
 
