@@ -6,9 +6,9 @@ $$\left|P(z)-\frac{1}{z}\right|\ge 1.$$
 
 ## Depends on
 
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): the approximants are polynomials in $z$ with complex coefficients and nonnegative integer powers.
-- [Modulus of a complex number](../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md): both the error $|P(z)-1/z|$ and the unit circle $|z|=1$ are measured by the complex modulus.
-- [Unit circle in the plane](../../../../Topology/knot-theory/knots-links-and-ambient-isotopy/circle1.md): the error is tested only at points with $|z|=1$, where the reciprocal is defined.
+- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): the approximants are polynomials in $z$ with complex coefficients and nonnegative integer powers.
+- [Modulus of a complex number](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md): both the error $|P(z)-1/z|$ and the unit circle $|z|=1$ are measured by the complex modulus.
+- [Unit circle in the plane](../../../../../Topology/knot-theory/knots-links-and-ambient-isotopy/circle1.md): the error is tested only at points with $|z|=1$, where the reciprocal is defined.
 
 ## Proof depends on
 
