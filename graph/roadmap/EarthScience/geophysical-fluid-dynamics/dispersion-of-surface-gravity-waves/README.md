@@ -14,3 +14,4 @@ dispersion and how a moving pressure point produces a wake.
 - [Capillary–gravity dispersion in finite depth](capillary-gravity-dispersion.md)
 - [Minimum phase speed of deep-water capillary–gravity waves](minimum-capillary-gravity-speed.md)
 - [Stationary phases in Kelvin's ship-wave pattern](kelvin-ship-wave-wedge.md)
+- [Hasselmann's four-wave kinetic equation](hasselmann-four-wave-kinetic-equation.md)
