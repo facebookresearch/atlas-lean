@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/representability-of-matroids/is-skew-linear-2.md"}], "id": "af_08da125f6157c22fa298c28d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.IsLinear.isSkewLinear"}}]}
