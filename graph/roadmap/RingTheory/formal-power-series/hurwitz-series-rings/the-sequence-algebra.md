@@ -14,7 +14,9 @@ For a commutative ring $R$ with identity, the **Hurwitz series algebra** $H(R)$ 
 
 ## Expansion
 
-The remaining construction packages coordinatewise addition and the binomial product as a unital algebra on the full sequence module (Barbero–Cerruti–Murru, §1, pp. 1–2).
+- Prove that the binomial product $\star$ on sequences in $R$ is commutative with identity $(1,0,0,\ldots)$ (stated without proof in Barbero, Cerruti and Murru, 2018, arXiv:1710.05665v1, §1, Remark 1, p. 1).
+- Prove that $\star$ is associative and distributes over coordinatewise addition (used without proof in Barbero, Cerruti and Murru, 2018, arXiv:1710.05665v1, §1, p. 1, citing W. F. Keigher, *On the ring of Hurwitz series*, Comm. Algebra 25 (1997), 1845–1859).
+- Prove that $r\mapsto(r,0,0,\ldots)$ is a unital ring homomorphism $R\to H(R)$ (stated without proof in Barbero, Cerruti and Murru, 2018, arXiv:1710.05665v1, §1, p. 2).
 
 ## Sources
 
