@@ -7,7 +7,7 @@ Let $R$ be a commutative ring with identity and at least one nonzero zero-diviso
 - [Content of an element and the content-algebra conditions](content-algebra.md)
 - [Distances in the nonempty zero-divisor graph](diameter-range.md)
 - [Vanishing of products of zero divisors transfers to a content algebra](zero-products.md)
-- [Nilradical of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/nilradical.md), for reduced rings.
+- [Nilradical of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md), for reduced rings.
 
 ## Proof depends on
 

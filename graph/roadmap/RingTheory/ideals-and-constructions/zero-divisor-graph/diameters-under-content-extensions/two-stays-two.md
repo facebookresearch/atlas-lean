@@ -12,9 +12,9 @@ The lower bound of three nonzero zero-divisors is a standing assumption on $R$, 
 - [Content of an element and the content-algebra conditions](content-algebra.md)
 - [Distances in the nonempty zero-divisor graph](diameter-range.md)
 - [Property (A) for ideals contained in the zero divisors](property-a.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Minimal prime ideals of a commutative semiring](minimal-primes.md)
-- [Nilradical of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/nilradical.md), for reduced rings.
+- [Nilradical of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md), for reduced rings.
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 
 ## Proof depends on

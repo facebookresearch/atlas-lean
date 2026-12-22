@@ -13,7 +13,7 @@ Condition 3 concerns two elements at a time. Condition 2 means there is a finite
 - [Content of an element and the content-algebra conditions](content-algebra.md)
 - [Distances in the nonempty zero-divisor graph](diameter-range.md)
 - [Property (A) for ideals contained in the zero divisors](property-a.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 
 ## Proof depends on

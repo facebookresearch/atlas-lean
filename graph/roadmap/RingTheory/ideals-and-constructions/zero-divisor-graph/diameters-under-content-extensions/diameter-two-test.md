@@ -10,9 +10,9 @@ The second condition allows the annihilator to depend on the pair.
 ## Depends on
 
 - [Distances in the nonempty zero-divisor graph](diameter-range.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Minimal prime ideals of a commutative semiring](minimal-primes.md)
-- [Nilradical of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/nilradical.md), for reduced rings.
+- [Nilradical of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md), for reduced rings.
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
 
 ## Proof depends on

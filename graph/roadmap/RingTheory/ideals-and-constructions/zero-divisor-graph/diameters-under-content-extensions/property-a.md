@@ -5,7 +5,7 @@ For a commutative ring $R$ with identity let $Z(R)=\{x\in R:rx=0\text{ for some 
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Nonzero zero divisors](../vertex.md)
 

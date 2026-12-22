@@ -6,7 +6,7 @@ Let $R$ be a commutative ring with identity and $B$ a content $R$-algebra. For e
 
 - [Content of an element and the content-algebra conditions](content-algebra.md)
 - [Minimal prime ideals of a commutative semiring](minimal-primes.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 
