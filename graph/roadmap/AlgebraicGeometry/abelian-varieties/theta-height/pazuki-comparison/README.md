@@ -22,6 +22,7 @@ Theorem 1.1 with the period term, the matrix lemma bound for that term, and Coro
 - [Contribution of the archimedean places at the base points](archimedean-base-point-contributions.md)
 - [Bounds for the norm of the theta function](theta-function-bounds.md)
 - [Pazuki's comparison of the theta height, the Faltings height and the periods](theta-height-faltings-height-and-periods.md)
+- [Masser's matrix lemma for a single period matrix](massers-matrix-lemma.md)
 - [Matrix lemma bound for the period term](matrix-lemma-bound-for-the-period-term.md)
 - [Comparison of the theta height and the Faltings height with an error in the theta height](logarithmic-comparison-in-the-theta-height.md)
 - [The cube bundle of a line bundle](cube-bundle-of-a-line-bundle.md)
