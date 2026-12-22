@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/swap-serializable-iff-is-acyclic.md"}], "id": "af_6d83be1257c27a4bd72aa178", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.swapSerializable_iff_isAcyclic"}}]}

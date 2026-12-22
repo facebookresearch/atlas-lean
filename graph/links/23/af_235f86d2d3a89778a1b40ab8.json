@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/is-prdson-of-i-indep-fun.md"}], "id": "af_235f86d2d3a89778a1b40ab8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.isPRDSOn_of_iIndepFun"}}]}

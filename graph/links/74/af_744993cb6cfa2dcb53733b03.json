@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/bergman-space/bergman-eval-zero.md"}], "id": "af_744993cb6cfa2dcb53733b03", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BergmanSpace.bergmanEval_zero"}}]}

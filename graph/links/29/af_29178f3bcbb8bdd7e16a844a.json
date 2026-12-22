@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/method-of-types/exp-le-pow-mul-iid-prob-type-class.md"}], "id": "af_29178f3bcbb8bdd7e16a844a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.MethodOfTypes.exp_le_pow_mul_iidProb_typeClass"}}]}

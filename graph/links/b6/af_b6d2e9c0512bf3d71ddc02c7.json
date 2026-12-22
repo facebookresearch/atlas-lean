@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/simplex-reversal-for-simplicial-data/rev-functor.md"}], "id": "af_b6d2e9c0512bf3d71ddc02c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Data.revFunctor"}}]}

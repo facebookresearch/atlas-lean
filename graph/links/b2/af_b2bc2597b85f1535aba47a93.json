@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/probabilistic-program-runtime/is-fully-probabilistic-seq-iff.md"}], "id": "af_b2bc2597b85f1535aba47a93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.ProbabilisticProgram.isFullyProbabilistic_seq_iff"}}]}

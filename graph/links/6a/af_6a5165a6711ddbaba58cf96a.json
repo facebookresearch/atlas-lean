@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/aberrant-splicing-detection/two-sided-count-pvalue.md"}], "id": "af_6a5165a6711ddbaba58cf96a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.IntronJaccardWanted.twoSidedCountPValue"}}]}

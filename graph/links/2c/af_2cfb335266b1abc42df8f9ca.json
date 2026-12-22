@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/chemostat/closed-loop-field-2.md"}], "id": "af_2cfb335266b1abc42df8f9ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.AgeStructuredChemostatStabilizationWanted.closedLoopField"}}]}

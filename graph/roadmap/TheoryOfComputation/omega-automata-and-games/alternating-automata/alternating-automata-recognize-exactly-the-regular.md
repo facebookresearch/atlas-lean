@@ -8,6 +8,8 @@ Stockmeyer). Hence alternating automata on finite words recognize exactly the re
 ## Depends on
 
 - [Alternating automata on finite words](alternating-automata-on-finite-words.md)
+- [Runs of alternating automata on finite words](finite-word-runs.md)
+- [Accepted language membership](mem-language-iff.md)
 
 ## Sources
 

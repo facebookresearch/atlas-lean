@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/error-region-length-signatures/get-elem-kmers.md"}], "id": "af_604cae9267fac1504faf9e6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.ErrorRegionSignatures.getElem?_kmers"}}]}

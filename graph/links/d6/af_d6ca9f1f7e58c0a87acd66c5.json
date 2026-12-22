@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/dynamic-matching-markets/dynamic-kidney-exchange/arrival-flow.md"}], "id": "af_d6ca9f1f7e58c0a87acd66c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DynamicExchangeWanted.ArrivalFlow"}}]}

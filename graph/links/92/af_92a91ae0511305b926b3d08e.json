@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/reduced-ordered-binary-decision-diagrams-canonic/eval-update-of-lt.md"}], "id": "af_92a91ae0511305b926b3d08e", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.eval_update_of_lt"}}]}

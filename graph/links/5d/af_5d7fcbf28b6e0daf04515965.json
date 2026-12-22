@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-01/edge-bits.md"}], "id": "af_5d7fcbf28b6e0daf04515965", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.edgeBits"}}]}

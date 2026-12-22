@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/self-dual-dichotomy/kdi-rot-config.md"}], "id": "af_f8d3c19f3985948b12f6a6dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.kdi_rotConfig"}}]}

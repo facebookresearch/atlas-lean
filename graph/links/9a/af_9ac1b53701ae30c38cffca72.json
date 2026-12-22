@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-functions/mac-game-eq-prf-real.md"}], "id": "af_9ac1b53701ae30c38cffca72", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.macGame_eq_prfReal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/euler-tour-tree/not-valid-link-same-root.md"}], "id": "af_d874085db717a02be3048aec", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EulerTourTree.Tree.not_valid_link_same_root"}}]}

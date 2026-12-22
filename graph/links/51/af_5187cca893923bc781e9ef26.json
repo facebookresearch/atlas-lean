@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/split-coordinate-exactness/comparison-surjective.md"}], "id": "af_5187cca893923bc781e9ef26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MonoidHom.SplitCoordinateExactness.comparison_surjective"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/semantics-of-key-blind-hash-games/is-universal-iff-is-bounded-universal.md"}], "id": "af_c0c577c3e0645196e8a2e33a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.UniversalHashing.isUniversal_iff_isBoundedUniversal"}}]}
