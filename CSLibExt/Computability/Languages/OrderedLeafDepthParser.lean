@@ -1,0 +1,109 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Tree.Basic
+import Mathlib.Tactic
+
+/-! # Parsing the ordered leaf-depth list of a full binary shape -/
+
+@[expose] public section
+namespace LeafDepthParser
+
+/-- **Write down the absolute depth of each leaf in its left-to-right order.**
+Start the root at a chosen depth. Each child increases that depth by one. The list is
+nonempty even for the tree consisting of one terminal-producing variable.
+
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (29 August 2024,
+§3.8.1, pp. 125–127)][maheshwari2024toc]. The text counts leaves using levels; this records their
+ordered levels instead. -/
+def levels : BinaryTree Unit → Nat → List Nat
+  | .nil,d => [d] | .node _ l r,d => levels l (d+1) ++ levels r (d+1)
+
+/-- **Consume one tree at a given depth and leave the following depths untouched.**
+The fuel bounds recursive nesting. Zero fuel or an empty input fails. With positive fuel and a
+nonempty input, a first depth equal to the expected one makes a leaf; a larger first depth starts
+two children, each parsed with the predecessor fuel; and a shallower depth fails. Failure and a
+successful parse with leftover entries are distinct outcomes.
+
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (29 August 2024,
+§3.8.1, pp. 125–127)][maheshwari2024toc]. This parser reconstructs only the ordered binary shape,
+not production labels. -/
+def readOne : Nat → Nat → List Nat → Option (BinaryTree Unit × List Nat)
+  | 0,_,_ => none | _+1,_,[] => none
+  | n+1,d,k::ks => if k=d then some (.nil,ks) else if d<k then do
+      let (l,rest) ← readOne n (d+1) (k::ks)
+      let (r,out) ← readOne n (d+1) rest
+      return (.node () l r,out)
+    else none
+
+/-- **The leaf-depth sequence uniquely determines the ordered full binary shape.**
+Every success consumes precisely the depth sequence of its result. Conversely a tree at
+the front of a stream is recovered with the exact remaining suffix when its leaf count
+is available as fuel. In particular two trees with the same ordered profile are equal.
+This is a statement about shape: different grammar rules can label the same shape.
+
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (29 August 2024,
+§3.8.1, pp. 125–127)][maheshwari2024toc]. The source uses binary branching to bound yield size.
+Reconstruction and the prefix parsing property are obtained here for the resulting unlabeled
+shapes. -/
+theorem reconstruct (t : BinaryTree Unit) (d : Nat) :
+    (∀ n xs u rest, readOne n d xs=some (u,rest) → xs=levels u d++rest) ∧
+    (∀ n ≥ (levels t d).length, ∀ extra, readOne n d (levels t d++extra)=some (t,extra)) ∧
+    ∀ u, levels t d=levels u d → t=u := by
+  have pos (s : BinaryTree Unit) (b) : (levels s b).length>0 ∧ ∀ x ∈ levels s b, b≤x := by
+    induction s generalizing b with
+    | nil => simp [levels]
+    | node _ l r ih jh => simp [levels]; have := ih (b+1); have := jh (b+1); grind
+  have sound (n b xs u rest) (h : readOne n b xs=some (u,rest)) : xs=levels u b++rest := by
+    induction n generalizing b xs u rest with
+    | zero => simp [readOne] at h
+    | succ n ih => cases xs with
+      | nil => simp [readOne] at h
+      | cons k ks =>
+        by_cases eq : k=b
+        · obtain ⟨rfl,rfl⟩ : (BinaryTree.nil : BinaryTree Unit)=u ∧ ks=rest := by
+            simpa [readOne,eq] using h
+          simp [levels,eq]
+        · by_cases lt : b<k
+          · cases l : readOne n (b+1) (k::ks) with
+            | none => simp [readOne,eq,lt,l] at h
+            | some lr =>
+              obtain ⟨left,z⟩ := lr
+              cases r : readOne n (b+1) z with
+              | none => simp [readOne,eq,lt,l,r] at h
+              | some rr =>
+                obtain ⟨right,tail⟩ := rr
+                obtain ⟨rfl,rfl⟩ : BinaryTree.node () left right=u ∧ tail=rest := by
+                  simpa [readOne,eq,lt,l,r] using h
+                rw [ih _ _ _ _ l,ih _ _ _ _ r,levels,List.append_assoc]
+          · simp [readOne,eq,lt] at h
+  have full (s : BinaryTree Unit) (b n) (hn : (levels s b).length≤n) (z) :
+      readOne n b (levels s b++z)=some (s,z) := by
+    induction s generalizing b n z with
+    | nil => cases n <;> simp_all [levels,readOne]
+    | node _ l r il ir =>
+      have lp := (pos l (b+1)).1; have rp := (pos r (b+1)).1
+      cases n with
+      | zero => simp only [levels,List.length_append] at hn; omega
+      | succ n =>
+        have lh : (levels l (b+1)).length≤n := by simp [levels] at hn; omega
+        have rh : (levels r (b+1)).length≤n := by simp [levels] at hn; omega
+        have hl := il (b+1) n lh (levels r (b+1)++z); have hr := ir (b+1) n rh z
+        cases e : levels l (b+1) with
+        | nil => simp [e] at lp
+        | cons k ks =>
+          have high := (pos l (b+1)).2 k (by simp [e]); simp only [e,List.cons_append] at hl
+          simp [levels,e,List.append_assoc,readOne,show k≠b by omega,show b<k by omega,hl,hr]
+  refine ⟨fun n xs u r => sound n d xs u r,fun n h z => full t d n h z,?_⟩
+  intro u eq; have a := full t d _ (le_refl _) []; have b := full u d _ (le_refl _) []
+  rw [eq] at a; simp_all
+
+end LeafDepthParser
