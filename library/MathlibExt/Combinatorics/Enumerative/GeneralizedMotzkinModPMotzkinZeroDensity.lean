@@ -11,7 +11,7 @@ module
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinCentralTrinomial
 public import MathlibExt.Data.Set.Density
 import Mathlib.Algebra.Field.ZMod
-import Mathlib.Data.Nat.Count
+public import Mathlib.Data.Nat.Count
 import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Nat.Log
 import Mathlib.Tactic.IntervalCases
@@ -598,9 +598,12 @@ private theorem motzkin_count_base
     rw [add_mul, one_mul, Nat.count_add, ih, hblock, Nat.count_succ, Nat.count_succ]
     ring
 
-end MetaMathlibExt
+/-- **Density from counts up to multiples of a step.** Let $P$ be a decidable predicate on
+$\mathbb N$, let $b>0$ and $a$ be real. If the number of $n<Nb$ with $P(n)$, divided by $N$, tends
+to $a$, then the set of $n$ with $P(n)$ has natural density $a/b$.
 
-private theorem density_of_counts_at_multiples
+Source: proved here. -/
+public theorem density_of_counts_at_multiples
     (P : ℕ → Prop) [DecidablePred P] (b : ℕ) (hb : 0 < b) (a : ℝ)
     (h : Tendsto (fun N : ℕ => (Nat.count P (N * b) : ℝ) / N) atTop (𝓝 a)) :
     ({n | P n} : Set ℕ).HasDensity (a / b) := by
@@ -659,8 +662,6 @@ private theorem density_of_counts_at_multiples
       exact div_le_div₀ (Nat.cast_nonneg _) (by exact_mod_cast hcount) hqR
         (by exact_mod_cast Nat.div_mul_le_self n b)
   exact (density_count_iff P (a / b)).mpr ht
-
-namespace MetaMathlibExt
 
 private theorem motzkin_density_formula_proof
     (p : ℕ) (hp : p.Prime)

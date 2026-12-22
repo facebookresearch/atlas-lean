@@ -12,7 +12,7 @@ public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinCentralTrin
 public import MathlibExt.Data.Set.Density
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Analysis.SpecificLimits.FloorPow
-import Mathlib.Data.Nat.Count
+public import Mathlib.Data.Nat.Count
 import Mathlib.Data.Nat.Cast.Order.Field
 import Mathlib.Algebra.BigOperators.Intervals
 import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinPrimeSymmetry
@@ -127,7 +127,14 @@ private theorem recursive_error_tendsto (B : ℕ) (hB : 1 < B) (e : ℕ → ℝ)
   rw [Real.dist_eq, sub_zero, abs_div, abs_of_pos hNr]
   exact hi.trans_lt (by linarith [hN₀ N (by omega)])
 
-private theorem two_state_count_limit (p : ℕ) (hp : 1 < p)
+/-- **Density for a two-state digit test.** Let $p>1$ and let $F,G,D,E$ be decidable
+predicates on $\mathbb N$. Suppose that for every $u$ and every $d<p-1$, $F(up+d)$ holds exactly
+when $D(d)$ does and $G(up+d)$ holds exactly when $E(d)$ does, while $F(up+p-1)$ holds exactly
+when $G(u)$ does and $G(up+p-1)$ exactly when $F(u)$ does. Then the proportion of $n<N$ with
+$F(n)$ tends to $\bigl(p\,\#\{d<p-1 : D(d)\} + \#\{d<p-1 : E(d)\}\bigr)/(p^2-1)$.
+
+Source: proved here. -/
+public theorem two_state_count_limit (p : ℕ) (hp : 1 < p)
     (F G D E : ℕ → Prop) [DecidablePred F]
     [DecidablePred D] [DecidablePred E]
     (hF : ∀ u d, d < p - 1 → (F (u * p + d) ↔ D d))

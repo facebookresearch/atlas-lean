@@ -11,8 +11,9 @@ module
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinZeroDigitPrimeMinusTwo
 public import MathlibExt.Data.Set.Density
 -- Reuse the two-state counting limit and the passage from multiples to arbitrary cutoffs.
-import all MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPSymmetricConstantTermZeroDensityFormula
-import all MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPMotzkinZeroDensity
+import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPSymmetricConstantTermZeroDensityFormula
+import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPMotzkinZeroDensity
+import MathlibExt.Combinatorics.Enumerative.CentralTrinomialPrimeSymmetry
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
