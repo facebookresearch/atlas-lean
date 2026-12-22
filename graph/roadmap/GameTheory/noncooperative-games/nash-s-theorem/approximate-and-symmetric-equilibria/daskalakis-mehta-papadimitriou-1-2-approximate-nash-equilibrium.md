@@ -12,5 +12,6 @@ The row player loses at most $\tfrac12$ because half its mass is on a best respo
 
 ## Sources
 
-- Constantinos Daskalakis, Aranyak Mehta and Christos H. Papadimitriou, "A Note on Approximate Nash Equilibria", Internet and Network Economics (WINE 2006), 2006.
+- Constantinos Daskalakis, Aranyak Mehta and Christos H. Papadimitriou, "A Note on Approximate Nash Equilibria", Internet and Network Economics (WINE 2006), 2006; journal version Theoretical Computer Science 410(17) (2009), 1581–1588.
+- John Fearnley, Martin Gairing, Paul W. Goldberg and Rahul Savani, "Learning Equilibria of Games via Payoff Queries", Journal of Machine Learning Research 16(39) (2015), 1305–1344 (arXiv:1302.3116v4), Theorem 5 with $i = 2$ (p. 8), which the authors attribute to Daskalakis, Mehta and Papadimitriou.
 - Christos H. Papadimitriou, "The Complexity of Finding Nash Equilibria", Algorithmic Game Theory, Cambridge University Press, 2007.
