@@ -11,3 +11,4 @@
 - [Fourier transform of a horizontal Poisson kernel slice](fourier-transform-of-a-poisson-kernel-slice.md)
 - [Harmonic Poisson extension with an $L^p$ boundary trace](poisson-extension-of-integrable-power-data.md)
 - [Hadamard instability of harmonic Cauchy data](hadamard-instability-of-harmonic-cauchy-data.md)
+- [A logarithmic normal slope for the harmonic extension of an exponential cusp](logarithmic-normal-slope-of-a-harmonic-extension.md)
