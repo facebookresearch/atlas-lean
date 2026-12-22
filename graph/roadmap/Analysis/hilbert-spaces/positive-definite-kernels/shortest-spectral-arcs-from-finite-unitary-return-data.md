@@ -14,7 +14,7 @@ Then the least width of an interval of energies containing the spectral law of t
 
 ## Depends on
 
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): the spectral law $\langle v,P_A(\cdot)v\rangle$ of the state for a possibly unbounded generator, and the moments $c_j$ as integrals of $e^{-ijTE}$ against it.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): the spectral law $\langle v,P_A(\cdot)v\rangle$ of the state for a possibly unbounded generator, and the moments $c_j$ as integrals of $e^{-ijTE}$ against it.
 
 ## Expansion
 
