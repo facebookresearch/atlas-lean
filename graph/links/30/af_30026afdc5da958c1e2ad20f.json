@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/homotopy-and-derived-categories/dg-categories-and-dg-functors/dgnatural-transformation/dg-app-id.md"}], "id": "af_30026afdc5da958c1e2ad20f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGNatTrans.dgApp_id"}}]}

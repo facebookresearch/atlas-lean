@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/monic-polynomial-at-infinity.md"}], "id": "af_6c3c1fd9c43fe7bae8a4d866", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.monicPolynomialAtInfinity"}}]}

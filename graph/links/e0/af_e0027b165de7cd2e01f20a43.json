@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/cancer-cell-fraction-estimation/fraction-law-eq-survivor-mixture.md"}], "id": "af_e0027b165de7cd2e01f20a43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PassengerMutationFraction.fractionLaw_eq_survivor_mixture"}}]}

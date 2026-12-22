@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/resolution/not-cnf-sat-of-resolution-derivable-nil.md"}], "id": "af_dd5b64cd39bdae2bbc10e766", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.not_cnfSat_of_resolutionDerivable_nil"}}]}

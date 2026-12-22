@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/rna-branching-polytope-and-parametric-folding/open-triangle.md"}], "id": "af_60de911b116b4bb610df9959", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.RNABranchingPolytope.openTriangle"}}]}

@@ -17,7 +17,7 @@ Multinomial sampling is unbiased, so $\mathrm{E}[Z_{s+1}\mid Z_s] = Z_s + rC_s\e
 Statement prerequisites:
 
 - [Linkage disequilibrium after $t$ generations](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq-iterate.md)
-- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
+- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial.md)
 
 Proof prerequisites:
 

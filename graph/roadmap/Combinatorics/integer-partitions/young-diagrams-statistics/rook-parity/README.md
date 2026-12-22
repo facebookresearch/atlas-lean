@@ -1,0 +1,15 @@
+# Parity of partitions with a given max-rook number
+
+- [Diagram](diagram.md)
+- [Transpose Diagram](transpose-diagram.md)
+- [Fixed Diagram](fixed-diagram.md)
+- [Mem fixed Diagram iff](mem-fixed-diagram-iff.md)
+- [Max Rook Partition Count mod Eq card fixed Diagram](max-rook-partition-count-mod-eq-card-fix.md)
+- [Shape](shape.md)
+- [Mem shape](mem-shape.md)
+- [Shape transpose](shape-transpose.md)
+- [Row Len shape](row-len-shape.md)
+- [Exists shape](exists-shape.md)
+- [Card shape](card-shape.md)
+- [Shape congr](shape-congr.md)
+- [Shape injective](shape-injective.md)

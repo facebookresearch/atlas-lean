@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/min-dist-le-length.md"}], "id": "af_4b66bae7ed274e83dc83c509", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.minDist_le_length"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/subobjects-and-subfunctors/equivalence/is-noetherian-object-iff.md"}], "id": "af_fae62b5e27577e4cff47aa33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Equivalence.isNoetherianObject_iff"}}]}

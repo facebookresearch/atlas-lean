@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/tag-and-counter-universality/represents.md"}], "id": "af_6f0d5e94002fe66bdade3685", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ThreeCounterSimulationWanted.represents"}}]}

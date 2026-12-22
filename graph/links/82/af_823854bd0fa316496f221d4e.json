@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/bar-augmentation-via-balanced-pairings/to-data-hom.md"}], "id": "af_823854bd0fa316496f221d4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.BalancedPairing.toDataHom"}}]}

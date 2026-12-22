@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/undecidable-fragments-of-first-order-logic/finitely-valid-2.md"}], "id": "af_dba83ce895b89ffd8e3dacfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RelationCalculus.Equation.Valid.finitelyValid"}}]}

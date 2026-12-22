@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/smooth-structures/smooth-manifolds-with-boundary-and-corners/interior-chart-at-apply.md"}], "id": "af_fcdc61cf4fc19f7be9554885", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModelWithCorners.interiorChartAt_apply"}}]}

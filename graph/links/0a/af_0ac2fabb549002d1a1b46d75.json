@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/drinfeld-basis-torsion/is-additive-points-eval.md"}], "id": "af_0ac2fabb549002d1a1b46d75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.DrinfeldGlobal.IsAdditivePointsEval"}}]}

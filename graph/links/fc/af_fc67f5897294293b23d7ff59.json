@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/nilpotent/pow-le-dpow-ideal.md"}], "id": "af_fc67f5897294293b23d7ff59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DividedPowers.pow_le_dpowIdeal"}}]}

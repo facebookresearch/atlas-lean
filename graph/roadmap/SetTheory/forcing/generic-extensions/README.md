@@ -2,7 +2,7 @@
 
 Forcing over a countable transitive ground model $M$ of ZFC: generic filters, which exist over a
 countable $M$ by the
-[Rasiowa–Sikorski lemma](../../../Order/lattices-boolean-algebras/rasiowa-sikorski-lemma.md), names and the generic
+[Rasiowa–Sikorski lemma](../../../Order/lattices-boolean-algebras/ideals-galois-connections-and-modular-lattices/rasiowa-sikorski-lemma.md), names and the generic
 extension $M[G]$, the forcing theorem, preservation of cardinals by ccc forcing, and Cohen's model
 of $\lnot$CH. The relative consistency results are stated for consistency of first-order theories;
 the countable transitive ground model comes from

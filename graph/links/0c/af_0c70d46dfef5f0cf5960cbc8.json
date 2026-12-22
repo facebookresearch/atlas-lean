@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependencies-and-the-chase/chase-eq-of-is-terminal.md"}], "id": "af_0c70d46dfef5f0cf5960cbc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.TableauChase.chase_eq_of_isTerminal"}}]}

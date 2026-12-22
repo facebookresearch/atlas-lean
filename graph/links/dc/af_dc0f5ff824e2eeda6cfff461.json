@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/crash-safety/outcome.md"}], "id": "af_dc0f5ff824e2eeda6cfff461", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Hoare.CrashHoareLogicWanted.Outcome"}}]}

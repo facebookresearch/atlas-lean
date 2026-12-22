@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/information-flow/constant-time-secure-iff.md"}], "id": "af_9e2ab8ecc38139b9435e10a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.constantTimeSecure_iff"}}]}

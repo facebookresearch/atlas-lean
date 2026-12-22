@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/oeis-a180017/digit-sum-differences-recur-holds.md"}], "id": "af_89710f68a74b1ac998a4e66b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA180017Wanted.digitSumDifferencesRecur_holds"}}]}
