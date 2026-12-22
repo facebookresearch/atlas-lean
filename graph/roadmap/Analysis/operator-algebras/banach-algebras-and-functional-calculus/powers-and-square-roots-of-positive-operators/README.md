@@ -12,3 +12,4 @@
 - [An operator core is a core for the positive square root](an-operator-core-is-a-core-for-the-positive-square-root.md)
 - [Imaginary-axis resolvent remainders detect domains of powers](resolvent-remainders-test-domains-of-operator-powers.md)
 - [Two unitaries for a bounded self-adjoint operator](two-unitaries-for-a-bounded-self-adjoint-operator.md)
+- [Optimal positive filters between density operators](optimal-positive-filters-between-density-operators.md)
