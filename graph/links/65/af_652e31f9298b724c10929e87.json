@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/simulation-of-random-variables/is-uniform-cond-preimage.md"}], "id": "af_652e31f9298b724c10929e87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CDIS.isUniform_cond_preimage"}}]}

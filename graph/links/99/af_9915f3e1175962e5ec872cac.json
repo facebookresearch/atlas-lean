@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/paired-vertex-cuts/cut-weight.md"}], "id": "af_9915f3e1175962e5ec872cac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Complexity.NPComplete.PairedMinCut.cutWeight"}}]}

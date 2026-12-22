@@ -10,7 +10,7 @@ Its *value* is $\sum_{T} y_T$, and the *packing number* $\tau(G)$ is the maximum
 
 ## Depends on
 
-- [Spanning tree](../../../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
+- [Spanning tree](../../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
 
 ## Sources
 

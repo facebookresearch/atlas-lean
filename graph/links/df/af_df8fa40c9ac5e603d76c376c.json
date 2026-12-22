@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/glivenko-cantelli-theorem/emp-cdf.md"}], "id": "af_df8fa40c9ac5e603d76c376c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.empCDF"}}]}

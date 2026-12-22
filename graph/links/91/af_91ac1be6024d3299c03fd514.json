@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/asymptotic-security/run-eq-iterate.md"}], "id": "af_91ac1be6024d3299c03fd514", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Turing.RandomTapeTM.run_eq_iterate"}}]}

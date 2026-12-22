@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/donaldson-thomas-theory/critical-scheme-charts/affine-embedding.md"}], "id": "af_bd762b60cc5f99636c0f912a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CriticalSchemeCharts.AffineEmbedding"}}]}

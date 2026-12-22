@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/loop-representatives/mk-loop-representative.md"}], "id": "af_5a92ed08f7efd022d1ff88a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FundamentalGroup.mk_loopRepresentative"}}]}

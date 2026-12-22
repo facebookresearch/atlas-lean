@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/kantorovich-bhatia-davis-and-popoviciu-inequalit/variance-eq-weighted-sum-sq.md"}], "id": "af_43df205150a6fcc0e40fe3c2", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.KantorovichInequality.variance_eq_weighted_sum_sq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/paths-avoiding-closed-walks/straight-walk/sw-vert-seg-support-nodup.md"}], "id": "af_c2a5ebcfcd4a12fb24f6ba43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.sw_vertSeg_support_nodup"}}]}

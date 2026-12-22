@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/odds-ratio/log-linear-odds-ratio.md"}], "id": "af_c7cee82a2ecc1af3cd1c9899", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.logLinear_odds_ratio"}}]}

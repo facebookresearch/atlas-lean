@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/russo-prefactor/rp-differential-lower-weighted-beta.md"}], "id": "af_7ba3ce4181e5b574f4c52753", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.RussoPrefactor.rp_differential_lower_weighted_beta"}}]}

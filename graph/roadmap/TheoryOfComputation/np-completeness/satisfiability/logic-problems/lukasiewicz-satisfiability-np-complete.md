@@ -16,7 +16,7 @@ The proof has two independent parts: [ŁUKASIEWICZ LOGIC SATISFIABILITY belongs 
 - [ŁUKASIEWICZ LOGIC SATISFIABILITY belongs to NP](lukasiewicz-satisfiability-mem-np.md)
 - [SAT reduces to ŁUKASIEWICZ LOGIC SATISFIABILITY](sat-dec-poly-many-one-red-lukasiewicz-sa.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

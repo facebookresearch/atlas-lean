@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/interval-arithmetic-and-certified-computation/soundness-of-gram-matrix-sum-of-squares-certific/gram-poly.md"}], "id": "af_90445dc83c3ae27f4eceaf13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SOSCertificate.gramPoly"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/linear-search/linear-search-eq-none-iff.md"}], "id": "af_7ebbde1a82d2654c930cd9eb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.linearSearch_eq_none_iff"}}]}

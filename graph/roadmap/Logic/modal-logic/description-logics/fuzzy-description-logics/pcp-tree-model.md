@@ -12,7 +12,7 @@ The page assumes that $\mathcal{I}_{\mathcal{P}}$ gives every concept name and r
 
 ## Remarks
 
-The source defines $\mathcal{I}_{\mathcal{P}}$ by the clauses above, without values for other names, and states: "It is easy to see that $\mathcal{I}_{\mathcal{P}}$ is in fact a model of $\mathcal{O}_{\mathcal{P}}$. This model is trivially witnessed since, for every $i, 1 \le i \le m$, every node has only one $r_i$ successor with degree greater than 0." (p. 10). The page adds the values of the other names.
+The source defines $\mathcal{I}_{\mathcal{P}}$ by the clauses above, without values for other names. It considers it easy to check that $\mathcal{I}_{\mathcal{P}}$ is a model of $\mathcal{O}_{\mathcal{P}}$, and witnessed for a trivial reason: each node has, for each $i$ from $1$ to $m$, exactly one $r_i$-successor of positive degree (p. 10). The page adds the values of the other names.
 
 ## Depends on
 

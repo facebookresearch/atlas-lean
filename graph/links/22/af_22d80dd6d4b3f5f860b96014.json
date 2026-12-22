@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/primrec-oracle-code-of-nat.md"}], "id": "af_22d80dd6d4b3f5f860b96014", "object": [{"location": {"declaration": "Cslib.Decidability.primrec_oracleCodeOfNat"}}]}

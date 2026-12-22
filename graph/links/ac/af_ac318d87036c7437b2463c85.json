@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/talagrand-s-concentration-inequality/sum-mul-rpow-mul-rpow-le.md"}], "id": "af_ac318d87036c7437b2463c85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ConvexDistance.sum_mul_rpow_mul_rpow_le"}}]}
