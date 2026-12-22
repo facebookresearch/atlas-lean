@@ -9,6 +9,11 @@ $h \in \mathcal{L}_b^n$ for which there is an index $i$ with $1 \le i \le b - 1$
 $\bigl||h_i| - (b - i)n/b\bigr| > d/2$, or $h = f \otimes g$ for some $f, g \in \mathcal{L}_b^n$
 with $\bigl||f_i| + |g_i| - (b - i)(n + 1)/b\bigr| > d/2$.
 
+## Remarks
+
+The degree bound applies to both factors, not just the product. In particular, a zero product
+does not put a degree bound on the other factor.
+
 ## Sources
 
-- Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7, Definition 23.
+- Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7, Definition 23, with the degree bound on both factors made explicit here.
