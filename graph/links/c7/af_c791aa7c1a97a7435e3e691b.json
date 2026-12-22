@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/special-relativity/mass-loss.md"}], "id": "af_c791aa7c1a97a7435e3e691b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EinsteinMassEnergy.mass_loss"}}]}

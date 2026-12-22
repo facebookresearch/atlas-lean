@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/derivatives-of-determinants/det-derivative/derivative-det-eq-sum-det-update-row.md"}], "id": "af_1909c7b0de0e2dfc558ce007", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.derivative_det_eq_sum_det_updateRow"}}]}

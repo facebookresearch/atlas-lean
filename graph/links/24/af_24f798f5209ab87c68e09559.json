@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/no-repeat-horizon/exists-longest-play.md"}], "id": "af_24f798f5209ab87c68e09559", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NoRepeat.exists_longest_play"}}]}

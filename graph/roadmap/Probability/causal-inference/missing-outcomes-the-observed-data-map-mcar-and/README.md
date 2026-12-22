@@ -13,7 +13,7 @@
 
 ## MCAR through the response event
 
-- [Measurable mem set](measurable-mem-set.md)
+- [A predicate is measurable if and only if its truth set is measurable](measurable-mem-set.md)
 - [Preimage mem cases](preimage-mem-cases.md)
 - [Missing Completely At Random iff](missing-completely-at-random-iff.md)
 - [Missing completely at random implies discrete conditional independence](cond-indep-discrete.md)

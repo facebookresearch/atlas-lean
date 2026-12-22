@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/mg1-queue/integral-workload-eq-of-ae-same-inputs.md"}], "id": "af_efe68fbe9c7457ee447f3b54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Queueing.WorkConservingSchedule.integral_workload_eq_of_ae_same_inputs"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/permutations-decomposed-by-an-endpoint-value/ordered-first-uncurry-injective.md"}], "id": "af_f916cc3bb3c75b3c4713ef5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.orderedFirst_uncurry_injective"}}]}

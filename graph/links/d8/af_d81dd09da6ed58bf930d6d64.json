@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/etale-monoid-coherence/pushforward-identity.md"}], "id": "af_d81dd09da6ed58bf930d6d64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EtaleMonoidCoherence.pushforwardIdentity"}}]}

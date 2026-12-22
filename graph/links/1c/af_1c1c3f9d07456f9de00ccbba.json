@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-05/emp-sites.md"}], "id": "af_1c1c3f9d07456f9de00ccbba", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitColor.empSites"}}]}

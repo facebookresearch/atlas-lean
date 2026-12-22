@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/quadratic-neg-iff-of-neg.md"}], "id": "af_21aed5cf03740e288a31c72a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CubicHopf.quadratic_neg_iff_of_neg"}}]}

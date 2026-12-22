@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/reachable-tape-length.md"}], "id": "af_5f0744b1c109c36a00a0c1a4", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.reachable_tape_length"}}]}

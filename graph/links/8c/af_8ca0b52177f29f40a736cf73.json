@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/subobjects-images-and-serre-subcategories/monodromy-filtration/step.md"}], "id": "af_8ca0b52177f29f40a736cf73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.MonodromyFiltration.step"}}]}

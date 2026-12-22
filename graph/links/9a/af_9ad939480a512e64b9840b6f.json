@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/maximal-cliques-and-triangles/iterated-log.md"}], "id": "af_9ad939480a512e64b9840b6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.MaximalCliqueSizeCountErdosProblem927Wanted.iteratedLog"}}]}

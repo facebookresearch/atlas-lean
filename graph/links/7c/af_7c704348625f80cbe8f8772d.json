@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/geometric-distribution/geometric-trials-pmf-succ.md"}], "id": "af_7c704348625f80cbe8f8772d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.geometricTrialsPMF_succ"}}]}

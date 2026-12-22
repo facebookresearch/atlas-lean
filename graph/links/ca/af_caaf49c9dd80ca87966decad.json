@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/chapman-kolmogorov-equations/sum-path-weight-mul.md"}], "id": "af_caaf49c9dd80ca87966decad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.InhomogeneousPathSums.sum_pathWeight_mul"}}]}

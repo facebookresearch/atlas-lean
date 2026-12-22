@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/ambiguity-of-context-free-grammars/is-inherently-ambiguous.md"}], "id": "af_42cb442a90117e54ab526c7b", "object": [{"location": {"declaration": "Cslib.Language.IsInherentlyAmbiguous"}}]}

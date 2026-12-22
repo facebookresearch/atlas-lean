@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/backward-stochastic-differential-equations/is-augmented-brownian-filtration.md"}], "id": "af_6d7e9256d5d36d6af05657da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BSDE.IsAugmentedBrownianFiltration"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/spectral-order-opposite/is-quasiregular-op-iff.md"}], "id": "af_cf1855687073f2ea8bb892ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulOpposite.isQuasiregular_op_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/floyd-warshall-algorithm/no-negative-cycle.md"}], "id": "af_e7f2a0d754e9f57ece8b4c6f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloydWarshall.NoNegativeCycle"}}]}
