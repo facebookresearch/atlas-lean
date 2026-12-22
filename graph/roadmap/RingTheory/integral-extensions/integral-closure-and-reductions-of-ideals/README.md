@@ -16,6 +16,7 @@ Integral dependence over an ideal keeps track of which **power** of the ideal co
 - [The reduction test for adjoining one element to an ideal](one-element.md)
 - [A finite-module test for integral dependence over an ideal](module-test.md)
 - [Reductions in a chain of three ideals](chains.md)
+- [Tight-closure cores](tight-closure-cores/README.md)
 - [Reductions of a finitely generated ideal and integral dependence](finite-ideal.md)
 
 ## Closure and local tests
