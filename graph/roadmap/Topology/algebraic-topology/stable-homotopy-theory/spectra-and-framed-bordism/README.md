@@ -10,6 +10,7 @@ This chapter complements the foundational spectrum definitions in Stable homotop
 - [Stability of the infinity-category of spectra](stable-infinity-category-sp.md)
 - [Triangulated structure on the stable homotopy category](triangulated-structure-stable-homotopy-category.md)
 - [Comparison of suspension-colimit and spectrum homotopy groups](stabilization-colimit-spectrum-homotopy.md)
+- [Naturality of spectrum cohomology under change of level](spectrum-cohomology-naturality.md)
 - [Eilenberg–MacLane spectra](eilenberg-maclane-spectrum.md)
 - [The tensor adjunction of an exact pairing](tensor-adjunction-of-an-exact-pairing.md)
 - [Reversing an exact pairing by a braiding](reversing-an-exact-pairing.md)
