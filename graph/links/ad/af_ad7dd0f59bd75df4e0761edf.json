@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/update-finset.md"}], "id": "af_ad7dd0f59bd75df4e0761edf", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Function.updateFinset", "module": "Mathlib.Data.Finset.Update"}}]}

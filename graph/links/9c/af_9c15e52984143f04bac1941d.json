@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/variant-edges-in-bidirected-pangenome-graphs/noise-law.md"}], "id": "af_9c15e52984143f04bac1941d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.LogAbundance.FeatureModel.noiseLaw"}}]}

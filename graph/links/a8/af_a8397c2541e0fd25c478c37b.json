@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/disk-boundary/disk-boundary-pair.md"}], "id": "af_a8397c2541e0fd25c478c37b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.diskBoundaryPair"}}]}

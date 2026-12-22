@@ -12,3 +12,4 @@ Auxiliary variables, the Owicki–Gries proof system with their elimination rule
 - [Reachability annotations give interference-free proof outlines](reachability-annotations-are-interference-free.md)
 - [Relative completeness of the Owicki–Gries system](relative-completeness-of-owicki-gries.md)
 - [Semantic completeness of the Owicki–Gries system for parameterized programs](completeness-for-parameterized-parallel-programs.md)
+- [The final adaptation premise fails for two shared assignments](old-premise-fails-for-shared-assignments.md)

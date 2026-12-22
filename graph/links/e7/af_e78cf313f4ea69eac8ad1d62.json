@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/ring-sheaf-map-operations/localize-pmap.md"}], "id": "af_e78cf313f4ea69eac8ad1d62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.RingSheafMapOperations.localizePMap"}}]}

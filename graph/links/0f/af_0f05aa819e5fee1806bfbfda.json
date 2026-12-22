@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/subtree-collapse-in-rooted-tree-orders/collapse-eq-iff-le.md"}], "id": "af_0f05aa819e5fee1806bfbfda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SubtreeCollapse.collapse_eq_iff_le"}}]}

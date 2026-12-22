@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/integral-interface-test-trace-pos.md"}], "id": "af_1ba5e86ca163ef543a6ee00d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarShock.integral_interfaceTest_trace_pos"}}]}

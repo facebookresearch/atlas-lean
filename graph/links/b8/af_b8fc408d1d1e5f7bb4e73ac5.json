@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/dual-distrib-equiv-tmul-apply.md"}], "id": "af_b8fc408d1d1e5f7bb4e73ac5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ConvolutionDual.dualDistribEquiv_tmul_apply"}}]}

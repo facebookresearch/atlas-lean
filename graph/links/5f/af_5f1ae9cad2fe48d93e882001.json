@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/unitary-hom-classes/zero-has-liftable-representative.md"}], "id": "af_5f1ae9cad2fe48d93e882001", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarExtension.UnitaryHomClasses.zero_hasLiftableRepresentative"}}]}

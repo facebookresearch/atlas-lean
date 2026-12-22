@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/subtraction-game/is-max-symmetric.md"}], "id": "af_aaee908e6727a6b0f1db323d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SpragueGrundy.SubtractionGame.IsMaxSymmetric"}}]}

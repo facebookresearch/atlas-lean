@@ -17,7 +17,7 @@ The conclusion holds for all $a, b > 0$; nothing needs to be tuned to the value 
 ## Proof depends on
 
 - [Routh–Hurwitz: a real 2 × 2 matrix is Hurwitz iff tr M < 0 < det M](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-hurwitz-iff-trace-neg-and-det-pos.md): the trace–determinant test
-- [Exponential stability of linear differential equations](../../../Analysis/ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md): a Hurwitz matrix gives exponential decay
+- [Exponential stability of linear differential equations](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md): a Hurwitz matrix gives exponential decay
 
 ## Background
 

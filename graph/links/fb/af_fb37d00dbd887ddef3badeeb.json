@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/degree-zero-homology-of-module-complexes-as-a-ra/homology-zero-iso-range-quotient.md"}], "id": "af_fb37d00dbd887ddef3badeeb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.homologyZeroIsoRangeQuotient"}}]}

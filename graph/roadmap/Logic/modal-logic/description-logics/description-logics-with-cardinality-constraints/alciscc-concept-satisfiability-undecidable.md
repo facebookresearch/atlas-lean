@@ -22,7 +22,7 @@ in the paper's syntax.
 
 - [Hilbert's tenth problem reduces to ALCISCC++ concept satisfiability](hilbert-tenth-to-alciscc-satisfiability.md)
 - [Hilbert's tenth problem over the integers is undecidable even with at most eleven unknowns and bounded degree](../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-z-with-eleven-unknowns.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Proof sketch
 
@@ -30,7 +30,7 @@ The paper reduces Hilbert's tenth problem to $\mathcal{ALCISCC}^{++}$ concept
 satisfiability. A decision procedure for the latter would decide the former.
 For the arithmetic background, see the
 [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-and the [existence of an undecidable halting set](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md).
+and the [existence of an undecidable halting set](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md).
 
 ## Sources
 

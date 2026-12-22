@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/cofibered-comma-base-change/costructured-to-fiber-base-change-iso.md"}], "id": "af_44dc0640a820bb3d90717d4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.IsCofibered.costructuredToFiberBaseChangeIso"}}]}

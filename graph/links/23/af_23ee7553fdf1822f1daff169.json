@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/prefix-codes/decimal-encode-injective.md"}], "id": "af_23ee7553fdf1822f1daff169", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.decimalEncode_injective"}}]}

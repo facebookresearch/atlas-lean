@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/cauchy-riemann-equations/not-differentiable-at-conj.md"}], "id": "af_fbb5fddd8278bc2cfcfa9759", "object": [{"location": {"declaration": "MathlibExt.Analysis.Complex.ConjNowhereDifferentiableWanted.not_differentiableAt_conj"}}]}

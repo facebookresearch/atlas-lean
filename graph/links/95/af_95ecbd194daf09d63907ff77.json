@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/algebraic-perfect-matching-tests/tutte-matrix-apply-of-adj-of-lt.md"}], "id": "af_95ecbd194daf09d63907ff77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.tutteMatrix_apply_of_adj_of_lt"}}]}

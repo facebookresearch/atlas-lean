@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycle-double-cover/conjecture-holds.md"}], "id": "af_7a58982cb459dbe051e7cbf6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.CycleDoubleCoverWanted.conjecture_holds"}}]}
