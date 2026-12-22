@@ -19,9 +19,10 @@ optimality operator acts on action values `Q : S × A → K` by
 
   `qBellman M γ Q (s, a) = reward s a + γ * ∑ s', prob s a s' * max_b Q (s', b)`,
 
-the conditional mean of the Q-learning update target when the transition rows are stochastic
-(Watkins and Dayan 1992, Section 2, equations (1) and (2); Tsitsiklis 1994, Section 7,
-equation (27), stated there in cost form: `c = -r`, with min for max). For stochastic
+the conditional mean of the Q-learning update target when `K = ℝ` with its usual order and the
+transition rows are stochastic (Watkins and Dayan 1992, Section 2, equations (1) and (2);
+Tsitsiklis 1994, Section 7, equation (27), stated there in cost form: `c = -r`, with min for
+max). For stochastic
 transition rows and `γ ≥ 0` it is monotone, shifts constants, and
 satisfies the pointwise Lipschitz estimate `abs_qBellman_sub_le` in any ordered field; the strict
 contraction in the sup metric (`qBellman_contracting`) and the unique fixed point `optimalQ`, the
@@ -55,18 +56,25 @@ variable {S A K : Type*} [Fintype S] [Fintype A] [Nonempty A]
 
 /-! ## The operator and its order facts, in any ordered field -/
 
-/-- **State value of an action-value estimate.** The best action value in state $s$:
-$V(s) = \max_b Q(s, b)$.
+/-- **State value of an action-value estimate.** Let $S$ be a set of states, not necessarily
+finite, $A$ a finite nonempty set of actions and $Q : S \times A \to K$ an action-value estimate
+with values in a linearly ordered set $K$. The best action value in state $s$ is
+$V(s) = \max_{b \in A} Q(s, b)$.
 
 Source: C. J. C. H. Watkins and P. Dayan, *Technical Note: Q-Learning*, Machine Learning 8
 (1992), equation (2). -/
 def qMax (Q : S × A → K) (s : S) : K :=
   Finset.univ.sup' Finset.univ_nonempty fun b => Q (s, b)
 
-/-- **Q-form Bellman optimality operator.** Sends an action-value estimate $Q$ to
-$(TQ)(s, a) = r(s, a) + \gamma \sum_{s'} p(s, a, s') \max_b Q(s', b)$. When the transition
-rows are stochastic, this is the conditional mean of the Q-learning update target; the operator
-itself is defined for arbitrary transition values.
+/-- **Q-form Bellman optimality operator.** Let $M$ be a Markov decision process with a finite set
+of states $S$, a finite nonempty set of actions $A$, and rewards $r(s, a)$ and transition values
+$p(s, a, s')$ in a field $K$ equipped with an arbitrary linear order, and let $\gamma \in K$. The
+Q-form Bellman optimality operator $T$ sends an action-value estimate $Q : S \times A \to K$ to
+$(TQ)(s, a) = r(s, a) + \gamma \sum_{s' \in S} p(s, a, s') \max_{b \in A} Q(s', b)$.
+
+The transition values need not be nonnegative or sum to $1$. When $K = \mathbb{R}$ with its usual
+order and the transition rows are stochastic, this is the conditional mean of the Q-learning update
+target.
 
 Source: Watkins and Dayan (1992), Section 2, equations (1) and (2); J. N. Tsitsiklis,
 *Asynchronous stochastic approximation and Q-learning*, Machine Learning 16 (1994), Section 7,
