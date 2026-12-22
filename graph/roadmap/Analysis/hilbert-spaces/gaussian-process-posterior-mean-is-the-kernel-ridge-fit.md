@@ -12,6 +12,10 @@ This page becomes ready once this prerequisite is stated:
 
 - Proof prerequisite: the posterior mean of Gaussian-process regression with independent Gaussian noise, $\bar f(x) = k_x^{\mathsf T}(K + \sigma^2 I)^{-1} y$ with $k_x = (k(x_i, x))_i$, from conditioning of jointly Gaussian vectors (statement prerequisite; not yet stated)
 
+- Define, for finite lists $A$ and $B$ of points of $X$, the matrix $K(A, B) = (k(a, b))_{a \in A,\, b \in B}$; write $\mathbf x = (x_1, \dots, x_n)$ for the training inputs, let $\mathbf x_*$ be a finite list of test inputs, and let $f_*$ be the vector of values of $f$ at $\mathbf x_*$ (Rasmussen and Williams, 2006, §2.2, p. 16).
+- Prove that with independent Gaussian noise of variance $\sigma^2$ the observations $y$ and the function values $f_*$ at the test inputs are jointly Gaussian with mean $0$ and covariance $\begin{pmatrix} K(\mathbf x, \mathbf x) + \sigma^2 I & K(\mathbf x, \mathbf x_*) \\ K(\mathbf x_*, \mathbf x) & K(\mathbf x_*, \mathbf x_*) \end{pmatrix}$ (Rasmussen and Williams, 2006, §2.2, eqs. (2.20)–(2.21), p. 16).
+- Prove that conditionally on $y$ the vector $f_*$ is Gaussian with mean $K(\mathbf x_*, \mathbf x)[K(\mathbf x, \mathbf x) + \sigma^2 I]^{-1} y$ and covariance $K(\mathbf x_*, \mathbf x_*) - K(\mathbf x_*, \mathbf x)[K(\mathbf x, \mathbf x) + \sigma^2 I]^{-1} K(\mathbf x, \mathbf x_*)$ (stated without proof in Rasmussen and Williams, 2006, §2.2, eqs. (2.22)–(2.24), p. 16).
+
 ## Depends on
 
 - [Kernel ridge regression fit](representer-theorem/kernel-ridge-fit.md)

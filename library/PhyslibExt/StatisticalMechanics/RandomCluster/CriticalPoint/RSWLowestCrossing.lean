@@ -1100,10 +1100,6 @@ lemma rlc_adj_flipY (x y : Site 2) :
 noncomputable def rlc_flipYEdge : Sym2 (Site 2) ≃ Sym2 (Site 2) :=
   sym2Congr rlc_flipY
 
-lemma rlc_flipYEdge_symm_apply (e : Sym2 (Site 2)) :
-    rlc_flipYEdge.symm e = e.map rlc_flipY := by
-  simp [rlc_flipYEdge, sym2Congr, rlc_flipY]
-
 /-- Reflection in the horizontal axis, acting on configurations. -/
 noncomputable def rlc_flipYConfig :
     ConfigSpace (Sym2 (Site 2)) → ConfigSpace (Sym2 (Site 2)) :=
@@ -1112,8 +1108,8 @@ noncomputable def rlc_flipYConfig :
 lemma rlc_flipYConfig_apply (omega : ConfigSpace (Sym2 (Site 2)))
     (e : Sym2 (Site 2)) :
     rlc_flipYConfig omega e = omega (e.map rlc_flipY) := by
-  rw [rlc_flipYConfig, Equiv.piCongrLeft_apply, eq_rec_constant,
-    rlc_flipYEdge_symm_apply]
+  rw [rlc_flipYConfig, Equiv.piCongrLeft_apply, eq_rec_constant]
+  simp [rlc_flipYEdge, sym2Congr, rlc_flipY]
 
 lemma rlc_measurable_flipYConfig : Measurable rlc_flipYConfig :=
   (MeasurableEquiv.piCongrLeft (fun _ => Bool) rlc_flipYEdge).measurable

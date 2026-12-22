@@ -80,7 +80,8 @@ example (ω : ConfigSpace (Sym2 (Fin 3))) :
 -- Consequence: the conditional probability of `only01` given the boundary is positive.
 example : 0 < condFkProb (⊤ : SimpleGraph (Fin 3)) (1 / 2) 2 F allClosed only01 := by
   rw [condFkProb_eq_inducedFkProb _ (by norm_num) (by norm_num) (by norm_num)]
-  exact inducedFkProb_pos _ (by norm_num) (by norm_num) (by norm_num) F allClosed only01
+  exact div_pos (fkWeight_pos _ (by norm_num) (by norm_num) (by norm_num) only01)
+    (inducedFkZ_pos _ (by norm_num) (by norm_num) (by norm_num) F allClosed)
 
 -- The conditional measure is normalized on the fibre.
 example : ∑ ω ∈ condFibre F allClosed,

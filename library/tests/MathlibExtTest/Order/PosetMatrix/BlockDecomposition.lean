@@ -29,8 +29,7 @@ private theorem fork_poset : IsPosetMatrix 3 fork := by
 example : ∃ A : Matrix (Fin 2) (Fin 2) Bool, ∃ B : Matrix (Fin 1) (Fin 1) Bool,
     IsPosetMatrix 2 A ∧ IsPosetMatrix 1 B ∧ fork = reindex finSumFinEquiv finSumFinEquiv
       (fromBlocks A (Matrix.of fun _ _ => true) (Matrix.of fun _ _ => false) B) := by
-  apply (isPosetMatrix_block_iff_directSum_ordinalSum 2 1 (by decide) (by decide) fork
-    fork_poset).2.mp
+  apply (isPosetMatrix_block_iff_directSum_ordinalSum 2 1 fork fork_poset).2.mp
   intro i j _ hj
   have hj' : j = 2 := Fin.ext (by change j.val = 2; omega)
   simp [fork, hj']
@@ -39,7 +38,7 @@ example : ∃ A : Matrix (Fin 2) (Fin 2) Bool, ∃ B : Matrix (Fin 1) (Fin 1) Bo
 example (b : Bool) : ¬ ∃ A : Matrix (Fin 1) (Fin 1) Bool, ∃ B : Matrix (Fin 2) (Fin 2) Bool,
     IsPosetMatrix 1 A ∧ IsPosetMatrix 2 B ∧ fork = reindex finSumFinEquiv finSumFinEquiv
       (fromBlocks A (Matrix.of fun _ _ => b) (Matrix.of fun _ _ => false) B) := by
-  have h := isPosetMatrix_block_iff_directSum_ordinalSum 1 2 (by decide) (by decide) fork fork_poset
+  have h := isPosetMatrix_block_iff_directSum_ordinalSum 1 2 fork fork_poset
   cases b
   · intro hd
     exact Bool.noConfusion (h.1.mpr hd 0 2 (by decide) (by decide))

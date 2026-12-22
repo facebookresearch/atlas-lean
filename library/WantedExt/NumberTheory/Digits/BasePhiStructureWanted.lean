@@ -21,6 +21,7 @@ public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNoEndBlockOn
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiShortEndBlocks
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiRecursiveStructure
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiLucasBorderCodes
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNegativePartsSurject
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNoBlockOneZerosDot
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiRecursiveStructureLucasIntervals
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiPropagationPrinciple
@@ -117,32 +118,6 @@ public theorem_wanted basePhi_digits_dot_one (N : ℕ) (hN : 1 ≤ N) (S : Finse
     ¬ HasDigitBlock S 1 [1, 0, 1] ∧
       (HasDigitBlock S 1 [0, 0, 1] ↔ (N : ℤ) ∈ beattySet 3 1 1)
 
-/-- **Embedding of base phi expansions into Zeckendorf expansions.** Let $\varphi$ be the golden
-ratio and let $F_j$ be the Fibonacci numbers, $F_0 = 0$, $F_1 = F_2 = 1$. For a natural number $M$
-let $Z(M)$ be the set of indices $i \ge 0$ such that $F_{i+2}$ occurs in the Zeckendorf
-representation of $M$, so that $M = \sum_{i \in Z(M)} F_{i+2}$. Let $N$ be a natural number, let
-$S$ be a base phi expansion of $N$ (the set of positions of its digits $1$), and let $s(N)$ be the
-number of integers $n$ with $1 \le n \le N$ and $3 \lfloor n \varphi \rfloor + n + 1 < N$. Then
-$\{i \in S : i \ge 0\} = Z(N + s(N))$.
-
-Since $3 \lfloor n \varphi \rfloor + n + 1 > N$ for $n \ge N$, $s(N)$ is the number of all $n \ge 1$
-with $3 \lfloor n \varphi \rfloor + n + 1 < N$, that is, the number of $M < N$ whose digit at
-position $-1$ is $1$, as in the paper's proof. Both formulas for $s(N)$ printed in the paper are off
-by one: $\max\{k : 3 \lfloor k \varphi \rfloor + k \le N\}$ gives $s(4) = 1$, but $Z(5) = \{3\}$
-while $4 = \varphi^2 + 1 + \varphi^{-2}$ has nonnegative positions $\{0, 2\}$; and
-$\max\{k : 3 \lfloor k \varphi \rfloor + k + 1 \le N\} - 1$ gives $s(6) = 0$, but
-$Z(6) = \{0, 3\}$ while $6 = \varphi^3 + \varphi + \varphi^{-4}$ has nonnegative positions
-$\{1, 3\}$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Theorem 1 (`integers-2024-A24-thm-1`). -/
-public theorem_wanted basePhi_positive_part_eq_zeckendorf (N : ℕ) (S : Finset ℤ)
-    (hS : IsBasePhiExpansion N S) :
-    S.filter (0 ≤ ·) =
-      ((Nat.zeckendorf
-          (N + ((Finset.Icc 1 N).filter (fun n => generalizedBeatty 3 1 1 n < N)).card)).map
-        (fun k : ℕ => (k : ℤ) - 2)).toFinset
-
 /-- **End blocks ending in $0$ are Lucas–Wythoff sequences.** Let $\varphi$ be the golden ratio
 and $L_n$ the Lucas numbers. For integers $p, q, r$ let $V(p, q, r)$ be the set of the integers
 $p \lfloor n\varphi \rfloor + qn + r$ with $n \ge 1$, and $V_0(p, q, r)$ the same set with
@@ -227,19 +202,6 @@ public theorem_wanted basePhi_end_blocks_one_lucasWythoff :
         (N : ℤ) ∈ beattySet (lucasNumber (2 * m + 2)) (lucasNumber (2 * m + 1))
           (1 - (lucasNumber (2 * m + 1) : ℤ)))
 
-/-- **Every even-length Zeckendorf word ending in $1$ is a negative part.** Let $n \ge 1$ and let
-$T$ be a finite set of integers with $T \subseteq [-2n, -1]$ and $-2n \in T$ that contains no
-two consecutive integers. Then there are a natural number $N$ and a base phi expansion $S$ of $N$
-(the set of positions of its digits $1$) with $\{i \in S : i < 0\} = T$. In words, every
-Zeckendorf word of even length $2n \ge 2$ ending in $1$ is the negative part $\beta^-(N)$ of
-some $N$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Theorem 9 (`integers-2024-A24-thm-9`). -/
-public theorem_wanted basePhi_negative_parts_surject (n : ℕ) (hn : 1 ≤ n) (T : Finset ℤ)
-    (hT : T ⊆ Finset.Icc (-(2 * n : ℤ)) (-1)) (hlast : -(2 * n : ℤ) ∈ T)
-    (hB : IsBergmanExpansion T) :
-    ∃ N S, IsBasePhiExpansion N S ∧ S.filter (· < 0) = T
 
 /-- **Recursive structure of the negative parts of base phi expansions.** Let $n \ge 1$, let $L_k$
 be the Lucas numbers, and for $j \ge 0$ let $\Lambda_{2j}$ be the set of natural numbers in
@@ -286,29 +248,6 @@ public theorem_wanted basePhi_recursive_structure_gamma (n : ℕ) (hn : 1 ≤ n)
       IsBasePhiExpansion (M + lucasNumber (2 * n + 2)) S →
         S.filter (· < 0) = insert (-(2 * n : ℤ)) (insert (-2 * n - 2 : ℤ)
           (T.filter (fun i => (2 - 2 * n : ℤ) ≤ i ∧ i < 0))))
-
-/-- **The codes of the negative parts follow an orbit of addition modulo a Fibonacci number.**
-Let $n \ge 1$, write $F_k$ for the Fibonacci numbers and $L_k$ for the Lucas numbers, and let
-$c$ be a function from the natural numbers to the natural numbers such that
-$c(N) = \sum_{i \in S,\, i < 0} F_{i+2n}$ (with $F_k$ read as $0$ for $k < 0$) whenever $S$ is a
-base phi expansion of $N$. List the values $c(N)$ for $N = L_{2n-1} + 1, \dots, L_{2n+1}$ (the
-interval $\Xi_n$) in increasing order of $N$, and merge every run of equal consecutive values
-into a single entry. The resulting list is $(F_{2n} - 1 + j F_{2n-2}) \bmod F_{2n}$ for
-$j = 0, 1, \dots, F_{2n} - 1$: the orbit of $F_{2n} - 1$ under addition of $F_{2n-2}$ in
-$\mathbb{Z}/F_{2n}\mathbb{Z}$.
-
-Here $c(N)$ is the paper's code $C(N)$ of the negative part $\beta^-(N)$ (the digits of $N$ at
-negative positions), and the merged runs are its tridents.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Theorem 11 (`integers-2024-A24-thm-11`). -/
-public theorem_wanted basePhi_negative_part_order_orbit (n : ℕ) (hn : 1 ≤ n) (c : ℕ → ℕ)
-    (hc : ∀ N S, IsBasePhiExpansion N S →
-      c N = ∑ i ∈ S.filter (· < 0), Nat.fib (i + 2 * n).toNat) :
-    ((List.range' (lucasNumber (2 * n - 1) + 1) (lucasNumber (2 * n))).map c).destutter
-        (· ≠ ·) =
-      (List.range (Nat.fib (2 * n))).map
-        (fun j => (Nat.fib (2 * n) - 1 + j * Nat.fib (2 * n - 2)) % Nat.fib (2 * n))
 
 /-- **The codes of the negative parts follow the golden rotation.** Let $n \ge 1$, write $\varphi$
 for the golden ratio, $F_k$ for the Fibonacci numbers and $L_k$ for the Lucas numbers, and let

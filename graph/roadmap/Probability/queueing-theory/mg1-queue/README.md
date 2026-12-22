@@ -2,7 +2,7 @@
 
 - [Departure-chain stability and convergence](departure-chain-stability/README.md)
 - [Pollaczek–Khinchine formula for the queue length](pollaczek-khinchine-queue-length-transform.md)
-- [Pollaczek–Khinchine formula for the sojourn time](pollaczek-khinchine-formula-for-the-sojourn-time.md)
+- [Pollaczek–Khinchine formula for the sojourn time](pollaczek-khinchine-sojourn-time-transform.md)
 - [Pollaczek–Khinchine formula for the waiting time](pollaczek-khinchine-formula-for-the-waiting-time.md)
 - [Variance of the waiting time in the M/G/1 queue](variance-of-the-waiting-time-in-the-mg1-queue.md)
 - [Mean busy period of the M/G/1 queue](mean-busy-period-of-the-mg1-queue.md)

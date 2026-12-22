@@ -1,1 +1,1 @@
-{"module": "Mathlib/CategoryTheory/Sites/Spaces", "title": "The site of open subsets of a space", "to": "CategoryTheory/sites-and-sheaves"}
+{"module": "Mathlib/CategoryTheory/Sites/Spaces", "title": "Sheaf condition and gluing of sections", "to": "Topology/sheaves-on-spaces"}

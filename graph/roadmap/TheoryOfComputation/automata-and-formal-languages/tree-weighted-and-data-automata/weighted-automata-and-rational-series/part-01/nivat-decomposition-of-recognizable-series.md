@@ -1,13 +1,15 @@
 # Nivat-type decomposition of recognizable series
 
-Let $S$ be a [semiring](semirings-and-formal-power-series.md) and $r \in S\langle\langle \Sigma^* \rangle\rangle$ a series with $(r, \varepsilon) = 0$. Then $r$ is
+Let $S$ be a [semiring](semirings-for-weighted-automata.md) and $r \in S\langle\langle \Sigma^* \rangle\rangle$ a series with $(r, \varepsilon) = 0$. Then $r$ is
 [recognizable](weighted-automata-over-a-semiring.md) if and only if there are an alphabet $\Gamma$, a homomorphism $h : \Gamma^* \to \Sigma^*$ with
 $h(a) \ne \varepsilon$ for every $a \in \Gamma$, a regular language $K \subseteq \Gamma^*$ and a monoid homomorphism $c : (\Gamma^*, \cdot, \varepsilon) \to (S, \cdot, 1)$
 such that $(r, w) = \sum_{v \in K,\ h(v) = w} c(v)$ for every word $w$, a sum indexed by the finitely many words $v \in K$ with $h(v) = w$.
 
 ## Depends on
 
-- [Semirings and formal power series on a free monoid](semirings-and-formal-power-series.md)
+- [Semirings for weighted automata](semirings-for-weighted-automata.md)
+- [Formal power series on a free monoid](semirings-and-formal-power-series.md)
+- [Proper formal series](../part-02/proper-formal-series.md)
 - [Weighted automata over a semiring](weighted-automata-over-a-semiring.md)
 
 ## Proof depends on

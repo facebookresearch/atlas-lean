@@ -8,7 +8,9 @@ For finite terminating term rewriting systems confluence is decidable by joinabi
 - [Every natural number is the number of exactly one string over the indices 1 to N](numbering-of-index-strings-is-bijective.md)
 - [The LCTRS of a binary Post correspondence instance](lctrs-of-a-binary-pcp-instance.md)
 - [A test term of the LCTRS of a binary Post correspondence instance rewrites to ⊤ if its number represents a solution and to ⊥ otherwise](test-terms-of-the-lctrs-of-a-binary-pcp-instance.md)
-- [The LCTRS of a binary Post correspondence instance is terminating](termination-of-the-lctrs-of-a-binary-pcp-instance.md)
+- [Recursive path ordering for LCTRSs](recursive-path-ordering-for-lctrss/README.md)
+- [The rules of the LCTRS of a binary Post correspondence instance are oriented by the recursive path ordering](rpo-orientation-of-the-pcp-lctrs.md)
+- [The LCTRS of a binary Post correspondence instance is terminating](lctrs-of-a-binary-pcp-instance-is-terminating.md)
 - [The LCTRS of a binary Post correspondence instance is locally confluent if and only if the instance has no solution](local-confluence-of-the-lctrs-of-a-binary-pcp-instance.md)
 - [Local confluence of terminating LCTRSs is undecidable](local-confluence-of-terminating-lctrss-is-undecidable.md)
 - [Confluence of terminating LCTRSs is undecidable](confluence-of-terminating-lctrss-is-undecidable.md)
@@ -21,4 +23,4 @@ J. Schöpf, F. Mitterwallner and A. Middeldorp, "Confluence of Logically Constra
 
 S. Winkler and A. Middeldorp, "Completion for Logically Constrained Rewriting", in H. Kirchner (ed.), *3rd International Conference on Formal Structures for Computation and Deduction (FSCD 2018)*, Leibniz International Proceedings in Informatics 108, 2018, pp. 30:1–30:18, [doi:10.4230/LIPIcs.FSCD.2018.30](https://doi.org/10.4230/LIPIcs.FSCD.2018.30): Sections 2 to 4, pp. 30:2–30:8.
 
-C. Kop and N. Nishida, "Term Rewriting with Logical Constraints", in *Frontiers of Combining Systems (FroCoS 2013)*, Lecture Notes in Artificial Intelligence 8152, Springer, 2013, pp. 343–358, [doi:10.1007/978-3-642-40885-4_24](https://doi.org/10.1007/978-3-642-40885-4_24); read as the [authors' copy](https://www.cs.ru.nl/~cynthiakop/frocos13.pdf) with appendix and corrections: Section 6, pp. 14–16.
+C. Kop and N. Nishida, "Term Rewriting with Logical Constraints", in *Frontiers of Combining Systems (FroCoS 2013)*, Lecture Notes in Artificial Intelligence 8152, Springer, 2013, pp. 343–358, doi:10.1007/978-3-642-40885-4_24 (not read; unverified); read as the [authors' copy](https://www.cs.ru.nl/~cynthiakop/frocos13.pdf) with appendix and corrections: Section 6, pp. 14–16, and Appendix A.3, pp. 23–27.

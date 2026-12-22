@@ -61,26 +61,21 @@ $f_n^2 - d g_n^2 = (-1)^n$ and the comparison $g_n \le f_n$
 
 namespace MetaMathlibExt
 
--- The first bisector distance equality suffices for this implication.
-set_option linter.unusedVariables false in
-/-- **Angle bisectors satisfy the bisector equation.** Let $a, b, c$ be real numbers with
-$|a| \ne |b|$ and $c \ne 0$, and suppose that the lines $y = cx$ and $y = -c^{-1} x$ both bisect
-the angles between the lines $y = ax$ and $y = bx$, that is,
+/-- **Angle bisectors satisfy the bisector equation.** Let $a, b, c$ be real numbers such that
 $$
-\frac{|a - c|}{\sqrt{a^2 + 1}} = \frac{|b - c|}{\sqrt{b^2 + 1}} \quad\text{and}\quad
-\frac{|a + c^{-1}|}{\sqrt{a^2 + 1}} = \frac{|b + c^{-1}|}{\sqrt{b^2 + 1}}.
+\frac{|a - c|}{\sqrt{a^2 + 1}} = \frac{|b - c|}{\sqrt{b^2 + 1}}
 $$
+holds (the condition that the line $y = cx$ is equidistant from $y = ax$ and $y = bx$, bisecting
+the angles between them when $|a| \ne |b|$).
 Then $(a - c)^2 (b^2 + 1) = (b - c)^2 (a^2 + 1)$.
-
-A line $y = sx$ bisects the angles between $y = ax$ and $y = bx$ exactly when the point $(1, s)$
-is equidistant from both lines, that is, when $|a - s| / \sqrt{a^2 + 1} = |b - s| / \sqrt{b^2 + 1}$.
 
 Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
 Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 1(a)
-(`integers-2024-A111-prop-1`). -/
-theorem bisector_slope_equation (a b c : ℝ) (hab : |a| ≠ |b|) (hc : c ≠ 0)
-    (hbis : |a - c| / √(a ^ 2 + 1) = |b - c| / √(b ^ 2 + 1))
-    (hbis' : |a + c⁻¹| / √(a ^ 2 + 1) = |b + c⁻¹| / √(b ^ 2 + 1)) :
+(`integers-2024-A111-prop-1`), stated there for $|a| \ne |b|$, $c \ne 0$ and both bisectors
+$y = cx$ and $y = -c^{-1}x$; the statement under the first bisector equation alone is derived
+here. -/
+theorem bisector_slope_equation (a b c : ℝ)
+    (hbis : |a - c| / √(a ^ 2 + 1) = |b - c| / √(b ^ 2 + 1)) :
     (a - c) ^ 2 * (b ^ 2 + 1) = (b - c) ^ 2 * (a ^ 2 + 1) := by
   have h := (div_eq_div_iff (by positivity) (by positivity)).mp hbis
   apply_fun (fun x : ℝ ↦ x ^ 2) at h
@@ -105,10 +100,8 @@ theorem bisector_equation_symm (a b c : ℝ)
     linear_combination -h
   · linear_combination h
 
--- Squarefreeness is part of the source statement. The sign choice uses only the Pell equations.
-set_option linter.unusedVariables false in
-/-- **Rational solutions of the bisector equation for square-free $d > 1$.** Let $d > 1$ be a
-square-free integer and let $a, b, c$ be rational numbers with $|a| \ne |b|$ and
+/-- **Rational solutions of the bisector equation for $d > 1$.** Let $d > 1$ be an integer
+and let $a, b, c$ be rational numbers with $|a| \ne |b|$ and
 $$(a - c)^2 (b^2 + 1) = (b - c)^2 (a^2 + 1).$$
 Suppose there are rational numbers $u, v$ with $a^2 - d u^2 = -1$ and $b^2 - d v^2 = -1$. Then
 there are rational numbers $a_2, b_2$ with $a^2 - d a_2^2 = -1$ and $b^2 - d b_2^2 = -1$ such
@@ -124,9 +117,10 @@ and $S(d)$) is not formalized.
 
 Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
 Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 1(ii), first
-sentence (`integers-2024-A111-thm-1`). -/
+sentence (`integers-2024-A111-thm-1`), stated there for square-free $d$; the general case $d > 1$
+is derived here. -/
 theorem bisector_equation_rat_solution_negPell (d : ℤ) (hd : 1 < d)
-    (hsq : Squarefree d) (a b c : ℚ) (hab : |a| ≠ |b|)
+    (a b c : ℚ) (hab : |a| ≠ |b|)
     (h : (a - c) ^ 2 * (b ^ 2 + 1) = (b - c) ^ 2 * (a ^ 2 + 1))
     (ha : ∃ a₂ : ℚ, a ^ 2 - d * a₂ ^ 2 = -1) (hb : ∃ b₂ : ℚ, b ^ 2 - d * b₂ ^ 2 = -1) :
     ∃ a₂ b₂ : ℚ, a ^ 2 - d * a₂ ^ 2 = -1 ∧ b ^ 2 - d * b₂ ^ 2 = -1 ∧
@@ -249,18 +243,17 @@ theorem even_of_abs_sq_sub_mul_sq_four_mod_eight (d z : ℤ) (hd : d % 8 = 1)
     rcases Int.sq_emod_eight y with hy | hy | hy <;> norm_num [hx, hy] at hmod <;>
     norm_num [hx, hy]
 
--- The hypotheses `1 < d`, `Squarefree d` and `z ≠ 0` from the source are not needed.
-set_option linter.unusedVariables false in
-/-- **Negating the value of a strictly primitive solution.** Let $d > 1$ be a square-free integer
-such that $x^2 - d y^2 = -1$ has an integral solution, and let $z \ne 0$ be an integer. If
+/-- **Negating the value of a strictly primitive solution.** Let $d$ be an integer such that
+$x^2 - d y^2 = -1$ has an integral solution, and let $z$ be an integer. If
 $x^2 - d y^2 = z$ has an integral solution with $x$ and $d y$ coprime, then so does
 $x^2 - d y^2 = -z$.
 
 Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
 Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 4
-(`integers-2024-A111-prop-4`). -/
-theorem strictlyPrimitive_neg (d : ℤ) (hd : 1 < d) (hsq : Squarefree d) (z : ℤ)
-    (hz : z ≠ 0) (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1)
+(`integers-2024-A111-prop-4`), stated there for square-free $d > 1$ and $z \ne 0$; the general
+case is derived here. -/
+theorem strictlyPrimitive_neg (d : ℤ) (z : ℤ)
+    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1)
     (h : ∃ x y : ℤ, IsCoprime x (d * y) ∧ x ^ 2 - d * y ^ 2 = z) :
     ∃ x y : ℤ, IsCoprime x (d * y) ∧ x ^ 2 - d * y ^ 2 = -z := by
   obtain ⟨a, b, hab⟩ := hneg
@@ -294,9 +287,7 @@ private theorem strictlyPrimitive_mul_of_coprime_norms {d : ℤ} {a b : ℤ√d}
   rw [mul_comm a b] at hre him
   exact dvd_norm_of_dvd_mul_coords hb hre him
 
--- The coordinate argument works for all integers `d`.
-set_option linter.unusedVariables false in
-/-- **Products of strictly primitive solutions.** Let $d > 1$ be a square-free integer. Write
+/-- **Products of strictly primitive solutions.** Let $d$ be an integer. Write
 elements of $\mathbb{Z}[\sqrt{d}]$ as $u + v\sqrt{d}$ with integers $u, v$, and let
 $N(u + v\sqrt{d}) = u^2 - d v^2$ be the norm. Let $p_1, \dots, p_r$ be distinct primes and
 $n_1, \dots, n_r$ natural numbers, and suppose that each $a_i = u_i + v_i\sqrt{d}$ satisfies
@@ -308,8 +299,9 @@ The sign $\pm$ in the source's equation (13) is dropped; negation preserves both
 
 Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
 Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 3(a)
-(`integers-2024-A111-prop-3`). -/
-theorem strictlyPrimitive_prod (d : ℤ) (hd : 1 < d) (hsq : Squarefree d) {r : ℕ}
+(`integers-2024-A111-prop-3`), stated there for square-free $d > 1$; the general case is derived
+here. -/
+theorem strictlyPrimitive_prod (d : ℤ) {r : ℕ}
     (p : Fin r → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) (n : Fin r → ℕ)
     (a : Fin r → ℤ√d) (ha : ∀ i, IsCoprime (a i).re (d * (a i).im))
     (hN : ∀ i, |(a i).norm| = (p i : ℤ) ^ n i) :

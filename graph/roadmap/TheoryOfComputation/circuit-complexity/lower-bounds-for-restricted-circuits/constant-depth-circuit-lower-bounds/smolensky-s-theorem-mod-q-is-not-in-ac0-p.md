@@ -1,8 +1,18 @@
-# Smolensky's theorem: MOD_q is not in AC0[p]
+# Smolensky's theorem: MOD_p is not in AC0[q]
 
-For a natural number $m \ge 2$, the function $\mathrm{MOD}_m$ on $n$ bits is $0$ exactly when the number of ones is divisible by $m$. $\mathsf{ACC}^0(m)$, also written
-$\mathsf{AC}^0[m]$, is the class of Boolean functions computed by families of circuits of constant depth and polynomial size with unbounded fan-in
-AND, OR, NOT and $\mathrm{MOD}_m$ gates.
+For a natural number $m \ge 2$, the function $\mathrm{MOD}_m$ on $n$ bits is $0$ exactly when the number of ones is divisible by $m$.
+
+A Boolean function on bitstrings belongs to $\mathsf{ACC}^0(m)$, also written $\mathsf{AC}^0[m]$,
+exactly when some circuit family $(C_n)_{n \ge 0}$ computes it with the following bounds:
+there are a natural number $d$ and a polynomial $P$ with natural-number coefficients such that
+every $C_n$ has depth at most $d$ and at most $P(n)$ gates. The family need not be uniform.
+Each $C_n$ is a list of gates on $n$ inputs, with each gate referring only to earlier gates.
+The circuit accepts exactly when its last gate exists and outputs $1$.
+
+The allowed gates are inputs, Boolean constants, unary NOT, and unbounded fan-in AND, OR and
+modular gates of modulus $m$. A modular gate outputs $1$ exactly when the number of ones on
+its input wires, counted with multiplicity, is divisible by $m$. Thus it computes the negation
+of $\mathrm{MOD}_m$.
 
 **Theorem (Razborov, Smolensky).** For distinct primes $p$ and $q$, $\mathrm{MOD}_p \notin \mathsf{ACC}^0(q)$.
 

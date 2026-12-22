@@ -10,19 +10,17 @@ The set of locks is part of the input, although the reduction uses only eight lo
 
 ## Depends on
 
+
 - [Pushdown automaton](../../../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/pda.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Interleaving semantics for finite-state threads with reentrant locks](reentrant-lock-interleaving.md)
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-
-## Expansion
-
-The reduction is from the halting problem of two-counter machines started with both counters at zero. Thread $\mathcal{P}_1$ tracks the control state and stores counter $i$ as the number of instances of a reentrant lock $l_i$ it holds: increments acquire $l_i$, decrements release it. A zero test of counter $i$ needs the cooperation of $\mathcal{P}_2$, which must be able to acquire $l_i$, possible only when $\mathcal{P}_1$ holds no instance of it; a handshake through locks $r_i, t_i$ forces the two threads to interleave the sequences $\mathrm{acq}(t_i)\,\mathrm{rel}(r_i)\,\mathrm{acq}(l_i)\,\mathrm{rel}(t_i)\,\mathrm{acq}(r_i)\,\mathrm{rel}(l_i)$ and $\mathrm{acq}(l_i)\,\mathrm{rel}(t_i)\,\mathrm{acq}(r_i)\,\mathrm{rel}(l_i)\,\mathrm{acq}(t_i)\,\mathrm{rel}(r_i)$ in lockstep. Two more locks set up the initially held locks. No procedure calls occur, so contextual locking holds trivially, and the target pair is reachable exactly when the machine halts.
-
-A good expansion links a page for the simulation of two-counter machines by two finite-state threads that communicate through reentrant locks, with the lock handshake for zero tests.
+- [Two-counter halting reduces to pairwise reachability with eight reentrant locks](two-counter-halting-lock-reduction.md)
 
 ## Sources
 

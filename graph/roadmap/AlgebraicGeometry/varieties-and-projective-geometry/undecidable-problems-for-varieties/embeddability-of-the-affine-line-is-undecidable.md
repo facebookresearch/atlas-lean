@@ -15,19 +15,23 @@ For affine spaces the source shows, over a field $K$ of characteristic zero, tha
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [Some multi-stack machine has an undecidable halting set](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
 - [Lagrange's four-square theorem](../../../NumberTheory/quadratic-forms-sums-of-squares/sums-of-squares/lagrange-four-square-theorem.md)
+- [An explicit polynomial Pell lift of a nonzero integer](pell-block-nonzero-integer-lift.md)
+- [A constant Pell parameter other than ±1 forces a constant solution](pell-block-constant-parameter.md)
+- [A nonzero constant linked Pell parameter forces earlier parameters to be constant](linked-pell-parameter-constancy.md)
 
 ## Expansion
 
-The construction encodes integers through the polynomial solutions of a Pell equation over $\mathbb{F}[t]$. In coordinates $X_i, Y_i, Z_i, U_i, V_i$ ($1 \le i \le s$, one group for each unknown of the polynomial $Q$ below) and $T$, the system
+For each index $1\le i\le s$, where $s$ is the number of unknowns of the Diophantine polynomial $Q$, use a block with equations $X_i^2-(T^2-1)Y_i^2=1$, $Y_i-(T-1)Z_i=V_i$, and $V_iU_i=1$, sharing the parameter $T$. The unit equation forces $V_i$ to be a nonzero constant, and the explicit lift realizes any prescribed tuple of nonzero integers for any nonconstant $T$. The converse still requires Denef’s classification of all polynomial solutions of $X^2-(T^2-1)Y^2=1$ over $F[t]$ for a characteristic-zero field $F$ and nonconstant $T$. In particular, the classification must be used to show that the constant residue $V_i$ of $Y_i$ modulo $T-1$ is an integer, not merely that the displayed lifts have integer residues.
 
-$$
-X_i^2 - (T^2 - 1) Y_i^2 = 1, \qquad Y_i - (T - 1) Z_i = V_i, \qquad V_i U_i = 1
-$$
+For the real reduction, the equation $T=S^2+2$ rules out $T=\pm1$ over $\mathbb R[t]$. If $T$ is constant, $S$ is constant and so is each block by [A constant Pell parameter other than ±1 forces a constant solution](pell-block-constant-parameter.md), which applies because $T=S^2+2\neq\pm1$. If $T$ is nonconstant, the integer-residue step must identify the tuple $(V_1,\ldots,V_s)$ with nonzero integers. The reduction appends $Q(\sigma,V_1,\ldots,V_s)=0$, with integer parameters $\sigma$, to define $\mathscr B'_{\sigma}$. A nonzero integer solution gives a closed embedding of the line using the lifts with $S=t$, so projection onto $S$ recovers the parameter. In the other direction, the absence of a nonzero integer solution forces every polynomial map from the line to be constant and hence rules out a line embedding; it does not force the variety to be zero-dimensional. The construction and both implications still need a dedicated statement.
 
-has, over polynomials in $t$ with $\deg T > 0$, only solutions in which each $V_i$ is a nonzero constant integer $N_i$ ($V_i U_i = 1$ rules out $N_i = 0$; Lemma 3.3), and for each choice of nonzero integers $N_i$ an explicit polynomial solution. Over $\mathbb{R}$, adding $T = S^2 + 2$ excludes $T = \pm 1$, so every polynomial solution is either constant or corresponds to nonzero integers $N_1, \dots, N_s$. Adding $Q(\sigma, V_1, \dots, V_s) = 0$ for a parametric polynomial $Q$ whose solvability in nonzero integers is undecidable gives a variety $\mathscr{B}'_{\sigma}$ that contains an embedded line when $Q(\sigma, \cdot) = 0$ has a solution in nonzero integers, and otherwise admits no nonconstant polynomial map from the line (Lemmas 3.3 and 3.4), so no embedded line; it need not be zero-dimensional. Solvability in nonzero integers is undecidable: the halting set of a suitable machine is Diophantine over the natural numbers (Matiyasevich), Lagrange's four-square theorem passes to integers, and every integer is a difference of two nonzero integers. Over $\mathbb{C}$ the case $T = \pm 1$ cannot be excluded this way, and the source links many copies of the system to show the claim for some affine space $\mathbb{A}^s$. A complete expansion links a page for the description of the polynomial solutions of the Pell equation $X^2 - (T^2 - 1)Y^2 = 1$ over $\mathbb{F}[t]$ (Denef).
+The arithmetic reduction starts from an undecidable halting set, uses the Davis–Putnam–Robinson–Matiyasevich theorem to obtain a polynomial over the natural numbers, and uses four squares to replace natural-number unknowns by integer unknowns. The passage to nonzero integer unknowns still needs an explicit reduction: each unrestricted integer can be represented by the difference of two nonzero integers.
+
+Over $\mathbb C$, the real exclusion of $T=\pm1$ does not apply. At either exceptional value the Pell equation forces $X_i=\pm1$ but imposes no condition on $Y_i$; the other two equations give $Y_i=(T-1)Z_i+V_i$ and $U_i=1/V_i$ for arbitrary polynomial $Z_i$ and nonzero constant $V_i$. The backward-constancy lemma for linked copies handles only the consequence of a nonzero constant $T_N$ with $N\ge2$. The affine-space result still needs the linked-copy construction and both directions of its reduction, including the exceptional fibers, the behavior of subsequent blocks when one linking factor vanishes, and the extension from $\mathbb C$ to arbitrary characteristic-zero fields asserted in Theorem 3.7.
 
 ## Sources
 
