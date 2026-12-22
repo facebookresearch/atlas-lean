@@ -708,7 +708,7 @@ theorem chernoffInformation_lwiseP0_lwiseP1 {L : ℕ} (hL : 1 ≤ L) {p : ℝ} (
     exact Finset.sum_pos (fun i _ => Real.sqrt_pos.mpr
       (mul_pos (lwiseP0_pos h0 h1 i) (lwiseP1_pos h0 h1 i))) Finset.univ_nonempty
   rw [chernoffInformation_eq_of_swap (fun i => (lwiseP0_pos h0 h1 i).le)
-    (fun i => (lwiseP1_pos h0 h1 i).le) Fin.revPerm (fun i => lwiseP0_rev p i)
+    Fin.revPerm (fun i => lwiseP0_rev p i)
     (fun i => lwiseP1_rev p i) hB]
   congr 2
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -730,7 +730,7 @@ theorem chernoffInformation_lwiseP0_lwiseP1_two {p : ℝ} (h0 : 0 < p) (h1 : p <
                                        positivity
   have hθ1 : 2 * p * (1 - p) < 1 := by nlinarith [sq_nonneg (2 * p - 1)]
   rw [chernoffInformation_eq_of_swap (fun i => (lwiseP0_pos h0 h1 i).le)
-    (fun i => (lwiseP1_pos h0 h1 i).le) Fin.revPerm (fun i => lwiseP0_rev p i)
+    Fin.revPerm (fun i => lwiseP0_rev p i)
     (fun i => lwiseP1_rev p i) hB, bernoulliKL_half_eq hθ0 hθ1]
   congr 2
   simp only [bhattacharyyaCoeff, Fin.sum_univ_two, lwiseP0, lwiseP1, binomialMass, Fin.val_zero,

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/maximum-n-times-coverage/n-coverage.md"}], "id": "af_8d20e4d5dc5e4cf83cb2444b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MaxNTimesCoverage.nCoverage"}}]}

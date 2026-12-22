@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/decay-mul-inv-cube.md"}], "id": "af_2b75317e3d8daa47ffa1ac0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.OesterleFundamentalIdentity.decay_mul_inv_cube"}}]}

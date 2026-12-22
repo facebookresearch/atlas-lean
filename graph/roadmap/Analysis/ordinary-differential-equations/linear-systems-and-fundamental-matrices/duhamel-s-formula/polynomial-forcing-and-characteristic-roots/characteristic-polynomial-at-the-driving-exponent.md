@@ -10,7 +10,7 @@ is $P(z)=z^n+\sum_{j=0}^{n-1}c_jz^j$. Thus $P(D)x$ denotes the left side, with $
 
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Exp Solution](../../../stability-of-linear-systems/instability-of-linear-delay-equations/exp-solution.md)
+- [Exp Solution](../../../stability-and-bifurcation/stability-of-linear-systems/instability-of-linear-delay-equations/exp-solution.md)
 
 ## Sources
 

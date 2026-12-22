@@ -21,7 +21,7 @@ Here $A^{-1}$ is the inverse matrix and the square root of the determinant is po
 - [Gaussian integral under an imaginary shift](gaussian-integral-under-an-imaginary-shift.md): completing the square and scaling yield the one-dimensional formula (11.24).
 - [Eigenvector basis equation with real eigenvalues](../../../inequalities/kantorovich-bhatia-davis-and-popoviciu-inequalit/apply-eigenvector-basis-real.md): in an orthonormal eigenbasis the quadratic form has positive diagonal entries.
 - [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): rotate space and frequency together; the absolute Jacobian of an orthogonal matrix is one.
-- [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md): the diagonal-coordinate integral factors into one-dimensional Gaussian transforms.
+- [Product integral as an iterated integral](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md): the diagonal-coordinate integral factors into one-dimensional Gaussian transforms.
 
 ## Sources
 
@@ -31,4 +31,4 @@ Here $A^{-1}$ is the inverse matrix and the square root of the determinant is po
 ## Related topics
 
 - [Fourier transform of a Gaussian on a real inner product space](../gaussian-fourier-transform.md): the input has a scalar quadratic coefficient and the transform uses cycles per unit length.
-- [Char Fun eq of is Gaussian](../../../../Probability/distributions/continuous/multivariate-normal-distribution/char-fun-eq-of-is-gaussian.md): for a centered Gaussian probability law the exponent instead uses its covariance matrix.
+- [Char Fun eq of is Gaussian](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/char-fun-eq-of-is-gaussian.md): for a centered Gaussian probability law the exponent instead uses its covariance matrix.

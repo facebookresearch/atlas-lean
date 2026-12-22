@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/extremal-volume-and-area-bounds/ehrhart-volume-inequality/centered-simplex-zero.md"}], "id": "af_db6a000752914cfe997f6216", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.CenteredSimplex.centeredSimplex_zero"}}]}

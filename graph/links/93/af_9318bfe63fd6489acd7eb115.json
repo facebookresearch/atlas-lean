@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/computational-indistinguishability-of-ensembles/statistical-indistinguishability-of-ensembles.md"}], "id": "af_9318bfe63fd6489acd7eb115", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.StatisticallyIndistinguishable"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/exposure-mappings-and-the-horvitz-thompson-expos/integral-exposure-httotal-div-card.md"}], "id": "af_071f278b05026dbab709d3cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.integral_exposureHTTotal_div_card"}}]}

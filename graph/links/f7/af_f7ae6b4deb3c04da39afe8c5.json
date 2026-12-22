@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/planar-first-passage/mem-limit-shape.md"}], "id": "af_f7ae6b4deb3c04da39afe8c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.PlanarFirstPassage.mem_limitShape"}}]}

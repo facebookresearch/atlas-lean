@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/orthogonal-span-image.md"}], "id": "af_8e49a0a684c483eeb1c803d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.IsSymplecticBasis.orthogonal_span_image"}}]}

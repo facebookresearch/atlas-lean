@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/reflection-calculus-and-worms/exists-worm-ordinal.md"}], "id": "af_3c33268c986ca4efb4a96200", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.RC.exists_wormOrdinal"}}]}

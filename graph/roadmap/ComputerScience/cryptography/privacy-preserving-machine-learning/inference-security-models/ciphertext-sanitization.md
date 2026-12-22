@@ -17,7 +17,7 @@ Both quantifiers over ciphertexts sit inside the high-probability event over key
 
 - [Public-key encryption scheme](../../security-games/generic-security-games/pkescheme.md)
 - [Statistical indistinguishability of distribution ensembles](../../security-games/computational-indistinguishability-of-ensembles/statistical-indistinguishability-of-ensembles.md)
-- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md) (the statistical distance $\Delta$)
+- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md) (the statistical distance $\Delta$)
 
 ## Proof depends on
 

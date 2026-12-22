@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/discrete-jordan-separation-variant/djfx-bowtie-adj.md"}], "id": "af_00b0376598cd16c1b998c7c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.djfx_bowtie_adj"}}]}

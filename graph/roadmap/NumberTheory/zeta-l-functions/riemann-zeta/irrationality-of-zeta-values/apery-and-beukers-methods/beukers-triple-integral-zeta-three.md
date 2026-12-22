@@ -1,6 +1,6 @@
 # Beukers's triple integral representation for $\zeta(3)$
 
-For every natural number $n$, Beukers's triple integral connects the shifted Legendre polynomial $P_n$ to Apéry's $\zeta(3)$ sequences $b_n$ (denoted `a` in [A](../../../../not-yet-classified/sequences/a.md)) and $a_n$ (denoted `b` in [B](../../../../not-yet-classified/sequences/b.md)) via
+For every natural number $n$, Beukers's triple integral connects the shifted Legendre polynomial $P_n$ to Apéry's $\zeta(3)$ sequences $b_n$ (denoted `a` in [A](../../../../diophantine-approximation/transcendence-irrationality/sequences/a.md)) and $a_n$ (denoted `b` in [B](../../../../diophantine-approximation/transcendence-irrationality/sequences/b.md)) via
 
 $$
 \int_0^1 \int_0^1 \int_0^1 \frac{x^n(1 - x)^n y^n(1 - y)^n z^n(1 - z)^n}{\bigl(1 - (1 - xy)z\bigr)^{n+1}}\, dx\, dy\, dz = \int_0^1 \int_0^1 \frac{-\log(xy)}{1 - xy}\, P_n(x) P_n(y)\, dx\, dy = 2(b_n \zeta(3) - a_n).
@@ -12,21 +12,21 @@ Consequently, $0 < 2(b_n \zeta(3) - a_n) \le 2(\sqrt{2} - 1)^{4n} \zeta(3)$ and 
 
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
 - [Shifted Legendre polynomials](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/shifted-legendre-polynomials.md)
-- [A](../../../../not-yet-classified/sequences/a.md)
-- [B](../../../../not-yet-classified/sequences/b.md)
+- [A](../../../../diophantine-approximation/transcendence-irrationality/sequences/a.md)
+- [B](../../../../diophantine-approximation/transcendence-irrationality/sequences/b.md)
 
 ## Proof depends on
 
 - [Rodrigues’ formula without factorial denominators](../../../../../Algebra/orthogonal-polynomials/shifted-legendre-polynomials/integral-rodrigues-formula.md)
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
 - [Shifted Legendre polynomials](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/shifted-legendre-polynomials.md)
-- [A](../../../../not-yet-classified/sequences/a.md)
-- [B](../../../../not-yet-classified/sequences/b.md)
+- [A](../../../../diophantine-approximation/transcendence-irrationality/sequences/a.md)
+- [B](../../../../diophantine-approximation/transcendence-irrationality/sequences/b.md)
 - [Orthogonality and $L^2$-norm of shifted Legendre polynomials](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/shifted-legendre-orthogonality.md)
 - [Denominator lemma for Beukers's logarithmic double integral](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/beukers-logarithmic-integral-denominator-lemma.md)
 - [Maximum of the three-dimensional Beukers kernel](beukers-three-dimensional-maximum.md)
 - [Prime-number-theorem asymptotic for $\operatorname{lcm}(1, \dots, n)$](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/log-lcm-upto-asymptotic.md)
-- [Irrational Of Int Linear Forms](../../../../not-yet-classified/irrational-of-tendsto-int-linear-forms.md)
+- [Irrational Of Int Linear Forms](../../../../diophantine-approximation/transcendence-irrationality/irrational-of-tendsto-int-linear-forms.md)
 
 ## Proof route
 

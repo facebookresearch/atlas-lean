@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/exact-rational-linear-algebra/reduced-within.md"}], "id": "af_3f4f5118af79bf0b924b8e3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Numerical.RationalPrefix.ReducedWithin"}}]}

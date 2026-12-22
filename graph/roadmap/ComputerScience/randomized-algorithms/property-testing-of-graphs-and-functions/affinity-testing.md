@@ -9,7 +9,7 @@ $(xy)_i = x_i y_i$. For a set $S$ of coordinates, the
 is $\chi_S(x) = \prod_{i \in S} x_i$ (so $\chi_\emptyset = 1$). For $f : \{-1, 1\}^n \to \mathbb{R}$, the
 [Fourier coefficient](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-analysis-on-the-boolean-cube/bool-fourier-coeff.md)
 is $\hat f(S) = \mathbb{E}_x[f(x) \chi_S(x)]$, and for $g : \{-1, 1\}^n \to \mathbb{R}$ the
-[relative Hamming distance](../../../TheoryOfComputation/pcp-and-inapproximability/blum-luby-rubinfeld-linearity-test/bool-dist.md)
+[relative Hamming distance](../../../TheoryOfComputation/pcp-and-inapproximability/property-testing-linearity-and-dictator-tests/blum-luby-rubinfeld-linearity-test/bool-dist.md)
 is $\mathrm{dist}(f, g) = \Pr_x[f(x) \ne g(x)]$, with $x$ uniform on $\{-1, 1\}^n$ in both.
 
 The four-query affinity test draws $x, y, z$ uniformly and independently from $\{-1, 1\}^n$ and accepts when

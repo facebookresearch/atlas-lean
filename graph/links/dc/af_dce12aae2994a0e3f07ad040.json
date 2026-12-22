@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/binomial-sums/knuth-s-old-sum/beta-integral-eq-inv-gamma-binom-div.md"}], "id": "af_dce12aae2994a0e3f07ad040", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.betaIntegral_eq_inv_gammaBinom_div"}}]}

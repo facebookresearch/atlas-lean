@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-solution/has-deriv-at-of-implicit.md"}], "id": "af_84db6d0bfe4551ffbec952b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Calculus.hasDerivAt_of_implicit"}}]}

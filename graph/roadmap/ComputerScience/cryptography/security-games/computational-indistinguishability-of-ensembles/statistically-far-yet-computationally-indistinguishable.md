@@ -14,7 +14,7 @@ The support of $G(U_n)$ has at most $2^n$ elements, so the event "the sample lie
 
 - [Computational indistinguishability of distribution ensembles](computational-indistinguishability-of-ensembles.md)
 - [Statistical indistinguishability of distribution ensembles](statistical-indistinguishability-of-ensembles.md)
-- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md) (the statistical distance $\Delta(X_n, Y_n)$)
+- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md) (the statistical distance $\Delta(X_n, Y_n)$)
 - [Asymptotic PRG security relative to a class of distinguishers](../../symmetric-key/pseudorandom-generators/prgsecure.md)
 
 ## Sources

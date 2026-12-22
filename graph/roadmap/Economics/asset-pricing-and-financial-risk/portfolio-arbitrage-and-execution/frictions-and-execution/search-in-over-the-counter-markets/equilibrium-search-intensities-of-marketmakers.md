@@ -12,11 +12,11 @@ Then $\pi_M$ has a maximizer $\rho_M$; and there is $\bar r > 0$ such that for $
 
 ## Depends on
 
-- [Existence of search-and-bargaining equilibria in the over-the-counter market](existence-of-search-and-bargaining-equilibria.md)
+- [Existence of search-and-bargaining equilibria from any initial mass distribution](search-and-bargaining-equilibria-from-any-initial-mass-distribution.md)
 
 ## Proof depends on
 
-- [Existence of search-and-bargaining equilibria in the over-the-counter market](existence-of-search-and-bargaining-equilibria.md)
+- [Existence of search-and-bargaining equilibria from any initial mass distribution](search-and-bargaining-equilibria-from-any-initial-mass-distribution.md)
 - [Convergence of the investor-type masses to the steady state](convergence-of-investor-type-masses-to-the-steady-state.md)
 
 ## Proof route

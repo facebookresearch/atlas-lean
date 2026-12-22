@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/bisimulation/to-hom-weak-bisimilarity.md"}], "id": "af_e31f298d7459dadb85679859", "object": [{"location": {"declaration": "Cslib.LTS.HomBisimilarity.to_homWeakBisimilarity"}}]}

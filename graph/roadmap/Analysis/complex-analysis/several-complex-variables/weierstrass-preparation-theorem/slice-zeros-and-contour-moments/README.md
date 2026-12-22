@@ -7,3 +7,4 @@ These pages cover zero counts on vertical slices, contour formulas for their pow
 - [Contour moments of the zeros of a holomorphic slice](power-sums-by-a-logarithmic-derivative.md)
 - [A geometrically unique zero varies holomorphically](geometrically-unique-zero.md)
 - [Local holomorphic labels at a constant number of distinct slice zeros](local-labels-at-constant-geometric-count.md)
+- [Recovering the unique root of a monic complex polynomial](unique-root-of-a-monic-complex-polynomial.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/chow-liu-trees/table-law-nonneg.md"}], "id": "af_7997a344fae40c44e27e1da6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.DependenceForest.tableLaw_nonneg"}}]}
