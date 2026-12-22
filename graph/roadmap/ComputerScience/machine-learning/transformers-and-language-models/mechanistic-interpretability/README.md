@@ -14,6 +14,7 @@ Mathematical foundations of mechanistic interpretability: almost-orthogonal supe
 - [Identifiability of overcomplete sparse dictionaries up to signed permutation](sparse-dictionary-uniqueness-up-to-signed-permutation.md)
 - [Exact recovery of complete sparse dictionaries by l1 minimization](complete-dictionary-recovery-by-l1-minimization.md)
 - [Provable recovery of overcomplete incoherent dictionaries](overcomplete-incoherent-dictionary-identifiability.md)
+- [Learning overcomplete incoherent dictionaries](overcomplete-dictionary-learning/README.md)
 - [Linear concept representations and the causal inner product](counterfactual-concept-representation-and-causal-inner-product.md)
 - [Riesz duality and causal orthogonality of linear concept representations](linear-representation-riesz-and-causal-orthogonality.md)
 - [Constructive causal abstraction between structural causal models](constructive-causal-abstraction-between-scms.md)
