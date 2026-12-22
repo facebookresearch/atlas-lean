@@ -11,6 +11,7 @@ The unit-speed wave equation on Euclidean space: its spherical means, the sphere
 - [Spherical means of plane waves in three dimensions](spherical-means-of-plane-waves-in-three-dimensions.md)
 - [Spherical means centred on a plane vanish exactly for odd Schwartz functions](spherical-means-centred-on-a-plane-vanish-exactly-for-odd-functions.md)
 - [Sine and cosine propagators for the free wave equation](sine-and-cosine-wave-propagators.md)
+- [Hyperbolicity of the product of two wave operators](hyperbolicity-of-the-product-of-two-wave-operators.md)
 - [Euler–Poisson–Darboux equation for spherical means of waves](euler-poisson-darboux-equation.md)
 - [Exterior energy of a radial wave beyond a moving sphere](exterior-energy-of-a-radial-outgoing-wave.md)
 - [Wave propagators as spherical means in three dimensions](wave-propagators-as-spherical-means-in-three-dimensions.md)
