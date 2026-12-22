@@ -88,9 +88,8 @@ _FRONTMATTER_KEYS = frozenset(
 _FACT_KEYS = _FRONTMATTER_KEYS - _SETTINGS
 #: The warning naming the articles whose frontmatter still holds facts.
 UNREAD_FACTS = (
-    "facts in frontmatter are not read since 0.8.0; "
-    "`autoform migrate links blueprint --write` moves them into blueprint/links/, or reports where an annotation "
-    "differs, for these articles"
+    "facts in frontmatter are not read since 0.8.0, only annotations in links/; reconcile them with each "
+    "article's annotation and remove them from frontmatter, for these articles"
 )
 _FORMALIZED = "formalized"
 _RETRACTED = "retracted"

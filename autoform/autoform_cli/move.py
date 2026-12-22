@@ -475,7 +475,7 @@ def _check_paths(blueprint: Path, roadmap: Path, old: str, new: str, source: Pat
     if any(part.startswith(".") for part in target.relative_to(roadmap).parts):
         issues.append(f"{new}: a hidden path, which the graph does not load")
     if "=" in where:
-        issues.append(f"{new}: a path holding '=' is read as an edit by `autoform links set`; choose another name")
+        issues.append(f"{new}: a path holding '='; choose another name")
     if any(character in where for character in "#?:|\\"):
         issues.append(
             f"{new}: a link to a path holding '#', '?', ':', '|' or '\\' does not name it; choose another name"

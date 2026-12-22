@@ -238,7 +238,9 @@ def _check_roadmap(project: Path, specs: list[_Spec], policy: str, seen: set[str
     ]
     if missing:
         seen.add("work:missing-article-id")
-        with pytest.raises(WorkError, match=re.escape(", ".join(sorted(missing)) + " (give each one with")):
+        with pytest.raises(
+            WorkError, match=re.escape(", ".join(sorted(missing)) + " (give each one's annotation its permanent `id`)")
+        ):
             list_ready_work(project)
     else:
         frontier = list_ready_work(project)

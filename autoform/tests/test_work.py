@@ -243,8 +243,8 @@ def test_frontier_requires_durable_identity_for_unfinished_leaves(tmp_path: Path
     with pytest.raises(WorkError) as refused:
         list_ready_work(project)
     assert str(refused.value) == (
-        "formalizable leaves need durable article_id metadata: chapter/state (give each one with `autoform links set "
-        "blueprint <ARTICLE>`)"
+        "formalizable leaves need durable article_id metadata: chapter/state (give each one's annotation its "
+        "permanent `id`)"
     )
     _, context = work_context(project, "chapter/state")
     assert not context.ready

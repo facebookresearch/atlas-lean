@@ -182,7 +182,7 @@ def list_ready_work(project_or_blueprint: str | Path) -> WorkFrontier:
         raise WorkError(
             "formalizable leaves need durable article_id metadata: "
             + ", ".join(missing)
-            + " (give each one with `autoform links set blueprint <ARTICLE>`)"
+            + " (give each one's annotation its permanent `id`)"
         )
     unversioned = tuple(node.id for node in unfinished if node.source_sha256 is None or node.article_revision is None)
     if unversioned:
