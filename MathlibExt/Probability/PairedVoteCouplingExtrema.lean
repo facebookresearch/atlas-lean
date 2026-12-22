@@ -84,8 +84,10 @@ always sum to one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §8.1, Definition 8.3, pp. 288–289; §2.2.3, Proposition 2.22, pp. 22–23. Vadhan studies
-independent Bernoulli variables. This description of the couplings of two marginals is proved
-here. -/
+independent Bernoulli variables. The description of the couplings of two marginals is the
+two-event Fréchet inequality, with every value in the interval attained: Fréchet, *Fundamenta
+Mathematicae* 25 (1935), 379–387 (not read; unverified). The statement about the `pairStep`
+weights is derived here. -/
 theorem ends_iff_masses (a b c : ℝ) :
     ((ends a b).1 ≤ c ∧ c ≤ (ends a b).2 ↔
       0 ≤ 1 - a - b + c ∧ 0 ≤ a - c ∧ 0 ≤ b - c ∧ 0 ≤ c) ∧
