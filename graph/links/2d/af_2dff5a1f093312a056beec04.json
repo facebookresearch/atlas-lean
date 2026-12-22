@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/role-based-access-control/permissions-eq-empty.md"}], "id": "af_2dff5a1f093312a056beec04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.AccessControl.RBAC0.permissions_eq_empty"}}]}

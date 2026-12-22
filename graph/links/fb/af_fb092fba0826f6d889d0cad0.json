@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/mixing-time-bounds/kernel-nonneg.md"}], "id": "af_fb092fba0826f6d889d0cad0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LazySwitchChain.kernel_nonneg"}}]}

@@ -22,7 +22,7 @@ The equation for $\varphi_T$ is second order in space instead of fourth order, a
 
 ## Proof depends on
 
-- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/minimum-uncovering-branching/generates-iff-mssc.md"}], "id": "af_81917085f07b54de8866ad60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MultiStatePerfectPhylogeny.CompleteTree.generates_iff_mssc"}}]}

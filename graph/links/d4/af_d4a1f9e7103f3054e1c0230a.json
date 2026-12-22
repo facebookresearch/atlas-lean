@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/donsker-varadhan-variational-formula/kl-div-eq-i-sup.md"}], "id": "af_d4a1f9e7103f3054e1c0230a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.DonskerVaradhan.klDiv_eq_iSup"}}]}

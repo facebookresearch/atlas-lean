@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/complex-network-structure-and-cascades/pa-vert-embed.md"}], "id": "af_27e6575f030499dffbc4d0f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.BarabasiAlbertWanted.paVertEmbed"}}]}

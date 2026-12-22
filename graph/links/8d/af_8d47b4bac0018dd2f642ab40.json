@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/completeness-other-classes/ppad-and-the-end-of-the-line-problem/forall-not-adj-to-iff.md"}], "id": "af_8d47b4bac0018dd2f642ab40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Computability.EndOfTheLine.forall_not_adj_to_iff"}}]}

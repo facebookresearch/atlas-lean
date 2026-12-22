@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/transport-cost-inequalities/local-lipschitz-constant.md"}], "id": "af_e0730010f339e3d3ddfd808f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LogSobolevTalagrand.localLipschitzConstant"}}]}

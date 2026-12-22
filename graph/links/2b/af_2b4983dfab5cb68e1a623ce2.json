@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/macwilliams-identity.md"}], "id": "af_2b4983dfab5cb68e1a623ce2", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.macWilliams_identity"}}]}

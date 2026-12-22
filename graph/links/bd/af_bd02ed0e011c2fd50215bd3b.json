@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/trans.md"}], "id": "af_bd02ed0e011c2fd50215bd3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.ConflictEquiv.trans"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/convergence-of-measures/tendsto-in-measure-of-integral-eq-of-eva.md"}], "id": "af_4def4c5d8bea0383222e7f47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ConvergenceInProbability.tendstoInMeasure_of_integral_eq_of_evariance"}}]}

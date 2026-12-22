@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/levels.md"}], "id": "af_ac369f6940053f8b791990b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.GapMerge.levels"}}]}

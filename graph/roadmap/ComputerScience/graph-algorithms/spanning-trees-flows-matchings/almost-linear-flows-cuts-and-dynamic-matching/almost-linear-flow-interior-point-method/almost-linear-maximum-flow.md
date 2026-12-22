@@ -8,7 +8,7 @@ Apply *Minimum-cost flow in almost-linear time with high probability* to the cir
 
 ## Depends on
 
-- [Flow value](../../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/flow-value.md)
+- [Flow value](../../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/flow-value.md)
 
 ## Proof depends on
 

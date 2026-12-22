@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/regular-lane-emden-solutions-at-the-center/kernel-integral.md"}], "id": "af_4cf9289d771f6565cea35523", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LaneEmden3.kernel_integral"}}]}

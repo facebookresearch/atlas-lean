@@ -14,7 +14,7 @@ Each $k$-mer thus carries a learned spatial profile of effects on accessibility 
 
 ## Depends on
 
-- [Poisson log-likelihood of counts](../../../../Probability/statistical-estimation/likelihood-and-maximum-likelihood-estimators/poisson-log-lik.md)
+- [Poisson log-likelihood of counts](../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/poisson-log-lik.md)
 
 ## Proof depends on
 

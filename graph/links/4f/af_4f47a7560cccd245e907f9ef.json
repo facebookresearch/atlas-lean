@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/online-mechanism-design/pivot-payment.md"}], "id": "af_4f47a7560cccd245e907f9ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DynamicPivotWanted.pivotPayment"}}]}

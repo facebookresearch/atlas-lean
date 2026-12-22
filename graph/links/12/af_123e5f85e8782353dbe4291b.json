@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/lossless-codec-instances/encoding-2.md"}], "id": "af_123e5f85e8782353dbe4291b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RunLength.encoding"}}]}

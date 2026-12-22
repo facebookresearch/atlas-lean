@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/secure-compilation/open-nil-is-prefix-of.md"}], "id": "af_e0de999cec1f76fa45d75169", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.SecureCompilation.Prefix.open_nil_isPrefixOf"}}]}

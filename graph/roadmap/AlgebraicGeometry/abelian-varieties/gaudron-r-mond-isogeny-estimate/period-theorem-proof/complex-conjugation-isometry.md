@@ -8,7 +8,7 @@ complex conjugation, and $\bar A$ the complex abelian variety obtained by
 \colon \bar A \to A$, an isomorphism of $\mathbb{R}$-schemes that is not a morphism of
 $\mathbb{C}$-schemes. Then $f$ lifts to an antilinear isomorphism $df \colon t_{\bar A} \to t_A$ of
 the tangent spaces at the origin with $df(\Omega_{\bar A}) = \Omega_A$ for the lattices of periods.
-Moreover, for a [polarization](../../polarization.md) $L$ of $A$, $df$ is an isometry when
+Moreover, for a [polarization](../../rigidity-line-bundles-and-duality/polarization.md) $L$ of $A$, $df$ is an isometry when
 $t_{\bar A}$ and $t_A$ carry the norms of the
 [Riemann forms](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md) of
 $f^* L$ and $L$.
@@ -33,7 +33,7 @@ $\overline{H}$.
 
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for complex
   abelian varieties
-- [Polarization](../../polarization.md)
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
 - [Base change of an abelian variety along a field extension](../../stable-faltings-height/field-base-change.md),
   for $\bar A$ and $A_\sigma$
 - [The exponential and the lattice of periods of a complex abelian variety](../autissier-matrix-lemma-proof/exponential-and-lattice-of-periods.md),
@@ -47,7 +47,7 @@ $\overline{H}$.
 
 - [The Riemann form of an invertible sheaf on a complex abelian variety](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md),
   for the Riemann form of a polarization
-- [Abelian varieties are projective](../../abelian-varieties-are-projective.md), for a very ample
+- [Abelian varieties are projective](../../rigidity-line-bundles-and-duality/abelian-varieties-are-projective.md), for a very ample
   representative of the polarization
 
 ## Sources

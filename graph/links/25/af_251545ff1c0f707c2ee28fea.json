@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/convergence-tests/limsup-root-test/root-limsup.md"}], "id": "af_251545ff1c0f707c2ee28fea", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "RealSeries.rootLimsup"}}]}

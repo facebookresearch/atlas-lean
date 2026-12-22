@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/canonical-recipient-scrap-pick.md"}], "id": "af_a4a34cd8bdf1d246f251768e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.SelfridgeConway.canonicalRecipientScrapPick"}}]}

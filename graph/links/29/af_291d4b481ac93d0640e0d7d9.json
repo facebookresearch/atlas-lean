@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/erdos-problem775/is-complete-subgraph.md"}], "id": "af_291d4b481ac93d0640e0d7d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem775Wanted.ThreeUniformHypergraph.IsCompleteSubgraph"}}]}

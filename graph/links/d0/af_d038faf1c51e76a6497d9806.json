@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/memory-hierarchy-algorithms/cache-oblivious-search-trees-and-layouts/packed-array-operations/insertion.md"}], "id": "af_d038faf1c51e76a6497d9806", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PackedMemoryArray.IsInsertion"}}]}

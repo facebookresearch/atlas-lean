@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/split-and-zero-differential-complexes/changing-degreewise-coordinates-of-a-complex/change-objects-functor.md"}], "id": "af_53dc7470d253883365f14b3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.changeObjectsFunctor"}}]}

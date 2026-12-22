@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/comp-output-eq.md"}], "id": "af_d0f37813cb748c7d1662acaf", "object": [{"location": {"declaration": "Cslib.Automata.SequentialTransducer.comp_output_eq"}}]}
