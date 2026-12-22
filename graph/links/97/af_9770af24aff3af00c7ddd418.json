@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/finite-binary-sessions/multiparty/multiparty-session-types-guarded-recursive-globa/subst-env.md"}], "id": "af_9770af24aff3af00c7ddd418", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SessionTypes.RecType.substEnv"}}]}

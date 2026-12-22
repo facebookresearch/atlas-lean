@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/circles-and-conics/similarity-and-homothety/external-similitude-center.md"}], "id": "af_f8939dc484c322e8e373e459", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.Sphere.externalSimilitudeCenter"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/sheaf-witt-source/witt-presheaf.md"}], "id": "af_d39fd4706370c5b96d96acae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.SheafWittSource.wittPresheaf"}}]}

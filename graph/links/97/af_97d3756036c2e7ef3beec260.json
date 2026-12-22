@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/symmetric-arc-diagrams-of-rna-structures/secondary-structure-count.md"}], "id": "af_97d3756036c2e7ef3beec260", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NoncrossingPartition.secondaryStructureCount"}}]}

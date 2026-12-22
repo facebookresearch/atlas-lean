@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/prismatic-sites-and-comparisons/relative-prismatic-site/linear.md"}], "id": "af_bd36918f87ab89281c47145e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RelativePrismaticSite.Hom.linear"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/finite-value-nil.md"}], "id": "af_e76ccd0c95987f4fac54cf27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.MultiDiscountedSum.finiteValue_nil"}}]}

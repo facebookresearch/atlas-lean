@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/not-yet-classified/basic/dist-to-code.md"}], "id": "af_60930fad0c4e9decb12f3881", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.GoodLTC.SymmGen.distToCode"}}]}

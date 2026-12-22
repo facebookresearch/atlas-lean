@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/regulatory-and-signalling-circuits/three-variable-repressilator/exists-unique-eq-level.md"}], "id": "af_40e97df895dcd0603eb2d214", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.Repressilator.existsUnique_eqLevel"}}]}

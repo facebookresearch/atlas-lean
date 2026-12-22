@@ -17,8 +17,8 @@ The proof has two independent parts: [RESILIENCE OF THE TRIANGLE QUERY belongs t
 
 - [RESILIENCE OF THE TRIANGLE QUERY belongs to NP](triangle-query-resilience-mem-np.md)
 - [3SAT reduces to RESILIENCE OF THE TRIANGLE QUERY](sat3-dec-poly-many-one-red-triangle-quer.md)
-- [3SAT is NP-complete](../../satisfiability/3-satisfiability/sat3-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [3SAT is NP-complete](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

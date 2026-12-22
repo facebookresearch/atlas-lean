@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/oeis-a379240/isolated-or-derivative-feature.md"}], "id": "af_addec2453e2398ae5a43d80c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA379240Wanted.isolatedOrDerivativeFeature"}}]}

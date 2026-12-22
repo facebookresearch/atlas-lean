@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/dilate-curve-eq-cap-curve.md"}], "id": "af_8f154fb3b9d3eae8a30fd1f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.dilateCurve_eq_capCurve"}}]}

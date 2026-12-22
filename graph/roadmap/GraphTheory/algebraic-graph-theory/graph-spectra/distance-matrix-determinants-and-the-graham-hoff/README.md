@@ -1,0 +1,17 @@
+# Distance matrix determinants and the Graham–Hoffman–Hosoya identity
+
+- [Sum of the cofactors](cof.md)
+- [Uniform distance shifts](uniform-shift.md)
+- [Cofactor sum by rooting and centering](cof-center.md)
+- [Additive sum of two rooted distance tables](paste.md)
+- [Division-free Graham–Hoffman–Hosoya identity](additive-pair.md)
+- [Distance determinant and cofactor sum at an actual graph separator](cut-vertex.md)
+- [Distance signature of a graph](signature.md)
+- [A certificate of successive graph separations](decomposes.md)
+- [Multiplying block signatures](signature-product.md)
+- [Graham–Hoffman–Hosoya block product and sum](block-formula.md)
+- [Comparison without identifying attachment vertices](attachment-independence.md)
+- [Two-determinant calculation of a distance signature](evaluate.md)
+- [Exactness of the finite distance-signature calculation](evaluate-eq.md)
+- [Graph distance-table certificate](table-certificate.md)
+- [Two vanishing cofactor sums force both invariants to vanish](two-zero-blocks.md)

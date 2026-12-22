@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/analytic-adic-spaces-and-their-torsors/affine-adic-spectra/comap.md"}], "id": "af_012334036d17b9b0568ddcb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineAdicSpectra.comap"}}]}

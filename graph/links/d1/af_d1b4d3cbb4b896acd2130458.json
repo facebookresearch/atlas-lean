@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/strict-cohomological-dimension.md"}], "id": "af_d1b4d3cbb4b896acd2130458", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousCohomology.strictCohomologicalDimension"}}]}

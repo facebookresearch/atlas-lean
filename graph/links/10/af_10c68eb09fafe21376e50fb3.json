@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/expect-const-add.md"}], "id": "af_10c68eb09fafe21376e50fb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PMF.expect_const_add"}}]}

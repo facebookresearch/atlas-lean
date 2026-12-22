@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/ideal-class-group/finite-class-group-and-index-ne-zero.md"}], "id": "af_92e3c1d5c201c51109085fa0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.finite_classGroup_and_index_ne_zero"}}]}

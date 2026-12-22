@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/finrank-quotient-range-shift-clm-pow.md"}], "id": "af_ceda3cb025c613e0ef8f5267", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftFredholmIndex.finrank_quotient_range_shiftCLM_pow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoidal-functors-and-transport/monoidal-functor/oplax-comm-tensor-left-app.md"}], "id": "af_dcbe2fe9670dfd1fe2f8a0c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.oplaxCommTensorLeft_app"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/finite-root-stacks/universal-root-weight-lines/inverse-image-line.md"}], "id": "af_a23ff064adeca4e2350e144c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.UniversalRootWeightLines.inverseImageLine"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binomial-heap/length-le-log2-card-succ-2.md"}], "id": "af_500e6805db648471bd1fe70e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinomialHeap.length_le_log2_card_succ"}}]}

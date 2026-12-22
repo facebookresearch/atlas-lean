@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/precedence-constrained-list-scheduling/exists-unit-schedule-brent-bound.md"}], "id": "af_a6a043fa0a8528c52f0d7d86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.exists_unitSchedule_brent_bound"}}]}

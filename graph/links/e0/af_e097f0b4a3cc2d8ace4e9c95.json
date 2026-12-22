@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/two-head-first-meeting-kernel/kernel.md"}], "id": "af_e097f0b4a3cc2d8ace4e9c95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeetingKernel.kernel"}}]}

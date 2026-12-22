@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/financial-accounting/depreciation-schedules/sum-straight-line-charge.md"}], "id": "af_8d9c591de939ec4c737af44b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Accounting.sum_straightLineCharge"}}]}

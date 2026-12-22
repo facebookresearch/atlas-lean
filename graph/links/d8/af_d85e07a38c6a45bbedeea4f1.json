@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/dpll-algorithm/a-deterministic-dpll-solver/recursive-choice.md"}], "id": "af_d85e07a38c6a45bbedeea4f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.DPLL.FuelSufficesWanted.RecursiveChoice"}}]}

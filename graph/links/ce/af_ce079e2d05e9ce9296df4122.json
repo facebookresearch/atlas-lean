@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/valuation-at-infinity-le-exp-two-iff.md"}], "id": "af_ce079e2d05e9ce9296df4122", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.valuationAtInfinity_le_exp_two_iff"}}]}

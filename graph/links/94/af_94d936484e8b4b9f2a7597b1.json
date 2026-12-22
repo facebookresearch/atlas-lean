@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/backward-search-spec.md"}], "id": "af_94d936484e8b4b9f2a7597b1", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.BWT.backwardSearch_spec"}}]}
