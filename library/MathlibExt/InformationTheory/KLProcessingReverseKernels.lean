@@ -24,8 +24,11 @@ Equality $D(P\|Q)=D(p\|q)$ holds exactly when $D(p\|q)=+\infty$ or $A_y=B_y$ for
 $p$-almost every $y$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §2.5, Theorem 2.17, (2.28), pp. 34–35. The equality criterion here
-separates ties at infinity. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, §2.5, Theorem 2.17 and its proof, pp. 34–35, for (2.28) and the posterior
+chain-rule decomposition. The chain rule in Theorem 2.16 assumes standard Borel spaces. Here
+the output space need only be measurable, and equality also holds whenever output divergence
+is infinite, irrespective of the posteriors.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem kl_processing_reverse_kernels {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     [StandardBorelSpace X] [Nonempty X] (P Q : Measure X) [IsProbabilityMeasure P]
     [IsProbabilityMeasure Q] (W : Kernel X Y) [IsMarkovKernel W] :

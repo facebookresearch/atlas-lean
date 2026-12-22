@@ -36,8 +36,9 @@ $\Pr[W(Y,X)\le 2^{\tau-k}]+2^{-\tau}$. Allowing the encoder to see $Y$ as well c
 increase the minimum error. A failure report counts as a reconstruction error.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §11.5, Theorem 11.13, pp. 223–224, for finite source and side-information
-alphabets. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, §11.5, Theorem 11.13, pp. 223–224, for the one-shot bound and the
+comparison of encoders.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem decoder_only_binning_bound {X Y : Type*} [Fintype X] [DecidableEq X] [Fintype Y]
     (p : Y → ℝ) (W : Y → X → ℝ) (hp : ∀ y, 0 ≤ p y) (hp1 : ∑ y, p y = 1)
     (hw : ∀ y x, 0 ≤ W y x) (hw1 : ∀ y, ∑ x, W y x = 1) (k : ℕ) {τ : ℝ} :

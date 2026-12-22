@@ -14,9 +14,12 @@ public import MathlibExt.Probability.ProbabilityMassFunction.Expectation
 /-!
 # Individual and cumulative minimax prediction risk
 
-Source: Y. Polyanskiy and Y. Wu,
-[*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §32.1, Proposition 32.7, (32.25), pp. 611–612.
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, §32.1.4, Proposition 32.7, (32.23)–(32.25), p. 611. The proposition
+compares risks of distribution estimators with loss on pairs of laws. This formalization adapts
+the comparison and random-prefix argument to randomized actions with nonnegative loss depending
+on the parameter, action and next observation.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
 -/
 
 public section

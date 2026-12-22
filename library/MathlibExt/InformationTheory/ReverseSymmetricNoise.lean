@@ -15,7 +15,8 @@ public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 # Reversing high crossover noise in a symmetric channel
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+[*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §6.5, Exercises 6.1–6.2, pp. 128–129.
 -/
 
@@ -56,7 +57,8 @@ For $q\ge2$ symbols and crossover probability $0\le p\le1$, the row for input $x
 output $x$ has mass $1-p$, and every other output has mass $p/(q-1)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+[*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §6.5, Exercises 6.1–6.2, pp. 128–129 (channel model). -/
 noncomputable def qsc (hq : 2 ≤ Fintype.card A) (p : Set.Icc (0 : ℝ) 1) (x : A) : PMF A :=
   PMF.ofFintype (fun y ↦ ENNReal.ofReal (mass p x y)) (by
@@ -69,7 +71,8 @@ total crossover probability $p\in[0,1]$. Given input $x$, the probability of a s
 is $1-p$ when $x=y$, and $p/(q-1)$ otherwise.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+[*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §6.5, Exercises 6.1–6.2, pp. 128–129 (atom formula). -/
 theorem qsc_apply (hq : 2 ≤ Fintype.card A) (p : Set.Icc (0 : ℝ) 1) (x y : A) :
     (qsc hq p x y).toReal = if y = x then 1 - p.val else p.val / (Fintype.card A - 1 : ℝ) :=
@@ -80,7 +83,8 @@ For a received symbol $y$ in an alphabet of size $q\ge2$, draw one of the other 
 uniformly. This is the symmetric channel at crossover one.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+[*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §6.5, Exercises 6.1–6.2, pp. 128–129 (postprocessing). -/
 @[expose] noncomputable def replace (hq : 2 ≤ Fintype.card A) (y : A) : PMF A :=
   qsc hq ⟨1, by constructor <;> norm_num⟩ y
@@ -90,7 +94,8 @@ For the $q$-ary symmetric channel with $q\ge2$ and $p\in[0,1]$, replacing the re
 uniformly by a different letter gives total crossover probability $1-p/(q-1)\in[0,1]$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+[*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §6.5, Exercises 6.1–6.2, pp. 128–129 (transformed parameter). -/
 @[expose] noncomputable def reverseParam {q : ℕ} (hq : 2 ≤ q) (p : Set.Icc (0 : ℝ) 1) :
     Set.Icc (0 : ℝ) 1 :=
@@ -113,7 +118,8 @@ its output uniformly by a different letter. The resulting row is exactly the sym
 at crossover $1-p/(q-1)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+[*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §6.5, Exercises 6.1–6.2, pp. 128–129 (one-use reduction). -/
 theorem bind_replace (hq : 2 ≤ Fintype.card A) (p : Set.Icc (0 : ℝ) 1) (x : A) :
     (qsc hq p x).bind (replace hq) = qsc hq (reverseParam hq p) x := by
@@ -139,7 +145,8 @@ For integer $q\ge2$ and $p\in[0,1]$ strictly above $(q-1)/q$, uniform different-
 postprocessing gives a crossover strictly below $(q-1)/q$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+[*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §6.5, Exercises 6.1–6.2, pp. 128–129 (strict high-noise regime).
 -/
 theorem reverseParam_lt {q : ℕ} (hq : 2 ≤ q) (p : Set.Icc (0 : ℝ) 1)
@@ -155,7 +162,8 @@ For the $q$-ary symmetric channel with $q\ge2$ and crossover $p=(q-1)/q$, each o
 probability $1/q$ for every input symbol.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+[*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §6.5, Exercises 6.1–6.2, pp. 128–129 (threshold case). -/
 theorem uniform_at_threshold (hq : 2 ≤ Fintype.card A) (p : Set.Icc (0 : ℝ) 1)
     (hp : p.val = (Fintype.card A - 1 : ℝ) / Fintype.card A) (x y : A) :
@@ -171,7 +179,8 @@ each received symbol by a uniformly chosen different symbol. Summing over all in
 gives exactly the transition probability from $x$ to $z$ at crossover $1-p/(q-1)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+[*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §6.5, Exercises 6.1–6.2, pp. 128–129 (independent block
 reduction). -/
 theorem block_replace (hq : 2 ≤ Fintype.card A) (p : Set.Icc (0 : ℝ) 1) {n : ℕ}
@@ -193,7 +202,8 @@ different letter gives the same success probability for $m$ as using the same en
 the memoryless $q$-ary symmetric channel at crossover $1-p/(q-1)$. No message prior is needed.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+[*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §6.5, Exercises 6.1–6.2, pp. 128–129 (decoder reduction). -/
 theorem success_replace (hq : 2 ≤ Fintype.card A) (p : Set.Icc (0 : ℝ) 1) {n : ℕ}
     {M : Type*} [DecidableEq M] (enc : M → Fin n → A) (dec : (Fin n → A) → M) (m : M) :
