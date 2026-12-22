@@ -129,7 +129,6 @@ private theorem card_armLegPartitions {d a : ℕ} (hd : 0 < d) (ha : 0 < a) (r m
       simpa [Nat.add_assoc] using Nat.sum_range_add_choose (m - (b + d)) r
     · simp [h, show m + 1 - (b + d) = 0 by omega]
 
-set_option linter.unusedVariables false in
 /-- **Counting d-distinct partitions by largest part and length.** Let $d$, $a$, $m$ and $k$ be
 positive integers with $a \le d + 1$, and write $h_d^{(a)}(m, k)$ for the number of partitions into
 $d$-distinct parts, all at least $a$, with largest part $m$ and $k$ parts. Then
@@ -140,7 +139,7 @@ Source: Ling Chen, Isabelle Hernandez, Zain Shields, and Holly Swisher, *Analogu
 Partition Inequalities for Fixed Perimeter Partitions*, INTEGERS 24 (2024), Article A102,
 Lemma 1. -/
 public theorem perimeterDistinctArmLegCount_ne_zero_iff_and_eq_choose {d a m k : ℕ}
-    (hd : 0 < d) (ha : 0 < a) (hm : 0 < m) (hk : 0 < k) (had : a ≤ d + 1) :
+    (hd : 0 < d) (ha : 0 < a) (hk : 0 < k) :
     (perimeterDistinctArmLegCount d a m k ≠ 0 ↔ a + d * (k - 1) ≤ m) ∧
       (a + d * (k - 1) ≤ m →
         perimeterDistinctArmLegCount d a m k = (m - a - (d - 1) * (k - 1)).choose (k - 1)) := by

@@ -43,7 +43,7 @@ public theorem perimeterDistinctArmLegCount_eq_perimeterResidueArmLegCount
   change perimeterDistinctArmLegCount d a m k = perimeterResidueArmLegCount d a m' j
   have ham' : a ≤ m' := Nat.le_add_right ..
   have hm' : 0 < m' := lt_of_lt_of_le ha ham'
-  have hdistinct := perimeterDistinctArmLegCount_ne_zero_iff_and_eq_choose hd ha hm hk had
+  have hdistinct := perimeterDistinctArmLegCount_ne_zero_iff_and_eq_choose (m := m) hd ha hk
   by_cases h : a + d * (k - 1) ≤ m
   · have hj : 0 < j := by dsimp [j]; omega
     have hmod : m' ≡ a [MOD d + 1] := by simp [m']

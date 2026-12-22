@@ -379,7 +379,6 @@ end Auxiliary
 
 /-! ### Gibbs' conditioning principle -/
 
-set_option linter.unusedVariables false in
 /-- **Gibbs' conditioning principle, finite alphabet** (Csiszár, "The method of types", IEEE
 Trans. Inform. Theory 44 (1998), Corollary to Theorem III.3). Let `Q > 0` be a distribution on a
 finite alphabet and `Γ` a set of distributions satisfying (III.21), in the form: `r ≤ D(P ‖ Q)` on
@@ -391,14 +390,14 @@ probability that the first `k` of `n` independent draws from `Q` spell `y`, give
 empirical distribution lies in `Γ`, tends to `∏ᵢ P*(yᵢ)`. The source allows any `Q`; this
 statement assumes `Q > 0`. -/
 theorem tendsto_iidProb_prefix_div_iidProb {α : Type*} [Fintype α] [DecidableEq α]
-    {Q : α → ℝ} (hQ : ∀ a, 0 < Q a) (hQ1 : ∑ a, Q a = 1)
+    {Q : α → ℝ} (hQ : ∀ a, 0 < Q a)
     {Γ : Set (α → ℝ)} [DecidablePred (· ∈ Γ)]
     (hΓ : ∀ P ∈ Γ, (∀ a, 0 ≤ P a) ∧ ∑ a, P a = 1)
     {r : ℝ} (hr : ∀ P ∈ Γ, r ≤ ∑ a, P a * log (P a / Q a))
     (s : ∀ n : ℕ, Sym α n) (hs : ∀ᶠ n in atTop, empirical (s n) ∈ Γ)
     (hlim : Tendsto (fun n => ∑ a, empirical (s n) a * log (empirical (s n) a / Q a))
       atTop (𝓝 r))
-    {Ps : α → ℝ} (hPs : Ps ∈ closure Γ) (hPsD : ∑ a, Ps a * log (Ps a / Q a) = r)
+    {Ps : α → ℝ}
     (huniq : ∀ P ∈ closure Γ, ∑ a, P a * log (P a / Q a) = r → P = Ps)
     (k : ℕ) (y : Fin k → α) :
     Tendsto (fun n : ℕ =>
