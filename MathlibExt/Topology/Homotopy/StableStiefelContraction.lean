@@ -1,0 +1,127 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import MathlibExt.Topology.Homotopy.ShiftedFrameTracks
+public import Mathlib.Topology.Homotopy.Contractible
+import Mathlib.Tactic
+
+/-! # A stage-controlled contraction of the stable real Stiefel space -/
+noncomputable section
+open Set Function Topology ContinuousMap unitInterval
+open scoped lp
+
+namespace StableStiefel
+local notation "H" => ℓ²(ℕ, ℝ)
+
+public def center (k : ℕ) : space k := stage k k (standardStage k)
+
+public theorem center_coord (k : ℕ) (i : Fin k) (j : ℕ) : coords k
+    (center k) i j = if i.val = j then 1 else 0 := by
+  unfold center; rw [coords_stage, standardStage_apply, lp.single_apply, Pi.single_apply]
+  simp [eq_comm]
+
+private def trackAt (k : ℕ) (side : Bool) (q : ℕ) : C(bounded k q, C(I, space k)) :=
+  (((stage k (q + k)).comp (half side)).comp ContinuousMap.prodSwap).curry
+
+private def track (k : ℕ) (side : Bool) : C(space k, C(I, space k)) :=
+  liftStages (trackAt k side) (fun a b v w eq => ContinuousMap.ext fun t =>
+    coords_injective k <| (coords_stage k (a + k) _).trans <|
+      (half_compatible side t v w eq).trans (coords_stage k (b + k) _).symm)
+
+private def motion (k : ℕ) (side : Bool) : C(I × space k, space k) :=
+  (track k side).uncurry.comp ContinuousMap.prodSwap
+
+private lemma motion_stage {k q : ℕ} (side : Bool) (t : I) (v : bounded k q) :
+    motion k side (t, stage k q v) = stage k (q + k) (half side (t, v)) := by
+  change track k side (stage k q v) t = _
+  rw [track, liftStages_stage]; rfl
+
+private lemma start {k : ℕ} (z : space k) : motion k false (0, z) = z := by
+  obtain ⟨q, v, rfl⟩ := covered z; apply coords_injective
+  rw [motion_stage, coords_stage, coords_stage, half_start]
+
+private lemma meet {k : ℕ} (z : space k) : motion k true (0, z) = motion k false (1, z) := by
+  obtain ⟨q, v, rfl⟩ := covered z; apply coords_injective
+  simp only [motion_stage, coords_stage, (half_shift v).2]
+
+private lemma finish {k : ℕ} (z : space k) : motion k true (1, z) = center k := by
+  obtain ⟨q, v, rfl⟩ := covered z; apply coords_injective; funext i; apply lp.ext; funext j
+  rw [motion_stage, coords_stage, half_end, center_coord]
+  simp [lp.single_apply, Pi.single_apply, eq_comm]
+
+private def mid (k : ℕ) : C(space k, space k) :=
+  (motion k false).comp ((ContinuousMap.const _ 1).prodMk (.id _))
+
+private def left (k : ℕ) : (.id (space k) : C(_, _)).Homotopy (mid k) :=
+  ⟨motion k false, start, fun _ ↦ rfl⟩
+
+private def right (k : ℕ) : (mid k).Homotopy (.const _ (center k)) := ⟨motion k true, meet, finish⟩
+
+/-- **A contraction of the real stable Stiefel space.** Let $S$ be the unilateral shift of
+$\ell^2(\mathbb N, \mathbb R)$, let $e_0, \dots, e_{k-1}$ be the first $k$ standard coordinate
+vectors, and let $\mathrm{GS}$ denote normalized Gram–Schmidt in index order. On the weak union of
+the real Stiefel spaces of ordered orthonormal $k$-frames ($k = 0$ included), this homotopy from
+the identity to the constant map at $(e_0, \dots, e_{k-1})$ sends a frame $v$ at time
+$t \le 1/2$ to $\mathrm{GS}\big(((1-2t)\,v_i + 2t\,S^k v_i)_i\big)$ and at time $t \ge 1/2$ to
+$\mathrm{GS}\big(((2-2t)\,S^k v_i + (2t-1)\,e_i)_i\big)$; the two formulas agree at $t = 1/2$.
+
+Source: Derived here for the stable frame construction in A. Hatcher, *Algebraic Topology*,
+author's online edition, §4.2, Example 4.53, pp. 381–382
+([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)). -/
+public def contraction (k : ℕ) : (.id (space k) : C(_, _)).Homotopy (.const _ (center k)) :=
+  (left k).trans (right k)
+
+public theorem contraction_stage {k q : ℕ} (v : bounded k q) (t : I) :
+    contraction k (t, stage k q v) = if h : (t : ℝ) ≤ 1 / 2 then
+      stage k (q + k) (half false (⟨2 * t, (unitInterval.mul_pos_mem_iff zero_lt_two).2
+        ⟨t.2.1, h⟩⟩, v)) else
+      stage k (q + k) (half true (⟨2 * t - 1, unitInterval.two_mul_sub_one_mem_iff.2
+        ⟨(not_le.1 h).le, t.2.2⟩⟩, v)) := by
+  unfold contraction; rw [Homotopy.trans_apply]; split_ifs <;> exact motion_stage _ _ v
+
+/-- **Uniform stage control for the contraction of the stable Stiefel space.**
+At every time, the contraction sends the entire $q$-coordinate stage of ordered real
+$k$-frames into the $(q+k)$-coordinate stage.
+
+Source: Derived here for the stable frame construction in A. Hatcher, *Algebraic Topology*,
+author's online edition, §4.2, Example 4.53, pp. 381–382
+([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)). -/
+public theorem track_bound (k q : ℕ) (v : bounded k q) (t : I) : contraction k
+    (t, stage k q v) ∈ range (stage k (q + k)) := by
+  unfold contraction; rw [Homotopy.trans_apply]; split_ifs <;> exact ⟨_, (motion_stage _ _ v).symm⟩
+
+/-- **The midpoint of the contraction shifts every frame vector by its rank.**
+At time one half, the first $k$ entries of every frame vector are zero and each of its
+original entries occurs $k$ positions later.
+
+Source: Derived here for the stable frame construction in A. Hatcher, *Algebraic Topology*,
+author's online edition, §4.2, Example 4.53, pp. 381–382
+([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)). -/
+public theorem midpoint (k : ℕ) (z : space k) (i : Fin k) (j : ℕ) :
+    coords k (contraction k (⟨1 / 2, by constructor <;> norm_num⟩,
+      z)) i j = if j < k then 0 else coords k z i (j - k) := by
+  obtain ⟨q, v, rfl⟩ := covered z
+  have eq : contraction k (⟨1 / 2, by constructor <;> norm_num⟩, stage k q v) = motion k false
+    (1, stage k q v) := by
+    unfold contraction; rw [Homotopy.trans_apply, dite_eq_left (by norm_num)]
+    apply congrArg (fun t ↦ motion k false (t, stage k q v)); apply Subtype.ext; norm_num
+  rw [eq, motion_stage, coords_stage, (half_shift v).1, shift_coord, coords_stage]
+
+/-- **The real stable Stiefel space is contractible.** For every $k \ge 0$, the weak union of
+the real Stiefel spaces of ordered orthonormal $k$-frames is contractible. This includes the
+empty frame.
+
+Source: Follows A. Hatcher, *Algebraic Topology*, author's online edition, §4.2,
+Example 4.53, pp. 381–382, for the real stable Stiefel space
+([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)). -/
+public theorem contractible (k : ℕ) : ContractibleSpace (space k) :=
+  (contractible_iff_id_nullhomotopic _).mpr ⟨center k, ⟨contraction k⟩⟩
+
+end StableStiefel
+end
