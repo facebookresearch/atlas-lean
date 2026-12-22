@@ -1,22 +1,56 @@
 # Effective population size with overlapping generations
 
-This node covers the effective size of populations with overlapping generations. In Moran's model of a
-haploid population of $N \ge 2$ individuals ($N$ an integer), at each time step one individual, chosen
-uniformly among the $N$ individuals present, dies and is replaced by the offspring of a parent chosen
-uniformly among the same $N$ pre-event individuals, independently of the first choice and with
-replacement (the dying individual may be the parent). The probability $h_t$ that two distinct
-gene copies are not identical by descent satisfies $h_{t+1} = (1 - 2/N^2)\,h_t$; equating the decline
-over one generation of $N$ steps with that of a haploid Wright–Fisher population gives an effective
-size close to $N/2$ for large $N$. In general, overlapping generations change the effective size through
+Let $N \ge 2$ be an integer. In the neutral Moran model of $N$ haploid individuals, each step replaces
+one individual with the offspring of a parent. Choose the individual to replace and the parent
+independently and uniformly from the same $N$ individuals present before the step, allowing the two
+choices to coincide. Make fresh independent choices at each step.
+
+Give the initial gene copies labels that agree exactly for copies identical by descent. Each offspring
+inherits its parent's label. For each integer $t \ge 0$, let $h_t$ be the probability that two distinct
+gene copies sampled uniformly after $t$ steps are not identical by descent, that is, have different
+labels. Then
+
+$$h_{t+1} = \left(1 - \frac{2}{N^2}\right) h_t.$$
+
+Count $N$ steps, including self-replacements, as one generation. The inbreeding effective size $N_e$
+is measured in gene copies and need not be an integer. It matches the haploid Wright–Fisher and
+Moran multipliers of non-identity by descent over one generation:
+
+$$1 - \frac{1}{N_e} = \left(1 - \frac{2}{N^2}\right)^N, \qquad
+N_e = \frac{1}{1 - (1 - 2/N^2)^N} \sim \frac{N}{2} \quad (N \to \infty).$$
+
+For a finite age schedule, use the Leslie matrix convention: the first row records fertility in each
+age class and the subdiagonal records survival probabilities between successive classes. Survivorship
+is the probability of reaching a given class from birth. Lifetime offspring number counts all the
+offspring an individual produces across the classes it reaches.
+
+In general, overlapping generations change the effective size through
 the variance of lifetime offspring number, and Hill (1972) expresses the effective size in terms of that
 variance.
 
+## Depends on
+
+- [Neutral Moran genealogy as a relabeled Cannings model](../moran-model/moran-model-genealogy-per-step-c-2-n-2-and-time.md)
+- [Inbreeding, variance and eigenvalue effective population sizes](effective-population-size-definitions.md)
+- [Leslie matrix](../../population-dynamics/structured-population-models-and-demography/leslie-matrix-model/leslie-matrix.md)
+- [Survivorship](../../population-dynamics/structured-population-models-and-demography/leslie-matrix-model/survivorship.md)
+
+## Proof depends on
+
+- [Moran process as a stochastic matrix](../moran-model/moran-matrix.md)
+- [One-step decay of heterozygosity under Wright–Fisher drift](../wright-fisher-markov-chain/sum-prob-mul-heterozygosity.md)
+
 ## Expansion
 
-A sound expansion states the Moran computation exactly (the one-step recursion and the definition of
-the generation length used to compare it with the Wright–Fisher model), and then, as separate pages,
-the effective-size formulas of Felsenstein (1971) and Hill (1972) for an age-structured population,
-each with the model and assumptions of its source.
+The following results need separate pages, each with the model and assumptions of its source:
+
+- The one-step Moran recursion for non-identity by descent and the exact inbreeding effective size
+  for $N$ steps per generation, with its large-$N$ asymptotic.
+- Felsenstein (1971): the inbreeding and variance effective numbers for an age-structured population,
+  with the age-specific survival and reproduction laws, generation length and hypotheses for each formula.
+- Hill (1972): the effective size in terms of the variance of lifetime offspring number, with the
+  age-structured model, the offspring counted, the generation length and the assumptions on survival
+  and reproduction.
 
 ## Sources
 
