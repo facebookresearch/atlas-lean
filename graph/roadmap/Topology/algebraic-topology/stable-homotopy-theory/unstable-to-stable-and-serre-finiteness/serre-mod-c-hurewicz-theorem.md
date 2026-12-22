@@ -9,16 +9,23 @@ Let $\mathcal{C}$ be a **Serre class** of abelian groups (a nonempty class close
 
 ## Expansion
 
-Decompose Serre's proof into: (1) verification that the classes of finite abelian groups, finitely generated abelian groups, and finite abelian groups of order prime to a given set of primes satisfy Serre's axioms (II$_A$) and (III) (using the Bar/Eilenberg–MacLane computation of $H_*(K(A, 1); \mathbb{Z})$); (2) the Serre spectral sequence preservation lemma for fibrations whose base and fiber homology belong to $\mathcal{C}$; (3) inductive passage from $K(A, 1)$ to $K(A, n)$ via the path-loop fibration $K(A, n-1) \to PK(A, n) \to K(A, n)$; and (4) the Whitehead tower / mapping-fiber induction yielding the mod-$\mathcal{C}$ Hurewicz and Whitehead theorems.
+- Extend the prime-to-$p$ example to finite abelian groups of order prime to an arbitrary set of primes.
+- State the preservation lemma for a fibration with simply connected base and path-connected fiber. Isolate the coefficient calculation on the second page when the integral homology of both base and fiber lies in $\mathcal C$ in every positive degree.
+- Carry out the induction from $K(A,1)$ to $K(A,n)$ via the path-loop fibration $K(A,n-1)\to PK(A,n)\to K(A,n)$.
+- Separate the Whitehead tower and mapping-fiber inductions for the mod-$\mathcal C$ Hurewicz and Whitehead theorems.
 
 ## Depends on
 
+- [Serre classes of objects](../../../../CategoryTheory/additive-and-abelian-categories/subobjects-images-and-serre-subcategories/serre-classes-of-objects/statement.md)
 - [Hurewicz theorem for (n−1)-connected spaces, n ≥ 2](../../homology-cohomology/hurewicz-theorem/hurewicz-theorem.md)
 - [Homological Leray–Serre spectral sequence](../../spectral-sequences/homological-serre-spectral-sequence.md)
 - [Eilenberg–MacLane space](../../homotopy-theory/is-eilenberg-maclane-space.md)
 
 ## Proof depends on
 
+- [Acyclic Serre rings from finiteness conditions](acyclic-serre-rings-finiteness.md)
+- [Serre classes on a spectral sequence diagonal](serre-class-spectral-sequence-diagonal.md)
+- [Universal coefficient theorem for homology of pairs](../../orientation-duality/universal-coefficient-homology-pairs.md)
 - [Hurewicz theorem for (n−1)-connected spaces, n ≥ 2](../../homology-cohomology/hurewicz-theorem/hurewicz-theorem.md)
 - [Relative Hurewicz theorem: if (X, A) is (n−1)-connected with A simply connected and nonempty and n ≥ 2, then H_i(X, A) = 0 for i < n and the Hurewicz map π_n(X, A) → H_n(X, A) is an isomorphism](../../homology-cohomology/hurewicz-theorem/relative-hurewicz-theorem.md)
 - [Homological Leray–Serre spectral sequence](../../spectral-sequences/homological-serre-spectral-sequence.md)
@@ -27,5 +34,6 @@ Decompose Serre's proof into: (1) verification that the classes of finite abelia
 
 ## Sources
 
+- Haynes Miller, [*Lectures on Algebraic Topology*](https://math.mit.edu/~hrm/papers/lectures-905-906.pdf), MIT lecture notes, August 27, 2021, Lecture 68, pp. 234–237, for the Serre class definitions, finiteness examples and spectral sequence criteria.
 - J.-P. Serre, [“Groupes d'homotopie et classes de groupes abéliens”](https://doi.org/10.2307/1969789), *Annals of Mathematics* **58** (1953), 258–294, Chapter I and Chapter III, Theorems 1 and 3.
 - J. McCleary, [*A User's Guide to Spectral Sequences*](https://doi.org/10.1017/CBO9780511626289), 2nd ed., Cambridge University Press, 2001, Chapter 10, Theorems 10.6 and 10.7.
