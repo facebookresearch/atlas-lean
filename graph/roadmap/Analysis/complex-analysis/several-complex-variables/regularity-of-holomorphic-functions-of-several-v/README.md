@@ -10,6 +10,7 @@
 - [Wirtinger derivatives of the trace on the conjugate diagonal](wirtinger-derivatives-of-the-trace-on-the-conjugate-diagonal.md)
 - [The holomorphic Jacobian on the real coordinate slice](the-holomorphic-jacobian-on-the-real-coordinate-slice.md)
 - [Parameter regularity of the Cauchy–Green integral on a fixed disc](parameter-regularity-of-the-cauchy-green-integral-on-a-fixed-disc.md)
+- [The value at the center is the volume mean on a polydisc](the-value-at-the-center-is-the-volume-mean-on-a-polydisc.md)
 
 ## Regularity of boundary data
 
