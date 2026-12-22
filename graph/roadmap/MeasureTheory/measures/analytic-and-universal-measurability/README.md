@@ -27,7 +27,9 @@ The universal σ-algebra of a Polish space is the intersection of the completion
 - [Jankov–von Neumann selection theorem](jankov-von-neumann-selection.md)
 - [ε-optimal measurable selectors for lower semianalytic functions](epsilon-optimal-analytically-measurable-selectors.md)
 - [Analytic sets are universally measurable](analytic-sets-are-universally-measurable.md)
-- [Projection and measurable selection for Suslin sets over the universal σ-algebra](projection-and-selection-for-suslin-sets-over-the-universal-sigma-algebra.md)
+- [Selection from Suslin schemes of rectangles](selection-from-suslin-schemes-of-rectangles.md)
+- [Selection over a Suslin-closed σ-algebra](selection-over-a-suslin-closed-sigma-algebra.md)
+- [Projection and measurable selection for Suslin sets over the universal σ-algebra](universally-measurable-selection-for-suslin-relations.md)
 
 - [Suslin schemes and their nuclei](suslin-scheme-and-nucleus.md)
 - [Analytic sets as nuclei of Suslin schemes of closed sets](analytic-sets-as-nuclei-of-suslin-schemes.md)
