@@ -18,6 +18,7 @@
 - [Harmonic lift on a slit disk](harmonic-lift-on-a-slit-disk/README.md)
 - [Balancing opposite-edge fluxes of a harmonic function](balancing-opposite-edge-fluxes-of-a-harmonic-function.md)
 - [Bounded harmonic modes in a half-strip](bounded-harmonic-modes-in-a-half-strip/README.md)
+- [Harmonic polynomials from local disk energies](harmonic-polynomials-from-local-disk-energies.md)
 
 ## Related topics
 
@@ -25,4 +26,3 @@
 - [Strong maximum principle for planar harmonic functions](../maximum-principle-for-harmonic-functions/eq-on-of-is-max-on-complex.md)
 - [Uniqueness for the Dirichlet problem for Poisson's equation](../maximum-principle-for-harmonic-functions/eq-on-closure-of-neg-laplacian-eq.md): on a bounded planar domain, a harmonic function continuous on the closure and zero on the boundary is zero throughout the domain.
 - [A harmonic function vanishing on a set of positive measure is zero](../uniqueness-and-growth-of-harmonic-functions/eq-zero-of-harmonic-on-nhd-of-vanishing.md)
-- [Harmonic polynomials from local disk energies](harmonic-polynomials-from-local-disk-energies.md)
