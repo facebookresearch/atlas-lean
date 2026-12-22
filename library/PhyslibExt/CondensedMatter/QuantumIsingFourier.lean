@@ -245,7 +245,7 @@ parity.
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (37)–(40), pp. 12–13)][mbeng2024quantumIsing].
 
-The source assumes an even number of sites. The odd-length boundary convention is derived here. 
+The source assumes an even number of sites. The odd-length boundary convention is derived here.
 For the zero-length definition, both parity choices give $1$, because real division by zero is
 defined to be zero. The physical boundary interpretation requires positive length. -/
 noncomputable def boundaryTwist (N : ℕ) (odd : Bool) : Circle :=
