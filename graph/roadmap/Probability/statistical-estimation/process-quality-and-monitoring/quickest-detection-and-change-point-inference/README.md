@@ -3,6 +3,7 @@
 Optimality of Shiryaev-Roberts detection, information lower bounds on detection delay, rates for least squares change-point estimators and extreme-value limits of maximal change-point statistics.
 
 - [Consistency of wild binary segmentation](consistency-of-wild-binary-segmentation.md)
+- [When can wild binary segmentation fail?](wild-binary-segmentation/README.md)
 - [Darling–Erdős limit for maximal change-point statistics](darling-erdos-limit-for-maximal-change-point-statistics.md)
 - [Strong Brownian approximation with a third moment](strong-brownian-approximation-third-moment.md)
 - [Darling–Erdős limit for absolute partial sums](darling-erdos-absolute-partial-sums.md)
