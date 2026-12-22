@@ -23,3 +23,7 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 - [Configuration domain of an event structure](event-structure-domain.md)
 - [Hairing of an event structure](event-structure-hairing.md)
 - [Treewidth of a graph](graph-treewidth.md)
+- [Lossy counter machines with simultaneous operations](simultaneous-op-lossy-counter-machine.md)
+- [The reversed run language of a lossy counter machine](lossy-counter-reversed-run-language.md)
+- [Counter consolidation preserves zero-start reachability finiteness](lossy-counter-consolidation-finiteness.md)
+- [Finite zero-start reachability makes the reversed run language regular](finite-lossy-reach-run-regularity.md)
