@@ -110,6 +110,9 @@
 - [List-recoverable code](is-list-recoverable.md)
 - [Natural agreement threshold](is-list-recoverable-iff-ceil.md)
 - [Zero-error list recovery](is-list-recoverable-zero-iff.md)
+- [Aaronson's theorem: quantum polynomial time with postselection equals PP ($\mathsf{PostBQP} = \mathsf{PP}$)](aaronson-postbqp-equals-pp.md)
+- [Aaronson–Arkhipov theorem: hardness of classically sampling linear-optical BosonSampling distributions](aaronson-arkhipov-boson-sampling.md)
+- [Bravyi–Gosset–König theorem: unconditional separation between constant-depth quantum and classical circuits](bravyi-gosset-konig-shallow-quantum-advantage.md)
 
 ## Related topics
 

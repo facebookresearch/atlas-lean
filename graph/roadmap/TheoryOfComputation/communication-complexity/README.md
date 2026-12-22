@@ -10,6 +10,7 @@ Yao's two-party model: deterministic protocols as trees, the rectangle lemma, fo
 - [Rank of fooling-set matrices over prime fields](fooling-set-rank/README.md)
 - [Multiparty number-on-forehead communication](multiparty-number-on-forehead-communication/README.md)
 - [One-way messages and information complexity](one-way-messages-and-information-complexity/README.md)
+- [Quantum communication complexity](quantum-communication-complexity/README.md)
 
 ## Related topics
 
