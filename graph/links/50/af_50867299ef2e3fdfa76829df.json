@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/cumulative-increments/integral-cumulative-increment.md"}], "id": "af_50867299ef2e3fdfa76829df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.Measure.integral_cumulative_increment"}}]}

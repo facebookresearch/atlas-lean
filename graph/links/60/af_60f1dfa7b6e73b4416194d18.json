@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/interval-circle-and-periodic-integrals/integrals-of-periodic-functions/tendsto-riemann-sum-pi-ico.md"}], "id": "af_60f1dfa7b6e73b4416194d18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UnitAddTorus.tendsto_riemannSum_pi_Ico"}}]}

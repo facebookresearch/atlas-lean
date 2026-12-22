@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/is-weighted-path-walk.md"}], "id": "af_81c210f656bac68507a21857", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BellmanFord.isWeightedPath_walk"}}]}

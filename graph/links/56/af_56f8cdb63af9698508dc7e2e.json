@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/corestriction/cor-cocycles.md"}], "id": "af_56f8cdb63af9698508dc7e2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "groupCohomology.Cores.corCocycles₂"}}]}

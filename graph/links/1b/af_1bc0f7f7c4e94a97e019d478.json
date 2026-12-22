@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-function-constructions/ram-model-for-several-independent-prf-keys/single-ppt.md"}], "id": "af_1bc0f7f7c4e94a97e019d478", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.SeveralIndependentKeys.SinglePPT"}}]}

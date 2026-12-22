@@ -19,8 +19,8 @@ Fix a maximum matching $M^\ast$ of $G$ and, for each realization of $H$, define 
 
 ## Proof depends on
 
-- [Proper edge coloring](../../../../../GraphTheory/graph-coloring/part-01/edge-coloring/is-proper-edge-coloring.md)
-- [Vizing's theorem](../../../../../GraphTheory/graph-coloring/part-01/edge-coloring/vizing.md)
+- [Proper edge coloring](../../../../../GraphTheory/graph-coloring/edge-colorings/edge-coloring/is-proper-edge-coloring.md)
+- [Vizing's theorem](../../../../../GraphTheory/graph-coloring/edge-colorings/edge-coloring/vizing.md)
 
 ## Sources
 

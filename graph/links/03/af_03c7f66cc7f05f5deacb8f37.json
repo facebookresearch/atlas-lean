@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/approval-based-committee-elections/is-greedy-avrun-greedy-av.md"}], "id": "af_03c7f66cc7f05f5deacb8f37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.isGreedyAVRun_greedyAV"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coface-precomposition/mapped-coface-complex-iso.md"}], "id": "af_be5b70212fd87e815dfef01a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.CosimplicialCup.mappedCofaceComplexIso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/beta-cmatch/bcm-exp-bound-tendsto-zero.md"}], "id": "af_d0dafde68015f0748cc70106", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.BetaCMatch.bcm_expBound_tendsto_zero"}}]}

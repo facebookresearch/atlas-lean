@@ -25,24 +25,28 @@ reductive group over a field $k$.
 
 ## Expansion
 
-A good expansion has definition pages for parabolic subgroups, Levi decompositions and standard
-parabolic subgroups, statement pages for the conjugacy of parabolic subgroups to standard ones, for the
-rational Bruhat decomposition and for the description of the parabolic subgroups of $\mathrm{GL}_n$, each
-citing the sources below with locators; it serves both the local and the global pages, so that they need
-not repeat it.
+Use the field-independent definitions of parabolic subgroups, Levi decompositions, and standard parabolic subgroups for both local and global applications. The remaining steps are:
 
-A good expansion also writes out these steps of its own proof:
-
-- the Tits system of Borel and Tits, built from a minimal parabolic subgroup and the normalizer of a maximal split torus, from which the classification of the standard parabolic subgroups, the conjugacy of parabolic subgroups to standard ones and the rational Bruhat decomposition follow.
+- Construct the rational Tits system: choose a minimal parabolic $P_0$ containing a maximal $k$-split torus $A_0$, verify the Tits-system axioms for $P_0(k)$ and $N_{\mathbf{G}}(A_0)(k)$ in $\mathbf{G}(k)$, and identify their intersection with $Z_{\mathbf{G}}(A_0)(k)$ and the Coxeter generators with the simple relative reflections. The abstract Tits-system result does not establish this construction.
+- Classify the standard parabolic $k$-subgroups by subsets of $\Delta_0$, with $P_0$ and $\mathbf{G}$ corresponding to the empty and full subsets. Prove that the unipotent radical of every parabolic $k$-subgroup is $k$-split, that every such subgroup admits a Levi decomposition over $k$, and that a standard parabolic has a unique Levi $k$-subgroup containing $A_0$.
+- Prove that every parabolic $k$-subgroup is $\mathbf{G}(k)$-conjugate to exactly one standard parabolic. Prove that every proper parabolic lies in a maximal proper one; $\mathbf{G}$ itself lies in no proper parabolic, and a torus has no proper parabolic.
+- Derive the rational Bruhat decomposition for two standard parabolics $P$ and $Q$: identify the Weyl groups of their standard Levi subgroups $M$ and $L$ inside $W$, and prove that lifts in $N_{\mathbf{G}}(A_0)(k)$ induce a bijection from $W_M\backslash W/W_L$ to $P(k)\backslash\mathbf{G}(k)/Q(k)$.
+- For $\mathrm{GL}_n$, prove the description by flag stabilizers, identify the standard parabolics as block upper triangular groups indexed by compositions of $n$ and the maximal proper ones as the two-block cases, and identify the relative Weyl group with $S_n$.
 
 ## Depends on
 
+
 - [Linear algebraic groups over local fields and their groups of rational points](../../RepresentationTheory/reductive-groups-over-local-fields/linear-algebraic-groups-over-local-fields.md), for linear algebraic groups, connected reductive groups, split tori and unipotent radicals
 - [Relative roots, root space decompositions and root subgroups of reductive groups](relative-root-systems-and-root-subgroups.md), for the relative root system of $(\mathbf{G}, A_0)$, its simple roots and the relative Weyl group
+- [Parabolic subgroups over a field](parabolic-k-subgroup.md)
+- [Levi decompositions of parabolic subgroups](parabolic-levi-decomposition.md)
+- [Standard parabolic subgroups](standard-parabolic-k-subgroup.md)
 
 ## Proof depends on
 
+
 - [Relative roots, root space decompositions and root subgroups of reductive groups](relative-root-systems-and-root-subgroups.md), for the conjugacy of minimal parabolic subgroups and of maximal split tori, on which the Tits system rests
+- [Tits systems (BN-pairs) and the Bruhat decomposition](../../Geometry/geometric-group-theory/cat-0-groups/coxeter-groups-and-buildings/tits-system-bn-pair-and-bruhat-decomposition.md)
 
 ## Sources
 

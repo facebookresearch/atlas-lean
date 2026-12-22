@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/structure-theorems-for-boolean-functions/majority-is-stablest.md"}], "id": "af_e4c21d963e29633fb75b0637", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.majority_is_stablest"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/variable-elimination-and-belief-propagation/drop-last.md"}], "id": "af_9a768ae537d4c6d5a9de15ba", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.TreeModel.dropLast"}}]}

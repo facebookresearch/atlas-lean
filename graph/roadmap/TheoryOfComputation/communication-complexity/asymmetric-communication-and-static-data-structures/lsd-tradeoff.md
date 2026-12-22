@@ -10,12 +10,12 @@ The deterministic version follows from the richness lemma (Miltersen et al.). Fo
 
 - [Lopsided set disjointness](lopsided-set-disjointness.md)
 - [Deterministic $[a, b]$-protocol](asymmetric-protocol.md)
-- [Randomized protocol](../randomized-communication-protocols/randomized-protocol.md)
+- [Randomized protocol](../randomized-and-distributional-communication/randomized-communication-protocols/randomized-protocol.md)
 
 ## Proof depends on
 
 - [Richness lemma](richness-lemma.md)
-- [Distributional communication complexity](../randomized-communication-protocols/dist-complexity.md)
+- [Distributional communication complexity](../randomized-and-distributional-communication/randomized-communication-protocols/dist-complexity.md)
 
 ## Sources
 

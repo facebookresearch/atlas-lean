@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/triangle-geometry/shape-parameters-of-triangles/the-equilateral-example/norm-equilateral-shape-sub-one.md"}], "id": "af_64a746beca443ae9d75af1e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complex.norm_equilateralShape_sub_one"}}]}

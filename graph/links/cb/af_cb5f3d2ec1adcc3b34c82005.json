@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/hard-core-predicates-and-stretch/is-heavy.md"}], "id": "af_cb5f3d2ec1adcc3b34c82005", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GoldreichLevinOracleListDecodingWanted.isHeavy"}}]}

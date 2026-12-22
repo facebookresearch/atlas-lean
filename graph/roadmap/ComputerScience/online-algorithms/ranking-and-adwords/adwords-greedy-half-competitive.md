@@ -8,7 +8,16 @@ Fix an offline assignment and charge its loss bidder by bidder. If the offline a
 
 ## Depends on
 
-- [The AdWords (online budgeted allocation) problem and its LP relaxation](adwords-problem-and-lp.md)
+- [AdWords instance data](adwords-problem-and-lp.md)
+- [AdWords spending conventions](spend-mode.md)
+- [State of a finite AdWords run](ledger.md)
+- [Settle one query](step.md)
+- [Run a deterministic AdWords policy](run.md)
+
+## Proof depends on
+
+- [Feasible fractions in the AdWords primal LP](lp-relaxation/primal-feasible.md)
+- [Primal AdWords objective](lp-relaxation/primal-objective.md)
 
 ## Sources
 

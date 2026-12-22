@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/erdos-problem1090/conjecture-holds.md"}], "id": "af_bed87c8fc31778c758f7b88f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.ErdosProblem1090Wanted.conjecture_holds"}}]}
