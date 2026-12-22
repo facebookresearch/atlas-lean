@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/cyclic-head-fixing/rotation-power-apply.md"}], "id": "af_63c046707bdc1037c65b3a36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.rotationPower_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/loan-amortization/loan-balance.md"}], "id": "af_e1188b888b2812b5f0fd94dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.loanBalance"}}]}

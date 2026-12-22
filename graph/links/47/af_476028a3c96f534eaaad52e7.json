@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/shuffle/not-mem-block-image.md"}], "id": "af_476028a3c96f534eaaad52e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.FiniteBijection.notMem_blockImage"}}]}

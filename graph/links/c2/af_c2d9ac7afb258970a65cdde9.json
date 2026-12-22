@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fenwick-tree/prefix-sum-eq-sum-prefix-visits.md"}], "id": "af_c2d9ac7afb258970a65cdde9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FenwickTree.prefixSum_eq_sum_prefixVisits"}}]}

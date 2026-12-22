@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/revelation-principle/is-ex-ante-incentive-compatible.md"}], "id": "af_513ffccd6c41cda679236fa1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.IsExAnteIncentiveCompatible"}}]}

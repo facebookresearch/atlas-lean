@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/fake-elliptic-curves/qmformal-module/is-formal-module-via.md"}], "id": "af_492d2105998ce0f7a4c28f52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CerednikDrinfeld.QM.FakeEllipticCurve.IsFormalModuleVia"}}]}

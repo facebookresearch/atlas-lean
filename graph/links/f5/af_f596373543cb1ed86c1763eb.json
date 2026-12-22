@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/balanced-tensor-right/tensor-transformation.md"}], "id": "af_f596373543cb1ed86c1763eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.BalancedTensorRight.tensorTransformation"}}]}

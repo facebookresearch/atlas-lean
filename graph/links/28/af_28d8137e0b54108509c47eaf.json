@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/discrete-fiber/fiber-to-costructured-arrow-of-is-discre.md"}], "id": "af_28d8137e0b54108509c47eaf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.fiberToCostructuredArrowOfIsDiscrete"}}]}

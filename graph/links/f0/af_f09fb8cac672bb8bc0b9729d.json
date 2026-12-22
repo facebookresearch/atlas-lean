@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/golden-rule-of-capital-accumulation/golden-consumption-break-even.md"}], "id": "af_f09fb8cac672bb8bc0b9729d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.SolowGoldenRule.goldenConsumption_breakEven"}}]}

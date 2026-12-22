@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/quotient-hom-colimit/colimit-iota-comp-gamma-iso-inv.md"}], "id": "af_1f0408a695fe162f2e7944e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Torsion.colimit_iota_comp_gammaIso_inv"}}]}

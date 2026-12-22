@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/chain-graded-pairing/right-factor-of-chain-map.md"}], "id": "af_060f9c41c12e413005c50e95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.ChainGradedPairing.right_factor_of_chainMap"}}]}

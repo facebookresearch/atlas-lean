@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/bloom-filter/may-contain-insert-mono.md"}], "id": "af_4a2336b74b4d9d93ad92c945", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BloomFilter.mayContain_insert_mono"}}]}

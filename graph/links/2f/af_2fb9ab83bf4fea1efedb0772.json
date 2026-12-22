@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/continuous-semicircle-pdfreal.md"}], "id": "af_2fb9ab83bf4fea1efedb0772", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.continuous_semicirclePDFReal"}}]}

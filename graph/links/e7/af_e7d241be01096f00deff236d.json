@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/random-reshuffling/order-prefix.md"}], "id": "af_e7d241be01096f00deff236d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RandomReshuffling.orderPrefix"}}]}

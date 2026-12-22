@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/box-crossing-property-for-positively-associated/crossings-of-kn-n-rectangles-by-induction-on-k/rai-cross-pos.md"}], "id": "af_f5ba0785d1f2e841c1d97b02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Universality.rai_cross_pos"}}]}

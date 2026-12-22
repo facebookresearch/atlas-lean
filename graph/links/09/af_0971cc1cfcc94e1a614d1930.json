@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/mem-ground-reduct-iff.md"}], "id": "af_0971cc1cfcc94e1a614d1930", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.mem_groundReduct_iff"}}]}

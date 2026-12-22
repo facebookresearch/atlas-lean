@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum-tendsto-zero.md"}], "id": "af_9ddba0dae65ba9ce2f9f169a", "object": [{"location": {"declaration": "MathlibExt.Analysis.Series.RiemannRearrangementWanted.orderedHasSum_tendsto_zero"}}]}

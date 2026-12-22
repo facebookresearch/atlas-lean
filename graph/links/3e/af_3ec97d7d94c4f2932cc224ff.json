@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/symmetric-encryption-security-notions/to-ssadversary-2.md"}], "id": "af_3ec97d7d94c4f2932cc224ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.SymmetricKey.NestedEncryption.NestedAdversary.toSSAdversary"}}]}

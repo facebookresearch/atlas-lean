@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/sync-buchi-imp-async-buchi.md"}], "id": "af_1c6b85792865610ae29c5071", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.ParikhOmega.syncBuchi_imp_asyncBuchi"}}]}

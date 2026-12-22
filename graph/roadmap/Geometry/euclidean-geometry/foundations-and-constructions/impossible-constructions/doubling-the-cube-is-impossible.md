@@ -21,7 +21,7 @@ The minimal polynomial of $\alpha$ over $\mathbb Q$ is $X^3-2$, irreducible by E
 ## Proof depends on
 
 - [Coordinates of constructible points](../straightedge-and-compass-constructions/coordinates-of-constructible-points.md).
-- [Algebraicity and degree of a constructible real number](../../../../FieldTheory/galois-theory/gauss-wantzel-theorem-on-constructible-polygons/constructible-degree-pow-two.md).
+- [Algebraicity and degree of a constructible real number](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/gauss-wantzel-theorem-on-constructible-polygons/constructible-degree-pow-two.md).
 
 ## Sources
 
