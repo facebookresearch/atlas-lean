@@ -51,7 +51,7 @@ private theorem upper_bound (m : ℤ) {n : ℕ} (hn : 1 < n)
     have hp := Nat.prime_of_mem_primeFactors hpn
     have hs : s ≤ longestAPLengthWithDiff m n d :=
       le_csSup ⟨n, fun _ ⟨_, ht⟩ => apLength_le hd ht⟩ ⟨b, hmem⟩
-    have hprime := longestAPLengthWithDiff_le_prime_sub_one m hn hd hp
+    have hprime := longestAPLengthWithDiff_le_prime_sub_one m hp
       (Nat.dvd_of_mem_primeFactors hpn) (fun hdiv => hpd (hp.mem_primeFactors hdiv hd.ne'))
     have hmax : p ≤ n.primeFactors.sup id := Finset.le_sup (f := id) hpn
     omega

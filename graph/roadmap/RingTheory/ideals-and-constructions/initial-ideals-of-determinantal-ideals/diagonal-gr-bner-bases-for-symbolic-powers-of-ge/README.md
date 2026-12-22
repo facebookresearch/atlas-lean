@@ -16,6 +16,8 @@ For a matrix of independent variables, a diagonal term order makes the main diag
 - [Gröbner basis](../../gr-bner-bases/is-groebner-basis.md)
 - [Initial ideals of 2-minors of row-graded linear matrices are square-free](../conca-squarefree-initial-ideal-holds.md)
 - [The symbolic power of a prime ideal](https://github.com/facebookresearch/atlas-lean/blob/6ad3f10ab014f0e1a3640e1126c5a621a31529c8/graph/roadmap/RingTheory/commutative-rings/products-and-powers-of-ideals/symbolic-powers-of-prime-ideals/symbolic-power.md)
+- [Dominance order on bitableau shapes](dominance-order-on-bitableau-shapes.md)
+- [Determinantal weights characterize shape dominance](determinantal-weights-characterize-shape-dominance.md)
 
 ## Sources
 

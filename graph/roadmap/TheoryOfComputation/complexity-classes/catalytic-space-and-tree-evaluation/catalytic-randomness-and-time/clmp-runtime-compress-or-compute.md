@@ -11,7 +11,8 @@ Because $M$'s own configuration graph $G_x$ can have non-reachable predecessor b
 
 ## Depends on
 
-- [Polynomial-time catalytic logspace CLP and zero-error polynomial-time catalytic logspace CZPLP](polynomial-time-catalytic-logspace-classes.md)
+- [Deterministic catalytic space (CSPACE)](cspace.md)
+- [Catalytic logspace (CL)](cl.md)
 - [Configuration graph of a space-bounded machine](../../space-and-time-complexity/configuration-graph-of-a-space-bounded-machine.md)
 
 ## Sources

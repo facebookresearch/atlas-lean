@@ -92,6 +92,9 @@ Nonatomic routing games: infinitely many users each control a negligible amount 
 - [Equilibria, Pigouvian taxation and tipping in interdependent security games](equilibria-pigouvian-taxation-tipping.md)
 - [Socially optimal effort profile](is-social-optimum.md)
 - [Exponential reliability](exp-reliability.md)
+- [Affine Road Augmentation](affine-road-augmentation/README.md)
+- [Scaled Latency Efficiency](scaled-latency-efficiency/README.md)
+- [Light traffic makes every equilibrium efficient for delays of a common degree](exists-light-traffic-efficiency.md)
 
 ## Related topics
 

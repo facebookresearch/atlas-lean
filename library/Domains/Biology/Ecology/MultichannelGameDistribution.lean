@@ -169,10 +169,6 @@ private theorem sum_snoc {M : Type*} [AddCommMonoid M] (t : ℕ)
   rw [← (Fin.snocEquiv fun _ => Fin m → Fin 4).sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
   rfl
 
-theorem stepProb_nonneg (t : ℕ) (h : Fin t → Fin m → Fin 4) (ω : Fin m → Fin 4) :
-    0 ≤ stepProb σ τ t h ω :=
-  mul_nonneg (σ.play_nonneg _ _ _) (τ.play_nonneg _ _ _)
-
 theorem sum_stepProb (t : ℕ) (h : Fin t → Fin m → Fin 4) : ∑ ω, stepProb σ τ t h ω = 1 := by
   simp only [stepProb]
   rw [sum_outcome (fun a a' => σ.play t h a * τ.play t (swapHist h) a')]
@@ -186,7 +182,8 @@ theorem histProb_snoc (t : ℕ) (h : Fin t → Fin m → Fin 4) (ω : Fin m → 
 
 theorem histProb_nonneg : ∀ (t : ℕ) (h : Fin t → Fin m → Fin 4), 0 ≤ histProb σ τ t h
   | 0, _ => zero_le_one
-  | t + 1, _ => mul_nonneg (histProb_nonneg t _) (stepProb_nonneg σ τ t _ _)
+  | t + 1, _ => mul_nonneg (histProb_nonneg t _)
+      (mul_nonneg (σ.play_nonneg _ _ _) (τ.play_nonneg _ _ _))
 
 theorem sum_histProb : ∀ t : ℕ, ∑ h : Fin t → Fin m → Fin 4, histProb σ τ t h = 1
   | 0 => by simp [histProb_zero]
@@ -196,7 +193,9 @@ theorem sum_histProb : ∀ t : ℕ, ∑ h : Fin t → Fin m → Fin 4, histProb 
     exact sum_histProb t
 
 theorem outcomeDist_nonneg (t : ℕ) (ω : Fin m → Fin 4) : 0 ≤ outcomeDist σ τ t ω :=
-  Finset.sum_nonneg fun h _ => mul_nonneg (histProb_nonneg σ τ t h) (stepProb_nonneg σ τ t h ω)
+  Finset.sum_nonneg fun h _ =>
+    mul_nonneg (histProb_nonneg σ τ t h)
+      (mul_nonneg (σ.play_nonneg _ _ _) (τ.play_nonneg _ _ _))
 
 theorem sum_outcomeDist (t : ℕ) : ∑ ω, outcomeDist σ τ t ω = 1 := by
   unfold outcomeDist

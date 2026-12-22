@@ -18,7 +18,7 @@ namespace MetaMathlibExt.exists_trithoff_row_difference_eq
 example : ∃ k : ℕ, (tribonacciValue (List.replicate (k + 1) 0) : ℤ) -
     tribonacciValue (List.replicate k 0) = 0 := by
   simpa [show tribonacciValue [0] = 0 by decide] using
-    exists_trithoff_row_difference_eq [] 0 (by simp [IsTribonacciRepr])
+    exists_trithoff_row_difference_eq []
 
 -- Multiplying the word 11 by 11 produces 121, including a digit larger than one.
 example : tribonacciValue [1, 2, 1] = 9 ∧ ¬ IsTribonacciRepr [1, 2, 1] 9 := by
@@ -27,6 +27,6 @@ example : tribonacciValue [1, 2, 1] = 9 ∧ ¬ IsTribonacciRepr [1, 2, 1] 9 := b
 
 example : ∃ k : ℕ, (tribonacciValue (List.replicate (k + 1) 0 ++ [1, 1]) : ℤ) -
     tribonacciValue (List.replicate k 0 ++ [1, 1]) = 9 :=
-  exists_trithoff_row_difference_eq [1, 1] 3 (by unfold IsTribonacciRepr; decide)
+  exists_trithoff_row_difference_eq [1, 1]
 
 end MetaMathlibExt.exists_trithoff_row_difference_eq

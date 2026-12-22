@@ -70,7 +70,7 @@ $\varepsilon\to0^+$ and $N\to\infty$.
 
 Source: proved here. The kernel carries no normalizing constant, and the cutoffs are on the
 integration variable $y$. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0,
-Exercise 24.9, p. 367. -/
+Exercise 24.9, p. 367 (not read; unverified). -/
 theorem exists_tendsto_integral_riesz {f : E → ℝ} (hf : ContDiff ℝ 1 f)
     (hsupp : HasCompactSupport f) (v x : E) :
     ∃ L : ℝ, Tendsto (fun p : ℝ × ℝ ↦ ∫ y in {y : E | p.1 < ‖y‖ ∧ ‖y‖ < p.2},

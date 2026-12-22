@@ -148,17 +148,16 @@ private lemma weightedSum_split (n : ℕ) :
 end two_pow_mul_fineNumber_eq_whittGeneralizedCatalan
 
 open two_pow_mul_fineNumber_eq_whittGeneralizedCatalan in
--- The split also applies to the row at index zero.
-set_option linter.unusedVariables false in
-/-- **Fine numbers from Whitt's generalized Catalan numbers.** For every natural number $n \ge 1$,
+/-- **Fine numbers from Whitt's generalized Catalan numbers.** For every natural number $n$,
 the Fine number $F(n)$, indexed so that $F(0) = 1$ and $F(1) = 0$, and Whitt's generalized Catalan
 number $C(2, n+1)$ at $\alpha = 2$ satisfy
 
 $$2^{n+2} F(n) = C(2, n+1) + 3(-1)^n.$$
 
 Source: Sabar Taoufik, *A New Triangle of Numbers: Properties and Observations*, INTEGERS 26
-(2026), Article A27, Corollary 4 (`integers-2026-A27-cor-4`). -/
-public theorem two_pow_mul_fineNumber_eq_whittGeneralizedCatalan (n : ℕ) (hn : 1 ≤ n) :
+(2026), Article A27, Corollary 4 (`integers-2026-A27-cor-4`).
+The source assumes $n \ge 1$; the case $n = 0$ is derived here. -/
+public theorem two_pow_mul_fineNumber_eq_whittGeneralizedCatalan (n : ℕ) :
     2 ^ (n + 2) * fineNumber n = whittGeneralizedCatalan 2 (n + 1) + 3 * (-1) ^ n := by
   have h := (weightedSum_split n).symm.trans (sum_chooseDiff (2 * n + 1))
   rw [pow_succ (-1 : ℚ), pow_mul, neg_one_sq, one_pow, one_mul] at h

@@ -436,8 +436,7 @@ end constantTerm_tilde_pow_mul_modEq_laurentCartier
 
 open constantTerm_tilde_pow_mul_modEq_laurentCartier
 
-set_option linter.unusedVariables false in
-/-- **Passing from $P$ to $\tilde P$ modulo $p^a$.** Let $p$ be a prime, let $a \ge 1$ and $\ell$
+/-- **Passing from $P$ to $\tilde P$ modulo $p^a$.** Let $p$ be a prime, let $a$ and $\ell$
 be natural numbers, and let $P$ and $\tilde P$ be Laurent polynomials in $r$ variables with
 integer coefficients such that $P^{p^{a-1}} \equiv \tilde P(x^{p^\ell}) \pmod{p^a}$
 coefficientwise, where $\tilde P(x^q)$ is obtained from $\tilde P$ by replacing each monomial
@@ -448,13 +447,16 @@ with integer coefficients and all natural numbers $n$ and $k$,
 $\operatorname{ct}[P^{p^{a-1} n + k} Q] \equiv
 \operatorname{ct}[\tilde P^n \Lambda_{p^\ell}(P^k Q)] \pmod{p^a}$.
 
-The statement holds for every natural number $k$; the paper restricts to $k < p^{a-1}$.
+For $a = 0$ the exponent $a - 1$ uses truncated natural-number subtraction and is read as $0$;
+both congruences are then modulo $1$ and hold trivially. The statement holds for every natural
+number $k$; the paper restricts to $k < p^{a-1}$.
 
 Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
 Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Proposition 23 (`jis-2026-26.4.2-prop-23`). -/
+Proposition 23 (`jis-2026-26.4.2-prop-23`). The source states the proposition for $a \ge 1$;
+the case $a = 0$ is derived here. -/
 public theorem constantTerm_pow_mul_modEq_tilde {r p a ℓ : ℕ} (hp : p.Prime)
-    (ha : 0 < a) (P Pt : AddMonoidAlgebra ℤ (Fin r → ℤ))
+    (P Pt : AddMonoidAlgebra ℤ (Fin r → ℤ))
     (hPt : ∀ j, (P ^ (p ^ (a - 1))).coeff j ≡
       (AddMonoidAlgebra.mapDomain (fun j => p ^ ℓ • j) Pt).coeff j [ZMOD (p : ℤ) ^ a])
     (Q : AddMonoidAlgebra ℤ (Fin r → ℤ)) (n k : ℕ) :
@@ -550,7 +552,7 @@ public theorem exists_constantTerm_pow_dvd_iff_tilde {r p a ℓ : ℕ} (hp : p.P
     apply (constantTerm_pow_prime_pow_modEq hp (a - 1) (P ^ n)).symm.trans
     apply Int.ModEq.of_dvd (dvd_pow_self (p : ℤ) ha.ne')
     simpa only [pow_zero, add_zero, mul_one, cartier_one (pow_ne_zero ℓ hp.ne_zero),
-      ← pow_mul, Nat.mul_comm n] using constantTerm_pow_mul_modEq_tilde hp ha P Pt hPt 1 n 0
+      ← pow_mul, Nat.mul_comm n] using constantTerm_pow_mul_modEq_tilde hp P Pt hPt 1 n 0
   exact ⟨exists_congr fun n => (same n).dvd_iff, fun n => (same n).dvd_iff.mp⟩
 
 /-- **Divisibility of constant terms of powers is decided on a bounded prefix.** Let $p$ be a

@@ -17,10 +17,11 @@ The inner $I^{q'}$ on the right is an ordinary power, whereas the outer brackets
 - [The least ideal defining a Frobenius root](least-root.md)
 - [Frobenius roots preserve inclusion and sums](inclusion-and-sums.md)
 - [Generators and iteration of Frobenius powers](generators-and-iteration.md)
+- [Comparison between a bracket power and its Frobenius root](bracket-root-comparison.md)
 
 ## Expansion
 
-The cited proof uses the comparison between a bracket power and its root in Lemma 2.4(4), followed by the inclusion of a bracket power in the ordinary power of the same exponent.
+- Find a source for: $J^{[q']}\subseteq J^{q'}$ for every ideal $J$ of $R$ and every $q'=p^{e'}$.
 
 ## Related results
 

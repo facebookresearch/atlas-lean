@@ -31,4 +31,4 @@ If $A^*w=Aw$ for every $C^2(I;\mathbb C)$ test with the endpoint conditions, its
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=15), §10.3, (10.25) and the self-adjoint case immediately below, printed p. 258 (not read; unverified); Definition 10.11 and Proposition 10.12, pp. 254–255, for continuity and the solution formula (not read; unverified); §10.1, Proposition 10.7, pp. 248–249, for the inverse-adjoint identity used on p. 258 (not read; unverified).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 10, §10.3, (10.25) and the self-adjoint case immediately below, printed p. 258 (not read; unverified); Definition 10.11 and Proposition 10.12, pp. 254–255, for continuity and the solution formula (not read; unverified); §10.1, Proposition 10.7, pp. 248–249, for the inverse-adjoint identity used on p. 258 (not read; unverified).

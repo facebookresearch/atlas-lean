@@ -259,10 +259,6 @@ theorem nonemptyB_iff (A : FinRA S Q r) (c : Config Q ℕ r) :
   · rintro ⟨w, y, hw, hacc⟩
     exact ⟨y, A.configSystem_reaches_iff.mpr ⟨w, hw⟩, hacc⟩
 
-theorem nonemptyB_smul (A : FinRA S Q r) (π : Equiv.Perm ℕ) (c : Config Q ℕ r) :
-    A.nonemptyB (π • c) = A.nonemptyB c := by
-  rw [Bool.eq_iff_iff, nonemptyB_iff, nonemptyB_iff, configLang_smul_nonempty_iff]
-
 end FinRA
 
 end Cslib.Automata.Register.UniversalDecision
