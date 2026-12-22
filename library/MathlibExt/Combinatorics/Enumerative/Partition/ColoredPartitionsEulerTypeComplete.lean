@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Data.Fintype.BigOperators
+import MathlibExt.Combinatorics.Enumerative.Partition.ConstantBlocks
 
 /-!
 # Colored partitions and Euler-type identities
@@ -28,10 +29,10 @@ open Multiset
 
 /-! ### Part 1: Constant-block partitions and double compositions -/
 
-namespace ncard_constantBlockPartitions_eq_doubleCompositions
+open MetaMathlibExt.ConstantBlocks (IsConstant card_join_gather gather gather_constant group
+  mem_gather mem_group replicate_eq_iff support_gather)
 
-private def IsConstant (b : Multiset ℕ) : Prop :=
-  ∃ x c : ℕ, 0 < c ∧ b = replicate c x
+namespace ncard_constantBlockPartitions_eq_doubleCompositions
 
 private def blockPartitions (n : ℕ) : Set (Multiset (Multiset ℕ)) :=
   {P | (∀ b ∈ P, IsConstant b) ∧ P.join.card = n ∧
@@ -39,32 +40,6 @@ private def blockPartitions (n : ℕ) : Set (Multiset (Multiset ℕ)) :=
 
 private abbrev DoubleComposition (n : ℕ) :=
   Σ c : Composition n, (i : Fin c.length) → Nat.Partition (c.blocksFun i)
-
-private lemma replicate_eq_iff {m l x y : ℕ} (hm : 0 < m) :
-    replicate m x = replicate l y ↔ m = l ∧ x = y := by
-  constructor
-  · intro h
-    have hx : x ∈ replicate l y := h ▸ mem_replicate.mpr ⟨hm.ne', rfl⟩
-    exact ⟨by simpa only [card_replicate] using congrArg Multiset.card h, eq_of_mem_replicate hx⟩
-  · rintro ⟨rfl, rfl⟩
-    rfl
-
--- Read the sizes of the blocks whose common value is `x`.
-private def group (P : Multiset (Multiset ℕ)) (x : ℕ) : Multiset ℕ :=
-  (P.filter (x ∈ ·)).map card
-
-private lemma mem_group {P : Multiset (Multiset ℕ)} {x m : ℕ}
-    (hP : ∀ b ∈ P, IsConstant b) : m ∈ group P x ↔ 0 < m ∧ replicate m x ∈ P := by
-  constructor
-  · intro hm
-    obtain ⟨b, hb, rfl⟩ := mem_map.mp hm
-    obtain ⟨hb, hx⟩ := mem_filter.mp hb
-    obtain ⟨y, l, hl, rfl⟩ := hP b hb
-    obtain rfl := eq_of_mem_replicate hx
-    simpa only [card_replicate] using And.intro hl hb
-  · rintro ⟨hm, hb⟩
-    exact mem_map.mpr ⟨_, mem_filter.mpr ⟨hb, mem_replicate.mpr ⟨hm.ne', rfl⟩⟩,
-      card_replicate _ _⟩
 
 private lemma count_group {P : Multiset (Multiset ℕ)} {x m : ℕ}
     (hP : ∀ b ∈ P, IsConstant b) (hm : 0 < m) :
@@ -82,43 +57,6 @@ private lemma count_group {P : Multiset (Multiset ℕ)} {x m : ℕ}
     · rintro rfl
       exact ⟨(card_replicate m x).symm, mem_replicate.mpr ⟨hm.ne', rfl⟩⟩
   rw [hfilter, ← count_eq_card_filter_eq]
-
--- At position `i`, rebuild each block using the common value `i + 1`.
-private def gather {k : ℕ} (sizes : Fin k → Multiset ℕ) : Multiset (Multiset ℕ) :=
-  (↑(List.finRange k) : Multiset (Fin k)).bind fun i =>
-    (sizes i).map fun m => replicate m (i.val + 1)
-
-private lemma mem_gather {k : ℕ} {sizes : Fin k → Multiset ℕ} {b : Multiset ℕ} :
-    b ∈ gather sizes ↔ ∃ i, ∃ m ∈ sizes i, replicate m (i.val + 1) = b := by
-  simp [gather]
-
-private lemma gather_constant {k : ℕ} {sizes : Fin k → Multiset ℕ}
-    (hpos : ∀ i m, m ∈ sizes i → 0 < m) : ∀ b ∈ gather sizes, IsConstant b := by
-  intro b hb
-  obtain ⟨i, m, hm, rfl⟩ := mem_gather.mp hb
-  exact ⟨_, _, hpos i m hm, rfl⟩
-
-private lemma card_join_gather {k : ℕ} (sizes : Fin k → Multiset ℕ) :
-    (gather sizes).join.card = (List.ofFn fun i => (sizes i).sum).sum := by
-  simp only [gather, card_join, map_bind, sum_bind, map_map, Function.comp_apply,
-    card_replicate, map_id', map_coe, sum_coe, List.ofFn_eq_map]
-
-private lemma support_gather {k : ℕ} {sizes : Fin k → Multiset ℕ}
-    (hpos : ∀ i m, m ∈ sizes i → 0 < m) (hne : ∀ i, sizes i ≠ 0) :
-    (gather sizes).join.toFinset = Finset.Icc 1 k := by
-  ext x
-  rw [mem_toFinset, mem_join, Finset.mem_Icc]
-  constructor
-  · rintro ⟨b, hb, hx⟩
-    obtain ⟨i, m, _, rfl⟩ := mem_gather.mp hb
-    obtain rfl := eq_of_mem_replicate hx
-    have := i.isLt
-    omega
-  · intro hx
-    let i : Fin k := ⟨x - 1, by omega⟩
-    have hi : i.val + 1 = x := by dsimp [i]; omega
-    obtain ⟨m, hm⟩ := Multiset.exists_mem_of_ne_zero (hne i)
-    exact ⟨_, mem_gather.mpr ⟨i, m, hm, rfl⟩, mem_replicate.mpr ⟨(hpos i m hm).ne', hi.symm⟩⟩
 
 private lemma count_gather {k : ℕ} {sizes : Fin k → Multiset ℕ}
     (hpos : ∀ i m, m ∈ sizes i → 0 < m) (i : Fin k) (m : ℕ) :
