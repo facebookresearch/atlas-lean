@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/continued-fractions-expansions/part-01/continued-fractions-of-laurent-series/laurent-mobius-inv-den-ne-zero.md"}], "id": "af_ee39b5b9d9adf98588543138", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.laurentMobius_invDen_ne_zero"}}]}

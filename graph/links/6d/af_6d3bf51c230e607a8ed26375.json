@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/harmonic-numbers/2-adic-valuations-of-harmonic-number-differences/harmonic-strict-mono.md"}], "id": "af_6d3bf51c230e607a8ed26375", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.harmonic_strictMono"}}]}

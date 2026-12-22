@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/consolidate-sorted.md"}], "id": "af_d83c48052bb058988ff61891", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciForest.consolidate_sorted"}}]}

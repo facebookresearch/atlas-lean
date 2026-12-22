@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/optimal-selection-indices/smith-hazel-index/gain-eq-pearson-ratio.md"}], "id": "af_b8e29ccd2675ba123748d32b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SmithHazel.gain_eq_pearsonRatio"}}]}

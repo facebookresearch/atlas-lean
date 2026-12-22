@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/horton-pruning-and-branch-counts/leaf-count.md"}], "id": "af_6bc6d233b6dc6701439f7f7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Horton.leafCount"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/fundamental-group/change-base-equiv.md"}], "id": "af_3363af34d725b093917757b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ActionFundamentalGroup.changeBaseEquiv"}}]}

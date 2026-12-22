@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/cyclic-polytopes/dim-cyclic-simplex.md"}], "id": "af_41e5a2dc0c6093270169fff5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.dim_cyclicSimplex"}}]}

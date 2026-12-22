@@ -18,7 +18,11 @@ For each $\mathfrak{s} \in \mathfrak{B}(G)$, let $\mathcal{M}(G)_{\mathfrak{s}}$
 
 ## Expansion
 
-Break this frontier theorem into: (1) definition of the complex torus $\Psi(M)$ of unramified characters of a Levi subgroup $M$ and the affine variety $\Omega_{\mathfrak{s}}$ of inertial cuspidal supports; (2) projectivity and finite generation of the compactly induced / parabolically induced Bernstein progenerator $\Pi_{\mathfrak{s}}$ in $\mathcal{M}(G)_{\mathfrak{s}}$; (3) Bernstein's second adjointness theorem (relating parabolic induction along $P$ to the opposite Jacquet functor $\bar{r}_{M,G}$); (4) orthogonality of distinct inertial blocks and proof of the splitting $\mathcal{M}(G) = \prod_{\mathfrak{s}} \mathcal{M}(G)_{\mathfrak{s}}$; and (5) identification of $\mathfrak{Z}(G)_{\mathfrak{s}}$ with $\mathbb{C}[\Omega_{\mathfrak{s}}]$ via essentially invariant distributions on $G$.
+1. Define the complex algebraic torus $\Psi(M)$ of unramified characters of a Levi subgroup $M$ and construct the affine variety $\Omega_{\mathfrak{s}}$ of cuspidal supports in an inertial class.
+2. Construct the compactly induced Levi input to the Bernstein progenerator $\Pi_{\mathfrak{s}}$ and prove its finite generation. The linked induction lemma transfers finite generation to $\Pi_{\mathfrak{s}}$ under second adjointness. Prove that the induced object belongs to $\mathcal{M}(G)_{\mathfrak{s}}$ and is a projective generator there.
+3. Prove Bernstein’s second adjointness in the full setting of the theorem: normalized parabolic induction along $P$ is left adjoint to the normalized Jacquet functor for the opposite parabolic with the same Levi factor.
+4. Prove orthogonality of distinct inertial blocks and the canonical splitting of every smooth representation, yielding the product decomposition into indecomposable blocks.
+5. Use essentially invariant distributions on $G$ to identify the center $\mathfrak{Z}(G)_{\mathfrak{s}}$ of each block with $\mathbb C[\Omega_{\mathfrak{s}}]$.
 
 ## Depends on
 
@@ -29,10 +33,12 @@ Break this frontier theorem into: (1) definition of the complex torus $\Psi(M)$ 
 
 ## Proof depends on
 
+
 - [Uniqueness of cuspidal support](../representations-of-p-adic-reductive-groups/uniqueness-of-cuspidal-support.md), for the cuspidal support partition of irreducible objects
 - [Cuspidal representations and Jacquet's embedding theorem](../representations-of-p-adic-reductive-groups/cuspidal-representations-and-jacquet-embedding.md), for projective/injective properties of compactly supported matrix coefficients of supercuspidals
 - [Parabolic induction and Jacquet functors](../representations-of-p-adic-reductive-groups/parabolic-induction-and-jacquet-functors.md), for adjointness between parabolic induction and Jacquet functors
 - [Hecke-algebra corners of smooth representations and independence of their characters](../representations-of-p-adic-reductive-groups/hecke-algebra-corners-and-character-independence.md), for realizing $\mathfrak{Z}(G)$ as essentially invariant distributions acting on Hecke corners
+- [Parabolic induction preserves finite generation under second adjointness](finite-generation-of-parabolic-induction.md)
 
 ## Sources
 

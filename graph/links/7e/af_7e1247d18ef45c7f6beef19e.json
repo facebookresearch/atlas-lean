@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/difference-equations-in-sequences/right-shift-action-const.md"}], "id": "af_7e1247d18ef45c7f6beef19e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MonoidSequences.rightShiftAction_const"}}]}

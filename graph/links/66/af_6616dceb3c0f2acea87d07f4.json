@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/shiryaev-posterior.md"}], "id": "af_6616dceb3c0f2acea87d07f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.shiryaevPosterior"}}]}

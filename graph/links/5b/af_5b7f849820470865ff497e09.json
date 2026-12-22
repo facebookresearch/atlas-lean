@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/clocked-universal-turing-machine/find-entry.md"}], "id": "af_5b7f849820470865ff497e09", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Clocked.findEntry"}}]}

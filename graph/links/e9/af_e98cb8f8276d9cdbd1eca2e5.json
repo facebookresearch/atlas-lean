@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/naive-string-matching/naive-matches-of-length-lt.md"}], "id": "af_e98cb8f8276d9cdbd1eca2e5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.naiveMatches_of_length_lt"}}]}

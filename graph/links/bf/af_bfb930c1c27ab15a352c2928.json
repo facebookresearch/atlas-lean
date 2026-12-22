@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/online-convex-optimization-algorithms/diagonal-adagrad-box-regret.md"}], "id": "af_bfb930c1c27ab15a352c2928", "object": [{"location": {"declaration": "Cslib.MachineLearning.AdaGrad.diagonalAdaGrad_regret_le"}}]}

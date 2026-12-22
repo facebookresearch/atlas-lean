@@ -30,15 +30,15 @@ yields $|e(S, S) - \alpha^2 D N| \le \lambda D N \alpha (1 - \alpha)$.
 
 ## Depends on
 
-- [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
+- [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
 
 ## Proof depends on
 
-- [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
+- [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
 
 ## Background
 
-- [Expander mixing lemma](../../../GraphTheory/graph-families-and-operations/expander-graphs/expander-mixing-lemma.md): Two-set generalization bounding $e(S, T)$ for arbitrary subsets $S, T \subseteq V$.
+- [Expander mixing lemma](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/expander-mixing-lemma.md): Two-set generalization bounding $e(S, T)$ for arbitrary subsets $S, T \subseteq V$.
 
 ## Sources
 

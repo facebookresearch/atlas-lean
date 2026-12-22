@@ -10,7 +10,7 @@ Statement prerequisites:
 
 - [One iteration of the simple work-list algorithm](step.md)
 - [Monotone frameworks and the work-list algorithm](monotone-frameworks-and-the-worklist-algorithm.md)
-- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 
 ## Sources
 

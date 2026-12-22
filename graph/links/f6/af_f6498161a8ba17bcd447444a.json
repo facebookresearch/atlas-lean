@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/horn-satisfiability/least-model-le.md"}], "id": "af_f6498161a8ba17bcd447444a", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.Horn.leastModel_le"}}]}

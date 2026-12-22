@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/ctl/ctl-state-and-path-formulas/toggle-run.md"}], "id": "af_7e19cffa2d09e86cdc293eed", "object": [{"location": {"declaration": "Cslib.CTLStar.toggleRun"}}]}

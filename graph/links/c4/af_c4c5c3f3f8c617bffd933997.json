@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/intersecting-families/macaulay-pow/macaulay-pow-succ-of-le.md"}], "id": "af_c4c5c3f3f8c617bffd933997", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.macaulayPow_succ_of_le"}}]}

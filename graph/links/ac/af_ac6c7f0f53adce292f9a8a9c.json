@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/coe-of-iso.md"}], "id": "af_ac6c7f0f53adce292f9a8a9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CommHopfAlgCat.coe_ofIso"}}]}

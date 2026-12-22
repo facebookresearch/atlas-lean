@@ -4,7 +4,7 @@ A sequential posted-price mechanism offers bidders in a fixed order take-it-or-l
 
 ## Remarks
 
-Rubinstein, Wang and Weinberg write that "it was later shown that a threshold of $\mathbb{E}[\max_{i}\{X_{i}\}]/2$ suffices as well" (Section 1). They state no hypothesis on the expectations; this threshold presupposes that the expected maximum is finite.
+Rubinstein, Wang and Weinberg note that a threshold of $\mathbb{E}[\max_{i}\{X_{i}\}]/2$ was later proved to suffice too (Section 1). They state no hypothesis on the expectations; this threshold presupposes that the expected maximum is finite.
 
 ## Proof sketch
 
@@ -13,7 +13,7 @@ Each bidder faces a price independent of its own report, which gives truthfulnes
 ## Depends on
 
 - [Single-parameter quasilinear mechanisms: model, DSIC and IR](../myerson-s-lemma-and-revenue-equivalence/remaining-clauses-of-single-parameter-quasilinear-mechanisms.md)
-- [Prophet inequality with a single threshold](../../../Probability/martingales/prophet-inequalities/prophet-inequality-with-a-single-threshold.md)
+- [Prophet inequality with a single threshold](../../../Probability/martingales/optimal-stopping/prophet-inequalities/prophet-inequality-with-a-single-threshold.md)
 
 ## Proof depends on
 
