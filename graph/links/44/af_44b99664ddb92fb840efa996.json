@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/enzyme-inhibition-mechanisms/dissoc-esi.md"}], "id": "af_44b99664ddb92fb840efa996", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MixedInhibitionWanted.dissocESI"}}]}

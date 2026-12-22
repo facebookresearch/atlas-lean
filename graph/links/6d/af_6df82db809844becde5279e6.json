@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/graphic-matroid/kruskal-optimal.md"}], "id": "af_6df82db809844becde5279e6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GraphicMatroid.kruskal_optimal"}}]}

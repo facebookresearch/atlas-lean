@@ -5,7 +5,7 @@ A bottle can tell us how much dissolved material was present when it closed. To 
 ## Reading path
 
 1. [Read a station and a vertical profile](station-and-profile.md). Identify a real bottle measurement, its units and its quality flag; distinguish a section from a time series. Use the physical models of stratification, geostrophic flow and overturning to ask different questions of the section.
-2. [Predict a dissolved tracer from salinity](salinity-mixing-residual.md). Choose a common mass basis and use the salinity balance to infer water fractions. Predict a second property without fitting it to the observation.
+2. [Predict a dissolved tracer from salinity](salinity-two-endmember-tracer-residual.md). Choose a common mass basis and use the salinity balance to infer water fractions. Predict a second property without fitting it to the observation.
 3. [Compare the water column with the seabed](nutrients-and-sediment.md). Follow a nutrient between dissolved and particulate pools; decide what a plankton observation and a sediment interval add, and what they cannot establish.
 4. [Report a three-station section](section-report.md). Calculate the fractions, predicted concentration and residual. Exhibit two explanations of the same discrepancy, then name an observation that would distinguish them.
 

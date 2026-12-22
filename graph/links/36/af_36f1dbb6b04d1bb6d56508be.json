@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/gravitation-and-orbits/restricted-three-body-problem-and-thrust-only-re/primary-gravity.md"}], "id": "af_36f1dbb6b04d1bb6d56508be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.SpaceTrajectoryModels.primaryGravity"}}]}

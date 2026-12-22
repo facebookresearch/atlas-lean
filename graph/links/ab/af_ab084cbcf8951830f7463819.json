@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/zone-quadratic-dissipation/quadratic-dissipation-antitone.md"}], "id": "af_ab084cbcf8951830f7463819", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZoneHeatInventory.quadratic_dissipation_antitone"}}]}

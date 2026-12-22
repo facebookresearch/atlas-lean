@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/labor-leisure-choice/leisure-demand-has-deriv-at.md"}], "id": "af_917ae49e45ab92837a9d4c63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LaborLeisure.leisureDemand_hasDerivAt"}}]}

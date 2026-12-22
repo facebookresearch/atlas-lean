@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/metric-embeddings/doubling-hilbert-euclidean-embedding/is-doubling-space.md"}], "id": "af_aa5421a8b9491e237deef21a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.DoublingHilbertEuclideanEmbeddingWanted.IsDoublingSpace"}}]}

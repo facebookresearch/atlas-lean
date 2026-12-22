@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/ring-equiv-tensor-universe/tensor-iso-inv-tmul.md"}], "id": "af_511cca752e07008356672648", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingEquivUniverse.tensorIso_inv_tmul"}}]}

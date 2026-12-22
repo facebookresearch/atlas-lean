@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/term-rewriting/termination/polynomial-interpretation-2.md"}], "id": "af_6c25bf862bef18cedca6485f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.PolynomialInterpretationWanted.PolynomialInterpretation"}}]}

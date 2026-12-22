@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/np-completeness-of-deterministic-communication-c/protocol.md"}], "id": "af_1ba8b6419b5ed7bb71b14807", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.CommunicationComplexity.Protocol"}}]}

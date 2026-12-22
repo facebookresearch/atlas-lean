@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectral-presheaf-models/yoneda-evaluation.md"}], "id": "af_17a1eb817992b9dce2ee956c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectralPresheafModels.yonedaEvaluation"}}]}

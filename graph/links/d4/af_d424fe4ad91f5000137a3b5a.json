@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/fourier-coefficients-degree-and-correlation-immunity/top-monomial-iff-odd.md"}], "id": "af_d424fe4ad91f5000137a3b5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BinaryPolynomial.top_monomial_iff_odd"}}]}

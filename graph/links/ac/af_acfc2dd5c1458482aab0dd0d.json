@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectra-simplicial-source/spectrum-simplicial-enrichment.md"}], "id": "af_acfc2dd5c1458482aab0dd0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectraSimplicialSource.SpectrumSimplicialEnrichment"}}]}

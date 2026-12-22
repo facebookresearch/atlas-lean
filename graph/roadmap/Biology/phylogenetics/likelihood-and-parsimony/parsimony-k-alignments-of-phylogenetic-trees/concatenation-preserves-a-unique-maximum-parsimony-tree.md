@@ -4,7 +4,7 @@
 
 ## Remarks
 
-The source's claims beyond the statement above. Fischer (arXiv:1808.07098) considers only binary characters ("In this manuscript, we will only be concerned with *binary characters*", Section 2.1) and states (Section 3, Lemma 2): "Let $T$ be a binary phylogenetic $X$-tree such that $T$ is a maximum parsimony tree of alignments $A$ and $B$ and for one of them even unique with this property. Then, $T$ is also the unique maximum parsimony tree of the concatenated alignment $A.B$." Section 3, Corollary 2: "Let $T$ be a binary phylogenetic $X$-tree with $|X|\geq 9$. Then, $T$ is the unique maximum parsimony tree for the alignments $A_{0}.A_{1}(T)$, $A_{0}.A_{2}(T)$, $A_{1}(T).A_{2}(T)$ and $A_{0}.A_{1}(T).A_{2}(T)$."
+The source's claims beyond the statement above. Fischer (arXiv:1808.07098) restricts attention to *binary characters* (Section 2.1) and states (Section 3, Lemma 2): if a binary phylogenetic $X$-tree $T$ is a maximum parsimony tree of both alignments $A$ and $B$, and the only one for at least one of them, then $T$ is also the only maximum parsimony tree of $A.B$, the concatenated alignment. Section 3, Corollary 2: every binary phylogenetic $X$-tree $T$ with $|X|\geq 9$ is the only maximum parsimony tree for each of the alignments $A_{0}.A_{1}(T)$, $A_{0}.A_{2}(T)$, $A_{1}(T).A_{2}(T)$ and $A_{0}.A_{1}(T).A_{2}(T)$.
 
 ## Sources
 

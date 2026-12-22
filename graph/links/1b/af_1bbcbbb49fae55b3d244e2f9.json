@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/artin-conductors/prime-above.md"}], "id": "af_1bbcbbb49fae55b3d244e2f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ArtinConductor.primeAbove"}}]}

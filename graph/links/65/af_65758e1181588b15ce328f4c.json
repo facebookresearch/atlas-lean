@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/tournaments/tournaments-and-score-sequences/choose-two-le-sum-score.md"}], "id": "af_65758e1181588b15ce328f4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.TournamentScoreSequenceWanted.choose_two_le_sum_score"}}]}

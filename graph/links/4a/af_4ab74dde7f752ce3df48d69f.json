@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/lattice-trapdoors/half-modulus-bit-decoding.md"}], "id": "af_4ab74dde7f752ce3df48d69f", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Lattice.half_modulus_bit_decoding"}}]}

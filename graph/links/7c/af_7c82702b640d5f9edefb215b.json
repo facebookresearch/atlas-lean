@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/group-testing/is-separable-2.md"}], "id": "af_7c82702b640d5f9edefb215b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.GroupTesting.IsDisjunct.isSeparable"}}]}

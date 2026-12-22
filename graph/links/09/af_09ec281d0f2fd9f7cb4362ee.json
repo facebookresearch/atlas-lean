@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/ideal-transformer/ideal-transformer-port-zero.md"}], "id": "af_09ec281d0f2fd9f7cb4362ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.IdealTransformerPort.idealTransformerPort_zero"}}]}

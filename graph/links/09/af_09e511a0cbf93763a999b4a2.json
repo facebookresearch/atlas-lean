@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/triangle-existence-and-congruence/dist-eq-of-angle-eq.md"}], "id": "af_09e511a0cbf93763a999b4a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.Hyperboloid.dist_eq_of_angle_eq"}}]}

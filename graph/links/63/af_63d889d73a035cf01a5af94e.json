@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/galois-categories/finite-tale-maps-through-a-prescribed-separable/embedding-hom-equiv-apply.md"}], "id": "af_63d889d73a035cf01a5af94e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.FiniteEtale.embeddingHomEquiv_apply"}}]}
