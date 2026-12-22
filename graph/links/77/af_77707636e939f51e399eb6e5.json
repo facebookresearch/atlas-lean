@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/evaluation-fiber/carrier.md"}], "id": "af_77707636e939f51e399eb6e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.ContinuousMap.EvaluationFiber.Carrier"}}]}

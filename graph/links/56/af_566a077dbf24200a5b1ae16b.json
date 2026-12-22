@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/alc-tableau-algorithm-in-lean/open.md"}], "id": "af_566a077dbf24200a5b1ae16b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALC.TableauWanted.Open"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/binomial-chains/matrix-zero-zero.md"}], "id": "af_927bb4292525ce6f59e3bb24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BinomialChain.matrix_zero_zero"}}]}

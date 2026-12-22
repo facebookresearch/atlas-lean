@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lattice-based-folding-schemes/monomial-constant-term-range.md"}], "id": "af_8dada3f8b1c5ab2fb93ecede", "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.LatticeFolding.constantTerm_exp_and_converse"}}]}

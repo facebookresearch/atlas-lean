@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/dpll-algorithm/a-deterministic-dpll-solver/decide-with-fuel.md"}], "id": "af_f8d5c82647b5d164a161564f", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.DPLL.decideWithFuel"}}]}

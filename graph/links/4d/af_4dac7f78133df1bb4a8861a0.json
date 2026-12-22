@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/nerve-homotopies/nerve-prism-map-common-hom-up-app.md"}], "id": "af_4dac7f78133df1bb4a8861a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.nervePrismMapCommonHomUp_app"}}]}

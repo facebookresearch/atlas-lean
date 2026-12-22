@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/continuous-borel/diagonal-augmentation.md"}], "id": "af_31c6e89b6872586e1ea2c364", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.ContinuousBorel.diagonalAugmentation"}}]}

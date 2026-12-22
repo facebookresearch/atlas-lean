@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/diagonal-operators/spectrum-diagonal-clm.md"}], "id": "af_17e83fddff75b7a07d8f5e0b", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpDiagonalOperatorSpectrum.spectrum_diagonalCLM"}}]}

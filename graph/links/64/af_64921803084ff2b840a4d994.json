@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/monoid-actions-and-one-object-categories/coinvariants/inverse-right-colimit-iso.md"}], "id": "af_64921803084ff2b840a4d994", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ActionCategory.inverseRightColimitIso"}}]}

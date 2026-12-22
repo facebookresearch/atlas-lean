@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/causal-input-output-operators/is-prefix-causal.md"}], "id": "af_3fceb5358c83972d436a3099", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.IsPrefixCausal"}}]}

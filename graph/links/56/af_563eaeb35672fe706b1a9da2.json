@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/support/right-inner-mem-support-ideal.md"}], "id": "af_563eaeb35672fe706b1a9da2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.rightInner_mem_supportIdeal"}}]}

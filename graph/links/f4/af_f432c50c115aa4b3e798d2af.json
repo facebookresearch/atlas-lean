@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/nominal-and-real-values/nominal-value.md"}], "id": "af_f432c50c115aa4b3e798d2af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.NominalRealDeflator.nominalValue"}}]}

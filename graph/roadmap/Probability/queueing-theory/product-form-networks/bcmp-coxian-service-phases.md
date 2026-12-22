@@ -7,7 +7,7 @@ The probability of reaching phase $h$ is $A_h=\prod_{k<h}c_k$, with $A_1=1$. Thu
 ## Depends on
 
 - [Is Coxian](../../../Biology/phylogenetics/tree-shape-and-balance/phase-type-diversification-models/is-coxian.md)
-- [The memoryless property characterizes the exponential law](../../distributions/continuous/exponential-distribution/memoryless-property-characterizes-the-exponential-law.md)
+- [The memoryless property characterizes the exponential law](../../distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/memoryless-property-characterizes-the-exponential-law.md)
 
 ## Proof depends on
 

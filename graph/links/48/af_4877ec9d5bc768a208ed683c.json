@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/parvaresh-vardy-power-list/compressed-coeff.md"}], "id": "af_4877ec9d5bc768a208ed683c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ParvareshVardy.compressed_coeff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/self-dual-monotone-boolean-functions/eq-of-le-of-card-true-le.md"}], "id": "af_19a82890a58f6f7ca3159c48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.eq_of_le_of_card_true_le"}}]}

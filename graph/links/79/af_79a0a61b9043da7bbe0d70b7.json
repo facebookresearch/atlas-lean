@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/free-bar-constructions-from-an-adjunction/to-const-ext-zero.md"}], "id": "af_79a0a61b9043da7bbe0d70b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.toConst_ext_zero"}}]}

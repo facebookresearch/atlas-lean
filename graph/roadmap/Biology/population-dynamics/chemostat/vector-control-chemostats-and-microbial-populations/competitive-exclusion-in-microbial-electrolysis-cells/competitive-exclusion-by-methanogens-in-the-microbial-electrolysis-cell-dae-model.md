@@ -22,7 +22,7 @@ $$
 
 a level for methanogens but a curve in the $(M,S)$-plane for electroactive bacteria. Let $M_0=M_{\rm total}\big(1-e^{-mF\Delta E/(RT)}\big)$ be the mediator level solving the constraint at $I=0$, and $\Lambda=\{\lambda_{m,j}\}_j\cup\{\lambda_{e,j}(M_0)\}_j$.
 
-**Theorem.** Assume initial data lie in the positively invariant compact region $\Omega_G$ ($0<S\le S_0$, $0<M\le M_0$, bounded positive concentrations and current) and every break-even value is attainable ($\lambda_{m,j}\in(0,S_0]$, and $\lambda_{e,j}(M)\in(0,S_0]$ for some $M\in(0,M_0]$; otherwise that species goes extinct).
+**Theorem.** Assume initial data lie in the positively invariant region $\Omega_G$ ($0<S\le S_0$, $0<M\le M_0$, bounded positive concentrations and current), whose closure is a compact positively invariant set containing the limits below, and every break-even value is attainable ($\lambda_{m,j}\in(0,S_0]$, and $\lambda_{e,j}(M)\in(0,S_0]$ for some $M\in(0,M_0]$; otherwise that species goes extinct).
 
 1. *(Competitive exclusion by methanogens.)* If $\lambda_{m,1}<\min(\Lambda\setminus\{\lambda_{m,1}\})$, all solutions converge to the methanogen-only equilibrium
 
@@ -48,4 +48,4 @@ with $c_{m,j}=\mu_{\max,m,j}/\big(y_{m,j}(\mu_{\max,m,j}-K_{d,m,j})\big)$ and $c
 
 ## Sources
 
-- Harry J. Dudley, Zhiyong Jason Ren, David M. Bortz, "Competitive Exclusion in a DAE Model for Microbial Electrolysis Cells", arXiv:1906.02086 (2019), Section 2 (LaSalle for semi-explicit DAEs, Theorem 1), Section 4: Lemmas 1–2, Theorem 2 (competitive exclusion by methanogens) and Corollary 1 (coexistence), <https://doi.org/10.48550/arXiv.1906.02086>.
+- Harry J. Dudley, Zhiyong Jason Ren, David M. Bortz, "Competitive Exclusion in a DAE Model for Microbial Electrolysis Cells", arXiv:1906.02086v3 (2020), Section 2 (Theorem 2.2, LaSalle's invariance principle), Section 4: Lemmas 4.2–4.3, Theorem 4.5 (competitive exclusion by methanogens) and Corollary 4.6 (coexistence), <https://doi.org/10.48550/arXiv.1906.02086>.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/random-response-of-a-first-order-mechanical-syst/physical-iff-langevin.md"}], "id": "af_235759c42396384ef0465b6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.LinearRandomResponse.physical_iff_langevin"}}]}

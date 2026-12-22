@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/homomorphic-encryption/pub-cpasecure-bitwise-scheme-direct.md"}], "id": "af_8da0f55cdf1d5c280944fbef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.pubCPASecure_bitwiseScheme_direct"}}]}

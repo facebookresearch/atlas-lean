@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/total-weight.md"}], "id": "af_b8d58487f8ee81ca4403a563", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Kruskal.totalWeight"}}]}

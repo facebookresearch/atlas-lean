@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/normed-spaces/finite-dimensional-normed-spaces/surjective-iff-finrank-range-eq.md"}], "id": "af_93e39a9e10e4eea2b8ca56f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.surjective_iff_finrank_range_eq"}}]}

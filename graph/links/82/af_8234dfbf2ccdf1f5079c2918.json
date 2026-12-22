@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/grounded-kron-bridge/grounded-kron-correct.md"}], "id": "af_8234dfbf2ccdf1f5079c2918", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.GroundedKronBridge.groundedKron_correct"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/augmented-whiskering/whiskering-obj-comp-iso.md"}], "id": "af_5de5434656af20cb10135fcb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Augmented.whiskeringObjCompIso"}}]}

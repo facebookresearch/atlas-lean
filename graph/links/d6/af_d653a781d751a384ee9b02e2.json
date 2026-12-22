@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/adjointable-isometry/norm-continuous-linear-map.md"}], "id": "af_d653a781d751a384ee9b02e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarRight.Adjointable.norm_continuousLinearMap"}}]}

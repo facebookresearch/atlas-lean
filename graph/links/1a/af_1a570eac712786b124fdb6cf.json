@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/contour-is-admissible-for.md"}], "id": "af_1a570eac712786b124fdb6cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HolomorphicNearSpectrum.contour_isAdmissibleFor"}}]}

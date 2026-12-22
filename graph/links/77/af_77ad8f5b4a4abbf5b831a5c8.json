@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/algebraic-operations/raw-mul-map-tmul-tmul.md"}], "id": "af_77ad8f5b4a4abbf5b831a5c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.AlgebraicTensorProduct.rawMulMap_tmul_tmul"}}]}

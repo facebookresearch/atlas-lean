@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/arc-topology-and-hyperdescent/global-perfected-perf-models/fp-diagram.md"}], "id": "af_179d49bd7898d4e2c61bdfbb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GlobalPerfectedPerfModels.fpDiagram"}}]}

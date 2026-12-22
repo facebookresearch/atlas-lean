@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-remainder-bounds/is-big-o-pow-sub-sub-sq.md"}], "id": "af_1a6dd6b2812517d64078bb38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Asymptotics.isBigO_pow_sub_sub_sq"}}]}
