@@ -13,3 +13,4 @@
 - [Four consecutive primitive elements](four-consecutive-primitive-elements/README.md)
 - [Three consecutive primitive elements in a finite field](three-consecutive-primitive-elements.md)
 - [Primitive polynomials over $\mathbb{Z}/p\mathbb{Z}$](zmod-iff.md)
+- [Traces of two-primitive elements](traces-of-two-primitive-elements/README.md)
