@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/recursive-independence-testing/rank-adjusted.md"}], "id": "af_4fba6161cff0afda4fb930f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.RecursiveIndependence.rankAdjusted"}}]}

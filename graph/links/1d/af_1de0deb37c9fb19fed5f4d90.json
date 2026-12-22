@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/projective-hilbert-growth/finrank-piece-succ-le-macaulay-pow.md"}], "id": "af_1de0deb37c9fb19fed5f4d90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.finrank_piece_succ_le_macaulayPow"}}]}

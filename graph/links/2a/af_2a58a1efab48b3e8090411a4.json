@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-subdivision/bernstein-expansion-subdivide-right-box.md"}], "id": "af_2a58a1efab48b3e8090411a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.bernsteinExpansion_subdivideRight_box"}}]}

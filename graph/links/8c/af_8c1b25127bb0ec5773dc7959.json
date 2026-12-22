@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/maximal-point-functor/point-endpoint-projection.md"}], "id": "af_8c1b25127bb0ec5773dc7959", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.pointEndpoint_projection"}}]}

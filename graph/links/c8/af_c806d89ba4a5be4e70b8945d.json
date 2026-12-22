@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/latent-homophily-and-contagion-with-an-observed/trait-peer.md"}], "id": "af_c806d89ba4a5be4e70b8945d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Networks.traitPeer"}}]}

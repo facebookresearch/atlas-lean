@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-for-delayed-difference-equations/is-asymptotically-stable-delayed-solutio.md"}], "id": "af_eb00e6ec0cd93de90749b147", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsAsymptoticallyStableDelayedSolution"}}]}

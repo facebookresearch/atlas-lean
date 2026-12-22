@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/exists-gluing.md"}], "id": "af_7010c747e586c8b0098d03d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.OptimalTransport.Wasserstein.exists_gluing"}}]}

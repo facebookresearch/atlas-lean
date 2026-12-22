@@ -11,7 +11,7 @@ $$r^n\bigl(a\cos(n\theta)+b\sin(n\theta)\bigr),\qquad n\ge1.$$
 ## Depends on
 
 - [Dirichlet boundary data in polar coordinates on the unit disc](boundary-data-in-polar-coordinates.md)
-- [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): primes are ordinary derivatives of the radial or angular factor in its own variable.
 
 ## Proof depends on
@@ -20,8 +20,13 @@ $$r^n\bigl(a\cos(n\theta)+b\sin(n\theta)\bigr),\qquad n\ge1.$$
 
 ## Expansion
 
-Attach the angular eigenvalue classification of Example 4.1.5, p. 192, and the radial Euler solutions displayed in §4.10.2, p. 266. The Euler-equation calculation is posed as an exercise in Exercises 2.1.6–7, p. 83.
+- Prove that for $\lambda<0$ the equation $\Theta''+\lambda\Theta=0$ has no nonzero solution with $\Theta(-\pi)=\Theta(\pi)$ and $\Theta'(-\pi)=\Theta'(\pi)$ (stated without proof in Lebl, 2026, Example 4.1.5, p. 192).
+- Prove that the solutions of $\Theta''=0$ with $\Theta(-\pi)=\Theta(\pi)$ are the constant functions (Lebl, 2026, Example 4.1.5, p. 192).
+- Prove that for $\lambda>0$, a solution $\Theta(\theta)=A\cos(\sqrt\lambda\,\theta)+B\sin(\sqrt\lambda\,\theta)$ with $\Theta(-\pi)=\Theta(\pi)$ has $B=0$ or $\sin(\sqrt\lambda\,\pi)=0$ (Lebl, 2026, Example 4.1.5, p. 192).
+- Prove that for $\lambda>0$, a solution $\Theta(\theta)=A\cos(\sqrt\lambda\,\theta)+B\sin(\sqrt\lambda\,\theta)$ with $\Theta'(-\pi)=\Theta'(\pi)$ has $A=0$ or $\sin(\sqrt\lambda\,\pi)=0$ (stated without proof in Lebl, 2026, Example 4.1.5, p. 192).
+- Prove that for each integer $n\ge0$ the solutions of $r^2R''+rR'-n^2R=0$ on $0<r<1$ are the functions $A+B\log r$ when $n=0$ and $Ar^n+Br^{-n}$ when $n\ge1$, for real constants $A$ and $B$ (used without proof in Lebl, 2026, §4.10.2, p. 266).
 
 ## Sources
 
 - Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., v6.11, §4.10.2, pp. 265–266, for the separated equations, radial families and exclusion of their unbounded terms; §4.1, Example 4.1.5, p. 192, for the angular classification. In that example the derivative-endpoint check is posed as an exercise in the discussion of positive eigenvalues.
+- Jiří Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*, sixth edition, version 6.12 (2026), read; the step locators follow this version.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/monad-bar-resolution/resolution-augmented-functor-map.md"}], "id": "af_f42b753d6e3981348f287924", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.resolutionAugmentedFunctor_map"}}]}

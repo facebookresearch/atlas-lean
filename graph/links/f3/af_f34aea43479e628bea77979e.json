@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/classifying-bars-and-universal-bundles/tuple-coordinates-and-nerve-comparison-of-the-cl/gen-mu-fst.md"}], "id": "af_f34aea43479e628bea77979e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.genMuFst"}}]}

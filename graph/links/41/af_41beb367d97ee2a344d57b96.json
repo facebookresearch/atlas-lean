@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/lie-rinehart-algebras/two-cochain-ext.md"}], "id": "af_41beb367d97ee2a344d57b96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LieRinehartCohomology.twoCochain_ext"}}]}

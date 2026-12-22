@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/donsker-varadhan-variational-formula/tendsto-clamp-log-gain.md"}], "id": "af_3ea2fdaa66b4c5be19ec4203", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.DonskerVaradhan.tendsto_clampLog_gain"}}]}

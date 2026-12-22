@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/finite-birth-death-queues/refl-trans-gen-finite-source-rate-matrix.md"}], "id": "af_3e2285b2d1c0992b4bf98014", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.reflTransGen_finiteSourceRateMatrix"}}]}

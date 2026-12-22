@@ -9,4 +9,4 @@ Coefficient estimates from poles, including the role of dominant poles, periodic
 
 ## Related topics
 
-- [Laurent expansion](../../../../Analysis/complex-analysis/cauchy-theory/laurent-expansion.md)
+- [Laurent expansion](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/laurent-expansion.md)

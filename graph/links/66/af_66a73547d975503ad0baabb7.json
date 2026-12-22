@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/extreme-cell/one-le-left-corner-count-of-first.md"}], "id": "af_66a73547d975503ad0baabb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.one_le_leftCornerCount_of_first"}}]}

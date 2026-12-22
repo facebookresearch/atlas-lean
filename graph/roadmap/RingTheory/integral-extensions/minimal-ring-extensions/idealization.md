@@ -11,11 +11,11 @@ in $T$ is minimal if and only if $(b)$ is a maximal ideal of $R$.
 
 ## Depends on
 
-- [Maximal ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
+- [Maximal ideal of a commutative ring](../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
 - [Minimal extension of commutative rings](minimal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Subring containing the identity](../../../Algebra/rings-and-fields/subring-with-identity.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/vardi-wolper-state-bound-for-the-ltl-tableau/safety-ext.md"}], "id": "af_6c92e16979f4dae5f7b01ddf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.SafetyExt"}}]}

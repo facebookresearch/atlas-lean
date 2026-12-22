@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtind-sigma-functor-maps/sigma-kappa-functor-map.md"}], "id": "af_37f5dcc6960a9be751b046a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTIndSigmaFunctorMaps.SigmaKappaFunctorMap"}}]}

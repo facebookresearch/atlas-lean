@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/kendall-s-tau-for-a-truncated-gaussian-copula/sigma-b.md"}], "id": "af_872d95eea02e4dbd4e93faeb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.TruncatedGaussianCopula.sigmaB"}}]}

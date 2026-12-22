@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/norm-one-le.md"}], "id": "af_eb560b2188efa8c2d27927ff", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpShiftOperatorSpectrum.norm_one_le"}}]}

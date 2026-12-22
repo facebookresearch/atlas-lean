@@ -6,7 +6,7 @@ For a nonzero real direction $r$, a **critical point at infinity** in the direct
 
 ## Depends on
 
-- [Projective space](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/proj-space.md)
+- [Projective space](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/degrees-intersections-and-resultants/b-zout-s-theorem/proj-space.md)
 - [Quotient topology on projective space](../../../../../Topology/topological-spaces/topology-of-projective-spaces/quotient-topology-on-projective-space.md)
 - [Critical incidence of a stratified pole set](critical-incidence-of-a-stratified-pole-set.md)
 - [Whitney stratification of a closed set](whitney-stratification-of-a-closed-set.md)

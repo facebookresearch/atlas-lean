@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/replacements-obtained-from-a-given-complete-fact/initial-replacement-map.md"}], "id": "af_a6ac5d05a8242d56bf9cb58a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.GivenFactorizationReplacements.initialReplacement_map"}}]}

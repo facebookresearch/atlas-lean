@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/skip-list/height-of-erase-of-ne.md"}], "id": "af_a8ff8484c45641abb12bc53c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SkipList.heightOf_erase_of_ne"}}]}

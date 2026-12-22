@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/mv-if.md"}], "id": "af_fb9cf62dd404b8bf9cd82e09", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.Filter3.mvIf"}}]}

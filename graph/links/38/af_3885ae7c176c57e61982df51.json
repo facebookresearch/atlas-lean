@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/frame-parser-length-discipline.md"}], "id": "af_3885ae7c176c57e61982df51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Coding.FrameLengthDiscipline.frameParser_length_discipline"}}]}

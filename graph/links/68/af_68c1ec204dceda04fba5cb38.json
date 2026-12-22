@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/marking-coverage/reflect.md"}], "id": "af_68c1ec204dceda04fba5cb38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.MarkingSurjective.reflect"}}]}

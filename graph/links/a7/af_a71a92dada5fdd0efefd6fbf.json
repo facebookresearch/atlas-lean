@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/structural-laws-for-the-existing-framed-list-dec/decode-list-delimit.md"}], "id": "af_a71a92dada5fdd0efefd6fbf", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.decode_list_delimit"}}]}
