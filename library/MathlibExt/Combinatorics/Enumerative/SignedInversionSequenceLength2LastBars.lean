@@ -246,7 +246,10 @@ private abbrev Avoids (last : Bool) (e : Fin n → ℕ × Bool) : Prop :=
   ∀ p ∈ patterns last, ¬ SignedInvSeqContains e p
 
 -- `last = false` selects the first occurrence; `last = true` selects the last.
-private def AtEnd (last : Bool) (e : Fin n → ℕ × Bool) (i : Fin n) : Prop :=
+/-- `AtEnd last e i`: every position with the same magnitude as `i` comes at or before `i`
+(`last = true`) or at or after `i` (`last = false`), so `i` is the last, respectively first,
+occurrence of its magnitude in `e`. -/
+@[expose] public def AtEnd (last : Bool) (e : Fin n → ℕ × Bool) (i : Fin n) : Prop :=
   ∀ j, (e j).1 = (e i).1 → if last then j ≤ i else i ≤ j
 
 private def BarsLEPlains (e : Fin n → ℕ × Bool) : Prop :=
@@ -298,18 +301,27 @@ private theorem avoids_iff (last : Bool) (e : Fin n → ℕ × Bool) :
       · exact (not_le_of_gt hij (hend i hi j heq.symm)).elim
       · rfl
 
-private def HasPlain (e : Fin n → ℕ × Bool) (a : ℕ) : Prop :=
+/-- `HasPlain e a`: some entry of `e` has magnitude `a` and is unbarred. -/
+@[expose] public def HasPlain (e : Fin n → ℕ × Bool) (a : ℕ) : Prop :=
   ∃ i, (e i).1 = a ∧ (e i).2 = false
 
-private noncomputable def retag (last : Bool) (e : Fin n → ℕ × Bool) (i : Fin n) : ℕ × Bool := by
+/-- `retag last e` keeps every magnitude of `e`. An entry is unbarred exactly when its
+magnitude occurs unbarred somewhere in `e` and the entry is the last (`last = true`) or first
+(`last = false`) occurrence of that magnitude; every other entry is barred. -/
+@[expose] public noncomputable def retag (last : Bool) (e : Fin n → ℕ × Bool) (i : Fin n) :
+    ℕ × Bool := by
   classical
   exact ((e i).1, !decide (HasPlain e (e i).1 ∧ AtEnd last e i))
 
-private theorem retag_plain (last : Bool) (e : Fin n → ℕ × Bool) (i : Fin n) :
+/-- An entry of `retag last e` is unbarred exactly when `e` has an unbarred entry of the same
+magnitude and the entry is at the chosen end (`AtEnd last e i`). -/
+public theorem retag_plain (last : Bool) (e : Fin n → ℕ × Bool) (i : Fin n) :
     (retag last e i).2 = false ↔ HasPlain e (e i).1 ∧ AtEnd last e i := by
   simp [retag]
 
-private theorem eq_of_atEnd {last : Bool} {e : Fin n → ℕ × Bool} {i j : Fin n}
+/-- Two positions that are both at the chosen end (`AtEnd last e`) and have equal magnitudes
+are equal. -/
+public theorem eq_of_atEnd {last : Bool} {e : Fin n → ℕ × Bool} {i j : Fin n}
     (hi : AtEnd last e i) (hj : AtEnd last e j) (heq : (e i).1 = (e j).1) : i = j := by
   have hij := hi j heq.symm
   have hji := hj i heq
@@ -317,7 +329,9 @@ private theorem eq_of_atEnd {last : Bool} {e : Fin n → ℕ × Bool} {i j : Fin
   · exact le_antisymm hij hji
   · exact le_antisymm hji hij
 
-private theorem hasPlain_retag (last : Bool) (e : Fin n → ℕ × Bool) (a : ℕ) :
+/-- `retag` keeps the magnitudes that occur unbarred: `HasPlain (retag last e) a` holds
+exactly when `HasPlain e a` does. -/
+public theorem hasPlain_retag (last : Bool) (e : Fin n → ℕ × Bool) (a : ℕ) :
     HasPlain (retag last e) a ↔ HasPlain e a := by
   constructor
   · rintro ⟨i, hi : (e i).1 = a, hp⟩
@@ -340,7 +354,9 @@ private theorem hasPlain_retag (last : Bool) (e : Fin n → ℕ × Bool) (a : �
 
 -- If a plain entry becomes barred, another occurrence of its magnitude was already barred:
 -- otherwise its magnitude occurred just once and it would still be at the required endpoint.
-private theorem retag_bar_has_old_bar {first last : Bool} {e : Fin n → ℕ × Bool}
+/-- If every unbarred entry of `e` is at the end `first`, then for every barred entry of
+`retag last e` some entry of `e` with the same magnitude is barred. -/
+public theorem retag_bar_has_old_bar {first last : Bool} {e : Fin n → ℕ × Bool}
     (hEnd : ∀ i, (e i).2 = false → AtEnd first e i) (i : Fin n)
     (hi : (retag last e i).2 = true) : ∃ j, (e j).1 = (e i).1 ∧ (e j).2 = true := by
   by_contra! h
