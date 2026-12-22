@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.CoalescingBrownian
+public import MathlibExt.Probability.CoalescingBrownianSpectrumEdgeLengthNegligible
 
 /-!
 # A weak law for lengths of coalescing Brownian paths
@@ -45,15 +46,6 @@ theorem_wanted edge_branch_mean {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
     [IsProbabilityMeasure P] {n m : ℕ} (D : Drivers n P) (hm : 0 < m) (hmn : m < n) :
     (∫⁻ ω, D.branchLength .line 0 m ω ∂P) = ⊤ ∧
       (∫⁻ ω, D.branchLength .line (n - m) m ω ∂P) = ⊤
-
-/-- For fixed `m > 0`, the scaled left and right linear edge lengths each converge to zero
-in probability (§4.2). For each finite positive threshold the event includes equality and,
-when `n > 0`, an infinite length. The infinite expectations are stated in `edge_branch_mean`. -/
-theorem_wanted edgeLength_negligible {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
-    (P : (n : ℕ) → Measure (Ω n)) [∀ n, IsProbabilityMeasure (P n)]
-    (D : ∀ n, Drivers n (P n)) (rightEnd : Bool) {m : ℕ} (hm : 0 < m) :
-    ∀ ε : ℝ, 0 < ε → Tendsto (fun n => P n (scaledLengthTail n ε
-      ((D n).branchLength .line (if rightEnd then n - m else 0) m))) atTop (𝓝 0)
 
 /-- **Weak law for the site frequency spectrum of coalescing Brownian motion.** Start `n` coalescing
 Brownian particles from the ordered grid on the line or on the circle (`Drivers n`), and let `Lₙ,ₘ`
