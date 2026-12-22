@@ -7,11 +7,17 @@ Let $\alpha \in \mathbb{R}$ and $\theta = 0$, and let $P^\alpha$ be the [selecti
 - [Selection path measure by exponential change of measure](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/selection-path-measure-by-exponential-change-of.md)
 - [Martingale problem under exponential tilt (generic)](../../../../Probability/markov-chains/martingale-problems/martingale-problem-under-exponential-tilt-generi.md)
 - [Martingale problem for the Wright–Fisher diffusion](../fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md)
+- [Backward generator of the Wright–Fisher diffusion with selection](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator.md)
 
-## Expansion
+## Proof depends on
 
-1. The application of the generic tilt with $g = e^{\alpha x}$.
-2. Checks: the statement is nonvacuous for $\alpha = 1$, and under $P^\alpha$ the fixation probability from $x$ is the diffusion value $u_\alpha(x)$.
+- [The neutral Wright–Fisher realization solves the martingale problem](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/is-wright-fisher-solution-zero-modified.md)
+- [The modified process has the canonical finite-dimensional laws](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/map-restrict-modified-eq-coordinate.md)
+- [Law of a continuous modification on the space of continuous paths](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/law-of-a-continuous-modification-on-c-0-infinity.md)
+- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Martingale problems](../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)
+- [Derivative of the exponential of a linear function](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/has-deriv-at-exp-mul.md)
+- [Selection density on neutral path space](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/selection-density-on-neutral-path-space-no-stoch.md)
 
 ## Sources
 
