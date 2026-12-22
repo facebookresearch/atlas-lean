@@ -69,7 +69,7 @@ private lemma swap_proj : c.swapChains V ≫ projectChains V p = projectChains V
 
 /-- **Taking the signed difference of the two sheets.** For the deck exchange $\tau$ of
 a double cover, $z-\tau z$ projects to zero. The difference therefore defines a chain map
-from ordinary upstairs chains into the anti-invariant subcomplex.
+from ordinary upstairs chains into the kernel of projection.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.H, Example 3H.3, printed p. 329, for the integral difference map.
@@ -124,7 +124,7 @@ theorem difference_shortExact : (c.differenceSequence V).ShortExact := by
 
 /-- **Signed relations on lifted chains.** Impose on upstairs chains the relations
 $z+\tau z=0$, so that reversing the sheet negates a coefficient. The resulting quotient
-complex is canonically isomorphic to the anti-invariant subcomplex. The isomorphism sends
+complex is canonically isomorphic to the kernel of projection. The isomorphism sends
 the class of $z$ to the difference $z-\tau z$; it works without inverting two.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
@@ -170,10 +170,9 @@ private lemma pair_signed (n : ℕ) (z : (signed V p).X n) :
     a.2 = -a.1 := eq_neg_of_add_eq_zero_right
       ((c.paired_project V n _).symm.trans (incl_pr V n z))
 
-/-- **Coordinates in the anti-invariant chain group.** Choose one lift of each base simplex
-in a fixed degree. Reading the coefficients there identifies the anti-invariant group with
-one copy of the ordinary base chain group. On the other lifts the coefficients are the
-negatives of the chosen coefficients. This identification is degreewise, not a claim that
+/-- **Coordinates in the kernel of projection.** Choose one lift of each base simplex
+in a fixed degree. Reading the coefficients there identifies the kernel of projection with
+one copy of the ordinary base chain group. This identification is degreewise, not a claim that
 the twisted and ordinary complexes have the same boundary.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
@@ -198,7 +197,7 @@ lemma signedCoordinate_difference (n : ℕ) (z : (chains V E).X n) :
   rw [difference_apply, map_sub, paired_swap]; rfl
 
 /-- **Homology sequence of the sign cover.** For a double cover $E\to X$, projecting chains
-and taking the boundary in the anti-invariant subcomplex gives an exact fragment from
+and taking the boundary in the kernel $C^-$ of projection gives an exact fragment from
 $H_{n+1}(E)$ to $H_{n+1}(X)$ to $H_n(C^-)$ to $H_n(E)$ to $H_n(X)$.
 The outside maps are induced by the covering projection and the inclusion is the actual
 inclusion of signed cycles. No orientability or division by two is needed.

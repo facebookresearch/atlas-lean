@@ -168,10 +168,10 @@ theorem signComplex_d_pureClass (i j : ℕ) (z : (chains V E).X i) (a : R) :
     change Coinvariants.map _ _ _ (Coinvariants.mk _ _) = Coinvariants.mk _ _
     rw [Coinvariants.map_mk]; rfl
 
-/-- **The sign tensor complex is the anti-invariant complex.**
+/-- **The sign tensor complex is the kernel of projection.**
 For a double cover $E\to X$ with sheet exchange $\tau$, let $R$ be a commutative ring and
 $V$ an $R$-module. The coinvariants of $C_*(E;V)\otimes_R R_{\rm sign}$ are isomorphic as a
-chain complex to the anti-invariant subcomplex of $C_*(E;V)$. The isomorphism sends
+chain complex to the kernel of projection from $C_*(E;V)$. The isomorphism sends
 $[z\otimes a]$ to $a(z-\tau z)$, where $a\in R$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),

@@ -128,7 +128,7 @@ lemma exists_simplex_lift {n : ℕ} (s : simplex X n) : ∃ σ : simplex E n, pr
 
 /-- **Two singular simplices over one simplex.** In a double cover with a fixed-point-free
 deck transformation, two singular simplices with the same projection are either equal or
-exchanged by that transformation. A simplex and its exchanged lift are always distinct.
+exchanged by that transformation.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.H, Example 3H.3, printed p. 329, for the pair of singular lifts. -/
