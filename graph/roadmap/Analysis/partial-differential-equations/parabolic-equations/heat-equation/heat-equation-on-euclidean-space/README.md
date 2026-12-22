@@ -9,6 +9,7 @@ The pages here give heat convolution for data of Gaussian growth, the Duhamel fo
 - [A self-similar heat profile for linearly vanishing diffusivity](similarity-profile-for-linearly-degenerate-diffusion.md)
 - [Gaussian tail integral against data of Gaussian growth](gaussian-tail-integral-with-a-gaussian-weight.md)
 - [Initial trace of heat convolution for data of Gaussian growth](initial-trace-for-gaussian-growth-data.md)
+- [Diffusivity and order of similarity fronts](diffusivity-and-order-of-similarity-fronts.md)
 - [Duhamel formula for the forced heat equation on Euclidean space](duhamel-formula-for-the-forced-heat-equation.md)
 - [Finite-mass similarity profiles for diffusion with a power-law coefficient](finite-mass-similarity-for-power-law-diffusion.md)
 - [Heat-kernel representation on a bounded cylinder](heat-representation-on-a-bounded-cylinder.md)
