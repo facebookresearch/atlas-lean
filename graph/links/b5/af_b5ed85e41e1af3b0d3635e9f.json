@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/chow-groups-and-intersection-degrees/geometric-chow/fundamental-cycle.md"}], "id": "af_b5ed85e41e1af3b0d3635e9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeometricChow.fundamentalCycle"}}]}

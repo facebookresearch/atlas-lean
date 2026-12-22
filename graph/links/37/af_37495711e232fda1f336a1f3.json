@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/spectral-inequalities-for-graphs/negative-square-energy.md"}], "id": "af_37495711e232fda1f336a1f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.AIMLinearAlgebraProblem4Wanted.negativeSquareEnergy"}}]}

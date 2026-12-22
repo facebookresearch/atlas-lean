@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/hamiltonian-cycles/weight.md"}], "id": "af_1445eac182f175dff0e201ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.DisjointSpanningTreesHamiltonianOpenGardenProblem567Wanted.weight"}}]}

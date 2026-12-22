@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/read-cost-semantics-of-the-imperative-language-w/exec-reads-ret.md"}], "id": "af_08182151a6caa74f08560868", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Languages.MiniImp.execReads_ret"}}]}

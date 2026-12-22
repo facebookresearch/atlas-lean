@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/peripheral-eigenspaces-of-walk-operators/walk.md"}], "id": "af_b8f738203572b4d0a400e2d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.PeripheralWalk.walk"}}]}

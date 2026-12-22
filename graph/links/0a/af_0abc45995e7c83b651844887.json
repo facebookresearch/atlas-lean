@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/division-ring-scalar-change/right-coordinate-module.md"}], "id": "af_0abc45995e7c83b651844887", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RingHom.rightCoordinateModule"}}]}

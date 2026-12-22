@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/gluing-objects-along-subobjects/types-glued-quotient-iso-hom.md"}], "id": "af_135a981d65755de94f2dc52c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.GlueData.ι_typesGluedQuotientIso_hom"}}]}

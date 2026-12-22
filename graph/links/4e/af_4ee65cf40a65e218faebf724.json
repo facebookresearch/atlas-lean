@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/generic-security-games/correct-of-enc-scheme.md"}], "id": "af_4ee65cf40a65e218faebf724", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.SymmEncScheme.correct_ofEncScheme"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/gross-substitutes-and-price-adjustment/is-weak-gross-substitutes-sum.md"}], "id": "af_23a8dd1dc7efcdeb42f8ae9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.isWeakGrossSubstitutes_sum"}}]}

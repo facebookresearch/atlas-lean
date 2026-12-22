@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/poisson-laws-and-binomial-thinning/poisson-measure-bind-histogram.md"}], "id": "af_0df8a6a89451733b7265d71b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.poissonMeasure_bind_histogram"}}]}

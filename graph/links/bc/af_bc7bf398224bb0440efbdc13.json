@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cone-contractible/contractible-space.md"}], "id": "af_bc7bf398224bb0440efbdc13", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.TopologicalCone.contractibleSpace"}}]}

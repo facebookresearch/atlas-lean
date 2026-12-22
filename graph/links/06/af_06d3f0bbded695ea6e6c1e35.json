@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/sseyes-inst.md"}], "id": "af_06d3f0bbded695ea6e6c1e35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SmallSetExpansionWanted.SSEYesInst"}}]}

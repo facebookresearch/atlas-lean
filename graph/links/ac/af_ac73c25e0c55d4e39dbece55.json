@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/burgers-step-two-zero-interface-test.md"}], "id": "af_ac73c25e0c55d4e39dbece55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarShock.burgers_step_two_zero_interfaceTest"}}]}

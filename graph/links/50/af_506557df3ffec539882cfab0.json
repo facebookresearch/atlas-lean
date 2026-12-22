@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/grothendieck-topologies-and-coverages/canonical-and-subcanonical-topologies/canonical-cover.md"}], "id": "af_506557df3ffec539882cfab0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SheafImageRangeSelection.canonicalCover"}}]}

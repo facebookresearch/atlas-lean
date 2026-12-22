@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/stable-marriage-problem/total.md"}], "id": "af_77d8b01e4b0ae45a33d0087f", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matching.GaleShapley.StrictTotalOrder.total"}}]}

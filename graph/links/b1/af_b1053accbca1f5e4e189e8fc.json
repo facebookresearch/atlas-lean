@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/feasible-and-individually-rational-payoffs/minmax-payoff-le-of-is-mixed-nash.md"}], "id": "af_b1053accbca1f5e4e189e8fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.minmaxPayoff_le_of_isMixedNash"}}]}

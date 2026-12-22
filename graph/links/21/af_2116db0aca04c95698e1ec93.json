@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/coxeter-matrices-and-coxeter-systems/group-ato-perm.md"}], "id": "af_2116db0aca04c95698e1ec93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CoxeterMatrix.groupAToPerm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-fields/conditional-independence-on-finite-configuration/marginal-marginal-of-union-eq-univ.md"}], "id": "af_5eb98dc8e21048c040101299", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.FiniteWeight.marginal_marginal_of_union_eq_univ"}}]}

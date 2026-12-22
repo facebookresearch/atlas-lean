@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/weighted-number-of-tardy-jobs/weighted-tardy-jobs-np-complete.md"}], "id": "af_5576a5c44c5380d6b25b92f5", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.WeightedTardyJobs.weightedTardyJobs_npComplete"}}]}
