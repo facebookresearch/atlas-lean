@@ -30,8 +30,10 @@ May 2021 arXiv edition, Definition 8.1, p. 207, describes independent coordinate
 product law. T. S. Ferguson, *Optimal Stopping and Applications*, Chapter 4, §4.1, equation (3)
 and the paragraph on recall, gives the reservation level as the unique root of the
 expected-excess equation, the threshold rule (continue below it, stop at or above it) and its
-optimality when recall is allowed. The finite-horizon error bound and the convergence of the
-finite-horizon values are proved here. -/
+optimality when recall is allowed. Chapter 5, §5.3, Theorem 3 and Corollary 2, and §5.4,
+Example 2, give the convergence of the finite-horizon values to the optimal value for this
+problem. The geometric upper bound $\Pr(Z<r)^n\max(r-x,0)$ on the finite-horizon deficit is
+proved here. -/
 theorem finite_recall_reservation_price {I : Type*} [Fintype I] [Nonempty I]
     (w z : I → ℝ) (pos : ∀ i, 0 < w i) (one : (∑ i, w i) = 1) (c : ℝ) (pc : 0 < c) :
     let E := fun (g : I → ℝ) => ∑ i,w i*g i
