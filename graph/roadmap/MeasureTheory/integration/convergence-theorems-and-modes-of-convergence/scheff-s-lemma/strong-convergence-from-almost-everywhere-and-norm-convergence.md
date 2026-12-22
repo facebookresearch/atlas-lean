@@ -10,13 +10,13 @@ so $f_i\to f$ in the $L^p$ norm. The hypotheses concern the norms of the functio
 
 ## Depends on
 
-- [The space $L^p$ of a measure](../../lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Almost everywhere](../../measures/measures-and-countable-additivity/measures/ae.md)
-- [Carathéodory measurable set](../../measures/carath-odory-measurability-for-outer-measures/carath-odory-measurable-sets/is-caratheodory.md)
+- [The space $L^p$ of a measure](../../../lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Almost everywhere](../../../measures/measures-and-countable-additivity/measures/ae.md)
+- [Carathéodory measurable set](../../../measures/carath-odory-measurability-for-outer-measures/carath-odory-measurable-sets/is-caratheodory.md)
 
 ## Proof depends on
 
-- [Fatou's lemma](../nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md): put $M_i=\int_A|f_i|^p\,d\mu$, $M=\int_A|f|^p\,d\mu$, and $E_i=\int_A|f_i-f|^p\,d\mu$. The triangle inequality and $(a+b)^p\le(2\max(a,b))^p\le 2^p(a^p+b^p)$ give $0\le E_i\le 2^p(M_i+M)$. Apply Fatou to $2^p(|f_i|^p+|f|^p)-|f_i-f|^p$, which tends almost everywhere to $2^{p+1}|f|^p$. Since $M_i=\|f_i\|_p^p\to M<\infty$, Fatou yields $2^{p+1}M\le 2^{p+1}M-\limsup_i E_i$. Thus $E_i\to0$.
+- [Fatou's lemma](../../nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md): put $M_i=\int_A|f_i|^p\,d\mu$, $M=\int_A|f|^p\,d\mu$, and $E_i=\int_A|f_i-f|^p\,d\mu$. The triangle inequality and $(a+b)^p\le(2\max(a,b))^p\le 2^p(a^p+b^p)$ give $0\le E_i\le 2^p(M_i+M)$. Apply Fatou to $2^p(|f_i|^p+|f|^p)-|f_i-f|^p$, which tends almost everywhere to $2^{p+1}|f|^p$. Since $M_i=\|f_i\|_p^p\to M<\infty$, Fatou yields $2^{p+1}M\le 2^{p+1}M-\limsup_i E_i$. Thus $E_i\to0$.
 
 ## Related topics
 
