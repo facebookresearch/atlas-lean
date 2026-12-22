@@ -12,15 +12,15 @@ There exists $g\in K(x)$ with $f(x)=g(x+1)-g(x)$ if and only if all these residu
 
 - [Field](../../../rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 - [Rational function fields](../../../../FieldTheory/transcendental-extensions/exists-alg-equiv-apply-x-eq-moebius.md), for substitution of $x+1$ in the rational function field.
 - [Orbit of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/orbit.md), for the partition of poles into translates of $\mathbb Z$.
 - [Partial fractions in an algebra where the factors are invertible](../partial-fractions-in-an-algebra.md), for the partial-fraction coefficients over $\overline K$.
 
 ## Proof depends on
 
-- [Every polynomial over a field has a splitting field](../../../../FieldTheory/extensions-and-closure/splitting-field-existence.md), to split the denominator before grouping its partial fractions.
-- [The order-reversing Galois correspondence](../../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/finite-galois-correspondence.md), to descend the conjugation-invariant certificate from a finite Galois splitting field to $K(x)$.
+- [Every polynomial over a field has a splitting field](../../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md), to split the denominator before grouping its partial fractions.
+- [The order-reversing Galois correspondence](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/finite-galois-correspondence.md), to descend the conjugation-invariant certificate from a finite Galois splitting field to $K(x)$.
 - [Orbit of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/orbit.md), since shifting a pole by one keeps it in the same orbit.
 
 Chen–Singer’s Lemma 2.4 treats one orbit at one order: in a difference the coefficient changes telescope, and a zero sum lets one successively remove the endpoint terms. In the proof of Proposition 2.5 the polynomial part has a polynomial antidifference in characteristic zero, and combining the contributions over conjugate roots gives an antidifference over $K$.
