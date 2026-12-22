@@ -21,20 +21,29 @@ Both give $\Gamma(v,v)=x$, $\Gamma(v,h)=\gamma_2x$ and $\Gamma(h,h)=\gamma_1^2y+
 - [Admixture-graph drift model](../patterson-s-f-statistics/drift-model.md)
 - [f2 statistic](../patterson-s-f-statistics/f2.md)
 - [Which drift models have the f-statistics of a star tree](f-equivalence-classes-of-drift-models.md)
+- [Centred leaf covariance](centred-cov.md)
+- [f3 statistic](../patterson-s-f-statistics/f3.md)
+- [f4 statistic](../patterson-s-f-statistics/f4.md)
 
 ## Proof depends on
 
 - [f2 in the drift model](../patterson-s-f-statistics/f2-freq.md)
 - [f-statistics determine exactly the centred leaf covariance](f2-eq-iff-centred-cov-eq.md)
 - [f2, independent-lineage distance and average network distance differ on admixture graphs](f2-drift-metric-versus-network-average-distance.md)
+- [Bilinearity of the second moment of drift increments](../patterson-s-f-statistics/integral-sum-mul-sum.md)
+- [When a subgraph swap preserves f2 in every surrounding graph](boundary-data-for-f2-preserving-swaps.md)
+- [Population frequencies are square integrable](../patterson-s-f-statistics/mem-lp-freq.md)
+- [f3 in terms of f2](../patterson-s-f-statistics/f3-eq-f2.md)
+- [f4 in terms of f2](../patterson-s-f-statistics/f4-eq-f2.md)
+- [Drift lengths are nonnegative](../patterson-s-f-statistics/len-nonneg.md)
+- [Drift model on the edge set with given weights and lengths](../../admixture-graph-models/identifiability-of-admixture-graph-edge-lengths/of-len.md)
 
 ## Expansion
 
-A proof writes every leaf frequency as $p_X=r+\sum_{e\notin E(A)}w(X,e)\,\delta_e+\sum_{a\in\partial A}\lambda(X,a)\,(p_a-p_u)$, where $\lambda(X,a)$ is the total proportion of the paths from $a$ to $X$ whose first edge leaves $A$. The coefficients $w(X,e)$ for $e\notin E(A)$ and $\lambda(X,a)$ are the same in both graphs, because the total proportion of the paths from $u$ to any $a\in A$ inside $A$ is $1$ in each graph. Orthogonality of the increments inside and outside $A$ then gives $f_2(X,Y)$ as a sum of a term outside $A$ and the quadratic form of $\Gamma_A$ in $(\lambda(X,\cdot)-\lambda(Y,\cdot))$. The page should also
-
-- check the 3-cycle instance numerically, including the f2 matrices of a four-leaf example with leaves below $u$'s parent, $u$, $v$ and $h$;
-- treat subgraphs with several entry nodes, the setting of Xu and Ané's swap lemma, where the boundary data must include the proportions of paths between boundary nodes.
+- The equivalence, under parent closure, between $u$ being the sole input of $A$ and $\mathrm{root}(G)\notin A\setminus\{u\}$.
+- The single-input factorization of leaf weights on internal edges through the last boundary vertex on each path, including the empty suffix at a leaf in $A$.
 
 ## Sources
 
 - J. Xu and C. Ané, *Identifiability of local and global features of phylogenetic networks from average distances*, arXiv:2110.11814v2 (2022), <https://arxiv.org/pdf/2110.11814>, Sec. 3.2, Lemma 15 (subgraph swap) and Proposition 6 (3-cycles), stated there for average distances. The transfer to f2 and the explicit pair above are derived here.
+- ATLAS, `library/Domains/Biology/PopulationGenetics/FStatistics.lean` (`DriftModel`, `f3`, `f4`) and `FStatisticsCovariance.lean` (`centredCov`), for the drift and leaf-statistic conventions. The boundary criterion for several inputs is derived here.
