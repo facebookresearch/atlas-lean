@@ -16,18 +16,18 @@ For a faithful input ($\ker\rho=0$), feasibility simplifies to $C\le\gamma\rho$ 
 
 ## Depends on
 
-- [Trace-class operators on an arbitrary Hilbert space](../../operator-theory/spectral-theory/trace-class-operators.md): a density operator here is positive with finite trace equal to one. Its trace norm is the sum of its singular values, not the operator norm used for $X_0$.
+- [Trace-class operators on an arbitrary Hilbert space](../../../operator-theory/spectral-theory/trace-class-and-traces/trace-class-operators.md): a density operator here is positive with finite trace equal to one. Its trace norm is the sum of its singular values, not the operator norm used for $X_0$.
 - [Positive elements are the squares of positive elements](nonneg-iff-exists-nonneg-and-eq-mul-self.md): gives the positive square roots $R$, $S$, $C$ and $C^{1/2}$.
 - [Positive square roots are unique](mul-self-eq-mul-self-iff.md): makes $\rho^{1/2}$, $\sigma^{1/2}$, $(R\sigma R)^{1/2}$ and $C^{1/2}$ well defined.
-- [Adjoint of a bounded operator between Hilbert spaces](../../operator-theory/bounded-operators/hilbert-adjoint-operator.md): for the adjoints $U^*$, $F^*$ and $D^*$.
-- [Polar decomposition of a closed densely defined operator](../../operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md): for the left polar form $RS=CU$ of the bounded operator $RS$, with its partial isometry and final projection.
-- [Orthogonal projection onto the line of a unit vector](../../hilbert-spaces/hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md): for the pure target $P_w$.
-- [Density matrices, pure states and reduced states](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md): in finite dimensions these are the usual density matrices, and a pure target is the projection onto the line of a unit vector.
+- [Adjoint of a bounded operator between Hilbert spaces](../../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md): for the adjoints $U^*$, $F^*$ and $D^*$.
+- [Polar decomposition of a closed densely defined operator](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md): for the left polar form $RS=CU$ of the bounded operator $RS$, with its partial isometry and final projection.
+- [Orthogonal projection onto the line of a unit vector](../../../hilbert-spaces/hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md): for the pure target $P_w$.
+- [Density matrices, pure states and reduced states](../../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md): in finite dimensions these are the usual density matrices, and a pure target is the projection onto the line of a unit vector.
 
 ## Proof depends on
 
-- [Douglas' lemma: majorization gives a norm-bounded factor](../../operator-theory/bounded-operators/douglas-factorization-lemma/exists-factorization-of-majorization.md)
-- [The trace-class ideal and its basis-independent cyclic trace](../../operator-theory/spectral-theory/trace-class-ideal-and-cyclic-trace.md)
+- [Douglas' lemma: majorization gives a norm-bounded factor](../../../operator-theory/bounded-operators/douglas-factorization-lemma/exists-factorization-of-majorization.md)
+- [The trace-class ideal and its basis-independent cyclic trace](../../../operator-theory/spectral-theory/trace-class-and-traces/trace-class-ideal-and-cyclic-trace.md)
 
 ## Expansion
 
@@ -44,10 +44,10 @@ A good expansion links:
 - The example of faithful targets $\sigma_n\to\rho$ in trace norm with $p_*(\rho,\sigma_n)\to0$.
 - Unique norm-preserving extension of a bounded linear map from a dense subspace of a Hilbert space.
 - The identity $\|DD^*\|=\|D\|^2$ for a bounded operator $D$ between Hilbert spaces.
-- [Douglas' lemma: majorization gives a norm-bounded factor](../../operator-theory/bounded-operators/douglas-factorization-lemma/exists-factorization-of-majorization.md)
-- [Adjoint preserves the operator norm](../../operator-theory/bounded-operators/douglas-factorization-lemma/norm-adjoint.md)
-- [Polar decomposition of a closed densely defined operator](../../operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md)
-- [The trace-class ideal and its basis-independent cyclic trace](../../operator-theory/spectral-theory/trace-class-ideal-and-cyclic-trace.md)
+- [Douglas' lemma: majorization gives a norm-bounded factor](../../../operator-theory/bounded-operators/douglas-factorization-lemma/exists-factorization-of-majorization.md)
+- [Adjoint preserves the operator norm](../../../operator-theory/bounded-operators/douglas-factorization-lemma/norm-adjoint.md)
+- [Polar decomposition of a closed densely defined operator](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md)
+- [The trace-class ideal and its basis-independent cyclic trace](../../../operator-theory/spectral-theory/trace-class-and-traces/trace-class-ideal-and-cyclic-trace.md)
 
 ## Sources
 
