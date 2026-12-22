@@ -10,12 +10,12 @@ $$Y^{(4)}-2n^2Y''+n^4Y=0\quad\text{on }(0,b).$$
 
 ## Depends on
 
-- [Sine basis functions on $[0, 1]$](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-basis-fun.md): use the unnormalized Dirichlet sine on an interval of length $\pi$: put $x/\pi$ in the unit-interval function and divide by $\sqrt2$.
+- [Sine basis functions on $[0, 1]$](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-basis-fun.md): use the unnormalized Dirichlet sine on an interval of length $\pi$: put $x/\pi$ in the unit-interval function and divide by $\sqrt2$.
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md): the planar Cartesian Laplacian is the sum of the two coordinate second derivatives; the biharmonic operator applies it twice.
 
 ## Proof depends on
 
-- [Second derivative of a Dirichlet sine eigenfunction](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md): each pair of $x$ derivatives preserves the sine factor up to a constant, so its second derivative also vanishes at both vertical ends.
+- [Second derivative of a Dirichlet sine eigenfunction](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md): each pair of $x$ derivatives preserves the sine factor up to a constant, so its second derivative also vanishes at both vertical ends.
 - [Product rule for partial derivatives](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): the separated factors depend on different variables. Applying the Laplacian twice to their product yields the two equal mixed contributions in the displayed identity, without dividing at a node of the sine.
 
 ## Sources
