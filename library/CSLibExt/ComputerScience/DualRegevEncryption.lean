@@ -8,12 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Framework.Games
-public import CSLibExt.Crypto.PublicKey.Assumptions.LWE
-public import CSLibExt.Crypto.PublicKey.Lattice.HalfModulusBitDecoding
+public import CSLibExt.Crypto.PublicKey.MLKEM.Compression
+public import Mathlib.Data.Matrix.Mul
 
-@[expose] public section
+/-!
+# Dual-Regev public-key encryption
+
+We construct the three algorithms as a `PKEScheme` over a power-of-two modulus.
+The error vector and scalar error are sampled together, so their coordinates may be correlated.
+-/
+
+public section
 
 namespace Cslib.Crypto.PublicKey.DualRegev
 
@@ -22,6 +28,8 @@ open Cslib.Crypto.PublicKey.MLKEM
 open Cslib.Probability.PMF (uniformOfFintype)
 open scoped Matrix
 
+-- Positivity and bounded support restrict the stated parameter regime, but the three
+-- algorithms are defined without these hypotheses. In particular, no correctness bound is needed.
 /-- **Dual-Regev public-key encryption, with bounded integer errors.** For `q = 2^w`,
 `w ≥ 1` and positive dimensions `n, m`, independently sample a uniform matrix `A` and a
 uniform binary secret `e`. Publish `(A, eᵀ A)` and retain `e`. Encryption of a bit samples
@@ -40,7 +48,8 @@ That connection does not assert Gaussian sampling from the binary-secret domain 
 Sources: C. Gentry, C. Peikert and V. Vaikuntanathan, *Trapdoors for Hard Lattices and New
 Cryptographic Constructions*, STOC 2008; C. Peikert, *A Decade of Lattice Cryptography*,
 Foundations and Trends in Theoretical Computer Science 10(4) (2016). -/
-theorem_wanted exists_scheme (w n m η : ℕ) (hw : 1 ≤ w) (hn : 1 ≤ n) (hm : 1 ≤ m)
+@[nolint unusedArguments]
+theorem exists_scheme (w n m η : ℕ) (hw : 1 ≤ w) (hn : 1 ≤ n) (hm : 1 ≤ m)
     (errors : PMF ((Fin m → ℤ) × ℤ))
     (herrors : ∀ z ∈ errors.support, (∀ i, |z.1 i| ≤ (η : ℤ)) ∧ |z.2| ≤ (η : ℤ)) :
     ∃ S : PKEScheme Bool
@@ -56,6 +65,9 @@ theorem_wanted exists_scheme (w n m η : ℕ) (hw : 1 ≤ w) (hn : 1 ≤ n) (hm 
              ((μ.toNat * 2 ^ (w - 1) : ℕ) : ZMod (2 ^ w)))))) ∧
       (∀ e c, S.dec e c = some
         (decide ((coefficientCompression (2 ^ w) 1).1
-          (c.2 - dotProduct (fun i => ((e i).toNat : ZMod (2 ^ w))) c.1) = 1)))
+          (c.2 - dotProduct (fun i => ((e i).toNat : ZMod (2 ^ w))) c.1) = 1))) := by
+  clear hw hn hm herrors
+  -- The equations specify each field of the witness by definition.
+  exact ⟨⟨_, _, _⟩, rfl, fun _ _ => rfl, fun _ _ => rfl⟩
 
 end Cslib.Crypto.PublicKey.DualRegev
