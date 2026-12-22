@@ -144,7 +144,7 @@ public theorem source_gaussian_penalty_converse (P : ProbabilityMeasure (ℝ × 
   obtain ⟨hi, hmean⟩ := score_mean P D v hD hv hx hxv he
   obtain ⟨hiν, hnorm⟩ := normalize_product ρ D v hD hv
   have h := ofReal_integral_le_klDiv (P : Measure (ℝ × ℝ)) (ρ.prod (gaussianReal 0 v))
-    (measurable_backwardScore D v) hi hiν hnorm
+    hi hiν hnorm
   rw [hmean] at h
   have href :
       klDiv (P : Measure (ℝ × ℝ)) (ρ.prod (gaussianReal 0 v)) = rhs :=
