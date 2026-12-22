@@ -7,7 +7,7 @@ Let $n\ge3$, and let $x,y$ be the standard generators of $Q_{2^n}$, with $x$ of 
 - [Generalized quaternion group](../is-generalized-quaternion.md)
 - [Center of a group](../../group-basics/group-center.md)
 - [Quotient group by a normal subgroup](../../group-basics/quotient-group.md)
-- [Dihedral group](../../group-basics/products-and-standard-examples/dihedral-group.md)
+- [Dihedral group](../../group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md)
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 - [Order of an element of a group](../../orders-and-spectra/element-orders/order-of-an-element.md)
 
@@ -20,7 +20,7 @@ Let $n\ge3$, and let $x,y$ be the standard generators of $Q_{2^n}$, with $x$ of 
 
 ## Expansion
 
-- Prove that the [dihedral group](../../group-basics/products-and-standard-examples/dihedral-group.md) $D_2$ of order $4$, which the proof uses for $n=3$, is isomorphic to $\langle a,b\mid a^2,\ b^2,\ baba\rangle$ via $a\mapsto r_1$, $b\mapsto s_0$ (used without proof in Conrad, proof of Theorem 4.2(2), p. 5).
+- Prove that the [dihedral group](../../group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md) $D_2$ of order $4$, which the proof uses for $n=3$, is isomorphic to $\langle a,b\mid a^2,\ b^2,\ baba\rangle$ via $a\mapsto r_1$, $b\mapsto s_0$ (used without proof in Conrad, proof of Theorem 4.2(2), p. 5).
 
 ## Sources
 

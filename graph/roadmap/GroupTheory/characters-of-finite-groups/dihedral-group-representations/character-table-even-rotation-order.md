@@ -14,7 +14,7 @@ The irreducible complex characters of $D_n$ are exactly the following $m+3$ clas
 
 ## Depends on
 
-- [Dihedral group](../../group-basics/products-and-standard-examples/dihedral-group.md)
+- [Dihedral group](../../group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md)
 - [Conjugacy classes in a dihedral group with even rotation order](conjugacy-classes-even-rotation-order.md)
 - [Conjugacy class](../burnside-s-p-a-q-b-theorem/conj-class.md)
 - [One-dimensional complex representations of a dihedral group](one-dimensional-complex-representations.md)

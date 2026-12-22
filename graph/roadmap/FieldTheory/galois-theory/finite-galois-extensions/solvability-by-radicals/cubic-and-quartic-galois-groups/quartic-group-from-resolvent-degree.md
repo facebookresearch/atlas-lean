@@ -22,7 +22,7 @@ These are all the possibilities.
 - [The cubic resolvent from the three pairings of four roots](pairing-resolvent.md)
 - [Symmetric group: the group of permutations of a set](../../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)
 - [Alternating group on a finite set](../../../../../GroupTheory/permutation-groups/symmetric-groups/alternating-group.md)
-- [Dihedral group](../../../../../GroupTheory/group-basics/products-and-standard-examples/dihedral-group.md)
+- [Dihedral group](../../../../../GroupTheory/group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md)
 - [Cyclic group](../../../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md)
 
 ## Proof depends on

@@ -12,7 +12,7 @@ Let $s\ne t$ index two simple reflections $\sigma_s,\sigma_t$ for the canonical 
 ## Proof depends on
 
 - [Positivity of the Coxeter form on a coordinate plane](positivity-of-the-canonical-form-on-a-coordinate-plane.md)
-- [Dihedral group](../../group-basics/products-and-standard-examples/dihedral-group.md)
+- [Dihedral group](../../group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md)
 - [Reflection](../../../Geometry/euclidean-geometry/isometries-and-symmetry/classification-of-plane-isometries/is-reflection.md)
 - [Rotation](../../../Geometry/euclidean-geometry/isometries-and-symmetry/classification-of-plane-isometries/is-rotation.md)
 

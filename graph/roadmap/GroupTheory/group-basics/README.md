@@ -24,3 +24,4 @@ Group axioms and homomorphisms, subgroups and their lattice, cosets and index, n
 - [Coset spaces and quotient groups](coset-spaces-and-quotient-groups/README.md)
 - [Cyclic groups](cyclic-groups/README.md)
 - [Direct products and standard examples](products-and-standard-examples/README.md)
+- [Standard families of groups](standard-families-of-groups/README.md)

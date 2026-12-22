@@ -7,7 +7,7 @@ Let $n\ge3$. In $D_n$ of order $2n$, let $r$ be rotation through $2\pi/n$ and $s
 
 ## Depends on
 
-- [Dihedral group](../../group-basics/products-and-standard-examples/dihedral-group.md)
+- [Dihedral group](../../group-basics/standard-families-of-groups/dihedral-groups/dihedral-group.md)
 - [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
 - [Multiplication-preserving maps and group homomorphisms](../../semigroups-and-monoids/group-homomorphism.md)
 - [The one-dimensional representation of a homomorphism](../../../RepresentationTheory/finite-group-representations/representations-of-finite-abelian-groups/of-monoid-hom.md)
