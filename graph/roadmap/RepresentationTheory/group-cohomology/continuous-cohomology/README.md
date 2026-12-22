@@ -4,6 +4,7 @@ Continuous cochains and cohomology of topological and profinite groups with coef
 
 - [Degree-zero continuous cohomology and invariants](degree-zero-continuous-cohomology-and-invariants/README.md)
 - [Cohomology of profinite groups](profinite-group-cohomology/README.md)
+- [Tests for cohomological dimension](tests-for-cohomological-dimension/README.md)
 - [Continuous first Galois cohomology](continuous-first-galois-cohomology/README.md)
 - [Discrete topological representations from group actions](discrete-topological-representations-from-group/README.md)
 - [Homogenization and classes of continuous one-cocycles](homogenization-and-classes-of-continuous-one-coc/README.md)
