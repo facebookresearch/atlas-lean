@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/finite-root-stacks/root-stacks/inv.md"}], "id": "af_f6286286c175c59f893ae69d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RootStacks.RootObject.Hom.inv"}}]}

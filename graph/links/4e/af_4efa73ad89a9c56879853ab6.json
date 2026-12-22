@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/atomic-pigou-routing/equilibrium-iff.md"}], "id": "af_4efa73ad89a9c56879853ab6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.AtomicPigou.equilibrium_iff"}}]}

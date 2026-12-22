@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/gravitation-and-orbits/restricted-three-body-problem-and-thrust-only-re/burn-initial.md"}], "id": "af_58124a7706676be5d1672051", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.SpaceTrajectoryModels.burn_initial"}}]}

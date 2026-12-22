@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/nonarchimedean-perron-frobenius.md"}], "id": "af_3ce989db453f3deb0dc6af58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.nonarchimedean_perron_frobenius"}}]}

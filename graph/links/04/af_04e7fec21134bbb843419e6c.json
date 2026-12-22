@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/hodgkin-huxley-model/steady-current-deriv-squid-pos.md"}], "id": "af_04e7fec21134bbb843419e6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.HodgkinHuxley.steadyCurrentDeriv_squid_pos"}}]}

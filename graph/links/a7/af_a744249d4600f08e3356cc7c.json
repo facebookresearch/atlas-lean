@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/stable-envelopes/stable-envelope-normal-models/negative-inclusion.md"}], "id": "af_a744249d4600f08e3356cc7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StableEnvelopeNormalModels.negativeInclusion"}}]}

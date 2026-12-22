@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/erdos-problem1141/pollack-1-3.md"}], "id": "af_974cd04b0d080541f2519e93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem1141Wanted.pollack_1_3"}}]}

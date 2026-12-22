@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/periodic-and-locally-finite-groups/locally-finite/has-even-order-2.md"}], "id": "af_20547f407c5acb33d2ce09bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Group.IsInvolution.hasEvenOrder"}}]}

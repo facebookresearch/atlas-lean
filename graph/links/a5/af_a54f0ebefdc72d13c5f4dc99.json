@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/optimality-of-stationary-policies/markov-value-le-optimal-value.md"}], "id": "af_a54f0ebefdc72d13c5f4dc99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.markovValue_le_optimalValue"}}]}

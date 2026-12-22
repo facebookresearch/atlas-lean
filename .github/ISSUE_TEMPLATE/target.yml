@@ -1,44 +1,56 @@
-name: Target
-description: Ask for results the site does not have yet.
-title: "[Target] "
+name: Propose a goal
+description: Propose a north star, an ambitious problem in mathematics, science or engineering.
+title: "[Goal] "
 labels: ["enhancement", "math graph"]
 body:
   - type: markdown
     attributes:
       value: >-
-        Search the site first: a result may already be a page, from Mathlib or
-        from this repository. For a whole area, look first at the issues
-        labelled
+        A goal is a north star: an ambitious problem in mathematics, science or
+        engineering, such as "Prove error bounds for the simulations that
+        science and engineering rely on", "Build quantum-chip design and
+        optimisation software with proved guarantees" or "Find where French
+        tax and benefit rules make earning one more euro leave you worse off".
+        Propose a goal here; its sub-goals are then worked out from it. Look
+        first at the issues labelled
         [community-roadmap](https://github.com/facebookresearch/atlas-lean/labels/community-roadmap)
         and
         [tauceti-roadmap](https://github.com/facebookresearch/atlas-lean/labels/tauceti-roadmap).
+        Search the open issues first.
   - type: textarea
-    id: results
+    id: goal
     attributes:
-      label: Results
-      description: >-
-        For each result, give the book or paper, its edition or version, and a
-        precise location such as a theorem number, section or page.
+      label: Goal
+      description: The big goal, in one or two sentences.
     validations:
       required: true
   - type: textarea
     id: why
     attributes:
-      label: Why
-      description: What these results lead to, or who needs them.
-  - type: textarea
-    id: done
-    attributes:
-      label: Done when
-      description: >-
-        What has to be on the site for this issue to close, for example which
-        results are planned pages, which are stated in Lean, and which are
-        proved.
+      label: Why does it matter?
+      description: What it would change, and for whom.
     validations:
       required: true
-  - type: checkboxes
-    id: review
+  - type: textarea
+    id: formalization
     attributes:
-      label: Review
-      options:
-        - label: I can check the pages this issue adds.
+      label: Why does formalization help?
+      description: >-
+        How formal methods would speed this agenda up, or make possible what is
+        out of reach today.
+    validations:
+      required: true
+  - type: textarea
+    id: first-milestones
+    attributes:
+      label: First milestones
+      description: >-
+        Stepping stones with a clear measure of success, each reachable within
+        three months.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Papers, books, code or data the work would start from.

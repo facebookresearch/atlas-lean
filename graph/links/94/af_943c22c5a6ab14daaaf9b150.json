@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/reference-assisted-scaffolding/adj-graph-adj.md"}], "id": "af_943c22c5a6ab14daaaf9b150", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.IncompleteBreakpointGraph.adjGraph_adj"}}]}

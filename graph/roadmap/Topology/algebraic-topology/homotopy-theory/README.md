@@ -42,4 +42,5 @@ Sources: [Frédéric Paulin, *Topologie, analyse et calcul différentiel*, E.92,
 - [Quotient $X/A$ of a CW complex $X$ by a subcomplex $A$: a CW complex whose cells are the cells of $X - A$ together with one $0$-cell, the image of $A$](cw-quotient-by-subcomplex.md)
 - [Subcomplex of a CW complex: a closed subspace that is a union of cells; a CW pair $(X, A)$](cw-subcomplex.md)
 - [Homotopy of continuous maps](homotopy.md)
-- [The mapping cylinder $M_f$ of a map $f\colon X \to Y$ deformation retracts onto $Y$, by a retraction $r\colon M_f \to Y$ with $r \circ i = f$ for the inclusion $i\colon X \to M_f$](mapping-cylinder-deformation-retracts-onto-target.md)
+- [Homotopy relative to a subspace](homotopy-relative-to-a-subspace.md)
+- [Mapping cylinders](mapping-cylinders/README.md)

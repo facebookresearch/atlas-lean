@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/f-divergences/nonnegativity-of-f-divergences.md"}], "id": "af_7a2a7d8208611d5030c7a828", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.FDivergence.fDiv_nonneg"}}]}

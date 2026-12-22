@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/stable-polynomials/is-real-stable-permanent-add-column-vars.md"}], "id": "af_82ae0cbdc6e8bdd7c49cb3d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.isRealStable_permanent_add_column_vars_of_antitone"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/turan-problems-for-cliques/erd-s-stone-theorem/adj-pairs-in.md"}], "id": "af_1ac66ac80a9f7ab4d4b9fc83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.ErdosStoneEdges.adjPairsIn"}}]}

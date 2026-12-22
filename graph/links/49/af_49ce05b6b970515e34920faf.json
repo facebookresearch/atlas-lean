@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/cox-proportional-hazards-model/breslow-information.md"}], "id": "af_49ce05b6b970515e34920faf", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CoxPartialLikelihood.breslowInformation"}}]}

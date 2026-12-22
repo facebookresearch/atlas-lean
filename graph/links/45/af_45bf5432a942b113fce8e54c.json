@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/phylogenetic-diversity/split-equal-share.md"}], "id": "af_45bf5432a942b113fce8e54c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.FairProportionShapley.splitEqualShare"}}]}
