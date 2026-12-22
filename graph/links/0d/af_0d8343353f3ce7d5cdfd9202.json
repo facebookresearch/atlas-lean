@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/css-codes/pauli-zero-mul-vec-codeword.md"}], "id": "af_0d8343353f3ce7d5cdfd9202", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CSS.pauli_zero_mulVec_codeword"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/cl-supp-subset-cl.md"}], "id": "af_fda5ff9a8eca24005c2f6664", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.ModClosureSystem.clSupp_subset_cl"}}]}

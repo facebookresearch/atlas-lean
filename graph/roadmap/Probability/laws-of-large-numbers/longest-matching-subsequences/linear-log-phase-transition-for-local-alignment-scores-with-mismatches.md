@@ -13,7 +13,7 @@ Related results, each stated on its own page for finite penalties $0 \le \mu, \d
 ## Proof depends on
 
 - [Azuma's inequality](../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
-- [Functions of disjoint blocks of independent random variables](../../../Probability/foundations/independent-events-and-random-variables/pi-systems-and-independence/independent-disjoint-blocks-functions.md): failure probabilities of local scores on disjoint blocks multiply (Arratia and Waterman 1994, p. 207)
+- [Functions of disjoint blocks of independent random variables](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/pi-systems-and-independence/independent-disjoint-blocks-functions.md): failure probabilities of local scores on disjoint blocks multiply (Arratia and Waterman 1994, p. 207)
 - [Kingman's subadditive ergodic theorem (nonnegative case)](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/kingman-subadditive.md): applied to $n - S_n$ in the positive phase (Lemma 3, p. 209)
 
 ## Expansion

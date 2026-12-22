@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-fourier-transform/not-atlas-implementable-qft-matrix.md"}], "id": "af_ae3a2ff728231ad2c4f2d35a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QuantumGates.not_atlasImplementable_qftMatrix"}}]}

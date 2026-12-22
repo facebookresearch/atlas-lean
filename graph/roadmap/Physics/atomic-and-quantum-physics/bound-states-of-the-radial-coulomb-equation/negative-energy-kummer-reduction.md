@@ -12,7 +12,7 @@ Here the primes on $v$ are derivatives with respect to $x$.
 ## Depends on
 
 - [Reduced radial Coulomb operator](reduced-radial-coulomb-operator.md)
-- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 - [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on

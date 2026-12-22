@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/coefficient-norms-in-integral-polynomial-quotien/mul-coeff-op-norm-le-iff.md"}], "id": "af_6aa8234a865440396a65943f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AdjoinRoot.mulCoeffOpNorm_le_iff"}}]}

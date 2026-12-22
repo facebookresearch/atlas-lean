@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/based-cwcomplex/wedge-base-cells.md"}], "id": "af_f4955ecff3e55e290bcae755", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BasedCWComplex.wedgeBaseCells"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-game-algorithms/is-isequence-iff-interval-sup.md"}], "id": "af_122978eb204bb1a3415367f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.ParityGame.isISequence_iff_interval_sup"}}]}

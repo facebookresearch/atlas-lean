@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/has-deriv-at-p1.md"}], "id": "af_c8fe04ad3de49140a2b411d0", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.FiniteElement1D.hasDerivAt_p1"}}]}

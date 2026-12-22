@@ -34,8 +34,8 @@ Equation (8) gives the local one-neuron contribution to the learning rule: $\Del
 
 ## Depends on
 
-- [The one-coordinate energy identity with thresholds](../../../../ComputerScience/not-yet-classified/hopfield/energy-with-threshold-update.md)
-- [Convergence under a fair schedule](../../../../ComputerScience/not-yet-classified/hopfield/exists-stable-tail.md)
+- [The one-coordinate energy identity with thresholds](../../../../ComputerScience/machine-learning/neural-networks/hopfield/energy-with-threshold-update.md)
+- [Convergence under a fair schedule](../../../../ComputerScience/machine-learning/neural-networks/hopfield/exists-stable-tail.md)
 
 ## Expansion
 

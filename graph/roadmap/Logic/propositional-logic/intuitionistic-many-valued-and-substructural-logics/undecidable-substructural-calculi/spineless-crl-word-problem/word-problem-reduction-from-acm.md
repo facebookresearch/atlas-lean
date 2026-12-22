@@ -18,7 +18,7 @@ Let $\mathtt{M} = (\mathtt{R}_k, \mathtt{Q}, \mathtt{P}, q_f)$ be an [and-branch
 - [Decomposition of and-branching counter machine acceptance](acm-acceptance-decomposition.md)
 - [Galois algebras of commutative residuated frames and simple-equation satisfaction](galois-algebra-and-simple-equations.md)
 - [Existence of an and-branching two-counter machine with undecidable acceptance](undecidable-two-counter-acm.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

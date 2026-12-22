@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/of-function-add.md"}], "id": "af_a8a2aa9a148d11852416da30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HolomorphicNearSpectrum.ofFunction_add"}}]}

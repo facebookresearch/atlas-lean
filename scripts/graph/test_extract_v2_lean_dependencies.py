@@ -1276,5 +1276,46 @@ class QuotedArticleNames(unittest.TestCase):
         self.assertEqual(errors, "error: Lean sources could not be indexed: MathlibExt/T.lean changed\n")
 
 
+class ArticleRows(unittest.TestCase):
+    """article_manifest and article_aliases read the wiki's rows as the sync reads them (sync_wiki.read_annotations), in
+    either layout of the graph's data (scripts/graph/fragments.py): each row its own file, or, before the cutover, a
+    links file a subject."""
+
+    def test_the_rows_read_alike_in_either_layout(self) -> None:
+        import shutil
+
+        from scripts.graph import fragments
+        from scripts.graph import generate_wiki as wiki
+        from scripts.graph import sync_wiki
+
+        pages = {"README.md": "# Roadmap\n\n- [Algebra](Algebra/README.md)\n",
+                 "Algebra/README.md": "# Algebra\n\n- [P](p.md)\n", "Algebra/p.md": "# P\n\nA statement.\n"}
+        rows = [{"subject": [{"type": "generic", "uri": f"../roadmap/{page}"}], "id": f"af_{number:024x}"}
+                for number, page in enumerate(pages, 1)]
+        rows[2].update(object=[{"location": {"declaration": "Local.p"}}],
+                       extensions={sync_wiki.OWN: {"duplicates": ["Local.p_again"]}})
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            vault = root / "graph"
+            for page, text in pages.items():
+                (vault / "roadmap" / page).parent.mkdir(parents=True, exist_ok=True)
+                (vault / "roadmap" / page).write_text(text)
+            (vault / "links").mkdir()
+            (vault / "links" / "_defaults.json").write_text(json.dumps(sync_wiki.DEFAULTS) + "\n")
+            for annotation in rows:
+                fragments.write_link(annotation, root)
+            with patch.object(extract, "BLUEPRINT", vault), patch.object(wiki, "ROOT", root), \
+                    patch.object(wiki, "VAULT", vault), patch.object(wiki, "ROADMAP", vault / "roadmap"), \
+                    patch.object(sync_wiki, "LINKS", vault / "links"):
+                found = extract.article_manifest(), extract.article_aliases()
+                self.assertEqual(found, ({"Local.p"}, {"Local.p_again": "Local.p"}))
+                shutil.rmtree(vault / "links" / "00")
+                for name, text in fragments.legacy_links(rows).items():
+                    (vault / "links" / name).write_text(text)
+                self.assertEqual(sorted(path.name for path in (vault / "links").iterdir()),
+                                 ["Algebra.jsonl", "_defaults.json", "roadmap.jsonl"])
+                self.assertEqual((extract.article_manifest(), extract.article_aliases()), found)
+
+
 if __name__ == "__main__":
     unittest.main()

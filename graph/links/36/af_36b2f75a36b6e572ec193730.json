@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/subtree-collapse-in-rooted-tree-orders/sum-filter-le-eq-add-sum-cov-by.md"}], "id": "af_36b2f75a36b6e572ec193730", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SubtreeCollapse.sum_filter_le_eq_add_sum_covBy"}}]}

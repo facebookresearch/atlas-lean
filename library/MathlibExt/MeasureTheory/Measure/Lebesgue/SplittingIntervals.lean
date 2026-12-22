@@ -115,7 +115,7 @@ set $E\subseteq\mathbb R$ such that for every $a<b$, the Lebesgue measure of
 $E\cap(a,b)$ is positive and strictly less than the length of $(a,b)$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
-4.12, p. 40.
+4.12, p. 40 (not read; unverified).
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem exists_borel_inter_Ioo_pos_lt : ∃ E : Set ℝ, MeasurableSet E ∧ ∀ a b : ℝ, a < b →
     0 < volume (E ∩ Ioo a b) ∧ volume (E ∩ Ioo a b) < volume (Ioo a b) := by

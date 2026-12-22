@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/genomic-relationship-matrices/integral-grm-diag.md"}], "id": "af_6a18a0c86c0532ab49f53bf3", "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.Relatedness.IBDModel.integral_grmDiag"}}]}

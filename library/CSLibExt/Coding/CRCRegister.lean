@@ -118,11 +118,14 @@ theorem crcBits_shift (P n y : Nat) : crcBits P n (y * 2 ^ n) = y := by
       rw [Nat.pow_succ, ← Nat.mul_assoc]; exact Nat.mul_div_cancel _ (by decide)
     rw [crcBits_succ, crcBit, h1, ite_eq_right (by decide), h2, ih]
 
+/-- Taking `n` steps of `y` is taking `m + n` steps of `y * 2 ^ m`. -/
+private theorem crcBits_shift_add (P m n y : Nat) :
+    crcBits P n y = crcBits P (m + n) (y * 2 ^ m) := by rw [← crcBits_add, crcBits_shift]
+
 /-- XORing `b` into the register after `n` steps is XORing `b * 2^n` into it before them. -/
 theorem crcBits_crcBits_xor (P m n y b : Nat) :
     crcBits P m (crcBits P n y ^^^ b) = crcBits P (n + m) (y ^^^ b * 2 ^ n) := by
-  conv => lhs; rw [← crcBits_shift P n b]
-  rw [← crcBits_xor, crcBits_add]
+  rw [crcBits_xor P m, crcBits_xor P (n + m), ← crcBits_add P m n y, ← crcBits_shift_add P n m]
 
 private theorem mod_xor_div (x n : Nat) : x = x % 2 ^ n ^^^ x / 2 ^ n * 2 ^ n := by
   apply Nat.eq_of_testBit_eq
@@ -141,12 +144,17 @@ theorem crcBits_split (P n x : Nat) :
 
 /-! ## Bounds -/
 
-/-- A bit step stays within width `w` when both inputs fit. -/
-theorem crcBit_lt {w P c : Nat} (hP : P < 2 ^ w) (hc : c < 2 ^ w) : crcBit P c < 2 ^ w := by
+/-- A bit step maps a value below `2 ^ k * 2` below `2 ^ k` when `P < 2 ^ k`. -/
+private theorem crcBit_lt_of_lt_double {k P c : Nat} (hP : P < 2 ^ k) (hc : c < 2 ^ k * 2) :
+    crcBit P c < 2 ^ k := by
   unfold crcBit
   split
   · exact Nat.xor_lt_two_pow (by omega) hP
   · omega
+
+/-- A bit step stays within width `w` when both inputs fit. -/
+theorem crcBit_lt {w P c : Nat} (hP : P < 2 ^ w) (hc : c < 2 ^ w) : crcBit P c < 2 ^ w :=
+  crcBit_lt_of_lt_double hP (by omega)
 
 /-- Bits above the register's width leave after enough steps: starting from `x < 2 ^ (w + n)`,
 `n` steps take the value below `2^w`, when the generator satisfies `P < 2^w`. -/
@@ -156,15 +164,8 @@ theorem crcBits_lt_of_lt {w n P x : Nat} (hP : P < 2 ^ w) (hx : x < 2 ^ (w + n))
   | zero => exact hx
   | succ n ih =>
     have hw : 2 ^ w ≤ 2 ^ (w + n) := Nat.pow_le_pow_right (by decide) (by omega)
-    have hx2 : x / 2 < 2 ^ (w + n) := by
-      rw [show w + (n + 1) = (w + n) + 1 by omega, Nat.pow_succ] at hx
-      omega
-    rw [crcBits_succ]
-    apply ih
-    unfold crcBit
-    split
-    · exact Nat.xor_lt_two_pow hx2 (by omega)
-    · exact hx2
+    rw [← Nat.add_assoc, Nat.pow_succ] at hx
+    exact ih (crcBit_lt_of_lt_double (Nat.lt_of_lt_of_le hP hw) hx)
 
 /-- Iterating the bit step preserves the width bound, when the generator and starting value are below `2^w`. -/
 theorem crcBits_lt {w n P c : Nat} (hP : P < 2 ^ w) (hc : c < 2 ^ w) :
@@ -229,13 +230,8 @@ theorem slice4_eq_crcByte4 (P c : Nat) (hc : c < 2 ^ 32) (b0 b1 b2 b3 : UInt8) :
     crcByte P (crcByte P (crcByte P (crcByte P c b0) b1) b2) b3 := by
   rw [crcByte4]
   conv => rhs; rw [split32 c hc]
-  have h24 : ∀ y, crcBits P 24 y = crcBits P 32 (y * 2 ^ 8) := by
-    intro y; rw [show (32 : Nat) = 8 + 24 by rfl, ← crcBits_add, crcBits_shift]
-  have h16 : ∀ y, crcBits P 16 y = crcBits P 32 (y * 2 ^ 16) := by
-    intro y; rw [show (32 : Nat) = 16 + 16 by rfl, ← crcBits_add, crcBits_shift]
-  have h8 : ∀ y, crcBits P 8 y = crcBits P 32 (y * 2 ^ 24) := by
-    intro y; rw [show (32 : Nat) = 24 + 8 by rfl, ← crcBits_add, crcBits_shift]
-  rw [h24, h16, h8, ← crcBits_xor, ← crcBits_xor, ← crcBits_xor]
+  rw [crcBits_shift_add P 8 24, crcBits_shift_add P 16 16,
+    crcBits_shift_add P 24 8, ← crcBits_xor, ← crcBits_xor, ← crcBits_xor]
   congr 1
   simp only [xor_mul_two_pow]
   ac_rfl

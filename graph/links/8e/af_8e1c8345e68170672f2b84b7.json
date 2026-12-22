@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/ws1s-syntax-semantics-and-g-del-numbering/ws1-sformula.md"}], "id": "af_8e1c8345e68170672f2b84b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.WS1S.WS1SFormula"}}]}

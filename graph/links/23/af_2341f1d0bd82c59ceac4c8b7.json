@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/laplace-linear-limit.md"}], "id": "af_2341f1d0bd82c59ceac4c8b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.laplace_linearLimit"}}]}

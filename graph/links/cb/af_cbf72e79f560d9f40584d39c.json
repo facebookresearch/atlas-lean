@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/not-yet-classified/decimal-diagonal-escape/escape-real-list.md"}], "id": "af_cbf72e79f560d9f40584d39c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "DecimalDiagonal.escape_real_list"}}]}

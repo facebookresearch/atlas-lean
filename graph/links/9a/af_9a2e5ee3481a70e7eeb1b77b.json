@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/closed/tensor-tensor-hom-equiv-symm-apply-hom.md"}], "id": "af_9a2e5ee3481a70e7eeb1b77b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.tensorπ_tensorHomEquiv_symm_apply_hom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/ramification-groups-in-the-lower-numbering/mem-maximal-ideal-pow-iff-le-add-val.md"}], "id": "af_9f0373eb7071c279ec8def0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDiscreteValuationRing.mem_maximalIdeal_pow_iff_le_addVal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/has-fderiv-at-fba-value-of-unique.md"}], "id": "af_bba10e6629d2bd696b93c3e1", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.SystemsBiology.hasFDerivAt_fbaValue_of_unique"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/bonami-beckner-hypercontractivity/hypercontractivity-theorem.md"}], "id": "af_ca21c8ad94b54e0552c4f413", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.hypercontractivity_theorem"}}]}

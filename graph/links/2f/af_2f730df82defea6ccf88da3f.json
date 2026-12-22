@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/integrable-pipe-axial-flux.md"}], "id": "af_2f730df82defea6ccf88da3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.integrable_pipeAxialFlux"}}]}

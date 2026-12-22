@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/fisher-price-index/fisher-time-reversal.md"}], "id": "af_e91e0060237cead4e41a95c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.FisherIndex.fisher_time_reversal"}}]}

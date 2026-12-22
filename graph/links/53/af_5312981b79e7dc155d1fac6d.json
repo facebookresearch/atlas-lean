@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/matrix-cover/well-formed.md"}], "id": "af_5312981b79e7dc155d1fac6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MatrixCoverPositiveDefinite.WellFormed"}}]}
