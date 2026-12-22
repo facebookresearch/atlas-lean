@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/classical-permutation-statistics/expect-enn-perm-inversion-count.md"}], "id": "af_396af36726ff9be6c5241286", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.expectENN_permInversionCount"}}]}

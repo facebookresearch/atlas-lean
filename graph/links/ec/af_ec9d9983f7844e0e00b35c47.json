@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/free-theorems-for-pure-system-f/counter-rel-new.md"}], "id": "af_ec9d9983f7844e0e00b35c47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.counterRel_new"}}]}

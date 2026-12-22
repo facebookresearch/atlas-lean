@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/dynamic-matching-markets/dynamically-stable-matching/dyn-family.md"}], "id": "af_b076dbc72cd01e53af93f5d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DynamicStabilityWanted.DynFamily"}}]}

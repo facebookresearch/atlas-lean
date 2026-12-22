@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/ordinal-scales-ranks-order-statistics-and-median/group-mean-recode-one.md"}], "id": "af_09a14cfc41518d878f0f88e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Measurement.groupMeanRecode_one"}}]}

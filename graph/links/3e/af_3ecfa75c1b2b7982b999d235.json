@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/flux-coupling-analysis/is-pseudo-irreversible.md"}], "id": "af_3ecfa75c1b2b7982b999d235", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ReversibilityClassesWanted.IsPseudoIrreversible"}}]}

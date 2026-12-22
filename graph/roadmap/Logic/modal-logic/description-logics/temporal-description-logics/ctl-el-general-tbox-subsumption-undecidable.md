@@ -20,7 +20,7 @@ These are the six fragments of Theorem 4. The superscript $<$ is the strict conv
 ## Proof depends on
 
 - [Branching-time ALC with rigid roles is undecidable over general TBoxes](ctl-alc-general-tbox-undecidable.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 

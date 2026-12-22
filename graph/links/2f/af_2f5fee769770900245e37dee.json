@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/graph-minors/graph-minor-theorem.md"}], "id": "af_2f5fee769770900245e37dee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.graph_minor_theorem"}}]}

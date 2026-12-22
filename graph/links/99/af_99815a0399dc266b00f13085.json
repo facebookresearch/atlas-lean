@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/advanced-data-structures/partially-persistent-linked-structures.md"}], "id": "af_99815a0399dc266b00f13085", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PartiallyPersistentLinkedStructures.partiallyPersistentRepresentation"}}]}

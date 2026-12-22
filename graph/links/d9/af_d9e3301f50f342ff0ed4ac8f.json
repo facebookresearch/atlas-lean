@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/ranked-labeled-histories-of-coalescent-trees/is-at-most-furcating.md"}], "id": "af_d9e3301f50f342ff0ed4ac8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.MultifurcatingHistories.IsAtMostFurcating"}}]}

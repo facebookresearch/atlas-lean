@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-interleaving/a-nat-trans-comp-b-nat-trans.md"}], "id": "af_7ea9743e248c221a81922abd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredInterleaving.aNatTrans_comp_bNatTrans"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/property-testing-linearity-and-dictator-tests/blum-luby-rubinfeld-linearity-test/blr-test.md"}], "id": "af_3280c3147e8202d654391ee1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.blr_test"}}]}

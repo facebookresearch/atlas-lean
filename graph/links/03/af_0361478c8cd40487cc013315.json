@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/reusable-unary-count-to-canonical-binary-nat-con/prog.md"}], "id": "af_0361478c8cd40487cc013315", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.UnaryNat.prog"}}]}

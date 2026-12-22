@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/value-iteration/q-value.md"}], "id": "af_5cce0c4c05dbf7e2cd26b1c5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.qValue"}}]}

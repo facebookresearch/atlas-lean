@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/randomness-extraction/leftover-hash-lemma.md"}], "id": "af_e78a79c988c3d7348a7fa95e", "object": [{"location": {"declaration": "Cslib.Crypto.LeftoverHash.leftoverHash"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/jump-hold-chains/hold-rate-eq-one-of-total-rate-eq-zero.md"}], "id": "af_53a50108660f13892699156f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Process.EventJumpHold.holdRate_eq_one_of_totalRate_eq_zero"}}]}
