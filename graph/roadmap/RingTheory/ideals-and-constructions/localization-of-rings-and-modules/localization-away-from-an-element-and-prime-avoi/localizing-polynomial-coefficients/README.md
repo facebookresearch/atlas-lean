@@ -4,7 +4,7 @@ Let $R$ be a commutative ring with identity, $M$ a multiplicative submonoid of $
 
 ## Idea
 
-Inverting the elements of $M$ inside the coefficients of a polynomial ring is the same as inverting the corresponding constant polynomials in the whole polynomial ring. The variables stay free: only constants become units, so the result is not a ring of rational functions. A fraction $a/m$ of $S$, seen as a constant polynomial, is then the fraction of the two constant polynomials attached to $a$ and $m$.
+Inverting the elements of $M$ inside the coefficients of a polynomial ring is the same as inverting the corresponding constant polynomials in the whole polynomial ring. The variables stay free: only constants become units, so the result is not a ring of rational functions. A fraction $a/m$ of $S$, seen as a constant polynomial, is then the fraction of the two constant polynomials attached to $a$ and $m$. For the general localization statement, see [Coefficient localization of a multivariate polynomial ring](../../coefficient-localization-of-a-multivariate-polyn/coefficient-localization-of-a-multivariate-polyn.md).
 
 ## Statements
 
