@@ -10,18 +10,33 @@ For $n \ge 2$ let $\mathbb{Z}/n\mathbb{Z} \wr (\mathbb{Z} \times \mathbb{Z})$ be
 ## Depends on
 
 - [Rational subset membership problem](rational-subset-membership-problem.md)
+- [Rational Subset Membership Solvable](rational-subset-membership-solvable.md), for decidability with both the automaton and the word as inputs.
 - [Membership problem for a subset of a finitely generated group](membership-problem-for-a-subset.md)
 - [Group](../../../group-basics/group.md)
+- [Finitely generated group](../../finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
 - [Restricted wreath product](../../../soluble-finite-groups/solubility-nilpotency-and-subnormality/restricted-wreath.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
+- [The halting problem for single-tape machines is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md), for a fixed machine with an undecidable halting set.
+- [Semidirect product of groups](../../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md), for the group law on a module and its acting group.
+- [The integer powers of a group element that equal the identity are the multiples of its order](../../../orders-and-spectra/element-order-divides-exponent.md), for the kernel of $k \mapsto g^k$ for a group element $g$ of finite or infinite order.
 - [A fixed submonoid of Z wr (Z x Z) with undecidable membership](submonoid-membership-wreath-z-by-z-squared.md)
+- [Rational subsets as the smallest closed family](is-rational-subset-iff-mem-smallest-clos.md), for closure under finite unions, products and generation of submonoids.
+- [Subset Membership many One Reducible](../subset-membership-many-one-reducible.md), for computable word translation with only the target evaluation required to be surjective.
+- [Is Rational iff exists dfa](../is-rational-iff-exists-dfa.md), for the finite automaton description of a rational subset.
+- [Every finite NFA has an encoding](../../../../TheoryOfComputation/decision-procedures/encoded-finite-automata/exists-language-eq-2.md), for an automaton code with the same language.
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-For a ring $R = \mathbb{Z}/n\mathbb{Z}$ the source constructs a free $R[\mathbb{Z} \times \mathbb{Z}]$-module $M$ of finite rank and a fixed finite subset $F$ of non-zero elements whose subset sum problem is undecidable (Theorem 8): whether a given $m \in M$ equals $\sum_{i=1}^{k} g_i f_i$ for pairwise distinct $g_1, \dots, g_k \in \mathbb{Z} \times \mathbb{Z}$ and $f_1, \dots, f_k \in F$, not necessarily distinct, again from a tiling problem. A fixed rational subset of $M \rtimes (\mathbb{Z} \times \mathbb{Z})$ then encodes the subset sum problem (Proposition 9), and $M \rtimes (\mathbb{Z} \times \mathbb{Z})$ embeds in $\mathbb{Z}/n\mathbb{Z} \wr (\mathbb{Z} \times \mathbb{Z})$. For the corollary, a non-trivial group $G$ contains an infinite cyclic or a non-trivial finite cyclic subgroup, so $G \wr (\mathbb{Z} \times \mathbb{Z})$ contains a copy of $\mathbb{Z} \wr (\mathbb{Z} \times \mathbb{Z})$, which has a fixed finitely generated submonoid (a rational subset) with undecidable membership, or of some $\mathbb{Z}/n\mathbb{Z} \wr (\mathbb{Z} \times \mathbb{Z})$.
+Write $H = \mathbb{Z}^2$ and $R = \mathbb{Z}/n\mathbb{Z}$ with $n \ge 2$. The missing results are:
+
+- **Undecidable module subset sum (Theorem 8).** There are a free $R[H]$-module $M$ of finite rank and a fixed finite set $F \subseteq M \setminus \{0\}$ for which it is undecidable, given $m \in M$ by its finite coefficient lists in a fixed basis, whether $m = \sum_{i=1}^k g_i f_i$ for some $k \ge 0$, pairwise distinct $g_i \in H$ and possibly repeated $f_i \in F$.
+- **Rational encoding (Proposition 9).** A many-one reduction of this subset sum problem to membership in a fixed rational subset of $M \rtimes H$, where $H$ acts by the module action.
+- **Embedding for finite-rank modules.** An embedding of $M \rtimes H$ into $R \wr H$, with the additive group of $R$ as the lamp group.
+- **Cyclic lamp subgroups.** For every non-trivial finitely generated group $G$, an embedding of $\mathbb{Z} \wr H$ or of $(\mathbb{Z}/d\mathbb{Z}) \wr H$ for some $d \ge 2$ into $G \wr H$.
 
 ## Sources
 
