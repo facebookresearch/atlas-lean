@@ -89,11 +89,6 @@ noncomputable def comparisonWave (q : ℝ → ℝ) (lam : ℝ) (σ : ℤˣ) (x :
 lemma comparisonWave_zero (q : ℝ → ℝ) (lam : ℝ) (σ : ℤˣ) : comparisonWave q lam σ 0 = 1 := by
   simp [comparisonWave]
 
--- The waves never vanish.
-lemma comparisonWave_ne_zero (q : ℝ → ℝ) (lam : ℝ) (σ : ℤˣ) (x : ℝ) :
-    comparisonWave q lam σ x ≠ 0 :=
-  Complex.exp_ne_zero _
-
 -- The waves of opposite signs are reciprocal: $w_{-\sigma}(x) w_\sigma(x) = 1$.
 lemma comparisonWave_neg_mul (q : ℝ → ℝ) (lam : ℝ) (σ : ℤˣ) (x : ℝ) :
     comparisonWave q lam (-σ) x * comparisonWave q lam σ x = 1 := by

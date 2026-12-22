@@ -379,11 +379,6 @@ def jeb_EvenDegreeSubgraph (P : PlanarZ2Subgraph) : Prop :=
 def jeb_FaithfulCountResidue : Prop :=
   ∀ (P : PlanarZ2Subgraph), jeb_EvenDegreeSubgraph P → whc_FaithfulDiscreteJordan P
 
-theorem jeb_faithfulDiscreteJordan_of_residue (hres : jeb_FaithfulCountResidue)
-    (P : PlanarZ2Subgraph) (hP : jeb_EvenDegreeSubgraph P) :
-    whc_FaithfulDiscreteJordan P :=
-  hres P hP
-
 theorem jeb_Htest_le : whc_Htest ≤ hypercubicLattice 2 := fun _a _b hab =>
   imageGraph_le_lattice jbc_Pce (SimpleGraph.deleteEdges_le _ hab)
 
