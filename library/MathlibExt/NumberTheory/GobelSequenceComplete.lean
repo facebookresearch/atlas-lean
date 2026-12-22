@@ -926,7 +926,7 @@ public theorem gobelSequence_residues_singleton_or_injective (p : ℕ) (hp : p.P
       have han : a ≤ n := I.min'_le n hn
       have hn_val : ValGe p 0 (gobelSequence k l n) :=
         valGe_mono (by omega) (Finset.mem_filter.mp hn).2
-      have hprop := gobelSequence_mul_index_congr p hp k l r a b hk hl hr ha1 hap hbp hgb
+      have hprop := gobelSequence_mul_index_congr p hp k l r a b hk hr ha1 hgb
         n han hnp
       have hy : ValGe p 0 ((a * b * p ^ (r - 1) : ℕ) : ℚ) := valGe_natCast _
       have hprop' : ValGe p r (n * gobelSequence k l n - ((a * b * p ^ (r - 1) : ℕ) : ℚ)) := by
