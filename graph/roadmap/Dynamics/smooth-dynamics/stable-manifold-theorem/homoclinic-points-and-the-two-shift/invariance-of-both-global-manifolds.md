@@ -9,7 +9,7 @@ $$
 ## Depends on
 
 - [Stable and unstable manifolds by exponential convergence of iterates](stable-and-unstable-manifolds-by-iteration.md)
-- [Invariant set of a map](../../../ergodic-theory/birkhoff-ergodic-theorem/is-invariant-set.md)
+- [Invariant set of a map](../../../ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/is-invariant-set.md)
 
 ## Sources
 
