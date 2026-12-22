@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/first-piece.md"}], "id": "af_f5d4ce4aa364d08349d77f97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.SelfridgeConway.Run.firstPiece"}}]}

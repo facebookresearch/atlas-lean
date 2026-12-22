@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/equilibrium-point/factor-poly.md"}], "id": "af_d6497abcba99902ac14b8e0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.EquilibriumPoint.factorPoly"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/pointwise-limits-and-colimits/pointwise-colimit/injection-component.md"}], "id": "af_cfaa1941c76b1c950c5af9d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.PointwiseColimit.injection_component"}}]}

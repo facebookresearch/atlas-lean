@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/algebraic/murray-von-neumann-equivalent-of-mul-eq.md"}], "id": "af_89e4146ee1b2831ddc529ec7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StarProjection.murrayVonNeumannEquivalent_of_mul_eq_mul"}}]}

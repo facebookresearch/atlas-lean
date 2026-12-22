@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/optimal-support-revenue-set.md"}], "id": "af_47391f591c48f07c5ef74190", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.TriangularFrontier.optimalSupportRevenueSet"}}]}

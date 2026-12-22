@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/dtft-apply.md"}], "id": "af_a137ad07adfc52797980d66f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.DiscreteTimeFourier.dtft_apply"}}]}

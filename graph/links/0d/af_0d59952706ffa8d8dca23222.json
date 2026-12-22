@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/two-sided-bar-constructions-in-a-monoidal-catego/monoidal-balanced-tensor.md"}], "id": "af_0d59952706ffa8d8dca23222", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.monoidalBalancedTensor"}}]}

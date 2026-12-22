@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/suffix-witness/computable-pred-exists-equal-length-suff.md"}], "id": "af_5409a2819e53fc9bfbdd3079", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.computablePred_exists_equalLength_suffix"}}]}

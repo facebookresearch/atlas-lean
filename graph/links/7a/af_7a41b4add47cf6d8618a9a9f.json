@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regret-and-empirical-equilibria/swap-regret-dirac-play-le-iff.md"}], "id": "af_7a41b4add47cf6d8618a9a9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalDeviations.swapRegret_diracPlay_le_iff"}}]}

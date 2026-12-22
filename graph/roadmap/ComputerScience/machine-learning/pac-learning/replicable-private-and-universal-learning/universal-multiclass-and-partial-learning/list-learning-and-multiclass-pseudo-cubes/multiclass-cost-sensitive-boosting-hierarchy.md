@@ -9,7 +9,7 @@ The thresholds are values of zero-sum games between a random guesser restricted 
 ## Depends on
 
 - [List PAC learners and list learnability](list-pac-learner.md)
-- [The realizable distribution family](../../../occam-bound-for-consistent-learners/realizable-family.md)
+- [The realizable distribution family](../../../sample-complexity-dimensions-compression-and-occam-bounds/occam-bound-for-consistent-learners/realizable-family.md)
 
 ## Proof depends on
 

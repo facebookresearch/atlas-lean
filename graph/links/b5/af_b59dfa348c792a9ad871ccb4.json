@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/correctness-of-indexed-cyk/epsilon-ret.md"}], "id": "af_b59dfa348c792a9ad871ccb4", "object": [{"location": {"declaration": "Cslib.Language.CYKIndexed.epsilon_ret"}}]}

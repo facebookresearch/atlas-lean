@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/weighted-negative-cyclic-diagrams/to-model.md"}], "id": "af_3f744ae8298bc3667a56a4b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.WeightedNegativeCyclicDiagrams.NegativeCyclicDiagram.toModel"}}]}

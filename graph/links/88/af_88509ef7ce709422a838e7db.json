@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/imperfect-competition/bertrand-duopoly/bertrand-profit.md"}], "id": "af_88509ef7ce709422a838e7db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Bertrand.bertrandProfit"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/marked-map-deformation-cones/marked-arrow.md"}], "id": "af_f93985119c58e5b33382391f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MarkedMapDeformationCones.markedArrow"}}]}

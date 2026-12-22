@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/missing-at-random-and-response-positivity-predic/response-positivity.md"}], "id": "af_79097fd58b4f0b3e413f83e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingOutcomes.ResponsePositivity"}}]}

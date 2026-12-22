@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/frobenius-elements/elements-linked-by-a-frobenius-congruence/is-conj-root-of-frobenius-linked.md"}], "id": "af_dcbf1765750fcec2bb0d42d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.isConjRoot_of_frobenius_linked"}}]}

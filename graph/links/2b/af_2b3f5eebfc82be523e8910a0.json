@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/system-f-embedding-agreement-with-the-single-ter/interpret-from-system-f.md"}], "id": "af_2b3f5eebfc82be523e8910a0", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Ty.interpret_fromSystemF"}}]}

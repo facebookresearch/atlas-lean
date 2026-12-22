@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/deterministic-transmission-models/biphasic-environmental-decay-of-pathogens/is-solution.md"}], "id": "af_7b8334d4a06537d7a275dc0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.BiphasicDecay.IsSolution"}}]}

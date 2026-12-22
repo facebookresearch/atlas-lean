@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/conduction-ports/wrong-left-sign-boundary-input.md"}], "id": "af_5918300fd0e384007de97978", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConductionPorts.wrongLeftSign_boundaryInput"}}]}

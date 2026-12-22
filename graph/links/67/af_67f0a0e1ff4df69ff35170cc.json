@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/voronoi-diagrams/mem-voronoi-diagram-iff.md"}], "id": "af_67f0a0e1ff4df69ff35170cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.mem_voronoiDiagram_iff"}}]}

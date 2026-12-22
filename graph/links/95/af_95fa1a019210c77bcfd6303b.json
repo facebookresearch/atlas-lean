@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/resolution-separations-and-supercritical-tradeoffs/is-depth-annotated-step.md"}], "id": "af_95fa1a019210c77bcfd6303b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.SupercriticalTradeoffsWanted.IsDepthAnnotatedStep"}}]}
