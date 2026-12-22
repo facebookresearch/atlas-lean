@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/fisher-equation/fisher-gross-nominal.md"}], "id": "af_311bc9deb9c21607f7c205f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.FisherRate.fisherGrossNominal"}}]}

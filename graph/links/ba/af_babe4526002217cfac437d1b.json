@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/convex-hull-algorithms/rotate-to-least-x.md"}], "id": "af_babe4526002217cfac437d1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.rotateToLeastX"}}]}

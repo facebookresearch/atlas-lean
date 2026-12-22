@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.NumberTheory.Divisors
 public import Mathlib.Data.Nat.Factorization.Basic
 public import MathlibExt.NumberTheory.ArithmeticFunction.PrimitiveNondeficient
+import MathlibExt.Algebra.Order.BigOperators.ProdDivSubOne
 import MathlibExt.NumberTheory.ArithmeticFunction.AbundancyIndexDiv
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
@@ -32,6 +33,10 @@ with least and greatest prime factors `p₁` and `p_k` and radical `R`, either `
 or some prime power component `p ^ (a + 1)` is below `(k + 2 + p₁) * (p_k - 1)`. The
 argument tracks the excess of the radical over twice the phi-product modulo the largest
 prime factor, then applies a Puchta-style abundancy estimate.
+
+For three or four distinct prime factors we prove the bound `p ^ (a + 1) < 2 * R` for
+some prime factor `p`. Here a congruence modulo three gives enough excess to compare the
+abundancy of `n / 3` directly with two.
 
 Statements from Joshua Zelinsky, "Must a Primitive Non-Deficient
 Number Always Have a Small Component?", *Journal of Integer
@@ -80,74 +85,6 @@ private theorem abundancyIndex_eq_sup_mul (n : ℕ) (hn0 : n ≠ 0) :
   apply Finset.prod_congr rfl
   intro p hp
   exact Nat.abundancyIndex_prime_pow_eq p _ (Nat.prime_of_mem_primeFactors hp)
-
-/-- Product of `p/(p-1)` over distinct naturals, bounded by telescoping. -/
-private theorem prod_div_sub_one_le (T : Finset ℕ) (c : ℕ) (hc : 1 ≤ c)
-    (hT : ∀ p ∈ T, c + 1 ≤ p) :
-    (∏ p ∈ T, ((p : ℚ) / ((p : ℚ) - 1))) ≤ ((c + T.card : ℕ) : ℚ) / (c : ℚ) := by
-  classical
-  suffices h : ∀ U : Finset ℕ, (∀ p ∈ U, c + 1 ≤ p) →
-      (∏ p ∈ U, ((p : ℚ) / ((p : ℚ) - 1))) ≤ ((c + U.card : ℕ) : ℚ) / (c : ℚ)
-    from h T hT
-  intro U
-  refine Finset.induction_on_max U ?_ ?_
-  · intro _
-    rw [Finset.prod_empty, Finset.card_empty]
-    simp only [add_zero]
-    have hcQ0 : (c : ℚ) ≠ 0 := by exact_mod_cast (by omega : c ≠ 0)
-    rw [div_self hcQ0]
-  · intro a s hall IH hU
-    have hsT : ∀ p ∈ s, c + 1 ≤ p := fun p hp => hU p (Finset.mem_insert_of_mem hp)
-    have hIH := IH hsT
-    have ha_le : c + 1 ≤ a := hU a (Finset.mem_insert_self a s)
-    have ha_notin : a ∉ s := by
-      intro hm; exact absurd (hall a hm) (lt_irrefl a)
-    have hcard : (insert a s).card = s.card + 1 := Finset.card_insert_of_notMem ha_notin
-    have hsub : s ⊆ Finset.Ico (c + 1) a := by
-      intro x hx
-      simp only [Finset.mem_Ico]
-      exact ⟨hsT x hx, hall x hx⟩
-    have hcle : s.card ≤ a - (c + 1) := by
-      calc s.card ≤ (Finset.Ico (c + 1) a).card := Finset.card_le_card hsub
-        _ = a - (c + 1) := Nat.card_Ico _ _
-    have hmj : c + s.card + 1 ≤ a := by omega
-    have hcardQm : c + (s.card + 1) = c + s.card + 1 := by omega
-    rw [Finset.prod_insert ha_notin, hcard, hcardQm]
-    have hcQ : (0 : ℚ) < (c : ℚ) := by exact_mod_cast (by omega : 0 < c)
-    have hjQ : (0 : ℚ) ≤ (s.card : ℚ) := Nat.cast_nonneg _
-    have haQ2 : (2 : ℚ) ≤ (a : ℚ) := by exact_mod_cast (by omega : 2 ≤ a)
-    have hcc2 : ((c + s.card : ℕ) : ℚ) = (c : ℚ) + (s.card : ℚ) := by push_cast; ring
-    have hBp : ((c + s.card + 1 : ℕ) : ℚ) = ((c + s.card : ℕ) : ℚ) + 1 := by push_cast; ring
-    have hmjQ : ((c + s.card + 1 : ℕ) : ℚ) ≤ (a : ℚ) := by exact_mod_cast hmj
-    have hmono : (a : ℚ) / ((a : ℚ) - 1)
-        ≤ ((c + s.card + 1 : ℕ) : ℚ) / ((c + s.card : ℕ) : ℚ) := by
-      have h1 : (0 : ℚ) < (a : ℚ) - 1 := by linarith
-      have h2 : (0 : ℚ) < ((c + s.card : ℕ) : ℚ) := by
-        rw [hcc2]; linarith [hcQ, hjQ]
-      rw [div_le_iff₀ h1, div_mul_eq_mul_div, le_div_iff₀ h2]
-      nlinarith [hmjQ, h1, h2, hBp]
-    have hpos1 : (0 : ℚ) ≤ ∏ p ∈ s, ((p : ℚ) / ((p : ℚ) - 1)) := by
-      apply Finset.prod_nonneg
-      intro p hp
-      apply div_nonneg (Nat.cast_nonneg _)
-      have hple : c + 1 ≤ p := hsT p hp
-      have h1p : (1 : ℚ) ≤ (p : ℚ) := by exact_mod_cast (by omega : 1 ≤ p)
-      linarith
-    have hposB : (0 : ℚ) ≤ ((c + s.card + 1 : ℕ) : ℚ) / ((c + s.card : ℕ) : ℚ) := by
-      apply div_nonneg (Nat.cast_nonneg _)
-      have hlt : (0 : ℚ) ≤ ((c + s.card : ℕ) : ℚ) := by rw [hcc2]; linarith [hcQ, hjQ]
-      linarith
-    have hnonneg : (0 : ℚ) ≤ ((c + s.card : ℕ) : ℚ) / (c : ℚ) :=
-      div_nonneg (Nat.cast_nonneg _) (le_of_lt hcQ)
-    calc ((a : ℚ) / ((a : ℚ) - 1)) * (∏ p ∈ s, ((p : ℚ) / ((p : ℚ) - 1)))
-        ≤ (((c + s.card + 1 : ℕ) : ℚ) / ((c + s.card : ℕ) : ℚ))
-            * (((c + s.card : ℕ) : ℚ) / (c : ℚ)) :=
-          mul_le_mul hmono hIH hpos1 hposB
-      _ = ((c + s.card + 1 : ℕ) : ℚ) / (c : ℚ) := by
-          have h2ne : ((c + s.card : ℕ) : ℚ) ≠ 0 := by
-            have hlt : (0 : ℚ) < ((c + s.card : ℕ) : ℚ) := by rw [hcc2]; linarith [hcQ, hjQ]
-            linarith
-          field_simp
 
 /-- Each abundancy correction factor lies strictly between zero and one. -/
 private theorem correction_mem_Ioo (p a : ℕ) (hp : p.Prime) :
@@ -209,7 +146,8 @@ private theorem least_prime_le_card (n p₁ : ℕ) (hn : IsNondeficient n)
   have hpp : p₁.Prime := (Nat.mem_primeFactors.mp hp₁).1
   have hp12 : 2 ≤ p₁ := hpp.two_le
   have hH2 : 2 < abundancySup n := abundancySup_gt_two n p₁ hn hp₁
-  have hTele := prod_div_sub_one_le n.primeFactors (p₁ - 1) (by omega)
+  have hTele := Finset.prod_natCast_div_natCast_sub_one_le (K := ℚ) n.primeFactors (p₁ - 1)
+    (by omega)
     (fun p hp => by have hle := hmin p hp; omega)
   simp only [abundancySup] at hH2
   by_contra hcon
@@ -932,5 +870,133 @@ theorem max_primeFactor_lt_sqrt_radical_or_exists_pow_lt
       have hsqrt' := max_prime_lt_sqrt_of_excess_lt n pK hpK hlt hlt' hH2
       linarith [hnsqrt, hsqrt']
     exact exists_small_component n p₁ pK hno hn hp₁ hmin hpK hmax hbig
+
+/-- For odd non-deficient multiples of three, the radical exceeds twice the phi-product
+by at least three. -/
+private theorem radical_ge_two_mul_phi_add_three (n : ℕ) (ho : Odd n) (hn : IsNondeficient n)
+    (h3 : 3 ∈ n.primeFactors) :
+    2 * (∏ p ∈ n.primeFactors, (p - 1)) + 3 ≤ ∏ p ∈ n.primeFactors, p := by
+  have hodd : Odd (∏ p ∈ n.primeFactors, p) :=
+    Finset.prod_induction _ Odd (fun _ _ hx hy => hx.mul hy) odd_one
+      (odd_of_mem_primeFactors n · ho ·)
+  have hd : 3 ∣ ∏ p ∈ n.primeFactors, p := Finset.dvd_prod_of_mem _ h3
+  -- Each other prime leaves 1 or 2 modulo three, so the reduced phi-product leaves 0 or 1.
+  have hmod : (∏ p ∈ n.primeFactors.erase 3, (p - 1)) % 3 ≤ 1 := by
+    refine Finset.prod_induction _ (fun a : ℕ => a % 3 ≤ 1) ?_ (by decide) ?_
+    · intro a b ha hb
+      rw [Nat.mul_mod]
+      exact (Nat.mod_le _ _).trans (Nat.mul_le_mul ha hb)
+    · intro p hp
+      obtain ⟨hne, hp⟩ := Finset.mem_erase.mp hp
+      have hnd : ¬ 3 ∣ p := by
+        rw [Nat.prime_dvd_prime_iff_eq Nat.prime_three (Nat.prime_of_mem_primeFactors hp)]
+        exact Ne.symm hne
+      omega
+  have hlt := radical_gt_two_mul_phi n 3 hn h3
+  rw [← Finset.mul_prod_erase _ (fun p => p - 1) h3] at hlt ⊢
+  obtain ⟨k, hk⟩ := hodd
+  omega
+
+/-- If `3 ∣ n` with `n ≠ 0` and each reciprocal `1 / p ^ (a + 1)` is at most `m ≤ 1`,
+the correction product for `n / 3` over the `k` primes of `n` is at least `1 - (k + 2)m`. -/
+private theorem correction_div_three (n : ℕ) (h3 : 3 ∈ n.primeFactors) (m : ℚ) (hm : m ≤ 1)
+    (h : ∀ p ∈ n.primeFactors, 1 / (p : ℚ) ^ (n.factorization p + 1) ≤ m) :
+    1 - (n.primeFactors.card + 2 : ℚ) * m ≤
+      ∏ p ∈ n.primeFactors, (1 - 1 / (p : ℚ) ^ ((n / 3).factorization p + 1)) := by
+  have hd := Nat.dvd_of_mem_primeFactors h3
+  have heq (p : ℕ) (hp : p ∈ n.primeFactors.erase 3) :
+      (n / 3).factorization p = n.factorization p := by
+    rw [Nat.factorization_div hd, Finsupp.tsub_apply, Nat.prime_three.factorization,
+      Finsupp.single_eq_of_ne (Finset.ne_of_mem_erase hp), Nat.sub_zero]
+  have he : (n / 3).factorization 3 + 1 = n.factorization 3 := by
+    rw [Nat.factorization_div hd, Finsupp.tsub_apply, Nat.prime_three.factorization,
+      Finsupp.single_eq_same]
+    exact Nat.sub_add_cancel (Nat.prime_three.factorization_pos_of_dvd
+      (Nat.mem_primeFactors.mp h3).2.2 hd)
+  have htail : (∏ p ∈ n.primeFactors.erase 3, (1 - 1 / (p : ℚ) ^
+      ((n / 3).factorization p + 1))) =
+      ∏ p ∈ n.primeFactors.erase 3, (1 - 1 / (p : ℚ) ^ (n.factorization p + 1)) := by
+    exact Finset.prod_congr rfl fun p hp => by rw [heq p hp]
+  have hle : (∏ p ∈ n.primeFactors.erase 3, (1 - 1 / (p : ℚ) ^ (n.factorization p + 1))) ≤ 1 :=
+    Finset.prod_le_one₀ (fun p hp => (correction_mem_Ioo p _
+      (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase hp))).1.le)
+      (fun p hp => (correction_mem_Ioo p _
+        (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase hp))).2.le)
+  have hprod := prod_correction_ge n m hm h
+  rw [← Finset.mul_prod_erase _ _ h3] at hprod ⊢
+  rw [he, htail]
+  have hscale : 1 / (3 : ℚ) ^ n.factorization 3 = 3 * (1 / (3 : ℚ) ^ (n.factorization 3 + 1)) := by
+    rw [pow_succ]
+    field_simp
+  have hb := h 3 h3
+  norm_num only [Nat.cast_ofNat] at hb hprod ⊢
+  rw [hscale]
+  have hpos : 0 ≤ 1 / (3 : ℚ) ^ (n.factorization 3 + 1) := by positivity
+  linarith only [hprod, hb, mul_le_mul_of_nonneg_left hle hpos]
+
+/-- **Small component for odd primitive non-deficient numbers with three or four prime factors.**
+Let $n$ be an odd primitive non-deficient number with exactly $3$ or exactly $4$ distinct prime
+factors, and let $R$ be the product of the distinct prime factors of $n$. Then some prime factor
+$p$ of $n$ satisfies $p^{a+1} < 2R$, where $a$ is the exponent of $p$ in $n$.
+
+Source: Joshua Zelinsky, "Must a Primitive Non-Deficient Number
+Always Have a Small Component?", Lemma
+(label `Checkforexactly3or4distinctprimefactors`). -/
+theorem exists_pow_factorization_add_one_lt_two_mul_radical
+    (n : ℕ) (hno : Odd n) (hn : IsPrimitiveNondeficient n)
+    (hk : n.primeFactors.card = 3 ∨ n.primeFactors.card = 4) :
+    ∃ p ∈ n.primeFactors,
+      p ^ (n.factorization p + 1) < 2 * ∏ q ∈ n.primeFactors, q := by
+  have h3 : 3 ∈ n.primeFactors := by
+    have hne : n.primeFactors.Nonempty := Finset.card_pos.mp (by omega)
+    have hp := Finset.min'_mem n.primeFactors hne
+    have hle := least_prime_le_card n _ hn.1 hp (fun q hq => Finset.min'_le _ q hq)
+    have hge := three_le_of_mem_primeFactors n _ hno hp
+    obtain ⟨a, ha⟩ := odd_of_mem_primeFactors n _ hno hp
+    rwa [show n.primeFactors.min' hne = 3 by omega] at hp
+  let R := ∏ p ∈ n.primeFactors, p
+  let F := ∏ p ∈ n.primeFactors, (p - 1)
+  have hgap : 2 * F + 3 ≤ R := radical_ge_two_mul_phi_add_three n hno hn.1 h3
+  have hF : 0 < F := phi_prod_pos n
+  have hR : 5 ≤ R := by omega
+  by_contra! hlarge
+  -- No small component implies that dividing by three preserves the prime factors.
+  have ha : 2 ≤ n.factorization 3 := by
+    have hb : 2 * R ≤ 3 ^ (n.factorization 3 + 1) := hlarge 3 h3
+    by_contra! hlt
+    have hle := Nat.pow_le_pow_right (by decide : 0 < 3) (show n.factorization 3 + 1 ≤ 2 by omega)
+    omega
+  have hd := Nat.dvd_of_mem_primeFactors h3
+  have hnpos := Nat.pos_of_ne_zero hn.1.1
+  have hpos := Nat.div_pos (Nat.le_of_dvd hnpos hd) Nat.prime_three.pos
+  have hpf : (n / 3).primeFactors = n.primeFactors := by
+    ext p
+    rw [← Nat.support_factorization, ← Nat.support_factorization n, Finsupp.mem_support_iff,
+      Finsupp.mem_support_iff, Nat.factorization_div hd, Finsupp.tsub_apply,
+      Nat.prime_three.factorization]
+    by_cases hp : p = 3
+    · subst p
+      rw [Finsupp.single_eq_same]
+      omega
+    · rw [Finsupp.single_eq_of_ne hp, Nat.sub_zero]
+  have hdef := hn.2 (n / 3) (Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd hd, hn.1.1⟩)
+    (Nat.div_lt_self hnpos Nat.prime_three.one_lt)
+  have hlt : abundancyIndex (n / 3) < 2 := by
+    rw [abundancyIndex, div_lt_iff₀ (by exact_mod_cast hpos : (0 : ℚ) < ↑(n / 3 : ℕ))]
+    exact_mod_cast hdef
+  rw [abundancyIndex_eq_sup_mul _ hpos.ne', sup_eq_div, hpf] at hlt
+  have hRq : (5 : ℚ) ≤ R := by exact_mod_cast hR
+  have hFq : (0 : ℚ) < F := by exact_mod_cast hF
+  have hB : (0 : ℚ) < 2 * R := by linarith
+  have hcorr := correction_div_three n h3 (1 / (2 * R)) ((div_le_one hB).mpr (by linarith))
+    (fun p hp => one_div_le_one_div_of_le hB (by exact_mod_cast hlarge p hp))
+  -- At most six units of loss, each at most 1/(2R), leave abundancy at least (R - 3)/F.
+  have hupper := (mul_le_mul_of_nonneg_left hcorr
+    (show 0 ≤ (R : ℚ) / F by positivity)).trans_lt hlt
+  have hkq : (n.primeFactors.card : ℚ) ≤ 4 := by
+    exact_mod_cast (show n.primeFactors.card ≤ 4 by omega)
+  have hgapq : 2 * (F : ℚ) + 3 ≤ R := by exact_mod_cast hgap
+  field_simp at hupper
+  linarith only [hupper, hkq, hgapq]
 
 end MathlibExt.NumberTheory.PrimitiveNondeficientWanted

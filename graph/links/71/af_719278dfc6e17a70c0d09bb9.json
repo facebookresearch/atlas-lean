@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/enclosure-radiation/gray-net-power-eq-radiosity-sub-irradiat.md"}], "id": "af_719278dfc6e17a70c0d09bb9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.EnclosureRadiation.grayNetPower_eq_radiosity_sub_irradiation"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cochain-chain-graded-pairing-homology/pair-cochain-boundary-eq-boundary.md"}], "id": "af_d983f60010f67273bbd4bb8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.CochainChainGradedPairing.pair_cochainBoundary_eq_boundary"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/sums-of-squares/sq-add-two-mul-sq-rep-iff.md"}], "id": "af_5e9e7d281f1ecffd72b905e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sq_add_two_mul_sq_rep_iff"}}]}

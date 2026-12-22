@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/condorcet-domains/is-single-peaked-unit-iff.md"}], "id": "af_b565d2af4bcab3b6f5fd87a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.isSinglePeaked_unit_iff"}}]}

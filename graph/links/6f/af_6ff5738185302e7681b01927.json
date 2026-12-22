@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/is-efx-of-injective.md"}], "id": "af_6ff5738185302e7681b01927", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.isEFX_of_injective"}}]}

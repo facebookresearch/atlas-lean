@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/paxos-consensus/highest-below.md"}], "id": "af_8fad407b209fdb7127795707", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.Paxos.Algorithm.HighestBelow"}}]}

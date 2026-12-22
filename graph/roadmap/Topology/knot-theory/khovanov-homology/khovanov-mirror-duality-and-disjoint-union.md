@@ -23,13 +23,13 @@ $$
 
 - [Ambient-isotopy invariance of Khovanov homology](khovanov-homology-link-invariance.md)
 - [Reflection in the $xy$-plane](../knots-links-and-ambient-isotopy/reflect-z.md)
-- [Tensor product of homological complexes](../../../CategoryTheory/homological-algebra/complexes-and-homology/tensor-product-chain-complexes.md)
+- [Tensor product of homological complexes](../../../CategoryTheory/homological-algebra/complexes-and-homology/bicomplexes-total-complexes-and-tensor-products/tensor-product-chain-complexes.md)
 
 ## Proof depends on
 
 - [Khovanov bigraded cochain complex and Khovanov homology](khovanov-bigraded-chain-complex.md)
 - [Khovanov's graded rank-two Frobenius algebra](khovanov-graded-frobenius-algebra.md)
-- [Tensor product of homological complexes](../../../CategoryTheory/homological-algebra/complexes-and-homology/tensor-product-chain-complexes.md)
+- [Tensor product of homological complexes](../../../CategoryTheory/homological-algebra/complexes-and-homology/bicomplexes-total-complexes-and-tensor-products/tensor-product-chain-complexes.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/stabbing-planes-and-semi-algebraic-branching/cg-sequence.md"}], "id": "af_4708d2e6c56d063dec35a71c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.DadushTiwariSerializationWanted.cgSequence"}}]}

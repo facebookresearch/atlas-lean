@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/the-language-of-pairs-of-models/coe-pred-embedding.md"}], "id": "af_6825b3458cdfa5c3423742cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.WithPred.coe_predEmbedding"}}]}

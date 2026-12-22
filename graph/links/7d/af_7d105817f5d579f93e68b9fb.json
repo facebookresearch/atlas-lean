@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/hodge-module-curve-extension/taylor-section.md"}], "id": "af_7d105817f5d579f93e68b9fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtension.taylorSection"}}]}

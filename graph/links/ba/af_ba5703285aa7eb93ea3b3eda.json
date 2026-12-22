@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/adjacency-operators-and-periodicity-of-digraphs/mem-nontrivial-space-iff.md"}], "id": "af_ba5703285aa7eb93ea3b3eda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.mem_nontrivialSpace_iff"}}]}

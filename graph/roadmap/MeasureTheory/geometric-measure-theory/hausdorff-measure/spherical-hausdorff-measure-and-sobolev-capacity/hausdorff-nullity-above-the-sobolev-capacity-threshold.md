@@ -18,7 +18,8 @@ over real $u\in W^{1,p}(\mathbb R^n)$ such that $u\ge1$ Lebesgue-almost everywhe
 
 ## Depends on
 
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md): capacity is defined by an infimum in the extended nonnegative reals.
+
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): capacity is defined by an infimum in the extended nonnegative reals.
 - [Spherical Hausdorff measure from ball radii](spherical-hausdorff-measure-from-ball-radii.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../../Analysis/function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
 - [Weak derivative](../../../../Analysis/function-spaces/sobolev-embedding-theorem/is-weak-deriv.md)
@@ -26,18 +27,20 @@ over real $u\in W^{1,p}(\mathbb R^n)$ such that $u\ge1$ Lebesgue-almost everywhe
 - [Almost everywhere](../../../measures/measures-and-countable-additivity/measures/ae.md)
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
+- [Inhomogeneous Sobolev capacity](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/sobolev-capacity/inhomogeneous-sobolev-capacity.md)
 
 ## Proof depends on
+
 
 - [Hausdorff-null exceptional set for local integrals](hausdorff-null-exceptional-set-for-local-integrals.md): applied to $|\nabla u|^p$ for the sum $u$ of the admissible tests, first for $n-p<s<n$.
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): controls a mean absolute oscillation by its $p$-mean.
 - [Poincaré–Wirtinger inequality on bounded connected C¹ domains](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/poincare-wirtinger-inequality-on-domains.md): on the unit ball, followed by scaling, bounds the difference of the averages over two successive concentric dyadic balls.
 - [Completeness of Sobolev spaces on open domains](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md): bounded Sobolev partial sums admit weakly convergent subsequences in the range $1<p<n$.
 - [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md): the test norms are bounded by $2^{-i/p}$, and the dyadic oscillation estimate has ratio $2^{-(p-n+s)/p}<1$.
-
-## Expansion
-
-Attach the normalized tests from Remark 4.2 (p. 93), identification of their sum as a Sobolev function by Theorem 2.24 (p. 45), the dyadic-average contradiction, and propagation of spherical Hausdorff nullity from exponent $s$ to every $t\ge s$ in Theorem 4.18 (pp. 103–105).
+- [Bounded test functions for Sobolev capacity](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/sobolev-capacity/bounded-test-functions-for-sobolev-capacity.md)
+- [Sobolev membership of the sum of normalized tests](sobolev-sum-of-normalized-tests.md)
+- [Gradient growth at a point common to the test neighborhoods](gradient-growth-from-normalized-tests.md)
+- [Spherical Hausdorff nullity at higher exponents](spherical-nullity-at-higher-exponents.md)
 
 ## Sources
 

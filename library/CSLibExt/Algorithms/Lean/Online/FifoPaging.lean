@@ -135,7 +135,8 @@ private theorem policyMisses_le_tail (step : List α → α → List α) {k : �
           have htail : es.tail = es1 ++ e2 :: es2 := by
             rw [hsplit, hes1, hes2]; rfl
           have hmt : misses es.tail = misses (es1 ++ [e2]) + misses es2 := by
-            rw [htail, ← misses_append, List.append_assoc, List.singleton_append]
+            rw [htail]
+            simp only [misses, ← List.countP_append, List.append_assoc, List.singleton_append]
           have : k * (misses es2 + 1) ≤ k * misses es.tail :=
             Nat.mul_le_mul_left k (by omega)
           simp only [List.tail_cons] at ih

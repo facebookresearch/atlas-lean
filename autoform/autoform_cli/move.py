@@ -10,23 +10,25 @@ against the graph loaded again under the new names: if anything then reads other
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import os
 import re
 import stat
-import tempfile
 import unicodedata
+import urllib.request
+import zlib
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
 from . import annotation_writer as writer
 from ._fs import path_is
-from ._repository import run_git
 from .annotations import LINKS_DIR, _local, read_links
-from .claims import ClaimBoard, ClaimTransportError, _repository_is_remote, author_claim_key
 from .graph import (
     ARTICLE_ID_PATTERN,
     ATLAS_SCHEMA,
@@ -50,8 +52,10 @@ from .readback import READBACKS_DIR
 from .skeleton import source_passage
 
 MOVE_PLAN_SCHEMA = "autoform-move-plan/v1"
+#: Where the claims are, by default: claims-public.json.gz on the branch public-claims, which lists each task that an
+#: open pull request or work without one holds, as scripts/graph/next_task.py reads it.
+CLAIMS = "https://raw.githubusercontent.com/facebookresearch/atlas-lean/public-claims/"
 _RENAME = "rename it (in Git: git mv through a temporary name)"
-_CLAIM_TIMEOUT_S = 120.0
 _SPACE = re.compile(r"[ \t\n\r]*")
 _ANNOTATION_SUFFIXES = (".json", ".jsonl", ".ndjson")
 #: A Markdown backslash escape, which a destination reads as the punctuation it escapes.
@@ -102,8 +106,7 @@ class MovePlan:
     edited: tuple[str, ...]
     #: What it leaves for someone to check or do.
     warnings: tuple[str, ...]
-    #: "checked", or "not checked" for a repository with no origin, moved without ``--repo``, or a dry run that could
-    #: not read the claim board.
+    #: "checked", or "not checked" when no claims file was named (``claims=None``) or none could be read.
     claims: str
     blueprint: Path = field(repr=False)
     graph: Graph = field(repr=False)
@@ -142,17 +145,11 @@ class MovePlan:
 
 
 def plan_move(
-    blueprint_dir: str | Path,
-    old: str,
-    new: str,
-    *,
-    repo: str | None = None,
-    worker_id: str | None = None,
-    dry_run: bool = False,
+    blueprint_dir: str | Path, old: str, new: str, *, claims: str | None = CLAIMS, allow_claimed: bool = False
 ) -> MovePlan:
     """Decide how moving the article at *old* to *new*, both paths below *blueprint_dir*'s ``roadmap/``, changes the
-    blueprint, refusing with :class:`MoveError` for every reason it must not; a *dry_run* that cannot read the claim
-    board warns instead, since it writes nothing."""
+    blueprint, refusing with :class:`MoveError` for every reason it must not: among them, unless *allow_claimed*, a
+    claim on what it changes in claims-public.json.gz, in the folder or at the address *claims* (None checks none)."""
 
     blueprint = blueprint_root(blueprint_dir)
     try:
@@ -383,8 +380,8 @@ def plan_move(
             owners.setdefault(path, set()).add(node.id)
     changed = [graph.nodes[node_id] for node_id in sorted(set().union(*(owners.get(path, ()) for path in changes)))]
     targets = {key for node in changed for key in (node.id, node.article_id) if key}
-    claims, unread = _claims(blueprint, repo, worker_id, targets, dry_run=dry_run)
-    warnings.extend(unread)
+    checked, notes = _claims(claims, targets, allow_claimed)
+    warnings.extend(notes)
     renamed = tuple(
         sorted(
             (_name(blueprint, Path(path)), _name(blueprint, Path(to)))
@@ -399,7 +396,7 @@ def plan_move(
         renamed=renamed,
         edited=tuple(sorted(set(edited))),
         warnings=tuple(warnings),
-        claims=claims,
+        claims=checked,
         blueprint=blueprint,
         graph=graph,
         changes=changes,
@@ -969,51 +966,38 @@ def _is_reference(path: tuple[str | int, ...]) -> bool:
     return end in (("uri",), ("location", "profile"))
 
 
-def _claims(
-    blueprint: Path, repo: str | None, worker_id: str | None, targets: set[str], *, dry_run: bool = False
-) -> tuple[str, list[str]]:
-    """Whether the claims on *targets*, node and article IDs, were checked, under the keys ``autoform claim`` takes
-    them by, and what to warn about; refuses on a live claim another worker holds on one, and on a board it cannot
-    read but in a *dry_run*, which warns."""
+def _claims(source: str | None, targets: set[str], allow: bool) -> tuple[str, list[str]]:
+    """Whether the claims on *targets*, node and article IDs, were checked against claims-public.json.gz in the folder
+    or at the address *source*, read as scripts/graph/next_task.py reads it, and what to warn about. A target it lists
+    refuses the move unless *allow*; a file that cannot be read is skipped, and one more than an hour old is still
+    used, each with a warning."""
 
-    if repo is None:
-        # The origin `autoform claim` takes, its first URL; Git's messages in English tell no origin from a failure.
-        origin = run_git(blueprint, "remote", "get-url", "origin", environment={"LC_ALL": "C"})
-        repo, reason = os.fsdecode(origin.stdout).strip(), os.fsdecode(origin.stderr).strip()
-        if origin.returncode > 0 and ("No such remote" in reason or "not a git repository" in reason):
-            return "not checked", []
-        if origin.returncode != 0 or not repo:
-            reason = reason or f"git exited {origin.returncode}"
-            raise MoveError([f"the origin remote could not be read, so claims cannot be checked: {reason}"])
-        if not _repository_is_remote(repo):
-            # Git reads a relative origin from the top of the working tree.
-            top = run_git(blueprint, "rev-parse", "--show-toplevel")
-            if top.returncode != 0:
-                reason = os.fsdecode(top.stderr).strip() or f"git exited {top.returncode}"
-                raise MoveError([f"the checkout could not be found, so claims cannot be checked: {reason}"])
-            repo = os.path.join(os.fsdecode(top.stdout).strip(), os.path.expanduser(repo))
-    keys = {author_claim_key(target): target for target in targets}
-    if not keys:
-        return "checked", []
+    if source is None:
+        return "not checked", []
+    url = re.match(r"https?://", source) is not None
+    where = source.rstrip("/") + "/claims-public.json.gz" if url else os.path.join(source, "claims-public.json.gz")
     try:
-        with tempfile.TemporaryDirectory(prefix="autoform-move-") as temporary:
-            board = ClaimBoard(repo, worker_id or "autoform-move", Path(temporary) / "claims.git")
-            leases = board.list(sorted(keys), timeout=_CLAIM_TIMEOUT_S)
-    except (ClaimTransportError, ValueError, OSError) as error:
-        if dry_run:
-            return "not checked", [f"the claim board could not be read, so claims were not checked: {error}"]
-        raise MoveError([f"the claim board could not be read, so claims cannot be checked: {error}"]) from None
-    hint = "" if worker_id else ", or pass --worker-id if the claim is yours"
-    held: list[str] = []
-    for lease in leases:
-        target = keys.get(lease["_key"], lease["_key"])
-        if lease["_malformed"]:
-            held.append(f"{target}: its claim cannot be read, so it may be held; move it once the claim is released")
-        elif not lease["_expired"] and lease.get("owner") != worker_id:
-            held.append(f"{target}: claimed by {lease.get('owner')}; move it once the claim is released{hint}")
-    if held:
-        raise MoveError(held)
-    return "checked", []
+        with urllib.request.urlopen(where, timeout=60) if url else open(where, "rb") as file:
+            data = file.read()
+        listing = json.loads(gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data)
+        if listing["schema"] != "atlas-public-claims/v1" or not isinstance(listing["claimed_ids"], dict):
+            raise ValueError("not an atlas-public-claims/v1 file")
+        age = datetime.now(timezone.utc) - datetime.fromisoformat(listing["generated_at"])
+    except (OSError, EOFError, ValueError, KeyError, TypeError, RecursionError, zlib.error, HTTPException) as error:
+        return "not checked", [f"no claims-public.json.gz read from {source}, so claims were not checked: {error!r}"]
+    notes = []
+    if age > timedelta(hours=1):
+        notes.append(f"claims-public.json.gz is {int(age.total_seconds() // 60)} min old: claims may have changed")
+    # Each claim as the file gives it, `by` and `state`, in ASCII, so that nothing downloaded can steer a terminal.
+    claimed = [
+        f"{target}: claimed ({json.dumps(listing['claimed_ids'][target], sort_keys=True)})"
+        for target in sorted(targets)
+        if target in listing["claimed_ids"]
+    ]
+    if claimed and not allow:
+        hint = "move it once the claim is released, or pass --allow-claimed if it is yours"
+        raise MoveError([f"{claim}; {hint}" for claim in claimed] + notes)
+    return "checked", notes + [f"{claim}; claim overridden by --allow-claimed" for claim in claimed]
 
 
 def _keep_modes(plan: MovePlan) -> None:

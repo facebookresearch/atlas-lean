@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/flatten-node-cons-nil.md"}], "id": "af_e976189bcaea80e15135ab55", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.flatten_node_cons_nil"}}]}

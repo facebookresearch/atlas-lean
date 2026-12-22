@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/mendelian-randomization/covariance-inv-eq.md"}], "id": "af_5d5c65a16cd36cc42a68e5fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.GroupwiseEQTLFastInverseWanted.covariance_inv_eq"}}]}

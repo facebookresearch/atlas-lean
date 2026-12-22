@@ -229,12 +229,6 @@ the second coordinate of the inverse of `α`. -/
 def slope : (ihom (firstOrderInfinitesimals R)).obj R ⟶ R :=
   inv (affineMap (firstOrderInfinitesimals.ι R)) ≫ snd R R
 
-/-- Under the Kock–Lawvere axiom, the inverse of `α` is the pair of the constant part and the
-slope. -/
-theorem lift_constantPart_slope :
-    lift (constantPart R) (slope R) = inv (affineMap (firstOrderInfinitesimals.ι R)) :=
-  lift_comp_fst_snd _
-
 /-- Under the Kock–Lawvere axiom, the constant part of the affine function `d ↦ a + d * b` is `a`.
 -/
 @[reassoc (attr := simp)]
@@ -255,7 +249,8 @@ family of its constant part and its slope. -/
 theorem lift_comp_constantPart_slope_comp_affineMap {T : C}
     (f : T ⟶ (ihom (firstOrderInfinitesimals R)).obj R) :
     lift (f ≫ constantPart R) (f ≫ slope R) ≫ affineMap (firstOrderInfinitesimals.ι R) = f := by
-  rw [← comp_lift, lift_constantPart_slope, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+  rw [← comp_lift, constantPart, slope, lift_comp_fst_snd, Category.assoc, IsIso.inv_hom_id,
+    Category.comp_id]
 
 variable {R} in
 /-- Under the Kock–Lawvere axiom, every function family `f : T ⟶ (ihom D).obj R` is, as a

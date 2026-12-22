@@ -44,13 +44,8 @@ public theorem tsum_gibonacciPoly_pow_ratio_telescope {x : ℝ} (hx : 0 < x)
     ∑' n : ℕ, (aeval x (g ((2 * n + 1) * k + r)) ^ lam / aeval x (g ((2 * n + 1) * k)) ^ lam -
         aeval x (g ((2 * n + 3) * k + r)) ^ lam / aeval x (g ((2 * n + 3) * k)) ^ lam) =
       aeval x (g (k + r)) ^ lam / aeval x (g k) ^ lam - ((x + √(x ^ 2 + 4)) / 2) ^ (r * lam) := by
-  rcases Nat.eq_zero_or_pos lam with rfl | hlam
-  · simp
-  rcases Nat.eq_zero_or_pos r with rfl | hr
-  · -- With zero shift, the forward and inverse ratios coincide.
-    simpa using tsum_gibonacciPoly_pow_inv_ratio_telescope hx hg hk 0 lam
-  have h := hasSum_gibonacciPoly_pow_ratio_telescoping g hg hx (p := 1) (t := 1)
-    hk hr (by decide) hlam (by decide)
+  have h := hasSum_gibonacciPoly_pow_ratio_telescoping g hg hx (p := 1) (r := r) (t := 1)
+    (m := lam) hk (by decide) (by decide)
   have hnext (n : ℕ) : 2 * 1 * (n + 1) + 1 = 2 * n + 3 := by omega
   have hprev (n : ℕ) : 2 * n + 3 - 2 * 1 = 2 * n + 1 := by omega
   simpa only [hnext, hprev, one_mul, div_pow, Nat.mul_comm lam r] using h.tsum_eq

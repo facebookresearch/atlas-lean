@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/compact/finite-rank-star-subalgebra.md"}], "id": "af_74723cc170332fc0b2af2873", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.finiteRankStarSubalgebra"}}]}

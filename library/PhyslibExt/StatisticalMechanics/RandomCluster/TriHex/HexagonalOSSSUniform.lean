@@ -1034,57 +1034,14 @@ lemma hexagonal_outer_inner_differential_sharp_of_strict_comparison
   let J : Sym2 (HexagonalBoxVertex (2 * n)) → Real := fun _ => 1
   let mu := FK.activeBCProb G C (FK.betaParams J beta) q
   let f := hexagonalInnerCrossInd n
-  have hJ : ∀ e, 0 < J e := fun _ => by simp [J]
-  have hq0 : 0 < q := zero_lt_one.trans_le hq
   have hcov : Lindeberg.mean mu f * (1 - Lindeberg.mean mu f) /
         (8 * hexagonalOuterInnerSig n q beta / (n : Real)) ≤
       ∑ e, Lindeberg.cov mu f (Lindeberg.coord e) := by
     simpa [G, C, J, mu, f] using
       hexagonal_outer_inner_hcov_sharp_of_strict_comparison
         n hn q beta hq hbeta hcomp
-  have hpos : ∀ omega, 0 < mu omega :=
-    FK.activeBCProb_pos G C (FK.betaParams_pos hJ hbeta)
-      (FK.betaParams_lt_one J beta) hq0
-  have hmu1 : ∑ omega, mu omega = 1 :=
-    FK.activeBCProb_sum_eq_one G C (FK.betaParams_pos hJ hbeta)
-      (FK.betaParams_lt_one J beta) hq0
-  have hFKG : FKGLatticeCondition mu :=
-    FK.activeBCProb_FKGLatticeCondition G C (FK.betaParams_pos hJ hbeta)
-      (FK.betaParams_lt_one J beta) hq
-  have hf : Monotone f := hexagonalInnerCrossInd_monotone n
-  have hcov0 : ∀ e : G.edgeSet,
-      0 ≤ FK.activeBCCov G C (FK.betaParams J beta) q f
-        (Lindeberg.coord e) := by
-    intro e
-    rw [← StatMech.OSSS.ActiveBoundaryDifferential.cov_activeBC_eq]
-    exact LindebergTree.cov_coord_nonneg hpos hmu1 hFKG hf e
-  have hderiv := FK.hasDerivAt_activeBCMean_beta_sum G C hJ hbeta hq0 f
-  have hderivEq :
-      deriv (fun b => FK.activeBCMean G C (FK.betaParams J b) q f) beta =
-        ∑ e : G.edgeSet, (J e.1 / (1 - Real.exp (-(beta * J e.1)))) *
-          FK.activeBCCov G C (FK.betaParams J beta) q f
-            (Lindeberg.coord e) := by
-    rw [hderiv.deriv]
-    simp only [FK.betaParams]
-  have hpref : ∀ e : G.edgeSet,
-      (1 : Real) ≤ J e.1 / (1 - Real.exp (-(beta * J e.1))) := by
-    intro e
-    have hden : 0 < 1 - Real.exp (-beta) := by
-      have := Real.exp_lt_one_iff.mpr (by linarith : -beta < 0)
-      linarith
-    simp only [J, mul_one]
-    rw [le_div_iff₀ hden]
-    linarith [Real.exp_pos (-beta)]
-  have hRusso : ∑ e : G.edgeSet,
-      FK.activeBCCov G C (FK.betaParams J beta) q f (Lindeberg.coord e) ≤
-      deriv (fun b => FK.activeBCMean G C (FK.betaParams J b) q f) beta := by
-    rw [hderivEq]
-    simpa using StatMech.OSSS.RussoPrefactor.rp_prefactor_extraction
-      (fun e : G.edgeSet => J e.1 / (1 - Real.exp (-(beta * J e.1))))
-      (fun e => FK.activeBCCov G C (FK.betaParams J beta) q f
-        (Lindeberg.coord e)) 1 hpref hcov0
-  have hmain := hcov.trans (by
-    simpa [StatMech.OSSS.ActiveBoundaryDifferential.cov_activeBC_eq, mu] using hRusso)
+  have hmain := hcov.trans
+    (sum_cov_coord_le_deriv_activeBCMean G C hq hbeta (hexagonalInnerCrossInd_monotone n))
   have hn0 : n ≠ 0 := by omega
   simpa [hexagonalOuterInnerTheta, hexagonalOuterInnerThetaPrime,
     hn0, G, C, J, mu, f, FK.activeBCMean, Lindeberg.mean] using hmain

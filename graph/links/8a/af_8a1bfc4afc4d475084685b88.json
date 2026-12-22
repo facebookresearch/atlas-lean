@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/mem-range-of-unique-common-root.md"}], "id": "af_8a1bfc4afc4d475084685b88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.mem_range_of_unique_common_root"}}]}

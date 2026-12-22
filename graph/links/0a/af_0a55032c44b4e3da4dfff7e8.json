@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/discrete/to-finsupp-apply.md"}], "id": "af_0a55032c44b4e3da4dfff7e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompactlySupportedContinuousMap.toFinsupp_apply"}}]}

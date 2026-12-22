@@ -1253,8 +1253,19 @@ private lemma exists_subgaussian_sign_law {E : Type*} [NormedAddCommGroup E] [In
       inner_zero_right, zero_add]
     exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr (Submodule.norm_starProjection_apply_le _ _)
 
-private lemma exists_subgaussian_coloring_weights {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] {ι : Type*} [Fintype ι] [DecidableEq ι]
+/-- **Subgaussian signing weights from the Gram–Schmidt walk.** Let $E$ be a finite-dimensional
+real inner product space and let $v_i$, for $i$ in a finite set $\iota$, be vectors of norm at
+most $1$. There are nonnegative weights $w(x)$ on the sign patterns $x : \iota \to \mathrm{Bool}$,
+summing to $1$, such that for every $\theta \in E$
+$$\sum_x w(x) \exp \Big\langle \theta, \sum_i \sigma_i(x)\, v_i \Big\rangle \le
+  \exp \lVert \theta \rVert^2,$$
+where $\sigma_i(x) = 1$ if $x_i$ is true and $\sigma_i(x) = -1$ otherwise.
+
+The proof runs the Gram–Schmidt walk of N. Bansal, D. Dadush, S. Garg and S. Lovett (*The
+Gram–Schmidt walk: a cure for the Banaszczyk blues*, Theory of Computing 15 (2019)) from the
+origin. -/
+public theorem exists_subgaussian_coloring_weights {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {ι : Type*} [Fintype ι] [DecidableEq ι]
     (v : ι → E) (hv : ∀ i, ‖v i‖ ≤ 1) :
     ∃ w : (ι → Bool) → ℝ, (∀ x, 0 ≤ w x) ∧ (∑ x, w x = 1) ∧
       ∀ θ : E,

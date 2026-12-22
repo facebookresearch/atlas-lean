@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/cell-sym.md"}], "id": "af_feca4521cfd4aa798321fed7", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.cellSym"}}]}

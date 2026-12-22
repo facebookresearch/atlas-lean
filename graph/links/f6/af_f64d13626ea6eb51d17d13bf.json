@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtration/degree-filtration-exhaustive.md"}], "id": "af_f64d13626ea6eb51d17d13bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniversalEnvelopingAlgebra.degreeFiltration_exhaustive"}}]}

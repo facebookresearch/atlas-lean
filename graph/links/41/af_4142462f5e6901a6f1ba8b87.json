@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/overlap-evaluation-fiber/observe.md"}], "id": "af_4142462f5e6901a6f1ba8b87", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.OverlapEvaluation.observe"}}]}

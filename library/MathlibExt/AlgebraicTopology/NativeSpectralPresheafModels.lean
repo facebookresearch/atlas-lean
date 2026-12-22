@@ -103,10 +103,6 @@ def rawHom (E F : RawPresheaf C) : SymmetricSpectrum := equalizer (leftRelations
 def homComponent (E F : RawPresheaf C) (c : C) : rawHom C E F ⟶ componentFunctions C E F c :=
   equalizer.ι _ _ ≫ Pi.π (componentFunctions C E F) c
 
-theorem hom_relations (E F : RawPresheaf C) :
-    equalizer.ι (leftRelations C E F) (rightRelations C E F) ≫ leftRelations C E F =
-      equalizer.ι (leftRelations C E F) (rightRelations C E F) ≫ rightRelations C E F := equalizer.condition _ _
-
 /-- Spectral representability fixes every original component and all of its module actions. -/
 structure RepresentableSource (c : C) where
   presheaf : RawPresheaf C

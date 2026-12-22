@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/information-flow/termination-sensitive-noninterference.md"}], "id": "af_9025bf67a3a7ae9897a4c0ef", "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.TerminationSensitive.termination_sensitive_noninterference"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/logic-programs/stable-models-are-minimal-models.md"}], "id": "af_c83c55d55208c278ef57817d", "object": [{"location": {"declaration": "Cslib.LogicProgramming.NormalProgram.isMinimalModel_of_isStableModel"}}]}

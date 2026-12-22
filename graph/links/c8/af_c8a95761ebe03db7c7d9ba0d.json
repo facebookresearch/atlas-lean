@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/proper-interval-endpoints/tendsto-endpoint-distance-and-no-interio.md"}], "id": "af_c8a95761ebe03db7c7d9ba0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.tendsto_endpoint_distance_and_no_interior_subseq"}}]}

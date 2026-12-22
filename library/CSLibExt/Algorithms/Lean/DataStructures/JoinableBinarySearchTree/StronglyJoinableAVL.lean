@@ -51,6 +51,7 @@ namespace JoinableBinarySearchTree
 
 variable {α : Type u} [LinearOrder α]
 
+omit [LinearOrder α] in
 /-- Every AVL tree satisfies the balancing rule (AFP `rule_bal` for AVL). -/
 public theorem avl_rule_bal (t : Tree α Nat) (h : avl t) :
     balancedOf (fun t => (height t : ℝ)) 1 2 t := by
@@ -199,16 +200,19 @@ public theorem avl_rule_cost (l r : Tree α Nat) (a : α) (hl : avl l) (hr : avl
   push_cast
   positivity
 
+omit [LinearOrder α] in
 /-- Node count for `balL` (AFP `balL_size`). -/
 public theorem tsize_balL (l : Tree α Nat) (a : α) (r : Tree α Nat) :
     tsize (balL l a r) = tsize l + tsize r + 1 := by
   fun_cases balL l a r <;> simp only [tsize, node] <;> omega
 
+omit [LinearOrder α] in
 /-- Node count for `balR` (AFP `balR_size`). -/
 public theorem tsize_balR (l : Tree α Nat) (a : α) (r : Tree α Nat) :
     tsize (balR l a r) = tsize l + tsize r + 1 := by
   fun_cases balR l a r <;> simp only [tsize, node] <;> omega
 
+omit [LinearOrder α] in
 /-- Node count for `avlJoinR` (AFP `joinR_size`). -/
 public theorem tsize_avlJoinR (l : Tree α Nat) (a : α) (r : Tree α Nat) :
     tsize (avlJoinR l a r) = tsize l + tsize r + 1 := by
@@ -228,6 +232,7 @@ public theorem tsize_avlJoinR (l : Tree α Nat) (a : α) (r : Tree α Nat) :
       rw [h1, tsize_balR, ihr]
       omega
 
+omit [LinearOrder α] in
 /-- Node count for `avlJoinL` (AFP `joinL_size`). -/
 public theorem tsize_avlJoinL (l : Tree α Nat) (a : α) (r : Tree α Nat) :
     tsize (avlJoinL l a r) = tsize l + tsize r + 1 := by
@@ -247,6 +252,7 @@ public theorem tsize_avlJoinL (l : Tree α Nat) (a : α) (r : Tree α Nat) :
       rw [h1, tsize_balL, ihl]
       omega
 
+omit [LinearOrder α] in
 /-- Node count for `avlJoin` (AFP `join_size` for AVL). -/
 public theorem tsize_avlJoin (l : Tree α Nat) (a : α) (r : Tree α Nat) :
     tsize (avlJoin l a r) = tsize l + tsize r + 1 := by

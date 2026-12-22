@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-moment-matching/gamma-measure-of-moments.md"}], "id": "af_eadc0597b6027e1eb6958246", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.gammaMeasureOfMoments"}}]}
