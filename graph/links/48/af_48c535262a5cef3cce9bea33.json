@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/arrhenius-law/arrhenius-conductance-zero-energy.md"}], "id": "af_48c535262a5cef3cce9bea33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.ArrheniusConductance.arrheniusConductance_zero_energy"}}]}

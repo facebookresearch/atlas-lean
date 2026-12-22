@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/jacobians-and-compactified-jacobians/universal-curve-stability/zero-stability.md"}], "id": "af_8bba65a369203fbe046f907e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.UniversalCurveStability.zeroStability"}}]}

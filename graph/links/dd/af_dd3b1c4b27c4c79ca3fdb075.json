@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/declassification/command.md"}], "id": "af_dd3b1c4b27c4c79ca3fdb075", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.RobustDeclassification.Command"}}]}

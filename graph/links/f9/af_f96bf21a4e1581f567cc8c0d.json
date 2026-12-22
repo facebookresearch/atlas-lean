@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-and-observation-congruence-in/parallel-lift-is-weak-bisimulation.md"}], "id": "af_f96bf21a4e1581f567cc8c0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.parallelLift_isWeakBisimulation"}}]}

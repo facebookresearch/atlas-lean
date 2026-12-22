@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/nondeterministic-turing-machines/not-forall-accepts-encode-nat-iff-eq-zer.md"}], "id": "af_b3128c63de5f25033ae96564", "object": [{"location": {"declaration": "Cslib.Computability.Turing.SingleTape.SingleTapeNTM.not_forall_accepts_encodeNat_iff_eq_zero"}}]}

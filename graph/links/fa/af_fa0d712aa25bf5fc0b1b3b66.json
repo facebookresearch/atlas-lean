@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/algebraically-closed-padic-tests/integral-scheme.md"}], "id": "af_fa0d712aa25bf5fc0b1b3b66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AlgebraicallyClosedPadicTests.IntegralScheme"}}]}

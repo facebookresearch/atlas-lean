@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoidal-functors-and-transport/monoidal-functor/hom-equiv-comp-tensor-hom-comp.md"}], "id": "af_20870054e3037a87fb2b17b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.homEquiv_δ_comp_tensorHom_comp"}}]}

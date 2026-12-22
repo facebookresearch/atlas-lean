@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/completeness-other-classes/modular-total-search/ppamod-two-eq-ppa.md"}], "id": "af_6a3c4d34a1c40172987a1f43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ModularTotalSearch.PPAMod_two_eq_PPA"}}]}

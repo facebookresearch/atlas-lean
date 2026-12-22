@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/torsion-problem-solvable-iff.md"}], "id": "af_e76c940ee5fe368d6d462363", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.GroupOrderProblem.torsionProblemSolvable_iff"}}]}

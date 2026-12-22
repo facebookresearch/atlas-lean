@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/composite-likelihood-of-flat.md"}], "id": "af_463f9ae2e6e5774c86c25859", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.NucleotideContext.compositeLikelihood_of_flat"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/automorphic-representations/induced-section/weyl-intertwining-integral.md"}], "id": "af_b8ae67dc7e5595c5e5f63f43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AutomorphicForm.weylIntertwiningIntegral"}}]}

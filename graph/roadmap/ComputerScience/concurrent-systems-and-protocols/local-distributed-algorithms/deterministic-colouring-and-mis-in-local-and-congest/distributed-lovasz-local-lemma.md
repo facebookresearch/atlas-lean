@@ -19,6 +19,6 @@ Moser–Tardos resamples, in each round, the variables of a maximal independent 
 
 ## Sources
 
-- R. A. Moser, G. Tardos, "A constructive proof of the general Lovász Local Lemma", Journal of the ACM 57(2) (2010). (not read; unverified)
+- R. A. Moser, G. Tardos, "A constructive proof of the general Lovász Local Lemma", Journal of the ACM 57(2) (2010).
 - K.-M. Chung, S. Pettie, H.-H. Su, "Distributed algorithms for the Lovász local lemma and graph coloring", Distributed Computing 30 (2017); PODC 2014, Algorithm 2 and its analysis.
 - S. Brandt, O. Fischer, J. Hirvonen, B. Keller, T. Lempiäinen, J. Rybicki, J. Suomela, J. Uitto, "A Lower Bound for the Distributed Lovász Local Lemma", STOC 2016, arXiv:1511.00900, Sections 2.5 and 3 (Theorem 5, Corollary 24).

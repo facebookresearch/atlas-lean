@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/deterministic-transmission-models/poisson-network-sir-model/is-solution.md"}], "id": "af_a894aa2817042984b8c21acf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.PoissonNetworkSIR.IsSolution"}}]}

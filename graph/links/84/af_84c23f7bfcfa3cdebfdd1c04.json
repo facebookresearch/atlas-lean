@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/nimble/mem-moves-iff.md"}], "id": "af_84c23f7bfcfa3cdebfdd1c04", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Nimble.mem_moves_iff"}}]}

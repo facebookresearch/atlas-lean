@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/counting-partial-bijections/fiber-equiv.md"}], "id": "af_3ff0433fe26e2165eefb8ed6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.PartialMatchingCount.fiberEquiv"}}]}

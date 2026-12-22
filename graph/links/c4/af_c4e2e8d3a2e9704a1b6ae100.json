@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-closed-colimit/range-eq-bi-union-range-comp.md"}], "id": "af_c4e2e8d3a2e9704a1b6ae100", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.range_eq_biUnion_range_comp"}}]}
