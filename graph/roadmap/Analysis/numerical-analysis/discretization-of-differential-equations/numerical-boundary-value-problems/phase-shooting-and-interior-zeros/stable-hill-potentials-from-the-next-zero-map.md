@@ -18,13 +18,13 @@ is a realizing stable coefficient.
 
 ## Depends on
 
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](../../../ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md): the monodromy of the system on $(y,y')$ over one period, which defines the stable class.
+- [Monodromy matrix, Floquet multipliers and Floquet exponents](../../../../ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md): the monodromy of the system on $(y,y')$ over one period, which defines the stable class.
 
 ## Proof depends on
 
-- [Global existence and uniqueness for homogeneous linear ODEs](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md): global smooth solutions and uniqueness for initial data, used for the shots and the fundamental matrices.
-- [Wronskian](../../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md): the constant Wronskian of two solutions, normalized to one, which gives the phase $\psi$ with $\psi'>0$.
-- [Fejér's theorem: uniform convergence of Cesàro–Fourier means](../../../harmonic-analysis/fourier-series/fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md): a smooth periodic function is the sum of its absolutely convergent Fourier series, used for the averages along an irrational rotation.
+- [Global existence and uniqueness for homogeneous linear ODEs](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md): global smooth solutions and uniqueness for initial data, used for the shots and the fundamental matrices.
+- [Wronskian](../../../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md): the constant Wronskian of two solutions, normalized to one, which gives the phase $\psi$ with $\psi'>0$.
+- [Fejér's theorem: uniform convergence of Cesàro–Fourier means](../../../../harmonic-analysis/fourier-series/summability-kernels/fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md): a smooth periodic function is the sum of its absolutely convergent Fourier series, used for the averages along an irrational rotation.
 
 ## Expansion
 
