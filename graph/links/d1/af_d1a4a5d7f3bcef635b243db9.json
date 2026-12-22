@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/acyclic-sets-in-planar-oriented-graphs/induced-relation.md"}], "id": "af_d1a4a5d7f3bcef635b243db9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.PlanarOrientedAcyclicThreeFifthsWanted.inducedRelation"}}]}

@@ -2,6 +2,8 @@
 
 Spectra and spectral theorems: self-adjoint, normal and compact self-adjoint spectral theorems, approximate and essential spectrum, numerical range and radius, Cayley transform, spectra of finite-rank and rank-one operators, almost Mathieu operator.
 
+- [Rayleigh quotient](rayleigh-quotient/README.md)
+- [Simultaneous eigenspaces of commuting symmetric operators](simultaneous-eigenspaces-of-commuting-symmetric/README.md)
 - [Almost Mathieu operator](almost-mathieu-operator/README.md)
 - [Approximate point spectrum](approximate-point-spectrum/README.md)
 - [Cayley transform](cayley-transform/README.md)
@@ -20,15 +22,8 @@ Spectra and spectral theorems: self-adjoint, normal and compact self-adjoint spe
 
 - [Partial Hilbert operators](partial-hilbert-operators/README.md)
 - [Densely defined Hilbert operators and adjoints](densely-defined-hilbert-operators-and-adjoints.md)
-- [Projection-valued measures](projection-valued-measures.md)
-- [Spectral integration](spectral-integration-against-a-pvm.md)
-- [Separable bounded-normal spectral multiplication](bounded-normal-spectral-multiplication.md)
-- [Separable unbounded spectral multiplication](separable-unbounded-spectral-multiplication.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](unbounded-self-adjoint-and-trace-class-operators.md)
-- [Closed nonnegative form representation](closed-nonnegative-form-representation.md)
-- [Polar decomposition of closed operators](polar-decomposition-of-closed-operators.md)
-- [Trace-class operators](trace-class-operators.md)
-- [Trace-class ideal and cyclic trace](trace-class-ideal-and-cyclic-trace.md)
+- [Projection-valued measures and spectral integrals](spectral-measures-and-integrals/README.md)
+- [Trace-class operators and traces](trace-class-and-traces/README.md)
 
 ## Scope and reading conventions
 
@@ -53,32 +48,16 @@ orthonormal bases, including the empty basis in the zero space.
 
 ## Sources
 
-- Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
-- John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
-- John B. Conway, *A Course in Operator Theory*, American Mathematical Society, 2000.
+Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
+
+John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
+
+John B. Conway, *A Course in Operator Theory*, American Mathematical Society, 2000.
 
 - [Hermitian matrices and singular values](hermitian-matrices-and-singular-values/README.md)
 
-- [Normal operator coefficient measures](normal-operator-coefficient-measures/README.md)
+- [Crouzeix's constant for the numerical range](crouzeix-constant/README.md)
 
-- [Is Trace Class of finite Dimensional](is-trace-class-of-finite-dimensional.md)
+- [Point spectrum of a discrete Dirac operator](discrete-dirac/README.md)
 
-- [Is Trace Class one iff](is-trace-class-one-iff.md)
-
-- [Basis Trace eq trace](basis-trace-eq-trace.md)
-
-- [Basis Trace rank One](basis-trace-rank-one.md)
-
-- [Has Sum basis Trace](has-sum-basis-trace.md)
-
-- [Is Trace Class of trace Mass lt top](is-trace-class-of-trace-mass-lt-top.md)
-
-- [Summable norm diagonal rank One](summable-norm-diagonal-rank-one.md)
-
-- [Trace Mass of nonneg diagonal](trace-mass-of-nonneg-diagonal.md)
-
-- [Trace Mass one of infinite](trace-mass-one-of-infinite.md)
-
-- [Trace Mass rank One](trace-mass-rank-one.md)
-
-- [Is Trace Class rank One](is-trace-class-rank-one.md)
+- [The elliptical range theorem for two-by-two matrices](elliptical-range/README.md)

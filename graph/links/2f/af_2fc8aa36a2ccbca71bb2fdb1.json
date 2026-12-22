@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/exists-sub-eq-of-le.md"}], "id": "af_2fc8aa36a2ccbca71bb2fdb1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloatingPoint.exists_sub_eq_of_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/fundamental-group/holonomy-surjective.md"}], "id": "af_b6dd7d0298d34a675a2e4c80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ActionFundamentalGroup.holonomy_surjective"}}]}

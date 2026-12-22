@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/profile-hidden-markov-models/trans-path-sum-zero.md"}], "id": "af_e2befbd9fab13adb6c979356", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.HiddenMarkovForwardCounts.StartEndHMM.transPathSum_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/lamport-clocks/total-before-of-happens-before.md"}], "id": "af_c598f04e083de73c3bececd9", "object": [{"location": {"declaration": "Cslib.Distributed.LamportClock.totalBefore_of_happensBefore"}}]}

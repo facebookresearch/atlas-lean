@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/string-matching-problem/finite-automaton-matches-ret-eq-occurren.md"}], "id": "af_bbb0c62b681a5ecdba138cb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.finiteAutomatonMatches_ret_eq_occurrences"}}]}

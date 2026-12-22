@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/normed-groups-and-fields/direct-limit/mem-zero-seminorm-ideal-iff.md"}], "id": "af_b3f60d3d3d46350d07c06a46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectLimit.mem_zeroSeminormIdeal_iff"}}]}

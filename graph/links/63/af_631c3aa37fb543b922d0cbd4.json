@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/functorial-resolution/k-injective-resolution-inclusion.md"}], "id": "af_631c3aa37fb543b922d0cbd4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.kInjectiveResolutionInclusion"}}]}

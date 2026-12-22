@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-separates/obs-exit-darts-same-orbit-of-orbit-separ.md"}], "id": "af_f3d3c23cb7d6c19219a40620", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.obs_exitDartsSameOrbit_of_orbitSeparates"}}]}

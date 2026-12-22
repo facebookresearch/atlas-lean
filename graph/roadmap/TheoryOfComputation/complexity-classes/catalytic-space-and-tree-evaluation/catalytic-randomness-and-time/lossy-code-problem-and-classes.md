@@ -11,7 +11,7 @@ and in particular $\mathsf{P}\subseteq\mathsf{LOSSY}\subseteq\mathsf{ZPP}$.
 ## Depends on
 
 - [ZPP](../../time-and-space-complexity-classes/zpp.md)
-- [Polynomial time on multi-tape machines](../../time-and-space-classes-on-multi-tape-machines/p.md)
+- [Polynomial time on multi-tape machines](../../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
 
 ## Sources
 

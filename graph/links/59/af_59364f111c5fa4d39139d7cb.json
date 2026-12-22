@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/complete-graph-saturation/sat-complete-graph.md"}], "id": "af_59364f111c5fa4d39139d7cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.sat_completeGraph"}}]}

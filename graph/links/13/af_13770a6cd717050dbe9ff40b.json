@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/functional-correctness-of-binarysort/binarysort-correct.md"}], "id": "af_13770a6cd717050dbe9ff40b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.binarysort_correct"}}]}

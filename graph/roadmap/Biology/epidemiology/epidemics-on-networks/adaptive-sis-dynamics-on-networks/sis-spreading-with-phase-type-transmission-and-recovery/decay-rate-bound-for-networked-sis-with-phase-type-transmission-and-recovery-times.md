@@ -12,7 +12,11 @@ $$\mathcal A = (\phi b^\top) \otimes A \otimes (\psi\mathbf 1_q^\top) + I_{np} \
 
 Then $\lambda \ge -\eta(\mathcal A)$, where $\eta(\mathcal A)$ is the spectral abscissa (largest real part of an eigenvalue). In particular, the infection dies out exponentially fast in expectation whenever $\eta(\mathcal A) < 0$. If transmission times are exponential with rate $\beta$ (Corollary 5.3), the bound becomes $\lambda \ge -\eta\big(\beta A \otimes (\psi\mathbf 1_q^\top) + I_n \otimes R^\top\big)$, and for exponential recovery with rate $\delta$ as well it reduces to the classical Markovian condition $\eta(\beta A - \delta I) < 0$.
 
-The exact decay rate is $\lambda = -r$, where $r$ is the largest real part of the non-zero eigenvalues of the generator of an exact Markov representation on $\prod_i(1 + p^{|\mathcal N_i|}q)$ states (Proposition 5.1, Corollary 4.6); the theorem replaces this exponentially large matrix by one of size $npq$.
+Let $r$ be the largest real part among the nonzero eigenvalues of the generator of the exact Markov representation, which has $\prod_i(1+p^{|\mathcal N_i|}q)$ states, where $\mathcal N_i$ is the set of neighbours of node $i$. Then $\lambda\ge-r$ (Corollary IV.6 and part (i) of the proof of Proposition V.1 in arXiv:1606.08518v3). Theorem V.2 gives a separate bound using the smaller $npq\times npq$ matrix.
+
+## Remarks
+
+The source's claims beyond the statement above. Ogura and Preciado state the equality $\lambda=-r$ (Proposition V.1 in arXiv:1606.08518v3). That equality is not asserted here.
 
 ## Expansion
 

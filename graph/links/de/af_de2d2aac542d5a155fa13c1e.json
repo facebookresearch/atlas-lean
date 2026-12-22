@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/exposed-and-extreme-faces/minimal-convex-face-subset.md"}], "id": "af_de2d2aac542d5a155fa13c1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Set.minimalConvexFace_subset"}}]}

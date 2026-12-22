@@ -6,7 +6,7 @@ The proof is the flag-algebra one. With no triangles, [Goodman's bound](goodman.
 
 ## Background
 
-- [Turán density of complete graphs](../tur-n-density-of-complete-graphs/turan-density-complete-graph.md): the asymptotic form $\pi(K_3) = 1/2$ and its generalisation to $K_{r+1}$.
+- [Turán density of complete graphs](../turan-problems-for-cliques/tur-n-density-of-complete-graphs/turan-density-complete-graph.md): the asymptotic form $\pi(K_3) = 1/2$ and its generalisation to $K_{r+1}$.
 
 ## Sources
 

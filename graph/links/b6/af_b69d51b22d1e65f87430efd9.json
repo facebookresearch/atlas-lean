@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/student-s-t-and-snedecor-s-f-distributions/continuous-cdf-student-tmeasure.md"}], "id": "af_b69d51b22d1e65f87430efd9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.continuous_cdf_studentTMeasure"}}]}

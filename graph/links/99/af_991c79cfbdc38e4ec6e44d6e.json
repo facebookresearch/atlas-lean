@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/transcendental-extensions/exists-not-mem-under-forall-trdeg-quotie.md"}], "id": "af_991c79cfbdc38e4ec6e44d6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Algebra.FiniteType.exists_notMem_under_forall_trdeg_quotient_le"}}]}
