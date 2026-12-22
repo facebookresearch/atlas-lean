@@ -15,7 +15,7 @@ Consider a bounded real Borel potential $V$ with $V(x)\to0$ as $|x|\to\infty$, a
 
 - [Energy spectrum of the free Dirac Hamiltonian](energy-spectrum-of-the-free-dirac-hamiltonian.md): the free symbol $h(\xi)$ has square $(|\xi|^2+m^2)I_4$ and branches $\pm\sqrt{|\xi|^2+m^2}$.
 - [Compactness of products of multiplication and Fourier multipliers](../../../Analysis/operator-theory/integral-and-multiplication/free-laplacian/products-of-position-and-fourier-multipliers.md): at each real $E\in(-m,m)$ the entries of the symbol of $R_E=(D_0-EI)^{-1}$ are bounded and vanish at infinity, so the entries of both $VR_E$ and $R_EV$ are compact.
-- [Compact operators as a closed star ideal](../../../Analysis/not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md): assembling the sixteen compact entries gives compact operators on the four-component Hilbert space.
+- [Compact operators as a closed star ideal](../../../Analysis/operator-theory/compact-and-fredholm/calkin/compact-endomorphism-closed-star-ideal.md): assembling the sixteen compact entries gives compact operators on the four-component Hilbert space.
 - [Fredholm alternative, Riesz–Schauder form](../../../Analysis/operator-theory/compact-and-fredholm/riesz-schauder-theory/fredholm-alternative.md): apply the general compact-operator alternative to $I+VR_E$, not an alternative requiring $VR_E$ to be self-adjoint.
 - [Open mapping theorem for Fréchet spaces](../../../Analysis/banach-spaces/duality-and-weak-topologies/f-spaces/open-mapping-frechet.md): a bijective bounded operator $I+VR_E$ on the Hilbert space has a bounded inverse.
 
