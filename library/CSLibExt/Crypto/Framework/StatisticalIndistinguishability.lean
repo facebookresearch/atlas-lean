@@ -45,7 +45,10 @@ the PMF's outer measure. There is no restriction on support sizes or string leng
 
 This is the event-bound form of Dan Boneh and Victor Shoup, *A Graduate Course in Applied
 Cryptography*, v0.6, §3.11, Definition 3.6 and Theorem 3.10, without the finite sample-space
-restriction. -/
+restriction.
+
+Also credited: O. Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*, Cambridge
+University Press, 2001 (not read; unverified). -/
 def StatisticallyIndistinguishable (X Y : ℕ → PMF (List Bool)) : Prop :=
   ∃ ε : ℕ → ℝ, NegligibleAdv ε ∧
     ∀ n (E : Set (List Bool)),
