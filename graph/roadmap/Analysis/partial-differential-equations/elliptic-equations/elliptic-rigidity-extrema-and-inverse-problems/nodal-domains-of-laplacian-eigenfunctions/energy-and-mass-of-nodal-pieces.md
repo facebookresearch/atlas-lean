@@ -8,6 +8,7 @@ These identities concern the quadratic form, not a claim that each zero-extended
 
 ## Depends on
 
+- [Energy form for mixed Dirichlet and Robin data](../robin-penalties-and-the-dirichlet-limit/energy-form-for-mixed-dirichlet-and-robin-data.md)
 - [Normal Derivative](../../../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md)
 - [Domain with `Cᵏ` boundary](../../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/has-boundary-of-class.md)
 - [Sobolev trace theorem on bounded C¹ domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md)
