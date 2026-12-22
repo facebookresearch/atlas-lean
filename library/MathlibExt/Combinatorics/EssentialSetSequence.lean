@@ -28,7 +28,6 @@ variable {S : Type*}
 
 attribute [local instance] Ultrafilter.semigroup
 
-set_option linter.unusedVariables false in
 /-- **Essential F-sets contain shift-closed decreasing sequences (countable case).** Let $S$ be
 a countable semigroup and $\mathcal F$ a family of subsets of $S$ with the Ramsey property. For
 $x \in S$ and $E \subseteq S$ write $x^{-1}E = \{y \in S : xy \in E\}$, multiply ultrafilters on
@@ -44,8 +43,7 @@ omitted. The sequence is indexed from $0$.
 Source: De and Debnath, *Abundance of Arithmetic Progressions in CR-Sets*, INTEGERS
 25 (2025), Article A4, Theorem 6 (`integers-2025-A4-thm-6`). -/
 public theorem exists_decreasing_sequence_of_idempotent_mem [Semigroup S] [Countable S]
-    {F : Set (Set S)} (hF : IsRamseyFamily F)
-    (hsub : ∀ p ∈ betaFamily F, ∀ q ∈ betaFamily F, p * q ∈ betaFamily F) {A : Set S}
+    {F : Set (Set S)} {A : Set S}
     (hA : ∃ p ∈ betaFamily F, p * p = p ∧ A ∈ p) :
     ∃ C : ℕ → Set S, Antitone C ∧ (∀ n, C n ⊆ A) ∧
       (∀ n, ∀ x ∈ C n, ∃ m, C m ⊆ {y : S | x * y ∈ C n}) ∧ ∀ n, C n ∈ F := by
