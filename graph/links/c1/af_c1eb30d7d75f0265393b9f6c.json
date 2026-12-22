@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/imperfect-competition/lerner-rule/lerner-of-is-local-max.md"}], "id": "af_c1eb30d7d75f0265393b9f6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Monopoly.lerner_of_isLocalMax"}}]}

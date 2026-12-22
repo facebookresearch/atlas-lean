@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/inference-and-comparison/tree-space-and-likelihood-supertrees/tree-space/compatible-full.md"}], "id": "af_ed8f5354aa42a0c820998151", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.MLSupertree.Tree.compatible_full"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-processes/stochastic-heat-equation-and-kpz/brownian-hitting-integrand.md"}], "id": "af_6eef530e424d87cac9b4a208", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.KPZFixedPointWanted.brownianHittingIntegrand"}}]}

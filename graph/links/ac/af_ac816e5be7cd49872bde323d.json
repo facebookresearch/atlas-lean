@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/epg-storage.md"}], "id": "af_ac816e5be7cd49872bde323d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.EpidemicPopulationGamePBR.Parameters.epgStorage"}}]}

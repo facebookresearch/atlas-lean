@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/fargues-fontaine-curves/relative-fargues-fontaine-rings/restrict-id.md"}], "id": "af_98e451a3141b634246218cac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RelativeFarguesFontaineRings.restrict_id"}}]}

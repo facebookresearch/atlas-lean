@@ -35,8 +35,8 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
-- [Space hierarchy theorem for space-constructible bounds](../../../hierarchy-theorems-and-barriers/space-hierarchy-theorem/space-hierarchy-theorem-for-space-constructible.md)
-- [Depth-d circuit size of parity](../../lower-bounds-for-ac0-circuits/depth-d-circuit-size-of-parity.md)
+- [Space hierarchy theorem for space-constructible bounds](../../../computational-complexity/hierarchy-theorems-and-barriers/space-hierarchy-theorem/space-hierarchy-theorem-for-space-constructible.md)
+- [Depth-d circuit size of parity](../../lower-bounds-for-restricted-circuits/lower-bounds-for-ac0-circuits/depth-d-circuit-size-of-parity.md)
 - [Succinct 3SAT is NEXP-complete](../../../completeness-other-classes/succinct-3sat/succinct-three-sat-nexp-complete.md)
 - [Succinct Circuit Value is EXP-complete](../../../completeness-other-classes/succinct-circuit-value-problem/succinct-circuit-value-exp-complete.md)
 - [Randomized reduction from the polynomial hierarchy to parity satisfiability](../../../counting-complexity/randomized-reduction-from-ph-to-parity-sat.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/rsa-attacks-and-reductions/fermat-factoring-close-primes.md"}], "id": "af_1507ee07b0d5608cfa0762a9", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.FermatFactoringWanted.fermat_factoring_close_primes"}}]}

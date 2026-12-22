@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/finite-root-stacks/native-root-family-line-maps/compose.md"}], "id": "af_8755a00d36f2ce0fa2c6b875", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NativeRootFamilyLineMaps.IsoChain3.compose"}}]}

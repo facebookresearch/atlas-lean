@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/three-state-tree-broadcast/iid-multiset.md"}], "id": "af_b7d6f5f710afb3dc45a6e833", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.ThreeStateBroadcast.iidMultiset"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/the-grothendieck-group-of-finite-projection-clas/mk-block-sum.md"}], "id": "af_a8077acb3da4667f0162a0f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.ProjectionK00.mk_blockSum"}}]}

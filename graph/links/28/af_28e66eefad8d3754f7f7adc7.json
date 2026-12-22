@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/characters-of-finite-groups/mckay-conjecture/mckay-irr-equicardinal.md"}], "id": "af_28e66eefad8d3754f7f7adc7", "extensions": {"org.atlas-wiki": {"duplicates": ["MetaMathlibExt.McKayConjecture.theorem_1_1"]}}, "object": [{"location": {"declaration": "MetaMathlibExt.mckay_irr_equicardinal"}}]}

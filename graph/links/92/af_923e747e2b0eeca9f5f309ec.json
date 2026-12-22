@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/tree-shape-and-balance/tree-balance-indices/card-leaves.md"}], "id": "af_923e747e2b0eeca9f5f309ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree.AllLeavesAtDepth.card_leaves"}}]}

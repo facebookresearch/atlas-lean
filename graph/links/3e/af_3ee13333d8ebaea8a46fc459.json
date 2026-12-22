@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/chocolate-bar-games/foldl-xor-update.md"}], "id": "af_3ee13333d8ebaea8a46fc459", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.foldl_xor_update"}}]}

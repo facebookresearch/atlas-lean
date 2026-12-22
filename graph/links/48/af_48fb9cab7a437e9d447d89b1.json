@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/second-welfare-theorem/exists-is-quasi-supporting-price.md"}], "id": "af_48fb9cab7a437e9d447d89b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.SecondWelfareTheorem.exists_isQuasiSupportingPrice"}}]}

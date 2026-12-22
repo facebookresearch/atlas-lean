@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fractional-cascading/get-elem-search-all.md"}], "id": "af_ffe5a8a8ecb9e1293ce5b4c2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FractionalCascading.getElem?_searchAll"}}]}

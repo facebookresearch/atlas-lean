@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/a-search-algorithm/a-star-predecessor-spec.md"}], "id": "af_03d5457c96de7129c1d5def6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AStar.aStar_predecessor_spec"}}]}

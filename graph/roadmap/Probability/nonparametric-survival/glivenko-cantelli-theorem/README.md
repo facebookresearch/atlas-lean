@@ -21,7 +21,7 @@ distribution-free confidence band $F_N \pm \sqrt{\log(2/\alpha)/(2N)}$ for the w
 
 ## Related topics
 
-- [Kaplan–Meier estimator](../kaplan-meier-estimator/README.md): without censoring the Kaplan–Meier estimate is the empirical survival function $1 - F_N$, so these results describe its uncensored case.
+- [Kaplan–Meier estimator](../censored-data-and-the-kaplan-meier-estimator/kaplan-meier-estimator/README.md): without censoring the Kaplan–Meier estimate is the empirical survival function $1 - F_N$, so these results describe its uncensored case.
 - [Bootstrap and the Mallows metric](../../statistical-estimation/bootstrap-and-the-mallows-metric/README.md): the bootstrap resamples from the empirical law; its consistency rests on the convergence of the empirical law, there in the Mallows metric.
 - [Two-groups model and local false discovery rates](../../hypothesis-testing/two-groups-model-and-local-false-discovery-rates/README.md): Efron's empirical-Bayes estimate of the tail-area false discovery rate replaces the mixture distribution function of the z-values by their empirical distribution function, whose uniform accuracy these results control.
 - [Split conformal prediction](../../hypothesis-testing/split-conformal-prediction/README.md): the DKW inequality controls the empirical quantiles of calibration residuals; Lei, G'Sell, Rinaldo, Tibshirani and Wasserman use it in their analysis of the length of split conformal intervals (arXiv:1604.04173v2, proof of Theorem 2.4).

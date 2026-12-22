@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/geometric-view-of-bst-access/arborally-satisfied-set.md"}], "id": "af_fdf4e96541319e0bf3faf508", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.IsArborallySatisfied"}}]}

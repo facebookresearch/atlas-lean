@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/not-mem-vars-restrict.md"}], "id": "af_e62ec6726de702c6b269d592", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.not_mem_vars_restrict"}}]}

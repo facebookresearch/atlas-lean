@@ -21,12 +21,12 @@ For any nonzero vector $\mathbf{c} \in \mathbb{R}^p$, applying the single-parame
 ## Depends on
 
 - [Single-parameter quantum Cramér–Rao bound](single-parameter-quantum-cramer-rao-bound.md)
-- [Cramér–Rao inequality for a real estimand of a vector parameter](../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/cramer-rao-multiparameter.md)
+- [Cramér–Rao inequality for a real estimand of a vector parameter](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/fisher-information-and-the-cram-r-rao-bound/cramer-rao-multiparameter.md)
 
 ## Proof depends on
 
 - [Single-parameter quantum Cramér–Rao bound](single-parameter-quantum-cramer-rao-bound.md)
-- [Cramér–Rao inequality for a real estimand of a vector parameter](../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/cramer-rao-multiparameter.md)
+- [Cramér–Rao inequality for a real estimand of a vector parameter](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/fisher-information-and-the-cram-r-rao-bound/cramer-rao-multiparameter.md)
 
 ## Sources
 

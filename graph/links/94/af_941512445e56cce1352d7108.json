@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/dynamic-table/empty-eq.md"}], "id": "af_941512445e56cce1352d7108", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DynamicTable.empty_eq"}}]}
