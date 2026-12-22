@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/replication-and-consistency/input.md"}], "id": "af_38d96dfe2b76403b633bcde8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.VectorTimestampBroadcast.Step.input"}}]}

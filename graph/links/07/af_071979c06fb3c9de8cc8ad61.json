@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/synchronous-transducer-state-actions/run-out.md"}], "id": "af_071979c06fb3c9de8cc8ad61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.SynchronousAutomaton.runOut"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bounded-string-constraints-finite-search-specifi/bounded-sat-spec.md"}], "id": "af_b62dd52d2cfa734b34bbbdf5", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.boundedSatSpec"}}]}

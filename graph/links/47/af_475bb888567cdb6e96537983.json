@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/localized-lattices/scale.md"}], "id": "af_475bb888567cdb6e96537983", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.LocalizedLattices.scale"}}]}

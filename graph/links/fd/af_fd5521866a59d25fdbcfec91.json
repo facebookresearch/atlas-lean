@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/exists-covering-map-range-eq.md"}], "id": "af_fd5521866a59d25fdbcfec91", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "UniversalCover.exists_coveringMap_range_eq"}}]}

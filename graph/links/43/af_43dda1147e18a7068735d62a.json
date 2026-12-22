@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/invariant-differential-at-infinity-proof/polynomial-at-infinity.md"}], "id": "af_43dda1147e18a7068735d62a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.polynomialAtInfinity"}}]}

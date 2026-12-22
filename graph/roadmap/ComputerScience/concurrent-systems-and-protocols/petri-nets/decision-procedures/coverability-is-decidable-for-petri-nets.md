@@ -16,7 +16,7 @@ There is an algorithm that decides, given an ordinary Petri net $(N, M_0)$ and a
 - [The coverability graph construction terminates](coverability-graph-construction-terminates.md)
 - [The coverability graph characterizes coverable markings](coverability-graph-characterizes-coverability.md)
 - [Petri nets are well-structured transition systems](petri-nets-are-well-structured-transition-systems.md)
-- [Coverability is decidable for well-structured transition systems](../../../../Logic/temporal-logic/timed-and-infinite-state-verification/coverability-is-decidable-for-well-structured.md)
+- [Coverability is decidable for well-structured transition systems](../../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/coverability-is-decidable-for-well-structured.md)
 - [Backward reachability from an upward-closed set stabilizes](backward-reachability-stabilizes.md)
 
 ## Sources

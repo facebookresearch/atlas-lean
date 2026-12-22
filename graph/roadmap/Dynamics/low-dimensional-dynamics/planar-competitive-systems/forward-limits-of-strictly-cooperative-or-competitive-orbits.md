@@ -19,7 +19,7 @@ Let $M\subseteq\mathbb R^2$ be open and let $F=(f,g)$ be a $C^1$ vector field on
 
 - [Coordinate velocities change sign at most once](sign-changes-of-the-coordinate-velocities.md)
 - [The limit of a solution is an equilibrium](../../smooth-dynamics/stability-of-equilibria/apply-eq-zero-of-tendsto.md)
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
 
 ## Expansion
 

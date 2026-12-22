@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/replicator-and-lotka-volterra-equivalence/time-change-deriv-pos.md"}], "id": "af_c1c001b7c40f342e61d39ef2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ReplicatorLotkaVolterra.timeChange_deriv_pos"}}]}

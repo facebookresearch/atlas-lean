@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/vertical-decomposition-walls/vertex-walls.md"}], "id": "af_6c9239d50f85a7b497062530", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.VerticalDecomposition.vertexWalls"}}]}

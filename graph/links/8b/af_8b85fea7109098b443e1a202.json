@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/linear-functor/linear-complex-map-id.md"}], "id": "af_8b85fea7109098b443e1a202", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.HomComplex.linearComplexMap_id"}}]}

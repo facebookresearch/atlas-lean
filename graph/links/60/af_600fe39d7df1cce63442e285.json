@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/triangle-geometry/cevians-and-pedal-triangles/cevians-and-isogonal-conjugates/tangents-meet-on-the-symmedian.md"}], "id": "af_600fe39d7df1cce63442e285", "object": [{"location": {"declaration": "Affine.Simplex.existsUnique_tangentIntersection_symmedian"}}]}

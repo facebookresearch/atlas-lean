@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/decidable-and-recognizable-predicates-on-single/halts-from-iff-of-refl-trans-gen.md"}], "id": "af_b81d83db24eb782269e20e74", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.haltsFrom_iff_of_reflTransGen"}}]}

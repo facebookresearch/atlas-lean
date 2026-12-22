@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/viscous-dispersive-and-kinetic-evolution/is-weak-solution.md"}], "id": "af_1be50fa1a7c8915f8bfd89ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.CoagulationTransport.IsWeakSolution"}}]}

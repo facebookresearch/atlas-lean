@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/erdos-problem1036/main-claim-holds.md"}], "id": "af_c931f9909653bccad258690d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ErdosProblem1036Wanted.mainClaim_holds"}}]}

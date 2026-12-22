@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/uniform-convergence/uniform-convergence-criteria/tendsto-uniformly-on-zero-of-monotone-on.md"}], "id": "af_d8653e720337abf7681e85bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.tendstoUniformlyOn_zero_of_monotoneOn"}}]}

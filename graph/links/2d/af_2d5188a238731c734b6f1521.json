@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/distribution-of-zeckendorf-expressions/zero-mem.md"}], "id": "af_2d5188a238731c734b6f1521", "object": [{"location": {"declaration": "MetaMathlibExt.IsZeckendorfCollection.zero_mem"}}]}

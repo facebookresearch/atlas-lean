@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/adsorption-equilibria-in-porous-solids/excess-neg-of-density-gt.md"}], "id": "af_221c64ade9687f205a1d634d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Adsorption.SurfaceExcessAdsorption.excess_neg_of_density_gt"}}]}

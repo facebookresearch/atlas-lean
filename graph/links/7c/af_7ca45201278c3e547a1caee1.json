@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/failure-probability-given-a-sensor-reading/linear-damage.md"}], "id": "af_7ca45201278c3e547a1caee1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Reliability.linearDamage"}}]}

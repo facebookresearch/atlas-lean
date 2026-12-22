@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/online-learning/integral-risk-ogd-average-le.md"}], "id": "af_8a1f7e77114426a2e475d523", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.OnlineToBatch.integral_risk_ogd_average_le"}}]}
