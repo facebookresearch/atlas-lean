@@ -4,8 +4,9 @@ Let $k \ge 1$, $l \ge 0$ and
 $m \ge 1$ be natural numbers, let $\sigma$ be the substitution $a \mapsto a^k b a^l$,
 $b \mapsto a^m$, and let $w$ be a one-sided fixed point of $\sigma$ (so $\sigma(w) = w$) that
 begins with $a$. For an infinite word $v$ over $\{a, b\}$ and $n \ge 1$, let $p_a(n)$ and
-$p_b(n)$ be the positions (counted from $0$) of the $n$-th $a$ and the $n$-th $b$ in $v$, and let
-$r(n) = p_b(n) - p_a(n)$. Then for $v = w$ and every $n \ge 1$,
+$p_b(n)$ be the positions (counted from $0$) of the $n$-th $a$ and the $n$-th $b$ in $v$, where
+$p_a(n) = 0$ if $v$ has fewer than $n$ letters $a$ and $p_b(n) = 0$ if $v$ has fewer than $n$
+letters $b$, and let $r(n) = p_b(n) - p_a(n)$. Then for $v = w$ and every $n \ge 1$,
 
 $$p_b(n) = m\,p_a(n) + (k + l + 1 - m)n + m - l - 1$$
 

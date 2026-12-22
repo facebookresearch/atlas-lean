@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/garbage-collection/correctness-of-the-mark-phase.md"}], "id": "af_c7d191a0e7fbf7dfff8bfabc", "object": [{"location": {"declaration": "Cslib.GarbageCollection.mark_phase_correct"}}]}

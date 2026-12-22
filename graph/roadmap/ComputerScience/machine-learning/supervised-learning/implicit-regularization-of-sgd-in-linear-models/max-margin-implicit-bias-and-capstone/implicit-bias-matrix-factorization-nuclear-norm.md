@@ -25,7 +25,7 @@ $$
 ## Proof depends on
 
 - [Square loss of a parametrized map](../../two-layer-neural-networks-and-barron-space/empirical-neural-tangent-kernel/sq-loss.md)
-- [Global existence and uniqueness for globally Lipschitz ODEs](../../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
+- [Global existence and uniqueness for globally Lipschitz ODEs](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
 
 ## Expansion
 

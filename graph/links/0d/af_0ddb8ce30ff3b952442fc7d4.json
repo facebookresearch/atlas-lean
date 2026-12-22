@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/colimits/preserves-limits-of-shape-of-is-colimit.md"}], "id": "af_0ddb8ce30ff3b952442fc7d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.preservesLimitsOfShape_of_isColimit"}}]}

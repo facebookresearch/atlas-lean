@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cofibrantly-generated-factorization/cofibrant-factorization-data-z.md"}], "id": "af_ae7792a2e4bd382c6e314335", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.CofibrantGenerationData.cofibrantFactorizationData_Z"}}]}

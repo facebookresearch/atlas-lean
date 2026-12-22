@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/enclosed-area-witness/eaw-winding-witness-of-cycle-interior.md"}], "id": "af_87c3ff003d7a7ddc01ad228d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.eaw_windingWitness_of_cycle_interior"}}]}

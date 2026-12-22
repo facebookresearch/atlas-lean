@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/stein-s-lemma-and-james-stein-estimation/james-stein-grand-mean.md"}], "id": "af_96cddc1939f1cc7ce5d276fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.jamesSteinGrandMean"}}]}

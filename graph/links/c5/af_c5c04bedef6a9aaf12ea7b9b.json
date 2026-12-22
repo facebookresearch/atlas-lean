@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/finite-box-cutoff/finite-box-cutoff-fourier.md"}], "id": "af_c5c04bedef6a9aaf12ea7b9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Real.finite_box_cutoff_fourier"}}]}

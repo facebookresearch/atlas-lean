@@ -5,3 +5,6 @@
 - [Cut elimination for the classical sequent calculus LK](cut-elimination-for-the-classical-sequent-calculus.md)
 
 The sequent calculus of the first two pages is a restricted classical calculus with single-formula succedents, whose left rules act only on the first formula of the context and which has no weakening, exchange or contraction. Cut elimination fails for it: $p, \neg p \Rightarrow \bot$ is derivable with cut but not without ([issue 10491](https://github.com/facebookresearch/atlas-lean/issues/10491)). Gentzen's Hauptsatz for LK is the separate page [cut elimination for the classical sequent calculus LK](cut-elimination-for-the-classical-sequent-calculus.md).
+- [The first-order sequent calculus LK](first-order-lk.md)
+- [The number of strong inferences in an LK proof](lk-strong-inference-count.md)
+- [Removing a final LK cut with a premise proved using only weak rules](lk-final-cut-with-weak-premise.md)

@@ -1,12 +1,13 @@
 # Unbiasedness and exact variance
 
-**Unbiasedness and exact variance** (Irwin and Cheeseman 1939, p. 574; derived): let `d > 0`,
-`n ≥ 1`, and let the true response probabilities satisfy `0 ≤ Pᵢ ≤ 1`, `P₀ = 0`, `P_k = 1`, and
-be nondecreasing in dose (`Pᵢ ≤ Pᵢ₊₁` for `i < k`), so that the interpolated tolerance
-distribution, with mass `Pᵢ₊₁ - Pᵢ ≥ 0` at `(xᵢ + xᵢ₊₁) / 2`, is a probability distribution.
-For independent binomial(`n`, `Pᵢ`) counts at the doses `xᵢ = x₀ + i d`, the Spearman–Kärber
-estimator `m` has expectation equal to the mean of the interpolated tolerance distribution,
-`E[m] = ∑ᵢ (Pᵢ₊₁ - Pᵢ) (xᵢ + xᵢ₊₁) / 2`, and variance `E[(m - E[m])²] = d² ∑ᵢ Pᵢ (1 - Pᵢ) / n`.
+**Unbiasedness and exact variance** (Irwin and Cheeseman 1939, p. 574; derived): for any real
+`x₀, d`, any `n ≥ 1`, and any real vector `P : Fin (k + 1) → ℝ` with `P₀ = 0` and `P_k = 1` (no
+positivity of `d`, `[0, 1]` bounds on `P`, or monotonicity of `P` is needed for these algebraic
+identities), the weighted mean `expect n P (estimator x₀ d n)` equals `spearmanKarber x₀ d P` and
+the weighted second central moment `expect n P (fun r => (estimator x₀ d n r - spearmanKarber x₀ d P) ^ 2)`
+equals `d ^ 2 * (∑ i, P i * (1 - P i)) / n`. When `d > 0` and `P` is nondecreasing in `[0, 1]`,
+these are the expectation and variance of the Spearman–Kärber estimator under independent
+binomial(`n`, `Pᵢ`) counts at doses `xᵢ = x₀ + i d`.
 
 ## Sources
 

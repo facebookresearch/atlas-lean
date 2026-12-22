@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/body-fixed-and-inertial-frames/deg-to-rad-ne-dim-scale-one-mul.md"}], "id": "af_45f84cfaf52438251958deb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.EngineeringFrames.degToRad_ne_dimScale_one_mul"}}]}

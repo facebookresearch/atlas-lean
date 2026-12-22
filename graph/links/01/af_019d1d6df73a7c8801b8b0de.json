@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/ha-s-cycle-lemma/is-bound-vertex.md"}], "id": "af_019d1d6df73a7c8801b8b0de", "object": [{"location": {"declaration": "SimpleGraph.Walk.IsBoundVertex"}}]}

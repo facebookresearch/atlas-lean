@@ -21,11 +21,16 @@ Hence the full TCTL-emptiness problem is undecidable for bounded PTAs with only 
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Moving edge guards to intermediate location invariants](guard-to-invariant-transformation.md)
+- [Guard splitting preserves finite runs at original locations](guard-splitting-finite-run-correspondence.md)
 
 ## Expansion
 
-For item 1, every PTA without invariants is transformed into a PTA with only invariants that has the same reachable locations for every parameter valuation: each edge is split through a new intermediate location whose invariant is the edge's guard. $\mathsf{EF}$-emptiness is undecidable for PTAs without invariants (Alur, Henzinger and Vardi). For item 2 the paper reduces the boundedness problem for two-counter machines, whether the counter values stay bounded along the computation, which is undecidable: it builds a bounded PTA with only upper-bound invariants encoding the machine, adapting an encoding of André, Lime and Ramparison for upper-bound PTAs, such that $\mathsf{EG}\,\mathsf{AF}_{=0}\,p$-emptiness holds exactly when the counters remain bounded. A complete expansion links the undecidability of reachability emptiness for parametric timed automata and of boundedness for two-counter machines.
+For item 1, the finite-run correspondence preserves reachability of every original location under every parameter valuation. The remaining proof dependency is Alur, Henzinger and Vardi's undecidability of reachability emptiness for parametric timed automata without location invariants.
+
+For item 2, the proof needs the undecidability of boundedness for two-counter machines, meaning whether both counters stay bounded throughout the computation. The simulation adapts the instruction gadgets of André, Lime and Roux and uses the nested temporal test previously applied by André, Lime and Ramparison to upper-bound PTAs. The remaining construction and correctness steps are to encode initialization, increments, and decrement or zero-test instructions using only upper-bound invariants in a bounded PTA, and to show that the temporal test enforces the exact timing needed for the simulation. The reduction must give a satisfying valuation for a bounded computation, whether it halts or runs forever, and rule out every admissible valuation for an unbounded computation. Thus $\mathsf{EG}\,\mathsf{AF}_{=0}\,p$-emptiness corresponds to unboundedness.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/find-min-le.md"}], "id": "af_c7e75c24685ff192667253f6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciHeap.findMin_le"}}]}

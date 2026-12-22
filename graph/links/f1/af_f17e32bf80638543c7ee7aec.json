@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sensitivity-specificity-and-predictive-values/ranking-score.md"}], "id": "af_f17e32bf80638543c7ee7aec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PhenotypeLikelihoodRatioWanted.rankingScore"}}]}

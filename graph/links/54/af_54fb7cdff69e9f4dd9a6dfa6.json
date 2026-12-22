@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-of-equilibria/eventually-slope-sup-lt.md"}], "id": "af_54fb7cdff69e9f4dd9a6dfa6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.eventually_slope_sup'_lt"}}]}

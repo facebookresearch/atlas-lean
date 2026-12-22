@@ -42,7 +42,7 @@ $\mathrm{U}(U)(\mathbb{A})$, realized on a space of
 
 - [Rapid decay of cusp forms](../automorphic-forms-on-reductive-groups/rapid-decay-of-cusp-forms.md), for the rapid decrease of $f$ on Siegel sets, against which the moderate growth of $\theta(\varphi)$ is integrated
 - [Global Weil representation and theta functions](global-weil-representation-and-theta-functions.md), for the moderate growth of theta functions
-- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for the covering of $\mathrm{U}(U)(F) \backslash \mathrm{U}(U)(\mathbb{A})$ by a Siegel set of finite volume
+- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for the covering of $\mathrm{U}(U)(F) \backslash \mathrm{U}(U)(\mathbb{A})$ by a Siegel set of finite volume
 - [Constant terms of theta lifts for unitary groups](constant-terms-of-theta-lifts.md), for the computation of the constant term of $\theta_{n,r}(\varphi, f)$ along the stabilizer of an isotropic subspace of $V_r$ as a theta lift to a smaller space of the tower (down to $V_0$, possibly $0$), which gives item 2
 - [Classical invariant theory and harmonics](classical-invariant-theory-and-harmonics.md), for the correspondence of infinitesimal characters, through which the lift of a $K_\infty$-finite datum is finite under the centre of the enveloping algebra (Gan, §§1.2 and 3.6)
 

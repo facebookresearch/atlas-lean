@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/bunched-implications-foundations/plug-congr.md"}], "id": "af_0dc2de6f5a5c828790fc1fff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.BI.Bunch.Context.plug_congr"}}]}

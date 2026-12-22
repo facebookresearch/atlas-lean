@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/exists-periodic-tiling.md"}], "id": "af_a4f09f3c0433ae010329b0bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddSubgroup.IsComplement.exists_periodic_tiling"}}]}
