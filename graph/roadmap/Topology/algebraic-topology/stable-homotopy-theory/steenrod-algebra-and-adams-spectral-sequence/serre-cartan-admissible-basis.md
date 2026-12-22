@@ -36,6 +36,8 @@ Break the proof into: (1) inductive Serre spectral sequence computation of $H^*(
 - [Mod-2 Adem relations](adem-relations-mod-two.md)
 - [Odd-prime Steenrod reduced powers and Adem relations](steenrod-reduced-powers-odd-prime.md)
 - [Cohomological Serre spectral sequence](../../spectral-sequences/cohomological-serre-spectral-sequence.md)
+- [Linear independence detected by a linear map](../../../../LinearAlgebra/bases-and-dimension/linear-independence/independence-from-a-linear-image.md), for the evaluation maps in step (3).
+- [Linear independence on finite subfamilies](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/finite-subfamily-test.md), for the finite families in step (3).
 
 ## Sources
 

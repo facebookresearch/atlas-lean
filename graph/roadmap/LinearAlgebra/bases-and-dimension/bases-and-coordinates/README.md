@@ -1,6 +1,7 @@
 # Bases and coordinates
 
 - [Bases](bases/README.md)
+- [Linear independence on finite subfamilies](finite-subfamily-test.md)
 - [Existence of bases](existence-of-bases/README.md)
 - [Dimension](dimension/README.md)
 - [Alternating rank sum of a finite exact sequence](alternating-rank-sum-of-a-finite-exact-sequence/README.md)
