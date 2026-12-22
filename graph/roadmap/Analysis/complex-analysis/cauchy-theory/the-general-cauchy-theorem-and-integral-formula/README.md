@@ -22,3 +22,7 @@
 ## Estimates for the index of a cycle
 
 - [Winding-number bounds from cycle length and distance to the trace](winding-number-bounds-from-cycle-length-and-distance-to-the-trace.md)
+
+## Period and primitive criteria
+
+- [Primitives of exterior Cauchy kernels characterize simple connectedness](primitives-of-exterior-cauchy-kernels-characterize-simple-connectedness.md)
