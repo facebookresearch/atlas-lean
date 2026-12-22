@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/adjacency-operators-and-periodicity-of-digraphs/nontrivial-space.md"}], "id": "af_b6e74912bae9ea90bff29c4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.nontrivialSpace"}}]}

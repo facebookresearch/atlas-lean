@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/multi-item-revenue-and-lotteries/bundle-revenue-e4-law.md"}], "id": "af_b36276e131870f3678363b93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.LotteryRevenueGap.bundleRevenue_e4Law"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-cones-polars-and-convex-topology/origin-symmetric/is-origin-symmetric-iff-neg-eq.md"}], "id": "af_d3da8cfeb3a3efd062530fee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isOriginSymmetric_iff_neg_eq"}}]}

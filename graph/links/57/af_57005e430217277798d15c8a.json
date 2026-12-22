@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/vertex-connectivity/connected.md"}], "id": "af_57005e430217277798d15c8a", "object": [{"location": {"declaration": "SimpleGraph.IsVertexConnected.connected"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/interlacing-families-and-ramanujan-lifts/nat-degree-matching-polynomial.md"}], "id": "af_72156128a7adb6c75e5b00ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.natDegree_matchingPolynomial"}}]}

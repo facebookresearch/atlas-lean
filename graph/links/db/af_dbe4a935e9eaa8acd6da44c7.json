@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/distribution-of-zeckendorf-expressions/l-star-inf-of-last-nonzero.md"}], "id": "af_dbe4a935e9eaa8acd6da44c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lStarInf_of_last_nonzero"}}]}

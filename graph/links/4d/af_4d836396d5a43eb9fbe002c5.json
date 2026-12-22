@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/constrained-control-of-the-seir-model/tendsto.md"}], "id": "af_4d836396d5a43eb9fbe002c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ConstrainedSEIRControl.IsSolution.tendsto"}}]}

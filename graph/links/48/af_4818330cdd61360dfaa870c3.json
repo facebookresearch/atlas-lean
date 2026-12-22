@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/well-separated-pair-decompositions/singleton-pair-cover-eq-empty.md"}], "id": "af_4818330cdd61360dfaa870c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.singletonPairCover_eq_empty"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/baum-welch-algorithm/trans-count.md"}], "id": "af_e6ca8ecdb124cf573c051af0", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sequence.BaumWelch.transCount"}}]}

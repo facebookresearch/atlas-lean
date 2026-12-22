@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/two-locus-coalescent/power-ratios-tendsto.md"}], "id": "af_b30c60036800c84097012bd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.DetectableIBD.power_ratios_tendsto"}}]}

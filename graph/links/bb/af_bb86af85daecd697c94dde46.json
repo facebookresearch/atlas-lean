@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/test-function-pullbacks/tsupport-affine-scale-clm-subset.md"}], "id": "af_bb86af85daecd697c94dde46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TestFunction.tsupport_affineScaleCLM_subset"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/linear-least-squares/rss-le-iff-of-qr.md"}], "id": "af_1f18171713e35b96e6d30c8c", "object": [{"location": {"declaration": "Cslib.Algorithms.NumericalLinearAlgebra.LeastSquaresQR.rss_le_iff_of_qr"}}]}

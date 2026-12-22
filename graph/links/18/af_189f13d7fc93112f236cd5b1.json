@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/vanishing-ideal/to-bcf-mem-vanishing-ideal.md"}], "id": "af_189f13d7fc93112f236cd5b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BoundedContinuousFunction.toBCF_mem_vanishingIdeal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependency-reasoning/new-atom-snd-of-not-mem.md"}], "id": "af_7a10ddc09c2226002a97aadd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.INDChase.newAtom_snd_of_not_mem"}}]}

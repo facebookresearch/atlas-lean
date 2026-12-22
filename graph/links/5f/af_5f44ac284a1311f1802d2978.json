@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/boyer-moore-string-search-algorithm/boyer-moore-matches-of-length-lt.md"}], "id": "af_5f44ac284a1311f1802d2978", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.boyerMooreMatches_of_length_lt"}}]}

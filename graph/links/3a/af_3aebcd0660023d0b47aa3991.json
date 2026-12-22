@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/or-clauses.md"}], "id": "af_3aebcd0660023d0b47aa3991", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.Tseitin.orClauses"}}]}

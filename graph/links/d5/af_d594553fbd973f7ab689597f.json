@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-functions/convex-on-finset-sum.md"}], "id": "af_d594553fbd973f7ab689597f", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.FinsetSum.convexOn_finset_sum"}}]}

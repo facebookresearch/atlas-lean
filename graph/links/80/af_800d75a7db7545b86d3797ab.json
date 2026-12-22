@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/fluctuations-and-first-passage/first-passage-and-arcsine-universality/shift-partial-sum.md"}], "id": "af_800d75a7db7545b86d3797ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CyclicLadderLemma.shiftPartialSum"}}]}

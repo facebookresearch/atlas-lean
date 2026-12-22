@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/linear-extensions-of-posets/card-linear-extensions-eq-sum-minimal.md"}], "id": "af_e23a49fff7492669ebebc3fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FinPoset.card_linearExtensions_eq_sum_minimal"}}]}

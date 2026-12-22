@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/universality-of-nash-equilibria/totally-mixed-nash-equilibrium.md"}], "id": "af_418814e2ba0a95e62cf6887d", "object": [{"location": {"declaration": "MathlibExt.GameTheory.MixedNashExistence.IsTotallyMixedNash"}}]}

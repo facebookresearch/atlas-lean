@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/oracle-algorithms/uniform-of-fintype-map-apply-eq-bind.md"}], "id": "af_1309de2a48a2afac572b287b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.uniformOfFintype_map_apply_eq_bind"}}]}
