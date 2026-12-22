@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/diagonal-subalgebra-equiv.md"}], "id": "af_33b9e7f61154bc9d7e48cc5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.diagonalSubalgebraEquiv"}}]}

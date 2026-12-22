@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/non-explosion-of-stochastic-reaction-networks/path-2.md"}], "id": "af_ef0c13fc606f3e429dd7c767", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNNonExplosion.StochasticCRN.path"}}]}

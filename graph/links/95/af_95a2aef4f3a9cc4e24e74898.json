@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/constraint-satisfaction-problems/binary-constraint-satisfaction/pairs-raw.md"}], "id": "af_95a2aef4f3a9cc4e24e74898", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Karp.CspVerify.pairsRaw"}}]}

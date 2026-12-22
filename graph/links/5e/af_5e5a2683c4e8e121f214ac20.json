@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torus-actions/torus-attracting-scheme-models/parameter-action-map.md"}], "id": "af_5e5a2683c4e8e121f214ac20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TorusAttractingSchemeModels.parameterActionMap"}}]}

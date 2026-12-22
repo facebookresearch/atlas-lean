@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/least-recently-used-cache/get-put-of-ne.md"}], "id": "af_ee06660fa8d86e7f0505864c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LruCache.get_put_of_ne"}}]}

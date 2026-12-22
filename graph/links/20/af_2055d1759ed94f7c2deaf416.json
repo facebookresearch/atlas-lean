@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/cuntz-fold/fold-symm-apply-entry.md"}], "id": "af_2055d1759ed94f7c2deaf416", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CuntzFamily.fold_symm_apply_entry"}}]}

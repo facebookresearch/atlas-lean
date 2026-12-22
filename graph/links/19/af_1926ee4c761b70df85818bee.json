@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/leftist-heap/leftist-heaps-and-tail-recursive-adjacent-mergin/sum-mset.md"}], "id": "af_1926ee4c761b70df85818bee", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LHeap.sumMSet"}}]}

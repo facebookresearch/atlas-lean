@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/witt-vector-affine-grassmannians/witt-loop-groups/localization.md"}], "id": "af_9f16ed4404c08730a32bc085", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.WittLoopGroups.localization"}}]}

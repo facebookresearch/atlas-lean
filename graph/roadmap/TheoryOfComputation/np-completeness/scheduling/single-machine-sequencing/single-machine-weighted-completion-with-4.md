@@ -16,7 +16,7 @@ The proof has two independent parts: [SINGLE-MACHINE SCHEDULING WITH REJECTION (
 - [SINGLE-MACHINE SCHEDULING WITH REJECTION (weighted completion time) belongs to NP](part-02/single-machine-weighted-completion-with-4-2.md)
 - [SAT reduces to SINGLE-MACHINE SCHEDULING WITH REJECTION (weighted completion time)](part-02/sat-dec-poly-many-one-red-single-machine-3.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

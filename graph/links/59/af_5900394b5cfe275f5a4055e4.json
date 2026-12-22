@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/level-rook-zone-product/level-rook-zone-prefix-append-same.md"}], "id": "af_5900394b5cfe275f5a4055e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.levelRookZonePrefix_append_same"}}]}

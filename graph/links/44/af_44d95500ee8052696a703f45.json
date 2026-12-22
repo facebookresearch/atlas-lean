@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/endocrine-feedback/mathematical-homeostasis/glucose-insulin-delay-models/g.md"}], "id": "af_44d95500ee8052696a703f45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.DiscreteSingleDelayWanted.Params.G_Δ"}}]}

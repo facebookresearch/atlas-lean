@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/ergodic-theorems-and-averages/maximal-birkhoff/max-birkhoff-nonneg.md"}], "id": "af_e0d1a70114ed6c1dc8402832", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Birkhoff.maxBirkhoff_nonneg"}}]}

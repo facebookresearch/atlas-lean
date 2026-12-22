@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/peano-arithmetic-and-robinson-s-q/realize-t-add.md"}], "id": "af_d1fea88b9d2b36901799d3f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.FOL.Arithmetic.realize_tAdd"}}]}

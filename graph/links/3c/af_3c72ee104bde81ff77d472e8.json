@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/edge-colorings/edge-coloring/is-proper-edge-coloring-of-is-proper-sym.md"}], "id": "af_3c72ee104bde81ff77d472e8", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.EdgeColoringWanted.isProperEdgeColoring_of_isProperSym2Coloring"}}]}

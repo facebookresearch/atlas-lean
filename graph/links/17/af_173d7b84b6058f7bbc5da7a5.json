@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/coordinate-norms-and-isometries/unit-coordinate-ne-zero.md"}], "id": "af_173d7b84b6058f7bbc5da7a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.unitCoordinate_ne_zero"}}]}

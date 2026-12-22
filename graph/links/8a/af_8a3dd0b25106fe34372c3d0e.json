@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-one-coefficient-matrices/product-iff-minors.md"}], "id": "af_8a3dd0b25106fe34372c3d0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Quantum.RankOneMatrix.product_iff_minors"}}]}

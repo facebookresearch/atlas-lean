@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/big-operators/separable-multiple-sums/sum-product-separable.md"}], "id": "af_7b3f8bfba43cb74b6a3aa90e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sum_product_separable"}}]}

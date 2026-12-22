@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/program-schemes/well-formed-3.md"}], "id": "af_429e6dbe2d6029515bd29b32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.NonFreedomForLoopFreeProgramSchemes.WellFormed"}}]}

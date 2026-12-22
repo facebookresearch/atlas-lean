@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/buck-converter-stored-energy-and-averaging/buck-input.md"}], "id": "af_ab02aadbfabd1506d4d76d50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.ScaledBuckAveraging.buckInput"}}]}

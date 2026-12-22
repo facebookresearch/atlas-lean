@@ -9,6 +9,10 @@ Let $Z$ be a continuous-state branching process with branching mechanism $\psi$,
 
 The source warns that for $\alpha < 2$, $R$ is not a time change of a Fleming–Viot process independent of $Z$. No conditional independence or disintegration claim is made.
 
+## Depends on
+
+- [The Beta-coalescent on a finite sample](../multiple-merger-coalescents/merger-rates-and-beta-coalescents/beta-2-alpha-alpha-coalescent-n-sample-chains-pa.md)
+
 ## Expansion
 
 Split the programme into separately stated results, each with hypotheses fixed from the source: the normalization of $\psi$, the initial positive mass, sampling times before $\tau$, and the inverse additive clock with its constant. The forward direction is restricted to $1 < \alpha < 2$. The converse is stated with both alternatives.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/adjacency-operators-and-periodicity-of-digraphs/pow-eq-of-peripheral-eigenvector.md"}], "id": "af_7da40a5a35c743f70b430264", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.pow_eq_of_peripheral_eigenvector"}}]}

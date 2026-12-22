@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-game-algorithms/is-tree-progress-measure-iff-le-and-mono.md"}], "id": "af_d6f7b3e357e80a512d62f5b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.ParityGame.isTreeProgressMeasure_iff_le_and_monotone"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/floyd-warshall-algorithm/exists-closed-path.md"}], "id": "af_91cfdc73b9d6cf2c69c59964", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloydWarshall.IsNegativeCycle.exists_closed_path"}}]}

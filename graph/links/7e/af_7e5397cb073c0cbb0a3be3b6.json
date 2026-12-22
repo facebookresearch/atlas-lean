@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-with-shared-services/part-03/serve-input.md"}], "id": "af_7e5397cb073c0cbb0a3be3b6", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Runtime.HasType.serve_input"}}]}

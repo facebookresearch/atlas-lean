@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/extended-restricted-quotient/surjective-quotient-module-iso.md"}], "id": "af_b1af8586299268fc76b70d80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.surjectiveQuotientModuleIso"}}]}

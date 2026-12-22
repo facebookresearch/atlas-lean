@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/davis-kahan-sin-theta-theorem.md"}], "id": "af_6fb24b11409aa010c8a5a11d", "object": [{"location": {"declaration": "MathlibExt.Analysis.DavisKahan.davis_kahan_sin_theta_population_gap"}}]}
