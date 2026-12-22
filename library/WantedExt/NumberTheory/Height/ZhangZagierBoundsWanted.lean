@@ -17,6 +17,7 @@ public import MathlibExt.NumberTheory.Height.ZhangZagierBoundsDoche2001LeZhangZa
 public import MathlibExt.NumberTheory.Height.ZhangZagierBoundsZhangZagierEssentialMinimumPos
 public import MathlibExt.NumberTheory.Height.ZhangZagierBoundsZagier1993LeZhangZagierEssentialMinimum
 public import MathlibExt.NumberTheory.Height.ZhangZagierBoundsZhangZagierEssentialMinimumLeDresden2003
+public import MathlibExt.NumberTheory.Height.ZhangZagierBoundsZhangZagierEssentialMinimumLeDoche2001Spectrum
 
 @[expose] public section
 
@@ -25,19 +26,10 @@ namespace MathlibExt.NumberTheory.Height
 /-!
 # Explicit bounds on the Zhang--Zagier essential minimum
 
-Three upper bounds and Flammang's lower bound on algebraic integers remain wishlist statements.
-The imported modules prove positivity, Zagier's symbolic lower bound, Dresden's upper bound, and
-Doche's lower bound on algebraic integers. Decimals denote exact rational numbers.
+This module requests two further upper bounds. The imported results include positivity,
+Zagier's symbolic lower bound, Dresden's upper bound and Doche’s lower bound on algebraic integers
+and his spectrum upper bound. Decimals denote exact rational numbers.
 -/
-
-/-- Doche's 2001 upper bound from *On the spectrum of the Zhang-Zagier height*.
-
-Source: Christophe Doche, “On the spectrum of the Zhang-Zagier height,” Math. Comp. 70
-(2001), no. 233, 419–430; also recorded in teorth/optimizationproblems,
-`constants/82a.md`.
--/
-public theorem_wanted zhangZagierEssentialMinimum_le_doche2001Spectrum :
-    zhangZagierEssentialMinimum ≤ 0.25594
 
 /-- Doche's 2001 upper bound from *Zhang-Zagier heights of perturbed polynomials*.
 
