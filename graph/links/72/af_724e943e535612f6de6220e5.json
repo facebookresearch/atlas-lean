@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/higher-degree-equations/sum-of-three-cubes-iff/is-sum-of-three-cubes.md"}], "id": "af_724e943e535612f6de6220e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.SumOfThreeCubesIffWanted.IsSumOfThreeCubes"}}]}

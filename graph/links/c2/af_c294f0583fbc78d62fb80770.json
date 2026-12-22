@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/balanced-tensor-right/tensor-functor.md"}], "id": "af_c294f0583fbc78d62fb80770", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.BalancedTensorRight.tensorFunctor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/nonlinear-equations-and-optimisation-methods/line-search-methods/is-clarke-stationary.md"}], "id": "af_32110f694108090ad11ddd0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.LowOrderValue.IsClarkeStationary"}}]}

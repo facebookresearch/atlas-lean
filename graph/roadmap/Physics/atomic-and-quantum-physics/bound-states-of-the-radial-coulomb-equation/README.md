@@ -1,0 +1,15 @@
+# Bound states of the radial Coulomb equation
+
+This folder covers the reduced half-line Coulomb operator, its regular power series at the origin, the Laguerre termination criterion, and the energies and normalized radial factors at fixed orbital index.
+
+- [Reduced radial Coulomb operator](reduced-radial-coulomb-operator.md)
+- [Kummer reduction at negative radial energy](negative-energy-kummer-reduction.md)
+- [Series coefficients of the origin-regular Coulomb solution](series-for-the-origin-regular-coulomb-solution.md)
+- [Laguerre polynomial factor for a Coulomb radial state](laguerre-factor-for-coulomb-states.md)
+- [Termination and square integrability at infinity](termination-and-square-integrability-at-infinity.md)
+- [Radial Coulomb eigenvalues at fixed orbital index](eigenvalues-at-fixed-orbital-index.md)
+- [Normalized Coulomb radial eigenfunctions](normalized-radial-coulomb-eigenfunctions.md)
+- [Radial Coulomb residual under the negative-energy substitution](negative-energy-radial-residual.md)
+- [Exponential lower bound for nonterminating Kummer radial series](nonterminating-kummer-series-exponential-lower-bound.md)
+- [Virial theorem exclusion of nonnegative Coulomb eigenvalues](virial-exclusion-of-nonnegative-coulomb-eigenvalues.md)
+- [Endpoint uniqueness and simplicity of Sturm–Liouville eigenvalues](sturm-liouville-endpoint-uniqueness-and-simplicity.md)

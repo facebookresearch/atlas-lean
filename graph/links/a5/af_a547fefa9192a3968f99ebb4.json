@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/symbolic-protocol-analysis-and-intruder-models/symbolic-protocol-analysis/postulates.md"}], "id": "af_a547fefa9192a3968f99ebb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.SymbolicProtocols.BANWanted.Postulates"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/satisfies-append.md"}], "id": "af_95b63874050bc91ceaa0a83f", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.Tseitin.satisfies_append"}}]}

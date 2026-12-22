@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/of-generator-eq-of-parity-check-iff.md"}], "id": "af_ccc80f4ad15f5c35e043b7ee", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.ofGenerator_eq_ofParityCheck_iff"}}]}

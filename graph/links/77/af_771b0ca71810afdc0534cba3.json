@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/individual-sufficiency/is-individually-sufficient.md"}], "id": "af_771b0ca71810afdc0534cba3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BayesCorrelatedEquilibrium.IsIndividuallySufficient"}}]}

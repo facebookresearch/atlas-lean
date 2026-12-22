@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/composition-of-induction-functors/congruence-adj.md"}], "id": "af_045cc0b464c8a80df54cea99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.congruenceAdj"}}]}

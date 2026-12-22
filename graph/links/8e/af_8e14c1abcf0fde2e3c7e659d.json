@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/imperfect-competition/monopoly-with-linear-demand/eq-monopoly-quantity-of-forall-profit-le.md"}], "id": "af_8e14c1abcf0fde2e3c7e659d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearMonopoly.eq_monopolyQuantity_of_forall_profit_le"}}]}

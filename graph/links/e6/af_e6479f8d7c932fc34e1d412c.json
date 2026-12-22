@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/dyadic-truncation-of-finite-distributions/dyadic-leftover-nonneg.md"}], "id": "af_e6479f8d7c932fc34e1d412c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DyadicTruncation.dyadicLeftover_nonneg"}}]}

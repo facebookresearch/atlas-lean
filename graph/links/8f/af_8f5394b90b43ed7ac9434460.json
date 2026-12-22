@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/financial-accounting/depreciation-schedules/straight-line-book-value-life.md"}], "id": "af_8f5394b90b43ed7ac9434460", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Accounting.straightLineBookValue_life"}}]}

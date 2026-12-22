@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/singly-linked-list/insert-after-get.md"}], "id": "af_0cb115788b13a4a0888d80cc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SinglyLinkedList.insertAfter_get"}}]}
