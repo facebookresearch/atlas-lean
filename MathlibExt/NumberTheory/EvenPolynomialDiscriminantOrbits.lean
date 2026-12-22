@@ -29,7 +29,8 @@ public def bilkentFormValue (q : bilkentTernaryTriple) (x y : Polynomial (ZMod 3
 public def bilkentFormEquiv (q r : bilkentTernaryTriple) : Prop :=
   ∃ a b c d : R, a*d-b*c=1 ∧ ∀ x y, bilkentFormValue q (a*x+b*y) (c*x+d*y)=bilkentFormValue r x y
 
-/-- The five reduced forms, with the exact discriminant fixed rather than its square class. -/
+/-- The five reduced forms (that they are reduced is proved in
+`reduced_form_classes_of_disc_one_sub_X_sq_over_F3`). -/
 public def bilkentEvenForms : Fin 5 → bilkentTernaryTriple :=
   ![(1,0,X^2-1),(X,1,X),(X,-1,X),(X-1,0,X+1),(X+1,0,X-1)]
 
