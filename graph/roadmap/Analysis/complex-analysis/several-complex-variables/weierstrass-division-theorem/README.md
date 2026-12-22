@@ -14,4 +14,6 @@
 - [Weierstrass division theorem, existence](exists-weierstrass-division.md)
 - [Weierstrass division theorem, uniqueness](weierstrass-division-unique.md)
 - [Weierstrass division theorem](exists-unique-weierstrass-division.md)
+- [A linear remainder that is not a Weierstrass polynomial](a-linear-remainder-that-is-not-a-weierstrass-polynomial.md)
+- [Polynomial generators of a holomorphic germ ideal by Weierstrass division](polynomial-generators-of-an-ideal-by-weierstrass-division.md)
 - [The quotient of two regular holomorphic equations for a hypersurface](the-quotient-of-two-regular-holomorphic-equations-for-a-hypersurface.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-foundations/states-and-measurements-on-operator-algebras/exists-state-pullback.md"}], "id": "af_a75b3f3d052ae2aa68a045cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.exists_state_pullback"}}]}

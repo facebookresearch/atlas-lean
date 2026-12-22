@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/bakery-algorithm/safe-bakery-label.md"}], "id": "af_4f431e754422294f3242aded", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.SafeBakery.SafeBakeryLabel"}}]}

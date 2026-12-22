@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/adjointable/continuous-adjoint-operator.md"}], "id": "af_72061dedfa5422018d0c77c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.continuous_adjointOperator"}}]}

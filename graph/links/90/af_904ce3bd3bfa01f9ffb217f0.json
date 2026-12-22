@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/analytic-nullstellensatz/of-pow.md"}], "id": "af_904ce3bd3bfa01f9ffb217f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.holomorphicGerms.VanishesOn.of_pow"}}]}

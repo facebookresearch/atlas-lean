@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sidon-sets-difference-sets/difference-set-multiplier-conjecture/form.md"}], "id": "af_fb329c3ebef1cb490cef977f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.DifferenceSetMultiplierConjecture.Koelsch.form"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/mixed-form-duality/mixed-primal.md"}], "id": "af_f745041345e3c310c0861091", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LPDuality.mixedPrimal"}}]}

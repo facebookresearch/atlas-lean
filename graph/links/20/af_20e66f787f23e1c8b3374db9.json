@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/minimum-circuit-size-problem/fan-out.md"}], "id": "af_20e66f787f23e1c8b3374db9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CircuitComplexityWanted.fanOut"}}]}

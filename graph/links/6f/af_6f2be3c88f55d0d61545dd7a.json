@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-sigma-protocols/zero-knowledge-proofs/all-accept.md"}], "id": "af_6f2be3c88f55d0d61545dd7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Identification.SigmaProtocol.allAccept"}}]}

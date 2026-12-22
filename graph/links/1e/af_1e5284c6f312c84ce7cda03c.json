@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/best-approximation-in-normed-spaces/exists-unique-best-approximation-of-fini.md"}], "id": "af_1e5284c6f312c84ce7cda03c", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Module.BestApproximation.exists_unique_bestApproximation_of_finiteDimensional"}}]}

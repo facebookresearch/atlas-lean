@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/successor/successor-transition-colimit-comp-hom.md"}], "id": "af_0f3d9209ceafbc9955d0981c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.Successor.successorTransition_colimit_comp_hom"}}]}

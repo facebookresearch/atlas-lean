@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/diagonal-offsets-psi.md"}], "id": "af_1c6424b43bb1b02582664832", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.HomomorphicSquareMatrixProduct.diagonalOffsets_psi"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/weighted-sachs-coefficient-theorem/edges.md"}], "id": "af_bb9d97d918f1d7fc8b11fe77", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.Sachs.edges"}}]}

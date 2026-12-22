@@ -11,6 +11,7 @@ The source states this for "a sufficiently large constant" $\gamma$, and its pro
 
 ## Depends on
 
+- [Random markets and regular sequences](random-markets-and-regular-sequences.md)
 - [Sufficiently thick sequences of random markets](sufficiently-thick-sequences-of-random-markets.md)
 
 ## Proof depends on

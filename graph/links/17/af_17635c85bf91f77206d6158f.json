@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/opposite/inverse-is-le-of-is-ge.md"}], "id": "af_17635c85bf91f77206d6158f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DerivedCategory.Opposite.inverse_isLE_of_isGE"}}]}

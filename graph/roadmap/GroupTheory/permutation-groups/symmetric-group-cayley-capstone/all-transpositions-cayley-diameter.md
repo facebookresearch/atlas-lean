@@ -11,12 +11,12 @@ Moreover, a permutation $\pi \in S_n$ lies at distance $n - 1$ from the identity
 ## Depends on
 
 - [Full cycle type of a permutation of a finite set, fixed points included](../symmetric-groups/permutation-cycle-type.md)
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
+- [Regular Cayley graph](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 
 ## Proof depends on
 
 - [Full cycle type of a permutation of a finite set, fixed points included](../symmetric-groups/permutation-cycle-type.md)
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
+- [Regular Cayley graph](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 - [Cayley's formula for transposition word length in the symmetric group](cayley-distance-equals-n-minus-cycles.md)
 
 ## Sources

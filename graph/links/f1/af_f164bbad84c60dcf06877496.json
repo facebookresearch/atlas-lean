@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/posterior-viterbi-topology-decoding/posterior-label-path.md"}], "id": "af_f164bbad84c60dcf06877496", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.PosteriorViterbi.posteriorLabelPath"}}]}

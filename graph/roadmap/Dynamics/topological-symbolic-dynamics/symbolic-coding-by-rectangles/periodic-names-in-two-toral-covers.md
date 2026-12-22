@@ -34,7 +34,7 @@ Compare the two transition matrices, their fixed-word counts, and the periodic p
 ## Proof depends on
 
 - [Baire category theorem for completely pseudometrizable spaces](../../../Topology/general-topology/baire-category-theorem.md)
-- [Smith normal form with a divisibility chain](../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/exists-smith-normal-form-dvd-chain.md)
+- [Smith normal form with a divisibility chain](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/exists-smith-normal-form-dvd-chain.md)
 
 ## Sources
 

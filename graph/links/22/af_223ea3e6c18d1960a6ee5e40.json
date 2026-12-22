@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/digits-of-multiples-powers-and-concatenations/oeis-a087571/concat-num.md"}], "id": "af_223ea3e6c18d1960a6ee5e40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA087571Wanted.concatNum"}}]}

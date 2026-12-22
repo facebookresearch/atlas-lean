@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/multiplicative-functions/unitary-convolution/is-multiplicative-of-prime-power-values.md"}], "id": "af_5da4617ad6b7951b9996c87d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ArithmeticFunction.isMultiplicative_ofPrimePowerValues"}}]}

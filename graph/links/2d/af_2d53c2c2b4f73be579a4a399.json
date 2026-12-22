@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/mem-sum.md"}], "id": "af_2d53c2c2b4f73be579a4a399", "object": [{"location": {"declaration": "Cslib.Language.KleeneConverse.mem_sum"}}]}

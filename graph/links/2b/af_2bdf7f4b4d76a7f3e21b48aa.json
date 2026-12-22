@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/free-monoids-and-words/cut-at.md"}], "id": "af_2bdf7f4b4d76a7f3e21b48aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreeMonoid.cutAt"}}]}

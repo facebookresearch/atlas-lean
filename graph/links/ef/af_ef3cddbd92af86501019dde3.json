@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/superexponential-tightness-and-product-ldps/exists-is-compact-measure-compl-le.md"}], "id": "af_ef3cddbd92af86501019dde3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LDPProduct.exists_isCompact_measure_compl_le"}}]}

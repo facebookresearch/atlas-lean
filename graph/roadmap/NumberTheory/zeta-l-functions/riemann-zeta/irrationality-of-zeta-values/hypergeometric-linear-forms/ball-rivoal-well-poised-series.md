@@ -16,11 +16,12 @@ Because $a$ is even and $r < a / 2$, one has $a - 2r \ge 2$, so the degree exces
 
 ## Depends on
 
+- [The rising factorial as a polynomial over a semiring](../../../../../Algebra/orthogonal-polynomials/rising-and-falling-factorial-polynomials/rising-factorial-polynomial.md)
 - [Generalized hypergeometric series](../../../../../Analysis/special-functions/hypergeometric-functions/generalized-hypergeometric-series/generalized-hypergeometric-series.md)
 
 ## Proof depends on
 
-None.
+- [All roots of a rising factorial over a ring without zero divisors](../../../../../Algebra/orthogonal-polynomials/rising-and-falling-factorial-polynomials/rising-roots.md)
 
 ## Sources
 

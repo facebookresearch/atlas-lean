@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/hermitian-matrices-and-singular-values/conj-transpose-spectral-pseudo-inverse-m.md"}], "id": "af_af460a109ea881d1f9a5b83f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsHermitian.conjTranspose_spectralPseudoInverse_mul"}}]}

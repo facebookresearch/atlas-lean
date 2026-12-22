@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/single-peakedness-and-borda/not-majority-both.md"}], "id": "af_f0eb7fc24bd9bd7ff2a49085", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.not_majority_both"}}]}

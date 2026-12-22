@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/exists-linear-independent-mk-q-of-span-e.md"}], "id": "af_f033b45e5f98c627336ac5b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Submodule.exists_linearIndependent_mkQ_of_span_eq_top"}}]}

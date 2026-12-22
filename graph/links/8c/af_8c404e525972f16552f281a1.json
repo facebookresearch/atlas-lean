@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/convergence-tests/geometric-triangular-series/row-sums.md"}], "id": "af_8c404e525972f16552f281a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.GeometricTriangularSeries.row_sums"}}]}

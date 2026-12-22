@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/mem-range-shift-clm-pow.md"}], "id": "af_68ff7bd269cdf1197d705ed3", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftFredholmIndex.mem_range_shiftCLM_pow"}}]}

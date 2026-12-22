@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/matching-polytope/labelled-perfect-matching-polytope-eq-co.md"}], "id": "af_1b5d25794c61118bb50ac37e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.labelledPerfectMatchingPolytope_eq_convexHull"}}]}

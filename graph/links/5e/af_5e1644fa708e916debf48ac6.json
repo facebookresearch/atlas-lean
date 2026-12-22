@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/labelled-transition-systems/finite-run-of-execution.md"}], "id": "af_5e1644fa708e916debf48ac6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.LTS.finiteRun_of_execution"}}]}

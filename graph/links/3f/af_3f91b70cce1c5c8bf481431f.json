@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/stiffness-method-for-beams-and-frames/gather-continuous-beam-nodal-data.md"}], "id": "af_3f91b70cce1c5c8bf481431f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.EulerBernoulli.gather_continuousBeamNodalData"}}]}
