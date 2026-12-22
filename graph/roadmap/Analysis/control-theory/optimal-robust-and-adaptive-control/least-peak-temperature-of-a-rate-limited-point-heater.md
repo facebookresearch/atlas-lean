@@ -20,11 +20,11 @@ Among schedules of the same budget, convergence of the peaks to the minimum forc
 
 ## Depends on
 
-- [Heat Duhamel](../../partial-differential-equations/heat-kernel-duhamel-integral/heat-duhamel.md)
+- [Heat Duhamel](../../partial-differential-equations/parabolic-equations/heat-kernel-duhamel-integral/heat-duhamel.md)
 
 ## Proof depends on
 
-- [Fundamental solution of the heat equation](../../partial-differential-equations/heat-equation/heat-kernel.md)
+- [Fundamental solution of the heat equation](../../partial-differential-equations/parabolic-equations/heat-equation/heat-kernel.md)
 - [The beta integral in terms of the gamma function](../../special-functions/gamma-function/gamma-beta-relation.md)
 
 ## Expansion
