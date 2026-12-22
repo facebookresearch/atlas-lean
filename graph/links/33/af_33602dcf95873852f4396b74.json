@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/supp-over-empty.md"}], "id": "af_33602dcf95873852f4396b74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.suppOver_empty"}}]}

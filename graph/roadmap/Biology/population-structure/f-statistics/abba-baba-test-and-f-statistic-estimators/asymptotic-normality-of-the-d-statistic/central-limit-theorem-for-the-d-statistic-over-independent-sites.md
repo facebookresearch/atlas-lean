@@ -32,7 +32,7 @@ Proof prerequisites:
 
 - [The unpolarized D-statistic numerator vanishes on a tree](../integral-sample-expect-abba-eq-baba.md)
 - [Lindeberg–Feller central limit theorem](../../../../../Probability/central-limit-theorems/lindeberg-feller-central-limit-theorem/lindeberg-feller-clt-triangular.md)
-- [Slutsky's theorem (ratio form)](../../../../../Probability/statistical-estimation/asymptotic-normality-of-maximum-likelihood/div-of-tendsto-in-measure-const.md)
+- [Slutsky's theorem (ratio form)](../../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/div-of-tendsto-in-measure-const.md)
 
 ## Sources
 

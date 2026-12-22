@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/featherweight-java-type-soundness/featherweight-java-core/expr.md"}], "id": "af_44dd2e94a67b979dd6158a4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.FeatherweightJava.Expr"}}]}

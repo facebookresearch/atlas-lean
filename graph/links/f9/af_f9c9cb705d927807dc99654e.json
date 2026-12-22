@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/unramified-residual-representations-of-weierstra/reduce-point-add.md"}], "id": "af_f9c9cb705d927807dc99654e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.IsGoodModel.reducePoint_add"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/cgtree.md"}], "id": "af_510fc83847f9176c22889ab2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.CGTree"}}]}

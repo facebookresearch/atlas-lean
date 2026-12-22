@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/trapezoidal-map-foundations/mem-free-region-iff.md"}], "id": "af_7f4cfa74fa341125532a8125", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.TrapezoidalMapInput.mem_freeRegion_iff"}}]}

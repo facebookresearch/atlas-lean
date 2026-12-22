@@ -16,9 +16,9 @@ $$
 
 ## Depends on
 
-- [Security of the Fiat–Shamir transform](../../zero-knowledge-and-arguments/security-of-the-fiatshamir-transform.md)
+- [Security of the Fiat–Shamir transform](../../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/security-of-the-fiatshamir-transform.md)
 - [Polynomial interactive oracle proofs](../../plonkish-polynomial-iops/polynomial-iop.md)
-- [Knowledge soundness](../../zero-knowledge-and-arguments/knowledge-soundness.md)
+- [Knowledge soundness](../../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/knowledge-soundness.md)
 
 ## Proof depends on
 

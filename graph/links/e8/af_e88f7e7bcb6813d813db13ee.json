@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/pointwise-comparison/fubini-pointwise-joint-fac.md"}], "id": "af_e88f7e7bcb6813d813db13ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.PointwiseComparison.fubini_pointwise_joint_fac"}}]}

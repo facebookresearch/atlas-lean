@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplex-parameter-minimum/minimum-map.md"}], "id": "af_12b61fa59b9324c7bbcf5237", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.SimplexParameterComparison.minimumMap"}}]}

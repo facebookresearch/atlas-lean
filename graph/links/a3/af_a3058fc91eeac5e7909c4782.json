@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/module-product-exact/module-biproduct.md"}], "id": "af_a3058fc91eeac5e7909c4782", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.moduleBiproduct"}}]}

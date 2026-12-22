@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bounded-generators/generators-rlp-eq-compact-rlp.md"}], "id": "af_299c7cab659db5242d0cf08d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FunctorInjective.BoundedGeneratorData.generators_rlp_eq_compact_rlp"}}]}

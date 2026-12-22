@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/basic/not-cnf-sat-of-reachable-conflict.md"}], "id": "af_4222b2326ec249a58f1712cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.CDCL.not_cnfSat_of_reachable_conflict"}}]}

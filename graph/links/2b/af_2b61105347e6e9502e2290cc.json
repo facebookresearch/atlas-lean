@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/dilogarithm-identities/lobachevsky-triangle-five-term.md"}], "id": "af_2b61105347e6e9502e2290cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complex.lobachevskyTriangle_five_term"}}]}

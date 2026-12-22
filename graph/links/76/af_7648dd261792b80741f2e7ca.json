@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/vector-bundles/smooth-sections-and-local-frames/cont-mdiff-on-iff-coeff.md"}], "id": "af_7648dd261792b80741f2e7ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalFrameOn.contMDiffOn_iff_coeff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/exists-mem-eval-tr.md"}], "id": "af_9b54e54737486a02e9d95a71", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.OfTM2.exists_mem_eval_tr"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/optimal-selection-indices/smith-hazel-index/pearson-ratio-sq-eq-upper-iff.md"}], "id": "af_f38dc4d5ba5f511512f3b96a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SmithHazel.pearsonRatio_sq_eq_upper_iff"}}]}

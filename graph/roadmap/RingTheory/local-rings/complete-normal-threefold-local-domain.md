@@ -4,7 +4,7 @@ There exists a commutative complex algebra $R$ which is a Noetherian integrally 
 
 ## Depends on
 
-- [Adic completeness for multivariate power series](adic-completion/is-adic-complete-maximal-ideal.md), [regular locality for the finite-variable power series ring](regular-local-rings/mv-power-series-fin.md), and [the local residue field](local-rings-and-residue-fields/residue-field-local-ring.md).
+- [Adic completeness for multivariate power series](adic-and-derived-completion/adic-completion/is-adic-complete-maximal-ideal.md), [regular locality for the finite-variable power series ring](regular-local-rings/mv-power-series-fin.md), and [the local residue field](local-rings-and-residue-fields/residue-field-local-ring.md).
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/tamo-barg/eval-encoder.md"}], "id": "af_25bbcac06c1a5342b5bfbe5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TamoBarg.evalEncoder"}}]}

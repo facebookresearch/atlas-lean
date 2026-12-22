@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/haar-measure/integration-against-invariant-measures/exists-unique-continuous-eq-diff.md"}], "id": "af_77d3482e3e4c0b3821b4bf06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CubistCocycle.existsUnique_continuous_eq_diff"}}]}
