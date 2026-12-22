@@ -18,36 +18,32 @@ Its mean is $2/\lambda_A$, twice the count-sampled mean.
 
 ## Depends on
 
-- [Stationary Poisson-relabeling ancestry model](poisson-switch-markov-model-of-local-ancestry-al.md)
+- [Stationary Poisson-relabeling ancestry model](poisson-switch-markov-model-of-local-ancestry-al.md): rate-$T$ candidate points and independent interval labels.
+- [Palm probability and inversion](../../../Probability/point-processes/palm-calculus-and-point-processes/palm-inversion-and-exchange-formulas.md): sampling by starts per unit length and stationary occupation between successive starts.
+
+## Proof depends on
+
+- [Slivnyak–Mecke formula](../../../Probability/point-processes/palm-calculus-and-point-processes/slivnyak-palm-distribution-of-poisson-process.md): the Palm law of the unlabelled candidate process.
+- [Independent thinning](../../../Probability/point-processes/poisson-processes/thinning-2.md): the rate of future candidates bearing a specified label.
+- [Exponential interarrival times](../../../Probability/point-processes/poisson-processes/has-law-interarrival.md): the first waiting time in a Poisson process of positive rate.
+- [Independent interarrival times](../../../Probability/point-processes/poisson-processes/i-indep-fun-interarrival.md): independence of successive candidate gaps.
+- [Geometric measure](../../../Probability/distributions/discrete/the-geometric-law-counting-failures-before-succe/a-geometric-measure-on-the-number-of-failures.md): the failures-before-success convention for Mathlib's `ProbabilityTheory.geometricMeasure`.
+- [Exponential mean](../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/integral-id-exp-measure.md): the reciprocal-rate mean of `ProbabilityTheory.expMeasure`.
+- [Erlang density](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-pdfreal-nat-cast.md): the density of `ProbabilityTheory.gammaMeasure` at positive integer shape.
+- [Gamma mean](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/integral-id-gamma-measure.md): the mean in the shape–rate convention.
 
 ## Expansion
 
-Starting at an $A$-tract entry, the number $K$ of candidate segments until
-a $B$ label has law $\mathbb P(K=k)=\alpha^{k-1}(1-\alpha)$.
-The segment lengths are independent rate-$T$ exponentials. Their sum has
-Laplace transform, for $s\ge0$,
-
-$$\sum_{k\ge1}(1-\alpha)\alpha^{k-1}
- \left(\frac{T}{T+s}\right)^k
- =\frac{(1-\alpha)T}{(1-\alpha)T+s},$$
-
-or, directly, the first retained $B$ mark occurs with rate $(1-\alpha)T$.
-Stationary $B\to A$ flux is $(1-\alpha)\alpha T$.
-A position weights tracts in proportion to length, turning the density
-$\lambda_Ae^{-\lambda_A\ell}$ into
-$\ell\lambda_Ae^{-\lambda_A\ell}/\mathbb E L_A
-=\lambda_A^2\ell e^{-\lambda_A\ell}$.
-Equivalently, conditional on the label at zero, the backward and forward
-distances to the tract endpoints are independent rate-$\lambda_A$
-exponentials in the stationary two-state reversible chain.
-
-The number of $A$ tracts intersecting a window of length $L$ has mean
-$\alpha+L\alpha(1-\alpha)T$; this includes a possible left-edge tract,
-whereas the start-count intensity does not. Finite-window censored lengths
-need not have the untruncated exponential law. As $\alpha\to1$, the
-$A$-tract mean diverges. At $\alpha=1$ the whole line is one unbounded
-$A$ tract; an exponential law with rate zero is not a probability law.
-At $\alpha=0$ there are no $A$ tracts to sample.
+- The intensity of starts in each direction of ancestry change.
+- The law of future labelled candidates under each tract-start Palm law.
+- The geometric number of candidate intervals in a count-sampled $A$ tract.
+- The Laplace transform of the total length of those intervals.
+- Length bias for the entire tract at a fixed position conditional on ancestry $A$.
+- Independent exponential distances to the two endpoints conditional on ancestry $A$.
+- The mean number of $A$ tracts meeting a finite window, including the left-edge contribution.
+- Failure of the untruncated exponential law for lengths clipped to a finite window.
+- Divergence of the mean $A$-tract length as $\alpha\uparrow1$.
+- The absence of $A$ tracts at $\alpha=0$ and the single unbounded $A$ tract at $\alpha=1$.
 
 ## Sources
 
