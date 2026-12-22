@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/solid-angles/measure-of-cones/is-cone-at-origin.md"}], "id": "af_0e31fe4ee6551577827c4072", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.IsConeAtOrigin"}}]}

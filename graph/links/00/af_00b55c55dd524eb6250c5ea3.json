@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lamport-signature/one-time-signature-encodings/binding-reduction.md"}], "id": "af_00b55c55dd524eb6250c5ea3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.AggregateSignatureBinding.bindingReduction"}}]}

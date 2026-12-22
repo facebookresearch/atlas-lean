@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/displacement-convexity/dilation-profile-entropy.md"}], "id": "af_aaa1a8169e0a9ebf4a4b5862", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.McCann.dilationProfile_entropy"}}]}

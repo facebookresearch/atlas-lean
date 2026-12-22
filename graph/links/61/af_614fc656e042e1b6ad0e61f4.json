@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-models/product-total-augmentation-total-zero.md"}], "id": "af_614fc656e042e1b6ad0e61f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.InjectiveCartanEilenbergResolutionInt.productTotalAugmentation_πTotal_zero"}}]}

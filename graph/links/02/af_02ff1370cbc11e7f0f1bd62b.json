@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/bergman-space/has-sum-succ-mul-pow-real.md"}], "id": "af_02ff1370cbc11e7f0f1bd62b", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BergmanSpace.hasSum_succ_mul_pow_real"}}]}

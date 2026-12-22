@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/pcp-verifiers-and-local-tests/accepts-iff-exists-fglss-view.md"}], "id": "af_cfc41f23acd3771b402c1998", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.PCP.accepts_iff_exists_fglssView"}}]}

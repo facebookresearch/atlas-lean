@@ -2,12 +2,12 @@
 
 Let $A$ be a complex
 [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) with a
-[polarization](../../polarization.md) $L$. Let $t_A$ be its tangent space at the origin,
+[polarization](../../rigidity-line-bundles-and-duality/polarization.md) $L$. Let $t_A$ be its tangent space at the origin,
 $\Omega_A \subset t_A$ its lattice of periods, $\lVert \cdot \rVert_L$ the hermitian norm $\lVert
 z \rVert_L^2 = H(z, z)$ given by the positive definite
 [Riemann form](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md) $H$ of
 $L$, and $d_L$ the associated distance. For an
-[abelian subvariety](../../quotient-by-an-abelian-subvariety.md) $B$ of $A$, with tangent space
+[abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md) $B$ of $A$, with tangent space
 $t_B \subset t_A$ and lattice of periods $\Omega_B$, the **avoidance minimum** of $B$ relative to
 $(A, L)$ is the real number
 
@@ -35,7 +35,7 @@ Gaudron and Rémond take the Riemann form $H$ of $L$ from its
 
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for complex
   abelian varieties
-- [Polarization](../../polarization.md)
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
 - [The exponential and the lattice of periods of a complex abelian variety](../autissier-matrix-lemma-proof/exponential-and-lattice-of-periods.md),
   for $t_A$ and $\Omega_A$
 - [The Riemann form of an invertible sheaf on a complex abelian variety](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md),
@@ -44,7 +44,7 @@ Gaudron and Rémond take the Riemann form $H$ of $L$ from its
   for the norm $\lVert \cdot \rVert_L$
 - [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
   for $\rho(A, L)$
-- [Quotient of an abelian variety by an abelian subvariety](../../quotient-by-an-abelian-subvariety.md),
+- [Quotient of an abelian variety by an abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
 
 ## Sources

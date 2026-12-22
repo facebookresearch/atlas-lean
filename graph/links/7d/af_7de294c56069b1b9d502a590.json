@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/prismatic-sites-and-comparisons/prismatic-algebra-base-change/derived.md"}], "id": "af_7de294c56069b1b9d502a590", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PrismaticAlgebraBaseChange.AlgebraMap.derived"}}]}

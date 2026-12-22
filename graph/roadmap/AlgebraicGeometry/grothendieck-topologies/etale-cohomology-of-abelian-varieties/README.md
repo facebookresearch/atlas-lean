@@ -5,7 +5,7 @@ $\mathbb{Z}/\ell^m\mathbb{Z}$ and $\mathbb{Z}_\ell$, computed through the Galois
 multiplication by $\ell^m$, and its compatibility with the action of the Galois group, after Milne,
 *Abelian Varieties*, §I.12 and Lemma III.9.2. The pro-étale form of the ℓ-adic statement, with its
 Galois action, is
-[The ℓ-adic H¹ of an abelian variety is the dual of its Tate module, Galois-equivariantly](../../not-yet-classified/h1-linear-equiv-dual-tate-module.md).
+[The ℓ-adic H¹ of an abelian variety is the dual of its Tate module, Galois-equivariantly](../../abelian-varieties/h1-linear-equiv-dual-tate-module.md).
 
 - [Multiplication by n as a Galois covering](multiplication-by-n-as-a-galois-covering.md)
 - [Homomorphisms of abelian varieties and Tate modules](homomorphisms-and-tate-modules/README.md)

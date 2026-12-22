@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-multi-tape-turing-machines/next-act-mem-states.md"}], "id": "af_44d3f0452f1f1263a6fe15b0", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.Code.next_act_mem_states"}}]}

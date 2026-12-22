@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/seir-epidemic-model/deriv-infected-pos-of-exposed.md"}], "id": "af_c291d616e1d05476e7a38f5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SEIR.IsSolution.deriv_infected_pos_of_exposed"}}]}

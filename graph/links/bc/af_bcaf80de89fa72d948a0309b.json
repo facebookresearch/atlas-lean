@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/dining-philosophers-problem/can-move-butler.md"}], "id": "af_bcaf80de89fa72d948a0309b", "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.DiningPhilosophers.canMoveButler"}}]}

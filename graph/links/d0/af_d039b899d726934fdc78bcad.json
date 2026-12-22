@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/graph-saturation/sat-le-card-of-is-saturated.md"}], "id": "af_d039b899d726934fdc78bcad", "object": [{"location": {"declaration": "SimpleGraph.sat_le_card_of_isSaturated"}}]}

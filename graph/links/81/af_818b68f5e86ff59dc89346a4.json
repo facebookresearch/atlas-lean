@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/modified-nodal-analysis/physical-incidence.md"}], "id": "af_818b68f5e86ff59dc89346a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LinearMNAStamping.physicalIncidence"}}]}

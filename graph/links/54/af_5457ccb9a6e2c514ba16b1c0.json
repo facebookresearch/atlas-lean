@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-dynamical-systems/fixed-point/is-closed-fixed-point-subalgebra.md"}], "id": "af_5457ccb9a6e2c514ba16b1c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointNormCStarAction.isClosed_fixedPointSubalgebra"}}]}

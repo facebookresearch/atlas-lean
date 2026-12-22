@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/monte-carlo-estimation/within-variance.md"}], "id": "af_ae99c7dee4f3e38edaac72c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Stratification.withinVariance"}}]}

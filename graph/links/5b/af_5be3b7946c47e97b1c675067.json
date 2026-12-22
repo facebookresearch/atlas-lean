@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/serre-positivity-conjecture/conjecture-holds.md"}], "id": "af_5be3b7946c47e97b1c675067", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.SerrePositivityConjectureWanted.conjecture_holds"}}]}

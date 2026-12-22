@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/projections-onto-spiked-column-spaces/sorted-eigenvalue.md"}], "id": "af_e46de162597d0a9ca9515a21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.sortedEigenvalue"}}]}

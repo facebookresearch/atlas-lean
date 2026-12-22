@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/maximin-share-le-restricted-maximin-shar.md"}], "id": "af_c94e4bf7419afd3ae6cb362d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.maximinShare_le_restrictedMaximinShare_and_alphaMMS"}}]}
