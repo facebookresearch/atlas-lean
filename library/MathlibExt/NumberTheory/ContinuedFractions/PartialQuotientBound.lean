@@ -95,8 +95,8 @@ Source: Safia Seffah, Salah Eddine Rihane, and Alain Togbé, *On an Equation
 Involving Repdigits and Products of Two k-Fibonacci Numbers*, INTEGERS 25 (2025),
 Article A55, Lemma 2 (`integers-2025-A55-lem-2`). -/
 public theorem one_div_partialQuotient_bound_mul_lt_abs_mul_sub {γ : ℝ}
-    (hγ : Irrational γ) {M N : ℕ} (hNM : (GenContFract.of γ).dens N ≤ M)
-    (hMN : (M : ℝ) < (GenContFract.of γ).dens (N + 1)) {aL : ℝ} (ha0 : (⌊γ⌋ : ℝ) ≤ aL)
+    (hγ : Irrational γ) {M N : ℕ}
+    (hMN : (M : ℝ) < (GenContFract.of γ).dens (N + 1)) {aL : ℝ}
     (ha : ∀ j ≤ N, ∀ b : ℝ, (GenContFract.of γ).partDens.get? j = some b → b ≤ aL)
     {x y : ℤ} (hx : 0 < x) (hxM : x < M) :
     1 / ((aL + 2) * x) < |x * γ - y| := by
