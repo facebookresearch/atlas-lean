@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-winding-rev-match/owr-orbit-separates-of-winding.md"}], "id": "af_a239a264de6c57616101731c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.owr_orbitSeparates_of_winding"}}]}

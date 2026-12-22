@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-multi-sconstruction/multi-gap-core-restriction.md"}], "id": "af_38554b71a28dd8f13e9fad2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityMultiSConstruction.multiGapCoreRestriction"}}]}

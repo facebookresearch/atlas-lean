@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/coefficient-ideal-base-change.md"}], "id": "af_418e5ea0127c03390a3d246b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.coefficientIdeal_baseChange"}}]}

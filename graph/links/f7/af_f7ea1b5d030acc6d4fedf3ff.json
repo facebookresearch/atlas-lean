@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/algorithm-analysis-models/gaussian-smoothed-cost-bounds.md"}], "id": "af_f7ea1b5d030acc6d4fedf3ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SmoothedComplexity.gaussianSmoothedCost_bounds"}}]}

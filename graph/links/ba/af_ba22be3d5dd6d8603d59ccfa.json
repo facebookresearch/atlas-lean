@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/enlargement/injective-envelope-quotient.md"}], "id": "af_ba22be3d5dd6d8603d59ccfa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.injectiveEnvelopeQuotient"}}]}

@@ -10,21 +10,24 @@ Let $f : \mathbb{R}^{d_0} \to \mathbb{R}^{d_L}$ be an $L$-layer ReLU network ($L
 
 ## Expansion
 
-A complete expansion separates the two halves of this barrier into self-contained planned leaves:
-
-1. **Weak LP duality for the triangle relaxation (Wong–Kolter Theorem 1).** Formulate the primal triangle LP and derive the explicit backward dual-network lower bound for any dual feasible vector $\nu$.
-2. **Exactness of the triangle hull among single-neuron relaxations.** Show that every convex outer relaxation of $\mathcal{G}_{[l, u]}$ contains $\mathcal{T}_{[l, u]}$, so the triangle LP lower-bounds all single-neuron relaxations.
-3. **Strict multi-layer relaxation gap witness.** Construct an explicit two-hidden-layer ReLU network on $[-1, 1]^2$ where the triangle LP optimal value is strictly negative while the true network minimum is strictly positive.
+1. **Derivation of the backward dual formulation.** Starting from the triangle LP on an input box, derive the backward feasible parametrization and objective by eliminating the primal variables in the Lagrangian. Relate the full dual multipliers to the backward variables and distinguish an arbitrary feasible dual solution from one produced by a choice of slopes. For a nonpolyhedral input ball, the primal is a convex program rather than an LP; its input term in the backward bound uses the dual norm.
+2. **Strict multi-layer relaxation gap witness.** Specify a two-hidden-layer ReLU network on $[-1,1]^2$, its linear objective, and its valid pre-activation bounds. Prove that a feasible triangle-LP point has strictly negative objective while the true network objective has a strictly positive minimum.
 
 ## Depends on
 
+
 - [Triangle convex-hull relaxation of an unstable ReLU neuron](relu-triangle-convex-hull-relaxation.md)
 - [Soundness and closed-form dual-norm bounds of CROWN](crown-soundness-and-dominance-over-ibp.md)
+- [Triangle relaxation of a ReLU verification objective](relu-triangle-verification-program.md)
+- [Wong–Kolter backward dual recursion](wong-kolter-backward-dual-recursion.md)
 
 ## Proof depends on
 
+
 - [Triangle convex-hull relaxation of an unstable ReLU neuron](relu-triangle-convex-hull-relaxation.md)
 - [Soundness and closed-form dual-norm bounds of CROWN](crown-soundness-and-dominance-over-ibp.md)
+- [The Wong–Kolter backward value bounds the triangle optimum](wong-kolter-backward-lower-bound.md)
+- [The triangle relaxation is tightest among independent convex neuron relaxations](relu-triangle-optimal-at-fixed-bounds.md)
 
 ## Sources
 

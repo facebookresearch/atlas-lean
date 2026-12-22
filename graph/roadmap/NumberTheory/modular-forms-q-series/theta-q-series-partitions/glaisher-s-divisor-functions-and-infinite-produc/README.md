@@ -7,7 +7,7 @@
 - [Recurrences for partitions into even or distinct parts and for overpartitions](glaisher-partition-recurrences.md)
 - [Recurrences for sums of squares and sums of triangular numbers](sum-squares-triangular-power-recurrences.md)
 - [Six recursions for Glaisher's divisor functions from the theta functions](glaisher-theta-divisor-recursions.md)
-- [Power recursion lemma for nonzero integer exponents](power-coeff-convolution-zpow.md)
+- [Power recursion lemma for integer exponents](power-coeff-convolution-zpow.md)
 - [Power recursion lemma for positive exponents](power-coeff-convolution-pow.md)
 - [Six divisor-function identities from the power recursion lemma](glaisher-power-recursion-divisor-identit.md)
 - [Glaisher's congruences for divisor sums over squares and triangular numbers](glaisher-divisor-sum-congruences.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/angular-synchronization/noise-measure.md"}], "id": "af_94028f77b983e82755cb2a47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.AngularSynchronizationShared.noiseMeasure"}}]}

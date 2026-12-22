@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/coordinate-norms-and-isometries/l1-norm-eq-sum.md"}], "id": "af_5bbd2824199f50615439c1ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finsupp.l1_norm_eq_sum"}}]}

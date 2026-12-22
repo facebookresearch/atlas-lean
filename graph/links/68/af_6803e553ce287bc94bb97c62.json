@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mobius-folded-triangle/strip-homeo.md"}], "id": "af_6803e553ce287bc94bb97c62", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MobiusSeam.Geometry.stripHomeo"}}]}

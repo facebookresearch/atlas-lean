@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/the-language-of-pairs-of-models/mem-pred-substructure.md"}], "id": "af_a4ce71e21781efe09bafe578", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.WithPred.mem_predSubstructure"}}]}

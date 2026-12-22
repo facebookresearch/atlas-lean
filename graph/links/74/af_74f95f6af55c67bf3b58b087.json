@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-dynamical-systems/point-norm-action/comp.md"}], "id": "af_74f95f6af55c67bf3b58b087", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointNormCStarAction.Hom.comp"}}]}

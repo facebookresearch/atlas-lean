@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/finite-adelic-tensor-factors/completed-tensor.md"}], "id": "af_f3ad61f07f0acd44fba1cf2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FiniteAdelicTensorFactors.CompletedTensor"}}]}

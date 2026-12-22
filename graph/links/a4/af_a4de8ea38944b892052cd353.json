@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/arithmetic-intersection-theory/arithmetic-model-curve-degrees/is-nef.md"}], "id": "af_a4de8ea38944b892052cd353", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ArithmeticModelCurveDegrees.IsNef"}}]}

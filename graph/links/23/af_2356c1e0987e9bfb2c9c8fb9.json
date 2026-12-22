@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-is-regular-unary-lang-squares.md"}], "id": "af_2356c1e0987e9bfb2c9c8fb9", "object": [{"location": {"declaration": "Cslib.Decidability.not_isRegular_unaryLang_squares"}}]}

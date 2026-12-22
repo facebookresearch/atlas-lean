@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/planar-support-of-a-hypergraph/well-formed.md"}], "id": "af_f102b7e6f7997570dbbb2d74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.HypergraphPlanarSupport.WellFormed"}}]}

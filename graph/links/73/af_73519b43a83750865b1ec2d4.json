@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/block-ciphers-and-strong-prps/cipher-family.md"}], "id": "af_73519b43a83750865b1ec2d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.BlockCipher.CipherFamily"}}]}

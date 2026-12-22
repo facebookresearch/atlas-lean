@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/bayes-updating-and-posterior-consistency-for-fin/finite-evidence.md"}], "id": "af_0c525b6a48137a7e1a679b1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Bayesian.finiteEvidence"}}]}

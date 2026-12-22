@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/kirchhoff-matrix-tree-lap-matrix.md"}], "id": "af_2fd9778d7534e21b5a4ac5fa", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.MatrixTreeWanted.kirchhoff_matrix_tree_lapMatrix"}}]}

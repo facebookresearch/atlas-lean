@@ -28,7 +28,7 @@ $f \mapsto f \circ \rho_n$, of
 is $f \mapsto f_*(c_n)$
 ([The finite-level duality through the torsor of multiplication by n](finite-level-duality-through-torsors.md)).
 Inverse image along $\alpha$ commutes with the maps $f_*$ on coefficients
-([Pullback of étale cohomology along a morphism of schemes](../../etale-fundamental-group/torsors-and-first-etale-cohomology/pullback-of-etale-cohomology.md)),
+([Pullback of étale cohomology along a morphism of schemes](../../etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/pullback-of-etale-cohomology.md)),
 and $\alpha^*(c_n) = (s^{-1})_*(c_n)$
 ([Galois conjugation of the covering given by multiplication by n](galois-conjugation-of-multiplication-by-n.md),
 item 2). Hence
@@ -51,7 +51,7 @@ $\varphi(\sigma x)(t) = \varphi(x)(\sigma^{-1} t)$ for $t \in T_\ell A$, which i
 
 - [The ℓ-adic first cohomology of an abelian variety is the dual of its Tate module](../l-adic-first-cohomology-and-the-tate-module.md),
   for the isomorphism $\varphi$
-- [Galois Scheme Operator](../../../not-yet-classified/geometric-adic-galois-operators/galois-scheme-operator.md),
+- [Galois Scheme Operator](../../l-adic-cohomology/geometric-adic-galois-operators/galois-scheme-operator.md),
   for the automorphism $\mathrm{id}_A \times \operatorname{Spec} \sigma$ of $A_K$
 - [Map](../../../../Algebra/not-yet-classified/tate-module/map.md), for the map of Tate modules induced
   by the action of $\sigma$ on $A(K)$
@@ -62,13 +62,13 @@ $\varphi(\sigma x)(t) = \varphi(x)(\sigma^{-1} t)$ for $t \in T_\ell A$, which i
   for $\iota_m$ as $f \mapsto f_*(c_n)$
 - [Galois conjugation of the covering given by multiplication by n](galois-conjugation-of-multiplication-by-n.md),
   for $\alpha^*(c_n) = (s^{-1})_*(c_n)$ (its item 2)
-- [Pullback of étale cohomology along a morphism of schemes](../../etale-fundamental-group/torsors-and-first-etale-cohomology/pullback-of-etale-cohomology.md),
+- [Pullback of étale cohomology along a morphism of schemes](../../etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/pullback-of-etale-cohomology.md),
   for the compatibility of inverse images with the maps on coefficients
 - [First étale cohomology of an abelian variety with finite coefficients](../first-etale-cohomology-with-finite-coefficients.md),
   for the maps $\iota_m$ and their compatibility with the transition maps
 - [The ℓ-adic first cohomology of an abelian variety is the dual of its Tate module](../l-adic-first-cohomology-and-the-tate-module.md),
   for $\varphi$ as the inverse of the limit of the maps $\iota_m$
-- [The étale fundamental group and first étale cohomology with finite coefficients](../../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
+- [The étale fundamental group and first étale cohomology with finite coefficients](../../etale-site-and-fundamental-group/etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for the identification of $H^1$ with homomorphisms from $\pi_1$, through which the maps $\iota_m$
   are defined (its item 2)
 - [Multiplication by n as a Galois covering](../multiplication-by-n-as-a-galois-covering.md), for the

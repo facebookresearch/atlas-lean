@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/query-language-expressiveness/denote-congr.md"}], "id": "af_d276bb157ddf25196bdef9da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.REWB.Expr.denote_congr"}}]}

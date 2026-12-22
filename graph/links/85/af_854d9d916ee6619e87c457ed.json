@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/optimal-binary-search-tree/optimal-bst-empty.md"}], "id": "af_854d9d916ee6619e87c457ed", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OptimalBST.optimalBST_empty"}}]}

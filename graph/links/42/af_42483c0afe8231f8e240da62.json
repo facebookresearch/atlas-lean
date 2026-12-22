@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/bilateral-shift/bilateral-backward-fun.md"}], "id": "af_42483c0afe8231f8e240da62", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BilateralShiftOperator.bilateralBackwardFun"}}]}

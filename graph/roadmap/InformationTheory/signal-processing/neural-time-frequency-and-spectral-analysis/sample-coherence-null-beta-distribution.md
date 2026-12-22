@@ -19,12 +19,12 @@ $$
 ## Depends on
 
 - [Multitaper magnitude-squared coherence estimator](magnitude-squared-coherence-estimator.md)
-- [Integrals against the beta law](../../../Probability/distributions/continuous/beta-distribution/integral-beta-measure.md)
+- [Integrals against the beta law](../../../Probability/distributions/continuous/beta-laws-and-order-statistics/beta-distribution/integral-beta-measure.md)
 
 ## Proof depends on
 
 - [Multitaper magnitude-squared coherence estimator](magnitude-squared-coherence-estimator.md)
-- [Integrals against the beta law](../../../Probability/distributions/continuous/beta-distribution/integral-beta-measure.md)
+- [Integrals against the beta law](../../../Probability/distributions/continuous/beta-laws-and-order-statistics/beta-distribution/integral-beta-measure.md)
 
 ## Sources
 

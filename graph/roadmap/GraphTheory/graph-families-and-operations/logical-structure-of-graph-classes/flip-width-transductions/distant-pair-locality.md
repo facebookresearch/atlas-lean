@@ -11,7 +11,7 @@ Vertices in different components have infinite distance. The relation may depend
 ## Depends on
 
 - [First-order transductions of graph classes](../first-order-transduction-of-graph-classes.md)
-- [Quantifier rank and the Ehrenfeucht–Fraïssé game](../../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/ehrenfeuchtfraisse-theorem.md)
+- [Quantifier rank and the Ehrenfeucht–Fraïssé game](../../../../TheoryOfComputation/computational-complexity/descriptive-complexity/finite-model-theory/ehrenfeuchtfraisse-theorem.md)
 
 ## Sources
 

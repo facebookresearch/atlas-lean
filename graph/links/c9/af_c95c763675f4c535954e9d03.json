@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/spherical-geometry/spherical-metric-and-its-isometries/norm-sub-le-angle.md"}], "id": "af_c95c763675f4c535954e9d03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductGeometry.norm_sub_le_angle"}}]}
