@@ -4,6 +4,7 @@ Cluster algebras of Fomin and Zelevinsky: exchange matrices and matrix mutation,
 
 - [Louise property of Postnikov diagrams](louise-property-of-postnikov-diagrams/README.md)
 - [Linear independence of cluster monomials](linear-independence-of-cluster-monomials.md)
+- [Cluster localizations and local acyclicity](cluster-localizations-and-local-acyclicity/README.md)
 - [Seed mutation and the Laurent phenomenon](seed-mutation-and-the-laurent-phenomenon/README.md)
 - [Units and irreducible cluster variables](units-and-irreducible-cluster-variables/README.md)
 - [Cluster algebras of rank two](cluster-algebras-of-rank-two/README.md)
