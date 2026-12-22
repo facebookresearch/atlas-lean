@@ -11,7 +11,10 @@ Together with Browder's dimension restriction and classical existence in dimensi
 
 ## Expansion
 
-Break the Hill–Hopkins–Ravenel proof into its five equivariant pillars for the cyclic group $G = C_8$: (1) construction of the $C_8$-equivariant commutative ring spectrum $\Omega = D^{-1} N_{C_2}^{C_8} MU_{\mathbb{R}}$ via the multiplicative Hill–Hopkins–Ravenel norm of Real cobordism $MU_{\mathbb{R}}$ and inversion of an equivariant periodicity class $D$, together with the **Detection Theorem** showing that the image of any Kervaire-invariant-one element $\theta_j$ ($j > 2$) in $\pi_{2^{j+1}-2}(\Omega^{hC_8})$ is nonzero; (2) the **Slice Theorem** computing the equivariant slice filtration of $N_{C_2}^{C_8} MU_{\mathbb{R}}$ and its slice spectral sequence; (3) the **Homotopy Fixed Point Theorem** proving that the canonical map $\Omega^{C_8} \to \Omega^{hC_8}$ is an equivalence (linking categorical and homotopy fixed points); (4) the **Gap Theorem** proving $\pi_k(\Omega^{C_8}) = 0$ for $-3 \le k \le -1$ (in particular $\pi_{-2}(\Omega^{C_8}) = 0$); and (5) the **Periodicity Theorem** proving $\pi_*(\Omega^{C_8})$ is $256$-periodic, so for every $j \ge 7$, $2^{j+1} - 2 \equiv -2 \pmod{256}$ forces $\pi_{2^{j+1}-2}(\Omega^{hC_8}) \cong \pi_{2^{j+1}-2}(\Omega^{C_8}) = 0$, contradicting detection.
+- Construct $E=D^{-1}N_{C_2}^{C_8}MU_{\mathbb R}$ as an equivariant commutative ring spectrum from Real bordism, with the class $D$ specified in the Periodicity Theorem.
+- Develop the Reduction and Slice Theorems for the norm and the slice spectral sequence computations used for the gap and periodicity.
+- Prove the Homotopy Fixed Point Theorem for $E$: the comparison $E^{C_8}\to E^{hC_8}$ from derived categorical fixed points to homotopy fixed points is a weak equivalence.
+- Assemble the comparison, gap, periodicity and detection results in stems $2^{j+1}-2$ for $j\ge 7$, and apply Browder's criterion.
 
 ## Depends on
 
@@ -19,6 +22,8 @@ Break the Hill–Hopkins–Ravenel proof into its five equivariant pillars for t
 - [Existence of framed manifolds of Kervaire invariant one in dimensions 2, 6, 14, 30, and 62](classical-kervaire-invariant-existence.md)
 - [Complex cobordism](../../complex-oriented-cohomology/complex-cobordism.md)
 - [Ring spectra](../ring-spectra.md)
+- [Classical mod-p Adams spectral sequence](../steenrod-algebra-and-adams-spectral-sequence/classical-adams-spectral-sequence.md)
+- [Kervaire–Arf invariant of a framed manifold](kervaire-invariant-framed-manifold.md)
 
 ## Proof depends on
 
@@ -26,7 +31,11 @@ Break the Hill–Hopkins–Ravenel proof into its five equivariant pillars for t
 - [Complex cobordism](../../complex-oriented-cohomology/complex-cobordism.md)
 - [Ring spectra](../ring-spectra.md)
 - [Orthogonal spectra](../spectra-and-framed-bordism/orthogonal-spectra.md)
+- [Hill–Hopkins–Ravenel Gap Theorem](hill-hopkins-ravenel-gap-theorem.md)
+- [Hill–Hopkins–Ravenel Periodicity Theorem](hill-hopkins-ravenel-periodicity-theorem.md)
+- [Hill–Hopkins–Ravenel Detection Theorem](hill-hopkins-ravenel-detection-theorem.md)
 
 ## Sources
 
 - M. A. Hill, M. J. Hopkins, and D. C. Ravenel, [“On the nonexistence of elements of Kervaire invariant one”](https://doi.org/10.4007/annals.2016.184.1.1), *Annals of Mathematics* **184** (2016), 1–262, Theorem 1.1, Theorem 1.2, and Sections 9–11.
+- M. A. Hill, M. J. Hopkins, and D. C. Ravenel, [*On the nonexistence of elements of Kervaire invariant one*](https://annals.math.princeton.edu/wp-content/uploads/annals-v184-n1-p01-p.pdf), *Annals of Mathematics* **184** (2016), 1–262, Theorem 1.1 and §§1.1–1.4 (pp. 2–8), §5.1, Theorems 6.1, 6.5 and 8.5, Corollary 9.21, Theorem 10.8, Corollary 10.9 and Theorem 11.1.

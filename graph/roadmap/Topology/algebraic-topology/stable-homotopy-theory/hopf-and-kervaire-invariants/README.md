@@ -59,6 +59,9 @@ the second differential rules out every index from four onward.
 - [The filtration-two edge homomorphism in the mod-2 Adams spectral sequence](adams-filtration-two-edge.md)
 - [Browder theorem on the Kervaire invariant](browder-kervaire-invariant-criterion.md)
 - [Existence of framed manifolds of Kervaire invariant one in dimensions 2, 6, 14, 30, and 62](classical-kervaire-invariant-existence.md)
+- [Hill–Hopkins–Ravenel Gap Theorem](hill-hopkins-ravenel-gap-theorem.md)
+- [Hill–Hopkins–Ravenel Periodicity Theorem](hill-hopkins-ravenel-periodicity-theorem.md)
+- [Hill–Hopkins–Ravenel Detection Theorem](hill-hopkins-ravenel-detection-theorem.md)
 - [Hill–Hopkins–Ravenel Kervaire invariant one theorem](hill-hopkins-ravenel-kervaire-theorem.md)
 
 ## Sources for Hopf invariant one
