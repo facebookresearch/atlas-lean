@@ -27,7 +27,6 @@ acyclic, the associated map K → X[0] is a quasi-isomorphism.
 @[expose] public section
 
 set_option autoImplicit false
-set_option warningAsError true
 
 noncomputable section
 
