@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/fluctuations-and-first-passage/simple-walk-maximum/admissible-paths.md"}], "id": "af_ffc6244e7a3b61ce4e57d6c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SimpleRandomWalkMaximum.admissiblePaths"}}]}

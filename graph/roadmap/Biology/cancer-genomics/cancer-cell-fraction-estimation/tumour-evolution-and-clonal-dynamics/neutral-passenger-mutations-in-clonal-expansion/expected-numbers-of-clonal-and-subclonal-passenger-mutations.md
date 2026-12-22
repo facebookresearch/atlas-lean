@@ -14,11 +14,11 @@ $$\bar m_c = \sum_{z=1}^{\infty} u\,\delta^z = \frac{\delta u}{1-\delta}.$$
 
 $$\frac{u}{2(1-\delta)}\left(\frac1f - \frac{1}{0.25}\right),$$
 
-a $1/f$ law whose amplitude $u/(1-\delta)$ identifies only the ratio of mutation rate to $1-\delta$.
+a $1/f$ law whose amplitude $u/(2(1-\delta))$ identifies only the ratio $u/(1-\delta)$ of mutation rate to $1-\delta$.
 
 ## Remarks
 
-The source's claims beyond the statement above. Bozic, Gerold and Nowak, Results, after Eq. (7): "Interestingly, for $\delta$ close to 1, the number of subclonal mutations with frequency above 50% is approximately equal to the number of clonal passengers collected during tumor progression." On their fits to colorectal tumours (same section): "For MSS cancers, assuming a normal passenger mutation rate in the exome $u = 0.015$ leads to birth-death ratio $\delta = 0.997$."
+The source's claims beyond the statement above. Bozic, Gerold and Nowak, Results, after Eq. (7): for $\delta$ near 1, there are roughly as many subclonal mutations at frequencies above 50% as clonal passengers picked up while the tumour progressed. On their fits to colorectal tumours (same section): for MSS cancers, taking the exome's passenger mutation rate at its normal value, $u = 0.015$, gives the birth-death ratio $\delta = 0.997$.
 
 ## Depends on
 
@@ -30,4 +30,4 @@ The source's claims beyond the statement above. Bozic, Gerold and Nowak, Results
 
 ## Sources
 
-- I. Bozic, J. M. Gerold, M. A. Nowak, "Quantifying clonal and subclonal passenger mutations in cancer evolution", PLoS Computational Biology 12 (2016) e1004731, Results Eqs (5)–(7) and Methods Eqs (37)–(46), <https://doi.org/10.1371/journal.pcbi.1004731> (PMC4734774).
+- I. Bozic, J. M. Gerold, M. A. Nowak, "Quantifying clonal and subclonal passenger mutations in cancer evolution", PLoS Computational Biology 12 (2016) e1004731, Results Eqs (5)–(7) and the caption of Fig 4, and Methods Eqs (37)–(46), <https://doi.org/10.1371/journal.pcbi.1004731> (PMC4734774).

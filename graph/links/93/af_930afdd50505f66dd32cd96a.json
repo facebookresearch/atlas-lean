@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/ferrers-boundary/ferrers-boundary-sum.md"}], "id": "af_930afdd50505f66dd32cd96a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ferrersBoundary_sum"}}]}

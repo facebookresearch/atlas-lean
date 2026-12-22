@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/entire-functions/hadamard-convexity-equality/log-max-modulus.md"}], "id": "af_b7b77e881b950a81b5a07b13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HadamardConvexityEqualityWanted.logMaxModulus"}}]}

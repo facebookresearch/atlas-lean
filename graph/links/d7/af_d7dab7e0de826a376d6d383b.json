@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/car-following-gain/gain-lt-one-iff.md"}], "id": "af_d7dab7e0de826a376d6d383b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CarFollowingGain.gain_lt_one_iff"}}]}

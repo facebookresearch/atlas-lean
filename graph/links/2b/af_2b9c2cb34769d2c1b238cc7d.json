@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-inversion.md"}], "id": "af_2b9c2cb34769d2c1b238cc7d", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.FiniteAbelianDFTWanted.dft_inversion"}}]}

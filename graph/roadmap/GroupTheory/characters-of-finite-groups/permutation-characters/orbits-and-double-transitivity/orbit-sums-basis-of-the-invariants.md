@@ -1,6 +1,6 @@
 # Orbit sums form a basis of the invariant subspace
 
-Let $H$ be a finite group acting on a finite set $X$, and let $k$ be a field. In the permutation module $k[X]$ with basis $(e_x)_{x\in X}$, form the vector $s_O=\sum_{x\in O}e_x$ for each $H$-orbit $O$. The vectors $s_O$, one per orbit, are a basis of the subspace fixed by every element of $H$.
+Let $H$ be a finite group acting on a finite set $X$, and let $k$ be a field of characteristic $p$, as in §12.5 of the source. In the permutation module $k[X]$ with basis $(e_x)_{x\in X}$, form the vector $s_O=\sum_{x\in O}e_x$ for each $H$-orbit $O$. The vectors $s_O$, one per orbit, are a basis of the subspace fixed by every element of $H$.
 
 ## Depends on
 
@@ -20,4 +20,4 @@ Prerequisite to attach: the invariant line of a transitive permutation module, p
 
 ## Sources
 
-- P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s text of 23 February 2016, §12.5, Lemma 12.5.3(1), p. 245.
+- P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s text of 23 February 2016, §12.5, Lemma 12.5.3(1), p. 245 (stated over a field of characteristic $p$, the standing setting of §12.5).

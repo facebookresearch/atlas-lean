@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/unanimity-null-of-not-mem.md"}], "id": "af_239180e144f4d0d6993b4396", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.unanimity_null_of_not_mem"}}]}

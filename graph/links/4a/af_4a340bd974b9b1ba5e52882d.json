@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjunctions-with-parameters/parametrized-left-iso-comparison/iso-app.md"}], "id": "af_4a340bd974b9b1ba5e52882d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ParametrizedAdjunction.LeftIsoComparison.iso_app"}}]}

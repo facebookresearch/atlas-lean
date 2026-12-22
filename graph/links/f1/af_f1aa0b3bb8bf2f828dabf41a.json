@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/discrepancy-theory/discrepancy-of-two-colourings-of-pairs/upper-bound-holds.md"}], "id": "af_f1aa0b3bb8bf2f828dabf41a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem1028Wanted.upperBound_holds"}}]}

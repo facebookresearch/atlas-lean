@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/self-avoiding-walks/self-avoiding-walks-on-the-honeycomb-lattice/bridge-path.md"}], "id": "af_5963f45f2fd152898e1b0ab6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Combinatorics.HoneycombBridge.BridgePath"}}]}

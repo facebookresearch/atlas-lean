@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/dense-basis-vector-right-span.md"}], "id": "af_ff69be6160a1afbcad89114c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.dense_basisVectorRightSpan"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/price-ceilings/excess-demand-pos-of-strict-anti-on.md"}], "id": "af_37a24b09b5cc3a29dce30a2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.PriceCeiling.excessDemand_pos_of_strictAntiOn"}}]}

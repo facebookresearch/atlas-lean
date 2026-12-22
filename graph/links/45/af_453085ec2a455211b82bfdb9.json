@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/first-welfare-theorem/is-walrasian-equilibrium.md"}], "id": "af_453085ec2a455211b82bfdb9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEconomy.IsWalrasianEquilibrium"}}]}

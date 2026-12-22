@@ -14,4 +14,5 @@ Let $F=\mathbb{F}_q$ be a finite field of odd order and $G=\mathrm{GL}_2(F)$. Fo
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.3, Theorem 5.25.2(3), first equivalence, p. 139, proof p. 140.
+- P. Etingof et al., *Introduction to representation theory*, §5.25.3, Theorem 5.25.2(3), first equivalence, p. 139, proof p. 140.
+- A. Prasad, [*Representations of $\mathrm{GL}_2(\mathbb F_q)$ and $\mathrm{SL}_2(\mathbb F_q)$, and some remarks about $\mathrm{GL}_n(\mathbb F_q)$*](https://arxiv.org/pdf/0712.4051v1), §2.3, proof of Theorem 2.8, p. 10, and summary (2), p. 11 (pairwise nonisomorphism).

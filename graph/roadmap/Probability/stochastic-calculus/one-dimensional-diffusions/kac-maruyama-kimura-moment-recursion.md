@@ -11,7 +11,7 @@ Derivation: $A^n = n\int_0^{T^*}g(X_t)\bigl(\int_t^{T^*}g(X_s)\,ds\bigr)^{n-1}dt
 - [Green function, occupation times and mean exit times of a one-dimensional diffusion](../../../Biology/population-genetics/diffusion-theory/selection-duality-and-general-one-dimensional-di/green-function-occupation-times-and-mean-exit-ti.md)
 - [Dirichlet Green's function of a one-dimensional diffusion](../../../Biology/population-genetics/diffusion-theory/selection-duality-and-general-one-dimensional-di/green-function.md)
 - [Green's representation for a regular diffusion](../../../Biology/population-genetics/diffusion-theory/selection-duality-and-general-one-dimensional-di/diffusion-generator-integral-green-funct.md)
-- [Expected occupation integral until absorption, from L₀u = −g](../../../Biology/population-genetics/diffusion-theory/absorption-of-the-neutral-wright-fisher-martinga/integral-absorption-time-of-generator-eq.md)
+- [Expected occupation integral until absorption, from L₀u = −g](../../../Biology/population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/absorption-of-the-neutral-wright-fisher-martinga/integral-absorption-time-of-generator-eq.md)
 
 ## Expansion
 

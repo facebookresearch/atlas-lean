@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pseudomanifold/is-facet-iff-of-is-pure.md"}], "id": "af_a46c75d57571a4a5da19eeec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PreAbstractSimplicialComplex.isFacet_iff_of_isPure"}}]}

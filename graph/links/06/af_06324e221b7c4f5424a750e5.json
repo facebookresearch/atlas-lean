@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/sensitivity-of-the-reproduction-number/coordinate-sensitivity.md"}], "id": "af_06324e221b7c4f5424a750e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.NormalizedForwardSensitivityWanted.coordinateSensitivity"}}]}

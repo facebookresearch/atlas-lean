@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/ball-tree/dist-sq-le-two-mul.md"}], "id": "af_36c3aba0f87eb4e7af97c533", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BallTree.distSq_le_two_mul"}}]}

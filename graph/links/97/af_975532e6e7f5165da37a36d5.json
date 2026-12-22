@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/average-case-running-time/expected-time-uniform-permutation-eq-of.md"}], "id": "af_975532e6e7f5165da37a36d5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.expectedTime_uniformPermutation_eq_of_time_eq"}}]}

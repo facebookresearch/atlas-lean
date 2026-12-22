@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/critical-infusion-rate-in-saturable-elimination/le-add-sqrt-critical.md"}], "id": "af_88ef2a79f332c8e0691be148", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.SaturableEliminationBoundary.le_add_sqrt_critical"}}]}
