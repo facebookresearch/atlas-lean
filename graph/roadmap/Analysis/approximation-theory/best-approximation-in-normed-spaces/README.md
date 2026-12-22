@@ -6,6 +6,7 @@
 - [Nearest-identity unitary completions of a contraction](nearest-identity-unitary-completions-of-a-contraction.md)
 - [Uniqueness of best approximation in strictly convex spaces](eq-of-is-best-approximation-of-strict-co.md)
 - [Best square-zero approximation to a self-adjoint operator](best-square-zero-approximation-to-a-self-adjoint-operator.md)
+- [Best continuous approximation to an eigenspace projection](best-continuous-approximation-to-an-eigenprojection.md)
 - [Unique best approximation in finite-dimensional subspaces](exists-unique-best-approximation-of-fini.md)
 - [Distance to a cyclic spectral subspace from scalar measures](distance-to-a-cyclic-subspace-from-spectral-measures.md)
 - [Best approximation by finitely many spectral cyclic subspaces](best-approximation-by-finitely-many-cyclic-subspaces.md)
