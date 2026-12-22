@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/modulus-amplification-of-formula-model-counts/shift-machine.md"}], "id": "af_8166ea460f52e1ef086e6c62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ParityModulusAmplification.Runtime.shiftMachine"}}]}

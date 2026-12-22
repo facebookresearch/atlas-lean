@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/optimality/rrt-star-best-cost.md"}], "id": "af_ba9e4b7a932b69e2ae8b4992", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.SamplingPlanners.rrtStarBestCost"}}]}

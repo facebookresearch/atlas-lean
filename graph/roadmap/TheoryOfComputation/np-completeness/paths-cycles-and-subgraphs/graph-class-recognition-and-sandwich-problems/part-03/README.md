@@ -1,4 +1,4 @@
-# INTERSECTION GRAPH FOR SEGMENTS ON A GRID belongs to NP to SAT reduces to CLIQUE GRAPH (clique graph recognition)
+# INTERSECTION GRAPH FOR SEGMENTS ON A GRID belongs to NP to SAT reduces to UNIT 2-INTERVAL GRAPH RECOGNITION
 
 - [INTERSECTION GRAPH FOR SEGMENTS ON A GRID belongs to NP](intersection-graph-for-segments-on-agrid-4-2.md)
 - [SAT reduces to INTERSECTION GRAPH FOR SEGMENTS ON A GRID](sat-dec-poly-many-one-red-intersection-g-2.md)
@@ -10,3 +10,9 @@
 - [SAT reduces to k-DIR GRAPH RECOGNITION for every fixed `k ≥ 2`](sat-dec-poly-many-one-red-k-dir-graph-re.md)
 - [CLIQUE GRAPH (clique graph recognition) belongs to NP](clique-graph-recognition-mem-np.md)
 - [SAT reduces to CLIQUE GRAPH (clique graph recognition)](sat-dec-poly-many-one-red-clique-graph-r.md)
+- [TOLERANCE GRAPH RECOGNITION belongs to NP](tolerance-graph-recognition-mem-np.md)
+- [SAT reduces to TOLERANCE GRAPH RECOGNITION](sat-dec-poly-many-one-red-tolerance-grap.md)
+- [RECOGNITION OF TRIANGLE GRAPHS (PI* GRAPHS) belongs to NP](triangle-graph-recognition-mem-np.md)
+- [SAT reduces to RECOGNITION OF TRIANGLE GRAPHS (PI* GRAPHS)](sat-dec-poly-many-one-red-triangle-graph.md)
+- [UNIT 2-INTERVAL GRAPH RECOGNITION belongs to NP](unit-two-interval-graph-recognition-mem.md)
+- [SAT reduces to UNIT 2-INTERVAL GRAPH RECOGNITION](sat-dec-poly-many-one-red-unit-two-inter.md)

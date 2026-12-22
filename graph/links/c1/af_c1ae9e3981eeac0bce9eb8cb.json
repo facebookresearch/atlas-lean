@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/ancestral-lineage-counting-and-tavar-s-formula/wf-lineage-matrix.md"}], "id": "af_c1ae9e3981eeac0bce9eb8cb", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.KingmanBlockCounting.wfLineageMatrix"}}]}

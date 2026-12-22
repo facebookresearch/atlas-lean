@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/subcomplex-functor/subcomplex-functor-forget.md"}], "id": "af_5a60fb57de0db4611efcc16e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.subcomplexFunctor_forget"}}]}

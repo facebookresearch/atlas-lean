@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/quasigeostrophic-energy-and-enstrophy/enstrophy.md"}], "id": "af_2fb864f027c1b252a04e315d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.QGChannel.enstrophy"}}]}

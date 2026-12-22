@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/matching-polytope/mem-cut-one-iff.md"}], "id": "af_7ee8fd2b1accfad1eafd91bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.TriangleExpansion.mem_cutOne_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/min-features/min-features-mem-np.md"}], "id": "af_f3a7eca065695c00dca5d445", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MinFeatures.minFeatures_mem_NP"}}]}

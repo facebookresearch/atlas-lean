@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/of-matrix-symm-is-idempotent.md"}], "id": "af_4c7fe7dbf5ab42b8879e76ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.ofMatrix_symm_isIdempotent"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/estimate.md"}], "id": "af_ad9ea8e7fd19139b37a77b36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SeededFiniteStateNoiselessGaussianLearner.estimate"}}]}

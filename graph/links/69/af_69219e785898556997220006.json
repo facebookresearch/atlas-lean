@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/minimum-uncovering-branching/is-frequency-tensor-tensor.md"}], "id": "af_69219e785898556997220006", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PerfectPhylogenyMixtureDeconvolution.isFrequencyTensor_tensor"}}]}

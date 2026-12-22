@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/monotone-on-sum-binomial-mul.md"}], "id": "af_70d00380795a4e15eccd7d67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.monotoneOn_sum_binomial_mul"}}]}

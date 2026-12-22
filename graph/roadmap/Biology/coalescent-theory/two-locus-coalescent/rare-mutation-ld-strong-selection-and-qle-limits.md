@@ -26,9 +26,9 @@ The first two moments agree with the clonal-recombinant regime $f_0^{-1}\ll NR\l
 
 ## Proof depends on
 
-- [Mean of the gamma law](../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/integral-id-gamma-measure.md)
-- [Variance of the gamma law](../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/variance-id-gamma-measure.md)
-- [Gamma integrals](../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/integral-pow-mul-exp-neg-mul-gamma-measu.md)
+- [Mean of the gamma law](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/integral-id-gamma-measure.md)
+- [Variance of the gamma law](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/variance-id-gamma-measure.md)
+- [Gamma integrals](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/integral-pow-mul-exp-neg-mul-gamma-measu.md)
 
 ## Related topics
 

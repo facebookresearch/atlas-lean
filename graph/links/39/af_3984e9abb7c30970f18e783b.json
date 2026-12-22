@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/has-sum-mul-neg-binomial-pmf.md"}], "id": "af_3984e9abb7c30970f18e783b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hasSum_mul_negBinomialPMF"}}]}
