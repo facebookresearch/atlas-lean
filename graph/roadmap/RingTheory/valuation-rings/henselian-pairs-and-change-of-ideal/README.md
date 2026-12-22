@@ -9,7 +9,9 @@ The ideal in a Henselian pair need not be maximal. The distinction matters alrea
 
 ## Changing the ideal or the ring
 
-- [The Henselian pair condition depends only on the radical of the ideal](changing-the-radical.md)
+- [The common zero locus after extension to an integral algebra](common-zero-locus-after-extension.md)
+- [Reduction of idempotents over the same closed set](idempotent-tests-on-the-same-closed-set.md)
+- [The Henselian pair condition depends only on the radical of the ideal](radical-invariance-of-henselian-pairs.md)
 - [A Henselian pair ascends along an integral ring map](integral-extension.md)
 - [Testing Henselianity in two stages for nested ideals](nested-ideals.md)
 - [Adding two ideals at which a ring is Henselian](sum-of-henselian-ideals.md)
