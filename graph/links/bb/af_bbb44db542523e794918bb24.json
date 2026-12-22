@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/multi-tape-turing-machines/run-from-add.md"}], "id": "af_bbb44db542523e794918bb24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Turing.MultiTapeTM.runFrom_add"}}]}

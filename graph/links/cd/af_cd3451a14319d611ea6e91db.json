@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/primal-dual-gvdistance/dual-equiv-apply.md"}], "id": "af_cd3451a14319d611ea6e91db", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PrimalDualGVDistance.dualEquiv_apply"}}]}

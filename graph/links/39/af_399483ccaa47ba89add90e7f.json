@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/structured-population-models-and-demography/life-tables/survivorship.md"}], "id": "af_399483ccaa47ba89add90e7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.HamiltonFecunditySensitivity.survivorship"}}]}

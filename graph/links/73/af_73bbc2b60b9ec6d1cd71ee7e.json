@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/dilate-curve-strict-monopoly.md"}], "id": "af_73bbc2b60b9ec6d1cd71ee7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.dilateCurve_strict_monopoly"}}]}

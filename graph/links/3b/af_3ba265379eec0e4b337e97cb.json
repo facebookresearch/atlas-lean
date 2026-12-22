@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/alternating-automata/of-nfa-start-mem-final.md"}], "id": "af_3ba265379eec0e4b337e97cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.AlternatingFinite.ofNFA_start_mem_final"}}]}

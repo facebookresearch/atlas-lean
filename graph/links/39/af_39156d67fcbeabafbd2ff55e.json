@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/curve-similarity/at-cell.md"}], "id": "af_39156d67fcbeabafbd2ff55e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.DiscreteFrechetDP.atCell"}}]}

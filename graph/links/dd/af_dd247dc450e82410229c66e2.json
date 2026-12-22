@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/ideal-airfoil-models/surface-force-eq.md"}], "id": "af_dd247dc450e82410229c66e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.IdealAirfoilModels.CylinderPressure.surfaceForce_eq"}}]}

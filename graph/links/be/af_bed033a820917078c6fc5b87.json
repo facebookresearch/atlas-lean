@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/synthetic-differential-geometry/kock-lawvere-axiom/the-kock-lawvere-axiom/has-unique-affine-expansion.md"}], "id": "af_bed033a820917078c6fc5b87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.HasUniqueAffineExpansion"}}]}

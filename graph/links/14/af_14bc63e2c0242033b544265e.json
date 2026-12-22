@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/cokernels-of-image-and-coimage-factorizations/image-cokernel-square.md"}], "id": "af_14bc63e2c0242033b544265e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.imageCokernelSquare"}}]}

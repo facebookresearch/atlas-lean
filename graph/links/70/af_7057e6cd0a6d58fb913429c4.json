@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/rocket-and-electric-propulsion/beam-mass-flow-of-current.md"}], "id": "af_7057e6cd0a6d58fb913429c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.ElectricPropulsion.beamMassFlow_of_current"}}]}

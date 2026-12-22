@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/products-of-semimodules/statement.md"}], "id": "af_d2a23e2ed1cd4186954c6745", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Pi.module", "module": "Mathlib.Algebra.Module.Pi"}}]}

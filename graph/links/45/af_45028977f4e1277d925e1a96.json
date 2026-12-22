@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/zhang-zagier-height/zhang-zagier-sublevel-set-eq-empty-of-ne.md"}], "id": "af_45028977f4e1277d925e1a96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.Height.zhangZagierSublevelSet_eq_empty_of_neg"}}]}

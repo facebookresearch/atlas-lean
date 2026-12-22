@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/pmatrix/add-smul-one-is-pmatrix.md"}], "id": "af_0edcb5bc937edd354d3435c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsP0Matrix.add_smul_one_isPMatrix"}}]}

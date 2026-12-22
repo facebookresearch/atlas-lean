@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/diagnostic-plots-and-inhibition/is-pure-noncompetitive.md"}], "id": "af_75f95a3094d9b8cac946ad45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.LinearMixedInhibitionWanted.IsPureNoncompetitive"}}]}

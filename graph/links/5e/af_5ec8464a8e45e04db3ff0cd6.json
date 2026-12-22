@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/fibre.md"}], "id": "af_5ec8464a8e45e04db3ff0cd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AbelianSchemes.AbelianScheme.fibre"}}]}

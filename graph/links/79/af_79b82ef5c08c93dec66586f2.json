@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/primal-dual-gvdistance/exists-code.md"}], "id": "af_79b82ef5c08c93dec66586f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PrimalDualGVDistance.exists_code"}}]}

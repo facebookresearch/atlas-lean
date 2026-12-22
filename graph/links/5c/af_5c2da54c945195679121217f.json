@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/semantic-security-and-indistinguishability/semantically-secure.md"}], "id": "af_5c2da54c945195679121217f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.SemanticSecurity.SemanticallySecure"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/products-coproducts-and-cofans/finite-coproduct-coordinates/successor.md"}], "id": "af_ca769c50d4ab90a2059b462b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.FiniteCoproductCoordinates.successor"}}]}

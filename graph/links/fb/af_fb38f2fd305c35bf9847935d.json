@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-of-equilibria/is-lyapunov-stable.md"}], "id": "af_fb38f2fd305c35bf9847935d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.EquilibriumStability.IsLyapunovStable"}}]}

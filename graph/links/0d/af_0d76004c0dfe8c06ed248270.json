@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/segment-tree/to-list-update-of-lt.md"}], "id": "af_0d76004c0dfe8c06ed248270", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SegmentTree.toList_update_of_lt"}}]}

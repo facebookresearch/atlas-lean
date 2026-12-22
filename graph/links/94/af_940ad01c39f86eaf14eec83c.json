@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-pure-nash-2-2.md"}], "id": "af_940ad01c39f86eaf14eec83c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.IsStrongNashEquilibrium.isPureNash"}}]}

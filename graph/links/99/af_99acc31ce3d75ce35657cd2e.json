@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reduced-free/linear-map-ext.md"}], "id": "af_99acc31ce3d75ce35657cd2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.ReducedFreeModule.linearMap_ext"}}]}
