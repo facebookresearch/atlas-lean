@@ -14,7 +14,7 @@ There are only finitely many open gaps between the spectral bands of $L$. Here a
 ## Proof depends on
 
 - [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): once the continuous ordered cell eigenvalues are available on the compact quasimomentum torus, each attains its band edges.
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): along a path joining two extremizing quasimomenta every intermediate band energy is attained. This yields intervals, not their high-energy coverage.
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): along a path joining two extremizing quasimomenta every intermediate band energy is attained. This yields intervals, not their high-energy coverage.
 
 ## Expansion
 
