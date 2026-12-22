@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/reversible-michaelis-menten-kinetics/eq-of-initial.md"}], "id": "af_836c91fd69d5a2d844bd13e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ReversibleMichaelisMenten.IsSolution.eq_of_initial"}}]}

@@ -19,7 +19,7 @@ where the mean $\mathbb{E}\,\mathrm{CD}(T,A,B)$ is the [expected community dista
 
 - [Community distance](community-distance.md), for the sampled sum of path costs.
 - [Expected community distance](expected-community-distance-of-two-random-tip-samples.md), for the squared mean subtracted from the second moment.
-- [Marked items in a uniform random sample](../../../../Probability/distributions/discrete/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md), for the probabilities $a/s$ and $a(a-1)/(s(s-1))$ that a uniform $a$-element sample contains one given tip or two given tips.
+- [Marked items in a uniform random sample](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md), for the probabilities $a/s$ and $a(a-1)/(s(s-1))$ that a uniform $a$-element sample contains one given tip or two given tips.
 
 ## Expansion
 

@@ -14,7 +14,7 @@ The stability of the fast pulse for all sufficiently small $\epsilon > 0$ (Jones
 
 ## Proof depends on
 
-- [Argument principle on a piecewise-smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle on a piecewise-smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/coal-counts.md"}], "id": "af_679f2be1ccc8fb6908672c05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.CompactCoalescentHistories.coalCounts"}}]}

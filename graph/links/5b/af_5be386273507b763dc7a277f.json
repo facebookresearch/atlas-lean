@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/hoare-style-program-logics-and-verification-conditions/safe-backward-rules-for-heap-imp/free-iff.md"}], "id": "af_5be386273507b763dc7a277f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.safePre.free_iff"}}]}

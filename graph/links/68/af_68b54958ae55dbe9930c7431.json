@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/reference-transcript-abundance/optimal-on-fiber.md"}], "id": "af_68b54958ae55dbe9930c7431", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Transcriptomics.ReferenceAbundanceFiber.optimal_on_fiber"}}]}

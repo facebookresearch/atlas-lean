@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/super-delta-pairwise-and-oracle-statistics/fold-trim-mean.md"}], "id": "af_253117b70b7874da0c818940", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.SuperDeltaTStat.foldTrimMean"}}]}

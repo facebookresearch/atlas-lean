@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/method-of-types/exists-seq-type-eq.md"}], "id": "af_72a1361a28f6c79e295b528a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.MethodOfTypes.exists_seqType_eq"}}]}

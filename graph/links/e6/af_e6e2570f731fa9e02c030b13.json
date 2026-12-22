@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/inverse-homomorphic-images-of-context-free-langu/preimage-word-morphism.md"}], "id": "af_e6e2570f731fa9e02c030b13", "object": [{"location": {"declaration": "Cslib.Language.IsContextFree.preimage_wordMorphism"}}]}

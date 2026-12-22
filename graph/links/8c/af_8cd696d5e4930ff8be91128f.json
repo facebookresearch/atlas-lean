@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/roots-of-unity-scheme-lift.md"}], "id": "af_8cd696d5e4930ff8be91128f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RootsOfUnityScheme.rootsOfUnitySchemeLift"}}]}

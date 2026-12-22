@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/to-finsupp-add-equiv.md"}], "id": "af_46db6d00e65ca8330d1b2ebd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.StandardPre.toFinsuppAddEquiv"}}]}

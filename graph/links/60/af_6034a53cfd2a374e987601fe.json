@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/tensor-quillen-adjunctions-from-pushout-products/is-fibrant-ihom-obj.md"}], "id": "af_6034a53cfd2a374e987601fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.MonoidalPushoutProductAxiom.isFibrant_ihom_obj"}}]}

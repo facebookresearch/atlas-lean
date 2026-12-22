@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/backbones-of-random-currents/bbe-backbone-path.md"}], "id": "af_78dff4e23d472b31bea29fc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Ising.bbe_backbone_path"}}]}

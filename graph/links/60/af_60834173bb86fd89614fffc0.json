@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lp-spaces/criteria-for-lp-membership/truncated-integrals/lintegral-eq-i-sup-lintegral-icc-inter.md"}], "id": "af_60834173bb86fd89614fffc0", "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.Function.MemLpTruncation.lintegral_eq_iSup_lintegral_Icc_inter"}}]}

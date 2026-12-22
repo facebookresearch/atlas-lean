@@ -22,4 +22,4 @@ The proof has two independent parts: [MAXIMUM COMPATIBLE CHARACTER SET for binar
 - [MAXIMUM COMPATIBLE CHARACTER SET for binary characters belongs to NP](maximum-compatible-binary-characters-mem.md)
 - [SAT reduces to MAXIMUM COMPATIBLE CHARACTER SET for binary characters](sat-dec-poly-many-one-red-maximum-compat.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)

@@ -10,6 +10,7 @@ $\lambda x{:}\mathrm{Int}.\, 0$ from $\mathrm{Int} \to \mathrm{Int}$ to $? \to \
 
 ## Depends on
 
+- [The cast calculus and cast insertion](cast-calculus-and-cast-insertion.md)
 - [Precision of gradual types and terms](precision-of-gradual-types-and-terms.md)
 
 ## Proof depends on

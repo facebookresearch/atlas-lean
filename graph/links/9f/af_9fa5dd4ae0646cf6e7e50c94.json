@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/walks-and-distances/weighted-distance/weighted-dist-delete-edges-eq-i-inf.md"}], "id": "af_9fa5dd4ae0646cf6e7e50c94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.weightedDist_deleteEdges_eq_iInf"}}]}

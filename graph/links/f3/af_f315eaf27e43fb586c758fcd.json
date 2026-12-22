@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/concurrency-logics/noninterfering-iff.md"}], "id": "af_f315eaf27e43fb586c758fcd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.OwickiGries.AnnCmd.noninterfering_iff"}}]}

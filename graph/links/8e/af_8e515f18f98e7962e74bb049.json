@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/mem-forest-roots-or-exists-unique-parent.md"}], "id": "af_8e515f18f98e7962e74bb049", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.mem_forestRoots_or_existsUnique_parent"}}]}

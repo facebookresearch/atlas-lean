@@ -16,7 +16,7 @@ the tariff being $\tau = p(m; s) - P^*(m)$. Suppose (labelled hypotheses) that $
 ## Proof depends on
 
 - [Efficient and noncooperative policies with externalities and terms of trade](efficient-and-noncooperative-trade-policies.md)
-- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 
 ## Sources
 

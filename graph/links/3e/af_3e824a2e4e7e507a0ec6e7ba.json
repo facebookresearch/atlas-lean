@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/method-of-manufactured-solutions/manufactured-central-second-diff.md"}], "id": "af_3e824a2e4e7e507a0ec6e7ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.manufactured_central_second_diff"}}]}

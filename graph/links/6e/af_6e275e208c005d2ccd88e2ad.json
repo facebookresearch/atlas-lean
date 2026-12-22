@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/approximation-hardness-of-classical-problems/small-partition-gadgets-exist.md"}], "id": "af_6e275e208c005d2ccd88e2ad", "object": [{"location": {"declaration": "Cslib.SetCoverSmallPartitionGadgetWanted.small_partition_gadget_exists"}}]}
