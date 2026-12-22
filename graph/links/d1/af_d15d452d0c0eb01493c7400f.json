@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/dcj-indel-distance-of-natural-genomes/is-dcjindel-step.md"}], "id": "af_d15d452d0c0eb01493c7400f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ComputationalBiology.DCJIndelDistanceWanted.IsDCJIndelStep"}}]}

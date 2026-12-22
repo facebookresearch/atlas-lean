@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/join-list-catenable-heap/time-union.md"}], "id": "af_538ca652e513aac99ff96497", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CatenableHeap.time_union"}}]}

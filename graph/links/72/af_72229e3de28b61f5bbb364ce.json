@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/to-finset-of-split.md"}], "id": "af_72229e3de28b61f5bbb364ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Approximation.KnapsackGreedyAuction.toFinset_of_split"}}]}

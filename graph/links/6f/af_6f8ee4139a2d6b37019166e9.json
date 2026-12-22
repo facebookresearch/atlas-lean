@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/polynomials-over-finite-fields/permutation-polynomials/is-permutation-polynomial-x-pow-iff-copr.md"}], "id": "af_6f8ee4139a2d6b37019166e9", "object": [{"location": {"declaration": "MetaMathlibExt.isPermutationPolynomial_X_pow_iff_coprime"}}]}

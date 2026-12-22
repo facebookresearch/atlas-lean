@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/strain-gauge-calibration-and-its-covariance/gauge-strain-vec-eq-affine.md"}], "id": "af_46a37b5e21d9db46d516e802", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Statistics.CalibrationPorts.gaugeStrainVec_eq_affine"}}]}

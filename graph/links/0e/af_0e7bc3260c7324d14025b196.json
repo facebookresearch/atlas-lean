@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/failure-probability-given-a-sensor-reading/mem-system-failure-event-iff.md"}], "id": "af_0e7bc3260c7324d14025b196", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Reliability.mem_systemFailureEvent_iff"}}]}

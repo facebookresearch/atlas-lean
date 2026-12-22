@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/correlated-equilibria/is-coarse-correlated-eq.md"}], "id": "af_d902ef946469df23a99228aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CorrelatedEquilibrium.IsCorrelatedEq.isCoarseCorrelatedEq"}}]}

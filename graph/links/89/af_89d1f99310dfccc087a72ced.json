@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/propositional-dynamic-logic/partial-correctness-and-loop-invariants-for-pdl/choice-iff.md"}], "id": "af_89d1f99310dfccc087a72ced", "object": [{"location": {"declaration": "Cslib.PDL.Hoare.choice_iff"}}]}

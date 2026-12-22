@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/bipartite-decompositions-of-random-graphs/bipartition-number.md"}], "id": "af_b0a2adc22bce51cc6f6cd12f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.RandomGraphBipartitionNumberErdosProblem807Wanted.bipartitionNumber"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/goldwasser-micali-encryption/quadratic-residuosity-and-modulus-generation/pseudosquares.md"}], "id": "af_692f6fdf4a9203b8ccdeafe3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.CompositeJacobi.pseudosquares"}}]}

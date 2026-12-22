@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/linear-extensions-of-posets/strict-surjections-card-eq-linear-extens.md"}], "id": "af_0b1cb6f0bc2146aa6f8c36e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FinPoset.strictSurjections_card_eq_linearExtensions"}}]}

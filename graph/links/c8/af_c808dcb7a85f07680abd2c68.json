@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/metric-distortion-bounds/three-le-distortion.md"}], "id": "af_c808dcb7a85f07680abd2c68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.MetricDistortionBounds.three_le_distortion"}}]}

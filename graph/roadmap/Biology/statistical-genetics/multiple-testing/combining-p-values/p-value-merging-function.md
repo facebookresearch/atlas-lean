@@ -5,7 +5,7 @@ Let $K \in \mathbb{N}$. A function $F : [0, 1]^K \to \mathbb{R}$, with the coord
 - $F$ is increasing: $F(p) \le F(q)$ whenever $p_k \le q_k$ for every $k$;
 - $F$ is measurable;
 - $F(p) \ge 0$ for every $p$, so that $F$ maps $[0, 1]^K$ to $[0, \infty)$;
-- for every probability space $(\Omega, \mathbb{P})$ and all random variables $U_1, \dots, U_K : \Omega \to [0, 1]$, each uniformly distributed on $[0, 1]$ and with arbitrary dependence, $F(U_1, \dots, U_K)$ is a [p-variable](../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md): $\mathbb{P}(F(U_1, \dots, U_K) \le t) \le t$ for every $t \in [0, 1]$.
+- for every probability space $(\Omega, \mathbb{P})$ and all random variables $U_1, \dots, U_K : \Omega \to [0, 1]$, each uniformly distributed on $[0, 1]$ and with arbitrary dependence, $F(U_1, \dots, U_K)$ is a [p-variable](../../../../Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md): $\mathbb{P}(F(U_1, \dots, U_K) \le t) \le t$ for every $t \in [0, 1]$.
 
 ## Remarks
 

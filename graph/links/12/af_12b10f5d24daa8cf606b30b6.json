@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/the-capped-lexicographic-maximizer-of-the-case-i/is-lex-max.md"}], "id": "af_12b10f5d24daa8cf606b30b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQCompact.IsLexMax"}}]}

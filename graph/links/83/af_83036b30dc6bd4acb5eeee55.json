@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/transcendence-irrationality/logb-nat-mem-rat-iff-common-pow.md"}], "id": "af_83036b30dc6bd4acb5eeee55", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Real.logb_nat_mem_rat_iff_common_pow"}}]}

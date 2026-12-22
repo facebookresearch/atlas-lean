@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/mutation-noise-law.md"}], "id": "af_6e9b48ffa75b421e0836a345", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.GrowingPopulationSFS.mutationNoiseLaw"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/matrix-concentration-inequalities/matrix-chernoff.md"}], "id": "af_e6e7dfd321bd65f242b301cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MatrixConcentrationWanted.matrix_chernoff"}}]}
