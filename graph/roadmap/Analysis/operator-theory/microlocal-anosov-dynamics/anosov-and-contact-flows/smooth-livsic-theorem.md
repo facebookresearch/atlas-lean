@@ -24,10 +24,14 @@ A complete expansion of the smooth Livšic regularity proof should break down in
 
 - [Anosov flow and hyperbolic cotangent splitting](anosov-flow-and-hyperbolic-splitting.md)
 - [Livšic cohomological theorem for Hölder observables](holder-livsic-cohomological-theorem.md)
+- [Map of class C^n between charted spaces](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-maps-between-manifolds/smooth-map-between-manifolds/map-of-class-cn.md), for the smoothness of the observable $f$ and the solution $u$.
 
 ## Proof depends on
 
 - [Livšic cohomological theorem for Hölder observables](holder-livsic-cohomological-theorem.md)
+- [Smoothness and differentiability of every finite order](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-maps-between-manifolds/smooth-map-between-manifolds/smoothness-at-every-finite-order.md), for the last step of the bootstrap, from all finite orders on $M$ to $C^\infty$.
+- [Zero derivative within a closed interval gives a constant function](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md), for constancy of the difference of two solutions along each orbit segment.
+- [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md), for uniqueness up to an additive constant on the whole manifold from a dense orbit.
 
 ## Sources
 
