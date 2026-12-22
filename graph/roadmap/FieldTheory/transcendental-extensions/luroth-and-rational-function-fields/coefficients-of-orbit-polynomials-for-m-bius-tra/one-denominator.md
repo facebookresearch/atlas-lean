@@ -20,7 +20,7 @@ Thus each displayed fraction is already in lowest terms. The numerator degree co
 
 ## Proof depends on
 
-- [Artin's degree formula for a fixed field](../../../galois-theory/galois-correspondence-and-fixed-fields/artin-fixed-field-degree.md), applied to the action on $F(x)$.
+- [Artin's degree formula for a fixed field](../../../galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/artin-fixed-field-degree.md), applied to the action on $F(x)$.
 - [The extension degree given by a reduced rational function](../extension-degree.md)
 - [Tower law for degrees of field extensions](../../../../LinearAlgebra/bases-and-dimension/tower-law.md)
 - [Rational function fields](../../exists-alg-equiv-apply-x-eq-moebius.md)

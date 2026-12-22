@@ -17,7 +17,7 @@ For a nonconstant $\alpha_r$ the scalar $\lambda_r$ is nonzero; a constant coeff
 
 - [One split denominator for the nonconstant orbit coefficients](one-denominator.md)
 - [The extension degree given by a reduced rational function](../extension-degree.md), to test the degree of an invariant difference.
-- [Artin's degree formula for a fixed field](../../../galois-theory/galois-correspondence-and-fixed-fields/artin-fixed-field-degree.md)
+- [Artin's degree formula for a fixed field](../../../galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/artin-fixed-field-degree.md)
 - [Tower law for degrees of field extensions](../../../../LinearAlgebra/bases-and-dimension/tower-law.md)
 - [Nonconstant rational functions are transcendental over the constants](../nonconstant-transcendental.md), since $x$ cannot satisfy an orbit polynomial all of whose coefficients are constant.
 - [The coefficients of the polynomial of translates are invariant](../../../../RingTheory/invariant-theory/invariants-of-finite-groups/fixed-coefficients.md)
