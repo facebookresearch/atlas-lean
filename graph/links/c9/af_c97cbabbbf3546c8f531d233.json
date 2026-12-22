@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/splay-tree/ordered-splay-max.md"}], "id": "af_c97cbabbbf3546c8f531d233", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SplayTree.ordered_splayMax"}}]}

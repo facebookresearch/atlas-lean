@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/encrypt-then-mac/ctxt-advantage-le.md"}], "id": "af_448574a89af4d7cf3b7aba62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.EncryptThenMac.ctxtAdvantage_le"}}]}

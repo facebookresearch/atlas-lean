@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/exothermic-stirred-tank-reactor/da.md"}], "id": "af_aecdcba4c1c2aac01843698d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.AdiabaticReactorNondim.Parameters.Da"}}]}

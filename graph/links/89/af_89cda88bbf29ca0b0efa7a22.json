@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/floyd-warshall-algorithm/is-negative-cycle-triangle-iff.md"}], "id": "af_89cda88bbf29ca0b0efa7a22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloydWarshall.isNegativeCycle_triangle_iff"}}]}

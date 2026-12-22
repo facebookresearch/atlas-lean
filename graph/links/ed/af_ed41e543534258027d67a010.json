@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/alon-boppana-bound-for-regular-normal-digraphs/exists-card-le-of-is-rnormal.md"}], "id": "af_ed41e543534258027d67a010", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.exists_card_le_of_isRNormal"}}]}

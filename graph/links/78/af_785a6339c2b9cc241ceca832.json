@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/implements-both-cooperated.md"}], "id": "af_785a6339c2b9cc241ceca832", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GrimTriggerMonitoring.implements_bothCooperated"}}]}

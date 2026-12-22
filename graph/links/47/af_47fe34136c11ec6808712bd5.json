@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/realize-to-formula.md"}], "id": "af_47fe34136c11ec6808712bd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.ScalarPresburger.Matrix.realize_toFormula"}}]}

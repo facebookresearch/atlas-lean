@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/low-rank-matrix-recovery/eq-of-is-restricted-isometry-two-mul.md"}], "id": "af_9092b3ac8e72ee4ca3a2d025", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.LowRankRecovery.eq_of_isRestrictedIsometry_two_mul"}}]}

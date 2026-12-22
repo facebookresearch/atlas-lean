@@ -11,7 +11,7 @@ ideal $\mathfrak{p}$ of $\mathcal{O}_K$, the multiplicity $\beta_{\mathfrak{p}}(
 \mathcal{F}, P)$ of the [base-point multiplicities](base-point-multiplicities.md), the length at
 $\mathfrak{p}$ of $P^* \mathcal{B}_{\mathcal{F}}$, coincides with the length at $\mathfrak{p}$ of
 $\widetilde{P}^* E$, and the hermitian line bundle $\widetilde{P}^*(\mathcal{O}(E), \lVert \cdot
-\rVert)$ on $S$ has [arithmetic degree](../../../arakelov-geometry/arithmetic-intersection-numbers.md)
+\rVert)$ on $S$ has [arithmetic degree](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md)
 
 $$\widehat{\deg} \, \widetilde{P}^* (\mathcal{O}(E), \lVert \cdot \rVert) = \sum_{\mathfrak{p}}
 \beta_{\mathfrak{p}}(\mathcal{L}, \mathcal{F}, P) \log N\mathfrak{p} + \sum_{\sigma \colon K \to
@@ -32,7 +32,7 @@ is defined by the arithmetic cycle $\bigl( \sum_{\mathfrak{p}} \beta_{\mathfrak{
   for $\widetilde{P}$
 - [Base-point multiplicities of a hermitian linear system](base-point-multiplicities.md), for
   $\beta_{\mathfrak{p}}$ and $\beta_\sigma$
-- [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-numbers.md),
+- [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md),
   for $\widehat{\deg}$
 
 ## Proof depends on

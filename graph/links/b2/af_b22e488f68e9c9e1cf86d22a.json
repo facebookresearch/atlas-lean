@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cooper-s-reduction-sat-to-positive-probability-i/coop-find-of-mem-snd-nodup.md"}], "id": "af_b22e488f68e9c9e1cf86d22a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Cooper.coop_find?_of_mem_snd_nodup"}}]}

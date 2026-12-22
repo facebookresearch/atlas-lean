@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/coherent-and-compact-retracts/cell-tree-weak-saturation/root-endpoint.md"}], "id": "af_90813f46546da570706266fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CellTreeWeakSaturation.root_endpoint"}}]}

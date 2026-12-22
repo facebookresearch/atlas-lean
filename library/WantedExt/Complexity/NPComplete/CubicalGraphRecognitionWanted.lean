@@ -1,0 +1,57 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# CUBICAL GRAPH RECOGNITION is NP-complete
+
+Source:
+F. Afrati, C. H. Papadimitriou and G. Papageorgiou, "The complexity of cubical graphs",
+Information and Control 66 (1985), 53-60, doi:10.1016/S0019-9958(85)80012-7.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.CubicalGraphRecognitionDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.CubicalGraphRecognition
+
+/-!
+# CUBICAL GRAPH RECOGNITION is NP-complete
+
+Following Afrati, Papadimitriou and Papageorgiou (1985), a graph is *cubical* if it is a
+subgraph of a hypercube. INSTANCE: a graph `G = (V, E)`. QUESTION: is `G` cubical, that is, is
+`G` a subgraph of the hypercube `Q_d` for some `d`?
+
+`Q_d` is the shared `SimpleGraph.hypercubeGraph d` (vertices `Fin d → Bool`, adjacent when they
+differ in exactly one coordinate). "Subgraph", not necessarily induced, is Mathlib's
+`SimpleGraph.IsContained` (`G ⊑ Q_d`): an injective map of the vertices that sends every edge
+of `G` to an edge of `Q_d`. The dimension `d` is existentially quantified and is not part of the
+instance.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
+-/
+
+/-- **SAT reduces to CUBICAL GRAPH RECOGNITION.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Afrati, Papadimitriou and Papageorgiou (1985). -/
+public theorem_wanted satDec_polyManyOneRed_cubicalGraphRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cubicalGraphRecognitionDec
+
+end MetaMathlibExt.Complexity.NPComplete.CubicalGraphRecognition

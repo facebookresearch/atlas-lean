@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/disjoint-set-data-structure/connected-components.md"}], "id": "af_b1a7d3e3a5cd669df0872f44", "object": [{"location": {"declaration": "Batteries.UnionFind.connectedComponents"}}]}

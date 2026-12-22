@@ -18,8 +18,8 @@ A measured factor changes where a matrix is read; a change of basis changes its 
 
 ## Proof depends on
 
-- [Sublinear endpoint growth](../kingman-s-subadditive-ergodic-theorem/tendsto-comp-div-at-top.md)
-- [Pointwise conditional-expectation limit](../birkhoff-ergodic-theorem/tendsto-birkhoff-average-cond-exp-ae.md)
+- [Sublinear endpoint growth](../ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/tendsto-comp-div-at-top.md)
+- [Pointwise conditional-expectation limit](../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-birkhoff-average-cond-exp-ae.md)
 
 ## Sources
 

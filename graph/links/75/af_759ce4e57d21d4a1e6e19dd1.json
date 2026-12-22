@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/anti-ramsey-numbers/anti-ramsey-cycle-linear.md"}], "id": "af_759ce4e57d21d4a1e6e19dd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.AntiRamseyCyclesErdosProblem1105Wanted.antiRamseyCycleLinear"}}]}

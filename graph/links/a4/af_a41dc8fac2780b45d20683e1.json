@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/maximal-segment-score-of-a-random-sequence/normal-tail-estimate.md"}], "id": "af_a41dc8fac2780b45d20683e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.LocalSimilarity.normalTailEstimate"}}]}

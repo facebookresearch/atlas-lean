@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/to-ws1-s-injective.md"}], "id": "af_7e385d954c9065f5bcf727cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.MonadicOrder.Formula.toWS1S_injective"}}]}

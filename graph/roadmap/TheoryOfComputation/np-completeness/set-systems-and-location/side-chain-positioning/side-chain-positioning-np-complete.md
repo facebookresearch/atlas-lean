@@ -18,7 +18,7 @@ The proof has two independent parts: [SIDE-CHAIN POSITIONING (PROTEIN DESIGN) be
 - [SIDE-CHAIN POSITIONING (PROTEIN DESIGN) belongs to NP](side-chain-positioning-mem-np.md)
 - [SAT reduces to SIDE-CHAIN POSITIONING (PROTEIN DESIGN)](sat-dec-poly-many-one-red-side-chain-pos.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

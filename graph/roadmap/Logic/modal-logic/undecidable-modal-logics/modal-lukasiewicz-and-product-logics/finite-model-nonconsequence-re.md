@@ -12,7 +12,7 @@ The page assumes that the algebras of $\mathbb{A}$ are $\mathrm{FL}_{ew}$-algebr
 
 ## Remarks
 
-The source states: "Lemma 4.3. Let $\mathbb{A}$ be a class of residuated lattices for which $\models_{\mathbb{A}}$ is decidable. Then the set $\{\langle \Gamma, \varphi \rangle \in \mathcal{P}_{\omega}(Fm) \times Fm \colon \Gamma \nvdash_{\omega K\mathbb{A}} \varphi\}$ is recursively enumerable." (p. 1593). The page adds the hypothesis that the algebras of $\mathbb{A}$ are $\mathrm{FL}_{ew}$-algebras, for which the source defines $\models_{\mathbb{A}}$ (p. 1581) and Kripke models (Definition 2.3, p. 1583).
+The source's Lemma 4.3 says that, for a class $\mathbb{A}$ of residuated lattices with $\models_{\mathbb{A}}$ decidable, the set $\{\langle \Gamma, \varphi \rangle \in \mathcal{P}_{\omega}(Fm) \times Fm \colon \Gamma \nvdash_{\omega K\mathbb{A}} \varphi\}$ is recursively enumerable (p. 1593). The page adds the hypothesis that the algebras of $\mathbb{A}$ are $\mathrm{FL}_{ew}$-algebras, for which the source defines $\models_{\mathbb{A}}$ (p. 1581) and Kripke models (Definition 2.3, p. 1583).
 
 ## Depends on
 

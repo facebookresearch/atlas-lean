@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/end-scalar-restriction/scalar-tower.md"}], "id": "af_dfdc3dd836d6e3c83d5973e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.EndScalarRestriction.scalarTower"}}]}

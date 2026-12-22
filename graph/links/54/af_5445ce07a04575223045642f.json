@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/markov-decision-processes-and-adversaries.md"}], "id": "af_5445ce07a04575223045642f", "object": [{"location": {"declaration": "Cslib.Probabilistic.MarkovDecisionProcessWanted.adversary_induced_chain_exists"}}]}

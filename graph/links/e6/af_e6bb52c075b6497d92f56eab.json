@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/binary-search-tree/num-nodes-insert-of-mem.md"}], "id": "af_e6bb52c075b6497d92f56eab", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinarySearchTree.numNodes_insert_of_mem"}}]}

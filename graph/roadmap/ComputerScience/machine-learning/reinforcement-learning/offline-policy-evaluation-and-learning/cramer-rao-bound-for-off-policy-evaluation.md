@@ -21,7 +21,7 @@ The bound is the constrained Cramér–Rao bound for the parameterization $\thet
 
 ## Proof depends on
 
-- [Cramér–Rao inequality for a real estimand of a vector parameter](../../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/cramer-rao-multiparameter.md)
+- [Cramér–Rao inequality for a real estimand of a vector parameter](../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/fisher-information-and-the-cram-r-rao-bound/cramer-rao-multiparameter.md)
 - [Unbiasedness and variance of the sequential doubly robust estimator](doubly-robust-estimator-is-unbiased.md)
 
 ## Expansion
