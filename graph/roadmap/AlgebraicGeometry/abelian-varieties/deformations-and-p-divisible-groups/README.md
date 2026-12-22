@@ -16,5 +16,7 @@ proper schemes algebraize uniquely.
 - [De Rham cohomology of abelian schemes](de-rham-cohomology-of-abelian-schemes.md)
 - [Grothendieck–Messing deformation theorem](grothendieck-messing-theorem.md)
 - [Crystalline nature of the de Rham cohomology of abelian schemes](crystalline-nature-of-the-de-rham-cohomology-of-abelian-schemes.md)
+- [Naturality of the Hodge comparison for abelian schemes](naturality-of-the-hodge-comparison.md)
+- [The filtered Dieudonné equivalence for abelian schemes](filtered-dieudonne-equivalence.md)
 - [Deformations of abelian schemes](deformations-of-abelian-schemes.md)
 - [Grothendieck's existence theorem](grothendieck-existence-theorem.md)
