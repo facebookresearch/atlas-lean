@@ -1,19 +1,17 @@
 # Partial derivatives are normalized Brzozowski derivatives
 
+Let $r$ and $s$ be regular expressions over an alphabet with decidable equality, and let $a$ and $b$ be letters of that alphabet. Write $0$ for the empty-language expression, $1$ for the empty-word expression, and $r+s$, $r\cdot s$ and $r^*$ for sum, concatenation and star. For a finite set $R$ of regular expressions, put $R\odot s=\{t\cdot s:t\in R\}$.
+
 Define $\mathrm{pset}$ from regular expressions to finite sets of regular expressions by $\mathrm{pset}\,0 = \emptyset$, $\mathrm{pset}\,1 = \{1\}$, $\mathrm{pset}\,b = \{b\}$,
-$\mathrm{pset}(r + s) = \mathrm{pset}\,r \cup \mathrm{pset}\,s$, $\mathrm{pset}(r \cdot s) = \mathrm{pset}\,r \odot s$ and $\mathrm{pset}(r^*) = \{r^*\}$. Then for every letter $a$ and regular expression $r$,
+$\mathrm{pset}(r + s) = \mathrm{pset}\,r \cup \mathrm{pset}\,s$, $\mathrm{pset}(r \cdot s) = \mathrm{pset}\,r \odot s$ and $\mathrm{pset}(r^*) = \{r^*\}$. Then
 
-$$\mathrm{pset}(\partial_a r) = \mathrm{pder}_a r:$$
+$$\mathrm{pset}(\partial_a r) = \mathrm{pder}_a r.$$
 
-the [partial derivative](antimirov-partial-derivatives.md) is the [Brzozowski derivative](brzozowski-derivatives.md) with its sums split into a set, also inside the left factor of a concatenation, and $0$ dropped (Nipkow and Traytel).
-Representing a finite set by an ordered sum, partial derivatives can therefore be simulated on plain regular expressions by a
-normalization that erases $0$s and distributes concatenation over sums on the left; this normalization and ACI equivalence are
-incomparable.
+Here $\partial_a r$ is the [Brzozowski derivative](brzozowski-derivatives.md) and $\mathrm{pder}_a r$ is the set of [Antimirov partial derivatives](antimirov-partial-derivatives.md), both by the letter $a$.
 
-## Depends on
+## Remarks
 
-- [Brzozowski derivatives of regular expressions](brzozowski-derivatives.md)
-- [Antimirov partial derivatives](antimirov-partial-derivatives.md)
+The source's claims beyond the statement above. In Section 4.2 (p. 9 of the authors' copy), Nipkow and Traytel represent a finite set of expressions by a sum in a fixed order. Using such sums, a normalization on expressions simulates partial derivatives. It removes zero terms and distributes concatenation over sums in the left factor. Equality of the resulting normal forms and [ACI equivalence](aciequiv.md) are incomparable: neither equivalence relation includes the other.
 
 ## Sources
 
