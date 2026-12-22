@@ -38,16 +38,15 @@ example : F 3 / (L 3 ^ 2 - 5) = 2 / 11 := by
 
 example : ∑' n : ℕ, L (2 * n + 3) / (L (2 * n + 3) ^ 2 + 5) = 1 / 3 := by
   have ho : Odd (1 : ℕ) := by decide
-  have h := (tsum_lucasPoly_odd_pow_odd_index (k := 1) (by norm_num : 0 < (1 : ℝ))
-    (by decide) 0).1 ho
+  have h := (tsum_lucasPoly_odd_pow_odd_index (k := 1) (by norm_num : 0 < (1 : ℝ)) 0).1 ho
   have hindex (n : ℕ) : 2 * (n + 1) + 1 = 2 * n + 3 := by omega
   norm_num [ho, Finset.sum_range_succ, Finset.sum_range_zero, hindex,
     generalizedFibonacciPolynomial_add_two, map_ofNat] at h ⊢
   exact h
 
 example : ∑' n : ℕ, F (2 * n + 3) / (L (2 * n + 3) ^ 2 - 5) = 1 / 4 := by
-  have h := (tsum_lucasPoly_odd_pow_odd_index (k := 2) (by norm_num : 0 < (1 : ℝ))
-    (by decide) 0).2 (by decide)
+  have h := (tsum_lucasPoly_odd_pow_odd_index (k := 2) (by norm_num : 0 < (1 : ℝ)) 0).2
+    (by decide)
   have he : ¬ Odd (2 : ℕ) := by decide
   have hindex (n : ℕ) : 2 * (n + 1) + 1 = 2 * n + 3 := by omega
   rw [show Finset.Icc 1 2 = ({1, 2} : Finset ℕ) by decide, Finset.sum_pair (by decide)] at h
@@ -58,8 +57,7 @@ example : ∑' n : ℕ, F (2 * n + 3) / (L (2 * n + 3) ^ 2 - 5) = 1 / 4 := by
 example : ∑' n : ℕ, (4 * L (6 * n + 9) + 3 * L (2 * n + 3)) / (L (2 * n + 3) ^ 2 + 5) ^ 3
     = 1 / 27 := by
   have ho : Odd (1 : ℕ) := by decide
-  have h := (tsum_lucasPoly_odd_pow_odd_index (k := 1) (by norm_num : 0 < (1 : ℝ))
-    (by decide) 1).1 ho
+  have h := (tsum_lucasPoly_odd_pow_odd_index (k := 1) (by norm_num : 0 < (1 : ℝ)) 1).1 ho
   have hindex (n : ℕ) : (2 * n + 3) * 3 = 6 * n + 9 := by omega
   have hindex' (n : ℕ) : 2 * (n + 1) + 1 = 2 * n + 3 := by omega
   have eL1 : aeval (1 : ℝ) (generalizedFibonacciPolynomial 2 X X 1 1) = 1 := by
@@ -74,8 +72,8 @@ example : ∑' n : ℕ, (4 * L (6 * n + 9) + 3 * L (2 * n + 3)) / (L (2 * n + 3)
 
 example : ∑' n : ℕ, (8 * F (6 * n + 9) - 3 * F (2 * n + 3)) / (L (2 * n + 3) ^ 2 - 5) ^ 3
     = 13 / 64 := by
-  have h := (tsum_lucasPoly_odd_pow_odd_index (k := 2) (by norm_num : 0 < (1 : ℝ))
-    (by decide) 1).2 (by decide)
+  have h := (tsum_lucasPoly_odd_pow_odd_index (k := 2) (by norm_num : 0 < (1 : ℝ)) 1).2
+    (by decide)
   have he : ¬ Odd (2 : ℕ) := by decide
   have hindex (n : ℕ) : (2 * n + 3) * 3 = 6 * n + 9 := by omega
   have hindex' (n : ℕ) : 2 * (n + 1) + 1 = 2 * n + 3 := by omega

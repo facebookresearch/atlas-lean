@@ -49,7 +49,7 @@ example :
       0 < probesMeasure success ∧
       (∫ ω, (firstFreeProbeIndex {0} ω : ℝ) ∂cond probesMeasure success) ≤ 2 := by
   have h := uniformProbes_failure_and_conditional_mean probesMeasure 2 2
-    (by decide) (by decide) {0} (1 / 2) (by norm_num) (by norm_num) (by norm_num)
+    (by decide) {0} (1 / 2) (by norm_num) (by norm_num)
     (fun i ω ↦ ω i) (fun i ↦ measurable_pi_apply i)
     (fun i ↦ (measurePreserving_eval
       (fun _ : Fin 2 ↦ Measure.uniformOfFinset (Finset.univ : Finset (Fin 2))) i).map_eq)
@@ -74,7 +74,7 @@ example :
       0 < probesMeasure success ∧
       (∫ ω, (firstFreeProbeIndex Finset.univ ω : ℝ) ∂cond probesMeasure success) = 1 := by
   have h := uniformProbes_failure_and_conditional_mean probesMeasure 2 2
-    (by decide) (by decide) Finset.univ 1 (by norm_num) (by norm_num) (by norm_num)
+    (by decide) Finset.univ 1 (by norm_num) (by norm_num)
     (fun i ω ↦ ω i) (fun i ↦ measurable_pi_apply i)
     (fun i ↦ (measurePreserving_eval
       (fun _ : Fin 2 ↦ Measure.uniformOfFinset (Finset.univ : Finset (Fin 2))) i).map_eq)

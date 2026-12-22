@@ -3,6 +3,9 @@
 Very-well-poised hypergeometric constructions of linear forms in odd zeta values (Ball–Rivoal), the degree-$5$ exponential obstruction for $\zeta(5)$, Rhin–Viola permutation groups and $p$-adic arithmetic cancellation factors $\Phi_n$, Zudilin's $\zeta(3)$-eliminating derivative forms, and the Fischler–Sprang–Zudilin shifted Hurwitz-zeta elimination method.
 
 These pages supply the definitions, arithmetic estimates, and analytic asymptotics consumed by the frontier theorems [Ball–Rivoal's dimension bound for odd zeta values](../ball-rivoal-dimension-bound.md), [Zudilin's four-value irrationality theorem](../zudilin-four-odd-values.md), and [Fischler–Sprang–Zudilin's irrationality-count bound](../fischler-sprang-zudilin-count.md).
+- [Saddle phase for Zudilin’s derivative forms](zudilin-saddle-phase.md)
+- [Floor minimum for Zudilin’s arithmetic cancellation](zudilin-cancellation-floor-minimum.md)
+- [First two cancellation levels for Zudilin’s four-value parameters](zudilin-first-cancellation-levels.md)
 
 ## Reading order
 

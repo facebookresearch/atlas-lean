@@ -41,12 +41,31 @@ open scoped Manifold ContDiff
 
 variable (k : Type) [NontriviallyNormedField k]
   (E : Type) [NormedAddCommGroup E] [NormedSpace k E]
-  (M : Type) [TopologicalSpace M] [ChartedSpace E M]
+
+section Forms
+
+variable (M : Type*) [TopologicalSpace M] [ChartedSpace E M]
 
 /-- An alternating `p`-covector at every point of an open set, with no
 regularity condition. -/
 abbrev RoughForm (U : Opens M) (p : ℕ) :=
   (x : U) → TangentSpace 𝓘(k, E) x.val [⋀^Fin p]→L[k] k
+
+section Pullback
+
+variable (F : Type) [NormedAddCommGroup F] [NormedSpace k F]
+  (N : Type*) [TopologicalSpace N] [ChartedSpace F N]
+
+/-- **Pointwise pullback of a global rough form.** At each point, precompose the target
+covector with the manifold derivative in every argument. This operation does not assert
+smoothness of the pullback.
+
+Source: introduced here. -/
+def pullback {p : ℕ} (f : M → N) (α : RoughForm k F N ⊤ p) : RoughForm k E M ⊤ p :=
+  fun x ↦ (α ⟨f x.val, trivial⟩).compContinuousLinearMap
+    (mfderiv 𝓘(k, E) 𝓘(k, F) f x.val)
+
+end Pullback
 
 /-- The part of the target of the chart at `a` lying over the open set `U`. -/
 def chartDomain (U : Opens M) (a : M) : Set E :=
@@ -123,6 +142,10 @@ def exteriorDerivative {U : Opens M} {p : ℕ} (α : RoughForm k E M U p) :
   (extDerivWithin (chartForm k E M α x.val) (chartDomain k E M U x.val)
     (extChartAt 𝓘(k, E) x.val x.val)).compContinuousLinearMap
       (mfderiv 𝓘(k, E) 𝓘(k, E) (extChartAt 𝓘(k, E) x.val) x.val)
+
+end Forms
+
+variable (M : Type) [TopologicalSpace M] [ChartedSpace E M]
 
 /-- For a smooth manifold $M$ modelled on a normed space $E$ over a nontrivially normed field
 $k$, an instance asserts the basic laws of the exterior derivative `exteriorDerivative`

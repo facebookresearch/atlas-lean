@@ -156,7 +156,7 @@ theorem historyLaw_filter_high_a :
     (game.historyLaw sigma_isSenderStrategy).filter ↑(infoSet (T := Fin 2) (0 : Fin 3))
         (game.exists_mem_support_historyLaw sigma_isSenderStrategy
           (by rw [cellReach_a]; norm_num)) (0, 0) = ENNReal.ofReal (3 / 5) := by
-  rw [historyLaw_filter_apply _ _ (by rw [cellReach_a]; norm_num), finitePosterior_a]
+  rw [historyLaw_filter_apply _ _ _, finitePosterior_a]
   norm_num
 
 /-- `PMF.filter` cannot condition on the impossible signal `z`: no history of its information set

@@ -445,8 +445,8 @@ theorem pwmPrimitive_ramp : pwmPrimitive 1 (fun u => u / 2) 2 = -1 / 2 := by
 
 /-- Rapidly discontinuous duty: the indicator of the rationals (values in `[0,1]`, Lipschitz on
 no nontrivial interval). For rational `ε > 0` every sample `k ε` is rational, so the switch is
-always on while `d = 0` almost everywhere, and `q(t) = t` for `t ≥ 0`. -/
-theorem pwmPrimitive_ratIndicator (q : ℚ) (hq : 0 < q) (t : ℝ) (ht : 0 ≤ t) :
+always on while `d = 0` almost everywhere, and `q(t) = t` for every real `t`. -/
+theorem pwmPrimitive_ratIndicator (q : ℚ) (hq : 0 < q) (t : ℝ) :
     pwmPrimitive (q : ℝ) ((range ((↑) : ℚ → ℝ)).indicator 1) t = t := by
   have hnull : ∀ᵐ x ∂(volume : Measure ℝ), x ∉ range ((↑) : ℚ → ℝ) :=
     measure_eq_zero_iff_ae_notMem.mp ((countable_range _).measure_zero volume)
@@ -465,7 +465,7 @@ theorem exists_lt_abs_pwmPrimitive_ratIndicator (L : ℝ≥0) :
   obtain ⟨q, hq0, hq1⟩ := exists_rat_btwn (div_pos one_pos hpos)
   have hq : (0 : ℚ) < q := by exact_mod_cast hq0
   refine ⟨q, hq0, ?_⟩
-  rw [pwmPrimitive_ratIndicator q hq 1 zero_le_one, abs_one]
+  rw [pwmPrimitive_ratIndicator q hq 1, abs_one]
   exact (lt_div_iff₀ hpos).mp hq1
 
 /-- Duty outside `[0, 1]`: the constant duty `2` (`Ld = 0`) keeps the switch on and gives

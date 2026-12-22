@@ -63,6 +63,38 @@ For finite zero-sum matrix games, optimal strategies form a Nash equilibrium, an
 
 - [Pure-opponent test for terminal histories](pure-opponent-test-iff.md)
 
+## Compact Mixed Minimax
+
+- [Compact Mixed Minimax](compact-mixed-minimax/README.md)
+
+## Hide And Seek
+
+- [Hide And Seek](hide-and-seek/README.md)
+
+## Plus One
+
+- [Plus One](plus-one/README.md)
+
+## Sparse Minimax
+
+- [Sparse Minimax](sparse-minimax/README.md)
+
+## Troll Traveler
+
+- [Troll Traveler](troll-traveler/README.md)
+
+## Zero Sum Parallel Sum
+
+- [Zero Sum Parallel Sum](zero-sum-parallel-sum/README.md)
+
+## Strict Competition Affine
+
+- [Strict competition on independent mixtures is affine zero-sum structure](affine-of-mixed-order.md)
+
+## Attainment of pure security levels
+
+- [The pure maximin is attained and cannot exceed the attained pure minimax](attained-pure-security-levels.md)
+
 ## Related topics
 
 - [Nash's theorem](../nash-s-theorem/README.md): the generalisation to finite games with any number of players.

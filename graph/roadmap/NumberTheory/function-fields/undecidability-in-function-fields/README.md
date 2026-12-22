@@ -14,3 +14,7 @@ Undecidability of Hilbert's tenth problem and of the first-order theory for func
 - [The swapping relation on integer pairs is definable from the other relations](swap-relation-definable-on-integer-pairs.md)
 - [The existential theory of integer pairs with addition, divisibility, zero-test and swapping is undecidable](undecidable-model-z-times-z.md)
 - [Hilbert's tenth problem is undecidable over holomorphy rings of one-variable function fields of characteristic zero](h10-over-holomorphy-rings-of-char-zero-function-fields.md)
+- [Stride polynomial triples over a finite field](stride-polynomial-triples.md)
+- [The coefficient formula for a stride remainder](stride-remainder-coefficient-formula.md)
+- [Stride triples are exactly the projections of remainder witnesses](stride-triples-remainder-projection.md)
+- [Frobenius pairing for polynomials over a finite field](frobenius-polynomial-pairing.md)
