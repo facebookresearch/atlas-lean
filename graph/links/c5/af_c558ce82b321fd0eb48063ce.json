@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/topological-data-analysis/simplicial-complexes-from-point-clouds/nerve.md"}], "id": "af_c558ce82b321fd0eb48063ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.TDA.nerve"}}]}

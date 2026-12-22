@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/residual-bound-for-hermitian-eigenvalues.md"}], "id": "af_6236f5584d75e60a3f3c89a4", "object": [{"location": {"declaration": "Matrix.IsHermitian.exists_eigenvalue_norm_sub_le_residual"}}]}

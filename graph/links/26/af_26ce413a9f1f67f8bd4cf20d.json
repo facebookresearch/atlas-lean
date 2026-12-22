@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/modes-of-operation-counter-mode-and-cbc/run-query-vec.md"}], "id": "af_26ce413a9f1f67f8bd4cf20d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Modes.run_queryVec"}}]}

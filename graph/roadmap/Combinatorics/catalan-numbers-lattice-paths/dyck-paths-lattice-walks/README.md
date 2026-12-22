@@ -16,3 +16,4 @@ Statistics on Dyck paths (peaks, valleys, marked steps, subwords) and their vari
 - [Weight of a vertex-list path](lgv-path-weight.md)
 - [Path weights split at a vertex](lgv-path-weight-append-cons.md)
 - [Weighted Lindström–Gessel–Viennot lemma, noncrossing form](lindstrom-gessel-viennot-weighted.md)
+- [Returning label words counted by Dyck paths](dyck-return-walks/README.md)

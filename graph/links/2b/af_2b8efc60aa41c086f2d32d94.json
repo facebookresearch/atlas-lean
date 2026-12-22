@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-foundations/generalized-probabilistic-theories/word-mem-generated-state-space.md"}], "id": "af_2b8efc60aa41c086f2d32d94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.Foundations.word_mem_generatedStateSpace"}}]}

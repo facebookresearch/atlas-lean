@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-10/to-cycle-integral.md"}], "id": "af_d8c0a822dfe8c229d5a66409", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.BoxOverlayChain.toCycle_integral"}}]}

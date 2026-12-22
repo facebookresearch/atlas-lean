@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/multi-tape-turing-machines/computes-fun-in-time-and-space-iff.md"}], "id": "af_607346da4ca1de68d2efb58e", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.IsRelabelling.computesFunInTimeAndSpace_iff"}}]}

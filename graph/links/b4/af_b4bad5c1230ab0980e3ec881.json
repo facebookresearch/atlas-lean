@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjunctions-with-parameters/functor-transport/of-right-nat-iso-hom-equiv.md"}], "id": "af_b4bad5c1230ab0980e3ec881", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ParametrizedAdjunction.ofRightNatIso_homEquiv"}}]}

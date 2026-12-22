@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/filtered-vector-spaces/eq-zero-of-forall-mem-range-r-tensor.md"}], "id": "af_ecf13a3810b9e28a386720a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DecreasingFiltration.eq_zero_of_forall_mem_range_rTensor"}}]}

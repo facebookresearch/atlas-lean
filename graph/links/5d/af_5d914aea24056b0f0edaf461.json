@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/map-em-for-categorical-data-observed-as-sets/responsibility-nonneg.md"}], "id": "af_5d914aea24056b0f0edaf461", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SetObservedCategorical.responsibility_nonneg"}}]}

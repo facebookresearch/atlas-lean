@@ -25,3 +25,4 @@ Transmission models with several competing pathogen strains or variants: co-colo
 - [Co-infection compartmental models](co-infection-compartmental-models/README.md)
 - [Strain competition in growing SIR populations](strain-competition-in-growing-sir-populations/README.md)
 - [Vector-borne transmission with strain mutation in the vector](vector-borne-transmission-with-strain-mutation-in-the-vector/README.md)
+- [Logistic displacement of a variant and invariance under differential reporting](logistic-displacement-of-a-variant-and-invariance-under-differential-reporting.md)

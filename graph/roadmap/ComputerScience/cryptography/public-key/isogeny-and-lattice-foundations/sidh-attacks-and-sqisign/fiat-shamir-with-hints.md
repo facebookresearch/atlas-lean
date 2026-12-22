@@ -4,8 +4,8 @@ Let $\Sigma$ be a three-move public-coin protocol $(\mathsf{com},\mathsf{ch},\ma
 
 ## Depends on
 
-- [Security of the Fiat–Shamir transform](../../../signatures-and-protocols/zero-knowledge-and-arguments/security-of-the-fiatshamir-transform.md)
-- [Zero-knowledge interactive proofs](../../../signatures-and-protocols/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
+- [Security of the Fiat–Shamir transform](../../../signatures-and-protocols/zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/security-of-the-fiatshamir-transform.md)
+- [Zero-knowledge interactive proofs](../../../signatures-and-protocols/zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
 - [The random oracle model](../../random-oracle-constructions/the-random-oracle-model.md)
 
 ## Sources

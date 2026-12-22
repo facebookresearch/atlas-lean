@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/box-crossing-property-for-positively-associated/counterexamples-to-same-box-crossing-dichotomies/bcc-no-h-wall.md"}], "id": "af_28210232a0858f5b543a802d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Universality.bcc_noH_wall"}}]}

@@ -10,8 +10,10 @@
 - [Counts and proportions in a multihybrid cross](counts-and-proportions-in-multihybrid-crosses.md)
 - [Diploid parental counts give a probability measure](is-probability-measure-mendel-law.md)
 - [Integrals against the Mendelian offspring law](integral-mendel-law.md)
+- [Epistatic modifications of the dihybrid ratio](epistatic-modifications-of-the-dihybrid-ratio.md)
 - [Per-locus segregation variance](variance-mendel-law.md)
 - [Berry–Esseen bound for Mendelian draws](abs-mendelian-segregation-cdf-sub-le.md)
+- [Test cross and Mendel's F3 proportions](test-cross-and-the-f3-proportions.md)
 - [Berry–Esseen bound for Mendelian draws, explicit variance form](abs-mendelian-segregation-cdf-sub-le-of.md)
 
 - [The infinitesimal model as a limit of many loci](infinitesimal-model-as-a-limit-of-many-loci.md)

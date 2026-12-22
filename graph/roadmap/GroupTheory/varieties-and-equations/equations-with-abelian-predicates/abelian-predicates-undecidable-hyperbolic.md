@@ -9,7 +9,7 @@ When the abelianization of a hyperbolic group is finite the problem is decidable
 ## Depends on
 
 - [Diophantine problem with abelian predicates](diophantine-problem-with-abelian-predicates.md)
-- [Word-hyperbolic groups](../../geometric-group-theory/hyperbolic-groups/is-hyperbolic.md)
+- [Word-hyperbolic groups](../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md)
 - [Group](../../group-basics/group.md)
 - [Commutator subgroup of a group](../../commutators-and-engel-conditions/commutator-subgroup.md)
 - [Quotient group by a normal subgroup](../../group-basics/quotient-group.md)
@@ -25,6 +25,10 @@ When the abelianization of a hyperbolic group is finite the problem is decidable
 ## Expansion
 
 As for right-angled Artin groups, the proof applies the source's technical lemma (Lemma 5.3), which interprets integer arithmetic in $(G, \mathrm{ab})$ by positive existential formulas once two suitable elements with independent images in the abelianization are available, together with the definability of their exponent sums. In a hyperbolic group, centralizers of infinite-order elements are virtually cyclic, which supplies the required definitions (Lemma 7.4 and the following results).
+
+- Prove that in a hyperbolic group the centralizer of every element of infinite order is virtually infinite cyclic (used without proof in Ciobanu and Garreta, 2022, arXiv:2204.13946v1, Section 7, Lemma 7.7, p. 26, citing D. Osin, 2006, *Elementary subgroups of relatively hyperbolic groups and bounded generation*, Theorem 4.3).
+- Prove that every hyperbolic group whose abelianization has torsion-free rank at least $2$ has a finite generating set consisting of elements of infinite order (stated without proof in Ciobanu and Garreta, 2022, arXiv:2204.13946v1, Section 7, Lemma 7.8 and its proof, pp. 26–27).
+- Prove that in a hyperbolic group the orders of finite subgroups are bounded (used without proof in Ciobanu and Garreta, 2022, arXiv:2204.13946v1, Section 7, p. 27, citing M. R. Bridson and A. Haefliger, 2011, *Metric Spaces of Non-Positive Curvature*, Grundlehren der mathematischen Wissenschaften, Chapter III.Γ, Theorem 3.2).
 
 ## Sources
 

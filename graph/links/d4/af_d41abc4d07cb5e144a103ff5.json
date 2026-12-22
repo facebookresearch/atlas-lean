@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/ideal-class-group/nat-card-class-group-mul-index.md"}], "id": "af_d41abc4d07cb5e144a103ff5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.natCard_classGroup_mul_index"}}]}

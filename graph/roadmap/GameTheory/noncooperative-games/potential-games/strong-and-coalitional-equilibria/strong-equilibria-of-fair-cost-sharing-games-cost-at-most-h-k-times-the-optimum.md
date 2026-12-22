@@ -4,7 +4,7 @@ Let $G$ be a fair connection game with $k$ players on a directed graph with nonn
 
 ## Proof sketch
 
-Order the players so that, starting from the coalition of all players, at each step some player of the remaining coalition does not strictly gain by jointly switching to $s^*$. Removing players one at a time and charging each its share in $s^*$ when $j$ players remain gives a cost bound of $c_e/j$ per edge, which sums to at most $H_k$ times $C(s^*)$.
+The source's proof of Theorem 3.7 (p. 59) gives this: order the players so that, starting from the coalition of all players, at each step some player of the remaining coalition does not strictly gain by jointly switching to $s^*$. Removing players one at a time, the removed player's cost in $s$ is at most its share of the edges of its $s^*$-path among the remaining players, $\sum_{e\in s^*_j} c_e/m_e$, where $m_e$ is the number of remaining players whose $s^*$-path uses $e$. These shares telescope to Rosenthal's potential of $s^*$, $\sum_e c_e H_{n_e(s^*)}$ with $n_e(s^*)$ the number of players whose $s^*$-path uses $e$, which is at most $H_k$ times $C(s^*)$.
 
 ## Depends on
 

@@ -11,7 +11,7 @@ Consequently, for every $1 \le d \le \infty$ there is no algorithm that determin
 
 ## Depends on
 
-- [Word-hyperbolic groups](../../geometric-group-theory/hyperbolic-groups/is-hyperbolic.md)
+- [Word-hyperbolic groups](../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md)
 - [Large group](large-group.md)
 - [First Betti number of a group](../../free-groups/automorphisms-of-free-groups/finite-index-subgroups-of-automorphism-groups-of/first-betti-rank.md)
 - [Group](../../group-basics/group.md)

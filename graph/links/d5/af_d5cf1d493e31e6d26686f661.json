@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/exists-regex.md"}], "id": "af_d5cf1d493e31e6d26686f661", "object": [{"location": {"declaration": "Cslib.Language.IsRegular.exists_regex"}}]}

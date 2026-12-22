@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/gmres/polynomial-action-bound-for-symmetric-matrices.md"}], "id": "af_8f9df1cbd1f59b8a72ae7f87", "object": [{"location": {"declaration": "Matrix.IsHermitian.norm_aeval_mulVec_le"}}]}
