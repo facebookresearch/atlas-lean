@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/lorentz-group-and-isometries/lorentz-form-map-iff.md"}], "id": "af_578ced388bca4e88322bc9ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.lorentzForm_map_iff"}}]}

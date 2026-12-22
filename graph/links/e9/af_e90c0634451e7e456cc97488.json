@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/categories-of-internal-modules/map-module-obj-nat-iso.md"}], "id": "af_e90c0634451e7e456cc97488", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.mapModuleObjNatIso"}}]}

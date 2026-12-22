@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/tableau-syntax-and-trees/is-proof.md"}], "id": "af_c774e7fdb5ead6c03819bc57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PL.Tableau.Calculus.IsProof"}}]}

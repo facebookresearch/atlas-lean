@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/string-rewriting-systems/lift.md"}], "id": "af_46c3ee31d8ddb89d4d017b4b", "object": [{"location": {"declaration": "Cslib.Decidability.Rewriting.lift"}}]}

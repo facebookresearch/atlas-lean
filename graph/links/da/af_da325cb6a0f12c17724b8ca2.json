@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/weighted-uncovered-set/weighted-uncovered-set.md"}], "id": "af_da325cb6a0f12c17724b8ca2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.MetricDistortion.weightedUncoveredSet"}}]}

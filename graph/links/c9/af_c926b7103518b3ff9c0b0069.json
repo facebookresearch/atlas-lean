@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/dgtwisted-triangle/dg-comp-cone-hom-of-homotopy-extension-s.md"}], "id": "af_c926b7103518b3ff9c0b0069", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGTwistedObject.dgComp_coneHomOfHomotopy_extensionSnd"}}]}

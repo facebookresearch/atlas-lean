@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-circuits-as-unitary-channels/output-povm.md"}], "id": "af_18b18f1b54e27696733af8c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.QuantumInfo.CircuitBridge.outputPOVM"}}]}

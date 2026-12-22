@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/sphere-restriction-exponent/ambient-space.md"}], "id": "af_4ca7ba14c61511bafdc721f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SphereRestrictionExponentWanted.AmbientSpace"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/abelian-arithmetic-heights/canonical-height.md"}], "id": "af_1e32f4559f4b9b874600a90d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AbelianArithmeticHeights.SymmetricProjectiveModel.CanonicalHeight"}}]}

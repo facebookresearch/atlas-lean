@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/security-judgments-and-confinement/cmd-secure.md"}], "id": "af_50984f6c12f7bc51081f38a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.Noninterference.CmdSecure"}}]}

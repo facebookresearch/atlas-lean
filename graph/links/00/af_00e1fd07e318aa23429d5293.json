@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/geometric-modeling-and-rendering/curve.md"}], "id": "af_00e1fd07e318aa23429d5293", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Interpolation.Bezier.curve"}}]}

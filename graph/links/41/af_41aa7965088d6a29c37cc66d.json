@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependency-reasoning/finite-and-unrestricted-implication-coincide-for-pure-dependencies.md"}], "id": "af_41aa7965088d6a29c37cc66d", "object": [{"location": {"declaration": "Cslib.Databases.finitelyImplies_iff_implies_fd_ind"}}]}

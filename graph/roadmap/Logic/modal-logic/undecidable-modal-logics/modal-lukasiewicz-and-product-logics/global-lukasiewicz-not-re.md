@@ -12,7 +12,7 @@ The page assumes that formulas and finite sets of formulas are coded by natural 
 
 ## Remarks
 
-The source states: "Theorem 4.8. $\vdash_{K\mathrm{Ł}}$ is not axiomatizable." (p. 1597), whose proof opens "Assume $\vdash_{K\mathrm{Ł}}$ is axiomatizable, and so, recursively enumerable." (p. 1597), and, after Corollary 4.10: "We have proven that $\vdash_{K\mathrm{Ł}}$ and $\vdash_{K\Pi}$ are not in $\Sigma_1$ from the Arithmetical Hierarchy." (p. 1598). It defines: "We will say that a logic is *axiomatizable* whenever it can be axiomatized using a recursive set of finitary rules." and states: "Observation. A finitary logic is recursively enumerable if and only if it is axiomatizable." (p. 1581).
+The source's Theorem 4.8 says that $\vdash_{K\mathrm{Ł}}$ is not axiomatizable; its proof begins by supposing $\vdash_{K\mathrm{Ł}}$ axiomatizable, hence recursively enumerable (p. 1597); and after Corollary 4.10 the source sums up that it has shown $\vdash_{K\mathrm{Ł}}$ and $\vdash_{K\Pi}$ to lie outside $\Sigma_1$ of the Arithmetical Hierarchy (p. 1598). It calls a logic *axiomatizable* when some recursive set of finitary rules axiomatizes it, and observes that a finitary logic is recursively enumerable exactly when it is axiomatizable (p. 1581).
 
 ## Depends on
 
@@ -27,7 +27,7 @@ The source states: "Theorem 4.8. $\vdash_{K\mathrm{Ł}}$ is not axiomatizable." 
 - [Post correspondence reduces to global modal nonconsequence](../modal-many-valued-logics/pcp-global-nonentailment.md)
 - [The standard MV-algebra and the standard product algebra are weakly saturated and not contractive](standard-algebras-weakly-saturated.md)
 - [The complement of PCP is not recognizable](../../../../TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-recognizable-not-pcp.md)
-- [Recognizability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
+- [Recognizability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
 
 ## Sources
 

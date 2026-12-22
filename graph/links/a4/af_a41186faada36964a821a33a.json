@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/make-black.md"}], "id": "af_a41186faada36964a821a33a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.makeBlack"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/idempotent-monads-and-modalities/eilenberg-moore-algebras-of-an-idempotent-monad/hom-mk-of-unit-is-iso.md"}], "id": "af_e4b4a25f1c2ce89b87e9c042", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.Algebra.homMkOfUnitIsIso"}}]}

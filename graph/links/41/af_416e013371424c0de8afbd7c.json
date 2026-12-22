@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/tensor-cokernel/tensor-desc-naturality.md"}], "id": "af_416e013371424c0de8afbd7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.CokernelCofork.tensorDesc_naturality"}}]}

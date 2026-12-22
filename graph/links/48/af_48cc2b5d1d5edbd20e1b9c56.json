@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/delta-ring/ext-of-frobenius.md"}], "id": "af_48cc2b5d1d5edbd20e1b9c56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.DeltaRing.ext_of_frobenius"}}]}

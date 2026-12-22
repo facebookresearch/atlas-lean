@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/domain-theoretic-models/eval-pa-parallel-or-omega-tt.md"}], "id": "af_9708ff9408ebd0e30ea4c21e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.PlotkinPCF.Tm.evalPA_parallelOr_omega_tt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/locks-cover-relabel-iff.md"}], "id": "af_8d22f375d7bc9ac36669bf3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.locksCover_relabel_iff"}}]}

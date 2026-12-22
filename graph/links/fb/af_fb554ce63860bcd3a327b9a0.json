@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/to-automaton.md"}], "id": "af_fb554ce63860bcd3a327b9a0", "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.PairHMM.toAutomaton"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/wright-s-f-statistics/fst-upper-bound.md"}], "id": "af_72c1bce60cdf91d63e5b985d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.FstMostFrequentAllele.fstUpperBound"}}]}

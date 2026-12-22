@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/mem-permitted-destination-iff.md"}], "id": "af_4e01825aebddc24fee273476", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StablePaths.Instance.mem_permitted_destination_iff"}}]}
