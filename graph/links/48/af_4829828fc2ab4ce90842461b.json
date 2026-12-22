@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/family-based-and-pedigree-methods/transmission-disequilibrium-test/fair-coin.md"}], "id": "af_4829828fc2ab4ce90842461b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.TransmissionTest.fairCoin"}}]}

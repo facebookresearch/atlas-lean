@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-revenue-programs/of-mechanism-to-mechanism.md"}], "id": "af_f7bd7eb65540938d3b890e23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.ofMechanism_toMechanism"}}]}

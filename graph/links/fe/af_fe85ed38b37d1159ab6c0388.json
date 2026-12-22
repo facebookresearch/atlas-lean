@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionary-dynamics-and-revision-protocols/abs-mean-dynamic-le.md"}], "id": "af_fe85ed38b37d1159ab6c0388", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EvolutionaryDynamicsModel.abs_meanDynamic_le"}}]}

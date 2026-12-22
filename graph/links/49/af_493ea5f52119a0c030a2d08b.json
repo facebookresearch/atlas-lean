@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/internal-node.md"}], "id": "af_493ea5f52119a0c030a2d08b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree.InternalNode"}}]}

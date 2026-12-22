@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/higher-order-sequences/self-convolutions-of-m-step-fibonacci-numbers/fib-walk-counts-odd-length-eq-half.md"}], "id": "af_58a2e795b2dc20fdf19172dc", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.Recurrences.HigherFibonacciWalksWanted.fibWalkCounts_odd_length_eq_half"}}]}

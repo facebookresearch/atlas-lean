@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/sift-down-perm.md"}], "id": "af_5eca9dbe4e43e71dbe76bc5d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.siftDown_perm"}}]}

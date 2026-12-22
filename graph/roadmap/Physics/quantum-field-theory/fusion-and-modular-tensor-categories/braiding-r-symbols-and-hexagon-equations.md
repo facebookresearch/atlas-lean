@@ -2,7 +2,7 @@
 
 In a braided fusion category with fixed splitting-space bases, the braiding isomorphism $c_{X_a, X_b} : X_a \otimes X_b \xrightarrow{\sim} X_b \otimes X_a$ is represented by invertible $R$-matrices $R^{ab}_c$ satisfying two skeletal hexagon equations with the $F$-symbols.
 
-Let $\mathbb{F}$ be an algebraically closed field and let $\mathcal{B}$ be a braided [fusion category over $\mathbb{F}$](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md) equipped with braiding natural isomorphisms $c_{X,Y} : X \otimes Y \xrightarrow{\sim} Y \otimes X$ and skeletal [$F$-symbols](f-symbols-and-pentagon-equation.md) $[F^{abc}_d]$ relative to chosen bases of the splitting spaces $V_{ab}^c = \operatorname{Hom}_{\mathcal{B}}(X_c, X_a \otimes X_b)$.
+Let $\mathbb{F}$ be an algebraically closed field and let $\mathcal{B}$ be a braided [fusion category over $\mathbb{F}$](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md) equipped with braiding natural isomorphisms $c_{X,Y} : X \otimes Y \xrightarrow{\sim} Y \otimes X$ and skeletal [$F$-symbols](f-symbols-and-pentagon-equation.md) $[F^{abc}_d]$ relative to chosen bases of the splitting spaces $V_{ab}^c = \operatorname{Hom}_{\mathcal{B}}(X_c, X_a \otimes X_b)$.
 
 For every triple $a, b, c \in \mathrm{Irr}(\mathcal{B})$, post-composition with $c_{X_a, X_b}$ defines an invertible $\mathbb{F}$-linear map
 
@@ -26,12 +26,12 @@ with the corresponding matrix products in the general multiplicity case. In part
 
 ## Depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 - [F-symbols and the skeletal pentagon equation](f-symbols-and-pentagon-equation.md)
 
 ## Proof depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 - [F-symbols and the skeletal pentagon equation](f-symbols-and-pentagon-equation.md)
 
 ## Sources

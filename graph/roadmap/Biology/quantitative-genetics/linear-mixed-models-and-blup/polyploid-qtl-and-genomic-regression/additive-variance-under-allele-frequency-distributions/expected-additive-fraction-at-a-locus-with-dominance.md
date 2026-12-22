@@ -24,9 +24,9 @@ $$\frac{K_N}{\ln(2N)} \to 1,\qquad K_N\,\mathbb E_N V_A \to a^2 + \frac{d^2}{3},
 
 The source's claims beyond the statement above.
 
-Hill, Goddard and Visscher, Model, "Gene Frequency Distributions": "To standardise the distribution, with population size $N$ assumed to be large, note that" … "where $K\sim\ln(2N)$."
+Hill, Goddard and Visscher, Model, "Gene Frequency Distributions": they bring the distribution to standard form, for a population size $N$ taken to be large, with $K\sim\ln(2N)$.
 
-Hill, Goddard and Visscher, Model, "Genotypic Values", "Single Locus with Arbitrary Dominance": "For the ‘U’-distribution, assuming $N$ is large, and ignoring terms of $O(1/N)$, the integrals simplify to" $\mathbb E(V_A)\sim(a^2+d^2/3)/K$, $\mathbb E(V_D)\sim d^2/(3K)$ "and" $\mathbb E(V_A)/\mathbb E(V_G)=1-d^2/(3a^2+2d^2)$.
+Hill, Goddard and Visscher, Model, "Genotypic Values", "Single Locus with Arbitrary Dominance": for the ‘U’-distribution, with $N$ large and terms of $O(1/N)$ dropped, the integrals reduce to $\mathbb E(V_A)\sim(a^2+d^2/3)/K$, $\mathbb E(V_D)\sim d^2/(3K)$ and $\mathbb E(V_A)/\mathbb E(V_G)=1-d^2/(3a^2+2d^2)$.
 
 ## Expansion
 

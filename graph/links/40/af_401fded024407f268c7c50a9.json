@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/le-matrix-multiplication-exponent.md"}], "id": "af_401fded024407f268c7c50a9", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.MatrixMultiplicationExponent.le_matrixMultiplicationExponent"}}]}

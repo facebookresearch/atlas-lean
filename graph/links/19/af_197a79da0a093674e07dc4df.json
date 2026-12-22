@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cofinal-element-localization/is-localization-monomial-submonoid-iff-p.md"}], "id": "af_197a79da0a093674e07dc4df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddMonoidAlgebra.isLocalization_monomialSubmonoid_iff_powers"}}]}

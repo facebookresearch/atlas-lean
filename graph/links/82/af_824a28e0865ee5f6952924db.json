@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/spectrum-of-finite-rank-operators/has-eigenvalue-subset-spectrum.md"}], "id": "af_824a28e0865ee5f6952924db", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.FiniteRankSpectrum.hasEigenvalue_subset_spectrum"}}]}

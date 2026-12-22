@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/dependence-on-initial-data/linear-picard-iterate-succ.md"}], "id": "af_5013f7861f57bd1a88497648", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ODE.linearPicardIterate_succ"}}]}

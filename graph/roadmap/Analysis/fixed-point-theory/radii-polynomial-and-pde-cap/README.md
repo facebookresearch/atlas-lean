@@ -8,3 +8,7 @@ Rigorous computer-assisted proof foundations for differential equations and flui
 - [Finite-dimensional reduction and approximate inverse for Chebyshev operators](finite-truncation-projection-and-tail-operator-bounds.md)
 - [Validated Chebyshev radii-polynomial error bound for periodic orbits](validated-spectral-chebyshev-truncation-error-bound.md)
 - [Dynamic-rescaling nonlinear stability and blow-up theorem for the Hou–Luo model](cap-nonlinear-stability-to-finite-time-blowup-bootstrap.md)
+- [Stationary residual of a rescaled Hou–Luo profile](hou-luo-stationary-profile-residual.md)
+- [Local weighted energy identity for the Hou–Luo temperature gradient](hou-luo-local-weighted-transport-identity.md)
+- [Scalar energy barrier for cubic growth and residual forcing](hou-luo-scalar-energy-barrier.md)
+- [Physical-time Hölder blow-up from a rescaled temperature increment](hou-luo-physical-holder-blowup-transfer.md)

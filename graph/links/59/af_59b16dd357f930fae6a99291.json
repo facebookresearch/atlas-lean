@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/harmonic-numbers/hyperharmonic-numbers-and-sums-over-primes/sum-pow-mul-log-pow-is-equivalent.md"}], "id": "af_59b16dd357f930fae6a99291", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.PowerLogSumAsymptotics.sum_pow_mul_log_pow_isEquivalent"}}]}

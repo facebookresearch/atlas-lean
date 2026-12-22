@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/continuous-adic-coefficients/coefficient-sheaf.md"}], "id": "af_2b0d1cacdeb37953f4240d71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ContinuousAdicCoefficients.CoefficientSheaf"}}]}

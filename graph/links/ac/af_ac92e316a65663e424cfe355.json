@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/pmatrix-univalence/exists-nonneg-mul-vec-pos.md"}], "id": "af_ac92e316a65663e424cfe355", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsPMatrix.exists_nonneg_mulVec_pos"}}]}

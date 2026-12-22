@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/dialgebras-of-two-functors/forget.md"}], "id": "af_c48aeb02aedb9415fbf5d8f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Dialgebra.forget"}}]}

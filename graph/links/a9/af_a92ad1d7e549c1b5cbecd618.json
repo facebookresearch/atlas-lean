@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multiple-merger-coalescents/coalescent-limits-of-cannings-models/heavy-tailed.md"}], "id": "af_a92ad1d7e549c1b5cbecd618", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.CanningsLambda.HeavyTailed"}}]}

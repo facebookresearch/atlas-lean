@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/real-subfield-coefficients/complex-embedding.md"}], "id": "af_febde6ad7e7742e46da29697", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.RealSubfieldCoefficients.complexEmbedding"}}]}

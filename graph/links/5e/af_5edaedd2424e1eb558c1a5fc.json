@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-zero-unit/to-parameter-zero.md"}], "id": "af_5edaedd2424e1eb558c1a5fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.toParameterZero"}}]}

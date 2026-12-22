@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/cochran-armitage-trend-test/fm-weight-of-lt.md"}], "id": "af_e5d8aee0f09a3991cb6f649b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.CochranArmitageFixedMargin.fmWeight_of_lt"}}]}
