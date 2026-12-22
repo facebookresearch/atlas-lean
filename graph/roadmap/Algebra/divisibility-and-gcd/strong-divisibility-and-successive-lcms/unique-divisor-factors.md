@@ -20,7 +20,7 @@ Formalize the exact divisor-factor sequence in Theorem 1.2 as recalled by Nowick
 
 ## Related results
 
-- [Möbius inversion formula for divisor sums](../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
+- [Möbius inversion formula for divisor sums](../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
 
 ## Sources
 
