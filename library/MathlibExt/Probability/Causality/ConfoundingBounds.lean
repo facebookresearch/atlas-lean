@@ -167,10 +167,6 @@ noncomputable def confoundingRR {n : ℕ} (m : FiniteRiskModel n) : ℝ :=
 noncomputable def armConfoundingRR {n : ℕ} (m : FiniteRiskModel n) (e : Bool) : ℝ :=
   m.observedRR / m.armStandardizedRR e
 
-theorem standardizedRR_pos {n : ℕ} (m : FiniteRiskModel n) :
-    0 < m.standardizedRR :=
-  div_pos (m.standardizedRisk_pos true) (m.standardizedRisk_pos false)
-
 private theorem armStandardizedRR_pos {n : ℕ} (m : FiniteRiskModel n) (e : Bool) :
     0 < m.armStandardizedRR e :=
   div_pos (crossRisk_pos m true e) (crossRisk_pos m false e)
@@ -245,7 +241,8 @@ theorem inv_confoundingRR_eq_weighted {n : ℕ} (m : FiniteRiskModel n) :
       (1 - m.standardizationWeight) / m.armConfoundingRR false := by
   have ho : m.observedRR ≠ 0 :=
     (div_pos (m.observedRisk_pos true) (m.observedRisk_pos false)).ne'
-  have hs := (standardizedRR_pos m).ne'
+  have hs : m.standardizedRR ≠ 0 :=
+    (div_pos (m.standardizedRisk_pos true) (m.standardizedRisk_pos false)).ne'
   have ht := (armStandardizedRR_pos m true).ne'
   have hf := (armStandardizedRR_pos m false).ne'
   have hw := standardizedRR_eq_weighted m
@@ -426,7 +423,9 @@ theorem confoundingRR_le_boundingFactor {n : ℕ} (m : FiniteRiskModel n) :
   have hf' : m.observedRR ≤ F * m.armStandardizedRR false :=
     (div_le_iff₀ (armStandardizedRR_pos m false)).mp hf
   have hw := standardizationWeight_mem m
-  apply (div_le_iff₀ (standardizedRR_pos m)).mpr
+  have hs : 0 < m.standardizedRR :=
+    div_pos (m.standardizedRisk_pos true) (m.standardizedRisk_pos false)
+  apply (div_le_iff₀ hs).mpr
   rw [standardizedRR_eq_weighted]
   have h1 := mul_le_mul_of_nonneg_left ht' hw.1
   have h2 := mul_le_mul_of_nonneg_left hf' (sub_nonneg.mpr hw.2)
@@ -440,7 +439,9 @@ theorem observedRR_div_boundingFactor_le_standardizedRR {n : ℕ} (m : FiniteRis
   have hF := confoundingBoundingFactor_pos (exposureConfounderRR_one_le m)
     (confounderOutcomeRR_one_le m)
   apply (div_le_iff₀ hF).mpr
-  have h := (div_le_iff₀ (standardizedRR_pos m)).mp
+  have hs : 0 < m.standardizedRR :=
+    div_pos (m.standardizedRisk_pos true) (m.standardizedRisk_pos false)
+  have h := (div_le_iff₀ hs).mp
     (confoundingRR_le_boundingFactor m)
   simpa only [mul_comm] using h
 
@@ -452,7 +453,9 @@ theorem required_confounderOutcomeRR {n : ℕ} (m : FiniteRiskModel n)
         m.confounderOutcomeRR := by
   have hd : 0 < m.exposureConfounderRR + m.confounderOutcomeRR - 1 := by
     linarith [exposureConfounderRR_one_le m, confounderOutcomeRR_one_le m]
-  have hb := (div_le_iff₀ (standardizedRR_pos m)).mp
+  have hs : 0 < m.standardizedRR :=
+    div_pos (m.standardizedRisk_pos true) (m.standardizedRisk_pos false)
+  have hb := (div_le_iff₀ hs).mp
     (confoundingRR_le_boundingFactor m)
   unfold confoundingBoundingFactor at hb
   rw [div_mul_eq_mul_div] at hb

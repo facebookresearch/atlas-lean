@@ -96,7 +96,8 @@ theorem high_threshold_eq_ratio {n : ℕ} (m : FiniteRiskModel n)
     confoundingEValue m.confoundingRR =
       (m.observedRR + Real.sqrt (m.observedRR * (m.observedRR - m.standardizedRR))) /
         m.standardizedRR := by
-  have hs := m.standardizedRR_pos
+  have hs : 0 < m.standardizedRR :=
+    div_pos (m.standardizedRisk_pos true) (m.standardizedRisk_pos false)
   have hr : 1 ≤ m.confoundingRR := (one_le_div hs).mpr h
   have hn : 0 ≤ m.observedRR * (m.observedRR - m.standardizedRR) :=
     mul_nonneg (div_pos (m.observedRisk_pos true) (m.observedRisk_pos false)).le
@@ -276,7 +277,9 @@ theorem confoundingBoundingFactor_attained_one_left {y p β : ℝ}
   · intro u
     rw [hmass]
     exact m.control_mass_pos u
-  · rw [confoundingRR, hobs, div_self m.standardizedRR_pos.ne',
+  · have hs : 0 < m.standardizedRR :=
+      div_pos (m.standardizedRisk_pos true) (m.standardizedRisk_pos false)
+    rw [confoundingRR, hobs, div_self hs.ne',
       confoundingBoundingFactor_one_left hy]
 
 /-- Boundary attainment at confounder-outcome strength one, with both

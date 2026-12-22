@@ -132,11 +132,6 @@ theorem walk_nil (G : S → S × S) (t : S) : walk G [] t = t := rfl
 theorem walk_cons (G : S → S × S) (b : Bool) (bs : List Bool) (t : S) :
     walk G (b :: bs) t = walk G bs (cond b (G t).2 (G t).1) := rfl
 
-theorem walk_drop_ofFn {ℓ : ℕ} (G : S → S × S) (x : Fin ℓ → Bool) {i : ℕ} (hi : i < ℓ) (t : S) :
-    walk G ((List.ofFn x).drop i) t =
-      walk G ((List.ofFn x).drop (i + 1)) (cond (x ⟨i, hi⟩) (G t).2 (G t).1) := by
-  rw [List.drop_eq_getElem_cons (by simpa using hi), walk_cons, List.getElem_ofFn]
-
 end Tree
 
 /-! ### The hybrid distinguisher -/
@@ -265,7 +260,7 @@ private theorem lazyHyb_zero (G : S → S × S) (Q : ℕ) (A : R → OracleComp 
   rw [run_reindex, levelComp, run_reindex]
   congr 1
   funext x
-  rw [walk_drop_ofFn G x i.2]
+  rw [List.drop_eq_getElem_cons (i := (i : ℕ)) (by simp), walk_cons, List.getElem_ofFn]
   rfl
 
 /-- The pairs of labels of the children of the nodes at level `i`, as one function, are the labels
