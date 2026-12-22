@@ -8,3 +8,4 @@ Decision procedures for linear arithmetic and their inherent complexity: Cooper'
 - [Fischer–Rabin lower bound for real addition](fischer-rabin-lower-bound-for-real-addition.md)
 - [Proofs in the theory of real addition are exponentially long](real-addition-has-long-proofs.md)
 - [The first-order theory of the real field is exponentially hard](elementary-algebra-of-the-reals-is-exponentially-hard.md)
+- [Cylindrical Algebraic Decomposition, MCSAT, NLSAT, and Cylindrical Algebraic Coverings](cylindrical-algebraic-decomposition-and-nlsat/README.md)
