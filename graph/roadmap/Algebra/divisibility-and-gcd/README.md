@@ -17,4 +17,3 @@
 - [The submonoid of primal elements](the-submonoid-of-primal-elements/README.md)
 - [The universal property of a finite least common multiple](the-universal-property-of-a-finite-least-common/README.md)
 - [Two-sided non-zero-divisors](two-sided-non-zero-divisors/README.md)
-- [Squarefree elements and square factors](squarefree-elements-and-square-factors/README.md)
