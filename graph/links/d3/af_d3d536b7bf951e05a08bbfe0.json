@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/matrix/right-matrix-star-alg-hom.md"}], "id": "af_d3d536b7bf951e05a08bbfe0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.rightMatrixStarAlgHom"}}]}

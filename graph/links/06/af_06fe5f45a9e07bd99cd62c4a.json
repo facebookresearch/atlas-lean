@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/algebra/comap-regular-smul.md"}], "id": "af_06fe5f45a9e07bd99cd62c4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.comapRegular_smul"}}]}

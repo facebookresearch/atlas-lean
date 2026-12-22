@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/machine-learning-attacks-on-lwe/grid-mass.md"}], "id": "af_5329d72c3096eaee665da895", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.CircularRegression.gridMass"}}]}

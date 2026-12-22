@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/signal-processing/fixed-point-fir-filters/fixed-point-firword-refinement/to-int-widen.md"}], "id": "af_bf82e3d9af8fedec40b6d111", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Numerical.FixedPointFIRWordRefinement.toInt_widen"}}]}

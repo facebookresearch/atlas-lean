@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/katsuno-mendelzon-update/km-update-representation.md"}], "id": "af_bd43014fdc3e3d8bede2fbec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BeliefRevision.km_update_representation"}}]}

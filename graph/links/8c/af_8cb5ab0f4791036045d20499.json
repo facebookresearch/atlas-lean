@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homology-sequence-iso-transport/connecting-iso-transport.md"}], "id": "af_8cb5ab0f4791036045d20499", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.ShortExact.connectingIsoTransport"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/karatsuba-algorithm/karatsuba-time-le-rpow.md"}], "id": "af_300860fffece57d017005347", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.karatsuba_time_le_rpow"}}]}

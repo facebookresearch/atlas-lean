@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/logistic-and-delayed-growth/hopf-bifurcation-of-the-delayed-logistic-equatio/root-branch.md"}], "id": "af_59ae48eaacf3c27657e80743", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.DelayedLogisticHopf.rootBranch"}}]}

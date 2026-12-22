@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-fourier-coeff-eq-expect.md"}], "id": "af_ffd1ea314ac33097e54b2f12", "object": [{"location": {"declaration": "BooleanCube.boolFourierCoeff_eq_expect"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/covering-systems/almost-covering-systems/uncovered-density.md"}], "id": "af_3e9031189bbc9d81bb4b05cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.AlmostCoveringShortRangeErdosProblem27Wanted.uncoveredDensity"}}]}

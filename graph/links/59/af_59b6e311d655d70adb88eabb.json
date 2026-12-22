@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/zuker-s-minimum-free-energy-algorithm/loop-energy-2.md"}], "id": "af_59b6e311d655d70adb88eabb", "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.Zuker.loopEnergy"}}]}

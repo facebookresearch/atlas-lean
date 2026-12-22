@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-01/cell-transmission/demand-nonneg-le.md"}], "id": "af_c632745b9796e1aa2ad01b6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.CellTransmission.demand_nonneg_le"}}]}

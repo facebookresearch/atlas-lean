@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/list-colorings-and-choosability/list-coloring/mono.md"}], "id": "af_5b1f27fc4f57ac32fc639e47", "object": [{"location": {"declaration": "SimpleGraph.IsListColorable.mono"}}]}

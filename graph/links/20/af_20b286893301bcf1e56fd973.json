@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/deterministic-context-free-languages/exists-end-marker-encode-of-end-marker-d.md"}], "id": "af_20b286893301bcf1e56fd973", "object": [{"location": {"declaration": "Cslib.Language.exists_endMarkerEncode_of_endMarkerDFA_evalFrom"}}]}

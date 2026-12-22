@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/overlap-union-bound/mass-le-of-overlap-le.md"}], "id": "af_d34f351658f724fca1532052", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.OverlapBound.mass_le_of_overlap_le"}}]}

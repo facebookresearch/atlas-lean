@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sensitivity-specificity-and-predictive-values/cohen-kappa/kappa-le-kappa-max.md"}], "id": "af_2c636f6bfb4e0eddf1470b76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.StatisticalGenetics.CohenKappaWanted.kappa_le_kappaMax"}}]}

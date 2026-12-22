@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/box-crossing-property-for-positively-associated/reflection-in-the-diagonal-exchanges-horizontal/crf-swap-fun.md"}], "id": "af_67b65fea37f2a9eff8b86362", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Universality.crf_swapFun"}}]}

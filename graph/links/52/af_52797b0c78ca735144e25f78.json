@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-birth-death-chains-and-moment-closure/birth-death-endpoints.md"}], "id": "af_52797b0c78ca735144e25f78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.FiniteActivePopulation.Generator.birthDeath_endpoints"}}]}

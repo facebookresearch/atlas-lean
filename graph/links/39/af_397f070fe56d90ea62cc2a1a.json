@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/weighted-resolution-modularity/score-merge-sub.md"}], "id": "af_397f070fe56d90ea62cc2a1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ResolutionModularity.Network.score_merge_sub"}}]}

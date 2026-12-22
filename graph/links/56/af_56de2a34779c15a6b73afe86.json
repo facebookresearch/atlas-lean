@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/stability-of-evolutionarily-stable-states/dot-product-mul-vec-lt-of-pos.md"}], "id": "af_56de2a34779c15a6b73afe86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.Replicator.IsESS.dotProduct_mulVec_lt_of_pos"}}]}

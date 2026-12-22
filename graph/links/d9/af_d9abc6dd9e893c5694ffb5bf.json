@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/automated-deduction/is-equality-free-literal.md"}], "id": "af_d9abc6dd9e893c5694ffb5bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.HerbrandModelsWanted.IsEqualityFreeLiteral"}}]}

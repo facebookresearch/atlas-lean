@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-fourier-transform/qft-gate-matrix-mem-unitary-group.md"}], "id": "af_b5bf1dddef2594ccd11a4661", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QuantumGates.qftGateMatrix_mem_unitaryGroup"}}]}

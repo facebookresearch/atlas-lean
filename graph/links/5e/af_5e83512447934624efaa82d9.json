@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/primal-dual-method-for-constrained-forests/is-proper.md"}], "id": "af_5e83512447934624efaa82d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Optimization.ConstrainedForest.IsProper"}}]}

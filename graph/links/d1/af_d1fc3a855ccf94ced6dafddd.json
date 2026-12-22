@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/support/is-full-iff-forall-closed-ideal.md"}], "id": "af_d1fc3a855ccf94ced6dafddd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.isFull_iff_forall_closedIdeal"}}]}

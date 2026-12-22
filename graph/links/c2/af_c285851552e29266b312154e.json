@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/price-elasticity-of-demand/point-elasticity-eq-of-has-deriv-at.md"}], "id": "af_c285851552e29266b312154e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Consumer.pointElasticity_eq_of_hasDerivAt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-partial-attachment-insert-desc/insert-cells-boundary.md"}], "id": "af_5e992ac6fcf4ce7c2715dea1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FinitePartialAttachment.insertCells_boundary"}}]}
