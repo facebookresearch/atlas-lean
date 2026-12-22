@@ -12,16 +12,16 @@ Here $\operatorname{Log}$ is the principal logarithm. The source is a subset of 
 
 ## Depends on
 
-- [Closed Disc](../../../not-yet-classified/amr22-problem7040/closed-disc.md): the tangency point $0$ belongs to both deleted discs.
+- [Closed Disc](../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem7040/closed-disc.md): the tangency point $0$ belongs to both deleted discs.
 - [Open unit disc](unit-disk.md) and [Biholomorphic maps between open sets of the plane](is-biholomorphic-on.md): the target omits only the center, and both the map and its inverse must be holomorphic.
-- [Principal logarithm](../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-logarithm.md): the convention for $\operatorname{Log}$, with $\operatorname{Arg}$ in $(-\pi,\pi]$.
-- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the exponential in $e^{\pi/z}$.
+- [Principal logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/principal-logarithm.md): the convention for $\operatorname{Log}$, with $\operatorname{Arg}$ in $(-\pi,\pi]$.
+- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): the exponential in $e^{\pi/z}$.
 
 ## Proof depends on
 
 - [Inverse of a Möbius transformation](../../mobius-transformations/inverse-of-a-mobius-transformation.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
-- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 
 ## Expansion
 
@@ -31,7 +31,7 @@ A good expansion links:
 - the map $w\mapsto e^{\pi w}$ is a bijection of that strip onto the right half-plane $\{\operatorname{Re}v>0\}$, with inverse $v\mapsto\operatorname{Log}(v)/\pi$ (no page yet);
 - the Möbius map $v\mapsto(v-1)/(v+1)$ is a bijection of the right half-plane onto the open unit disc, sending $1$ to $0$ (no page yet);
 - [Inverse of a Möbius transformation](../../mobius-transformations/inverse-of-a-mobius-transformation.md), for the inverses of the two Möbius steps;
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md) and [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md), for the holomorphy of $F$ and $F^{-1}$.
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md) and [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md), for the holomorphy of $F$ and $F^{-1}$.
 
 ## Sources
 
