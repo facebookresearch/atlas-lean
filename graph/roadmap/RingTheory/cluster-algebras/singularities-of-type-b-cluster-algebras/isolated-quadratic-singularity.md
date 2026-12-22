@@ -28,9 +28,9 @@ $$
 
 ## Depends on
 
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md) gives the meaning of the two defining relations in the coordinates of Lemma 5.1 (v2, p. 24).
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md) gives the meaning of the two defining relations in the coordinates of Lemma 5.1 (v2, p. 24).
 - [Regular local ring](../../local-rings/regular-local-rings/regular-local-ring.md) gives the local criterion for regularity; a singular point of $X$ is one whose local ring is not regular.
-- [Completion at a maximal ideal via localization](../../local-rings/adic-completion-scalars-inverse-limits-and-local/exists-adic-completion-localization-ring.md) identifies the maximal-ideal completion in the authors' definition of the local $A_1$ type (v2, p. 2).
+- [Completion at a maximal ideal via localization](../../local-rings/adic-and-derived-completion/adic-completion-scalars-inverse-limits-and-local/exists-adic-completion-localization-ring.md) identifies the maximal-ideal completion in the authors' definition of the local $A_1$ type (v2, p. 2).
 - [Seed mutation without frozen variables](../seed-mutation-and-the-laurent-phenomenon/seed-mutation.md) gives the mutation of the seed with the exchange matrix above.
 - [Cluster variables of a seed pattern](../seed-mutation-and-the-laurent-phenomenon/cluster-variables.md) gives the cluster variables that generate $\mathcal A(B_n)$.
 - [Skew-symmetrizable integer matrix](../seed-mutation-and-the-laurent-phenomenon/is-skew-symmetrizable.md) is the class of the exchange matrix $B$.
@@ -40,7 +40,7 @@ $$
 
 - Lemma 5.1 (v2, p. 24) eliminates variables from the acyclic type-$B_n$ exchange presentation to give the two equations $g_n=h_n=0$ in the displayed coordinates.
 - Lemma 3.7 and Proposition 3.8 (v2, pp. 13–15) give the regularity and local quadratic forms of the continuant hypersurfaces used in the characteristic split.
-- Proposition 5.2 (v2, pp. 24–25) uses the size-two [Minor Ideal](../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md) of the Jacobian of $(g_n,h_n)$ to locate the exceptional points and reduces the local equations there to the indicated $A_1$ forms; away from the rank drop the [Jacobian criterion for smoothness over a field](../../algebras-and-differentials/differentials-and-infinitesimal-lifting/jacobian-criterion-over-a-field.md) gives regular local rings.
+- Proposition 5.2 (v2, pp. 24–25) uses the size-two [Minor Ideal](../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md) of the Jacobian of $(g_n,h_n)$ to locate the exceptional points and reduces the local equations there to the indicated $A_1$ forms; away from the rank drop the [Jacobian criterion for smoothness over a field](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/jacobian-criterion-over-a-field.md) gives regular local rings.
 
 ## Expansion
 
