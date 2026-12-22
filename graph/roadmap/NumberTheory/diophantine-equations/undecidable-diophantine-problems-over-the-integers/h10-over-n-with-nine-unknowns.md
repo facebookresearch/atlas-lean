@@ -15,6 +15,7 @@ Conventions: the number of unknowns is fixed at $9$ and the polynomial, of unbou
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Evaluating after substitution in the first variable](../../../Algebra/polynomials/evaluating-after-fixing-the-first-variable.md)
 
 ## Expansion
 
