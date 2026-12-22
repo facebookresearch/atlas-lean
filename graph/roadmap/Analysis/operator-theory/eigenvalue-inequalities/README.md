@@ -6,6 +6,7 @@ Courant–Fischer, Weyl, Ky Fan, Cauchy interlacing, Schur–Horn, Eckart–Youn
 - [Testing the Schatten norm with two orthonormal families](testing-the-schatten-norm-with-two-orthonormal-families.md)
 - [A two-sided operator order bound controls the Schatten norm](schatten-norm-bound-from-two-sided-operator-order.md)
 - [When absolute column sums bound a Schatten norm](absolute-column-sums-and-schatten-norms.md)
+- [Eigenvalue signs and possible scaling degrees of relatively bounded potentials](virial-signs-and-admissible-dilation-degrees.md)
 - [Bauer–Fike theorem](bauer-fike-theorem/README.md)
 - [Exact gap pollution for Ritz values of a self-adjoint involution](ritz-pollution-for-a-self-adjoint-involution.md)
 - [Courant–Fischer min–max theorem](courant-fischer-min-max-theorem/README.md)
