@@ -1,6 +1,6 @@
 # The flip-breakability characterization
 
-Let $\mathcal C$ be a class of simple undirected graphs. Then $\mathcal C$ is monadically dependent if and only if it is flip-breakable. Here monadic dependence means that no first-order transduction from $\mathcal C$ produces all graphs. The two implications below prove the equivalence.
+Let $\mathcal C$ be a class of simple undirected graphs. Then $\mathcal C$ is monadically dependent if and only if it is flip-breakable. Here monadic dependence means that no first-order transduction from $\mathcal C$ produces every finite simple undirected graph. The two implications below prove the equivalence.
 
 ## Remarks
 
@@ -16,9 +16,9 @@ The paper's separate hardness theorem **does** assume heredity: on a hereditary,
 
 ## Proof depends on
 
-- [Monadic dependence implies flip-breakability](dependence-implies-breakability.md)
+- [Uniform separation in monadically dependent graph classes](uniform-separation-in-dependent-classes.md)
 - [Flip-breakability implies monadic dependence](breakability-implies-dependence.md)
 
 ## Sources
 
-- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, [STOC 2024](https://doi.org/10.1145/3618260.3649739). In the [full version](https://arxiv.org/abs/2403.15201v2), see Section 1 on transductions, Theorems 1.3 and 13.1 for the equivalence, and Conjecture 1.1 and Theorem 1.7 for the model-checking distinction.
+- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, [STOC 2024](https://doi.org/10.1145/3618260.3649739) (not read; unverified). In the full version, arXiv:2403.15201v2, see §19.1, Definitions 19.2–19.3, p. 106 for transductions and finite output graphs, Theorems 1.3 and 13.1 for the equivalence, and Conjecture 1.1 and Theorem 1.7 for the model-checking distinction (not read; unverified).
