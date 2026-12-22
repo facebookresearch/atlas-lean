@@ -10,12 +10,12 @@ No spatial integral or finite-total-energy hypothesis is required.
 
 ## Depends on
 
-- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): $u_t$, $u_x$, $u_{tt}$, $u_{xx}$ and the derivatives of $e$ and $p$ are partial derivatives in the time and position coordinates.
+- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): $u_t$, $u_x$, $u_{tt}$, $u_{xx}$ and the derivatives of $e$ and $p$ are partial derivatives in the time and position coordinates.
 - [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): three continuous derivatives of $u$ suffice to differentiate the quadratic densities twice.
 
 ## Proof depends on
 
-- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): differentiate $e$ in time and substitute $u_{tt}=c^2u_{xx}$. This gives $e_t=c^2(u_tu_{xx}+u_xu_{tx})=c p_x$. Similarly $p_t=c(u_{tt}u_x+u_tu_{xt})=c e_x$. Differentiating again and exchanging mixed partials of the $C^2$ densities gives both second-order equations.
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): differentiate $e$ in time and substitute $u_{tt}=c^2u_{xx}$. This gives $e_t=c^2(u_tu_{xx}+u_xu_{tx})=c p_x$. Similarly $p_t=c(u_{tt}u_x+u_tu_{xt})=c e_x$. Differentiating again and exchanging mixed partials of the $C^2$ densities gives both second-order equations.
 
 ## Sources
 
