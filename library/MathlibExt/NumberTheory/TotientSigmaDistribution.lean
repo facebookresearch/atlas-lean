@@ -338,7 +338,8 @@ noncomputable section
 
 namespace MetaMathlibExt.card_totient_sigma_ge_div_isBigO
 
-private lemma char_partial_sums {q : ℕ} [NeZero q] [Fact (1 < q)] (χ : DirichletCharacter ℂ q)
+/-- The sum of a nonprincipal character over an initial interval has norm at most its modulus. -/
+public lemma char_partial_sums {q : ℕ} [NeZero q] [Fact (1 < q)] (χ : DirichletCharacter ℂ q)
     (hχ : χ ≠ 1) (n : ℕ) : ‖∑ k ∈ Icc 1 n, χ k‖ ≤ q := by
   have hperiod (i j : ℕ) : χ (↑(q * i + j) : ZMod q) = χ j := by
     simp

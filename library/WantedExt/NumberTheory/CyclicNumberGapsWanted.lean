@@ -16,6 +16,7 @@ public import Mathlib.NumberTheory.PrimeCounting
 public import MathlibExt.NumberTheory.CyclicNumberGaps
 public import MathlibExt.NumberTheory.OppermannCyclicNumbers
 public import MathlibExt.NumberTheory.CyclicNumberGapsCyclicCountingFunctionsRegularlyVaryingIndexOne
+public import MathlibExt.NumberTheory.CyclicNumberAsymptotic
 
 /-!
 # Cyclic numbers: counting function, moments and gaps
@@ -29,8 +30,8 @@ the cyclic numbers `≤ x` and `cc(x)` the composite cyclic numbers `≤ x`.  Th
 `c_1, …, c_n` is `μ'(c,n,k) = n⁻¹ (c_1^k + ⋯ + c_n^k)`, the mean is `m(c,n) = μ'(c,n,1)`, and
 the variance is `v(c,n) = (n-1)⁻¹ ∑ (c_i - m(c,n))²`.
 
-Proved targets (`cyclicCountingFunctions_regularlyVarying_index_one`) are re-exported via
-the module header above.
+The module re-exports `cyclicCountingFunctions_regularlyVarying_index_one` and
+`cyclicCount_isEquivalent_compositeCyclicCount`.
 -/
 
 open Asymptotics Filter Topology
@@ -38,23 +39,6 @@ open Asymptotics Filter Topology
 namespace MetaMathlibExt
 
 @[expose] public section
-
-open Classical in
-/-- **Asymptotic count of cyclic and composite cyclic numbers.** For real $x$, let $A(x)$ be the
-number of cyclic numbers $m$ with $1 \le m \le x$, and let $cc(x)$ be the number of composite
-cyclic numbers $m \le x$, that is, cyclic numbers $m > 1$ that are not prime. Then, as
-$x \to \infty$, $A(x) \sim cc(x)$ and $cc(x) \sim x e^{-\gamma} / \log \log \log x$, where
-$\gamma$ is the Euler–Mascheroni constant.
-
-Source: John M. Campbell and Joel E. Cohen, *Cyclic Numbers and Gaps*, INTEGERS 25 (2025),
-Article A23, Lemma 1 (`integers-2025-A23-lem-1`). -/
-public theorem_wanted cyclicCount_isEquivalent_compositeCyclicCount :
-    let A : ℝ → ℝ := fun x => (((Finset.Icc 1 ⌊x⌋₊).filter IsCyclicNumber).card : ℝ)
-    let cc : ℝ → ℝ := fun x =>
-      (((Finset.Icc 1 ⌊x⌋₊).filter fun m => IsCyclicNumber m ∧ 1 < m ∧ ¬m.Prime).card : ℝ)
-    IsEquivalent atTop A cc ∧
-      IsEquivalent atTop cc (fun x => x * Real.exp (-Real.eulerMascheroniConstant) /
-        Real.log (Real.log (Real.log x)))
 
 /-- **Taylor's law for cyclic numbers.** Let $c_1 < c_2 < \cdots$ be the cyclic numbers in
 increasing order, so $c_1 = 1$. For $n \ge 1$ let $m(c,n) = \frac{1}{n} \sum_{i=1}^{n} c_i$ be
