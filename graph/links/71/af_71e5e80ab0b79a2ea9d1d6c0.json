@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/encryption-from-hard-core-predicates/win-prob-hc-exp-not.md"}], "id": "af_71e5e80ab0b79a2ea9d1d6c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.HardCoreEncryption.winProb_hcExp_not"}}]}

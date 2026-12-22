@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/integer-programming/frontier.md"}], "id": "af_0536db0be1b034a9389b46d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.IntegerProgramming.Frontier"}}]}

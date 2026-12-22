@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/augmented-inverse-probability-weighting/hahn-variance/hahn-setup.md"}], "id": "af_3beac3c02154e133899b2dc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.AugmentedIPW.HahnVariance.HahnSetup"}}]}

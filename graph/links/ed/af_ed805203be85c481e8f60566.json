@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/group-actions/torsors-under-group-actions/commuting-hom-smul.md"}], "id": "af_ed805203be85c481e8f60566", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulAction.commutingHom_smul"}}]}

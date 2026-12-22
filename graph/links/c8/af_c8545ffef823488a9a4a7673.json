@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/enriched-tensor-product/e-comp-prod-eq.md"}], "id": "af_c8545ffef823488a9a4a7673", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.eComp_prod_eq"}}]}

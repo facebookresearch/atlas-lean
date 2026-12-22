@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/logic-problems/eval.md"}], "id": "af_9f54e7b4e19428c65df8f929", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.LukasiewiczSatisfiability.eval"}}]}

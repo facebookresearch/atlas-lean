@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/transitions.md"}], "id": "af_8e4689824653c7333ac56859", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.LeakyVaccineBackwardBifurcation.transitions"}}]}

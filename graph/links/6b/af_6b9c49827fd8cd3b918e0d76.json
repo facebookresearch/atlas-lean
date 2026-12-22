@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/descent-labelings-and-stable-sorting-fibers/descent-prefix-monotone.md"}], "id": "af_6b9c49827fd8cd3b918e0d76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.descentPrefix_monotone"}}]}

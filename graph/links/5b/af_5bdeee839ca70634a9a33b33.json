@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/markov-processes-from-transition-semigroups/markov-kernel-of-positive-operator-id-ap.md"}], "id": "af_5bdeee839ca70634a9a33b33", "object": [{"location": {"declaration": "MathlibExt.Probability.PositiveOperatorKernel.markovKernelOfPositiveOperator_id_apply"}}]}

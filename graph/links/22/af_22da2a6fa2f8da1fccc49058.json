@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/aberrant-splicing-detection/intron-jaccard-le-one.md"}], "id": "af_22da2a6fa2f8da1fccc49058", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.IntronJaccard.AlignedReads.intronJaccard_le_one"}}]}

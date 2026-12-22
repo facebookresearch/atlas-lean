@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/hybrid-systems/reachable-iff-timed-path.md"}], "id": "af_83616b670d4f3176649640be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.Hybrid.ClosedInvariantAutomaton.reachable_iff_timedPath"}}]}

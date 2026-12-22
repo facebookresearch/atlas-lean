@@ -19,3 +19,7 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 - [Regularity of labeled Petri net languages is undecidable](regularity-of-labeled-petri-net-languages.md)
 - [Weak approximate detectability of labeled Petri nets is undecidable](weak-approximate-detectability-of-labeled-petri.md)
 - [Weak detectability of labeled Petri nets is undecidable](weak-detectability-of-labeled-petri-nets-undecidable.md)
+- [Event structure](event-structure.md)
+- [Configuration domain of an event structure](event-structure-domain.md)
+- [Hairing of an event structure](event-structure-hairing.md)
+- [Treewidth of a graph](graph-treewidth.md)

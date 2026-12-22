@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/king-separation-swcorner/etp-kda-escape-wall-thick.md"}], "id": "af_5dd3095cac57ada4a07457c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.etp_kda_escapeWallThick"}}]}

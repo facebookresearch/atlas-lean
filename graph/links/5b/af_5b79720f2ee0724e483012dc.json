@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/doubly-linked-list/list-delete-disjoint-represents.md"}], "id": "af_5b79720f2ee0724e483012dc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DoublyLinkedList.listDelete_disjoint_represents"}}]}

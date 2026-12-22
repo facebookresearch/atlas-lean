@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/furthest-in-future-caching/furthest-in-future.md"}], "id": "af_46f3b8fe394084fffe1007e7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OfflineCaching.furthestInFuture"}}]}

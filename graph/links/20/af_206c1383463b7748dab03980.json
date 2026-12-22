@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/quasi-steady-state-binding-in-cell-free-gene-expression/complex-conc.md"}], "id": "af_206c1383463b7748dab03980", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SingleBindingEquilibriumWanted.complexConc"}}]}

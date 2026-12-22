@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/map-homology-left-exact/left-exact-homology-edge-eq-map-homology.md"}], "id": "af_b96242d7820930db2a026e9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.leftExactHomologyEdge_eq_mapHomologyIso_hom"}}]}

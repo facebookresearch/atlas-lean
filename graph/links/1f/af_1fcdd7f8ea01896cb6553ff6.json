@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/cyclic-descent-deletion/descent-number-eq-adjacent-sum.md"}], "id": "af_1fcdd7f8ea01896cb6553ff6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.descentNumber_eq_adjacent_sum"}}]}

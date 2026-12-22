@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/laws-of-random-variables-and-identical-distribut/densities-under-a-change-of-variables-normalizin/log-pdf-trans-ae.md"}], "id": "af_fbfe0c593e1fde03b2772031", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.log_pdf_trans_ae"}}]}

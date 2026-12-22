@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/part-03/log-fact-upper.md"}], "id": "af_1b4c4660fec59c9fe78cb83b", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.BreuschWanted.Internal.log_fact_upper"}}]}
