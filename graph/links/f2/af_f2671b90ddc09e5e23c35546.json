@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/cartier-duality.md"}], "id": "af_f2671b90ddc09e5e23c35546", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.FiniteLocallyFreeBicommutativeHopfAlgCat.cartierDuality"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/verifying-running-time-bounds/mono.md"}], "id": "af_485315b1440561d0083d3e75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.HaltsWithinTime.mono"}}]}

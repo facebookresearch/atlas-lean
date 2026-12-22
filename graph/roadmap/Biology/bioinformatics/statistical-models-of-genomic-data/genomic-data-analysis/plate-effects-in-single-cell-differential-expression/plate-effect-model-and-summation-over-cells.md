@@ -16,7 +16,7 @@ No rescaling by a single factor per cell can remove $\delta_{ikg}$, because it d
 
 ## Remarks
 
-**The source's version.** Lun and Marioni, Section 2.3: "Most DE analysis methods assume that, for any given gene, the counts for all cells are independently sampled from these distributions. However, this is clearly not the case when a plate effect is present." and "This reduces the amount of information in the data set as cells on the same plate are effectively redundant. Methods that assume independence will overstate the information available to estimate model parameters such as the group-specific means, the variance or the NB dispersion. This results in overconfident inferences and liberalness during hypothesis testing." The source states this without these assumptions.
+**The source's version.** Lun and Marioni, Section 2.3: most methods for DE analysis assume that, gene by gene, the counts of every cell are independent samples of these distributions, which plainly fails when there is a plate effect; cells on one plate are then in effect redundant, so the data hold less information, and methods relying on independence overstate how much information there is for estimating parameters of the model, for instance the group-specific means, the variance or the NB dispersion, which makes inferences overconfident and hypothesis tests liberal. The source states this without these assumptions.
 
 ## Expansion
 

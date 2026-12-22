@@ -4,5 +4,8 @@ There are a real $\varepsilon > 0$ and a natural number $n_0$ such that for ever
 
 ## Sources
 
-- AIM workshop Graph Ramsey theory, problem list, Problem 7, https://www.overleaf.com/read/mnvcscjjysvg.
-- D. Conlon, J. Fox, A. Grinshpun and X. He, Online Ramsey numbers and the subgraph query problem, in Building Bridges II, Bolyai Soc. Math. Stud., Springer (2019), 159–194, arXiv:1806.09726, Corollary 2.
+- [AIM workshop, *Graph Ramsey theory* (problem list, Problem 7) (not read; unverified)][aimGraphRamsey].
+- [D. Conlon, J. Fox, A. Grinshpun and X. He, *Online Ramsey numbers and the subgraph query problem*, in Building Bridges II, Bolyai Soc. Math. Stud., Springer (2019), 159–194, arXiv:1806.09726 (Corollary 2 and Theorem 1) (not read; unverified)][conlon2019online].
+
+[aimGraphRamsey]: https://www.overleaf.com/read/mnvcscjjysvg
+[conlon2019online]: https://doi.org/10.1007/978-3-662-59204-5_4

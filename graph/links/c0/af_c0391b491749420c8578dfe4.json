@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/function-space-mcmc/continuous-pcn-proposal.md"}], "id": "af_c0391b491749420c8578dfe4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BayesianInverse.continuous_pcnProposal"}}]}

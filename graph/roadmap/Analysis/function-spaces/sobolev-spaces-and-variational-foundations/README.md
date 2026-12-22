@@ -24,6 +24,8 @@ Domain theory of Sobolev spaces $W^{k,p}(U)$: boundary regularity, $W^{k,p}_0(U)
 - [Mollifier Rescaled](mollifier-rescaled.md)
 - [Mollifier Domain](mollifier-domain.md)
 - [Mollification](mollification.md)
+- [Composition and truncation](composition-and-truncation/README.md)
+- [Sobolev capacity](sobolev-capacity/README.md)
 - [Strong Sobolev convergence of pointwise minima](strong-sobolev-convergence-of-pointwise-minima.md)
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/hierarchical-pi-calculus-terms/tcompatible.md"}], "id": "af_bb675f8719bc73842773c8dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PiCalculus.Annotated.TCompatible"}}]}

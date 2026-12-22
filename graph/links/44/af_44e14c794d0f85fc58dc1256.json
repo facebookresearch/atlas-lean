@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/shortest-paths-under-independent-edge-retention/layer-bound.md"}], "id": "af_44e14c794d0f85fc58dc1256", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ShortestPathCount.layerBound"}}]}

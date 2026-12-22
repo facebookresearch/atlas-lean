@@ -17,7 +17,7 @@ and for fixed $x \in D$ and $t_0 = \log(1/\operatorname{dist}(x, \partial D))$, 
 
 ## Proof depends on
 
-- [Existence of Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Continuum zero-boundary Gaussian free field](../gaussian-free-field/continuum-gaussian-free-field.md)
 - [Log-correlated Gaussian field](log-correlated-gaussian-field.md)
 

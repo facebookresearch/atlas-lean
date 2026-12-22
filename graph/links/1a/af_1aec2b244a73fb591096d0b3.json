@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/hypergeometric-functions/gamma-products-at-the-origin/gamma-mul-parabolic-cylinder-u-zero-shif.md"}], "id": "af_1aec2b244a73fb591096d0b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.Gamma_mul_parabolicCylinderU_zero_shift_two"}}]}

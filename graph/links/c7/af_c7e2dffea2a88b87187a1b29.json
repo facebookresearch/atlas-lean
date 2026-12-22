@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/finite-basis-presentation/map.md"}], "id": "af_c7e2dffea2a88b87187a1b29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.IsSolution.map"}}]}

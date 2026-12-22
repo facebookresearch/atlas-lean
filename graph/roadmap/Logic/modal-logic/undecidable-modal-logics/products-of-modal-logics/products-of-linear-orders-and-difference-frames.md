@@ -13,7 +13,7 @@ The product of a frame $(T, <)$ and a difference frame $(W, \neq)$ is the 2-fram
 - [Kripke model](../../kripke-semantics/kripke-model.md)
 - [Modal formulas](../../kripke-semantics/formula.md)
 - [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
-- [Strict total order](../../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Strict total order](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 
 ## Proof depends on
 

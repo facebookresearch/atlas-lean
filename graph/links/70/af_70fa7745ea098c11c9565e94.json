@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/circulant-matrices/eigenvalues-of-circulant-matrices/circulant-eigenvalue-apply.md"}], "id": "af_70fa7745ea098c11c9565e94", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.CirculantSpectrum.circulantEigenvalue_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/infinite-sum/infinity-mul-tail-inclusion.md"}], "id": "af_c56b7a4eef486a1a2379ee13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.infinity_mul_tailInclusion"}}]}

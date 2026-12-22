@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/is-internally-vertex-disjoint-stpaths.md"}], "id": "af_780a8aac49e2278afb0715b7", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.MengerVertexWanted.IsInternallyVertexDisjointSTPaths"}}]}

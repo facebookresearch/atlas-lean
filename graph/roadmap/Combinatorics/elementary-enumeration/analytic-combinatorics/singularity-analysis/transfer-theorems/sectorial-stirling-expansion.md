@@ -16,13 +16,13 @@ Use the Euler–Maclaurin route indicated in §B.3 and Note A.7. Apply the real 
 
 ## Depends on
 
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 - [The complex gamma function has no zeros away from its poles](../../../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
 
 ## Proof depends on
 
-- [Euler–Maclaurin formula](../../../../../Analysis/asymptotic-analysis/euler-maclaurin-formula.md)
-- [Periodic Bernoulli functions of odd degree are bounded](../../../../../Analysis/asymptotic-analysis/bernoulli-kernel-norm-le.md)
+- [Euler–Maclaurin formula](../../../../../Analysis/asymptotic-analysis/euler-maclaurin-formula-and-bernoulli-kernels/euler-maclaurin-formula.md)
+- [Periodic Bernoulli functions of odd degree are bounded](../../../../../Analysis/asymptotic-analysis/euler-maclaurin-formula-and-bernoulli-kernels/bernoulli-kernel-norm-le.md)
 
 ## Sources
 

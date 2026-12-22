@@ -2,12 +2,14 @@
 
 Arithmetic of finite groups through orders: cyclic numbers and groups of a given order (groups of order 10, dihedral groups from an index-two cyclic subgroup), counts of elements of each order, the spectrum (set of element orders), recognition of groups by spectrum or by order and spectrum, Thompson's type, and totient sums; conjugacy-class sizes go to Conjugacy classes.
 
+- [The exponent of a group](the-exponent-of-a-group/README.md)
 - [Dihedral groups from a cyclic subgroup of index two](nonempty-mul-equiv-dihedral-group-of-ind.md)
 - [Counts of elements of each order](counts-of-elements-of-each-order/README.md)
 - [Cyclic numbers](cyclic-numbers/README.md)
 - [Element orders of extensions of projective linear groups](element-orders-of-extensions-of-projective-linea/README.md)
 - [Finite groups with the same spectrum](finite-groups-with-the-same-spectrum/README.md)
 - [Groups of order 10](groups-of-order-10/README.md)
+- [A group of order 99 is the direct product of its Sylow subgroups](groups-of-order-ninety-nine.md)
 - [Isospectral finite simple groups](isospectral-finite-simple-groups/README.md)
 - [Number of groups with a given spectrum](number-of-groups-with-a-given-spectrum/README.md)
 - [Order-divisibility bijections onto cyclic groups](order-divisibility-bijections-onto-cyclic-groups/README.md)

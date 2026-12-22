@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/contiguous-column-coherent-biclustering/maximal-rectangles.md"}], "id": "af_2eab8ed626f1f95102a9e766", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.CCC.maximalRectangles"}}]}
