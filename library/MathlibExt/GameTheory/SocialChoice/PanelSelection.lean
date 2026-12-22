@@ -107,12 +107,8 @@ abbrev Panel (I : PanelInstance Person Feature) : Type _ :=
 instance (I : PanelInstance Person Feature) : DecidablePred I.IsPanel :=
   fun _ => inferInstanceAs (Decidable (_ ∧ _))
 
--- An instance has at least one panel.
-theorem exists_isPanel (I : PanelInstance Person Feature) : ∃ P, I.IsPanel P :=
-  I.exists_panel
-
 instance (I : PanelInstance Person Feature) : Nonempty I.Panel :=
-  let ⟨P, hP⟩ := I.exists_isPanel
+  let ⟨P, hP⟩ := I.exists_panel
   ⟨⟨P, hP⟩⟩
 
 end PanelInstance

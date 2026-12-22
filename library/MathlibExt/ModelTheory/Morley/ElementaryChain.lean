@@ -223,11 +223,6 @@ noncomputable def equivOfCover (hg : ∀ i j (h : i ≤ j) x, g j (f i j h x) = 
     map_fun' := F.map_fun'
     map_rel' := F.map_rel' }
 
-theorem equivOfCover_of (hg : ∀ i j (h : i ≤ j) x, g j (f i j h x) = g i x)
-    (hcover : ∀ x : P, ∃ i y, g i y = x) (i : ι) (x : G i) :
-    equivOfCover f g hg hcover (DirectLimit.of L ι G f i x) = g i x :=
-  DirectLimit.lift_of g hg x
-
 end DirectLimit
 
 end Cocone
@@ -335,7 +330,7 @@ noncomputable def IsUnion.equivLimit (hg : C.IsUnion g) : C.Limit ≃[L] P :=
 
 theorem IsUnion.equivLimit_toLimit (hg : C.IsUnion g) (i : ι) (x : C.obj i) :
     hg.equivLimit (C.toLimit i x) = g i x :=
-  DirectLimit.equivOfCover_of C.emb g hg.compat hg.cover i x
+  DirectLimit.lift_of g hg.compat x
 
 /-- Two unions of the same elementary chain indexed by a directed order are isomorphic,
 compatibly with the maps from the stages. -/
