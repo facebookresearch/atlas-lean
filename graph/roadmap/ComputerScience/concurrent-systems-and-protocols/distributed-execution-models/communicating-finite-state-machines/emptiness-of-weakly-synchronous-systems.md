@@ -14,11 +14,18 @@ The input is a system of three finite transition systems over finite sets of pro
 
 ## Proof depends on
 
-None.
+
+- [FIFO automaton with empty-queue acceptance](fifo-automaton.md)
+- [Transition normal form for FIFO automata](fifo-automaton-transition-normal-form.md)
+- [Paired sending and receiving force equal channel words](three-process-channel-word-equality.md)
 
 ## Expansion
 
-The reduction is from emptiness of FIFO automata, finite-state machines with one FIFO queue, undecidable by Finkel and Lozes. A FIFO automaton is turned into a weakly synchronous system of three processes $a$, $b$, $c$ in which $a$ follows the automaton's transitions and sends its enqueued messages to both $b$ and $c$, and the other two processes are forced to forward messages in matching orders; the paper proves that the FIFO automaton has an accepting run if and only if the three-process system does. The construction is guided by an earlier result of the paper that the treewidth of weakly synchronous point-to-point MSCs is unbounded, witnessed by MSCs with arbitrarily large grids as minors. A good expansion links a page for the emptiness of FIFO automata (Lemma 2.1 of the source).
+The starting problem is emptiness for a [FIFO automaton](fifo-automaton.md). Its undecidability is cited as Lemma 2.1 of Di Giusto, Ferré, Lozes and Nisse, which refers to Finkel and Lozes (ICALP 2017, Lemma 4) for the proof. That undecidability result remains a separate prerequisite.
+
+The reduction uses the [transition normal form](fifo-automaton-transition-normal-form.md) and encodes the automaton in three processes. Process $a$ represents an enqueue by sending to $b$ and a dequeue by sending to $c$. Processes $b$ and $c$ send paired copies of their message words, and all three processes receive matching words from their two peers. The [channel-word equality lemma](three-process-channel-word-equality.md) accounts for equality of the complete words that $a$ sends to $b$ and $c$, including dummy symbols. The precise transition construction, its one-phase weak-synchrony guarantee, and both directions of the accepting-run equivalence in Theorem 4.1 remain separate steps. Equality of the complete words does not rule out a simulated dequeue preceding its enqueue. The forward direction inserts dummy actions and completes a FIFO automaton run to a three-process run (Lemmas C.1–C.5). The reverse direction uses the prefix-order argument and deletes dummy actions to recover a legal FIFO automaton run (Lemmas C.7–C.8, together with C.6).
+
+The motivating graph argument remains separate: Lemma 3.1 realizes the graph template as a minor of a three-process, one-phase chart; Lemma 3.2 identifies a grid in the template and gives a treewidth lower bound; and Theorem 3.3 deduces that these charts have unbounded treewidth. This argument guides the reduction but does not establish the accepting-run equivalence.
 
 ## Sources
 
