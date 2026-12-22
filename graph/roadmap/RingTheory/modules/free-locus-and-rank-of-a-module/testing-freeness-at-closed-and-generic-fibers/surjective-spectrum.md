@@ -12,18 +12,18 @@ Surjectivity is a condition on the map **of spectra**, not on the structure map 
 ## Depends on
 
 - [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md), for a local ring and the field obtained by quotienting by its maximal ideal.
-- [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md), for reducedness: the radical of the zero ideal is zero.
+- [Radical of an ideal](../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md), for reducedness: the radical of the zero ideal is zero.
 - [Every element of a minimal prime ideal is a zero divisor](../../../local-rings/krull-dimension/minimal-prime-consists-of-zero-divisors.md), for prime ideals minimal under inclusion.
 - [Finitely generated module](../../finitely-generated-module.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md), for a basis with a prescribed number of elements.
-- [Linear maps out of an extension of scalars](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/extension-of-scalars.md), for the tensor product that extends scalars.
+- [Linear maps out of an extension of scalars](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/extension-of-scalars.md), for the tensor product that extends scalars.
 - [Reading route: core graduate commutative algebra](../../../ideals-and-constructions/core-commutative-algebra-reading-route.md), §1 for the prime spectrum.
 
 ## Proof depends on
 
-- [A product basis for the tensor product of free modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/basis.md), for extension of a free basis and invariance of vector-space dimension under a field extension.
+- [A product basis for the tensor product of free modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/basis.md), for extension of a free basis and invariance of vector-space dimension under a field extension.
 - [Freeness from the dimensions of the closed and generic fibers](closed-and-generic-fibers.md), to recover freeness of the original module at the specified rank.
-- [Reassociating a tensor product of three modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/associativity.md), for comparison of fibers after successive tensor products.
+- [Reassociating a tensor product of three modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/associativity.md), for comparison of fibers after successive tensor products.
 
 ## Expansion
 
