@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/de-bruijn-sequences/exists-option-extension-of-heads.md"}], "id": "af_3f877c7d633bff576c87a6ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.DeBruijnExtension.IsDeBruijn.exists_option_extension_of_heads"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/list-decoding-bounds/list-decoding/shift.md"}], "id": "af_27e8e741673f798b735d7202", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.GuruswamiSudan.shift"}}]}

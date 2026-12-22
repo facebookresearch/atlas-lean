@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/k-relevancy/krelevancy-feasible.md"}], "id": "af_1996b2b4c99b8aa6688f7a72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KRelevancy.KRelevancyFeasible"}}]}

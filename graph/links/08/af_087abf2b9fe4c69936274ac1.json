@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/proper-interval-endpoints/is-proper-map-iff-endpoint-distance.md"}], "id": "af_087abf2b9fe4c69936274ac1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.isProperMap_iff_endpoint_distance"}}]}

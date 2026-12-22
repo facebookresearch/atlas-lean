@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/weighted-multiway-cuts/separation.md"}], "id": "af_0bfa8a52081964bddb27f399", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeightedMultiwayCut.separation"}}]}

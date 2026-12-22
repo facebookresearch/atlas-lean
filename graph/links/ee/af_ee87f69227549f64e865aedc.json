@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/divisible-resource-allocation/allocation-eq-bid-div-price.md"}], "id": "af_ee87f69227549f64e865aedc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.Kelly.Model.allocation_eq_bid_div_price"}}]}

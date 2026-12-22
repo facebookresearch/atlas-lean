@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/gtr-identifiability-and-estimation/identifiability-of-the-gtr-model/eq-of-gtr-rate-eq.md"}], "id": "af_22dfb12fb9ef64d276f94206", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.GTRIdentifiability.eq_of_gtrRate_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/local-rows.md"}], "id": "af_48f1f9989c15329c4cc853a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.GapMerge.localRows"}}]}

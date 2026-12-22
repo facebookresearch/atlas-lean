@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/is-admissible-mono-id.md"}], "id": "af_745671ef298d669e8927bd38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ExactCategory.isAdmissibleMono_id"}}]}

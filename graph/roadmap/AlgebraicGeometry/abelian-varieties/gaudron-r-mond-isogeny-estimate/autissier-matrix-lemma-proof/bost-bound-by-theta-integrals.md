@@ -2,7 +2,7 @@
 
 Let $k$ be a number field and $A$ an
 [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
-$g \ge 1$ over $k$ with a principal [polarization](../../polarization.md) $L$. For each embedding
+$g \ge 1$ over $k$ with a principal [polarization](../../rigidity-line-bundles-and-duality/polarization.md) $L$. For each embedding
 $\sigma \colon k \hookrightarrow \mathbb{C}$, let $\tau_\sigma$ be the point of Siegel's
 fundamental domain with $(A_\sigma, L_\sigma)$ isomorphic, as a principally polarized complex
 abelian variety, to $\mathbb{C}^g / (\mathbb{Z}^g + \tau_\sigma \mathbb{Z}^g)$
@@ -36,8 +36,8 @@ it puts $f_{X, \sigma}(p, q) = \max\bigl(-X, \log \lvert F_\sigma(\tau_\sigma p 
 $(\mathbb{R}^g / \mathbb{Z}^g)^2$, so that for every $\varepsilon > 0$, every large enough integer
 $N$ and every $\sigma$, its average over the grid $(N^{-1} \mathbb{Z}^g / \mathbb{Z}^g)^2$ is at
 most $\varepsilon$ plus its integral ([Riemann sums on the
-torus](../../../../MeasureTheory/integration/integrals-of-periodic-functions/tendsto-riemann-sum.md),
-over the [fundamental domain](../../../../MeasureTheory/integration/integrals-of-periodic-functions/tendsto-riemann-sum-pi-ico.md)
+torus](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/integrals-of-periodic-functions/tendsto-riemann-sum.md),
+over the [fundamental domain](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/integrals-of-periodic-functions/tendsto-riemann-sum-pi-ico.md)
 $[0, 1)^{2g}$). After a finite extension over which the points of $A[N]$ are rational, the pairs
 $(p, q)$ of the logarithms of these points run exactly through that grid for each $\sigma$. At a
 point of $A[N]$ off $E$, with logarithms $z_\sigma$ for these identifications, Lemme 8.3 shows that
@@ -52,7 +52,7 @@ This proves the bound under that hypothesis.
 ## Depends on
 
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md)
-- [Polarization](../../polarization.md), for principal polarizations
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
 - [A reduced period matrix of a principally polarized complex abelian variety](reduced-period-matrix-of-a-principal-polarization.md),
@@ -64,12 +64,12 @@ This proves the bound under that hypothesis.
   (Lemme 8.3)
 - [Number of torsion points on a symmetric theta divisor](torsion-points-on-a-symmetric-theta-divisor.md),
   for $t_N = O(N^{2g - 2})$
-- [The Néron–Tate height of an abelian variety over a number field](../../../not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md),
+- [The Néron–Tate height of an abelian variety over a number field](../../abelian-arithmetic-heights/neron-tate-height.md),
   which vanishes at the torsion points
 - [The truncated logarithm of `|F_τ|` is a continuous function on the torus](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/exists-continuous-trunc-log-normalized-t.md),
   for $f_{X, \sigma}$
-- [Riemann sums on the torus](../../../../MeasureTheory/integration/integrals-of-periodic-functions/tendsto-riemann-sum.md)
-- [Riemann sums on the torus, over the fundamental domain](../../../../MeasureTheory/integration/integrals-of-periodic-functions/tendsto-riemann-sum-pi-ico.md)
+- [Riemann sums on the torus](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/integrals-of-periodic-functions/tendsto-riemann-sum.md)
+- [Riemann sums on the torus, over the fundamental domain](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/integrals-of-periodic-functions/tendsto-riemann-sum-pi-ico.md)
 - [The truncated theta integrals bound the integral of `log |F_τ|`](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/le-average-integral-log-enorm-normalized.md),
   for the limit $X \to \infty$
 

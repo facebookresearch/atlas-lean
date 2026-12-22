@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/card-adj-pattern.md"}], "id": "af_10fcd347f31f33593cff7e97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.AdjPattern.card_adj_pattern"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/initial-cover-colimit-glue/whole-cocone.md"}], "id": "af_6bb83049b00c2707f389b8f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.InitialCoverColimitGlue.wholeCocone"}}]}

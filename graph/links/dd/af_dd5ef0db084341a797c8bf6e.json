@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/erdos-szekeres-game/safe-iff-height.md"}], "id": "af_dd5ef0db084341a797c8bf6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ErdosSzekeresGame.safe_iff_height"}}]}

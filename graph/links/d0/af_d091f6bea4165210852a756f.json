@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/bounds-on-the-critical-probability/pc-le-one.md"}], "id": "af_d091f6bea4165210852a756f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.pc_le_one"}}]}

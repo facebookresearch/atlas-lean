@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/boolean-circuits/contamination-delays-and-hold-time-certificates/earliest-of-arity-eq-zero.md"}], "id": "af_f0feed82c9c0f3a0b36c624d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.Line.earliest_of_arity_eq_zero"}}]}

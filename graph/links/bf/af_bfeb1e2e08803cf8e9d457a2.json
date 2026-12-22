@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/support/is-full-iff-dense-span.md"}], "id": "af_bfeb1e2e08803cf8e9d457a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.isFull_iff_dense_span"}}]}

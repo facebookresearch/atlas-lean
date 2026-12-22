@@ -8,3 +8,6 @@ RGSep combines rely-guarantee reasoning with separation logic: interference on s
 - [Operational semantics of RGSep programs over structured states](operational-semantics-of-rgsep-programs.md)
 - [Semantic validity of RGSep judgments](semantic-validity-of-rgsep-judgments.md)
 - [Soundness of RGSep](soundness-of-rgsep.md)
+- [Locality of RGSep reductions under a local frame](locality-of-rgsep-reductions.md)
+- [Monotonicity of RGSep reductions in the rely](rgsep-reductions-rely-monotonicity.md)
+- [Monotonicity of the RGSep guarantee predicate](rgsep-guarantee-monotonicity.md)

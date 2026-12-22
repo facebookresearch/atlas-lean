@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/tensor-generated-monodromy/scalar-fibre.md"}], "id": "af_5c574c3dc4befdb41b986b1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.TensorGeneratedMonodromy.scalarFibre"}}]}

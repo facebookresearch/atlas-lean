@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/godsil-mckay-switching/closed-walks-eq.md"}], "id": "af_a55d6e52b34068b4fec13e0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.IsGodsilMcKayPartition.closedWalks_eq"}}]}

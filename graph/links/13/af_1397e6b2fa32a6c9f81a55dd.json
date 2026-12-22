@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/simplicial-and-cosimplicial-reedy-boundaries/reedy-inverse.md"}], "id": "af_1397e6b2fa32a6c9f81a55dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategory.reedy_inverse"}}]}

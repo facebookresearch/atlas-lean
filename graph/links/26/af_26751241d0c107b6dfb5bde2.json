@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/uniform-laws-and-rademacher-complexity/finite-class-learning-bounds/binary-error-indicator.md"}], "id": "af_26751241d0c107b6dfb5bde2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.binaryErrorIndicator"}}]}

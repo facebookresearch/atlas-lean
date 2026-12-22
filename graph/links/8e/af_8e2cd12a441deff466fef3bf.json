@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/optimality-of-greedy-algorithms/huffman-path-code-optimal.md"}], "id": "af_8e2cd12a441deff466fef3bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.huffman_pathCode_optimal"}}]}

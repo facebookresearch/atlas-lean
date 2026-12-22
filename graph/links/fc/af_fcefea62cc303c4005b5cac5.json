@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/total-ieee-style-operation-semantics-with-special-values-and.md"}], "id": "af_fcefea62cc303c4005b5cac5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloatingPoint.IEEE.Operation.eval"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/steps-towards-the-argument-principle-for-ellipti/log-deriv-2.md"}], "id": "af_0ddff3c1522db1334dca2b3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.IsLatticePeriodic.logDeriv"}}]}

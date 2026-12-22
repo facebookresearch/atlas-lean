@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/uniform-distribution-metric/three-gap-theorem/fract-sub-eq-sub-of-le.md"}], "id": "af_6f6a4d9116b990fb4fd7c5da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Int.fract_sub_eq_sub_of_le"}}]}

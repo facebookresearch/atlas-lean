@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/greedy-set-cover/total-cost.md"}], "id": "af_9bba17247ee26160aa591f9a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.totalCost"}}]}

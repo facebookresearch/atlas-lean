@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/proposer-optimal-stable-matching/iterate-proposal-step-eq-proposals.md"}], "id": "af_3a0b913b39e20a71d9c9de44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RuralHospitals.iterate_proposalStep_eq_proposals"}}]}

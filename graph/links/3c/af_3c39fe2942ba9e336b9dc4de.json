@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-dynamical-systems/fixed-point/fixed-point-subalgebra.md"}], "id": "af_3c39fe2942ba9e336b9dc4de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointNormCStarAction.fixedPointSubalgebra"}}]}

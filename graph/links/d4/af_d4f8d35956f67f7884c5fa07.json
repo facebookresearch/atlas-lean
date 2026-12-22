@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/bounded-depth-frege-and-resk/linear-algebra-in-proof-complexity/circuit-proof-soundness-and-completeness.md"}], "id": "af_d4f8d35956f67f7884c5fa07", "object": [{"location": {"declaration": "Cslib.Logic.ArithmeticProofSystems.pcProves_iff_poly_eq"}}]}

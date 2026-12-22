@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/mixing-times-of-markov-chains/is-mixed-at-of-poincare.md"}], "id": "af_d5c485eeb17f17016f9a15cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.PoincareMixing.isMixedAt_of_poincare"}}]}
