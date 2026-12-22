@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/mixed-equilibrium-support-condition/pure-expected-payoff-eq.md"}], "id": "af_b2e98f9b470721ec04747bdd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MixedNashExistence.IsMixedNash.pureExpectedPayoff_eq"}}]}

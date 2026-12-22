@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-of-equilibria/sup-le-barrier.md"}], "id": "af_fb711eceaec746a2657f31a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.sup'_le_barrier"}}]}

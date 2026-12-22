@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/completion/completed-pure-smul-left.md"}], "id": "af_9b05cee4582e74191522c086", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.completedPure_smul_left"}}]}

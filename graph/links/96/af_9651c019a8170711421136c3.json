@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/correlated-sampling/iid-seed.md"}], "id": "af_9651c019a8170711421136c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CorrelatedSampling.iidSeed"}}]}

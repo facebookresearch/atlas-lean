@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/half-life-indep-iff-first-order.md"}], "id": "af_cc0870b34ee4eb4c5c338c75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Kinetics.halfLife_indep_iff_first_order"}}]}

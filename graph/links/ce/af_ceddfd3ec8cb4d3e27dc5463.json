@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/pattern-regularity/regularity-closure-step.md"}], "id": "af_ceddfd3ec8cb4d3e27dc5463", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.regularityClosureStep"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/sq-dot-product-self-le-mul-spectral-pseu.md"}], "id": "af_ce4db16db346436196769e57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.PosSemidef.sq_dotProduct_self_le_mul_spectralPseudoInverse"}}]}

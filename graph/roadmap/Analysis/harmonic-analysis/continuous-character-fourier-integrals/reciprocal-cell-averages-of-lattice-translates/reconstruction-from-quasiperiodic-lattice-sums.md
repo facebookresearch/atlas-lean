@@ -16,7 +16,7 @@ For $y\in\Gamma$ this sum obeys $B(k,x+y)=e^{ik\cdot y}B(k,x)$. The initial func
 ## Proof depends on
 
 - [Integral of a lattice character over a reciprocal cell](integral-of-a-lattice-character-over-a-reciprocal-cell.md): translate the index from $\ell$ to $\ell+y$ to get the quasiperiodic phase. When integrating in $k$, all nonzero translates have zero mean; the remaining term has coefficient $|Q||Q^*|/(2\pi)^n=1$.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): at fixed $x$, the sum of $|u(x+\ell)|$ dominates the absolute values of all finite partial sums before normalization. It is constant in $k$ and integrable on the finite-volume cell; integration and summation may therefore be interchanged.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): at fixed $x$, the sum of $|u(x+\ell)|$ dominates the absolute values of all finite partial sums before normalization. It is constant in $k$ and integrable on the finite-volume cell; integration and summation may therefore be interchanged.
 
 ## Sources
 

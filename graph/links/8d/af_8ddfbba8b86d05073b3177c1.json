@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/is-af-of-monotone-dense-range.md"}], "id": "af_8ddfbba8b86d05073b3177c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.isAF_of_monotone_dense_range"}}]}

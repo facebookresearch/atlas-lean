@@ -67,16 +67,10 @@ theorem monotone_cutoffE : Monotone (cutoffE Qt) := by
   unfold cutoffE
   exact iInf₂_mono' fun s hs => ⟨s, ⟨hs.1, lt_of_le_of_lt huu' hs.2⟩, le_rfl⟩
 
-theorem measurable_cutoff : Measurable (cutoff Qt) :=
-  ENNReal.measurable_toReal.comp monotone_cutoffE.measurable
-
 theorem cutoff_nonneg (u : ℝ) : 0 ≤ cutoff Qt u := ENNReal.toReal_nonneg
 
 theorem cutoffE_le {u s : ℝ} (hs : 0 ≤ s) (hus : u < Qt s) : cutoffE Qt u ≤ ENNReal.ofReal s :=
   iInf₂_le s ⟨hs, hus⟩
-
-theorem cutoffE_ne_top {u s : ℝ} (hs : 0 ≤ s) (hus : u < Qt s) : cutoffE Qt u ≠ ⊤ :=
-  ne_top_of_le_ne_top ENNReal.ofReal_ne_top (cutoffE_le hs hus)
 
 /-- The real cutoff is a lower bound of the nonnegative level set: `cutoff Qt u ≤ s` whenever
 `0 ≤ s` and `u < Qt s`. -/
@@ -109,7 +103,8 @@ intersection of the level set `{s | u < Qt s}` with `(0, t]` has length `t - cut
 theorem volume_real_levelSet_inter_Ioc {t u : ℝ} (ht : 0 ≤ t) :
     volume.real ({s | u < Qt s} ∩ Ioc 0 t) = if u < Qt t then t - cutoff Qt u else 0 := by
   split_ifs with hut
-  · have hne := cutoffE_ne_top ht hut
+  · have hne : cutoffE Qt u ≠ ⊤ :=
+      ne_top_of_le_ne_top ENNReal.ofReal_ne_top (cutoffE_le ht hut)
     set c := cutoff Qt u
     have hc0 : 0 ≤ c := cutoff_nonneg u
     have hct : c ≤ t := cutoff_le ht hut
@@ -195,7 +190,8 @@ theorem envelope_eq_integral_cutoff (hQ01 : ∀ t, Qt t ∈ Icc (0 : ℝ) 1) {t 
   · exact ((integrable_const t).indicator (measurableSet_Iio (a := Qt t))).congr
       (ae_of_all _ fun u => by simp [Set.indicator, mem_Iio])
   · refine Integrable.of_bound (C := t) ?_ (ae_of_all _ fun u => ?_)
-    · exact ((measurable_const.sub measurable_cutoff).ite measurableSet_Iio
+    · exact ((measurable_const.sub
+          (ENNReal.measurable_toReal.comp monotone_cutoffE.measurable)).ite measurableSet_Iio
         measurable_const).aestronglyMeasurable
     · split_ifs with hut
       · rw [Real.norm_eq_abs, abs_le]
@@ -279,8 +275,8 @@ theorem integral_payment_le_of_concave_general {μ : Measure ℝ} [IsProbability
         simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_lt]
         by_contra h
         push Not at h
-        exact cutoffE_ne_top (le_max_right t 0) (show u < Qt (max t 0) by
-          simpa [hQt] using h) hne
+        exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top (cutoffE_le (le_max_right t 0)
+          (show u < Qt (max t 0) by simpa [hQt] using h)) hne
       simp only [hqf, hempty, measureReal_empty]
       exact measureReal_nonneg
     · have hsub : {t | u < Qt t} ⊆ Ici (cutoff Qt u) ∪ Iio 0 := by
@@ -316,7 +312,8 @@ theorem integral_payment_le_of_concave_general {μ : Measure ℝ} [IsProbability
     · exact cutoff_nonneg u
     · exact le_rfl
   have hGm : Measurable (Function.uncurry G) :=
-    (measurable_cutoff.comp measurable_snd).ite hEm measurable_const
+    ((ENNReal.measurable_toReal.comp monotone_cutoffE.measurable).comp measurable_snd).ite
+      hEm measurable_const
   -- Tonelli: the envelope revenue is `∫ c u q u du`
   have hlint : ∫⁻ t, ENNReal.ofReal (Pst t) ∂μ =
       ∫⁻ u, ENNReal.ofReal (cutoff Qt u * qf u) ∂ν := by

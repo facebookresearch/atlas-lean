@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/algorithm-analysis-models/gaussian-smoothed-cost-const.md"}], "id": "af_83c5c9d0ff0d620b488f4d10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SmoothedComplexity.gaussianSmoothedCost_const"}}]}

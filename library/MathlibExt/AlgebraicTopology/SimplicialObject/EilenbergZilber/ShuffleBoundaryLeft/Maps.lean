@@ -15,47 +15,6 @@ public import MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.Shuf
 namespace AlgebraicTopology.EilenbergZilber.Shuffle
 
 variable {p q : ℕ}
-private theorem succAbove_val_lt_succAbove_iff_of_val_eq {n m : ℕ}
-    (r : Fin (n + 1)) (d : Fin (m + 1)) (hd : d.val = r.val)
-    (x : Fin n) (k : Fin m) :
-    (r.succAbove x).val < (d.succAbove k).val ↔ x.val < k.val := by
-  by_cases hx : x.castSucc < r
-  · rw [Fin.succAbove_of_castSucc_lt _ _ hx]
-    change x.val < r.val at hx
-    by_cases hk : k.castSucc < d
-    · rw [Fin.succAbove_of_castSucc_lt _ _ hk]
-      simp only [Fin.val_castSucc]
-    · have hle := Fin.not_lt.mp hk
-      change d.val ≤ k.val at hle
-      rw [Fin.succAbove_of_le_castSucc _ _ (Fin.not_lt.mp hk)]
-      simp only [Fin.val_castSucc, Fin.val_succ]
-      omega
-  · have hrx := Fin.not_lt.mp hx
-    change r.val ≤ x.val at hrx
-    rw [Fin.succAbove_of_le_castSucc _ _ (Fin.not_lt.mp hx)]
-    by_cases hk : k.castSucc < d
-    · change k.val < d.val at hk
-      rw [Fin.succAbove_of_castSucc_lt _ _ hk]
-      simp only [Fin.val_succ, Fin.val_castSucc]
-      omega
-    · rw [Fin.succAbove_of_le_castSucc _ _ (Fin.not_lt.mp hk)]
-      simp only [Fin.val_succ]
-      omega
-
-private theorem val_lt_succAbove_iff_of_val_eq {n m : ℕ}
-    (r : Fin n) (d : Fin (m + 1)) (hd : d.val = r.val) (k : Fin m) :
-    r.val < (d.succAbove k).val ↔ r.val ≤ k.val := by
-  by_cases hk : k.castSucc < d
-  · change k.val < d.val at hk
-    rw [Fin.succAbove_of_castSucc_lt _ _ hk]
-    simp only [Fin.val_castSucc]
-    omega
-  · have hle := Fin.not_lt.mp hk
-    change d.val ≤ k.val at hle
-    rw [Fin.succAbove_of_le_castSucc _ _ (Fin.not_lt.mp hk)]
-    simp only [Fin.val_succ]
-    omega
-
 private theorem leftIndex_lt_leftHom_iff (t : Shuffle p q) (a : Fin p)
     (k : Fin (p + q + 1)) :
     a.val < (t.leftHom.toOrderHom k).val ↔

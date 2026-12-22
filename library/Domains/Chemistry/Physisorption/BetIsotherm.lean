@@ -47,11 +47,6 @@ noncomputable def betLinearTerm (n x : ℝ) : ℝ := x / (n * (1 - x))
 theorem bet_factor_pos {C x : ℝ} (hC : 0 < C) (hx : x ∈ Ico 0 1) : 0 < 1 - x + C * x :=
   add_pos_of_pos_of_nonneg (sub_pos.mpr hx.2) (mul_nonneg hC.le hx.1)
 
-/-- If `0 < C` and `0 ≤ x < 1`, the BET denominator `(1 − x)(1 − x + C x)` is positive. -/
-theorem bet_denominator_pos {C x : ℝ} (hC : 0 < C) (hx : x ∈ Ico 0 1) :
-    0 < (1 - x) * (1 - x + C * x) :=
-  mul_pos (sub_pos.mpr hx.2) (bet_factor_pos hC hx)
-
 /-- For every real `nₘ` and `C`, uptake at relative pressure zero is zero. -/
 @[simp] theorem betUptake_zero (nₘ C : ℝ) : betUptake nₘ C 0 = 0 := by
   simp [betUptake]
@@ -59,14 +54,15 @@ theorem bet_denominator_pos {C x : ℝ} (hC : 0 < C) (hx : x ∈ Ico 0 1) :
 /-- If `0 < nₘ`, `0 < C`, and `0 < x < 1`, the BET uptake is strictly positive. -/
 theorem betUptake_pos {nₘ C x : ℝ} (hm : 0 < nₘ) (hC : 0 < C) (hx : x ∈ Ioo 0 1) :
     0 < betUptake nₘ C x :=
-  div_pos (mul_pos (mul_pos hm hC) hx.1) (bet_denominator_pos hC ⟨hx.1.le, hx.2⟩)
+  div_pos (mul_pos (mul_pos hm hC) hx.1)
+    (mul_pos (sub_pos.mpr hx.2) (bet_factor_pos hC ⟨hx.1.le, hx.2⟩))
 
 /-- For `0 < nₘ`, `0 < C`, `0 < x < 1`, and any real `n`, the equality `n = betUptake nₘ C x`
 means exactly that `n ≠ 0` and `x / (n (1 − x)) = 1 / (nₘ C) + ((C − 1) / (nₘ C)) x`. -/
 theorem eq_betUptake_iff_linear {nₘ C x n : ℝ} (hm : 0 < nₘ) (hC : 0 < C)
     (hx : x ∈ Ioo 0 1) : n = betUptake nₘ C x ↔ n ≠ 0 ∧
       x / (n * (1 - x)) = 1 / (nₘ * C) + (C - 1) / (nₘ * C) * x := by
-  have hd := (bet_denominator_pos hC ⟨hx.1.le, hx.2⟩).ne'
+  have hd := (mul_pos (sub_pos.mpr hx.2) (bet_factor_pos hC ⟨hx.1.le, hx.2⟩)).ne'
   have hline : 1 / (nₘ * C) + (C - 1) / (nₘ * C) * x = (1 - x + C * x) / (nₘ * C) := by
     ring
   rw [hline]
@@ -132,7 +128,8 @@ theorem hasDerivAt_betUptake {nₘ C x : ℝ} (hC : 0 < C) (hx : x ∈ Ico 0 1) 
   have hid := hasDerivAt_id' x
   have hsub := HasDerivAt.const_sub 1 hid
   have hg := hsub.fun_mul (hsub.fun_add (hid.const_mul C))
-  apply ((hid.const_mul (nₘ * C)).fun_div hg (bet_denominator_pos hC hx).ne').congr_deriv
+  apply ((hid.const_mul (nₘ * C)).fun_div hg
+    (mul_pos (sub_pos.mpr hx.2) (bet_factor_pos hC hx)).ne').congr_deriv
   ring
 
 /-- If `0 < nₘ`, `0 < C`, and `0 ≤ x < 1`, the derivative of the BET uptake at `x` is
@@ -140,7 +137,7 @@ strictly positive, including when `C < 1`. -/
 theorem deriv_betUptake_pos {nₘ C x : ℝ} (hm : 0 < nₘ) (hC : 0 < C) (hx : x ∈ Ico 0 1) :
     0 < deriv (betUptake nₘ C) x := by
   rw [(hasDerivAt_betUptake hC hx).deriv]
-  apply div_pos _ (sq_pos_of_pos (bet_denominator_pos hC hx))
+  apply div_pos _ (sq_pos_of_pos (mul_pos (sub_pos.mpr hx.2) (bet_factor_pos hC hx)))
   apply mul_pos (mul_pos hm hC)
   have hx2 : x ^ 2 < 1 := (sq_lt_one_iff_abs_lt_one x).mpr (by
     simpa only [abs_of_nonneg hx.1] using hx.2)
@@ -168,7 +165,7 @@ theorem tendsto_betUptake_one_left {nₘ C : ℝ} (hm : 0 < nₘ) (hC : 0 < C) :
     refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
     · simpa using hsub.mul (hsub.add ((tendsto_const_nhds (x := C)).mul hid))
     · filter_upwards [hid.eventually_const_lt zero_lt_one, self_mem_nhdsWithin] with x hx hx'
-      exact bet_denominator_pos hC ⟨hx.le, hx'⟩
+      exact mul_pos (sub_pos.mpr hx') (bet_factor_pos hC ⟨hx.le, hx'⟩)
   unfold betUptake
   simpa only [div_eq_mul_inv, Function.comp_apply] using
     hnum.pos_mul_atTop (mul_pos hm hC) (tendsto_inv_nhdsGT_zero.comp hden)
@@ -180,7 +177,8 @@ theorem betUptake_eq_monolayer_iff {nₘ C x : ℝ} (hm : 0 < nₘ) (hC : 0 < C)
   have hr := Real.sqrt_nonneg C
   calc
     betUptake nₘ C x = nₘ ↔ C * x = (1 - x) * (1 - x + C * x) := by
-      rw [betUptake, div_eq_iff (bet_denominator_pos hC ⟨hx.1.le, hx.2⟩).ne',
+      rw [betUptake,
+        div_eq_iff (mul_pos (sub_pos.mpr hx.2) (bet_factor_pos hC ⟨hx.1.le, hx.2⟩)).ne',
         mul_assoc, mul_right_inj' hm.ne']
     _ ↔ (1 - x) ^ 2 = (Real.sqrt C * x) ^ 2 := by
       rw [mul_pow, Real.sq_sqrt hC.le]

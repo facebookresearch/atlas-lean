@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/orders-and-spectra/counts-of-elements-of-each-order/nat-card-is-add-cyclic-mul-totient.md"}], "id": "af_46b26beb602e2fab6b894389", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddSubgroup.natCard_isAddCyclic_mul_totient"}}]}

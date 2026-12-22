@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/partizan-subtraction/exists-dominating-period.md"}], "id": "af_49b209378dee99b251470ae4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.PartizanSubtraction.exists_dominating_period"}}]}

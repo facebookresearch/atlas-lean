@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/functorial-reedy-factorization/stage-lower.md"}], "id": "af_2ed1765b33ec646f73f9397b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.FunctorialConstruction.stageLower"}}]}

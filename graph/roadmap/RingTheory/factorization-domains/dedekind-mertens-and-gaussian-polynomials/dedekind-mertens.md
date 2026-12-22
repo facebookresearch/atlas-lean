@@ -11,7 +11,7 @@ as usual the zeroth power of an ideal is $R$.
 
 ## Depends on
 
-- [Sum, intersection and product of two ideals](../../commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
+- [Sum, intersection and product of two ideals](../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [The content ideal of a polynomial](content-ideal.md)

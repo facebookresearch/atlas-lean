@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/circulant-matrices/the-fourier-matrix/zeta-eq-std-add-char.md"}], "id": "af_73d79c2a0a2cb1a9cae20d1f", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.CirculantSpectrum.zeta_eq_stdAddChar"}}]}

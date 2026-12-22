@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/linear-limit-pos-and-atomless.md"}], "id": "af_ec3ba6bb001f3c597db54e28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.linearLimit_pos_and_atomless"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/language-quotients-and-syntactic-monoids/right-quotient-to-syntactic.md"}], "id": "af_1ad54a90744f0520a112b651", "object": [{"location": {"declaration": "Cslib.Language.rightQuotientToSyntactic"}}]}

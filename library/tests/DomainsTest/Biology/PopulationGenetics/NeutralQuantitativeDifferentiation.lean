@@ -162,7 +162,7 @@ example :
       (X := fun _ b ↦ if b then (3 / 4 : ℝ) else 1 / 4) fun _ ↦ .of_discrete
   have h (effects : Fin 2 → ℝ) :=
     qst_eq_fst_of_neutral_additive effects (fun _ ↦ 1 / 2) 3 p hp
-      (fun _ ↦ measurable_of_finite _) hindep (F := 1 / 4) (by constructor <;> norm_num) hmean hvar
+      (fun _ ↦ measurable_of_finite _) hindep (F := 1 / 4) hmean hvar
   refine ⟨(h a).2.2.2.2.1 ?_, ((h 0).2.2.2.2.2 ?_).2.2⟩
   · change 0 < scale a
     norm_num [scale, a, Fin.sum_univ_two]
@@ -217,7 +217,7 @@ example : (if noDriftBetween + 2 * noDriftWithin = 0 then none else
     rw [variance_eq_integral aemeasurable_const]
     simp
   have h := qst_eq_fst_of_neutral_additive a (fun _ ↦ 1 / 2) 3 q hq
-    (fun _ ↦ measurable_const) hindep (F := 0) (by constructor <;> norm_num) hm hv
+    (fun _ ↦ measurable_const) hindep (F := 0) hm hv
   apply h.2.2.2.2.1
   change 0 < scale a
   norm_num [scale, a, Fin.sum_univ_two]

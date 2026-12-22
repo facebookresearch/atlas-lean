@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-and-regular-intersecti/dfa-sound-item.md"}], "id": "af_136b35fa505068ea57a15718", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.DfaSoundItem"}}]}

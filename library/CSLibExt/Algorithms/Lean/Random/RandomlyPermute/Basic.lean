@@ -11,6 +11,7 @@ module
 public import Cslib.Algorithms.Lean.TimeM
 public import Mathlib.Algebra.Group.Prod
 public import Mathlib.Algebra.GroupWithZero.Nat
+public import Mathlib.Data.List.FinRange
 
 /-!
 # Fisher–Yates permutation with supplied legal draws
@@ -86,5 +87,59 @@ public theorem randomlyPermute_time {α : Type u} {n : Nat} (xs : Vector α n)
     (draws : (i : Fin n) → Fin (n - i.val)) :
     (randomlyPermute xs draws).time = (n, n) := by
   simpa only [randomlyPermute, Nat.sub_zero] using scan_time draws 0 xs
+
+private theorem scan_frame {α : Type u} {n : Nat}
+    (draws : (i : Fin n) → Fin (n - i.val)) (i : Nat) (xs : Vector α n)
+    (p : Fin n) (hp : p.val < i) :
+    (scan draws i xs).ret[p.val] = xs[p.val] := by
+  rw [scan]
+  split_ifs with hi
+  · simp only [TimeM.ret_bind]
+    rw [scan_frame draws (i + 1) _ p (by omega)]
+    exact Vector.getElem_swap_of_ne (by omega) (by omega)
+  · rfl
+termination_by n - i
+decreasing_by omega
+
+variable {α : Type u} {σ : Type*} {n : Nat}
+
+/-- **Lazy Fisher–Yates fold.** Starting with the given accumulator and a vector of length
+$n$, at each position $i$ from $0$ to $n-1$ swap it with position $i+d_i$, where the supplied
+draw satisfies $0 ≤ d_i < n-i$. Update the accumulator with the index and the newly fixed
+entry before the next swap. Return the final accumulator, or the initial one if $n=0$. -/
+@[expose] public def randomlyPermuteFold (xs : Vector α n)
+    (draws : (i : Fin n) → Fin (n - i.val)) (step : σ → Fin n → α → σ) (init : σ) : σ :=
+  go 0 xs init
+where
+  go (i : Nat) (v : Vector α n) (s : σ) : σ :=
+    if hi : i < n then
+      let d := draws ⟨i, hi⟩
+      let saved := v.swap i (i + d.val) hi (by have hd : d.val < n - i := d.isLt; omega)
+      go (i + 1) saved (step s ⟨i, hi⟩ saved[i])
+    else s
+  termination_by n - i
+
+private theorem fold_go_eq (draws : (i : Fin n) → Fin (n - i.val)) (step : σ → Fin n → α → σ)
+    (i : Nat) (xs : Vector α n) (s : σ) :
+    randomlyPermuteFold.go draws step i xs s =
+      ((List.finRange n).drop i).foldl (fun a p => step a p (scan draws i xs).ret[p.val]) s := by
+  rw [randomlyPermuteFold.go, scan]
+  split_ifs with hi
+  · rw [List.drop_eq_getElem_cons (show i < (List.finRange n).length by simpa using hi),
+      List.foldl_cons, List.getElem_finRange]
+    simp only [TimeM.ret_bind, Fin.cast_mk]
+    rw [scan_frame draws (i + 1) _ ⟨i, hi⟩ (Nat.lt_succ_self i)]
+    exact fold_go_eq draws step (i + 1) _ _
+  · rw [List.drop_eq_nil_of_le (by simpa using Nat.le_of_not_gt hi)]
+    rfl
+termination_by n - i
+
+/-- With any legal draw history and any initial state, folding during the shuffle gives the
+same state as folding over the indexed entries of the completed Fisher–Yates permutation. -/
+public theorem randomlyPermuteFold_eq_foldl (xs : Vector α n)
+    (draws : (i : Fin n) → Fin (n - i.val)) (step : σ → Fin n → α → σ) (init : σ) :
+    randomlyPermuteFold xs draws step init =
+      (List.finRange n).foldl (fun a p => step a p (randomlyPermute xs draws).ret[p.val]) init :=
+  fold_go_eq draws step 0 xs init
 
 end Cslib.Algorithms.Lean.TimeM

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/tree-percolation/galton-watson-mean-binomial.md"}], "id": "af_6a0e38cedaaf18c74953adb8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.galtonWatson_mean_binomial"}}]}

@@ -7,14 +7,14 @@ Let a smooth planar autonomous field have a nonconstant homoclinic trajectory to
 - [Signed displacement of the unstable and stable branches on a normal line](signed-displacement-of-the-two-branches.md)
 - [Homoclinic Melnikov integral with a phase shift](homoclinic-melnikov-integral.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Is Saddle](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-saddle.md)
-- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Saddle](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-saddle.md)
+- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 
 ## Proof depends on
 
 - [The homoclinic Melnikov integral is the first variation of signed splitting](first-variation-of-the-homoclinic-displacement.md): the unperturbed branches coincide. Divide their signed displacement by $\varepsilon$ before applying an implicit-function argument; its limiting value is the Melnikov function, rather than the identically zero unperturbed displacement.
 - [Changing the base point translates the forcing phase and rescales the integral](change-of-base-point-along-the-loop.md): variation along the unperturbed branch in a fixed section corresponds to a translation of phase with a nonzero multiplier, so simplicity is a transverse zero in the section parameter.
-- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md): a simple zero of the regularized displacement persists. For nonzero perturbation size, a simple intersection zero of the normal graph difference means the stable and unstable tangent lines are distinct.
+- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): a simple zero of the regularized displacement persists. For nonzero perturbation size, a simple intersection zero of the normal graph difference means the stable and unstable tangent lines are distinct.
 
 ## Expansion
 

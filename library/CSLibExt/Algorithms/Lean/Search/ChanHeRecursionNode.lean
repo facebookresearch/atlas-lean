@@ -102,13 +102,10 @@ theorem mem_lightElements {s : ℤ} :
   · rintro ⟨hs, h⟩
     exact ⟨hs, fun ⟨_, t, ht, hne, hts⟩ => hne (h t ht hts)⟩
 
-theorem lightElements_subset : lightElements S M ⊆ S :=
-  sdiff_subset
-
 -- Light elements of one set lie in distinct residue classes.
 theorem eq_of_mem_lightElements_of_modEq {s t : ℤ} (hs : s ∈ lightElements S M)
     (ht : t ∈ lightElements S M) (h : t ≡ s [ZMOD M]) : t = s :=
-  (mem_lightElements.1 hs).2 t (lightElements_subset ht) h
+  (mem_lightElements.1 hs).2 t (sdiff_subset ht) h
 
 -- So a residue class modulo `M` holds at most one light element.
 theorem existsUnique_mem_lightElements_emod_eq {c : ℤ}
@@ -246,7 +243,7 @@ theorem exists_light_solution_iff_convolutionThreeSum (P Q R : Finset ℤ) {M : 
   -- Every light element lies strictly between `-K / 3` and `K / 3`.
   have hbound : ∀ S ⊆ P ∪ Q ∪ R, ∀ a ∈ lightElements S M, -K < 3 * a ∧ 3 * a < K :=
     fun S hS a ha => by
-      have h := hKa a (hS (lightElements_subset ha))
+      have h := hKa a (hS (sdiff_subset ha))
       have h₁ := le_abs_self a
       have h₂ := neg_abs_le a
       constructor <;> linarith
@@ -309,8 +306,8 @@ theorem exists_light_solution_iff_convolutionThreeSum (P Q R : Finset ℤ) {M : 
     obtain ⟨p, hp, hXi⟩ := (chanHeSummandArray_cases P M K i).resolve_right (by omega)
     obtain ⟨q, hq, hYj⟩ := (chanHeSummandArray_cases Q M K j).resolve_right (by omega)
     obtain ⟨r, hr, hZk⟩ := (chanHeTargetArray_cases R M K ⟨i + j, hij⟩).resolve_right (by omega)
-    exact ⟨p, q, r, mem_threeSumSolutions.2 ⟨lightElements_subset hp, lightElements_subset hq,
-      lightElements_subset hr, by omega⟩, hp, hq, hr⟩
+    exact ⟨p, q, r, mem_threeSumSolutions.2 ⟨sdiff_subset hp, sdiff_subset hq,
+      sdiff_subset hr, by omega⟩, hp, hq, hr⟩
 
 /-- **One node of the Chan-He recursion.** Let $P$, $Q$, $R$ be finite sets of integers and
 $M \ge 1$ a natural number. Call an element of one of the sets light for $M$ if no other element

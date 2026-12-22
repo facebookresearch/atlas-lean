@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/abelian-verschiebung/frobenius-kernel.md"}], "id": "af_86cbd19f08eef27bd953911a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AbelianVerschiebung.frobeniusKernel"}}]}

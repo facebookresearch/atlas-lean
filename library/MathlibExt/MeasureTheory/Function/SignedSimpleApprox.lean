@@ -20,7 +20,7 @@ Approximate the magnitude from below by finite-valued simple functions and resto
 We use the increasing rational approximations of the magnitude rather than a dyadic grid.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Proposition
-5.14, pp. 47–48.
+5.14, pp. 47–48 (not read; unverified).
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 -/
 

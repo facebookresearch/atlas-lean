@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-source-predecessor-eq-none.md"}], "id": "af_8a879719982bc7d26f34435d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BellmanFord.bellmanFord_source_predecessor_eq_none"}}]}

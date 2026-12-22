@@ -8,11 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 
+import Mathlib.Algebra.Order.Floor.Div
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MathlibExt.Analysis.Ramanujan.Part1Ch8Entry8Digammaseries
 
 /-!
 # Alternating stride sum series for the Riemann zeta function
@@ -21,7 +24,10 @@ This module defines the alternating stride sum. For integers $q,t \ge 1$, it pro
 partial sums with weight $1/n + 1/(n+q)$ converge to $\zeta(t+1)$, and that for nonnegative
 even integers $p$ the partial sums with weight $1/n^{p+1} + 1/(n+q)^{p+1}$ converge to
 $\zeta(p+t+1)$. The proof uses the stride recurrence and finite telescoping; it does not
-need the parity hypothesis, which is retained in the statement of Theorem 4.
+need the parity hypothesis, which is retained in the statement of Theorem 4. For a real number
+$a > 0$, the module also bounds the partial sums of the alternating series
+$\sum_j (-1)^j / (a + qj)$ for every natural number $q$, and for $q > 0$ evaluates the series by
+Ramanujan's digamma series, for the digamma stride series.
 
 ## References
 
@@ -30,6 +36,9 @@ need the parity hypothesis, which is retained in the statement of Theorem 4.
   Theorem 1, equation (9), and Theorem 4, equation (32), first equality.
   The higher-power proof generalizes the finite telescoping proof already used here for
   `tendsto_strideAlternatingSum_riemannZeta`.
+* Bruce C. Berndt, *Ramanujan's Notebooks, Part I* (Springer-Verlag, 1985), Chapter 8, Entry 8,
+  through `ramanujan_part1_ch8_entry8_digammaseries_complex_digamma` from
+  `MathlibExt.Analysis.Ramanujan.Part1Ch8Entry8Digammaseries`.
 -/
 
 namespace MetaMathlibExt
@@ -60,6 +69,15 @@ private theorem div_eq_one_of_le_local {q n : ℕ} (hn : 0 < n) (hnq : n ≤ q) 
 private theorem div_add_eq_local {q n : ℕ} (hq : 0 < q) (hn : 0 < n) :
     (n + q + q - 1) / q = (n + q - 1) / q + 1 := by
   rw [(by omega : n + q + q - 1 = n + q - 1 + q), Nat.add_div_right _ hq]
+
+/-- For natural numbers $q$, $n$ and $j$ with $q > 0$, $j$ is less than
+$\lfloor (n + q - 1)/q \rfloor = \lceil n/q \rceil$, the number of terms of the alternating
+stride sum $S_{q,t}(n)$, if and only if $qj < n$. This is the strict form of Mathlib's
+`ceilDiv_le_iff_le_mul`. -/
+public theorem lt_add_sub_one_div_iff_mul_lt {q n j : ℕ} (hq : 0 < q) :
+    j < (n + q - 1) / q ↔ q * j < n := by
+  rw [← Nat.ceilDiv_eq_add_pred_div]
+  simpa only [not_le] using (ceilDiv_le_iff_le_mul (b := n) (c := j) hq).not
 
 /-- **Alternating stride sum with a single term.** For natural numbers $q$, $t$ and $n$ with
 $1 \le n \le q$, the alternating stride sum satisfies $S_{q,t}(n) = 1/n^t$.
@@ -112,6 +130,60 @@ public theorem norm_sum_range_neg_one_pow_mul_le_two_mul (a : ℕ → ℝ) (K : 
     _ ≤ 2 * a K := by
       rw [Finset.sum_range_sub]
       linarith [ha 0 (Nat.zero_le K)]
+
+open Finset in
+/-- For a real number $a > 0$ and a natural number $q$, every partial sum of the alternating
+series $\sum_{j \ge 0} (-1)^j / (a + qj)$ has norm at most $2/a$. -/
+public theorem norm_sum_alternating_reciprocal_le {a : ℝ} (ha : 0 < a) (q K : ℕ) :
+    ‖∑ j ∈ range K, (-1 : ℝ) ^ j * (1 / (a + q * (j : ℝ)))‖ ≤ 2 * (1 / a) := by
+  cases K with
+  | zero =>
+    simpa only [range_zero, sum_empty, norm_zero] using (show 0 ≤ 2 * (1 / a) by positivity)
+  | succ k =>
+    let f (j : ℕ) : ℝ := 1 / (a + q * (j : ℝ))
+    change ‖∑ j ∈ range (k + 1), (-1 : ℝ) ^ j * f j‖ ≤ 2 * (1 / a)
+    have hanti : Antitone f := by
+      intro i j hij
+      dsimp [f]
+      gcongr
+    calc
+      _ = ‖(-1 : ℝ) ^ k * ∑ j ∈ range (k + 1), (-1 : ℝ) ^ j * f (k - j)‖ := by
+        rw [← sum_range_reflect (fun j ↦ (-1 : ℝ) ^ j * f j) (k + 1), mul_sum]
+        congr 1
+        refine sum_congr rfl fun j hj ↦ ?_
+        have h : j ≤ k := Nat.lt_succ_iff.mp (mem_range.mp hj)
+        rw [show k + 1 - 1 - j = k - j by omega, ← mul_assoc, ← pow_add,
+          show k + j = (k - j) + 2 * j by omega, pow_add]
+        simp
+      _ ≤ 2 * (1 / a) := by
+        rw [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul]
+        simpa [f] using norm_sum_range_neg_one_pow_mul_le_two_mul (fun j ↦ f (k - j)) k
+          (fun j _ ↦ by dsimp [f]; positivity) (fun j _ ↦ hanti (by omega))
+
+open Finset MathlibExt.Analysis.Ramanujan.Part1Ch8.Entry8Digammaseries in
+/-- **The alternating reciprocal series of an arithmetic progression.** For a real number
+$a > 0$ and a natural number $q > 0$, the partial sums of $\sum_{j \ge 0} (-1)^j / (a + qj)$,
+taken as complex numbers, tend to
+$\left(\psi\left(\frac{a + q}{2q}\right) - \psi\left(\frac{a}{2q}\right)\right) / (2q)$,
+where $\psi$ is the digamma function. This is Ramanujan's Entry 8 with parameters $a - q$
+and $q$. -/
+public theorem tendsto_sum_alternating_reciprocal {a : ℝ} (ha : 0 < a) {q : ℕ} (hq : 0 < q) :
+    Tendsto (fun K : ℕ ↦ (↑(∑ j ∈ range K, (-1 : ℝ) ^ j * (1 / (a + q * (j : ℝ)))) : ℂ))
+      atTop (𝓝 ((Complex.digamma ((↑a + q) / (2 * q)) -
+        Complex.digamma (↑a / (2 * q))) / (2 * q))) := by
+  have hq₀ : (q : ℂ) ≠ 0 := by exact_mod_cast hq.ne'
+  have hden (j : ℕ) : (a : ℂ) - q + q * ((j + 1 : ℕ) : ℂ) = a + q * (j : ℂ) := by
+    push_cast
+    ring
+  have hne (j : ℕ) : (a : ℂ) - q + q * ((j + 1 : ℕ) : ℂ) ≠ 0 := by
+    rw [hden]
+    exact_mod_cast (show a + (q : ℝ) * (j : ℝ) ≠ 0 by positivity)
+  have h := ramanujan_part1_ch8_entry8_digammaseries_complex_digamma ((a : ℂ) - q) q hq₀ hne
+  rw [HasSum, SummationFilter.conditional_filter_eq_map_range, Filter.tendsto_map'_iff] at h
+  rw [show (a : ℂ) - q + 2 * q = a + q by ring, sub_add_cancel] at h
+  simpa only [Function.comp_def, chapter8Entry8Term.eq_def, hden, Complex.ofReal_sum,
+    Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_neg, Complex.ofReal_one,
+    Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_natCast, mul_one_div] using h
 
 private theorem stride_bound (q t n : ℕ) (hq : 0 < q) (hn : 0 < n) :
     ‖strideAlternatingSum q t n‖ ≤ 2 := by
