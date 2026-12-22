@@ -17,6 +17,7 @@ Random graph models such as Erdős–Rényi, random regular and random k-out gra
 - [Threshold for triangles](threshold-for-triangles/README.md)
 - [Planted Clique](planted-clique/README.md)
 - [Spectral norm of planted-clique noise](planted-clique-model-noise-spectral-tail.md)
+- [The binomial random graph measure](the-binomial-random-graph-measure/README.md)
 
 ## Related topics
 
