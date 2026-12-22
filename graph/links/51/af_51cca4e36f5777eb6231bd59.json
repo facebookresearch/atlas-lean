@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/vickrey-clarke-groves-mechanisms/clarke-pivot-independent.md"}], "id": "af_51cca4e36f5777eb6231bd59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.VCG.clarkePivot_independent"}}]}

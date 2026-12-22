@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/induction-and-restriction-of-scalars/descent-smul.md"}], "id": "af_6ec564d7af5607f5205b618f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.descent_smul"}}]}

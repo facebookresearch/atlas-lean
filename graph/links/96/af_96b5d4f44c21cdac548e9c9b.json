@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/cusps-fundamental-domains-and-indices/fundamental-domains-for-subgroups-of-the-modular/i-union-smul-fd.md"}], "id": "af_96b5d4f44c21cdac548e9c9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularGroup.iUnion_smul_fd"}}]}

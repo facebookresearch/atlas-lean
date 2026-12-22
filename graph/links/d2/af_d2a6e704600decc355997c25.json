@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/the-random-oracle-model/collision-exp-eq.md"}], "id": "af_d2a6e704600decc355997c25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.RandomOracle.collisionExp_eq"}}]}

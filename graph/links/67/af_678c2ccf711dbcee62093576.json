@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/robust-linear-programming/forall-norm-le-one-le-add-inner-iff.md"}], "id": "af_678c2ccf711dbcee62093576", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.RobustLinearProgramming.forall_norm_le_one_le_add_inner_iff"}}]}

@@ -31,7 +31,7 @@ Statement prerequisites:
 - [The arithmetical class Πₙ](../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Decidability by multi-stack machines](../decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Co-recognizability by multi-stack machines](../decidable-and-recognizable-predicates/tm2-co-recognizable.md)
-- [Halting of a code on an input](../halting-problem-and-rice-s-theorem/halts.md)
+- [Halting of a code on an input](../undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/halts.md)
 - [Halting set](../../degrees-and-hierarchies/turing-reducibility/halting-set.md)
 
 Proof prerequisites:
@@ -39,7 +39,7 @@ Proof prerequisites:
 - [Parametrized s-m-n theorem](../exists-computable-code.md)
 - [Every recognizable predicate many-one reduces to the halting set](../../degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
 - [Σ₁ is the class of recursively enumerable predicates](../../degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md)
-- [The halting problem is not co-recognizable by multi-stack machines](../halting-problem-and-rice-s-theorem/not-tm2-co-recognizable-halting.md)
+- [The halting problem is not co-recognizable by multi-stack machines](../undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-co-recognizable-halting.md)
 
 ## Sources
 

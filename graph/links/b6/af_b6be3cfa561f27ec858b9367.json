@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/q-gram-filtering-and-approximate-matching/approximate-string-matching/eq-mask.md"}], "id": "af_b6be3cfa561f27ec858b9367", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.MyersBitVector.eqMask"}}]}

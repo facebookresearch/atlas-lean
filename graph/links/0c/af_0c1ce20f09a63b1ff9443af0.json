@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/weak-memory-models/hb-irrefl.md"}], "id": "af_0c1ce20f09a63b1ff9443af0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.WeakMemory.RC11.Execution.Consistent.hb_irrefl"}}]}

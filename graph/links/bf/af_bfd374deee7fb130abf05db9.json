@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/short-complexes-and-their-homology/quasi-iso.md"}], "id": "af_bfd374deee7fb130abf05db9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.HomologySequence.quasiIso_τ₂"}}]}

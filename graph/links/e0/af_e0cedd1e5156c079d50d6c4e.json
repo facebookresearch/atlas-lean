@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/exponential-sums/vinogradov-s-mean-value-theorem/vinogradov-mean-value.md"}], "id": "af_e0cedd1e5156c079d50d6c4e", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.VinogradovMeanValueWanted.NumberTheory.VinogradovMeanValue.vinogradov_mean_value"}}]}

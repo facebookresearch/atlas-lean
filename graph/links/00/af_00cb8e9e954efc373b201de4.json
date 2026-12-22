@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/quasimaps/quasimap-picard-degrees/line-iso.md"}], "id": "af_00cb8e9e954efc373b201de4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.QuasimapPicardDegrees.LineIso"}}]}

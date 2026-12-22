@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/haploid-selection-and-multiplicative-fitnesses/kink-count-eq-quadratic.md"}], "id": "af_dd5ac5bb4e6f66794b20b06b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.InteractingTrajectories.kinkCount_eq_quadratic"}}]}

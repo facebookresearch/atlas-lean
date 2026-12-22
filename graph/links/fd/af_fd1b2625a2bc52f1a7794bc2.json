@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-in-finite-ccs/parallel-nil-left-weakly-bisimilar.md"}], "id": "af_fd1b2625a2bc52f1a7794bc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.Process.parallel_nil_left_weaklyBisimilar"}}]}

@@ -15,7 +15,7 @@ Unrolling the folding of the generators shows that the final generator $U$ is $\
 ## Depends on
 
 - [Accumulation scheme for a predicate](accumulation-scheme.md)
-- [Polynomial commitment schemes](../zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
+- [Polynomial commitment schemes](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
 - [Pedersen commitment scheme](../commitment-schemes/pedersen-commitments-perfect-hiding-and-binding/scheme.md)
 - [The random oracle model](../../public-key/random-oracle-constructions/the-random-oracle-model.md)
 

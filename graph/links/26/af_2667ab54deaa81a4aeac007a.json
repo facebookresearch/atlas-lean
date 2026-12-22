@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/polynomial-time-problems/graph-reachability/reach-marks-get-d-iff.md"}], "id": "af_2667ab54deaa81a4aeac007a", "object": [{"location": {"declaration": "Cslib.Complexity.Path.reachMarks_getD_iff"}}]}

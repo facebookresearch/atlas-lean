@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/preorders-and-monotone-relations/feedback-dinaturality.md"}], "id": "af_7a6ec95bd48b9157b8805aa2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonRelCat.feedback_dinaturality"}}]}

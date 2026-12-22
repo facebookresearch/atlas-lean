@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/numerical-boundary-value-problems/vertical-mem.md"}], "id": "af_bff143dc8373942ea90fb9a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.FivePointLaplacian.vertical_mem"}}]}

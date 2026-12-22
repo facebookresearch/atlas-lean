@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/elementary-derivatives-and-integrals/log-log-slope-eq-mul-log-deriv.md"}], "id": "af_aaa527869ab2c06912f3da40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.logLogSlope_eq_mul_logDeriv"}}]}

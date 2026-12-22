@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/simply-typed-lambda-calculus/instantiate-eq-subst-cons.md"}], "id": "af_874655515f93ca74b4c31199", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.Tm.instantiate_eq_subst_cons"}}]}

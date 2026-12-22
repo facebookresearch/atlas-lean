@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/tm2-decidable-language-infinite.md"}], "id": "af_001cf1b4563aa82e551fc90a", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.tm2Decidable_language_infinite"}}]}
