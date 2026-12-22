@@ -16,7 +16,7 @@ so at most $x + y - 1$ comparisons occur.
 
 ## Related topics
 
-- [Index construction and postings compression](index-construction-and-postings-compression.md)
+- [Merging block indexes yields the inverted index](index-construction-and-postings-compression/merging-block-indexes-yields-the-inverted-index.md)
 
 ## Sources
 
