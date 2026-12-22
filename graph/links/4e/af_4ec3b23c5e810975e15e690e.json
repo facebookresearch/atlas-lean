@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/ulift-comparisons-for-induced-modules/original-induction-lift-iso.md"}], "id": "af_4ec3b23c5e810975e15e690e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.originalInductionLiftIso"}}]}

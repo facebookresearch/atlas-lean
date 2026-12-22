@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/signed-integer-regrading-and-homology-coordinate/signed-regrading-short-complex-iso-inv-3.md"}], "id": "af_05f066c66c9b2b37fbde60e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.signedRegradingShortComplexIso_inv_τ₃"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/opposite/is-strictly-ge-op-equivalence-obj.md"}], "id": "af_560df88c3495decc852957de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.isStrictlyGE_opEquivalence_obj"}}]}

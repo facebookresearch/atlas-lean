@@ -12,8 +12,8 @@ $$r(D) - r(K_\Gamma - D) = \deg(D) - g + 1.$$
 
 ## Depends on
 
-- [Vertex-weighted metric graph (abstract Baker–Payne–Rabinoff skeleton)](../skeletons-and-semistable-models/metric-graph-and-vertex-weighted-skeleton.md)
-- [Genus decomposition formula for semistable curve skeletons](../skeletons-and-semistable-models/genus-formula-for-semistable-curve-skeletons.md)
+- [Vertex-weighted metric graph (abstract Baker–Payne–Rabinoff skeleton)](../formal-models-and-semistable-skeletons/skeletons-and-semistable-models/metric-graph-and-vertex-weighted-skeleton.md)
+- [Genus decomposition formula for semistable curve skeletons](../formal-models-and-semistable-skeletons/skeletons-and-semistable-models/genus-formula-for-semistable-curve-skeletons.md)
 - [Abstract tropical curves and harmonic morphisms](tropical-curves-and-harmonic-morphisms.md)
 
 ## Proof depends on

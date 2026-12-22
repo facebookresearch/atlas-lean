@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/beta-threshold-bound/btb-eventually-ratio-lt.md"}], "id": "af_ad5707c61343be59177feb29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.BetaThresholdBound.btb_eventually_ratio_lt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/bakery-algorithm/ahead-of.md"}], "id": "af_4565c8c0cfa3e8dded258680", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.BakeryNProcesses.AheadOf"}}]}

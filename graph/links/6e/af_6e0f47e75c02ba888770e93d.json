@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/derived-stacks/derived-affine-families/reindex.md"}], "id": "af_6e0f47e75c02ba888770e93d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedAffineFamilies.reindex"}}]}

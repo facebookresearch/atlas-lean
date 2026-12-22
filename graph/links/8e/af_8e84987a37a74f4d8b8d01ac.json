@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/lotteries-over-feasible-allocations/marginal-eq-sum.md"}], "id": "af_8e84987a37a74f4d8b8d01ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.AllocationLottery.marginal_eq_sum"}}]}

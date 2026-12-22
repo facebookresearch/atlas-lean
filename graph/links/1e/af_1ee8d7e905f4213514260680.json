@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/determinants-and-deligne-pairings/deligne-symbol-models/regular-tuple.md"}], "id": "af_1ee8d7e905f4213514260680", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DeligneSymbolModels.RegularTuple"}}]}

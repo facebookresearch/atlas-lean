@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/fontaine-s-map-and-de-rham-period-rings/coe-fil-bde-rham-equiv.md"}], "id": "af_bd47b2dbf4ae87f9bad102b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicComplexInt.coe_filBDeRhamEquiv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/lattice-of-stable-matchings/lt-left-of-lt-men-join-fun.md"}], "id": "af_99bbc39458c1a9c0c8092546", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.StableMatchingLattice.lt_left_of_lt_menJoinFun"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/sweep-line-segment-intersection-detection/exists-leftmost-meet.md"}], "id": "af_7e71a635d908fd16d031fabf", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.AnySegments.exists_leftmost_meet"}}]}

@@ -8,7 +8,7 @@ $$L_0\varphi_i = -\tfrac12 i(i + 1)\,\varphi_i.$$
 
 DLMF 18.9.1 with the row $C^{(\lambda)}_n$ of Table 18.9.1, $A_n = 2(n + \lambda)/(n + 1)$, $B_n = 0$, $C_n = (n + 2\lambda - 1)/(n + 1)$, $p_0 = 1$ and $p_1 = A_0x + B_0$, gives this recurrence and these initial values for $\lambda = 3/2$, so $C_m^{(3/2)}$ is DLMF's Gegenbauer polynomial. Song and Steinrücken write $G_n(x) = -x(1 - x)P_n^{(1,1)}(2x - 1)$ with the classical Jacobi polynomial $P_n^{(1,1)}$, and state $L_0G_n = -\binom{n+2}{2}G_n$. By DLMF 18.7.1, $C_m^{(3/2)} = \frac{m + 2}{2}P_m^{(1,1)}$, and by the parity in DLMF Table 18.6.1, $C_m^{(3/2)}(-z) = (-1)^mC_m^{(3/2)}(z)$; hence $\varphi_i = (-1)^i\frac{i + 1}{2}G_{i-1}$, and their identity with $n = i - 1$ is the display. Kimura solves the forward equation $\partial_t\phi = \frac{1}{4N}\partial_x^2\bigl(x(1 - x)\phi\bigr)$, time in generations, by terms $X_i(x)e^{-i(i+1)t/4N}$ with $X_i = T^1_{i-1}(1 - 2x)$, written with Morse and Feshbach's Gegenbauer polynomials $T^1_m$, whose first four, as he lists them, are $C_0^{(3/2)}, \ldots, C_3^{(3/2)}$. His equation for $X_i$ is equivalent to $\frac12\bigl(x(1 - x)X_i\bigr)'' = -\frac12 i(i + 1)X_i$, and multiplying it by $x(1 - x)$ gives the display, in units of $2N$ generations, for $X_i$ in place of $C_{i-1}^{(3/2)}(1 - 2x)$.
 
-With $L_01 = L_0x = 0$, the cases $n = 0, 1$ of the [moment duality with Kingman's coalescent](../wright-fisher-diffusion/generator-pow.md) for the neutral generator, which is $L_0$ [without mutation](mutation-generator-zero-zero.md), the polynomials $1, x, \varphi_1, \ldots, \varphi_{N-1}$ have the degrees $0, 1, \ldots, N$, so they form a basis of the polynomials of degree at most $N$ made of eigenfunctions of $L_0$.
+With $L_01 = L_0x = 0$, the cases $n = 0, 1$ of the [moment duality with Kingman's coalescent](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator-pow.md) for the neutral generator, which is $L_0$ [without mutation](mutation-generator-zero-zero.md), the polynomials $1, x, \varphi_1, \ldots, \varphi_{N-1}$ have the degrees $0, 1, \ldots, N$, so they form a basis of the polynomials of degree at most $N$ made of eigenfunctions of $L_0$.
 
 ## Depends on
 
@@ -17,7 +17,7 @@ With $L_01 = L_0x = 0$, the cases $n = 0, 1$ of the [moment duality with Kingman
 
 ## Proof depends on
 
-- [Orthonormal normalization of shifted Jacobi polynomials](../transition-densities-of-wright-fisher-diffusions/jacobi-and-gegenbauer-polynomials-on-0-1.md)
+- [Orthonormal normalization of shifted Jacobi polynomials](../construction-and-markov-properties-of-wright-fisher/transition-densities-of-wright-fisher-diffusions/jacobi-and-gegenbauer-polynomials-on-0-1.md)
 
 ## Sources
 

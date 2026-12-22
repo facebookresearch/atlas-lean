@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/update-mem-icc.md"}], "id": "af_af0be1bca104b9aa03c3bffe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.CellTransmission.update_mem_Icc"}}]}

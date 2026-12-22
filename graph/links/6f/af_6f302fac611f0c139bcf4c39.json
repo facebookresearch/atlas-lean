@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/fibration-to-constant/has-lifting-property-horn-to-constant.md"}], "id": "af_6f302fac611f0c139bcf4c39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.KanComplex.hasLiftingProperty_horn_to_constant"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/rounding-error-analysis/mixed-precision-iterative-refinement-convergence-contract.md"}], "id": "af_8b0eea1cc55880b85f67871f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Numerical.iterative_refinement_error_bound"}}]}

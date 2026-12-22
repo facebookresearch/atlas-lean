@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/waves-and-acoustics/frequency-wavenumber-and-wavelength/angular-frequency.md"}], "id": "af_8c3c272228a80ad8aa90e5f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.ClassicalMechanics.WaveEquation.WaveConventions.angularFrequency"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/a-monomial-attains-the-cauchy-coefficient-estimate.md"}], "id": "af_5a2998ba703e271c472666da", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "norm_cauchyPowerSeries_le", "relation": "variant"}]}}}

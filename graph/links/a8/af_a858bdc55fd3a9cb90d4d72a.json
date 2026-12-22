@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/discrete-privacy-mechanisms/measurable-responses.md"}], "id": "af_a858bdc55fd3a9cb90d4d72a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.AboveThreshold.measurable_responses"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/computing-clarke-payments-with-two-outcomes/welfare-choice-eq-right.md"}], "id": "af_463ca117007f5ea06978f5bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.VCG.welfareChoice_eq_right"}}]}

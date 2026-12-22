@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/decision-trees-and-query-complexity/tree-complete/eval-complete-tree-iff.md"}], "id": "af_cbaa83cf7834742864a74440", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.TreeComplete.eval_completeTree_iff"}}]}
