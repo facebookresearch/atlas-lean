@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/fst-ne-of-mem-vars-cost-polynomial-some.md"}], "id": "af_a81a192c7273f7f7023e905e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MixedNashExistence.fst_ne_of_mem_vars_costPolynomial_some"}}]}

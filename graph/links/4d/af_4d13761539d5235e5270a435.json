@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/busy-beaver-dominates-computable.md"}], "id": "af_4d13761539d5235e5270a435", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.BusyBeaver.busyBeaver_dominates_computable"}}]}

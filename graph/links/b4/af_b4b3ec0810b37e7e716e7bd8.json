@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/fixed-key-cpa-tests/pub-cpa-key-test.md"}], "id": "af_b4b3ec0810b37e7e716e7bd8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.pubCpaKeyTest"}}]}

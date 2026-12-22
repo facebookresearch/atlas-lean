@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/axial-compatibility.md"}], "id": "af_79984c7abc2f4846f3556ce0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.axialCompatibility"}}]}

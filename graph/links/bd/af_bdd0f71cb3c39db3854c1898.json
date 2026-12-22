@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/sampled-mem-of-support-subset.md"}], "id": "af_bdd0f71cb3c39db3854c1898", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.MaximalInDistributionalRange.sampled_mem_of_support_subset"}}]}

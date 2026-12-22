@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-01/degeneracy-and-greedy-coloring/colorable.md"}], "id": "af_a47b674b1aaa75e8d725d357", "object": [{"location": {"declaration": "SimpleGraph.IsDegenerate.colorable"}}]}

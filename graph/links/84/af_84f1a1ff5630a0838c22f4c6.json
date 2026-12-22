@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/a-double-length-encoded-merkle-damg-rd-transform/full-collision-game-le.md"}], "id": "af_84f1a1ff5630a0838c22f4c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.MerkleDamgardFull.fullCollisionGame_le"}}]}

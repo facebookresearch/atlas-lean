@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/fourier-coefficients/periodic-convolution.md"}], "id": "af_186bcb6d0b8b0c8cc5e52f56", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.periodic_convolution"}}]}

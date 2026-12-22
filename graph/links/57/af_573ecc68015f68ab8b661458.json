@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/the-int-construction/map-crossed-compose.md"}], "id": "af_573ecc68015f68ab8b661458", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IntConstruction.mapCrossed_compose"}}]}

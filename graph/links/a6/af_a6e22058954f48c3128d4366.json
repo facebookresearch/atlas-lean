@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/regulatory-and-signalling-circuits/genetic-toggle-switch/jacobian.md"}], "id": "af_a6e22058954f48c3128d4366", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ToggleSwitch.jacobian"}}]}

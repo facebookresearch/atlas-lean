@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-function-evaluation/native-function-space.md"}], "id": "af_d37cab91dc9639b83aa9ce75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumFunctionEvaluation.nativeFunctionSpace"}}]}

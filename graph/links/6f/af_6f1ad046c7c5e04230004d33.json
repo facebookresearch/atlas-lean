@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/lyndon-and-primitive-words/append-eq-append-iff-conjugate.md"}], "id": "af_6f1ad046c7c5e04230004d33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.append_eq_append_iff_conjugate"}}]}

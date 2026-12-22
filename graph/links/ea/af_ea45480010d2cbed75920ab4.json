@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/cpa-security-of-elgamal/pub-cpa-advantage-eq-eav-advantage.md"}], "id": "af_ea45480010d2cbed75920ab4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.ElGamal.pubCpaAdvantage_eq_eavAdvantage"}}]}

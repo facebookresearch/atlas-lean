@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/memory-models-and-coherence/step-valid.md"}], "id": "af_4503c9057965fd9f26a0ae8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.CacheCoherence.MsiTrace.StepValid"}}]}

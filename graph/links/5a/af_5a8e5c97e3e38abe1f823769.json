@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/bayesian-alphabet-marker-effect-priors/collapsed-mhstep.md"}], "id": "af_5a8e5c97e3e38abe1f823769", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.BayesABPriors.collapsedMHStep"}}]}

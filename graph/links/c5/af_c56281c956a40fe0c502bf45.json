@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/safety-verification/h-well-founded-of-well-founded.md"}], "id": "af_c56281c956a40fe0c502bf45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.hWellFounded_of_wellFounded"}}]}

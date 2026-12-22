@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/finite-homology-and-euler-characteristics/homology-finite-of-finite.md"}], "id": "af_90c8007fa29f73a4b425204f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.homology_finite_of_finite"}}]}

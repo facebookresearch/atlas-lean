@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/golden-ratio-base/value-pow-le-of-mem.md"}], "id": "af_228c0640a349ca4ea38d4d9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.BasePhiRepresentations.value_pow_le_of_mem"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-power-site/to-zero.md"}], "id": "af_cc7a09121e5533507f16eaa0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FinitePowerSite.toZero"}}]}

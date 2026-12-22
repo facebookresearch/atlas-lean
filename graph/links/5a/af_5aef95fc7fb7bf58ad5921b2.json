@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md"}], "id": "af_5aef95fc7fb7bf58ad5921b2", "object": [{"location": {"declaration": "Cslib.Decidability.TM0HaltsOn"}}]}

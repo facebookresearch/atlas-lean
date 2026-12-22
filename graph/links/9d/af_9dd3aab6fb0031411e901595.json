@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-unification/unify-eq-none-iff.md"}], "id": "af_9dd3aab6fb0031411e901595", "object": [{"location": {"declaration": "Cslib.Unification.unify_eq_none_iff"}}]}

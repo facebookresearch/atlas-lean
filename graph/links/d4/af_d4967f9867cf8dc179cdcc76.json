@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/stagnation-eq-static-of-mach-eq-zero.md"}], "id": "af_d4967f9867cf8dc179cdcc76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.stagnation_eq_static_of_mach_eq_zero"}}]}

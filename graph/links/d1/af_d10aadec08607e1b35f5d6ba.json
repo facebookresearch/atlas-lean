@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/integrable-birkhoff-average-of-measure-p.md"}], "id": "af_d10aadec08607e1b35f5d6ba", "object": [{"location": {"declaration": "MathlibExt.Probability.BirkhoffErgodicL1.integrable_birkhoffAverage_of_measurePreserving"}}]}

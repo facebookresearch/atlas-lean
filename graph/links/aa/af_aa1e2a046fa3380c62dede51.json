@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-complex-homology/is-iso-opcycles-to-cycles.md"}], "id": "af_aa1e2a046fa3380c62dede51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.isIso_opcyclesToCycles"}}]}

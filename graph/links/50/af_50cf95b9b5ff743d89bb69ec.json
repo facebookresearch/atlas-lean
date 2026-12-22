@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/computational-universal-hashing/computationally-universal-iff.md"}], "id": "af_50cf95b9b5ff743d89bb69ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.UniversalHashing.computationallyUniversal_iff"}}]}

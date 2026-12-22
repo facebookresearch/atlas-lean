@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/oeis-a120424/even-terms-half-density-holds.md"}], "id": "af_c74b92719a26664831c65053", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA120424Wanted.evenTermsHalfDensity_holds"}}]}

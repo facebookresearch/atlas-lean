@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/hankel-operators/hankel-mem-p-slice-fun.md"}], "id": "af_64aed5fc7a625bb7a71376dd", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HankelOperator.hankel_memℓp_sliceFun"}}]}

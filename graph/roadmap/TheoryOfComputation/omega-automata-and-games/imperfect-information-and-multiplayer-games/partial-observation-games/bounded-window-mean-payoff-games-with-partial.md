@@ -23,7 +23,7 @@ With perfect information, the multidimensional versions of $\mathrm{UDirBnd}$ an
 
 ## Proof depends on
 
-- [Universality of min-plus weighted automata over the integers is undecidable](../../../regular-languages/automata-and-expressions/weighted-automata-and-rational-series/tropical-automata-and-matrices/universality-of-min-plus-integer-automata.md)
+- [Universality of min-plus weighted automata over the integers is undecidable](../../../automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/tropical-automata-and-matrices/universality-of-min-plus-integer-automata.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/global-stability-of-multigroup-sir-epidemics/r0.md"}], "id": "af_da89d8829b2ebeff6f5f798a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.Epidemiology.MultigroupSIRGlobalStabilityWanted.Params.R0"}}]}
