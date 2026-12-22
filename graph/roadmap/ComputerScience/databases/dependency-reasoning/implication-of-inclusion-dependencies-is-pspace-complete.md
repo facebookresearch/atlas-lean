@@ -14,10 +14,8 @@ dependencies are excluded.
 
 ## Expansion
 
-This node states a precise result. Finite controllability relates the finite and unrestricted implication tests; the
-PSPACE lower bound is a separate reduction from acceptance of an input word by a two-tape Turing machine that runs in
-linear space (the cited textbook's Exercise 1.17). A good expansion adds a page for the PSPACE-hardness of that
-acceptance problem and for the reduction, and links them under `## Proof depends on`.
+- Prove that deciding whether a two-tape Turing machine that runs in linear space accepts a given input word is PSPACE-hard (stated without proof in Arenas, Barceló, Libkin, Martens and Pieris, 2022, Chapter 11, p. 85).
+- Prove that this acceptance problem has a polynomial-time many-one reduction to the implication problem for inclusion dependencies (stated without proof in Arenas, Barceló, Libkin, Martens and Pieris, 2022, Chapter 11, p. 85, left as Exercise 1.17, p. 88).
 
 ## Depends on
 
