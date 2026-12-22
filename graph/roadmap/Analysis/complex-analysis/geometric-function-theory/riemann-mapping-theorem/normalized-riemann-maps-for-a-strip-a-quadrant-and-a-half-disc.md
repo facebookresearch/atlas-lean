@@ -13,9 +13,9 @@ For a domain $U$ with marked point $p$, normalize its Riemann map $F:U\to\mathbb
 
 ## Proof depends on
 
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): holomorphic inverses of the exponential and of squaring.
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md): holomorphic inverses of the exponential and of squaring.
 - [Inverse of a Möbius transformation](../../mobius-transformations/inverse-of-a-mobius-transformation.md): the Möbius maps used and their inverses.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the derivative in the strip case.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): the derivative in the strip case.
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): the derivatives at the marked points.
 - [Automorphisms of the open unit disc](../unit-disc-automorphisms.md): uniqueness of the normalized map.
 
