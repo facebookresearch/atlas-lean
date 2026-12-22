@@ -29,3 +29,5 @@
 ## Sources
 
 - J. Blath, A. González Casanova, N. Kurt and M. Wilke-Berenguer, “A new coalescent for seed-bank models”, Ann. Appl. Probab. 26(2) (2016), 857–891, <https://doi.org/10.1214/15-AAP1106>, <https://arxiv.org/abs/1411.4747>, Sections 2.1 and 2.2.
+- [Seed-bank generators commute with restriction](seed-bank-generator-restriction.md)
+- [Consistency of finite seed-bank path laws](seed-bank-finite-path-consistency.md)
