@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/pseudobulk-mean.md"}], "id": "af_59cabb39ecb3b601774424f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.Pseudobulk.pseudobulkMean"}}]}

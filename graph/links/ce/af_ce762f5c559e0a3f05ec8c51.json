@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/hodge-theory-for-matroids/beta-class.md"}], "id": "af_ce762f5c559e0a3f05ec8c51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matroid.Chow.betaClass"}}]}

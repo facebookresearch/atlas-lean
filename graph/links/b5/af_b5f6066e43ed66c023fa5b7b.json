@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/composition-of-induction-functors/composition-iso.md"}], "id": "af_b5f6066e43ed66c023fa5b7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.compositionIso"}}]}

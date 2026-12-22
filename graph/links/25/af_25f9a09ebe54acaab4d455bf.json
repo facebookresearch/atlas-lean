@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/equivalence/total-correctness-of-powerloop/powerloop-nat-loop-stops-by-sixty.md"}], "id": "af_25f9a09ebe54acaab4d455bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.powerloopNatLoop_stops_by_sixty"}}]}

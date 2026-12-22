@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equations-with-length/is-quadratic-2.md"}], "id": "af_35e0f8f1d4ff14860e8cde93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.WordEq.IsRegular.isQuadratic"}}]}

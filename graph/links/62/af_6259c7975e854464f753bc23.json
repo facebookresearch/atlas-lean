@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/subtraction-game/mem-iff-sub-mem.md"}], "id": "af_6259c7975e854464f753bc23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SpragueGrundy.SubtractionGame.IsMaxSymmetric.mem_iff_sub_mem"}}]}

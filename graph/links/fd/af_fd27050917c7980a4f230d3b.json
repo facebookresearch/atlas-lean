@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/flatten/flatten-fin-equiv-symm-apply.md"}], "id": "af_fd27050917c7980a4f230d3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.flattenFinEquiv_symm_apply"}}]}

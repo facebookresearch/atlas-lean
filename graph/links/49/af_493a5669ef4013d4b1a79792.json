@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/frobenius-monads/restrict-functor.md"}], "id": "af_493a5669ef4013d4b1a79792", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FrobeniusMonad.restrictFunctor"}}]}

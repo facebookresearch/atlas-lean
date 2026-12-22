@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/enriched-cat/eq-to-hom-out-app.md"}], "id": "af_9b04366435e3769425ac04f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctor.eqToHom_out_app"}}]}

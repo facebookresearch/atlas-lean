@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/doubly-linked-list/list-insert-represents.md"}], "id": "af_53300cf7eb6e16d43baeb1c0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DoublyLinkedList.listInsert_represents"}}]}

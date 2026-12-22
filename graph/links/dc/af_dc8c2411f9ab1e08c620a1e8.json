@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/untyped-lambda-calculus/ulshift-down.md"}], "id": "af_dc8c2411f9ab1e08c620a1e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculusEquivalenceWanted.ULShiftDown"}}]}

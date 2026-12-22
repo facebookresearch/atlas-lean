@@ -13,9 +13,9 @@ In [Ossa's two-country model](ossa-two-country-model.md):
 ## Proof depends on
 
 - [Equilibrium price indices in Ossa's two-country model](equilibrium-price-indices.md)
-- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 - [The chain rule for gradients](../../../Analysis/real-functions/multivariable-calculus/gradient/gradient-comp.md)
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 

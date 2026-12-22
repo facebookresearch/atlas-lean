@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/bilateral-shift-on-l2-z/bilateral-shift-linear-norm.md"}], "id": "af_836c40448dac36356139d778", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "lp.bilateralShiftLinear_norm"}}]}

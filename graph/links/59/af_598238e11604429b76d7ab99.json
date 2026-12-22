@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/discrepancy-theory/discrepancy-of-two-colourings-of-pairs/linear-lower-bound.md"}], "id": "af_598238e11604429b76d7ab99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem1028Wanted.linearLowerBound"}}]}

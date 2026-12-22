@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lamport-signature/one-time-signature-encodings/aggregate-signature-binding-transform.md"}], "id": "af_33ced8dd66f916fc429d1af2", "object": [{"location": {"declaration": "Cslib.Crypto.AggregateSignatureBinding.appendHash_binding_and_unforgeability"}}]}

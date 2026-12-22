@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/expectations-augmented-phillips-curve/phillips-natural-rate.md"}], "id": "af_263b8d7339c3a5493cd4414b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.PhillipsCurve.phillips_natural_rate"}}]}

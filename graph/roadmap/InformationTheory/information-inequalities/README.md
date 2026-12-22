@@ -22,7 +22,7 @@ Inequalities relating entropies, divergences and mutual information, such as the
 
 ## Related topics
 
-- [Mirror descent](../../Analysis/convex-analysis-and-variations/mirror-descent/README.md): Pinsker's inequality makes the entropy $1$-strongly convex with respect to $\|\cdot\|_1$ on the simplex, the key property of the entropy setup of mirror descent.
+- [Mirror descent](../../Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-descent/README.md): Pinsker's inequality makes the entropy $1$-strongly convex with respect to $\|\cdot\|_1$ on the simplex, the key property of the entropy setup of mirror descent.
 
 ## Research directions
 
@@ -34,3 +34,4 @@ Inequalities relating entropies, divergences and mutual information, such as the
 - [KL Tensorization and Conditioning of Product Distributions](kl-tensorization-and-product-conditioning/README.md)
 - [Renyi, Chi-Square and Hockey-Stick Divergences](renyi-chi-square-and-hockey-stick-divergences/README.md)
 - [Undecidability of information inequalities](undecidability-of-information-inequalities/README.md)
+- [Data Processing](sum-mul-log-div-le-sum-mul-log-div-of-st.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/abs-inv-mul-vec-le-one-of-is-max-on-abs.md"}], "id": "af_108d4400a31aee015408bc95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.abs_inv_mulVec_le_one_of_isMaxOn_abs_det"}}]}

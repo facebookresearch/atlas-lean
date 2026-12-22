@@ -5,7 +5,7 @@
 
 ## Remarks
 
-The source states: "Theorem 22. (i) The problem whether an $\mathcal{EL}$ KB $\Sigma$-rCQ entails an $\mathcal{ALC}$ KB is undecidable. (ii) $\Sigma$-rCQ inseparability between $\mathcal{EL}$ and $\mathcal{ALC}$ KBs is undecidable." (p. 15). Before it, the source states: "We now sketch how the KBs defined above can be modified to show that rCQ-entailment and inseparability are indeed undecidable. Detailed proofs are given in the appendix." (p. 15).
+Theorem 22 of the source (p. 15): (i) one cannot decide whether an $\mathcal{EL}$ KB $\Sigma$-rCQ entails an $\mathcal{ALC}$ KB, and (ii) one cannot decide $\Sigma$-rCQ inseparability of an $\mathcal{EL}$ and an $\mathcal{ALC}$ KB. On the same page the source only outlines how to adapt its earlier KBs to obtain these results for rCQs, deferring the full proofs to its appendix.
 
 ## Depends on
 
@@ -18,7 +18,7 @@ The source states: "Theorem 22. (i) The problem whether an $\mathcal{EL}$ KB $\S
 ## Proof depends on
 
 - [The rectangle tiling problem](rectangle-tiling-problem.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

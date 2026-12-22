@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/mvar/stack-eq-companion-mul-vec-add.md"}], "id": "af_e6dd1282f7ca1e8b4ab1cc4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.TimeSeries.MVAR.stack_eq_companion_mulVec_add"}}]}

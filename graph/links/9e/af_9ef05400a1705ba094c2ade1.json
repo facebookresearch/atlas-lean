@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/group-objects/split-extension-inv-kernel-coordinate.md"}], "id": "af_9ef05400a1705ba094c2ade1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Grp.splitExtensionInv_kernelCoordinate"}}]}

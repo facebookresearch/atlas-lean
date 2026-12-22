@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/functional-completeness/eval-bool-shannon.md"}], "id": "af_b8b5958341a267e3fb7bd865", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.evalBool_shannon"}}]}

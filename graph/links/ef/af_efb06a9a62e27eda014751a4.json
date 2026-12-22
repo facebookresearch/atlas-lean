@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cochain-coaugmentation-exact/coaugmentation-exact-and-mono.md"}], "id": "af_efb06a9a62e27eda014751a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.coaugmentation_exact_and_mono"}}]}

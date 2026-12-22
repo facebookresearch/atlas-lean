@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/a-complex-torus-modulo-z-z-is-homeomorphic-to-th/torus-weierstrass-p.md"}], "id": "af_2c10e3649998dc09c5f7949c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.torusWeierstrassP"}}]}

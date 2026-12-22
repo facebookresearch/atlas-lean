@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/partial-proper-map/finite-preimage-subset-range.md"}], "id": "af_665be82aa5eee98e5eccc2d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointedOnePointMap.finitePreimage_subset_range"}}]}
