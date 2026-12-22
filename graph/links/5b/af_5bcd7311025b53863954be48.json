@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/off-diagonal-ramsey-numbers/ramsey-four-cubic-lower-bound.md"}], "id": "af_5bcd7311025b53863954be48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.RamseyFourCubicErdosProblem166Wanted.ramseyFourCubicLowerBound"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/obfuscation-and-witness-encryption/prf-secure.md"}], "id": "af_3046df1a7197bdce888052c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PRF.IsPuncturablePRF.prfSecure"}}]}

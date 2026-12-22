@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/uncontrolled-phase-oracle-mul-vec-of-rea.md"}], "id": "af_019ddb98c6d353a8712d8464", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.uncontrolledPhaseOracle_mulVec_ofReal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/logistic-and-delayed-growth/hutchinson-delayed-logistic-equation/char-fun-eq-zero-iff.md"}], "id": "af_172c02e0b548196934de6a68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.DelayedLogistic.charFun_eq_zero_iff"}}]}

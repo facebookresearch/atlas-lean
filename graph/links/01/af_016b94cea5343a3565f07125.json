@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/effect-handling-lambda-calculus/free-model-handlers-exceptions-state-run-laws-ex/free-nondet.md"}], "id": "af_016b94cea5343a3565f07125", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.FreeM.FreeNondet"}}]}

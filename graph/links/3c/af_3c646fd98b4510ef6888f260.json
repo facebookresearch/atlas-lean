@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/beta-threshold-bound/threshold-set.md"}], "id": "af_3c646fd98b4510ef6888f260", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.BetaThresholdBound.thresholdSet"}}]}

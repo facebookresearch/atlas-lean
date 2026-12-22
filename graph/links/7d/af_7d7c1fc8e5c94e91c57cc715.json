@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-space-bounds/bounds-on-code-size/qary-entropy-eq.md"}], "id": "af_7d7c1fc8e5c94e91c57cc715", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.HammingBallVolume.qaryEntropy_eq"}}]}

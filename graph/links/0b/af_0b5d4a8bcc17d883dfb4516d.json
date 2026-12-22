@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/determinacy/borel-and-analytic-determinacy/determined-of-measurable-set-borel.md"}], "id": "af_0b5d4a8bcc17d883dfb4516d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SetTheory.DeterminacyWanted.determined_of_measurableSet_borel"}}]}

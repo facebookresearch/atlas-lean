@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/comodule/coalgebra-functor-of-comonad-hom-id-hom.md"}], "id": "af_4d114d44829f4fde400698ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.coalgebraFunctorOfComonadHomId_hom_f"}}]}

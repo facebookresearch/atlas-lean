@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/special-primes/oeis-a119591/least-prime-exponent.md"}], "id": "af_615dad8f955bca441b5e4c63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA119591Wanted.leastPrimeExponent"}}]}

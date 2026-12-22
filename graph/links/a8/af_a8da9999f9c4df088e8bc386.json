@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/convexity-of-the-free-energy-and-edge-densities/fsc-softplus.md"}], "id": "af_a8da9999f9c4df088e8bc386", "extensions": {"org.atlas-wiki": {"duplicates": ["Real.softplus"]}}, "object": [{"location": {"declaration": "StatMech.FK.fsc_softplus"}}]}

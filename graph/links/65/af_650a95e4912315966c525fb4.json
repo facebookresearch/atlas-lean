@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/sliding-window-rna-folding/exists-eq-add-of-eq-add.md"}], "id": "af_650a95e4912315966c525fb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.ConsecutiveWindows.exists_eq_add_of_eq_add"}}]}

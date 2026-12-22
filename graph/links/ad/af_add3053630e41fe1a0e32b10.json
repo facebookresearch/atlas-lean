@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-computation-tree-logic/exists-until-eq-lfp.md"}], "id": "af_add3053630e41fe1a0e32b10", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.existsUntil_eq_lfp"}}]}

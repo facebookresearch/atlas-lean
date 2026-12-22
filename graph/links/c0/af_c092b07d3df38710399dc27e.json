@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/generalized-trace/generalized-trace-tmul-tprod.md"}], "id": "af_c092b07d3df38710399dc27e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.Matrix.generalizedTrace_tmul_tprod"}}]}

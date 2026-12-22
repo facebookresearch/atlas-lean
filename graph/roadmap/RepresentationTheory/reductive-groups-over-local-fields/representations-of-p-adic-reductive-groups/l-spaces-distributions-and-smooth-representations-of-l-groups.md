@@ -24,15 +24,19 @@ $\ell$-group is a [topological group](../../../Topology/topological-groups/topol
 
 ## Expansion
 
-A good expansion has definition pages for $\ell$-spaces, $\ell$-groups, Schwartz–Bruhat functions and distributions,
-$\ell$-sheaves, and smooth and admissible representations, and statement pages for the exact sequences and for the
-two theorems on invariant distributions, each citing the sources below with locators. Bernstein and Zelevinsky prove
-the theorems on invariant distributions by localization over a Hausdorff space of orbits (§§2.36–2.37) and by
-induction over the open strata of a constructive action, on which the action is regular (§§6.4 and 6.6–6.10).
+- Define distributions on an $\ell$-sheaf (Bernstein–Zelevinsky 1976, Chapter I, 1.13–1.16).
+- Prove that for an [ℓ-space](l-space.md) $X$ and an open $Y \subseteq X$ with closed complement $Z$, extension by zero and restriction give an exact sequence $0 \to S(Y) \to S(X) \to S(Z) \to 0$ (Bernstein–Zelevinsky 1976, Chapter I, 1.8).
+- Prove that for $X$, $Y$ and $Z$ as in the previous step, the sequence of distributions $0 \to S^*(Z) \to S^*(X) \to S^*(Y) \to 0$ is exact (Bernstein–Zelevinsky 1976, Chapter I, 1.8 and 1.9).
+- Prove that for an [ℓ-sheaf](l-sheaf.md) $\mathcal{F}$ on $X$ and $Y$, $Z$ as above, the $\mathcal{F}$-distributions satisfy the same exact sequences (Bernstein–Zelevinsky 1976, Chapter I, 1.13–1.16).
+- Prove that if an $\ell$-group $G$ acts constructively on an ℓ-sheaf $(X, \mathcal{F})$ and no $G$-orbit carries a nonzero $G$-invariant $\mathcal{F}$-distribution, then $X$ carries no nonzero $G$-invariant $\mathcal{F}$-distribution (Bernstein–Zelevinsky 1976, Chapter III, Theorem 6.9).
+- Prove that if, moreover, an isomorphism $\sigma$ of $(X, \mathcal{F})$ normalizes the action, has a power acting through an element of $G$, and fixes every orbit carrying a nonzero invariant distribution together with those distributions, then every $G$-invariant $\mathcal{F}$-distribution on $X$ is $\sigma$-invariant (Bernstein–Zelevinsky 1976, Chapter III, Theorem 6.10).
+- Prove that for any representation of an $\ell$-group, its algebraic part is a subrepresentation (stated without proof in Bernstein–Zelevinsky 1977, §1.2).
 
 ## Depends on
 
 - [Topological group](../../../Topology/topological-groups/topological-group.md), for $\ell$-groups
+- [ℓ-space](l-space.md)
+- [ℓ-sheaf](l-sheaf.md)
 
 ## Proof depends on
 

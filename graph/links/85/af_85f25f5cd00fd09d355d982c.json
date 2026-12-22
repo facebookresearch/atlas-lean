@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/thermal-runaway-and-combustion-acoustics/tendsto-cj-detonation-mach-sq.md"}], "id": "af_85f25f5cd00fd09d355d982c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionAcoustics.tendsto_cjDetonationMachSq"}}]}

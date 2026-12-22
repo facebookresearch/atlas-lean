@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/best-arm-identification/active-nonempty.md"}], "id": "af_f8ca7eb7951bb50fb9b255fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.SuccessiveElimination.active_nonempty"}}]}

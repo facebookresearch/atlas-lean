@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/not-exists-is-core-allocation-subadditiv.md"}], "id": "af_ab7e409de14c907eb59d1b56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyTwoPlayer.not_exists_isCoreAllocation_subadditivePair"}}]}

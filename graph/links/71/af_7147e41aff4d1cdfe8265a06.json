@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/boundary-class/oriented-boundary-cycle.md"}], "id": "af_7147e41aff4d1cdfe8265a06", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SSet.stdSimplex.orientedBoundaryCycle"}}]}

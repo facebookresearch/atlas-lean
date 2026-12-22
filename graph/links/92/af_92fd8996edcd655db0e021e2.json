@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/first-order-stochastic-dominance/is-risk-averse-on-2.md"}], "id": "af_92fd8996edcd655db0e021e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Risk.ConcaveOn.isRiskAverseOn"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/zeckendorf-sum-of-digits/zeck-odometer-iterate-eq-of-two-zeros.md"}], "id": "af_5f4bf580248448719227d863", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.zeckOdometer_iterate_eq_of_two_zeros"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/power-residues-reciprocity/sum-quadratic-char-quadratic.md"}], "id": "af_310fc055a1544981b2fc40bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "FiniteField.sum_quadraticChar_quadratic"}}]}

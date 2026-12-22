@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-01/hp-t-mono.md"}], "id": "af_911825035b67021c9c9b3e0c", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.hpT_mono"}}]}
