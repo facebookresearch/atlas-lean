@@ -12,7 +12,7 @@ For each fixed $t>0$, the spatial profile $x\mapsto u(x,t)$ belongs to $C^1(\mat
 
 ## Proof depends on
 
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): continuity in the center of the differentiated spherical average.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): continuity in the center of the differentiated spherical average.
 - [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): differentiation in time and in the center under the unit-sphere integral.
 
 ## Sources
