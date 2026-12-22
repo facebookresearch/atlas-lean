@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/pairing-heap/part-07/pheap-merge.md"}], "id": "af_2f6cd5f1681242fde7df93bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PairingHeap.List1.pheap_merge"}}]}

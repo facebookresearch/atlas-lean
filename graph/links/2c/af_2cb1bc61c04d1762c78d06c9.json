@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/spoke-pos.md"}], "id": "af_2cb1bc61c04d1762c78d06c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StablePaths.DisputeWheel.spoke_pos"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/shor-s-reduction-of-factoring-to-order-finding/gcd-factor-of-order.md"}], "id": "af_0ca2a6c332509a2439bf0916", "object": [{"location": {"declaration": "Cslib.Shor.gcd_factor_of_order"}}]}

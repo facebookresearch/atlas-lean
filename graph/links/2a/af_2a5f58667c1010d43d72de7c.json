@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/rank-bound-and-amortized-costs-of-fibonacci-heaps.md"}], "id": "af_2a5f58667c1010d43d72de7c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkedFibonacci.rank_and_amortized_costs"}}]}

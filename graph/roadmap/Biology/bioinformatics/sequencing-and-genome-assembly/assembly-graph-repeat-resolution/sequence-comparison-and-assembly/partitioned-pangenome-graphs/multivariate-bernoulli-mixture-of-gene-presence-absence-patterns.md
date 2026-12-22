@@ -22,7 +22,7 @@ where $\hat t_{ik} = p(z_i = k \mid X, \hat\theta)$ are posterior membership pro
 
 ## Remarks
 
-Gautreau et al. label the partitions by position: "two of the partitions will correspond to the persistent and cloud genome and a number of $K - 2$ partitions will correspond to the shell genome", and, as "an interesting consequence" of the triangular initialization, "the persistent genome will be the first partition ($k = 1$) while the cloud genome will correspond to the last partition ($k = K$)", which "solves the classical label switching problem" (Materials and Methods, "Modeling the P/A matrix via a multivariate Bernoulli Mixture Model"). The initialization ties positions to centroids, with $\mu_{kj} = 1$ for $k \le K/2$ and $\mu_{kj} = 0$ for $k > K/2$.
+Gautreau et al. label the partitions by position: two partitions stand for the persistent and the cloud genome and the other $K - 2$ for the shell genome, and they point out as a consequence of the triangular initialization that partition $k = 1$ is then the persistent genome and partition $k = K$ the cloud genome, which resolves the label switching problem, a classical one (Materials and Methods, "Modeling the P/A matrix via a multivariate Bernoulli Mixture Model"). The initialization ties positions to centroids, with $\mu_{kj} = 1$ for $k \le K/2$ and $\mu_{kj} = 0$ for $k > K/2$.
 
 ## Expansion
 

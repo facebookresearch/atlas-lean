@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/extra-degeneracy-point-base-change/base-change-hom-ext.md"}], "id": "af_badf550470ea1c4ace9d52e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Augmented.ExtraDegeneracy.baseChange_hom_ext"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/supports-fixing-perm-iff-carrier.md"}], "id": "af_bd02cb5f624e39a29cbbb0b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.FSSet.supports_fixingPerm_iff_carrier"}}]}

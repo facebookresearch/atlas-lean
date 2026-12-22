@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-dimensional-distributions-of-markov-chain/path-law-state-last.md"}], "id": "af_7c01467c817e1a4f1757a767", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MarkovChain.RewardPathLaw.pathLaw_state_last"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/hodge-theory-for-matroids/hard-lefschetz.md"}], "id": "af_0252f42b4b766159fd6ba311", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.MatroidHodgeTheoryWanted.hardLefschetz"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/trigonometric-and-harmonic-series/arcsine-series-and-central-binomial-sums/central-binomial-coeff-le-one.md"}], "id": "af_d36d03cdce1639d8cd00c1d6", "object": [{"location": {"declaration": "MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries.centralBinomialCoeff_le_one"}}]}

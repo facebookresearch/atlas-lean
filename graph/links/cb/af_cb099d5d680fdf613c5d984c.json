@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/fibered-comma/structured-fiber-inverse-composite-is-ho.md"}], "id": "af_cb099d5d680fdf613c5d984c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.IsPreFibered.structuredFiberInverseComposite_isHomLift"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-t/system-t-full-reduction/nat-rec-numeral-succ.md"}], "id": "af_0f606bc6422a9cf2a0e50017", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemT.Step.natRec_numeral_succ"}}]}

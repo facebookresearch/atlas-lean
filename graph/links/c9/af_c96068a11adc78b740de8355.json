@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/stable-curves-and-their-moduli/stable-marked-curve/stable-marked-family.md"}], "id": "af_c96068a11adc78b740de8355", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StableMarkedCurve.StableMarkedFamily"}}]}

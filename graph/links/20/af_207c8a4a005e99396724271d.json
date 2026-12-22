@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/glivenko-cantelli-theorem/measurable-set-uniform-deviation.md"}], "id": "af_207c8a4a005e99396724271d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.measurableSet_uniform_deviation"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/galerkin-solution-spec.md"}], "id": "af_3238437f3de7642f0d4ec8a9", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CeaLemma.galerkinSolution_spec"}}]}

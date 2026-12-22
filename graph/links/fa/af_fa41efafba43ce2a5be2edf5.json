@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-08/thermal-interfaces/thermal-total-resistance.md"}], "id": "af_fa41efafba43ce2a5be2edf5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.ThermalInterfaces.thermalTotalResistance"}}]}

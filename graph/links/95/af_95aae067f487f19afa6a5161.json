@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/multiple-sequence-alignment/msalignment.md"}], "id": "af_95aae067f487f19afa6a5161", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MSAlignment"}}]}

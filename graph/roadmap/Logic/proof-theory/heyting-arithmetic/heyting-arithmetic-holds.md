@@ -5,10 +5,11 @@ equality, Peano axioms, induction for every formula (with parameters), and the d
 of primitive recursive function symbols. Its expansion by these symbols is conservative over
 arithmetic without them: an arithmetic sentence is derivable in the expansion exactly when it is
 derivable in the base theory. The expansion has one function symbol for each primitive
-recursive presentation (`PRCode`), so different presentations of the same function are different
-symbols; `PRCode.primitive_recursive` and `PRCode.represents` show that the presentations compute
-exactly the primitive recursive functions (`Nat.Primrec'`). `baseHATheory` reuses
-`Arithmetic.PATheory` and supplies induction and the predecessor axiom with genuine
+recursive code, that is, for each presentation of a primitive recursive function, so different
+presentations of the same function are different symbols; every code denotes a primitive
+recursive function and every primitive recursive function has a code, so the codes compute
+exactly the primitive recursive functions. The base theory of Heyting arithmetic reuses the
+theory of Peano arithmetic and supplies induction and the predecessor axiom with genuine
 intuitionistic connectives.
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/catalytic-space-and-tree-evaluation/space-efficient-circuit-and-tree-evaluation/karchmer-raz-wigderson-conjecture.md"}], "id": "af_1332d22887977efd47fb7d3b", "object": [{"location": {"declaration": "Cslib.Complexity.BooleanFunctions.KarchmerRazWigdersonConjecture"}}]}

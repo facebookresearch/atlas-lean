@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/invariant-metrics-on-lie-groups/inner-eq.md"}], "id": "af_e7cbc6caa54f6c6f02b27710", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Bundle.ContMDiffRiemannianMetric.IsLeftInvariant.inner_eq"}}]}

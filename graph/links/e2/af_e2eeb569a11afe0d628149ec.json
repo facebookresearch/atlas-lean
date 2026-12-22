@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/minimax-property-of-the-chebyshev-polynomials/abs-eval-one-chebyshev-monic.md"}], "id": "af_e2eeb569a11afe0d628149ec", "object": [{"location": {"declaration": "MathlibExt.Analysis.Approximation.ChebyshevMinimax.abs_eval_one_chebyshevMonic"}}]}
