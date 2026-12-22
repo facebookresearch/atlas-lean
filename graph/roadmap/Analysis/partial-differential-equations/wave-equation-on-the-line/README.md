@@ -8,6 +8,8 @@ The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\
 - [Neumann reflection of sine displacement on a half-line](neumann-reflection-of-sine-displacement-on-a-half-line.md)
 - [Reflected profiles for a Robin half-line wave](reflected-profiles-for-a-robin-half-line-wave.md)
 - [Time integration exchanges displacement and velocity data for a line wave](time-integration-exchanges-the-two-wave-data.md)
+- [Finite-order regularity of the wave on the line](regularity-of-line-waves-from-finite-order-data.md)
+- [Uniform stability in displacement and velocity for the wave on the line](uniform-stability-in-displacement-and-velocity.md)
 - [Duhamel's formula for the forced wave equation on the line](duhamel-s-formula-for-the-forced-wave-equation-on-the-line.md)
 - [Wave equation with variable speed on the line](wave-equation-with-variable-speed-on-the-line.md)
 
