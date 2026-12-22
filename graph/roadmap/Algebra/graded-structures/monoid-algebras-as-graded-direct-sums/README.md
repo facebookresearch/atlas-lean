@@ -15,7 +15,6 @@ Related reading: [Testing membership in a homogeneous ideal by degree](../../../
 ## Statements
 
 - [The fiber components form an internal direct sum](internal-direct-sum.md)
-- [The natural component is the image of a coefficient insertion](natural-component-at-one-exponent.md) — identifies an individual summand for the identity grading.
 - [Multiplication adds degrees in monoid order](multiplication-respects-degree.md) — checks that the components form a grading of the algebra.
 - [A single exponent contributes to just its labeled component](decomposing-one-term.md) — locates a basis term in its summand.
 - [The natural homogeneous projection selects one term](extracting-a-natural-component.md) — recovers a single coefficient in the natural grading.
