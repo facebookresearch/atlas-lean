@@ -13,7 +13,7 @@ Suppose $m\ge1$ and $R=A[f_1,\ldots,f_m]$ with each algebra generator $f_i$ a $K
 - The [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md) $K$ indexes the degrees, while the [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) $A$ supplies the scalars.
 - [Prime elements in a commutative monoid with zero](../../../../Algebra/divisibility-and-gcd/prime-elements.md) gives the divisibility test, applied on the left to the multiplicative monoid of homogeneous elements and zero.
 - [Unique factorization tested by products of primes](../prime-factor-test.md) describes the ordinary factorization condition on the right, applied to the multiplicative monoid of the degree-zero domain.
-- $R=A[f_1,\ldots,f_m]$ is a [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md) over $A$.
+- $R=A[f_1,\ldots,f_m]$ is a [Finitely generated algebra](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md) over $A$.
 - [Unit](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md) gives the units and nonunits in the definitions of $K$-prime and factorially $K$-graded.
 - [Commutative ring with identity](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) gives the commutative rings and algebras $A$, $R$ and $(S^{-1}R)_0$.
 - [Domain](../../../../Algebra/rings-and-fields/domain.md) gives the integral domain that the UFD property of $(S^{-1}R)_0$ presupposes.
@@ -21,7 +21,7 @@ Suppose $m\ge1$ and $R=A[f_1,\ldots,f_m]$ with each algebra generator $f_i$ a $K
 ## Proof depends on
 
 - Proposition 2.1 preserves graded factoriality on localization: a homogeneous prime factor becomes a unit or remains prime, as in [Prime elements that remain nonzero nonunits after localization](../primes-after-localization.md) for the homogeneous monoid.
-- By [A finitely generated commutative algebra over a Noetherian commutative ring is Noetherian](../../../algebras-and-differentials/finitely-generated-algebra-noetherian.md), the ascending chain condition holds in $R$, and Lemma 2.2 uses it on homogeneous ideals to factor nonzero homogeneous nonunits into homogeneous [irreducibles](../../../../Algebra/divisibility-and-gcd/irreducible-elements.md).
+- By [A finitely generated commutative algebra over a Noetherian commutative ring is Noetherian](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra-noetherian.md), the ascending chain condition holds in $R$, and Lemma 2.2 uses it on homogeneous ideals to factor nonzero homogeneous nonunits into homogeneous [irreducibles](../../../../Algebra/divisibility-and-gcd/irreducible-elements.md).
 - Lemma 2.3 descends graded factoriality from the localization when homogeneous irreducible factorizations exist and the denominators are products of $K$-primes.
 - Lemma 2.4 compares graded factoriality with factoriality in degree zero when every nonzero homogeneous element is associated to one in degree zero; in $S^{-1}R$ the inverted generators supply homogeneous units of the required degrees.
 
