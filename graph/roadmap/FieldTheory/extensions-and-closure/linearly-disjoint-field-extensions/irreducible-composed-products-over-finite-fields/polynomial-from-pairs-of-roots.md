@@ -10,7 +10,7 @@ Each pair of indices contributes a factor, even when different pairs yield the s
 
 - [Frobenius-compatible operations on a set of roots](frobenius-compatible-operations.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Every polynomial over a field has a splitting field](../../splitting-field-existence.md)
+- [Every polynomial over a field has a splitting field](../../normal-extensions-and-splitting-fields/splitting-field-existence.md)
 
 ## Proof depends on
 
@@ -22,7 +22,7 @@ Define the indexed product of linear factors from Munemasa–Nakamura, §1, pp. 
 
 ## Related results
 
-- [Polynomial evaluation commutes with the Frobenius power](../../../finite-fields/aeval-pow-card-eq-pow-card.md)
+- [Polynomial evaluation commutes with the Frobenius power](../../../finite-fields/polynomials-over-finite-fields/aeval-pow-card-eq-pow-card.md)
 - [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](../../../finite-fields/structure-of-finite-fields/frobenius-is-an-automorphism.md)
 
 ## Sources

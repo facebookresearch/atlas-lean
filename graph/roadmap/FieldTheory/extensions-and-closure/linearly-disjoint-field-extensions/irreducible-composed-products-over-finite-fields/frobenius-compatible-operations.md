@@ -9,7 +9,7 @@ This condition concerns the simultaneous action on the two inputs. It does not r
 ## Depends on
 
 - [The Galois field with pⁿ elements](../../../finite-fields/finite-field-existence.md)
-- [Every field has an algebraic closure](../../algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../algebraic-closures/algebraic-closure-existence.md)
 
 ## Proof depends on
 
