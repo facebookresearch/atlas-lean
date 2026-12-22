@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/interval-temporal-logics/is-proper-subinterval.md"}], "id": "af_8821581c3f11e33694308b81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.SubintervalLogic.IsProperSubinterval"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-functions/operations-preserving-convexity/positivity-set.md"}], "id": "af_eb89bb07a628cf831900e467", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.AffineProductLogConcave.positivitySet"}}]}

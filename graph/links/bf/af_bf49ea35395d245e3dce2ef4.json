@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homology-zero-comparison/differential-exact-quotient-projection.md"}], "id": "af_bf49ea35395d245e3dce2ef4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.FaceValues.differential_exact_quotientProjection"}}]}

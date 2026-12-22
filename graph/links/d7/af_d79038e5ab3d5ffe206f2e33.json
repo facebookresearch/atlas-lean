@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/oeis-a105210/sequence-starting-at.md"}], "id": "af_d79038e5ab3d5ffe206f2e33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA105210Wanted.sequenceStartingAt"}}]}

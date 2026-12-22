@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/double-ended-queue/pop-front.md"}], "id": "af_c3a3861ad1865b0cf7c21a38", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Deque.popFront"}}]}

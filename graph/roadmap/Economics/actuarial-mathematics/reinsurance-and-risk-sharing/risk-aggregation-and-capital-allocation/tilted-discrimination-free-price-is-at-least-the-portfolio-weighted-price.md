@@ -10,7 +10,7 @@ $$\pi(x) \ge \mathbb E[\mu(x, D)] = h(x).$$
 
 ## Proof depends on
 
-- [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md): by the covariance form it suffices that $\operatorname{Cov}(\mu(x, D), w(D)) \ge 0$. Here $\zeta(t) = \mathbb E[\mu(X, t)]$ is nondecreasing, so $w$ is nondecreasing as $\beta > 0$. With $f = \mu(x, \cdot)$, $g = w$ and $P_D$ the law of $D$, the function $(f(s) - f(t))(g(s) - g(t))$ is nonnegative and integrable for $P_D \otimes P_D$, and integrating it first in $t$ and then in $s$ gives $2\operatorname{Cov}(f(D), g(D)) \ge 0$.
+- [Product integral as an iterated integral](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md): by the covariance form it suffices that $\operatorname{Cov}(\mu(x, D), w(D)) \ge 0$. Here $\zeta(t) = \mathbb E[\mu(X, t)]$ is nondecreasing, so $w$ is nondecreasing as $\beta > 0$. With $f = \mu(x, \cdot)$, $g = w$ and $P_D$ the law of $D$, the function $(f(s) - f(t))(g(s) - g(t))$ is nonnegative and integrable for $P_D \otimes P_D$, and integrating it first in $t$ and then in $s$ gives $2\operatorname{Cov}(f(D), g(D)) \ge 0$.
 
 ## Sources
 

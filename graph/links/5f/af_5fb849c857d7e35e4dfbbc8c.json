@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/normalization-by-evaluation-and-binders/normalization-by-evaluation/identity.md"}], "id": "af_5fb849c857d7e35e4dfbbc8c", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.SemEnv.identity"}}]}

@@ -16,13 +16,13 @@ Because $\mathrm{Rot}_G$ and $\mathrm{Rot}_H$ are involutions, $\mathrm{Rot}_{G 
 
 Statement prerequisites:
 
-- [Rotation map of a regular multigraph](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/rotation-map.md)
-- [Square of a rotation map](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/square.md)
+- [Rotation map of a regular multigraph](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/rotation-map.md)
+- [Square of a rotation map](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/square.md)
 
 Proof prerequisites:
 
-- [Rotation map of a regular multigraph](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/rotation-map.md)
-- [Square of a rotation map](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/square.md)
+- [Rotation map of a regular multigraph](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/rotation-map.md)
+- [Square of a rotation map](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/square.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/maximum-subarray-problem/is-max-prefix-sum.md"}], "id": "af_401e223e228b4ff272fe1856", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.IsMaxPrefixSum"}}]}

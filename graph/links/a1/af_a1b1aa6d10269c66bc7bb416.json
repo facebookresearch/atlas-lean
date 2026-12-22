@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-comparison/to-semi-simplicial-to-chain-homotopy-hom.md"}], "id": "af_a1b1aa6d10269c66bc7bb416", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Homotopy.toSemiSimplicial_toChainHomotopy_hom"}}]}

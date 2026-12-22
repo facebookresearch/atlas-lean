@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/riemann-zeta/zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/count-simple-on-line.md"}], "id": "af_27d0ce58f350a88f1fd723d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ComplexZeroCounts.countSimpleOnLine"}}]}

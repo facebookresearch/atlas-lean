@@ -18,7 +18,7 @@ with $\varphi$ the standard normal density; in particular $\hat\epsilon_{o,g}$ i
 
 ## Remarks
 
-**The source's claims beyond the statement above.** "We consider a simple example of a disease with a prevalence of 5% and narrow-sense heritability of 50%, utilizing parental history only. The posterior mean genetic liability is −0.10 for a control with 0 affected parents vs. 0.39 for a control with 1 affected parent, but GWAS treats these individuals identically. In addition, the posterior mean genetic liability is 1.56 for a case with 2 affected parents vs. 0.39 for a control with 1 affected parent, but GWAX treats these individuals identically." (Hujoel et al., Results, "Overview of methods")
+**The source's claims beyond the statement above.** Hujoel et al. (Results, "Overview of methods") take as a simple example a disease with 5% prevalence and 50% narrow-sense heritability, using only parental history. A control with no affected parent then has posterior mean genetic liability −0.10 and a control with one affected parent 0.39, yet GWAS handles the two in the same way; likewise a case with two affected parents has 1.56, while a control with one affected parent has 0.39, yet GWAX handles those two in the same way.
 
 ## Expansion
 

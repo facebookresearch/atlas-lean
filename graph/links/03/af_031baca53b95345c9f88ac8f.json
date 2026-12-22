@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/has-deriv-at-fast-transient.md"}], "id": "af_031baca53b95345c9f88ac8f", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.MichaelisMenten.hasDerivAt_fastTransient"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/endocrine-feedback/mathematical-homeostasis/circadian-pacemaker-models/entrainment-map.md"}], "id": "af_7bf64c35d88b7c6e799083ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Physiology.EntrainmentMap.entrainmentMap"}}]}

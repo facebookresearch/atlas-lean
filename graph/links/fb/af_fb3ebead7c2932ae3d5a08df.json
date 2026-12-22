@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/feasible-and-individually-rational-payoffs/minmax-payoff-le-payoff-of-is-nash.md"}], "id": "af_fb3ebead7c2932ae3d5a08df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.minmaxPayoff_le_payoff_of_isNash"}}]}

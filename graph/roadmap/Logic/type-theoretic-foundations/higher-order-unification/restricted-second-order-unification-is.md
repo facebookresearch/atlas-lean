@@ -21,12 +21,25 @@ Case (a) of Corollary 16, with a single second-order variable and first-order va
 
 ## Proof depends on
 
+
 - Levy and Veanes, Theorem 14 and Corollary 15: a machine-acceptance encoding followed by a fixed universal-machine instance. Section 4 supplies the prescribed variable and occurrence transformations. A bare undecidable machine predicate does not give this bounded equation family.
-- [Some multi-stack machine has an undecidable halting set](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
+- [Some multi-stack machine has an undecidable halting set](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
+- [List form of unifiers of the reachability equation](rewrite-equation-unifier-normal-form.md)
+- [One second-order equation for a rigid reachability constraint](second-order-equation-encoding-a-rigid-constraint.md)
+- [Term encoding of a sequence of machine moves](machine-move-train-encoding.md)
+- [The two equations of the machine-acceptance encoding](machine-acceptance-equation-pair.md)
+- [The shared function variable uses only the word and train constructors](machine-unifier-signature-restriction.md)
 
 ## Expansion
 
-Levy and Veanes prove Corollary 16 in Section 6 of the source by a direct encoding of the halting problem, without Goldfarb's theorem; the paper calls it a simpler proof of Schubert's result. For a fixed deterministic Turing machine $M$ that erases its tape before accepting, two second-order equations $S^M_{sp}(X, F)$ and $S^M_{mv}(F, G)$ are built, using the lemmas of Section 3 relating rigid reachability to second-order equations, so that, with $\ulcorner q_0 v_0 \urcorner$ the term representing the initial configuration on input $v_0$, $\{S^M_{sp}(\ulcorner q_0 v_0 \urcorner, F), S^M_{mv}(F, G)\}$ is solvable exactly when $M$ accepts $v_0$ (Theorem 14). Taking for $M$ a universal machine gives a fixed system $S_u(X, F, G)$ of two equations, $F(\vec t_1) \overset{?}{=} f(X, F(\vec t_2))$ and $G(\vec t_3) \overset{?}{=} g(F(\vec t_4), G(\vec t_5))$ with ground arguments of depth at most $2$, whose solvability for a given ground term substituted for $X$ is undecidable (Corollary 15). After that substitution the system has the two second-order variables $F$ and $G$, five occurrences of them and no first-order variable; the source derives Corollary 16 from the structure of $S_u$ and the results of its Section 4. The reduction needs one fixed machine with an undecidable acceptance problem.
+The proof is a direct reduction from machine acceptance, independent of Goldfarb's theorem. The [unifier normal form](rewrite-equation-unifier-normal-form.md) and the [rigid-reachability equation](second-order-equation-encoding-a-rigid-constraint.md) supply the Section 3 tools. The [move-train encoding](machine-move-train-encoding.md), [two machine equations](machine-acceptance-equation-pair.md), and [signature restriction on the shared unifier](machine-unifier-signature-restriction.md) give the Section 6 construction and its syntactic restriction.
+
+The remaining steps are:
+
+1. Establish Lemma 12: for the fixed deterministic machine, use regularity of its encoded moves and the Train Lemma to obtain a finite ground rewrite system that rewrites exactly the move-trains among ground terms over the move signature to the empty-train constant.
+2. Establish both directions of Theorem 14 for a machine that erases its tape before accepting. With $t=\ulcorner q_0v_0\urcorner$, a joint unifier must yield a move-train whose shifted projections start at the initial configuration on $v_0$, join each successor to the next configuration, and end at the final state followed by the empty string. Conversely, an accepting computation must produce a joint unifier; this uses the choices of word tails that account for length changes, including the initial and final cases.
+3. Supply one fixed machine of this form with an undecidable acceptance language and the effective input encoding for the universal-machine specialization. Derive Corollary 15: a fixed two-equation system with ground argument tuples of depth at most $2$ has undecidable solvability when its individual parameter is replaced by an arbitrary ground term. The existing undecidable halting-set result alone does not give this specialization.
+4. Deduce the restrictions of Corollary 16(b) from that fixed system. The paper refers to Section 4 in passing to Corollary 16; for case (b), ground substitution for the individual parameter already leaves three occurrences of $F$, two of $G$, and no individual variables. The parameter is outside the function-variable argument tuples, so the groundness and depth bounds on those tuples are unchanged. Choose one integer $n$ strictly larger than both fixed arities and the maximum argument depth.
 
 ## Sources
 

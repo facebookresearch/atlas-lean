@@ -18,7 +18,7 @@ Moreover $\bar q/q = 1 + p(1-q)/q < 1/q$.
 
 ## Remarks
 
-The source's main text describes the model without assessment errors and notes that it "can further be extended by incorporating the effect of errors and finite time horizon" (Models); its results are those of the reduced model of S1 Text, Section 4.1, with negligibly small but positive error rates and $\omega\to1$, which the main text leaves implicit. With no errors the clause on $CDCD$ fails, see the Expansion.
+The source's main text describes the model without assessment errors and notes that it could be extended further to take in errors and a finite time horizon (Models); its results are those of the reduced model of S1 Text, Section 4.1, with negligibly small but positive error rates and $\omega\to1$, which the main text leaves implicit. With no errors the clause on $CDCD$ fails, see the Expansion.
 
 The source studies $0<p,q<1$ (S1 Text, Section 4.1), with $c>0$ and $b>0$ (S1 Text, Section 1.1 and Table A), and does not consider the case of several best responses (S1 Text, Section 2.3). It finds the norms of the clause on $CDCD$ by an exhaustive search: there are $9$ of them (Fig. 2; S1 Text, Section 3.4, types $5\gamma$ to $8\gamma$).
 

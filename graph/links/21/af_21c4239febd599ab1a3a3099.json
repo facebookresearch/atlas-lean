@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/degrees-of-endomorphisms-of-group-schemes/end-degree-nsmul-end-one.md"}], "id": "af_21c4239febd599ab1a3a3099", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.RelativeGroupLaw.endDegree_nsmulEnd_one"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/counting-regular-languages/is-counting-regular-2.md"}], "id": "af_33a9faf3f1cbd23f554ffe34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.IsStronglyCountingRegular.isCountingRegular"}}]}

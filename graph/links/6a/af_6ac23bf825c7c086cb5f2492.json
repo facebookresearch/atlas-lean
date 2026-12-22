@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/commutative/character-space-functor-map-apply.md"}], "id": "af_6ac23bf825c7c086cb5f2492", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommCStarAlgCat.characterSpaceFunctor_map_apply"}}]}

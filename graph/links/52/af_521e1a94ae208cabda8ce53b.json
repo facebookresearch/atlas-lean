@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/fubini/transposed-joint-cocone-is-colimit.md"}], "id": "af_521e1a94ae208cabda8ce53b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.Fubini.transposedJointCoconeIsColimit"}}]}
