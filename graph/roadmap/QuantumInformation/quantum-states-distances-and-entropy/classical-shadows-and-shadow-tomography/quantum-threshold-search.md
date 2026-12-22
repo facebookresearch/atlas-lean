@@ -17,4 +17,4 @@ Bădescu and O'Donnell process the observables sequentially on a block of copies
 
 ## Sources
 
-- Costin Badescu, Ryan O'Donnell, "Improved quantum data analysis", STOC (2021), TheoretiCS (2024); arXiv:2011.10908.
+- Costin Badescu, Ryan O'Donnell, "Improved quantum data analysis", STOC (2021), TheoretiCS (2024); arXiv:2011.10908v4, Theorem 1.1, p. 3, and the abstract, p. 1.

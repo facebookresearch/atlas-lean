@@ -1,6 +1,6 @@
 # Chen-Cotler-Huang-Li: shadow tomography without quantum memory needs many samples
 
-For every $M$ there is a family of $M$ observables on $n$ qubits such that every protocol that measures the copies of an unknown state one at a time (with arbitrary adaptivity but without quantum memory across copies) and predicts all $M$ expectation values $\mathrm{tr}(O_x \rho)$ to error $\varepsilon$ with probability at least $2/3$ requires
+For every even $M \ge 2$ there is a family of $M$ observables $O_1, \dots, O_M$ on $n$ qubits such that every protocol that measures the copies of an unknown state $\rho$ one at a time (with arbitrary adaptivity but without quantum memory across copies) and predicts all $M$ expectation values $\mathrm{tr}(O_x \rho)$, $x = 1, \dots, M$, to error $\varepsilon < 0.29$ with probability at least $2/3$ requires
 
 $$
 T = \Omega\Bigl( \frac{\min\{M/\log M,\ 2^n\}}{\varepsilon^2} \Bigr)
@@ -22,4 +22,4 @@ Reduce to distinguishing the maximally mixed state from $\rho_x = 2^{-n}(I + 3\v
 
 ## Sources
 
-- Sitan Chen, Jordan Cotler, Hsin-Yuan Huang, Jerry Li, "Exponential separations between learning with and without quantum memory", FOCS (2021); arXiv:2111.05881, Theorem 5.5, Lemma 5.6 and Corollary 5.7 (equation (110)).
+- Sitan Chen, Jordan Cotler, Hsin-Yuan Huang, Jerry Li, "Exponential separations between learning with and without quantum memory", FOCS (2021); arXiv:2111.05881v2, Theorem 5.5, Lemma 5.6 and Corollary 5.7 with equation (110). The range $\varepsilon < 0.29$ is not in these statements; it is assumed in proving Theorem 5.5, in the text after equation (88).

@@ -14,6 +14,10 @@ The Clifford group is a unitary $3$-design, in particular a $2$-design, so the t
 
 - [Classical shadows from randomized measurements](randomized-measurement-classical-shadow.md)
 
+## Proof depends on
+
+- [The multi-qubit Clifford group is a unitary 3-design](../quantum-learning-tomography-and-barren-plateaus/multiqubit-clifford-group-is-unitary-3-design.md)
+
 ## Sources
 
-- Hsin-Yuan Huang, Richard Kueng, John Preskill, "Predicting many properties of a quantum system from very few measurements", Nature Physics 16 (2020); arXiv:2002.08953.
+- Hsin-Yuan Huang, Richard Kueng, John Preskill, "Predicting many properties of a quantum system from very few measurements", Nature Physics 16 (2020); arXiv:2002.08953v2, Propositions 1 and 2 with their proofs, and equation (S37), pp. 24 and 25.
