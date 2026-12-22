@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/pharmacokinetic-observation-models/visit-law-fixed-latent.md"}], "id": "af_c0c7e66a4529ccff4d8a1eff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.PharmacokineticObservation.Population.visit_law_fixed_latent"}}]}

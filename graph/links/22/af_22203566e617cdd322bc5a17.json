@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/braun-tree-priority-queues/part-07/t-sift-down-le.md"}], "id": "af_22203566e617cdd322bc5a17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BraunTree.T_siftDown_le"}}]}

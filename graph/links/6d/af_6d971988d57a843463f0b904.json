@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/sweep-line-segment-intersection-detection/event-cost.md"}], "id": "af_6d971988d57a843463f0b904", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.AnySegments.eventCost"}}]}

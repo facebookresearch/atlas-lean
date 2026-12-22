@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/dual-games-and-group-proportionality/intersection-game-empty.md"}], "id": "af_7fa76dfce7c4c48d7568e036", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.intersectionGame_empty"}}]}

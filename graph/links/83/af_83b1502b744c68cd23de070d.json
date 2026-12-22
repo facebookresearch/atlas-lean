@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/membership-and-equation-problems/submonoid-and-rational-subset-membership/membership-problem-for-a-subset.md"}], "id": "af_83b1502b744c68cd23de070d", "object": [{"location": {"declaration": "Cslib.Decidability.GroupSubsetMembership.subsetMembership"}}]}

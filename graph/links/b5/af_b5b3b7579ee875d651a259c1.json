@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/distance-matrix-determinants-and-the-graham-hoff/evaluate.md"}], "id": "af_b5b3b7579ee875d651a259c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.DistanceBlocks.evaluate"}}]}

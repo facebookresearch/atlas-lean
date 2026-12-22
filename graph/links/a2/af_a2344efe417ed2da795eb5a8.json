@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/primality-and-modular-arithmetic/word-size-modular-arithmetic-and-ntt/shoup-precomputed-modular-multiplication.md"}], "id": "af_a2344efe417ed2da795eb5a8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ShoupMultiplication.quotient_estimate"}}]}

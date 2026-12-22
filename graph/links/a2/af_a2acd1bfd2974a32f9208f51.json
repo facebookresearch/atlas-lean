@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/symmetric-normalization-by-row-sums/sqrt-row-sum-unit.md"}], "id": "af_a2acd1bfd2974a32f9208f51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.sqrtRowSumUnit"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generative-classifiers/naive-bayes-classifiers/is-max-on-word-laplace.md"}], "id": "af_447db5aafe93d4c422208aa1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.NaiveBayes.MultParams.isMaxOn_word_laplace"}}]}

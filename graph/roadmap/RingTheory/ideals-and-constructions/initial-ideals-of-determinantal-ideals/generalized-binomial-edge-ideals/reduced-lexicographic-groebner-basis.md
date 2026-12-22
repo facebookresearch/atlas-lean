@@ -25,7 +25,7 @@ The row on $y$ comes first in the superscript of the minor. With this sign conve
 ## Depends on
 
 - [Admissible paths and antitone row labels](admissible-paths-and-antitone-labels.md), for the paths and row maps indexing the set.
-- [Field](../../../../Algebra/rings-and-fields/field.md) and [Ideal of a ring](../../../commutative-rings/ideal.md), for the coefficient field and the generated ideal.
+- [Field](../../../../Algebra/rings-and-fields/field.md) and [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md), for the coefficient field and the generated ideal.
 - [Ideal of 2-minors of a matrix](../two-minors-ideal.md), for the minor formula. Here the graph restricts the column pairs used as ideal generators.
 - [Monomial order](../../gr-bner-bases/monomial-order.md) and [Gröbner basis](../../gr-bner-bases/is-groebner-basis.md). Reduced means the elements are monic and no term of one is divisible by the leading monomial of a different one.
 

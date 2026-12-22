@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/boolean-circuits/boolean-formulas-substitution-depth-and-size/boolean-formula.md"}], "id": "af_456c5b5363e61157219b3723", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.BooleanFormula"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-01/sum-length-le-encode-cnf-length.md"}], "id": "af_d637f552addf936f036b8778", "object": [{"location": {"declaration": "Cslib.CookLevin.sum_length_le_encodeCNF_length"}}]}

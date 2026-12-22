@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/marginal-joint.md"}], "id": "af_07f1582ac6e36eb544e1829e", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.GaussianMixture.marginal_joint"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-05/junction-boundary-flow/sum-link-inflow-le-supply.md"}], "id": "af_09c8e31b00042fd09665fd9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.JunctionBoundaryFlow.sum_linkInflow_le_supply"}}]}

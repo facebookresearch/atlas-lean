@@ -14,3 +14,8 @@
 - [Strong law for a compensated Poisson integral](compensated-poisson-integral-strong-law.md)
 - [Poisson arrivals see time averages](poisson-arrivals-see-time-averages.md)
 - [Finite Waiting-Room and Finite-Source Queues](finite-birth-death-queues/README.md)
+- [Arrival and departure counts at each level of a queue path](arrival-departure-balance/README.md)
+- [Product-form stationary law of a closed queueing network](closed-network-product-form/README.md)
+- [A failure sees the repair queue with one fewer machine](finite-source-arrival-law.md)
+- [The embedded Markov chain of the M/G/1 queue](mg1-embedded-departure-chain.md)
+- [Variance of the waiting time in the M/G/1 queue](mg1-waiting-time-variance.md)

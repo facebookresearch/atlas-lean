@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/payoffs-in-the-two-state-offer-game/buyer-offer-gain-eq.md"}], "id": "af_2d6428f190b95bb293b01ea5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.ValueOfInformation.buyerOfferGain_eq"}}]}

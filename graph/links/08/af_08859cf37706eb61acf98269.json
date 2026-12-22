@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/ramsey-theory/schur-rado-theorems/monochromatic-solutions-of-linear-equations/many-solutions.md"}], "id": "af_08859cf37706eb61acf98269", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.MonochromaticLinearEquations.many_solutions"}}]}

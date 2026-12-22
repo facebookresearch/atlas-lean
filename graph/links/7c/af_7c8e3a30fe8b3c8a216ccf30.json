@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/to-submodule-adjoin-le-span.md"}], "id": "af_7c8e3a30fe8b3c8a216ccf30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.toSubmodule_adjoin_le_span"}}]}

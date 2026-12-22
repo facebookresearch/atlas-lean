@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/cyclic-polytopes/is-simplicial-cyclic-simplex.md"}], "id": "af_bb160f8d010bbaaad1dca7b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.isSimplicial_cyclicSimplex"}}]}

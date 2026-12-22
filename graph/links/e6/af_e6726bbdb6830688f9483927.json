@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/coherent-and-compact-retracts/cell-tree-weak-saturation/limit-prefixes.md"}], "id": "af_e6726bbdb6830688f9483927", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CellTreeWeakSaturation.limitPrefixes"}}]}

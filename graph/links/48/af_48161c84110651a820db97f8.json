@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/total-discrepancy-earliness-and-tardiness/preferred-midtime.md"}], "id": "af_48161c84110651a820db97f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TotalDiscrepancy.preferredMidtime"}}]}

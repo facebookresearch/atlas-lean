@@ -18,7 +18,7 @@ For a finite set $E$ with rate matrix $Q$, the rational linear span of $\{(\math
 
 ## Proof depends on
 
-- [Conditional expectation](../../foundations/conditional-expectation/README.md)
+- [Conditional expectation](../../foundations/conditional-expectation-and-conditioning/conditional-expectation/README.md)
 
 ## Expansion
 

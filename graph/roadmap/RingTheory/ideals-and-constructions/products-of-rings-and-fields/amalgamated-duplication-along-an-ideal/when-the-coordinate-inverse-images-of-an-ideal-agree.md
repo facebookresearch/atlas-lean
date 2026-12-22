@@ -4,15 +4,15 @@ Let $D=R\bowtie I$ for a nonzero proper ideal $I$ of a commutative ring $R$ with
 
 ## Depends on
 
-- [Extension and contraction of ideals along a ring homomorphism](../../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Amalgamated duplication of a ring along an ideal](the-amalgamated-duplication.md)
 - [Projection kernels of the amalgamated duplication](the-two-projections-and-their-kernels.md)
 
 ## Proof depends on
 
-- [Extension and contraction of ideals along a ring homomorphism](../../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 - [Amalgamated duplication of a ring along an ideal](the-amalgamated-duplication.md)
 - [Projection kernels of the amalgamated duplication](the-two-projections-and-their-kernels.md)
 

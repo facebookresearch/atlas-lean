@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-sigma-protocols/schnorr-identification-scheme/honest-transcript.md"}], "id": "af_636d66635c2a40198f53f39f", "object": [{"location": {"declaration": "Cslib.Crypto.Identification.Schnorr.honestTranscript"}}]}
