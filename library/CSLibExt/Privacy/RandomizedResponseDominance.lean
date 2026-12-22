@@ -549,14 +549,14 @@ theorem rrKfold_tradeoff_le {D : Type*} {A : ℕ → Type u}
     (eps delta alpha : ℝ) (k : ℕ) (hε : 0 ≤ eps) (hδ0 : 0 ≤ delta)
     (hδ1 : delta ≤ 1)
     (hK : ∀ i, i < k → ∀ t, KOVpair (A i) (K i t d) (K i t d') eps delta)
-    (hα0 : 0 ≤ alpha) (hα1 : alpha ≤ 1) :
+    (hα0 : 0 ≤ alpha) :
     tradeoff (Transcript (fun _ => Fin 4) k) (rrKfold eps delta hδ0 hδ1 k false)
         (rrKfold eps delta hδ0 hδ1 k true) alpha ≤
       tradeoff (Transcript A k) (kfoldCompose K k d) (kfoldCompose K k d') alpha := by
   obtain ⟨S, hS0, hS1⟩ := rrKfold_exists_channel K d d' eps delta k hε hδ0 hδ1 hK
   have hpost := tradeoff_postprocess (Transcript (fun _ => Fin 4) k)
     (Transcript A k) (rrKfold eps delta hδ0 hδ1 k false)
-    (rrKfold eps delta hδ0 hδ1 k true) S alpha hα0 hα1
+    (rrKfold eps delta hδ0 hδ1 k true) S alpha hα0
   rw [hS0, hS1] at hpost
   exact hpost
 
@@ -578,8 +578,8 @@ theorem kovpair_kfold_of_rrKfold {D : Type*} {A : ℕ → Type u}
   intro alpha hα0 hα1
   have hRRge := kovpair_forward_tradeoff_ge (Transcript (fun _ => Fin 4) k)
     (rrKfold eps delta hδ0 hδ1 k false)
-    (rrKfold eps delta hδ0 hδ1 k true) eps' delta' alpha hRR hα0 hα1
-  have hle := rrKfold_tradeoff_le K d d' eps delta alpha k hε hδ0 hδ1 hK hα0 hα1
+    (rrKfold eps delta hδ0 hδ1 k true) eps' delta' alpha hRR hα0
+  have hle := rrKfold_tradeoff_le K d d' eps delta alpha k hε hδ0 hδ1 hK hα0
   exact le_trans hRRge hle
 
 /-- Reduction to randomized response, mechanism form: for `0 ≤ eps` and

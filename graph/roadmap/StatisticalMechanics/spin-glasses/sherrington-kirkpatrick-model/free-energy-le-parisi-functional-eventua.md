@@ -1,6 +1,6 @@
 # Guerra's replica-symmetry-breaking bound for the SK model
 
-Let $\beta > 0$, $h \in \mathbb{R}$, and let $(k, m, q)$ be [admissible Parisi parameters](is-parisi-parameter.md).
+Let $\beta, h \in \mathbb{R}$ (dropping $\beta > 0$ is derived here), and let $(k, m, q)$ be [admissible Parisi parameters](is-parisi-parameter.md).
 For every $\varepsilon > 0$, the [free energy](free-energy.md) satisfies
 $F_N \le \mathcal{P}_k(m, q) + \varepsilon$ for all large enough $N$, where $\mathcal{P}_k$ is the
 [Parisi functional](parisi-functional.md) for $\xi(x) = \beta^2 x^2/2$; that is,
