@@ -1,11 +1,12 @@
 # Upward-closed sets of markings
 
-Let $N$ be an ordinary [Petri net](../place-transition-petri-nets.md). A set $\mathcal{M}$ of markings of $N$ is *upward closed* if $M \in \mathcal{M}$ and $M' \ge M$ (placewise) imply $M' \in \mathcal{M}$. A marking $M \in \mathcal{M}$ is *minimal* if no $M' \in \mathcal{M}$ with $M' \ne M$ satisfies $M' \le M$. Two upward-closed sets are equal exactly when they have the same minimal elements.
+Consider an ordinary net as in [Place/transition Petri nets](../place-transition-petri-nets.md): the sets of places and transitions are finite and every arc has weight one. A marking assigns a natural number of tokens to each place. Write $M \le M'$ if $M(p) \le M'(p)$ at every place $p$.
 
-## Depends on
+A set $S$ of markings is *upward closed* if $M \in S$ and $M \le M'$ imply $M' \in S$. A marking $M$ is *minimal* in $S$ if $M \in S$ and no distinct $M' \in S$ satisfies $M' \le M$.
 
-- [Place/transition Petri nets](../place-transition-petri-nets.md)
+Two upward-closed sets of markings are equal if and only if they have the same minimal markings. Either set may be empty.
 
 ## Sources
 
-- J. Esparza, *Petri Nets*, lecture notes, Technical University of Munich, version of 18 June 2019, <https://archive.model.in.tum.de/um/courses/petri/SS2019/PNSkript.pdf>, Definition 3.2.13 and the observation after it, p. 60.
+- W. Czerwiński, S. Lasota, R. Meyer, S. Muskalla, K. Narayan Kumar and P. Saivasan, [*Regular Separability of Well-Structured Transition Systems*](https://doi.org/10.4230/LIPIcs.CONCUR.2018.35), CONCUR 2018, §2, p. 35:4 (upward closure and generation by minimal elements), and §5, p. 35:13 (markings and their componentwise order).
+- J. Esparza, *Petri Nets*, lecture notes, Technical University of Munich, version of 18 June 2019, <https://archive.model.in.tum.de/um/courses/petri/SS2019/PNSkript.pdf>, Definition 3.2.13 and the observation after it, p. 60 (not read; unverified).

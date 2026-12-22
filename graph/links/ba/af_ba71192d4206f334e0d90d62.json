@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/weighted-multiway-cuts/sum-fiber-weight-mul.md"}], "id": "af_ba71192d4206f334e0d90d62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeightedMultiwayCut.sum_fiberWeight_mul"}}]}

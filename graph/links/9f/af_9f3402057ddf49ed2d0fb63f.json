@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/dynamic-graph/uniform-radius-of-root-set.md"}], "id": "af_9f3402057ddf49ed2d0fb63f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.TemporalPath.uniform_radius_of_root_set"}}]}

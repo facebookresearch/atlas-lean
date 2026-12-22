@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/expanding-tree-search/edge.md"}], "id": "af_e6e9a1e6fbee44f8a032fe36", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExpandingTreeSearch.Tree.Edge"}}]}

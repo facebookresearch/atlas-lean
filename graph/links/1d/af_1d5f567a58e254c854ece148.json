@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/endpoint-polarization/fair-chance.md"}], "id": "af_1d5f567a58e254c854ece148", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.EndpointPolarization.fairChance"}}]}

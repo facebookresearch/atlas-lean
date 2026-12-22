@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/passivity-of-network-plants/network-plant.md"}], "id": "af_5c2e80f99bfe8ad048dae18e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.NetworkPlantPassivity.NetworkPlant"}}]}

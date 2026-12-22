@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/voronoi-diagrams/convex-voronoi-edge.md"}], "id": "af_acb4bed0a26dd2bb4153c226", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.convex_voronoiEdge"}}]}

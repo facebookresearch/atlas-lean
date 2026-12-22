@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/binary-tree-partitions/conflict-free.md"}], "id": "af_82eedaab92aa4f5e0c94d13f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryTreePartition.ConflictFree"}}]}

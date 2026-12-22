@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-path-fibration/mapping-path-projection-has-lifting-prop.md"}], "id": "af_ac7dcfe7b079f324c07510cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.mappingPathProjection_hasLiftingProperty"}}]}

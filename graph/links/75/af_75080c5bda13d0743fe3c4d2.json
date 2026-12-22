@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/s-inf-path-costs-le-add.md"}], "id": "af_75080c5bda13d0743fe3c4d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SocialChoiceMonotonicity.sInf_pathCosts_le_add"}}]}

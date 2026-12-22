@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/horn-basic/horn-paths.md"}], "id": "af_72044ce879331135a6cf1702", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoricalSource.hornPaths"}}]}

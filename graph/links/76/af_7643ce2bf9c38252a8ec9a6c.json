@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/lie-rinehart-algebras/one-cochain-linear-equiv.md"}], "id": "af_7643ce2bf9c38252a8ec9a6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LieRinehartAlgebra.Equiv.oneCochainLinearEquiv"}}]}

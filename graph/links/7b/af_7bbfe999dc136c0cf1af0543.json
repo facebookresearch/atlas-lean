@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/syntax-of-integer-state-imp/eval-truth.md"}], "id": "af_7bbfe999dc136c0cf1af0543", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.TimedIMP.BExp.eval_truth"}}]}

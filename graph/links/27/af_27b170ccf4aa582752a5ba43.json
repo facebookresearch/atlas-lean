@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/ambiguity-of-context-free-grammars/mem-language.md"}], "id": "af_27b170ccf4aa582752a5ba43", "object": [{"location": {"declaration": "Cslib.Language.LeftDerivation.mem_language"}}]}

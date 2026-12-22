@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/killed-by/is-killed-by-of-nat-cast.md"}], "id": "af_0f315b9764a878f13ef284c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.isKilledBy_of_natCast"}}]}

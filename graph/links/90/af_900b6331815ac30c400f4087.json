@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/kogge-stone-adder/cla-program-carry-depth.md"}], "id": "af_900b6331815ac30c400f4087", "object": [{"location": {"declaration": "Cslib.Circuits.CarryLookahead.claProgram_carry_depth"}}]}

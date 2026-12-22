@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/derived-enriched-hom/bifibrant-map-weak.md"}], "id": "af_716b1b555ed39af0025558ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.BifibrantEnrichedHomComparison.bifibrant_map_weak"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/chemostat/has-deriv-within-at-substrate-equivalent.md"}], "id": "af_8ec63ce10a56c2ea9f2b036d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.Chemostat.hasDerivWithinAt_substrateEquivalent"}}]}

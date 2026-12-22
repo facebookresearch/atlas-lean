@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/adic-and-derived-completion/adic-completion/fontaine-s-lemma-on-log-1/mem-eval-power-series-range.md"}], "id": "af_79e6c3722d6059ec7611b541", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AdicCompletion.mem_evalPowerSeriesRange"}}]}

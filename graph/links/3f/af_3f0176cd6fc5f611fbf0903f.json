@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/universal-hash-macs/mac-strong-game-carter-wegman-eq-prf-rea.md"}], "id": "af_3f0176cd6fc5f611fbf0903f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.CarterWegman.macStrongGame_carterWegman_eq_prfReal"}}]}

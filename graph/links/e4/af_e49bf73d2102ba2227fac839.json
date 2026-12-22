@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/card-eval-eq-zero-le.md"}], "id": "af_e49bf73d2102ba2227fac839", "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.card_eval_eq_zero_le"}}]}

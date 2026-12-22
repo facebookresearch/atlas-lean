@@ -4,7 +4,7 @@ Let $W/\mathbb Z$ be a Weierstrass equation with $\Delta(W)\ne0$. If the torsion
 
 ## Depends on
 
-- [Galois action on elliptic-curve torsion](../../galois-action-on-torsion-points/gal-rep.md)
+- [Galois action on elliptic-curve torsion](../../torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
 
 ## Expansion
 

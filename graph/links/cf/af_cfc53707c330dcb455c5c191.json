@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/exact-sampling-from-coin-flips/tendsto-prefix-mass.md"}], "id": "af_cfc53707c330dcb455c5c191", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Sampling.DDGTree.tendsto_prefixMass"}}]}

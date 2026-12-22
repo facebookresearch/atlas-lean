@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/survival-regression-and-large-sample-theory/accelerated-failure-time-models/regular-at.md"}], "id": "af_7735dd27c1035ba9c6599e3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.AFTEstimation.RegularAt"}}]}
