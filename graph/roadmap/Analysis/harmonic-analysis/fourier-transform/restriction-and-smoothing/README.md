@@ -12,6 +12,7 @@
 - [Necessary order for Stein's square function above two](stein-square-function-necessary-order.md)
 - [Strict sufficiency conjecture for Stein's radius square function](stein-square-function-strict-sufficiency.md)
 - [Fourier eq integral](fourier-eq-integral.md)
+- [Fourier transforms of power caps on a Euclidean ball](fourier-transform-of-power-caps-on-a-ball.md)
 - [Fourier Inv eq integral](fourier-inv-eq-integral.md)
 - [Upper Bound Infinity](upper-bound-infinity.md)
 - [Upper Bound Infinity holds](upper-bound-infinity-holds.md)
