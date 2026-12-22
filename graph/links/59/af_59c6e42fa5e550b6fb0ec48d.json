@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/tree-reconstruction-rates-and-comparisons/score-gap.md"}], "id": "af_59c6e42fa5e550b6fb0ec48d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Biology.Phylogenetics.SixLeafParsimony.scoreGap"}}]}
