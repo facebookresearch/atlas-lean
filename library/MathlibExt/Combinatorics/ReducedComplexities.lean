@@ -47,6 +47,23 @@ def redWord : List Bool → List Bool
   | x :: y :: xs =>
       if x = y then redWord (y :: xs) else x :: redWord (y :: xs)
 
+/-- **Reducing a word whose third letter differs from the first.** If $c = \lnot a$, then
+$\operatorname{red}(a\,b\,c\,w) = a\,\operatorname{red}(c\,w)$: the middle letter $b$ agrees with
+one of its neighbors. -/
+theorem redWord_skip_middle (a b c : Bool) (w : List Bool) (h : c = !a) :
+    redWord (a :: b :: c :: w) = a :: redWord (c :: w) := by
+  subst c
+  cases a <;> cases b <;> simp [redWord]
+
+/-- **Reductions of alternating words.** If the reduction of $b\,w$ is the alternating word of
+length $k$ starting with $b$, then the reduction of $a\,b\,w$ is the alternating word starting
+with $a$, of length $k$ plus one more letter when $a \ne b$. -/
+theorem redWord_cons_iterate (a b : Bool) (w : List Bool) (k : ℕ)
+    (h : redWord (b :: w) = List.iterate Bool.not b k) :
+    redWord (a :: b :: w) =
+      List.iterate Bool.not a (k + (decide (a ≠ b)).toNat) := by
+  cases a <;> cases b <;> simp [redWord, h]
+
 /-- **Alternations of a binary word.** The number of alternations of a binary word $w$ is the
 number of occurrences of the factors $01$ and $10$ in $w$, that is, the number of positions $i$
 with $w_i \ne w_{i+1}$. -/
@@ -83,6 +100,34 @@ theorem paperfoldingSeq_odd (j : ℕ) : paperfoldingSeq (2 * j + 1) = paperfoldi
       Nat.prime_two.factorization_self, Nat.add_comm]
   simp only [paperfoldingSeq, show 2 * j + 1 + 1 = 2 * (j + 1) by omega, h, pow_succ]
   rw [Nat.mul_comm (2 ^ _) 2, Nat.mul_div_mul_left _ _ (by decide : 0 < 2)]
+
+/-- **Paperfolding letters at even indices an odd distance apart.** If $m$ is odd, the letters
+at $2(j + m)$ and $2j$ differ. -/
+theorem paperfoldingSeq_even_add (j m : ℕ) (hm : m % 2 = 1) :
+    paperfoldingSeq (2 * (j + m)) = !paperfoldingSeq (2 * j) := by
+  rw [paperfoldingSeq_even, paperfoldingSeq_even, ← decide_not, Bool.eq_iff_iff]
+  simp only [decide_eq_true_eq]
+  omega
+
+/-- **Reduction of a paperfolding letter.** A factor of length one of the paperfolding sequence
+is its own reduction, the alternating word of length one. -/
+theorem redWord_factorList_paperfoldingSeq_one (i : ℕ) :
+    redWord (InfiniteWord.factorList paperfoldingSeq 1 i) =
+      List.iterate Bool.not (paperfoldingSeq i) 1 := by
+  simp [InfiniteWord.factorList, redWord]
+
+/-- **Extending a paperfolding factor to the left.** If the reduction of the length-$(k+1)$
+factor at position $i + 1$ is the alternating word of length $a$ starting with its first letter,
+then the reduction of the length-$(k+2)$ factor at position $i$ is the alternating word starting
+with the letter at $i$, one letter longer when the letters at $i$ and $i + 1$ differ. -/
+theorem redWord_factorList_paperfoldingSeq_succ (k i a : ℕ)
+    (h : redWord (InfiniteWord.factorList paperfoldingSeq (k + 1) (i + 1)) =
+      List.iterate Bool.not (paperfoldingSeq (i + 1)) a) :
+    redWord (InfiniteWord.factorList paperfoldingSeq (k + 1 + 1) i) =
+      List.iterate Bool.not (paperfoldingSeq i)
+        (a + (decide (paperfoldingSeq i ≠ paperfoldingSeq (i + 1))).toNat) := by
+  simp only [InfiniteWord.factorList_succ] at h ⊢
+  exact redWord_cons_iterate _ _ _ _ h
 
 /-- **Reduced factor complexity.** For a finite binary word $w$, let $\mathrm{red}(w)$ be the
 word obtained from $w$ by collapsing each run of equal letters to a single letter. For an

@@ -101,6 +101,17 @@ theorem factorList_length (u : ℕ → α) (k i : ℕ) :
     (factorList u k i).length = k := by
   simp [factorList]
 
+/-- **Factors starting with a letter.** For a right-infinite word $u$ and natural numbers $n$
+and $i$, the length-$(n+1)$ factor of $u$ at position $i$ is $u_i$ followed by the length-$n$
+factor at position $i + 1$. -/
+theorem factorList_succ {u : ℕ → α} (n i : ℕ) :
+    factorList u (n + 1) i = u i :: factorList u n (i + 1) := by
+  simp only [factorList, List.ofFn_succ, factor_apply, Fin.val_zero, Nat.add_zero]
+  congr 2
+  funext s
+  change u (i + (s.val + 1)) = u (i + 1 + s.val)
+  rw [Nat.add_right_comm, Nat.add_assoc]
+
 /-- **Lists occurring in an infinite word.** A finite list $w$ over an alphabet $\alpha$ is a
 factor of a right-infinite word $u = u_0 u_1 u_2 \cdots$ over $\alpha$ when, writing $\ell$ for
 the length of $w$, there is a position $i \in \mathbb{N}$ with

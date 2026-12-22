@@ -32,9 +32,9 @@ run count and two for the intervening odd run count. At lengths $8n+1$ with $n \
   constructs the two extreme run counts by repeatedly halving an even shift. The proof of the
   $8n+1$ case (Lemma 6, pp. 9–10) reuses `red_odd_length_odd_start` and
   `paperfoldingSeq_odd_factor_boundaries` from this module.
-* The odd-length proof reuses `rhoRed_paperfolding_two_mul.red_factor_even_start`,
-  `rhoRed_paperfolding_two_mul.red_even_length_even_start`, and
-  `rhoRed_paperfolding_two_mul.red_factor_succ` from this module.
+* The odd-length proof reuses `rhoRed_paperfolding_two_mul.red_factor_even_start` and
+  `rhoRed_paperfolding_two_mul.red_even_length_even_start` from this module, and
+  `redWord_factorList_paperfoldingSeq_succ` from `MathlibExt.Combinatorics.ReducedComplexities`.
 * The proof of `rhoAbRed_paperfolding_even` reuses `rhoRed_paperfolding_two_mul.reduced_range`
   from this module, `MathlibExt.Combinatorics.PaperfoldingReducedComplexity`.
 -/
@@ -42,12 +42,6 @@ run count and two for the intervening odd run count. At lengths $8n+1$ with $n \
 namespace MathlibExt.Combinatorics.ReducedComplexitiesWanted
 
 open InfiniteWord
-
--- The middle letter agrees with one of its neighbors.
-private theorem redWord_skip_middle (a b c : Bool) (w : List Bool) (h : c = !a) :
-    redWord (a :: b :: c :: w) = a :: redWord (c :: w) := by
-  subst c
-  cases a <;> cases b <;> simp [redWord]
 
 /-- **Runs in a word whose even-position letters alternate.** Let $n$ be a natural number and let
 $w = w_0 w_1 \cdots w_{2n}$ be a binary word of length $2n + 1$ with $w_{2i} \ne w_{2i+2}$ for
@@ -79,40 +73,6 @@ public theorem redWord_length_alternating_even (n : ℕ)
       List.length_cons, ih v hv]
 
 namespace rhoRed_paperfolding_two_mul
-
-private theorem paperfoldingSeq_even_add (j m : ℕ) (hm : m % 2 = 1) :
-    paperfoldingSeq (2 * (j + m)) = !paperfoldingSeq (2 * j) := by
-  rw [paperfoldingSeq_even, paperfoldingSeq_even, ← decide_not, Bool.eq_iff_iff]
-  simp only [decide_eq_true_eq]
-  omega
-
-private theorem factorList_succ (n i : ℕ) :
-    factorList paperfoldingSeq (n + 1) i =
-      paperfoldingSeq i :: factorList paperfoldingSeq n (i + 1) := by
-  simp only [factorList, List.ofFn_succ, factor_apply, Fin.val_zero, Nat.add_zero]
-  congr 2
-  funext s
-  change paperfoldingSeq (i + (s.val + 1)) = paperfoldingSeq (i + 1 + s.val)
-  rw [Nat.add_right_comm, Nat.add_assoc]
-
-private theorem redWord_cons_iterate (a b : Bool) (w : List Bool) (k : ℕ)
-    (h : redWord (b :: w) = List.iterate Bool.not b k) :
-    redWord (a :: b :: w) =
-      List.iterate Bool.not a (k + (decide (a ≠ b)).toNat) := by
-  cases a <;> cases b <;> simp [redWord, h]
-
-private theorem red_factor_one (i : ℕ) :
-    redWord (factorList paperfoldingSeq 1 i) = List.iterate Bool.not (paperfoldingSeq i) 1 := by
-  simp [factorList, redWord]
-
-private theorem red_factor_succ (k i a : ℕ)
-    (h : redWord (factorList paperfoldingSeq (k + 1) (i + 1)) =
-      List.iterate Bool.not (paperfoldingSeq (i + 1)) a) :
-    redWord (factorList paperfoldingSeq (k + 1 + 1) i) =
-      List.iterate Bool.not (paperfoldingSeq i)
-        (a + (decide (paperfoldingSeq i ≠ paperfoldingSeq (i + 1))).toNat) := by
-  simp only [factorList_succ] at h ⊢
-  exact redWord_cons_iterate _ _ _ _ h
 
 -- Adding k aligned pairs before a nonempty suffix adds k letters to the reduction.
 private theorem red_factor_even_start (k j r a : ℕ)
@@ -147,7 +107,8 @@ private def firstLetterAndChange (i : ℕ) : Bool × Bool :=
 private theorem red_even_length_even_start (k j : ℕ) :
     redWord (factorList paperfoldingSeq (2 * (k + 1)) (2 * j)) =
       reducedWord k (paperfoldingSeq (2 * j), (firstLetterAndChange (2 * (j + k))).2) := by
-  have htail := red_factor_succ 0 (2 * (j + k)) 1 (red_factor_one _)
+  have htail := redWord_factorList_paperfoldingSeq_succ 0 (2 * (j + k)) 1
+    (redWord_factorList_paperfoldingSeq_one _)
   rw [show 2 * (k + 1) = 2 * k + 1 + 1 by omega, red_factor_even_start k j 1 _ htail]
   simp only [reducedWord, firstLetterAndChange]
   congr 1
@@ -156,9 +117,10 @@ private theorem red_even_length_even_start (k j : ℕ) :
 private theorem red_even_length_odd_start (k j : ℕ) :
     redWord (factorList paperfoldingSeq (2 * (k + 1)) (2 * j + 1)) =
       reducedWord k (firstLetterAndChange (2 * j + 1)) := by
-  have htail := red_factor_even_start k (j + 1) 0 1 (red_factor_one _)
+  have htail := red_factor_even_start k (j + 1) 0 1 (redWord_factorList_paperfoldingSeq_one _)
   rw [show 2 * (j + 1) = 2 * j + 1 + 1 by omega, Nat.add_zero] at htail
-  rw [show 2 * (k + 1) = 2 * k + 1 + 1 by omega, red_factor_succ _ _ _ htail]
+  rw [show 2 * (k + 1) = 2 * k + 1 + 1 by omega,
+    redWord_factorList_paperfoldingSeq_succ _ _ _ htail]
   simp only [reducedWord, firstLetterAndChange]
   congr 1
   omega
@@ -280,7 +242,7 @@ private theorem paperfoldingSeq_opposite_at_even_shift (m : ℕ) (hm : 0 < m) (a
   | ind m ih =>
     by_cases h : m % 2 = 1
     · use 2 * a.toNat
-      rw [← Nat.mul_add, rhoRed_paperfolding_two_mul.paperfoldingSeq_even_add _ _ h,
+      rw [← Nat.mul_add, paperfoldingSeq_even_add _ _ h,
         paperfoldingSeq_even]
       cases a <;> decide
     · obtain ⟨j, hj, hj'⟩ := ih (m / 2) (by omega) (by omega)
@@ -295,7 +257,7 @@ private theorem paperfoldingSeq_odd_factor_boundaries (m : ℕ) (hm : 0 < m) (b 
   · use 2 * (!b).toNat
     constructor
     · cases b <;> decide +kernel
-    · rw [← Nat.mul_add, rhoRed_paperfolding_two_mul.paperfoldingSeq_even_add _ _ h]
+    · rw [← Nat.mul_add, paperfoldingSeq_even_add _ _ h]
   · obtain ⟨r, hr, hr'⟩ := paperfoldingSeq_opposite_at_even_shift (m / 2) (by omega) b
     refine ⟨2 * r + 1, ?_, ?_⟩
     · rw [paperfoldingSeq_odd, hr, paperfoldingSeq_even]
@@ -322,7 +284,7 @@ private theorem red_odd_length_odd_start (m j : ℕ) (hm : 0 < m) :
       show 2 * j + 1 + 1 = 2 * (j + 1) by omega, red_even_length_even_start]
     simp only [reducedWord, firstLetterAndChange, hlast, right,
       show 2 * (j + 1 + k) + 1 = 2 * (j + 2 * m) + 1 by omega, paperfoldingSeq_odd]
-  have hred := red_factor_succ (2 * k + 1) (2 * j + 1) _ htail
+  have hred := redWord_factorList_paperfoldingSeq_succ (2 * k + 1) (2 * j + 1) _ htail
   rwa [show 2 * k + 1 + 1 + 1 = 4 * m + 1 by omega,
     show 2 * j + 1 + 1 = 2 * (j + 1) by omega, paperfoldingSeq_even_add j 1 rfl,
     paperfoldingSeq_odd, show k + right + 1 = 2 * m + right by omega] at hred
@@ -333,7 +295,7 @@ private theorem red_odd_length_even_start (m j : ℕ) :
   simpa only [Nat.zero_add, Nat.add_zero, Nat.add_comm 1 (2 * m),
     show 2 * (2 * m) = 4 * m by omega] using
     rhoRed_paperfolding_two_mul.red_factor_even_start (2 * m) j 0 1
-      (rhoRed_paperfolding_two_mul.red_factor_one _)
+      (redWord_factorList_paperfoldingSeq_one _)
 
 private theorem signatures_mod_four_one (m : ℕ) (hm : 0 < m) :
     (Set.range fun i => signature (redWord (factorList paperfoldingSeq (4 * m + 1) i))) =
