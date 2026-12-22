@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/quarter-certificate-accepted.md"}], "id": "af_2e6a395325aa9ae63e6a3cb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerCertificate.quarter_certificate_accepted"}}]}

@@ -24,7 +24,7 @@ maximal unramified extension, $\operatorname{cd}_\ell(G_L) \le 1$.
 - [The five term exact sequence](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/five-term-exact-sequence.md), for inflation–restriction
 - [Cohomology commutes with direct limits](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-commutes-with-direct-limits.md), for the commutation of cohomology with direct limits used in that passage: the direct limit of the cohomology along restriction to the finite subextensions $K$, with $G_L = \varprojlim G_K$
 - [Galois cohomology of roots of unity over a p-adic field](cohomology-of-roots-of-unity-over-p-adic-fields.md), for $H^2(k, \mu_\ell) \cong \mathbb{Z}/\ell\mathbb{Z} \ne 0$, which gives $\operatorname{cd}_\ell = 2$, and for $H^1(K, \mu_n) \cong K^\times/K^{\times n}$ and $H^2(K, \mu_n) \cong \tfrac1n\mathbb{Z}/\mathbb{Z}$ over finite extensions $K$
-- [Index of the n-th powers in a local field of characteristic zero](../../../p-adic-numbers/index-of-n-th-powers.md), for the finiteness of $K^\times/K^{\times n}$, hence of $H^1(K, \mu_n)$
+- [Index of the n-th powers in a local field of characteristic zero](../../../p-adic-numbers/local-fields-units-and-extensions/index-of-n-th-powers.md), for the finiteness of $K^\times/K^{\times n}$, hence of $H^1(K, \mu_n)$
 
 ## Sources
 

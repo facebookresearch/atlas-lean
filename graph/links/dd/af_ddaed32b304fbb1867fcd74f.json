@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sidon-sets-difference-sets/exists-card-sq-sub-le-max-sub-min.md"}], "id": "af_ddaed32b304fbb1867fcd74f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Set.IsSidon.exists_card_sq_sub_le_max'_sub_min'"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/structured-motif-extraction/substitutions.md"}], "id": "af_7a46b9082021c41ab06b8c0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.StructuredMotifSupport.Component.substitutions"}}]}

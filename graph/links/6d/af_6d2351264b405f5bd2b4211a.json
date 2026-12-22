@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/shannon-capacity-of-a-graph/inner-tensor-vec.md"}], "id": "af_6d2351264b405f5bd2b4211a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.LovaszTheta.inner_tensorVec"}}]}

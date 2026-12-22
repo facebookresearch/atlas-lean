@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/spread-lemma/spread-containment.md"}], "id": "af_9a1d3f7d7f4434cee6404383", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.spread_containment"}}]}

@@ -1,13 +1,13 @@
 # Transference bound for the period lattice of a polarized abelian variety
 
-Let $(A, \mathcal{L})$ be a polarized complex [abelian variety](../abelian-schemes/abelian-scheme.md) of dimension $g$, with [polarization](../polarization.md) $\mathcal{L}$, [period lattice](autissier-matrix-lemma-proof/exponential-and-lattice-of-periods.md) $\Omega_A \subset t_A$, and Hermitian norm induced by [the Riemann form of $\mathcal{L}$](autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md). Let $e(\mathcal{L})$ be the exponent of the finite group $\operatorname{Ker} \phi_{\mathcal{L}}$, and let $\lambda(\Omega_A) = \lambda_1(\Omega_A) \le \dots \le \lambda_{2g}(\Omega_A) = \Lambda(\Omega_A)$ be the first and last [successive minima](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/successive-minima-properties.md) of $\Omega_A$. Then
+Let $(A, \mathcal{L})$ be a polarized complex [abelian variety](../abelian-schemes/abelian-scheme.md) of dimension $g$, with [polarization](../rigidity-line-bundles-and-duality/polarization.md) $\mathcal{L}$, [period lattice](autissier-matrix-lemma-proof/exponential-and-lattice-of-periods.md) $\Omega_A \subset t_A$, and Hermitian norm induced by [the Riemann form of $\mathcal{L}$](autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md). Let $e(\mathcal{L})$ be the exponent of the finite group $\operatorname{Ker} \phi_{\mathcal{L}}$, and let $\lambda(\Omega_A) = \lambda_1(\Omega_A) \le \dots \le \lambda_{2g}(\Omega_A) = \Lambda(\Omega_A)$ be the first and last [successive minima](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/successive-minima-properties.md) of $\Omega_A$. Then
 
 $$1 \le \lambda(\Omega_A) \Lambda(\Omega_A) \le 2g\,e(\mathcal{L}) \le 2g\,h^0(A, \mathcal{L}).$$
 
 ## Depends on
 
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md)
-- [Polarization](../polarization.md)
+- [Polarization](../rigidity-line-bundles-and-duality/polarization.md)
 - [The exponential and the lattice of periods of a complex abelian variety](autissier-matrix-lemma-proof/exponential-and-lattice-of-periods.md)
 - [The Riemann form of an invertible sheaf on a complex abelian variety](autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md)
 - [Successive minima of a positive definite form on the integral lattice](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/successive-minima-properties.md)

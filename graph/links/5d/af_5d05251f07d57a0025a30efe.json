@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/bisimulation/rooted-str-tau-iff-trans-gen.md"}], "id": "af_5d05251f07d57a0025a30efe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.LTS.rootedSTr_tau_iff_transGen"}}]}

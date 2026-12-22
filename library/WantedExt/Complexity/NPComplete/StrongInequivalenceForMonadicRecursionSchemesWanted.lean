@@ -72,13 +72,4 @@ polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted strongInequivalenceForMonadicRecursionSchemes_mem_NP :
     strongInequivalenceForMonadicRecursionSchemesDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to STRONG INEQUIVALENCE FOR MONADIC RECURSION SCHEMES.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [PO17]; Constable, Hunt and Sahni
-(1980). -/
-public theorem_wanted satDec_polyManyOneRed_strongInequivalenceForMonadicRecursionSchemes :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec strongInequivalenceForMonadicRecursionSchemesDec
-
 end MetaMathlibExt.Complexity.NPComplete.StrongInequivalenceForMonadicRecursionSchemes

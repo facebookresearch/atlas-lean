@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/sampled-coordinate-pruning/mem-fiber-iff-sub.md"}], "id": "af_919dd477969b4f2082a027e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.SampledPruning.mem_fiber_iff_sub"}}]}

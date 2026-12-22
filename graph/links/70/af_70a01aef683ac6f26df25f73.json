@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/is-greatest-shared-randomness.md"}], "id": "af_70a01aef683ac6f26df25f73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.PCP.TwoProverGame.isGreatest_shared_randomness"}}]}

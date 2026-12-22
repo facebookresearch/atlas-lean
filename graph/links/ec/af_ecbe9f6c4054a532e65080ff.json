@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/bernoulli-along-streamline-space.md"}], "id": "af_ecbe9f6c4054a532e65080ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.bernoulli_along_streamline_space"}}]}

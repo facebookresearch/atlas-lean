@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/optimality-of-greedy-algorithms/matroid-greedy-int-optimal.md"}], "id": "af_90993f0d8d4d27dbbdd1dc0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.matroidGreedy_int_optimal"}}]}

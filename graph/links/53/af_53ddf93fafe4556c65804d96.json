@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/run.md"}], "id": "af_53ddf93fafe4556c65804d96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ReactiveSynthesisWanted.DetParitySpec.run"}}]}

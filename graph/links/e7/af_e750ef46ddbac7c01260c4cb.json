@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/brownian-self-integral/ito-stratonovich-self.md"}], "id": "af_e750ef46ddbac7c01260c4cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IsBrownianReal.ito_stratonovich_self"}}]}

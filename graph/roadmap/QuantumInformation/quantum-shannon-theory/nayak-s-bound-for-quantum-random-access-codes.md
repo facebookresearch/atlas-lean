@@ -15,7 +15,7 @@ where $H$ is the binary entropy function.
 
 ## Depends on
 
-- [Binary entropy in bits](../../InformationTheory/error-correcting-codes/asymptotic-bounds-and-linear-code-existence/asymptotic-binary-code-rate/binary-entropy-bits.md)
+- [Binary entropy in bits](../../InformationTheory/error-correcting-codes/hamming-space-bounds/asymptotic-bounds-and-linear-code-existence/asymptotic-binary-code-rate/binary-entropy-bits.md)
 - [Density matrices, pure states and reduced states](../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
 - [Positive-operator-valued measurements and the Born rule](../quantum-operations/povms-and-measurement-readout/povm-and-born-rule.md)
 

@@ -11,13 +11,13 @@ is positive semidefinite.
 - [Plurisubharmonicity on an open set by restriction to complex lines](plurisubharmonic-on-an-open-set.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Complex Hessian](../complex-hessian.md): Lebl orders the rows by the barred index and the columns by the unbarred index.
-- [Is Semipositive Hessian](../../../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-semipositive-hessian.md): nonnegative Hermitian quadratic form at every point.
+- [Is Semipositive Hessian](../../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/model-metrics-and-local-chern-currents/hermitian-local-chern-models/is-semipositive-hessian.md): nonnegative Hermitian quadratic form at every point.
 
 ## Proof depends on
 
 - [The Laplacian is nonpositive at an interior maximum](../../../../potential-theory/maximum-principle-for-harmonic-functions/laplacian-nonpos-of-is-local-max.md): excludes a positive interior maximum with strictly positive Laplacian.
 - [Poisson Extension specification](../../../../potential-theory/subharmonic-functions/poisson-extension-specification.md): gives the harmonic extension of boundary data on a disc.
-- [Spectral theorem for normal matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): a Hermitian matrix is normal, so a unitary change of coordinates can isolate a negative eigenvalue on a diagonal.
+- [Spectral theorem for normal matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): a Hermitian matrix is normal, so a unitary change of coordinates can isolate a negative eigenvalue on a diagonal.
 
 ## Expansion
 

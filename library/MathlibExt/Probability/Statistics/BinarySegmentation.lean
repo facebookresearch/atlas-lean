@@ -236,9 +236,6 @@ there is none. -/
 def segmentEnd (n : ℕ) (B : Finset ℕ) (b : ℕ) : ℕ :=
   (insert n (B.filter (b < ·))).min' (insert_nonempty _ _)
 
-theorem one_le_segmentStart (B : Finset ℕ) (b : ℕ) : 1 ≤ segmentStart B b :=
-  Nat.le_add_left 1 _
-
 theorem segmentStart_le {B : Finset ℕ} {b : ℕ} (hb : 1 ≤ b) : segmentStart B b ≤ b := by
   have : (B.filter (· < b)).sup id ≤ b - 1 :=
     Finset.sup_le fun x hx => by
@@ -256,9 +253,6 @@ theorem lt_segmentEnd {B : Finset ℕ} {b : ℕ} (hbn : b < n) : b < segmentEnd 
   rcases hx with rfl | ⟨_, h⟩
   · exact hbn
   · exact h
-
-theorem segmentEnd_le (B : Finset ℕ) (b : ℕ) : segmentEnd n B b ≤ n :=
-  Finset.min'_le _ _ (mem_insert_self _ _)
 
 /- For a split point `b` that is not a changepoint, `{segmentStart B b, …, segmentEnd n B b}` is a
 segment of the partition induced by `B`: it starts after `0` or a changepoint, ends at `n` or a
@@ -589,8 +583,8 @@ private theorem segment_bounds {B : Finset ℕ} {c : ℕ} (hc : c ∈ freeSplits
     1 ≤ segmentStart B c ∧ segmentStart B c ≤ c ∧ c < segmentEnd n B c ∧
       segmentEnd n B c ≤ n := by
   have hc' := (mem_Icc.1 (mem_sdiff.1 hc).1)
-  exact ⟨one_le_segmentStart B c, segmentStart_le hc'.1, lt_segmentEnd (by omega),
-    segmentEnd_le B c⟩
+  exact ⟨Nat.le_add_left 1 _, segmentStart_le hc'.1, lt_segmentEnd (by omega),
+    Finset.min'_le _ _ (mem_insert_self _ _)⟩
 
 theorem selectionRow_ne_zero {b : Fin k → ℕ} (hb : Function.Injective b)
     (hbn : ∀ ℓ, b ℓ ∈ Icc 1 (n - 1)) (d : Fin k → ℤˣ) (r) : selectionRow n b d r ≠ 0 := by

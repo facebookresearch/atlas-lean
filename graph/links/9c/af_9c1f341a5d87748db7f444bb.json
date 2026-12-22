@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/pseudoprimes-and-carmichael-numbers/frobenius-pseudoprimes/one-lt.md"}], "id": "af_9c1f341a5d87748db7f444bb", "object": [{"location": {"declaration": "Nat.IsFrobeniusProbablePrime.one_lt"}}]}

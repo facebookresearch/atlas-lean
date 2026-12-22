@@ -32,7 +32,7 @@ continuity point $x$ of $F_\infty$, letting $\varepsilon \downarrow 0$ gives $F_
 - [Skorokhod representation on the real line](../skorokhod-representation-on-the-real-line/skorokhod-representation.md)
 - [Change of variables formula for expected values](../../foundations/laws-of-random-variables-and-identical-distribut/change-of-variables/expectation-change-of-variables.md)
 - [Convergence in probability via subsequential a.s. convergence](../convergence-in-probability/convergence-in-probability-iff-subsequen.md)
-- [Bounded convergence theorem](../../../MeasureTheory/integration/bounded-convergence-theorem/tendsto-integral-of-bounded-convergence.md)
+- [Bounded convergence theorem](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/bounded-convergence-theorem/tendsto-integral-of-bounded-convergence.md)
 - [Construction of measures on ℝ](../../foundations/probability-measures-from-distribution-functions/stieltjes-measure-construction.md)
 - [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
 - [Continuous maps are Borel measurable](../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/continuous-maps-are-borel-measurable/borel-measurable.md)

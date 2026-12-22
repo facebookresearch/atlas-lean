@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/normed-spaces/two-norms-on-continuous-functions/integral-norm-bound-by-the-maximum-norm.md"}], "id": "af_9d85e9098566bdb3196993fd", "extensions": {"org.atlas-wiki": {"kind": "lemma", "counterpart": [{"mathlib": "BoundedContinuousFunction.Lp_norm_le", "relation": "stronger"}]}}}

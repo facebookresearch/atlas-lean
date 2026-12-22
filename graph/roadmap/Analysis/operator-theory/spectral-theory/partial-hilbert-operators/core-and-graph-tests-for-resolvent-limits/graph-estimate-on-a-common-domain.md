@@ -9,13 +9,13 @@ For every $n$, $\|R_{A_n}(i)-R_A(i)\|\le a_n+b_n$, hence the resolvent differenc
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md)
 
 ## Proof depends on
 
-- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md): at $i$ the absolute values of the spectral multipliers for $R_A(i)$ and $AR_A(i)$ are at most one.
-- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-submultiplicative.md): apply the graph estimate to $R_A(i)x$, then the bound for $R_{A_n}(i)$.
+- [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md): at $i$ the absolute values of the spectral multipliers for $R_A(i)$ and $AR_A(i)$ are at most one.
+- [The operator norm is submultiplicative](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md): apply the graph estimate to $R_A(i)x$, then the bound for $R_{A_n}(i)$.
 
 ## Expansion
 

@@ -16,7 +16,7 @@ The proof has two independent parts: [RECOGNITION OF EPT ∩ CHORDAL GRAPHS belo
 - [RECOGNITION OF EPT ∩ CHORDAL GRAPHS belongs to NP](ept-chordal-graph-recognition-mem-np.md)
 - [SAT reduces to RECOGNITION OF EPT ∩ CHORDAL GRAPHS](sat-dec-poly-many-one-red-ept-chordal-gr.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
