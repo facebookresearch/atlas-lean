@@ -18,3 +18,7 @@ Unification of simply typed λ-terms up to β-conversion, graded by the order of
 - [Term encoding of a sequence of machine moves](machine-move-train-encoding.md)
 - [The two equations of the machine-acceptance encoding](machine-acceptance-equation-pair.md)
 - [The shared function variable uses only the word and train constructors](machine-unifier-signature-restriction.md)
+- [Recovering a binary word and its tail from an applied encoding](binary-word-and-tail-recovery.md)
+- [Decomposing successive applications of designated variables](decompose-designated-variable-prefix.md)
+- [A term selects a fixed sequence of binary word arguments](fixed-index-sequence-for-word-arguments.md)
+- [Modified Post correspondence reduces to third-order unification](mpcp-reduces-to-third-order-unification.md)
