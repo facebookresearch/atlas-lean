@@ -29,7 +29,6 @@ dependencies = [
 
 [project.scripts]
 autoform = "autoform_cli.__main__:main"
-autoform-visualize = "autoform_cli.ui.visualize:main"
 
 [project.optional-dependencies]
 # Empty, and used by nothing since the plugin launch commands went; kept only so uv.lock

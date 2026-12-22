@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/cbc-mac-and-mac-security/prf-real-prf-uhf.md"}], "id": "af_894092d10e511643b9446d50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.HashThenPRF.prfReal_prfUhf"}}]}

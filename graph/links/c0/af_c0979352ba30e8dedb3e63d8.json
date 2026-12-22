@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/policy/pending-stack-depth-bound/ready-to-push-stack-depth-bound.md"}], "id": "af_c0979352ba30e8dedb3e63d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.readyToPush_stack_depth_bound"}}]}

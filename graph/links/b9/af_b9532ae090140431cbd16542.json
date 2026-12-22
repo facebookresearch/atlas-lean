@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/tensor-map-tmul.md"}], "id": "af_b9532ae090140431cbd16542", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SuperWeilAlgebra.Hom.tensorMap_tmul"}}]}

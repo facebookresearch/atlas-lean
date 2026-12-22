@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/multiparty-session-types-finite-synchronous-lts/action.md"}], "id": "af_2643f2e614d675c81be69c66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SessionTypes.LocalType.Action"}}]}

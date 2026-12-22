@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/derived-categories-of-coherent-sheaves/spherical-twists/trace-composition.md"}], "id": "af_33b39345c03565cc5236b296", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SphericalTwists.traceComposition"}}]}

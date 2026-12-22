@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/functoriality-of-the-two-sided-bar-in-its-module/functor-postcomp-outer-id.md"}], "id": "af_dc6ec65148393a8d361501f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.functorPostcompOuterId"}}]}

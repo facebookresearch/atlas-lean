@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/breadth-first-search/predecessor-eq-find.md"}], "id": "af_a57fb1ada700bef3d567d758", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BreadthFirstSearch.predecessor_eq_find?"}}]}

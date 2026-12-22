@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/add-bottom-eq-of-length-le-one.md"}], "id": "af_56ca6cb2a8ef584e0cddfd3d", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.OfTM2.addBottom_eq_of_length_le_one"}}]}

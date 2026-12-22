@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/symmetric-exponential-time-circuit-lower-bounds/indexed-bit.md"}], "id": "af_e64c7637487e5ddabb3a5b59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GGMTreeEvaluationWanted.indexedBit"}}]}

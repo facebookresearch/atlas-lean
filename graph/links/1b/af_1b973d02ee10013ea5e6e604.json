@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/is-lm-model/is-islm.md"}], "id": "af_1b973d02ee10013ea5e6e604", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.ISLM.IsISLM"}}]}

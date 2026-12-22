@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/characteristic-functions/gil-pelaez-inversion-formula/integral-sign-sub.md"}], "id": "af_ce12896344e5da5c9a0312a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.GilPelaez.integral_sign_sub"}}]}

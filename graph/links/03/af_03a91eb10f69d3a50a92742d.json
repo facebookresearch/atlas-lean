@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/eq-of-vec-mul-eq-smul.md"}], "id": "af_03a91eb10f69d3a50a92742d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Matrix.IsSupportIrreducible.eq_of_vecMul_eq_smul"}}]}

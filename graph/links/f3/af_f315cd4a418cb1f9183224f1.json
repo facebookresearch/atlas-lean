@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/mem-dfs-all-postorder.md"}], "id": "af_f315cd4a418cb1f9183224f1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.mem_dfsAll_postorder"}}]}
