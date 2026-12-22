@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/critical-values-of-polynomials/separable-sub-c-of-forall-eval-derivativ.md"}], "id": "af_d7fd38cc5dc852ecbe8f6c97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.separable_sub_C_of_forall_eval_derivative"}}]}

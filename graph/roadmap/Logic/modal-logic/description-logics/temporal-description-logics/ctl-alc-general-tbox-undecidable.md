@@ -15,7 +15,7 @@ The proof in Section 3 reduces [root satisfiability with a transitive rigid role
 
 - [Satisfiability with one transitive rigid role is undecidable](ctl-alc-transitive-role-undecidable.md)
 - [A general TBox can simulate a transitive rigid role](ctl-alc-transitivity-tbox-reduction.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

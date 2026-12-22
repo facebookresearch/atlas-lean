@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-error-budgets-for-a-bar-and-lumpe/zero-load.md"}], "id": "af_074b130d9a130c44b5943092", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhysicalErrorBudgets.zero_load"}}]}

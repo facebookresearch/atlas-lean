@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/pmatrix/is-p0-matrix.md"}], "id": "af_3886d5681e063dc71f457cea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsP0Matrix"}}]}

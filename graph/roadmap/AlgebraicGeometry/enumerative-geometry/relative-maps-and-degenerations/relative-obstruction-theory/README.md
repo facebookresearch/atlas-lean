@@ -1,0 +1,26 @@
+# Obstruction theory of relative stable maps
+
+Li's deformation and obstruction theory for maps to expanded degenerations: chartwise Čech and generic deformation complexes, their descent and assembly, DG models and normalization, nonsplit obstruction cocycles, and its virtual class; general obstruction theories go to virtual classes.
+
+- [Li Shared Target Cech Models](base-restriction.md)
+- [Li Central Source Models](derivative.md)
+- [Li Expanded Central Models](has-curve-class.md)
+- [Chartwise Čech modules for Li's relative deformation theory](li-cech-chart-modules/README.md)
+- [DG model of Li's obstruction theory and its global cotangent map](li-dgassignment-models/README.md)
+- [Functoriality in families of Li's deformation complexes](li-family-deformation-maps/README.md)
+- [Descent of Li's deformation complexes along families and atlases](li-family-source-descent/README.md)
+- [Scaling differential in Li's deformation complex at generic points](li-generic-gauge-source-models/README.md)
+- [Assembly of Li's generic deformation complexes by right Kan extension](li-generic-source-assembly-models/README.md)
+- [Index category of chart presentations for Li's generic deformation complexes](li-generic-source-index/README.md)
+- [Li's relative and central deformation complexes and the classification of map extensions](li-generic-source-models/README.md)
+- [Refinements of charts for Li's generic deformation complexes](li-generic-source-refinement-models/README.md)
+- [Global coefficient category and cotangent complex for Li's obstruction theory](li-global-coefficient-models/README.md)
+- [Global derived dual of Li's deformation complex](li-global-dual-source-models/README.md)
+- [Assembly of Li's global deformation complex by right Kan extension](li-global-source-assembly-models/README.md)
+- [Affine test rings and lifted charts indexing Li's global deformation complex](li-global-source-index/README.md)
+- [Li's obstruction cocycles for nonsplit square-zero extensions](li-nonsplit-source-models/README.md)
+- [DG cone presentations for Li's relative and central virtual classes](li-qualified-dgvirtual-models/README.md)
+- [Relative families of charts for Li's deformation complexes](li-relative-source-models/README.md)
+- [DG normalization of Li's obstruction classes on affine test rings](li-source-dgnormalization-models/README.md)
+- [Perfect obstruction theory, intrinsic cone and virtual class from Li's deformation complex](li-source-qualified-virtual-models/README.md)
+- [Li Finite Complex Presentations](source-binding.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/saturable-michaelis-menten-elimination/integrable-on-ioi-bolus.md"}], "id": "af_83d41bb30fc1c8db394419d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.SaturableElimination.IsSolution.integrableOn_Ioi_bolus"}}]}

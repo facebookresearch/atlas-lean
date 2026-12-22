@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/lorentz-transformations/exists-has-eigenvalue.md"}], "id": "af_138b53302e6ce33d849ccabb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.IsPositiveLorentzMap.exists_hasEigenvalue"}}]}

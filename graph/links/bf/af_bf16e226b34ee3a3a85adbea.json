@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/profile-hidden-markov-models/em-step-eq-end-row.md"}], "id": "af_bf16e226b34ee3a3a85adbea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.Sequence.SingleSweepBaumWelch.emStep_eq_endRow"}}]}

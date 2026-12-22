@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/directional-selection-in-ancient-dna-time-transects/variance-share-nonneg.md"}], "id": "af_454ccc80938aa020c7294922", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.LogitLinearMixedModel.varianceShare_nonneg"}}]}

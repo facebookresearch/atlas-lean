@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/is-triangle-balanced.md"}], "id": "af_9f082bedd0e5c0129222cbc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.EdgeLabeling.IsTriangleBalanced"}}]}

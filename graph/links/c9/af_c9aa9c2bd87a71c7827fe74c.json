@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/exponential-production-decline/hyperbolic-cumulative-nonneg-le.md"}], "id": "af_c9aa9c2bd87a71c7827fe74c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Resource.Decline.hyperbolic_cumulative_nonneg_le"}}]}

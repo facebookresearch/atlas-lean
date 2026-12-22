@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/interval-arithmetic-and-certified-computation/rational-certificates-for-explicit-euler-cooling/digit-value.md"}], "id": "af_78e1a4282438c33779864ba4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ThermalTraceCertificate.digitValue"}}]}

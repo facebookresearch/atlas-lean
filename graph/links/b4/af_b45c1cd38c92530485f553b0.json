@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/type-checking-for-the-simply-typed-lambda-calcul/iff-elaborates.md"}], "id": "af_b45c1cd38c92530485f553b0", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.HasType.iff_elaborates"}}]}

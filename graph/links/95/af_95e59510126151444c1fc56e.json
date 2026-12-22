@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/cauchy-green-transform-and-the-d-bar-equation/cont-diff-cauchy-green-transform.md"}], "id": "af_95e59510126151444c1fc56e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.contDiff_cauchyGreenTransform"}}]}

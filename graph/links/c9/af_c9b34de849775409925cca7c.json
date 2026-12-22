@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/cyclotomic-character/ell-adic-cyclotomic-character-eq-one-of.md"}], "id": "af_c9b34de849775409925cca7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Field.ellAdicCyclotomicCharacter_eq_one_of_natCast_eq_zero"}}]}

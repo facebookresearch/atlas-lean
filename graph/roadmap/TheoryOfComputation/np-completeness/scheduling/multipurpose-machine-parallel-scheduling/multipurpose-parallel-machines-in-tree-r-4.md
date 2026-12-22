@@ -20,4 +20,4 @@ The proof has two independent parts: [MPM PARALLEL MACHINES `PMPM|intree; p_i = 
 - [MPM PARALLEL MACHINES `PMPM|intree; p_i = 1; r_i|C_max` belongs to NP](multipurpose-parallel-machines-in-tree-r-4-2.md)
 - [SAT reduces to MPM PARALLEL MACHINES `PMPM|intree; p_i = 1; r_i|C_max`](sat-dec-poly-many-one-red-multipurpose-p.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)

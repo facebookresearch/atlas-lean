@@ -28,7 +28,7 @@ $$
 ## Proof depends on
 
 - [Coupled Stieltjes fixed-point equations for random-features ridge regression](stieltjes-self-consistent-equations-rf.md)
-- [Marchenko–Pastur distribution and its Stieltjes transform](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/marchenko-pastur-distribution.md)
+- [Marchenko–Pastur distribution and its Stieltjes transform](../../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/marchenko-pastur-distribution.md)
 
 ## Sources
 

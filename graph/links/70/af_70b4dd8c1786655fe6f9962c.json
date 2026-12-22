@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/stable-curves-and-their-moduli/graph-cotangent-lines/cotangent-line.md"}], "id": "af_70b4dd8c1786655fe6f9962c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GraphCotangentLines.CotangentLine"}}]}

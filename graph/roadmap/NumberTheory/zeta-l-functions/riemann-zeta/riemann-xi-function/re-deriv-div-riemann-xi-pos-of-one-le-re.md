@@ -13,7 +13,7 @@ polar parts removed. Its denominator does not vanish in this half-plane.
 
 - [Real logarithmic derivative zero sum](real-part-of-the-xi-logarithmic-derivative-zero-sum.md)
 - [Riemann xi nonvanishing for real part at least one](riemann-xi-ne-zero-of-one-le-re.md)
-- [A nonempty zero window for large heights](../zeros-of-the-riemann-zeta-function/dyadic-riemann-von-mangoldt-and-local-count.md)
+- [A nonempty zero window for large heights](../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/dyadic-riemann-von-mangoldt-and-local-count.md)
 
 ## Proof outline
 

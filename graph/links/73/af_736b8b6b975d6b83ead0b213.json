@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/international-economics/small-country-tariff/integral-demand.md"}], "id": "af_736b8b6b975d6b83ead0b213", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Tariff.integral_demand"}}]}

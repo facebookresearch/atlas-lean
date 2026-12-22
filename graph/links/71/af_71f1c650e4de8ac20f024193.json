@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-ikfunctor-sources/spectrum.md"}], "id": "af_71f1c650e4de8ac20f024193", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeIKFunctorSources.NativeIKSource.spectrum"}}]}

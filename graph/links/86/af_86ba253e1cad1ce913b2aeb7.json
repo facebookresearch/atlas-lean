@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/has-deriv-at-frac-linear-match-self.md"}], "id": "af_86ba253e1cad1ce913b2aeb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.hasDerivAt_fracLinearMatch_self"}}]}

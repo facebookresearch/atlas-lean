@@ -77,3 +77,42 @@
 - [Baum-Welch update of an emission weight](baum-welch-emit.md)
 - [Baum-Welch transition updates from forward sweeps alone](baum-welch-trans-eq-sweep.md)
 - [Baum-Welch emission updates from forward sweeps alone](baum-welch-emit-eq-sweep.md)
+
+## Single-sweep Baum–Welch counts on a sparse hidden Markov model
+
+- [Sweep](sweep.md)
+- [Sweep correct](sweep-correct.md)
+- [Slice card](slice-card.md)
+- [Transition resources](transition-resources.md)
+- [Emission resources](emission-resources.md)
+- [End Row](end-row.md)
+- [End Row eq paths](end-row-eq-paths.md)
+- [Posterior Row](posterior-row.md)
+- [Transition update](transition-update.md)
+- [Emission update](emission-update.md)
+- [Scaled totals](scaled-totals.md)
+- [Scaled updates](scaled-updates.md)
+- [Em Step eq end Row](em-step-eq-end-row.md)
+
+## Forward-only expected counts
+
+- [Backward Weight](backward-weight.md)
+- [Transition Sweep spec](transition-sweep-spec.md)
+- [Emission Sweep spec](emission-sweep-spec.md)
+- [Silent End count](silent-end-count.md)
+- [Silent Start count](silent-start-count.md)
+- [Baum Welch Trans eq forward Backward](baum-welch-trans-eq-forward-backward.md)
+- [Baum Welch Emit eq forward Backward](baum-welch-emit-eq-forward-backward.md)
+
+## A materialized sparse sweep
+
+- [Count Parameter](count-parameter.md)
+- [Sparse Step](sparse-step.md)
+- [Scan](scan.md)
+- [Rolling Counts](rolling-counts.md)
+- [Rolling Counts eq](rolling-counts-eq.md)
+
+## Resource counts for the rolling-slice schedule
+
+- [Site Visit](site-visit.md)
+- [Rolling Schedule bounds](rolling-schedule-bounds.md)
