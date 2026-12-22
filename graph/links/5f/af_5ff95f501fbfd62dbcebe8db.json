@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-for-matrix-semigroups/reachable-iff-exists-fold.md"}], "id": "af_5ff95f501fbfd62dbcebe8db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.MatrixScalarReachability.reachable_iff_exists_fold"}}]}

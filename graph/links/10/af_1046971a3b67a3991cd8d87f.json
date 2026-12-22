@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/prism-map/map-apply.md"}], "id": "af_1046971a3b67a3991cd8d87f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategory.PrismMap.map_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/mutual-information-on-finite-types-in-nats/mutual-info-nonneg.md"}], "id": "af_d966a4a285cf0ec769da1d35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.mutualInfo_nonneg"}}]}

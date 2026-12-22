@@ -6,14 +6,14 @@ $$\mathbb E[H_{\mathrm{adm}}(\gamma)] = \mathbb E[H_1] + \Big(1 - \sum_{k=1}^{K}
 
 so $\mathbb E[H_{\mathrm{adm}}(\gamma)] \ge \mathbb E[H_k]$ for every $k$, and over $\gamma \in \Delta^{K-1}$ the expectation attains its maximum $\mathbb E[H_1] + (1 - 1/K)\sum_j \operatorname{Var}[p_{1j}]$ at $\gamma = (1/K, \dots, 1/K)$.
 
-In particular, if each $p_k$ has the symmetric [Dirichlet distribution](../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md) with all $J$ parameters equal to $\bar\alpha > 0$, then
+In particular, if each $p_k$ has the symmetric [Dirichlet distribution](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/dirichlet-measure.md) with all $J$ parameters equal to $\bar\alpha > 0$, then
 
 $$\mathbb E[H_k] = \Big(1 - \frac1J\Big)\Big(1 - \frac{1}{J\bar\alpha + 1}\Big), \qquad \mathbb E[H_{\mathrm{adm}}(\gamma)] = \Big(1 - \frac1J\Big)\Big(1 - \frac{\sum_k \gamma_k^2}{J\bar\alpha + 1}\Big).$$
 
 ## Depends on
 
 - [Heterozygosity of an admixed population](admixed-heterozygosity-decomposition-and-lower-bound.md)
-- [Dirichlet distribution](../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
+- [Dirichlet distribution](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
 
 ## Proof depends on
 

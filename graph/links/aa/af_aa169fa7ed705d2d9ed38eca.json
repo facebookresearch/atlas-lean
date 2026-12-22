@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/lyapunov-endemic.md"}], "id": "af_aa169fa7ed705d2d9ed38eca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.TwoThresholdInterventionSIR.lyapunov_endemic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/min-entropy-leakage/information-theoretic-channels/matrix-of-matrix.md"}], "id": "af_b07fb8c2e90b7930092f7525", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.QuantitativeInformationFlow.FiniteChannel.matrix_ofMatrix"}}]}

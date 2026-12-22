@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multiple-merger-coalescents/block-count-drift-of-coalescents/block-drift.md"}], "id": "af_36611f391181454a642f73ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaComingDown.blockDrift"}}]}

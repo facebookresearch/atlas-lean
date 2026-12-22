@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/unimodality-of-h-vectors/hibi-weighted-simplex-h-star.md"}], "id": "af_9e2ede68123f926d50318c74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.hibiWeightedSimplex_hStar"}}]}

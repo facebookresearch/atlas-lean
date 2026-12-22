@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/multi-tape-automata/is-accepted.md"}], "id": "af_16f9c228a5a733f210d8b9a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MultiTapeInfiniteWordsWanted.IsAccepted"}}]}

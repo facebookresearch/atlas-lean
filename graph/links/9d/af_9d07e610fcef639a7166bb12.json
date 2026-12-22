@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/chang-roberts-leader-election/gap.md"}], "id": "af_9d07e610fcef639a7166bb12", "object": [{"location": {"declaration": "Cslib.Distributed.ChangRoberts.gap"}}]}

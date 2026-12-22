@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/basic/is-strictly-between.md"}], "id": "af_1fc42d2bd0203ae57fb940d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Metric.IsStrictlyBetween"}}]}

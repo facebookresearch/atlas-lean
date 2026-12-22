@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/of-relation.md"}], "id": "af_30c6c70e430c2a218d01c2be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AssociativeModalLogic.Frame.ofRelation"}}]}

@@ -24,4 +24,4 @@ Since $1 - q = 1/(1 - p)$ and $q(1 - p) = -p$, raising to the power $1 - p$ give
 
 ## Sources
 
-- P. Guasoni and S. Robertson, "Portfolios and risk premia for the long run", *The Annals of Applied Probability* 22(1):239–284, 2012, <https://doi.org/10.1214/11-AAP767>, read from the IMS electronic reprint arXiv:1203.1399v1, which differs from the original only in pagination and typographic detail: Section 1.3, Lemma 5; Appendix A, the proof of Lemma 5.
+- P. Guasoni and S. Robertson, "Portfolios and risk premia for the long run", *The Annals of Applied Probability* 22(1):239–284, 2012, <https://doi.org/10.1214/11-AAP767>, read from the IMS electronic reprint arXiv:1203.1399v1, which differs from the original only in pagination and typographic detail: Section 1.3, Lemma 5; Appendix A, the proof of Lemma 5. The lemma states that equality holds if and only if $E[XM] = 1$ and $X^{p-1} = \alpha M$; the page states the "if" direction, which its proof gives.

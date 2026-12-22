@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/poisson-gamma-duality/poisson-measure-real-ici-mono.md"}], "id": "af_81206ad3ba1741eb62b00ac4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.poissonMeasure_real_Ici_mono"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/cascading-bloom-filters-for-de-bruijn-graphs/fp-base.md"}], "id": "af_27b2cf31359623945fe4fff5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.CascadingBloomFilter.fpBase"}}]}

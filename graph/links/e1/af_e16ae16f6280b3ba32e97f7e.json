@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/sheaf-witt-source/inverse-end-tower.md"}], "id": "af_e16ae16f6280b3ba32e97f7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.SheafWittSource.inverseEndTower"}}]}
