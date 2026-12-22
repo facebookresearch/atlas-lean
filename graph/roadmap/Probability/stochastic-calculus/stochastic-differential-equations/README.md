@@ -16,6 +16,8 @@
 - [Locally Lipschitz SDEs up to the exit time](locally-lipschitz-sdes-explosion-and-exit-times.md)
 - [Strong solutions of multidimensional SDEs with bounded Lipschitz time-dependent coefficients](multidimensional-lipschitz-sde-strong-solutions.md)
 - [Pathwise equality under gluing gives a measurable strong-solution functional](pathwise-equality-under-gluing-gives-a-measurabl.md)
+- [Cutoff tests for the drift and bracket on an interval](interval-diffusion-cutoff-tests.md)
+- [Brownian representation from a bracket density](brownian-representation/README.md)
 - [Weak SDE representation of one-dimensional martingale-problem solutions](weak-sde-representation-of-one-dimensional-marti.md)
 - [Yamada–Watanabe approximating functions](yamada-watanabe-approximating-functions-determin.md)
 - [Yamada–Watanabe pathwise uniqueness for Hölder-type diffusion coefficients](yamada-watanabe-pathwise-uniqueness-holder-1-2-d.md)
