@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/mendelian-randomization/penalized-weight.md"}], "id": "af_54b3b51f22dbc9c333a09933", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.StatisticalGenetics.PenalizedWeightedMedianMendelianRandomizationWanted.penalizedWeight"}}]}

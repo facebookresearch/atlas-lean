@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/has-sum-pow.md"}], "id": "af_4cc4345318c32a5fd8a7ff82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.KilledLinearBirthDeath.IsForwardSolution.hasSum_pow"}}]}

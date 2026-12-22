@@ -1,9 +1,10 @@
-# The functional equation of `ϑ_τ`
+# The functional equation of $\vartheta_\tau$
 
-For `τ ∈ 𝔖_g`, `z ∈ ℂ^g` and `ω = τ m + n` with
-`m, n ∈ ℤ^g`, `ϑ_τ(z + ω) = ϑ_τ(z) χ(ω) exp(π H(ω, z) + π/2 H(ω, ω))`. This proves the
-transformation law for the Appell–Humbert data `(H, χ)`; holomorphy is proved separately in
-`Siegel.differentiable_appellHumbertTheta`.
+For $\tau \in \mathfrak S_g$,
+$z \in \mathbb C^g$ and $\omega = \tau m + n$ with $m, n \in \mathbb Z^g$, $\vartheta_\tau(z +
+\omega) = \vartheta_\tau(z) \chi(\omega) \exp(\pi H(\omega, z) + \pi/2 H(\omega, \omega))$. This
+proves the transformation law for the Appell–Humbert data $(H, \chi)$; holomorphy is proved
+separately in `Siegel.differentiable_appellHumbertTheta`.
 
 ## Sources
 

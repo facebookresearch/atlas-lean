@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/effective-exposure-eq-callable.md"}], "id": "af_2fce5e879fbd37a9a89e6d76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.PedigreeSiteRate.effectiveExposure_eq_callable"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-augmentation-maps/cycles-complex-map-comp-augmentation.md"}], "id": "af_38488ff737a9606eb35eeb0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.cyclesComplexMap_comp_augmentation"}}]}

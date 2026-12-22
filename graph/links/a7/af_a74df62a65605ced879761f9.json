@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-04/dup-run.md"}], "id": "af_a74df62a65605ced879761f9", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitColor.dup_run"}}]}

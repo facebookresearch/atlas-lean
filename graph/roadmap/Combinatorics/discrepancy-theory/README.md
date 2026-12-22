@@ -9,3 +9,7 @@ How evenly a set system, matrix or vector family can be two-coloured: matrix and
 - [Vector balancing and Banaszczyk's volume bound](vector-balancing-and-banaszczyk-s-volume-bound/README.md)
 - [Vector discrepancy](vector-discrepancy/README.md)
 - [Komlós conjecture](koml-s-conjecture/README.md)
+- [Discrepancy of two-colourings of pairs](discrepancy-of-two-colourings-of-pairs/README.md)
+- [The Beck–Fiala conjecture](beck-fiala-discrepancy/README.md)
+- [The Beck–Fiala conjecture, signing form](beck-fiala-signing-bound/README.md)
+- [The smoothed Komlós theorem](tendsto-measure-discrepancy-add-gaussian.md)

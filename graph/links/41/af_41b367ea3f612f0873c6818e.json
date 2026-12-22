@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/singular-transfer/simplex-transfer.md"}], "id": "af_41b367ea3f612f0873c6818e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "IsCoveringMap.Transfer.simplex_transfer"}}]}

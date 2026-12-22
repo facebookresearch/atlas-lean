@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/bit-stream/to-bits-be-eq.md"}], "id": "af_a546c6ee486c1ea0c8610f29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UInt8.toBitsBE_eq"}}]}

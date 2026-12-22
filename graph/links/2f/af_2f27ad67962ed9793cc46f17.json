@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/path-open-cover-grid/cell-range-subset.md"}], "id": "af_2f27ad67962ed9793cc46f17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SubordinatePathGrid.cell_range_subset"}}]}

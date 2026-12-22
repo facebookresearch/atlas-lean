@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/not-yet-classified/cournot-efficiency/is-equilibrium.md"}], "id": "af_47a3215cd411e2111e8a0056", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Cournot.LinearEfficiency.IsEquilibrium"}}]}
