@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/fisher-equation/fisher-example.md"}], "id": "af_52342718a5b95c1d81ff935e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.FisherRate.fisher_example"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generative-classifiers/naive-bayes-classifiers/log-joint.md"}], "id": "af_6960367a0aa972b32513e3f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.NaiveBayes.Params.log_joint"}}]}

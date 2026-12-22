@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/hermitian-lattices/hermitian-lattice-definitions/local-density.md"}], "id": "af_38bc0110916f46a54b3b773a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HermitianLattice.LocalDensity"}}]}

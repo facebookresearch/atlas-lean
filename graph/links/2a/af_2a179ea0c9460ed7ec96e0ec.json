@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/unlimited-register-machines/max-register-le-reg-bound.md"}], "id": "af_2a179ea0c9460ed7ec96e0ec", "object": [{"location": {"declaration": "Cslib.URM.maxRegister_le_regBound"}}]}

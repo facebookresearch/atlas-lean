@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/monad-power-comparisons-across-a-functor/cross-monad-power-iso-naturality.md"}], "id": "af_5be5ee7e78df1d3ea9dce488", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.crossMonadPowerIso_naturality"}}]}

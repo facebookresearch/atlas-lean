@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/marking-paging-algorithms/last.md"}], "id": "af_cd2c5ea865f7d3058820913a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.MarkingPaging.EvictionRule.last"}}]}

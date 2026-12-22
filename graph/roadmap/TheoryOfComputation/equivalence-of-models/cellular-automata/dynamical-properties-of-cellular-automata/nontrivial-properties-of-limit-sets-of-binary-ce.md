@@ -28,7 +28,7 @@ Then it is undecidable, given a cellular automaton $F$ on $\{0, 1\}$ by its radi
 
 The source's version.
 
-Guillon and Richard, Section 4, after Theorem 4.3: "From the decidability of the surjectivity problem, established in [AP72], we can rephrase the previous theorem as follows: surjectivity is the only nontrivial property of the limit sets of cellular automata on alphabet $\mathbf{2}$ to be decidable. Of course, this can be translated to any other fixed alphabet (of at least two letters)." This statement holds only up to complement; see the description.
+Guillon and Richard, Section 4, after Theorem 4.3, observe that since surjectivity is decidable [AP72], the theorem says that surjectivity is the one nontrivial property of limit sets of cellular automata on the alphabet $\mathbf{2}$ that is decidable, and that the same holds for any other fixed alphabet with at least two letters. This statement holds only up to complement; see the description.
 
 ## Expansion
 

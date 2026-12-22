@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/spherical-geometry/spherical-metric-and-its-isometries/angle-le-mul-norm-sub.md"}], "id": "af_3a38e970442f404e8831390e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductGeometry.angle_le_mul_norm_sub"}}]}

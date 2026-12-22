@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lamport-signature/invert.md"}], "id": "af_11f67fc28db98e73cdfdaee1", "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.Lamport.invert"}}]}

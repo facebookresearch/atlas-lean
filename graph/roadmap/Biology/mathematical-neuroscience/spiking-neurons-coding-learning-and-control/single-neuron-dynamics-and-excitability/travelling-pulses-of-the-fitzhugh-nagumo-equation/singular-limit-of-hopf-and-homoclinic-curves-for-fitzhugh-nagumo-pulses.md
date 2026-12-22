@@ -20,7 +20,7 @@ At $\epsilon = 0$ the dynamics splits into a fast subsystem in $(x_1, x_2)$ with
 
 ## Remarks
 
-The source states the canard expansion with coefficient $\frac58$ (Guckenheimer and Kuehn, arXiv:1201.5901, Section 2, Proposition 3): "$p(\epsilon)=x_{1,-}-c(x_{1,-})+\frac58\epsilon+O(\epsilon^{3/2})$", and in its proof, for the shifted planar system $x_1' = x_1^2\big(\frac{\sqrt{91}}{10} - x_1\big) - \bar y$, $\bar y' = \epsilon(x_1 - \bar y - p)$ (its Eq. (20)): "Now apply Theorem 3.1 in [37] to find that the maximal canard of (20) is given by: $p(\epsilon)=\frac58\epsilon+O(\epsilon^{3/2})$". It then evaluates the expansion at $\epsilon = 0.01$: "the maximal canard is predicted to occur for $p \approx 0.05731$".
+The source states the canard expansion with coefficient $\frac58$ (Guckenheimer and Kuehn, arXiv:1201.5901, Section 2, Proposition 3): $p(\epsilon)=x_{1,-}-c(x_{1,-})+\frac58\epsilon+O(\epsilon^{3/2})$, and in its proof, for the shifted planar system $x_1' = x_1^2\big(\frac{\sqrt{91}}{10} - x_1\big) - \bar y$, $\bar y' = \epsilon(x_1 - \bar y - p)$ (its Eq. (20)), it obtains from Theorem 3.1 of its reference [37] the maximal canard of (20), $p(\epsilon)=\frac58\epsilon+O(\epsilon^{3/2})$. It then evaluates the expansion at $\epsilon = 0.01$, which places the predicted maximal canard at $p \approx 0.05731$.
 
 The statement above leaves out the source's first-order coefficient $\frac58$, and it writes $f(x_{1,-})$ where the source writes $c(x_{1,-})$.
 

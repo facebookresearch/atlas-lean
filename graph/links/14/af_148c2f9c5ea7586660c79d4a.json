@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/tensor-contractions-and-kronecker-products/sum-mul-sum-mul-sum.md"}], "id": "af_148c2f9c5ea7586660c79d4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.TensorContraction.sum_mul_sum_mul_sum"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/hash-constructions-and-idealized-models/unblocks-blocks.md"}], "id": "af_33e2cbf2cc53465a7efdd5c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Sponge.Padding.unblocks_blocks"}}]}

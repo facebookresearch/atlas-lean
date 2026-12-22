@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/slack-and-the-critical-path.md"}], "id": "af_47903804fa01dc352052ed4b", "object": [{"location": {"declaration": "Cslib.Scheduling.ProjectNetwork.critical_path_slack"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/positivity/adjoint-comp-self-nonneg.md"}], "id": "af_7b73dbc4b7d745474e46b0df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.adjoint_comp_self_nonneg"}}]}

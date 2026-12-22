@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/point-location/mem-trapezoidal-map-iff.md"}], "id": "af_48a4354e6badb72b9df6ee8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.mem_trapezoidalMap_iff"}}]}

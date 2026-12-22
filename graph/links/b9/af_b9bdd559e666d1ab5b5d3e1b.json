@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/growth-rate-and-staged-infection-periods/infectious-probability.md"}], "id": "af_b9bdd559e666d1ab5b5d3e1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ErlangReproductionNumberWanted.infectiousProbability"}}]}

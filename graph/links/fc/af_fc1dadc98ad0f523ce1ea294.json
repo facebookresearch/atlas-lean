@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/turan-problems-for-bipartite-graphs/tur-n-numbers-of-bipartite-graphs/pair-layer-graph-adj-succ-iff.md"}], "id": "af_fc1dadc98ad0f523ce1ea294", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.pairLayerGraph_adj_succ_iff"}}]}

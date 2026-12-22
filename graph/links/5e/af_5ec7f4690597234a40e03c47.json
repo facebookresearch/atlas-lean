@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/centering-matrix/transpose-centering.md"}], "id": "af_5ec7f4690597234a40e03c47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.transpose_centering"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/query-and-communication-measures/query-communication-and-boolean-frontiers/discrete-deriv.md"}], "id": "af_f3fb7622f348bb00106f2c1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.TalagrandVarianceWanted.discreteDeriv"}}]}

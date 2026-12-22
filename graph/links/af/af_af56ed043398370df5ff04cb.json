@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/petri-nets/enabled-iff-preset.md"}], "id": "af_af56ed043398370df5ff04cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PlaceTransitionNet.enabled_iff_preset"}}]}
