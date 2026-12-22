@@ -28,9 +28,8 @@ public import Mathlib.Data.Finset.Basic
 /-!
 # BOUNDED STRIPS PLANNING (plan length in unary): definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.BoundedStripsPlanningWanted` uses, moved here from that module so
-that its proof can import them from `CSLibExt`.
+The same encoding and operators are used for NP membership in `BoundedStripsPlanningMemNP`
+and for the reduction from 3SAT in `BoundedStripsPlanningHardness`.
 
 INSTANCE: a propositional STRIPS planning instance `⟨P, O, I, G⟩` (Bylander, Section 2.1): a
 finite set `P` of conditions; a finite set `O` of operators `Pre ⇒ Post`, where `Pre` is a
