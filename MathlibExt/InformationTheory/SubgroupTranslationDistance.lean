@@ -162,7 +162,7 @@ theorem joint (H : AddSubgroup G) [Fintype H] (p : G → ℝ) (hp : ∑ x, p x =
   have hu (a : H) : 0 ≤ u a := inv_nonneg.mpr (Nat.cast_nonneg _)
   have hu1 : ∑ a, u a = 1 := by simp [u, Fintype.card_ne_zero]
   have hK (a : H) : ∑ x, K a x = 1 := (sum_shift p a).trans hp
-  refine ⟨sharedMass_nonneg hu (fun a x ↦ hn _), sum_sharedMass_eq_one hu1 hK, ?_, ?_, ?_⟩
+  refine ⟨fun z ↦ mul_nonneg (hu z.1) (hn _), sum_sharedMass_eq_one hu1 hK, ?_, ?_, ?_⟩
   · intro a; simp only [J, sharedMass, ← mul_sum, hK, mul_one]
   · intro x; simp only [J,sharedMass,u,K,flat,← mul_sum,div_eq_inv_mul]
   · change tvDist (sharedMass u K) (sharedMass u (fun _ ↦ flat H p)) = _
