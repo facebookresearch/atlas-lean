@@ -2,6 +2,7 @@
 
 Descents, peaks, major index, left-to-right maxima, fixed points and derangements, cycle counts and the smallest cycle of a random permutation, products of cyclic permutations, Stirling and flattened Stirling permutations, Josephus permutations and permutation-guessing puzzles.
 
+- [Derangements](derangements/README.md)
 - [Adjacent descents and the shuffle cut](adjacent-descents-and-the-shuffle-cut/README.md)
 - [Classical permutation statistics](classical-permutation-statistics/README.md)
 - [Cyclic descents and rotations](cyclic-descents-and-rotations/README.md)
