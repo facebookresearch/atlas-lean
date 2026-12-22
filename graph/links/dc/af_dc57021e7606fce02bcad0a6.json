@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/intercept-hull-le-add.md"}], "id": "af_dc57021e7606fce02bcad0a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.interceptHull_le_add"}}]}

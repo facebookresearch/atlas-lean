@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/continuous-borel-group-maps/realized-fiber.md"}], "id": "af_e9265a5c185c5971c66c38a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.ContinuousBorelGroupMaps.realizedFiber"}}]}

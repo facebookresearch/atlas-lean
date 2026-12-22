@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/generalized-frobenius-numbers/is-gen-frobenius-number-iff-window.md"}], "id": "af_9b2e0bea4f376d71e54ebf33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isGenFrobeniusNumber_iff_window"}}]}

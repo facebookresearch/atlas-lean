@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/synthetic-differential-geometry/differential-forms-and-de-rham-theory/pairwise-neighbour-simplices/coordinate-ring.md"}], "id": "af_2be4f5023683b2702a15a361", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PairwiseNeighbour.CoordinateRing"}}]}

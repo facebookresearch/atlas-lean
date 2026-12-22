@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/series-for-constants/ramanujan-s-1103-series/ramanujan1103-tail-bound.md"}], "id": "af_303468bdf7d1891691144aa3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Ramanujan.ramanujan1103_tail_bound"}}]}

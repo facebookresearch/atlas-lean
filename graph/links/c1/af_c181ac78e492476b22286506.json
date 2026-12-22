@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-bounds-for-polynomial-matrices/map-eval-eq-sum-bernstein.md"}], "id": "af_c181ac78e492476b22286506", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.map_eval_eq_sum_bernstein"}}]}

@@ -36,18 +36,18 @@ For part 4, if $\lambda_{\max}$ is simple, its unit eigenvectors are $\pm q$, wh
 ## Depends on
 
 - [Wahba's loss function](wahba-s-loss-function.md)
-- [The rotation matrix of a unit quaternion is in SO(3)](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix-mem-special-orthogonal-group.md): the matrices $A(q)$ are rotations
+- [The rotation matrix of a unit quaternion is in SO(3)](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/rot-matrix-mem-special-orthogonal-group.md): the matrices $A(q)$ are rotations
 - [Oriented cross product in Euclidean three-space](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross.md)
 
 ## Proof depends on
 
 - [The SVD solution of Wahba's problem](svd-solution-of-wahba-s-problem.md): the identity $L(A) = \lambda_0 - \operatorname{tr}(A B^{\mathsf T})$
-- [The quaternion rotation matrix is multiplicative](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix-mul.md)
-- [Rot Matrix neg](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix-neg.md): $q$ and $-q$ give the same rotation
-- [Unit quaternions with identity rotation matrix](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix-eq-one-iff.md)
+- [The quaternion rotation matrix is multiplicative](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/rot-matrix-mul.md)
+- [Rot Matrix neg](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/rot-matrix-neg.md): $q$ and $-q$ give the same rotation
+- [Unit quaternions with identity rotation matrix](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/rot-matrix-eq-one-iff.md)
 - [Rotations in odd dimension fix a unit vector](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/fixed-vectors-of-orthogonal-transformations/exists-dot-product-self-eq-one-and-mul-v.md)
 - [Real planar rotation matrices](../../../../LinearAlgebra/special-matrices/rotation-matrices/real-planar-rotation-matrices.md)
-- [Rodrigues matrix of an axis-angle rotation](../../../../Analysis/not-yet-classified/quaternion-rotation-axis-angle/rot-matrix-axis-angle.md): every rotation is a quaternion rotation
+- [Rodrigues matrix of an axis-angle rotation](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation-axis-angle/rot-matrix-axis-angle.md): every rotation is a quaternion rotation
 - [Ky Fan maximum principle (upper bound)](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/ky-fan-s-trace-maximum-principle/trace-le-sum-eigenvalues.md): the bound $q^{\mathsf T} K q \le \lambda_{\max}$ for unit $q$, the case of one column
 - [Oriented cross product in Euclidean three-space](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross.md)
 

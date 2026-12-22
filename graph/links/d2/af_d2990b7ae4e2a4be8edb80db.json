@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/is-serial-label-iff.md"}], "id": "af_d2990b7ae4e2a4be8edb80db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.isSerial_label_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/frobenius-density/summable-deg-one-term.md"}], "id": "af_468a98519bda504f5229be35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FrobeniusDensity.summable_degOne_term"}}]}

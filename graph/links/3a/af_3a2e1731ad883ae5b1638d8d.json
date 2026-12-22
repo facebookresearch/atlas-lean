@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/input-output-automata/strongly-compatible.md"}], "id": "af_3a2e1731ad883ae5b1638d8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ActionSig.StronglyCompatible"}}]}

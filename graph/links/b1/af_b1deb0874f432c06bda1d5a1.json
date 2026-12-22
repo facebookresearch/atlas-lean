@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/invariant-mh-kernel.md"}], "id": "af_b1deb0874f432c06bda1d5a1", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sampling.invariant_mhKernel"}}]}

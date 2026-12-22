@@ -11,7 +11,7 @@ Its *oscillation period* $T(a)$ is the duration of a single full swing: the firs
 ## Depends on
 
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): derivatives with respect to real time.
-- [Is Periodic Orbit](../../lyapunov-s-direct-method/is-periodic-orbit.md): the trajectory in the angle–angular velocity plane.
+- [Is Periodic Orbit](../../stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md): the trajectory in the angle–angular velocity plane.
 
 ## Sources
 

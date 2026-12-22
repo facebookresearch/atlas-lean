@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/splay-tree/root-splay-of-mem.md"}], "id": "af_7a91e13c176bea8148ee7cf9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SplayTree.root_splay_of_mem"}}]}

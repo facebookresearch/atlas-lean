@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/elliptic-curve-cryptography/elliptic-curve-signatures-and-key-agreement/sign-attempt.md"}], "id": "af_e290cf093b05d6c2437cc55c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.ECDSA.signAttempt"}}]}

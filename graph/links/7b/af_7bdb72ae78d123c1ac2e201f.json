@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/roots-of-unity-functor-obj-equiv.md"}], "id": "af_7bdb72ae78d123c1ac2e201f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RootsOfUnityScheme.rootsOfUnityFunctorObjEquiv"}}]}

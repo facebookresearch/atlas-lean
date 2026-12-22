@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/conflict-equiv-serialize.md"}], "id": "af_c37ca937972fae002c8ea5a8", "object": [{"location": {"declaration": "Cslib.Databases.conflictEquiv_serialize"}}]}
