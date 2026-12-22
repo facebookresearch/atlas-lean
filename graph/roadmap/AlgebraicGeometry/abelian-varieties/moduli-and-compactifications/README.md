@@ -11,5 +11,7 @@ and Mumford's good hermitian metrics with Hirzebruch–Mumford proportionality.
 - [Projective toroidal compactifications of integral PEL models](projective-toroidal-compactifications-of-integral-pel-models.md)
 - [Koecher's principle for formally canonical sheaves](koecher-principle-for-formally-canonical-sheaves.md)
 - [Hodge bundle on toroidal compactifications of Siegel moduli schemes](hodge-bundle-on-siegel-toroidal-compactifications.md)
+- [Representability of the integral PEL moduli problem](representability-of-the-integral-pel-moduli-problem.md)
+- [Logarithmic Kodaira–Spencer isomorphism on PEL toroidal compactifications](logarithmic-kodaira-spencer-isomorphism-on-pel-toroidal-compactifications.md)
 - [Toroidal compactifications of unitary Shimura varieties](toroidal-compactifications-of-unitary-shimura-varieties.md)
 - [Good hermitian metrics and Chern numbers](good-hermitian-metrics-and-chern-numbers.md)
