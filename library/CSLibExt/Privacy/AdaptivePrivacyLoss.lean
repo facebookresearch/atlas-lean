@@ -321,7 +321,7 @@ theorem transcript_support_eq {C Y Database : Type*} [Fintype C]
     (K : (n : ℕ) → Hist C Y n → Database → PMF Y)
     (adj : Database → Database → Prop) (ε : ℝ) (k : ℕ) (d d' : Database)
     (hK : ∀ (n : ℕ) (h : Hist C Y n), IsDP (fun d => K n h d) adj ε)
-    (hε : 0 ≤ ε) (hadj : adj d d') (hadj_symm : adj d' d) :
+    (hadj : adj d d') (hadj_symm : adj d' d) :
     (transcript R K k d).support = (transcript R K k d').support := by
   ext ω
   simp only [PMF.mem_support_iff]
@@ -377,7 +377,7 @@ theorem transcript_loss_decomp {C Y Database : Type*} [Fintype C]
     Real.log ((transcript R K k d ω).toReal / (transcript R K k d' ω).toReal)
       = ∑ i : Fin k, privacyLoss (K i.val (histPrefix i ω) d)
         (K i.val (histPrefix i ω) d') (histOut i ω) := by
-  have hsup := transcript_support_eq R K adj ε k d d' hK hε hadj hadj_symm
+  have hsup := transcript_support_eq R K adj ε k d d' hK hadj hadj_symm
   have hω' : ω ∈ (transcript R K k d').support := by
     rw [← hsup]
     exact hω
@@ -1122,7 +1122,7 @@ theorem transcript_toReal_le_exp_mul_of_totalLoss_le {C Y Database : Type*}
   by_cases hω : transcript R K k d omega = 0
   · rw [show (transcript R K k d omega).toReal = 0 by simp [hω]]
     exact mul_nonneg (Real.exp_nonneg _) ENNReal.toReal_nonneg
-  · have hsup := transcript_support_eq R K adj eps k d d' hK hε hadj hadj_symm
+  · have hsup := transcript_support_eq R K adj eps k d d' hK hadj hadj_symm
     have hmem : omega ∈ (transcript R K k d).support :=
       (PMF.mem_support_iff _ _).mpr hω
     rw [hsup] at hmem
@@ -1349,7 +1349,7 @@ theorem transcript_isApproxDP_advanced_composition_pure {C Y Database : Type*}
 theorem transcript_domination {C Y D E : Type*} [Fintype C] [Fintype Y]
     (R : PMF C) (K : (n : ℕ) → Hist C Y n → D → PMF Y)
     (L : (n : ℕ) → Hist C Y n → E → PMF Y) (d : D) (e : E) (k : ℕ)
-    (m : ℝ) (hm : 0 ≤ m) (hm_one : m ≤ 1)
+    (m : ℝ) (hm : 0 ≤ m)
     (hstage : ∀ n, n < k → ∀ (h : Hist C Y n) (y : Y),
       m * (L n h e y).toReal ≤ (K n h d y).toReal) :
     ∀ w : Hist C Y k,
@@ -1536,18 +1536,17 @@ theorem transcript_isApproxDP_advanced_composition {C Y Database : Type*}
         have hpair := transcript_approxMaxDivLE_advanced_composition_pair R L
           eps k delta' heps hL hdelta'pos hdelta'lt
         have hm : (0 : ℝ) ≤ 1 - delta := sub_nonneg.mpr hlt.le
-        have hm1 : (1 : ℝ) - delta ≤ 1 := by linarith
         have hdomTK : ∀ w, (1 - delta) ^ k
             * ((transcript R L k false) w).toReal
             ≤ ((transcript R K k d) w).toReal :=
-          transcript_domination R K L d false k (1 - delta) hm hm1 (by
+          transcript_domination R K L d false k (1 - delta) hm (by
             intro n _ h y
             rw [hLfalse n h]
             exact hdomP n h y)
         have hdomTK' : ∀ w, (1 - delta) ^ k
             * ((transcript R L k true) w).toReal
             ≤ ((transcript R K k d') w).toReal :=
-          transcript_domination R K L d' true k (1 - delta) hm hm1 (by
+          transcript_domination R K L d' true k (1 - delta) hm (by
             intro n _ h y
             rw [hLtrue n h]
             exact hdomQ n h y)
