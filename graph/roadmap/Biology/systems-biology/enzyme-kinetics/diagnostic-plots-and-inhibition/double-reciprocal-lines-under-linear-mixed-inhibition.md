@@ -21,11 +21,11 @@ $$x^*=-\frac{K_{ic}}{K_m\,K_{iu}},\qquad y^*=\frac{1}{V}\Bigl(1-\frac{K_{ic}}{K_
 
 The common point has $x^*<0$, and $y^*=0$, $y^*>0$ or $y^*<0$ according as $K_{ic}=K_{iu}$ (pure noncompetitive, then $x^*=-1/K_m$), $K_{ic}<K_{iu}$ (predominantly competitive) or $K_{ic}>K_{iu}$ (predominantly uncompetitive).
 
-The pattern is a property of the rate law in free concentrations, not of a mechanism. Any mechanism with the same steady-state law gives the same lines, and a law in total inhibitor can mimic another pattern: a competitive inhibitor that binds tightly enough to deplete its free concentration gives an apparent mixed pattern with $K_{iu}\ge K_{ic}$.
-
 ## Context
 
 Undergraduate to graduate enzymology. Items 2 and 3 are why $K_{ic}$ and $K_{iu}$ were once called slope and intercept inhibition constants. Read the other way, the common point locates the ratio $K_{ic}/K_{iu}$. The common point and the replot intercepts lie at negative $x$ or negative $i$, outside every measurement, so they are extrapolations of fitted lines, with the error behaviour noted on the [double-reciprocal page](lineweaver-burk-double-reciprocal-form.md). The case-specific consequences are on [uncompetitive inhibition](uncompetitive-inhibition-apparent-constants.md) and [pure noncompetitive inhibition](pure-noncompetitive-inhibition-apparent-constants.md).
+
+The pattern is a property of the rate law in free concentrations, not of a mechanism. Any mechanism with the same steady-state law gives the same lines, and a law in total inhibitor can mimic another pattern: a competitive inhibitor that binds tightly enough to deplete its free concentration gives an apparent mixed pattern with $K_{iu}\ge K_{ic}$.
 
 ## Depends on
 
