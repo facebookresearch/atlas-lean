@@ -18,8 +18,8 @@ Here $\log$ is the natural logarithm. Irreducibility means that $A$ cannot be wr
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md) identifies a polynomial by its coefficient sequence. Here monic means that the coefficient of its highest power is $1$.
-- [Uniform distribution on a finite set](../../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-finset.md) specifies the coefficient laws, and [Joint law of a finite independent family of random variables](../../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md) gives their product as the law of the coefficient vector.
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md) gives the natural logarithm in the degree threshold $(\log H)^3$.
+- [Uniform distribution on a finite set](../../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-finset.md) specifies the coefficient laws, and [Joint law of a finite independent family of random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md) gives their product as the law of the coefficient vector.
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md) gives the natural logarithm in the degree threshold $(\log H)^3$.
 - [Irreducible elements in a monoid](../../../divisibility-and-gcd/irreducible-elements.md) defines irreducibility, applied to $A$ in $\mathbb Q[T]$.
 - [Irreducible elements of the polynomial ring over a unique factorization domain](../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/irreducible-elements-of-the-polynomial-ring.md) identifies irreducibility in $\mathbb Z[T]$ with irreducibility in $\mathbb Q[T]$ for the sampled polynomials: they are nonconstant and primitive because they are monic.
 
