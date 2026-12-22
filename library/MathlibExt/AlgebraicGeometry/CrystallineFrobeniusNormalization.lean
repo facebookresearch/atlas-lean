@@ -264,8 +264,10 @@ private theorem full_product (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R] [C
     (group_product p (hullPDBase p R A) (baseScheme p R A E) DG.group DH.group
       dg.hom df.hom p (dual_product p R G H DG DH f g df dg h))
 
-/-- The crystalline Frobenius and Verschiebung of a $p$-divisible group over a semiperfect ring
-compose to $p$: let $p$ be a prime, $R$ a semiperfect ring of characteristic $p$, $A$ the universal
+/-- The crystalline Frobenius and Verschiebung of a $p$-divisible group over a ring of
+characteristic $p$ compose to $p$: let $p$ be a prime, $R$ a commutative ring of
+characteristic $p$ (no separate semiperfectness hypothesis is needed once the data below are
+supplied), $A$ the universal
 PD hull of $W(R^\flat) \to R$ with its identification of residue ring with $R$, $F_0$ a PD
 endomorphism of $A$ lifting the Witt vector Frobenius, and φ its completion on $A_{\mathrm{cris}}$,
 with divided powers on the finite stages of $A_{\mathrm{cris}}$ compatible with φ (`PDStages`,
@@ -278,14 +280,13 @@ induced by the Frobenius of $G$ followed by $N^{-1}$. Then $F \circ V = p$ and $
 (`FullCrystalProducts`). -/
 public theorem fullCrystallineFrobeniusProducts
     (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R] [CharP R p]
-    (hR : IsSemiperfect p R) (A : UniversalEnvelope p R) (E : ResidueIdentification A)
+    (A : UniversalEnvelope p R) (E : ResidueIdentification A)
     (P : PDStages p R A E) (F₀ : HullFrobenius (A := A)) (φ : CompletedFrobenius F₀)
     (C : Compatibility p R A E P F₀ φ) (G : PDivisibleGroup (Spec (.of R)) p)
     (D : CartierDualTower p R G) (Q : CartierFrobeniusVerschiebung p R G D)
     (N : SourceComparison p R A E P F₀ φ C G D Q) :
     FullCrystalProducts p R A E P F₀ φ C G D Q N
     := by
-  have _ := hR
   have hvf := full_product p R A E G Q.source.twist.group D Q.dualTwist
     (frobeniusHom p R G Q.source) (verschiebungHom p R G Q.source)
     Q.dualFrobenius Q.dualVerschiebung Q.source.first_product

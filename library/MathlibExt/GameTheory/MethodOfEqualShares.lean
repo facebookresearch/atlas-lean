@@ -23,7 +23,8 @@ import Mathlib.Tactic.Positivity
 # Method of Equal Shares
 
 Reachable and terminal states of Method of Equal Shares, and existence and priceability
-of its outputs for finite candidates, a finite nonempty electorate and `1 ≤ k ≤ |C|`.
+of its outputs for finite candidates, a finite nonempty electorate and `1 ≤ k` (without
+requiring `k ≤ |C|`).
 
 Sources: D. Peters and P. Skowron, *Proportionality and the Limits of Welfarism*, EC 2020,
 arXiv:1911.11747 (Rule X and priceability); D. Peters, G. Pierczyński and P. Skowron,
@@ -219,7 +220,8 @@ private theorem run_empty {V C : Type*} [Fintype V] [DecidableEq C]
     norm_num at ha
 
 /-- **Existence and priceability of Method of Equal Shares outputs.** For finite candidates
-and a finite, nonempty electorate, approval ballots `A` (possibly empty), and `1 ≤ k ≤ |C|`,
+and a finite, nonempty electorate, approval ballots `A` (possibly empty), and `1 ≤ k` (without
+requiring `k ≤ |C|`),
 MES starts with no selected candidates and budget `k / |V|` per voter. Each candidate costs one.
 A candidate outside the selected set is affordable exactly when its supporters' remaining
 budgets sum to at least one. Its price is the least nonnegative `ρ` for which their capped
@@ -239,10 +241,11 @@ return fewer than `k` candidates.
 Sources: D. Peters and P. Skowron, *Proportionality and the Limits of Welfarism*, EC 2020,
 arXiv:1911.11747 (Rule X and priceability); D. Peters, G. Pierczyński and P. Skowron,
 *Proportional Participatory Budgeting with Additive Utilities*, NeurIPS 2021,
-arXiv:2008.13276 (Method of Equal Shares). -/
+arXiv:2008.13276 (Method of Equal Shares).
+The theorem proved here holds for every `k ≥ 1`, without requiring `k ≤ |C|`. -/
 public theorem exists_isMESOutput_and_priceable
     {V C : Type*} [Fintype V] [Nonempty V] [Fintype C] [DecidableEq C]
-    (A : V → Finset C) (k : ℕ) (hk : 1 ≤ k) (hkC : k ≤ Fintype.card C) :
+    (A : V → Finset C) (k : ℕ) (hk : 1 ≤ k) :
     (∃ W : Finset C, IsMESOutput A k W) ∧
       ∀ W : Finset C, IsMESOutput A k W →
         W.card ≤ k ∧
@@ -250,7 +253,6 @@ public theorem exists_isMESOutput_and_priceable
         ((∀ i, A i = ∅) → W = ∅)
     := by
   classical
-  have _ := hkC
   refine ⟨exists_output A k, ?_⟩
   intro W hW
   obtain ⟨b, hb, hstop⟩ := hW

@@ -1,7 +1,7 @@
 # Existence and priceability of Method of Equal Shares outputs
 
 For finite candidates
-and a finite, nonempty electorate, approval ballots `A` (possibly empty), and `1 ≤ k ≤ |C|`,
+and a finite, nonempty electorate, approval ballots `A` (possibly empty), and `k ≥ 1` (without requiring `k ≤ |C|`),
 MES starts with no selected candidates and budget `k / |V|` per voter. Each candidate costs one.
 A candidate outside the selected set is affordable exactly when its supporters' remaining
 budgets sum to at least one. Its price is the least nonnegative `ρ` for which their capped

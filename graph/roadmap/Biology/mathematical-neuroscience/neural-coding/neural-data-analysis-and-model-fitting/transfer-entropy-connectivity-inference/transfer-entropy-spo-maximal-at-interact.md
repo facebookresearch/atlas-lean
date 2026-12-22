@@ -1,6 +1,6 @@
 # Transfer Entropy SPO maximal at interaction Delay
 
-For jointly stationary processes with sufficient delay states and a single positive
+For measurable processes with finite delay dimensions `dx, dy : ℕ` (possibly `0`) and a single positive
 interaction delay `δ`, self-prediction-optimal transfer entropy is largest at `δ` among positive
 integer source lags. Thus `δ` is a maximizer, and a unique maximizer recovers `δ`.
 
@@ -22,3 +22,5 @@ the corresponding conditional independence instead of the causal graph.
 ## Sources
 
 - M. Wibral et al., "Measuring information-transfer delays", PLoS ONE 8(2) (2013), e55809, Theorem 1 and Methods, Eqs. (6)–(12), https://doi.org/10.1371/journal.pone.0055809; T. Schreiber, "Measuring information transfer", Physical Review Letters 85 (2000), 461–464, https://doi.org/10.1103/PhysRevLett.85.461.
+
+The theorem proved here derives the delay maximality directly from the single-delay conditional independence hypothesis and `δ > 0`, without requiring `dx > 0`, `dy > 0`, joint stationarity, or own-future state sufficiency.
