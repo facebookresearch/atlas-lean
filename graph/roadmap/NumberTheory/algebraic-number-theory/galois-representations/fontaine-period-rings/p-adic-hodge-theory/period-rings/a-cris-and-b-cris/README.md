@@ -1,6 +1,6 @@
 # A_cris, B_cris and Fontaine's logarithm
 
-The ring $A_{\mathrm{cris}}$ and its embedding in $B_{\mathrm{dR}}^+$, the ring $B_{\mathrm{cris}}$ with its Frobenius, the injectivity of $K \otimes_{K_0} B_{\mathrm{cris}} \to B_{\mathrm{dR}}$, Fontaine's logarithm and the transcendence of $u$, and the exact sequences for $\operatorname{Fil}^r B_{\mathrm{cris}}$, following Fontaine–Ouyang, §§7.1–7.2. The pages on [Fontaine's crystalline period ring](../../../fontaine-s-crystalline-period-ring/README.md) construct $A_{\mathrm{cris}}$ for $C = \mathbb{C}_p$.
+The ring $A_{\mathrm{cris}}$ and its embedding in $B_{\mathrm{dR}}^+$, the ring $B_{\mathrm{cris}}$ with its Frobenius, the injectivity of $K \otimes_{K_0} B_{\mathrm{cris}} \to B_{\mathrm{dR}}$, Fontaine's logarithm and the transcendence of $u$ following Fontaine–Ouyang, §§7.1–7.2, and the filtered Frobenius exact sequences of Fontaine, Exposé II, Theorem 5.3.7(ii)–(iii). The pages on [Fontaine's crystalline period ring](../../../fontaine-s-crystalline-period-ring/README.md) construct $A_{\mathrm{cris}}$ for $C = \mathbb{C}_p$.
 
 - [The ring A_cris and its embedding in B_dR^+](a-cris.md)
 - [The element t lies in A_cris, and the ring B_cris](t-in-a-cris.md)
@@ -14,5 +14,8 @@ The ring $A_{\mathrm{cris}}$ and its embedding in $B_{\mathrm{dR}}^+$, the ring 
 - [Transcendence of u over the fraction field of B_cris](transcendence-of-u.md)
 - [The ideals I^[r] of A_cris](ideals-i-r-of-a-cris.md)
 - [The exact sequence for p^{-r}φ − 1 on A_cris](frobenius-twisted-sequence-for-a-cris.md)
-- [The exact sequences 0 → Q_p(r) → Fil^r B_cris → B_cris → 0](exact-sequences-for-fil-r-b-cris.md)
+- [Induced filtration on the crystalline period rings](induced-filtration-on-the-crystalline-period-rings.md)
+- [The filtered Frobenius exact sequence for the positive crystalline period ring](filtered-frobenius-sequence-for-b-cris-plus.md)
+- [Tate-twisted stages of the crystalline exact sequence](tate-twisted-stages-of-the-crystalline-exact-sequence.md)
+- [The filtered Frobenius exact sequence for the crystalline period ring](filtered-frobenius-sequence-for-b-cris.md)
 - [Frobenius maps the elements with all Frobenius iterates in Fil^0 into B_cris^+](frobenius-of-b-cris-zero.md)
