@@ -7,6 +7,8 @@ Basic theory of abelian varieties over a field: rigidity and commutativity, proj
 - [Theorem of the cube, theorem of the square and the seesaw principle](theorem-of-the-cube.md)
 - [Abelian varieties are projective](abelian-varieties-are-projective.md)
 - [Isogenies of abelian varieties over a field](isogenies-over-a-field/README.md)
+- [Quotient of a group variety by a closed normal subgroup scheme](quotient-of-a-group-variety-by-a-normal-subgroup-scheme.md)
+- [A group variety that is a quotient of an abelian variety](group-variety-quotient-of-an-abelian-variety.md)
 - [Quotient of an abelian variety by an abelian subvariety](quotient-by-an-abelian-subvariety.md)
 - [Line bundles rigidified along a section](line-bundles-rigidified-along-a-section.md)
 - [The split relative Picard sequence](split-relative-picard-sequence.md)
