@@ -35,8 +35,11 @@ and `PolyTimePower` to prove that `Cslib.Complexity.Karp.col3Dec` belongs to
 * Sampling `R` independent edges using `O(log n)` random bits and querying `8 * R` proof bits
   places `col3Dec` in `PCP(O(log n), O(1))` (`col3Dec_mem_pcp`).
 
-Source: I. Dinur, "The PCP theorem by gap amplification", Journal of the ACM 54 (2007),
-12:1-12:44.
+## References
+
+* [I. Dinur, *The PCP theorem by gap amplification* (Proposition 2.1; Theorem 4.1; Corollary 4.2 and
+  its proof)][dinur2005pcp]: one amplification round, its iteration from 3-colorability, and the
+  resulting verifier.
 -/
 
 @[expose] public section

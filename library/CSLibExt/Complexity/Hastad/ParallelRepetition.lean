@@ -29,7 +29,6 @@ value at most `v ∈ [0, 1]` multiplies the collision value of any game it is pa
 * [I. Dinur and D. Steurer, *Analytical approach to parallel repetition* (Theorem 1.1, Corollary
   1.2)][dinur2014analytical]: for projection games,
   `val(G^k) ≤ (2 √v / (1 + v))^(k/2)` when `val(G) ≤ v`.
-* [R. Raz, *A parallel repetition theorem*][raz1998parallel].
 -/
 
 @[expose] public section

@@ -67,6 +67,14 @@ for the projected test; the field parameter permits both rational and real value
 def coefficient (K : Type*) [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     (f : (I → Bool) → Bool) (S : Finset I) : K := 𝔼 x, sign K (f x) * chi K S x
 
+/-- **The coefficient as an average of signs.** $\hat f(S)$ is the uniform average over inputs
+$x$ of $\pm 1$, the sign of $f(x)$, times the product over $i \in S$ of the signs of $x_i$, where
+true counts as $1$ and false as $-1$. -/
+theorem coefficient_eq_expect_ite (f : (I → Bool) → Bool) (S : Finset I) :
+    coefficient K f S =
+      𝔼 x, (if f x then (1 : K) else -1) * ∏ i ∈ S, (if x i then (1 : K) else -1) := by
+  simp only [coefficient, chi, sign]
+
 /-- **Check three sign replies.**
 Read $f(u),g(y),f(v)$ and accept if the first two signs multiply to the third. The distribution
 of the third query $v$ is specified by the noise kernel, not by this predicate.

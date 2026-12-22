@@ -13,8 +13,8 @@ Source:
 S. Arora, C. Lund, R. Motwani, M. Sudan, and M. Szegedy, "Proof verification and the hardness
 of approximation problems", Journal of the ACM 45 (1998), 501-555 (FOCS 1992); S. Arora and S.
 Safra, "Probabilistic checking of proofs: a new characterization of NP", Journal of the ACM 45
-(1998), 70-122; I. Dinur, "The PCP theorem by gap amplification", Journal of the ACM 54 (2007),
-12:1-12:44.
+(1998), 70-122. The proof of NP ⊆ PCP follows I. Dinur, The PCP theorem by gap amplification,
+ECCC TR05-046, Revision 1 (2005), Theorem 4.1 and Corollary 4.2.
 -/
 module
 
@@ -55,7 +55,8 @@ The proof follows Dinur's combinatorial gap-amplification framework (JACM 2007):
 
 ## References
 
-* [I. Dinur, *The PCP theorem by gap amplification*][dinur2007pcp]: the proof followed here.
+* [I. Dinur, *The PCP theorem by gap amplification* (Theorem 4.1, Corollary 4.2)][dinur2005pcp]: the
+  proof of NP ⊆ PCP followed here; the inclusion PCP ⊆ NP is not taken from it.
 -/
 
 /-- **The PCP theorem: NP = PCP(O(log n), O(1)).** A decision problem belongs to NP if and only

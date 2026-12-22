@@ -53,8 +53,11 @@ prove the separate `dinur_graph_powering` statement in `WantedExt`.
 * `powerCSP_complete`: completeness of graph powering.
 * `powerCSP_sound`: walk-check graph powering gap amplification bound.
 
-Source: I. Dinur, "The PCP theorem by gap amplification", Journal of the ACM 54 (2007),
-12:1-12:44.
+## References
+
+* [I. Dinur, *The PCP theorem by gap amplification* (Lemmas 3.1–3.3; Proposition 2.4; Lemma 3.5 and
+  its proof in §5)][dinur2005pcp]: preprocessing, and gap amplification by graph powering, proved
+  here for a walk-check variant.
 -/
 
 @[expose] public section

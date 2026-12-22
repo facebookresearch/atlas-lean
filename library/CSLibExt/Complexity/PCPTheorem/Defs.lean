@@ -25,8 +25,11 @@ preprocessing, graph powering, alphabet reduction, and polynomial-time verificat
   `Fin B → Fin 16`, serving as the exact interface between graph powering and Hadamard alphabet
   reduction.
 
-Source: I. Dinur, "The PCP theorem by gap amplification", Journal of the ACM 54 (2007),
-12:1-12:44.
+## References
+
+* [I. Dinur, *The PCP theorem by gap amplification* (Definition 2.1; Lemma 2.2;
+  §3.2)][dinur2005pcp]: constraint graphs and their unsat value, an explicit constant-degree
+  expander family, and the powered graph.
 -/
 
 @[expose] public section

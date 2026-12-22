@@ -31,7 +31,8 @@ The reduction composes four maps.
 
 * [J. Håstad, *Some optimal inapproximability results* (Theorem 5.4, Theorem
   6.1)][hastad2001optimal]: the long-code test and the gadget reduction.
-* [I. Dinur, *The PCP theorem by gap amplification*][dinur2007pcp].
+* [I. Dinur, *The PCP theorem by gap amplification* (Proposition 2.1; Corollary 4.2 and its
+  proof)][dinur2005pcp]: the gap two-variable constraint problem the pipeline starts from.
 -/
 
 @[expose] public section

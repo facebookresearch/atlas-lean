@@ -35,8 +35,9 @@ order drawn proportionally to positive weights hits a subset `D` of `C` first wi
   4.3)][dinur2014analytical]: the threshold-rounding step.
 * [I. Dinur and D. Steurer, *Analytical approach to parallel repetition* (§4.1.3, Lemma
   4.4)][dinur2014analytical]: correlated sampling.
-* [T. Holenstein, *Parallel repetition: simplification and the no-signaling
-  case*][holenstein2009parallel].
+* [T. Holenstein, *Parallel repetition: simplifications and the no-signaling case* (§5, the proof
+  of Lemma 5.2, pp. 152–153)][holenstein2009parallel]: the first accepted sample falls in a
+  subregion with probability equal to its share of the weight.
 -/
 
 @[expose] public section

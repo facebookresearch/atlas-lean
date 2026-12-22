@@ -10,10 +10,6 @@ module
 public import MathlibExt.Analysis.Fourier.ProjectedThreeQuery
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
--- `ProjectedThreeQuery` defines `coefficient` through a sign and a Walsh character that it keeps
--- private. Only `coefficient_eq_expect` below reads them; every other result uses the public
--- `bitSign` and `walsh` of this file.
-import all MathlibExt.Analysis.Fourier.ProjectedThreeQuery
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -39,9 +35,8 @@ For a sign table `f` on `I → Bool`, with Walsh coefficients `f̂(S)` as in
 Together with the bias formula `BooleanAnalysis.ProjectedTest.folded_bound`, this turns a test
 that accepts with probability `1/2 + δ` into labelings that agree with probability `≥ 16ρδ²`.
 
-The definition of `coefficient` uses a sign and a Walsh character that its file keeps private, so
-this file imports it with `import all`; the single lemma `coefficient_eq_expect` restates the
-coefficient through the public `bitSign` and `walsh`, and everything else is proved from it.
+The single lemma `coefficient_eq_expect` restates the coefficient through the public `bitSign`
+and `walsh` of this file, from `coefficient_eq_expect_ite`; everything else is proved from it.
 
 ## References
 
@@ -71,7 +66,7 @@ omit [Fintype J] [DecidableEq J] in
 the only statement of the file that unfolds `coefficient`. -/
 theorem coefficient_eq_expect (f : (I → Bool) → Bool) (S : Finset I) :
     coefficient K f S = 𝔼 x, bitSign K (f x) * walsh K S x := by
-  unfold coefficient chi sign
+  rw [coefficient_eq_expect_ite]
   rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in

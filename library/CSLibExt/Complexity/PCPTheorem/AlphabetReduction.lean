@@ -21,8 +21,9 @@ import Mathlib.Tactic.Ring
 # Hadamard alphabet reduction for Dinur's proof of the PCP theorem
 
 Given a powered CSP instance `P : PoweredCSP B t` over local views `Fin B → Fin 16`, this module
-constructs a concrete binary CSP `alphabetReduce B t P : RawCSP16` over `Fin 16` via Dinur's
-constant-size Hadamard assignment tester (PCPP) and binary incidence compilation:
+constructs a concrete binary CSP `alphabetReduce B t P : RawCSP16` over `Fin 16` via a
+constant-size Hadamard assignment tester (PCPP), composed as in Dinur's alphabet reduction, and
+binary incidence compilation:
 
 * Each endpoint label `Fin B → Fin 16` is encoded as a `4 * B`-bit vector and represented by a
   shared Hadamard table of `2 ^ (4 * B)` binary variables (stored in bit 0 of a `Fin 16` symbol).
@@ -42,8 +43,12 @@ constant-size Hadamard assignment tester (PCPP) and binary incidence compilation
 * `alphabetReduce_sound`: unsatisfiability fraction is preserved up to the universal constant
   `alphabetReduceSoundLoss = 1 / 1024`, independent of `B`, `t`, and `P`.
 
-Source: I. Dinur, "The PCP theorem by gap amplification", Journal of the ACM 54 (2007),
-12:1-12:44.
+## References
+
+* [I. Dinur, *The PCP theorem by gap amplification* (§3.3, Lemma 3.6; §6, step 2 of the
+  construction, Lemma 6.2)][dinur2005pcp]: composing a constraint graph with an assignment tester,
+  and compiling each test into binary constraints through one auxiliary vertex. Dinur's own tester
+  is built differently; the Hadamard tester here is not taken from that paper.
 -/
 
 @[expose] public section

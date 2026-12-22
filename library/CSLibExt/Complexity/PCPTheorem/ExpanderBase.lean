@@ -41,9 +41,12 @@ abelian Cayley base graph `H` on `(Fin 8 → ZMod 37)` into `RotationMap.zigzagF
 
 ## References
 
-* O. Reingold, S. Vadhan, and A. Wigderson, *Entropy waves, the zig-zag graph product, and new
-  constant-degree expanders*, Ann. of Math. 155 (2002), 157-187.
-* I. Dinur, *The PCP theorem by gap amplification*, Journal of the ACM 54 (2007), 12:1-12:44.
+* [O. Reingold, S. Vadhan and A. Wigderson, *Entropy waves, the zig-zag graph product, and new
+  constant-degree expanders* (§1.2, Fact 1.2, Theorems 1.3–1.4; §3.1, Theorem 3.2; §5.2, Proposition
+  5.3)][reingold2002entropy]: the base Cayley graph, the zig-zag eigenvalue bound and the recursive
+  family.
+* [I. Dinur, *The PCP theorem by gap amplification* (Lemma 2.2)][dinur2005pcp]: the need for an
+  explicit expander family.
 -/
 
 @[expose] public section
