@@ -17,10 +17,11 @@ $$
 
 - [Coefficients of the binomial product](../../../Algebra/polynomials/binomial-convolutions-of-rational-power-series/coeff-binomial-product.md)
 - [Pascal's rule for binomial coefficients](../../../NumberTheory/linear-recurrences/fibonacci-lucas-numbers/binomial-sums-of-fibonacci-and-lucas-numbers/choose-succ-int.md)
+- [Coefficients of a Hurwitz product with a shifted factor](coefficients-of-a-hurwitz-product-with-a-shifted-factor.md)
 
 ## Expansion
 
-The coefficient proof must collect the two shifted finite sums in the Leibniz identity for the shift specified by Zheng, §2, p. 3. Ordinary derivations and the product rule are described by Ng, §2, p. 3.
+The [shifted-factor coefficient formula](coefficients-of-a-hurwitz-product-with-a-shifted-factor.md) gives the coefficients of the two terms on the right of the Leibniz identity, using commutativity for the term with the shift on the first factor. The proof still needs to reindex those sums, combine the interior terms by Pascal's rule, and match the two endpoint terms with the degree-$n+1$ coefficient of $a\star b$. The $k$-linearity of the shift must also be checked coefficientwise.
 
 ## Sources
 

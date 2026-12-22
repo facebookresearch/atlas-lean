@@ -20,4 +20,4 @@ The quotient rule and the Lotka–Volterra equations give $\dot p_i = f_i p_i - 
 
 ## Sources
 
-- J. C. Baez, "The fundamental theorem of natural selection", Entropy 23 (2021) 1436, <https://doi.org/10.3390/e23111436>, PMCID PMC8624378. Section 1 (differentiable fitness for the total rate of change), Section 2, Equations (1)–(8) and Theorem 1.
+- J. C. Baez, "The fundamental theorem of natural selection", Entropy 23 (2021) 1436, <https://doi.org/10.3390/e23111436>, PMCID PMC8624378 (not read; unverified). Section 1 (differentiable fitness for the total rate of change), Section 2, Equations (1)–(8) and Theorem 1.

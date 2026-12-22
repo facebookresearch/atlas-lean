@@ -41,8 +41,8 @@ nontrivial (true for infinitely many graphs and false for infinitely many graphs
 INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |V|`. QUESTION: is there a subset
 `V' ⊆ V` with `|V'| ≥ K` such that the subgraph of `G` induced by `V'` has property `Π`?
 The problem is NP-hard for every such `Π`, and NP-complete when `Π` can be tested in
-polynomial time; the theorem states the NP-complete case. `Π` is written `Φ` in Lean, where
-`Π` is reserved syntax.
+polynomial time; the reduction below concerns the NP-complete case. `Π` is written `Φ` in Lean,
+where `Π` is reserved syntax.
 
 A graph property is a predicate on the graphs `SimpleGraph (Fin m)`, one for each vertex count
 `m`. For an injective map `f : Fin m ↪ Fin n`, `G.comap f` is the subgraph of `G` induced by the
@@ -58,22 +58,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes, for every hereditary, nontrivial `Φ` with `propertyDec Φ ∈ P`:
-membership of `inducedSubgraphWithPropertyPiDec Φ` in `Cslib.Complexity.NP`, and a polynomial-time
-many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `inducedSubgraphWithPropertyPiDec Φ` from
-SAT (`Cslib.CookLevin.satDec`), which is already proved NP-complete.
+The definitions are in `CSLibExt.Complexity.NPComplete.InducedSubgraphWithPropertyPiDefs`.
+For every hereditary, nontrivial `Φ` with `propertyDec Φ ∈ P`,
+`CSLibExt.Complexity.NPComplete.InducedSubgraphWithPropertyPiMemNP` proves membership in NP.
+This module states the remaining polynomial-time many-one reduction from SAT
+(`Cslib.CookLevin.satDec`) to `inducedSubgraphWithPropertyPiDec Φ`.
 `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
 NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
-
-/-- **INDUCED SUBGRAPH WITH PROPERTY Π belongs to NP for every hereditary, nontrivial property `Π`
-that can be tested in polynomial time.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted inducedSubgraphWithPropertyPi_mem_NP (Φ : GraphProperty)
-    (hHer : IsHereditary Φ) (hNontriv : IsNontrivial Φ)
-    (hPoly : propertyDec Φ ∈ MetaMathlibExt.ComplexityTheory.P) :
-    inducedSubgraphWithPropertyPiDec Φ ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to INDUCED SUBGRAPH WITH PROPERTY Π for every hereditary, nontrivial property
 `Π` that can be tested in polynomial time.** The reduction is polynomial-time and preserves the

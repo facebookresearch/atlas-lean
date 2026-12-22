@@ -129,10 +129,6 @@ lemma connCluster_evenContour_and_recovery {K : Finset (Site 2)}
 lemma origin_eq_zerozero : (origin 2) = (![0, 0] : Site 2) := by
   funext i; fin_cases i <;> rfl
 
-lemma origin_mem_singleton_coe :
-    (![0, 0] : Site 2) ∈ (↑({origin 2} : Finset (Site 2)) : Set (Site 2)) := by
-  rw [Finset.mem_coe, Finset.mem_singleton, ← origin_eq_zerozero]
-
 lemma one_zero_notMem_singleton_coe :
     (![1, 0] : Site 2) ∉ (↑({origin 2} : Finset (Site 2)) : Set (Site 2)) := by
   rw [Finset.mem_coe, Finset.mem_singleton]
@@ -154,7 +150,8 @@ lemma singleton_origin_dualFace_incident_even :
     rw [sharedPrimalEdge_bottom]
     unfold faceCorner00 faceCorner10
     rw [bdEdge_mk]
-    refine ⟨fun _ => ?_, fun _ => origin_mem_singleton_coe⟩
+    refine ⟨fun _ => ?_,
+      fun _ => by rw [Finset.mem_coe, Finset.mem_singleton, ← origin_eq_zerozero]⟩
     change (![(0 : ℤ) + 1, 0] : Site 2) ∉ _
     rw [show ((0 : ℤ) + 1) = 1 by ring]
     exact one_zero_notMem_singleton_coe

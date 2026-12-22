@@ -43,13 +43,21 @@ arbitrary representative of conditional expectation.
 The hypothesis `_hd` records the page's positive dimension; the formula also makes sense in
 dimension zero, where the vector space consists of a single point.
 
-Source: M. Raphan and E. P. Simoncelli, *Least squares estimation without priors or supervision*,
-Neural Computation 23(2) (2011), 374–420, §2.1, Eq. (2.4) for the scalar formula, and §6.1.2,
-Eq. (6.6) and Table 1 for the vector formula with general Gaussian covariance, reporting the
-classical Miyasawa identity. <https://doi.org/10.1162/NECO_a_00076>.
-The source does not prove the full statement here for arbitrary Borel priors, including those
-without a density, with an everywhere smooth positive marginal, pointwise integrability and
-the explicit almost-everywhere identification with conditional expectation. -/
+Sources:
+- [M. Raphan and E. P. Simoncelli, *Least Squares Estimation Without Priors or Supervision*
+  (§2, (2.1)–(2.4); Table 1, p. 392; §6.1.2, (6.6))][raphan2011least] derive the scalar
+  and vector Gaussian score formulas. They do not prove the full statement here for arbitrary
+  Borel priors with smooth positive marginal, pointwise integrability and an explicit
+  almost-everywhere identification with conditional expectation.
+- [A. Dytso, H. V. Poor and S. Shamai (Shitz), *Conditional Mean Estimation in Gaussian Noise:
+  A Meta Derivative Identity With Applications* (§I, (1)–(3); §II, (16) and the discussion
+  following it)][dytso2023conditional] state the identity for arbitrary input laws and discuss
+  positivity of the density and finiteness of the posterior first moment.
+- For unit covariance, [L. D. Brown, *Admissible Estimators, Recurrent Diffusions, and Insoluble
+  Boundary Value Problems* (§2)][brown1971admissible] (not read; unverified).
+- For the scalar normal case, [B. Efron, *Tweedie's Formula and Selection Bias* (author's
+  manuscript, §2, (2.8), p. 4)][efron2011tweedieManuscript]; [journal edition
+  (§2)][efron2011tweedie] (not read; unverified). -/
 public theorem_wanted multivariateTweedie (_hd : 0 < d) (σ : ℝ) (hσ : 0 < σ)
     (q₀ : Measure V) [IsProbabilityMeasure q₀] (hfirst : Integrable (fun x : V => x) q₀) :
     let likelihood (C : Cov) (x y : V) : ℝ := multivariateGaussianPDFReal x (σ ^ 2 • C) y

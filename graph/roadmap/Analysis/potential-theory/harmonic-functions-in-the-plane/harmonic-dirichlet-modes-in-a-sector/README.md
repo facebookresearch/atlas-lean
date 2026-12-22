@@ -6,3 +6,5 @@ These pages cover angular sine modes and radial powers for the Dirichlet problem
 - [Separated harmonic expansion on a sector](separated-harmonic-expansion-on-a-sector.md)
 - [Matching two circular arcs of a half-annulus](matching-two-circular-arcs-of-a-half-annulus.md)
 - [Harmonic response to a ramp on the outer semicircle](harmonic-response-to-a-ramp-on-the-outer-semicircle.md)
+- [Radial Euler basis for a sector mode](radial-euler-basis-for-a-sector-mode.md)
+- [Bounded-end selection for a sector mode](bounded-end-selection-for-a-sector-mode.md)

@@ -105,6 +105,20 @@ example : Succeeds [] (roundWithDraws [] zeroDraws Fin.elim0) := by simp [Succee
 
 example : ¬Succeeds [[]] (roundWithDraws [[]] zeroDraws Fin.elim0) := by simp [Succeeds]
 
+-- Under the swapped order the first guess is now on variable 1, and the round fails.
+#guard let (v, ok) := lazyRoundWithDraws orderSensitive zeroDraws (fun _ => false)
+  [v 0, v 1, ok] == [true, true, true]
+#guard let (v, ok) := lazyRoundWithDraws orderSensitive swapDraws (fun _ => false)
+  [v 0, v 1, ok] == [true, false, false]
+#guard let (v, ok) := lazyRoundWithDraws conflict zeroDraws (fun _ => false)
+  v 0 && !ok
+#guard (lazyRoundWithDraws [] zeroDraws Fin.elim0).2
+#guard !(lazyRoundWithDraws [[]] zeroDraws Fin.elim0).2
+
+example (formula : CNF) : (lazyRound formula).map Prod.fst = roundDistribution formula := by
+  rw [lazyRound_eq_map, PMF.map_comp]
+  exact PMF.map_id _
+
 example : roundDistribution [] = PMF.pure (fun _ => false) := by
   rw [roundDistribution_eq_uniform]
   change (Cslib.Probability.PMF.uniformOfFintype (Equiv.Perm (Fin 0))).bind

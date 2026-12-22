@@ -36,12 +36,15 @@ open CategoryTheory CategoryTheory.Limits
 namespace CategoryTheory.SmallObject.CoherentRetracts
 
 variable {C : Type u} [Category.{v} C] {J : Type w}
-  [LinearOrder J] [OrderBot J] [SuccOrder J]
+  [PartialOrder J] [OrderBot J] [SuccOrder J]
   (P : MorphismProperty C) (F : J ⥤ C)
 
-/-- A complete original-index prefix state, including both natural maps,
-literal original source diagram, actual bottom, cellular successor maps
-and the real preceding colimit condition at every original limit. -/
+/-- Let `J` be a partially ordered index type with a bottom element and a successor
+order (it need not be linear), `F : J ⥤ C` a diagram, `P` a morphism property of `C`
+and `j : J`. A complete original-index prefix state on the closed prefix `Set.Iic j`,
+including both natural maps, literal original source diagram, actual bottom,
+cellular successor maps and the real preceding colimit condition at every original
+limit. -/
 structure PrefixSplit (j : J) where
   /-- The complete splitting diagram on the original closed prefix. -/
   D : Set.Iic j ⥤ SplitObject C
@@ -68,7 +71,12 @@ theorem ext {j : J} {S T : PrefixSplit P F j} (hD : S.D = T.D) : S = T := by
   cases hD
   rfl
 
-/-- Restriction retains the entire original smaller prefix and both maps. -/
+/-- Let `J` be a partially ordered index type with a bottom element and a successor
+order, and let `j ≤ k` in `J`. Restricting a prefix state at `k` to the closed prefix
+`Set.Iic j` retains the entire original smaller prefix and both maps. Restriction is
+only along comparable indices; constructing a compatible family of states needs the
+stronger assumptions of `coherentPrefixSection` (among them a well-founded linear
+index order). -/
 def restrict {j k : J} (S : PrefixSplit P F k) (h : j ≤ k) : PrefixSplit P F j where
   D := SmallObject.restrictionLE S.D h
   source_eq := by
@@ -79,18 +87,25 @@ def restrict {j k : J} (S : PrefixSplit P F k) (h : j ≤ k) : PrefixSplit P F j
   map_mem i hi := S.map_mem i (lt_of_lt_of_le hi h)
   continuous i hi hij := S.continuous i hi (hij.trans h)
 
-/-- Restricting at the same stage retains the exact full state. -/
+/-- Let `J` be a partially ordered index type with a bottom element and a successor
+order, and let `j : J`. Restricting a prefix state at `j` along `j ≤ j` retains the
+exact full state. -/
 theorem restrict_id {j : J} (S : PrefixSplit P F j) : S.restrict le_rfl = S := by
   apply ext
   rfl
 
-/-- Restrictions retain exact original composition, not merely an isomorphism. -/
+/-- Let `J` be a partially ordered index type with a bottom element and a successor
+order, and let `i ≤ j ≤ k` in `J`. Restricting a prefix state from `k` to `j` and then
+to `i` equals restricting it directly from `k` to `i`: restrictions retain exact
+original composition, not merely an isomorphism. -/
 theorem restrict_comp {i j k : J} (S : PrefixSplit P F k) (hij : i ≤ j) (hjk : j ≤ k) :
     (S.restrict hjk).restrict hij = S.restrict (hij.trans hjk) := by
   apply ext
   rfl
 
-/-- The genuine bottom prefix is the original diagram's identity splitting. -/
+/-- Let `J` be a partially ordered index type with a bottom element `⊥` and a successor
+order. The genuine bottom prefix state at `⊥` is the original diagram's identity
+splitting. -/
 def seed : PrefixSplit P F (⊥ : J) where
   D := (Set.initialSegIic (⊥ : J)).monotone.functor ⋙ F ⋙ SplitObject.identityFunctor
   source_eq := rfl
@@ -102,8 +117,12 @@ def seed : PrefixSplit P F (⊥ : J) where
 
 end PrefixSplit
 
-/-- The projective system consists of complete original prefix data.
-Its successor and limit sections will be constructed, rather than assumed. -/
+/-- Let `J` be a partially ordered index type with a bottom element and a successor
+order (it need not be linear). The projective system `Jᵒᵖ ⥤ Type` sends `j` to the
+complete original prefix states at `j` and `j ≤ k` to restriction. Its successor and
+limit sections are constructed later, under the stronger assumptions of
+`coherentPrefixSection` (among them a well-founded linear
+index order), rather than assumed. -/
 def prefixSplitFunctor : Jᵒᵖ ⥤ Type (max w u v) where
   obj j := PrefixSplit P F j.unop
   map f := ↾fun S ↦ S.restrict (leOfHom f.unop)

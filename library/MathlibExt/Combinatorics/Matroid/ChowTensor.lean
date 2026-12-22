@@ -258,13 +258,6 @@ theorem chowGen_cons_inr (N : ChowFactor α) (L : List (ChowFactor α)) (g : Cho
       (1 ⊗ₜ[ℝ] chowGen L g : ChowRing N.matroid ⊗[ℝ] (chowList L).carrier) :=
   rfl
 
-/-- A sum over the generators of `chowList (N :: L)` splits into a sum over the flats of `N` and
-a sum over the generators of `chowList L`. -/
-theorem sum_chowGen_cons {β : Type*} [AddCommMonoid β] (N : ChowFactor α)
-    (L : List (ChowFactor α)) (f : ChowGen (N :: L) → β) :
-    ∑ g, f g = ∑ F : ProperFlat N.matroid, f (Sum.inl F) + ∑ g : ChowGen L, f (Sum.inr g) :=
-  Fintype.sum_sum_type (α₁ := ProperFlat N.matroid) (α₂ := ChowGen L) f
-
 /-- The generators of `chowList L` have degree one. -/
 theorem chowGen_mem_grading_one : ∀ (L : List (ChowFactor α)) (g : ChowGen L),
     chowGen L g ∈ (chowList L).grading 1
@@ -292,10 +285,11 @@ theorem IsAmple.exists_pos {L : List (ChowFactor α)} {ℓ : (chowList L).carrie
     · rintro (F | g)
       · exact hpos F.1 F.2.1.subset_ground F.2.2.1 F.2.2.2
       · exact hcL g
-    · rw [sum_chowGen_cons]
-      simp only [Sum.elim_inl, Sum.elim_inr, chowGen_cons_inl, chowGen_cons_inr]
-      rw [← heq, ellClass_eq_sum, TensorProduct.sum_tmul, TensorProduct.tmul_sum]
+    · rw [← heq, ellClass_eq_sum, TensorProduct.sum_tmul, TensorProduct.tmul_sum]
       simp only [TensorProduct.smul_tmul', TensorProduct.tmul_smul]
+      exact (Fintype.sum_sum_type (α₁ := ProperFlat N.matroid) (α₂ := ChowGen L)
+        (fun g : ChowGen (N :: L) =>
+          Sum.elim (fun F => c' F.1) cL g • chowGen (N :: L) g)).symm
 
 /-- **Generation by the generators.** The degree $q + 1$ piece of `chowList L`, for a list `L`
 of factors and

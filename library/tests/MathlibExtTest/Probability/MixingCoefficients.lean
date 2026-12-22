@@ -42,7 +42,7 @@ example (A B : Set Bool) : |coin.real (A ∩ B) - coin.real A * coin.real B| ≤
   calc
     _ ≤ (1 / 2 : ℝ) / 2 :=
       alpha_mixing_le_half_phi_mixing coin (fun _ => id) (fun _ => measurable_id) (k := 1)
-        le_rfl _ (fun _ _ S T _ _ => coin_cond_bound S T) (p := 1) le_rfl
+        _ (fun _ _ S T _ _ => coin_cond_bound S T) (p := 1) le_rfl
         (observed 1 (by decide) A) (observed 2 (by decide) B)
     _ = 1 / 4 := by norm_num
 

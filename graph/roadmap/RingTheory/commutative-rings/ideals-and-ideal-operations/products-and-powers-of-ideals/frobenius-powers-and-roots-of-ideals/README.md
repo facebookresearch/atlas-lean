@@ -4,6 +4,7 @@ Fix a prime power $q$ in a regular $F$-finite ring of characteristic $p$, with $
 
 ## Bracket powers and existence of roots
 
+- [Iterated Frobenius map](iterated-frobenius.md)
 - [Frobenius power of an ideal](bracket-power.md)
 - [Generators and iteration of Frobenius powers](generators-and-iteration.md)
 - [Frobenius powers commute with arbitrary intersections](intersections.md)
@@ -13,6 +14,7 @@ Fix a prime power $q$ in a regular $F$-finite ring of characteristic $p$, with $
 
 - [Frobenius roots preserve inclusion and sums](inclusion-and-sums.md)
 - [A product bound for Frobenius roots](products.md)
+- [Comparison between a bracket power and its Frobenius root](bracket-root-comparison.md)
 - [Comparison with two successive Frobenius roots](successive-roots.md)
 - [An ordinary ideal power inside a higher Frobenius-root bound](ordinary-powers.md)
 
@@ -27,7 +29,7 @@ Fix a prime power $q$ in a regular $F$-finite ring of characteristic $p$, with $
 
 ## Related results
 
-For the map on individual elements see [The Frobenius power endomorphism](https://github.com/facebookresearch/atlas-lean/blob/a3528b67432abc566e98f4edc85fb6cafedb788c/graph/roadmap/Algebra/rings-and-fields/frobenius-endomorphism-basics/power-endomorphism.md). Compare the different constructions [The symbolic power of a prime ideal](https://github.com/facebookresearch/atlas-lean/blob/6ad3f10ab014f0e1a3640e1126c5a621a31529c8/graph/roadmap/RingTheory/commutative-rings/products-and-powers-of-ideals/symbolic-powers-of-prime-ideals/symbolic-power.md), [Divided-power operations on an ideal](https://github.com/facebookresearch/atlas-lean/blob/e3afcd7e746ac0f99fc51e95d6dadd401c3b6bbb/graph/roadmap/RingTheory/commutative-rings/products-and-powers-of-ideals/divided-powers-on-ideals/operations-on-an-ideal.md) and [Ratliff–Rush closure of an ideal](https://github.com/facebookresearch/atlas-lean/blob/4b128f1d4e8bc1d11e222801d5533077a328f990/graph/roadmap/RingTheory/commutative-rings/products-and-powers-of-ideals/ratliff-rush-closure-and-ideal-powers/closure.md).
+For the map on individual elements see [The Frobenius power endomorphism](https://github.com/facebookresearch/atlas-lean/blob/a3528b67432abc566e98f4edc85fb6cafedb788c/graph/roadmap/Algebra/rings-and-fields/frobenius-endomorphism-basics/power-endomorphism.md). Compare the different constructions [The symbolic power of a prime ideal](https://github.com/facebookresearch/atlas-lean/blob/6ad3f10ab014f0e1a3640e1126c5a621a31529c8/graph/roadmap/RingTheory/commutative-rings/products-and-powers-of-ideals/symbolic-powers-of-prime-ideals/symbolic-power.md), [Divided-power operations on an ideal](https://github.com/facebookresearch/atlas-lean/blob/e3afcd7e746ac0f99fc51e95d6dadd401c3b6bbb/graph/roadmap/RingTheory/commutative-rings/products-and-powers-of-ideals/divided-powers-on-ideals/operations-on-an-ideal.md) and [Ratliff–Rush closure as a union of colons](../ratliff-rush-closure-and-ideal-powers/colon-union.md).
 
 ## Sources
 

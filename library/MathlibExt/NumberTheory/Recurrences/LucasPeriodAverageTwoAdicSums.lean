@@ -226,9 +226,8 @@ private theorem nondivisibility_clauses (params : LucasSequenceParams) (he : Eve
 
 @[expose] public section
 
-set_option linter.unusedVariables false in
 /-- **Lucas sums not divisible by $2^k$ when $P \equiv 0$ and $-Q \equiv 1 \pmod 4$.** Let $P$
-and $Q \ne 0$ be integers forming a nondegenerate Lucas pair with $P \equiv 0 \pmod 4$ and
+and $Q \ne 0$ be integers with $P \equiv 0 \pmod 4$ and
 $-Q \equiv 1 \pmod 4$, and let $U$ be the Lucas sequence given by $U_0 = 0$, $U_1 = 1$ and
 $U_{k+2} = P U_{k+1} - Q U_k$. Let $S'(U)$ be the set of positive integers $n$ coprime to $Q$
 such that the period $\pi_U(n)$ of $U$ modulo $n$ divides $n$ and $n \mid U_1 + \dots + U_n$.
@@ -241,10 +240,10 @@ $b \equiv 1 \pmod 4$.
 
 Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
 Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.16
-(`integers-2024-A36-thm-2-16`). -/
+(`integers-2024-A36-thm-2-16`),
+stated there for nondegenerate Lucas pairs; the degenerate case is derived here. -/
 public theorem lucasU_sum_not_dvd_of_p_zero_mod_four (params : LucasSequenceParams)
-    (hnd : IsNondegenerateLucasPair params.p params.q) (hp : params.p ≡ 0 [ZMOD 4]) (hq : -params.q
-        ≡ 1 [ZMOD 4]) :
+    (hp : params.p ≡ 0 [ZMOD 4]) (hq : -params.q ≡ 1 [ZMOD 4]) :
     (∀ n k : ℕ, 1 ≤ k → 2 ^ k ∣ n → ¬ 2 ^ (k + 1) ∣ n →
       ¬ ((2 ^ k : ℕ) : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, lucasU params i) ∧
     (∀ n, 0 < n → Even n → ¬ ∃ x, n ∣ x ∧ x ∈ lucasAverageSet params) ∧
@@ -257,9 +256,8 @@ public theorem lucasU_sum_not_dvd_of_p_zero_mod_four (params : LucasSequencePara
     exact hq.of_dvd (by decide : (2 : ℤ) ∣ 4)
   exact nondivisibility_clauses params he ho (by simpa using hp.add hq)
 
-set_option linter.unusedVariables false in
 /-- **Lucas sums not divisible by $2^k$ when $P \equiv 2$ and $-Q \equiv -1 \pmod 4$.** Let $P$
-and $Q \ne 0$ be integers forming a nondegenerate Lucas pair with $P \equiv 2 \pmod 4$ and
+and $Q \ne 0$ be integers with $P \equiv 2 \pmod 4$ and
 $-Q \equiv -1 \pmod 4$, and let $U$ be the Lucas sequence given by $U_0 = 0$, $U_1 = 1$ and
 $U_{k+2} = P U_{k+1} - Q U_k$. Let $S'(U)$ be the set of positive integers $n$ coprime to $Q$
 such that the period $\pi_U(n)$ of $U$ modulo $n$ divides $n$ and $n \mid U_1 + \dots + U_n$.
@@ -272,10 +270,10 @@ $b \equiv -1 \pmod 4$.
 
 Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
 Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.18
-(`integers-2024-A36-thm-2-18`). -/
+(`integers-2024-A36-thm-2-18`),
+stated there for nondegenerate Lucas pairs; the degenerate case is derived here. -/
 public theorem lucasU_sum_not_dvd_of_p_two_mod_four (params : LucasSequenceParams)
-    (hnd : IsNondegenerateLucasPair params.p params.q) (hp : params.p ≡ 2 [ZMOD 4]) (hq : -params.q
-        ≡ -1 [ZMOD 4]) :
+    (hp : params.p ≡ 2 [ZMOD 4]) (hq : -params.q ≡ -1 [ZMOD 4]) :
     (∀ n k : ℕ, 1 ≤ k → 2 ^ k ∣ n → ¬ 2 ^ (k + 1) ∣ n →
       ¬ ((2 ^ k : ℕ) : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, lucasU params i) ∧
     (∀ n, 0 < n → Even n → ¬ ∃ x, n ∣ x ∧ x ∈ lucasAverageSet params) ∧

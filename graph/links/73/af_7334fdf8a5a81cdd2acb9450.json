@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-game-algorithms/separating-automata-for-parity-games.md"}], "id": "af_7334fdf8a5a81cdd2acb9450", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-game-algorithms/separating-automata-for-parity-games.md"}], "id": "af_7334fdf8a5a81cdd2acb9450", "object": [{"location": {"declaration": "Cslib.Automata.IsParitySeparator"}}]}

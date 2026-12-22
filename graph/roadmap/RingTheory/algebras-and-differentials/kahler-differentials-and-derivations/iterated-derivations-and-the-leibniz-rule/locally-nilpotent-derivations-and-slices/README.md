@@ -20,7 +20,11 @@ Local nilpotence means that repeated differentiation stops on each individual el
 - [Projection onto the constants using a slice](slice-projection.md)
 - [Expansion in a slice with coefficients in the kernel](slice-expansion.md)
 - [A slice gives a polynomial ring over the kernel](slice-theorem.md)
-- [The polynomial-ring description after inverting a local-slice derivative](localized-slice-theorem.md)
+
+## Inverting the derivative of a local slice
+
+- [Turning a local slice into a slice](rescaled-local-slice.md)
+- [The polynomial-ring description after inverting a local-slice derivative](polynomial-ring-at-a-local-slice.md)
 
 ## Related results
 

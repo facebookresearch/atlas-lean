@@ -65,11 +65,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **PARTIAL GRID GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted partialGridRecognition_mem_NP :
-    partialGridRecognitionDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to PARTIAL GRID GRAPH RECOGNITION.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 

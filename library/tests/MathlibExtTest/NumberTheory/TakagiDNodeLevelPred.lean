@@ -14,10 +14,10 @@ namespace MetaMathlibExt
 
 -- At level one, 5 has binary digit zero and its count increases from 0 to 1.
 example : (dcLevelDNodes 5 1 : ℤ) - dcLevelDNodes 4 1 = 1 :=
-  dcLevelDNodes_sub_pred 2 1 1 (by decide) (by decide) (by decide) (by decide)
+  dcLevelDNodes_sub_pred 2 1 1 (by decide) (by decide) (by decide)
 
 -- At the same level, 7 has binary digit one and its count decreases from 2 to 1.
 example : (dcLevelDNodes 7 1 : ℤ) - dcLevelDNodes 6 1 = -1 :=
-  dcLevelDNodes_sub_pred 2 3 1 (by decide) (by decide) (by decide) (by decide)
+  dcLevelDNodes_sub_pred 2 3 1 (by decide) (by decide) (by decide)
 
 end MetaMathlibExt

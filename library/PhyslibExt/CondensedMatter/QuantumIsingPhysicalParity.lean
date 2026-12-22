@@ -355,11 +355,11 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every configuration $\sigma$, define the original-spin physical projection $Q_q(\sigma)$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (27)–(33), pp. 10–11; §3, (62)–(64), p.
 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def physicalStateProjector (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) : Operator N :=
   parityProjector N odd * occupationProjector J h odd Finset.univ config

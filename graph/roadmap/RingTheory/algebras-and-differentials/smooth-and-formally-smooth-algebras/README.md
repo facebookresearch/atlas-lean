@@ -2,6 +2,8 @@
 
 Smoothness at a prime and along fibres, formally smooth field extensions and thickenings, power-series expansions along sections, separability elements, and smooth one-dimensional domains.
 
+- [A differential criterion for standard smoothness of a finitely presented algebra](a-differential-criterion-for-standard-smoothness/README.md)
+- [The conormal basis of a submersive presentation](the-conormal-basis-of-a-submersive-presentation/README.md)
 - [Formal smoothness across a square-zero quotient](formal-smoothness-across-a-square-zero-quotient/README.md)
 - [Formal smoothness of a finite product](formal-smoothness-of-a-finite-product/README.md)
 - [A residue-field criterion for formal smoothness](a-residue-field-criterion-for-formal-smoothness/README.md)

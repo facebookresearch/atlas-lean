@@ -26,7 +26,7 @@ private theorem two_terminates :
 private theorem integer_coordinates {p : ℝ × ℝ} (hp : p ∈ latticePoints) :
     ∃ x y : ℤ, p = ((x : ℝ), (y : ℝ)) := by
   have h := (convergentVec_parallelogram_latticePoints (a := 1) (n := 2) (i := -2)
-    (by decide) (by decide) two_terminates (by decide) (by decide)).2 p hp
+    (by decide) two_terminates (by decide) (by decide)).2 p hp
   obtain ⟨x, y, h⟩ := h
   obtain ⟨h₂, h₁, _, _⟩ := convergentVec_initial (2 : ℚ)
   norm_num at h
@@ -37,9 +37,9 @@ private theorem three_lattice_points :
   obtain ⟨h₂, h₁, h₀, _⟩ := convergentVec_initial (2 : ℚ)
   have h₀' : convergentVec 2 0 = (1, 2) := by norm_num at h₀ ⊢; exact h₀
   have hbase := (convergentVec_parallelogram_latticePoints (a := 1) (n := 2) (i := -2)
-    (by decide) (by decide) two_terminates (by decide) (by decide)).1
+    (by decide) two_terminates (by decide) (by decide)).1
   have hnext := (convergentVec_parallelogram_latticePoints (a := 1) (n := 2) (i := -1)
-    (by decide) (by decide) two_terminates (by decide) (by decide)).1
+    (by decide) two_terminates (by decide) (by decide)).1
   norm_num at hbase hnext
   rw [h₂, h₁] at hbase
   rw [h₁, h₀'] at hnext
@@ -151,7 +151,7 @@ example :
   have hm' : IsLeast {k | (GenContFract.of ((7 : ℚ) / (5 : ℕ))).TerminatedAt k} 2 := by
     simpa [g] using hm
   have hc := (convergentVec_triangle_latticePoints (a := 5) (n := 7) (i := 2)
-    (by decide) (by decide) hm' (by decide)).1
+    (by decide) hm' (by decide)).1
   have hb : g.partDens.get? 1 = some 2 := by decide +kernel
   have hq : partialQuotient (7 / 5) 2 = 2 := (convergentVec_recurrence (7 / 5) 0 hb).2
   norm_num at hc

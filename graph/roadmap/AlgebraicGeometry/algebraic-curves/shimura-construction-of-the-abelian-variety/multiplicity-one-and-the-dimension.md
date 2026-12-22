@@ -65,12 +65,11 @@ This node is still to be broken down. A good expansion states and links:
 
 - G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
   Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 527, proof of Theorem 1 (from "Now suppose that $(A', \nu', \theta')$ satisfies (i, ii)" to
-  "$\delta\nu'(D_{A'}) = \mu(\sum_{\sigma \in I} \mathbf{C} f_\sigma)$", including "It follows that $m = 1$, hence
-  $\dim(A') = [K : \mathbf{Q}]$" and the existence of the $f_\sigma$ "as stated in our theorem"); Theorem 1, p. 526 (the
+  "$\delta\nu'(D_{A'}) = \mu(\sum_{\sigma \in I} \mathbf{C} f_\sigma)$", including the existence of the $f_\sigma$); Theorem 1, p. 526 (the
   set $I$ and the $f_\sigma$).
 - W. Stein, *Modular Forms: A Computational Approach*, Graduate Studies in Mathematics 79, American Mathematical
   Society, 2007; read in the author's version,
-  <https://wstein.org/books/modform/stein-modform.pdf>: §3.6, p. 54 (the action (3.6.1) of $T_n$ on $q$-expansions,
+  §3.6, p. 54 (the action (3.6.1) of $T_n$ on $q$-expansions,
   stated for $M_2(\Gamma_0(N))$ and, in the note after it, for forms in $M_k(\Gamma_1(N))$ with a Dirichlet character, and
   Lemma 3.22, $a_1(T_n(f)) = a_n(f)$ for the operator (3.6.1)).
 - F. Diamond and J. Shurman, *A First Course in Modular Forms*, Springer, 2005: Proposition 5.3.1, as cited by Stein

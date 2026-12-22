@@ -483,11 +483,11 @@ or on the parity of $N$ is imposed.
 
 For every cyclic $k$, define the mode parity $M_{q,k}=I-2n_k$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §1, (16), p. 8; §2, (27)–(28), p. 10; (55)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def modeParity (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   1 - (2 : ℂ) • number J h odd k
 
@@ -744,11 +744,11 @@ or on the parity of $N$ is imposed.
 
 For every subset $s$, define the commuting product $M_{q,s}$, with empty product $I$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §1, (16), p. 8; §2, (27)–(28), p. 10; (55)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def modeParityProduct (J h : ℝ) (odd : Bool)
     (s : Finset (ZMod N)) : Operator N :=
   s.noncommProd (modeParity J h odd)
@@ -868,11 +868,11 @@ or on the parity of $N$ is imposed.
 
 For every cyclic $k$, define the scalar fixed-mode sign $s_{q,k}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §1, (16), p. 8; §2, (27)–(28), p. 10; (55)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def fixedModeSign (J h : ℝ) (odd : Bool) (k : ZMod N) : ℂ := by
   classical
   exact if partner odd k = k ∧ (bandVector J h odd k).re < 0 then -1 else 1
@@ -1080,11 +1080,11 @@ or on the parity of $N$ is imposed.
 
 Define the number of negative partner-fixed modes $m_q$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §1, (16), p. 8; §2, (27)–(28), p. 10; (55)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def negativeFixedCount (J h : ℝ) (odd : Bool) : ℕ := by
   classical
   exact (Finset.univ.filter fun k : ZMod N =>
@@ -1147,11 +1147,11 @@ or on the parity of $N$ is imposed.
 
 Define the canonical-vacuum sign $\delta_q=\prod_ks_{q,k}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §1, (16), p. 8; §2, (27)–(28), p. 10; (55)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def vacuumSign (J h : ℝ) (odd : Bool) : ℂ :=
   ∏ k : ZMod N, fixedModeSign J h odd k
 

@@ -20,6 +20,7 @@ For complete S-automata in general, whether some $\omega$-word has an infinite o
 
 - [Some automaton group has undecidable order problem](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/finite-state-automorphisms-of-rooted-trees/algorithmic-questions/automaton-group-undecidable-order-problem.md)
 - [Positive relations of automaton groups are undecidable](positive-relations-of-automaton-groups-undecidable.md)
+- [Finite orbits give ultimately periodic finite orbits](finite-orbits-give-periodic-finite-orbits.md)
 
 ## Expansion
 
