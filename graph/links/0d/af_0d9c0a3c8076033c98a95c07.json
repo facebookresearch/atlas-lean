@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/dgtwisted-pretriangulated/shift-mem-distinguished-triangles.md"}], "id": "af_0d9c0a3c8076033c98a95c07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGTwistedObject.shift_mem_distinguishedTriangles"}}]}

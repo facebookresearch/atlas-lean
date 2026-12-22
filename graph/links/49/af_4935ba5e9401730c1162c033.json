@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/gluing-objects-along-subobjects/types-relation.md"}], "id": "af_4935ba5e9401730c1162c033", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.GlueData.typesRelation"}}]}

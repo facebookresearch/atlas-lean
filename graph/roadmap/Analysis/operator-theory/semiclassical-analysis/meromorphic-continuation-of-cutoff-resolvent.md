@@ -14,12 +14,12 @@ The continuation follows from the explicit outgoing Hankel-kernel continuation o
 ## Depends on
 
 - [Atkinson's compact-parametrix characterization](../compact-and-fredholm/atkinson-compact-parametrix.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 
 ## Proof depends on
 
 - [Atkinson's compact-parametrix characterization](../compact-and-fredholm/atkinson-compact-parametrix.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Fundamental solution of the Laplacian in dimension three](../../potential-theory/fundamental-solutions-of-the-laplacian/exists-fundamental-solution-laplacian.md)
 
 ## Sources

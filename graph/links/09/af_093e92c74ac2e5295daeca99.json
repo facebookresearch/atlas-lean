@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/diophantine-recurrences/oeis-a113254/a-odd-is-square.md"}], "id": "af_093e92c74ac2e5295daeca99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA113254Wanted.a_odd_is_square"}}]}

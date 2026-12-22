@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/peierls-and-klein-inequalities/peierls-exp.md"}], "id": "af_246af42258269dd2721abbdb", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.PeierlsKlein.peierls_exp"}}]}

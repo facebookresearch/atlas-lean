@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/score-wald-and-likelihood-ratio-tests/two-sample-tstatistic-sub.md"}], "id": "af_621869969948e0b3cad9b6d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.PairedScores.twoSampleTStatistic_sub"}}]}

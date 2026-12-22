@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/finite-languages/of-finite.md"}], "id": "af_d5318fb8489efd06ec636497", "object": [{"location": {"declaration": "Cslib.Language.IsRegular.of_finite"}}]}

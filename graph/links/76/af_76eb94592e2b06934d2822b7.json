@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/nw-score-reverse.md"}], "id": "af_76eb94592e2b06934d2822b7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.nwScore_reverse"}}]}

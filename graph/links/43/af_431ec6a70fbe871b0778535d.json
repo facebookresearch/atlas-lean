@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/ech-cochains-of-ordered-affine-covers/cochain-pullback/unit-pullback.md"}], "id": "af_431ec6a70fbe871b0778535d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.OModulePresheaf.unitPullback"}}]}

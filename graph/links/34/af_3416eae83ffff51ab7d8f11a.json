@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/power-series/power-series-at-a-bounded-operator.md"}], "id": "af_3416eae83ffff51ab7d8f11a", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "FormalMultilinearSeries.summable_norm_apply", "relation": "stronger"}]}}}

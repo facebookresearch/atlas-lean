@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/assembly-graph-repeat-resolution/card-edge-finset-le-of-coloring.md"}], "id": "af_790dcb840372ca4d1ac2fe91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.card_edgeFinset_le_of_coloring"}}]}

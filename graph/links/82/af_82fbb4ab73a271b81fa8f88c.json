@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/convex-and-good-cover-neural-codes/realizes-iff.md"}], "id": "af_82fbb4ab73a271b81fa8f88c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.NeuralCode.realizes_iff"}}]}

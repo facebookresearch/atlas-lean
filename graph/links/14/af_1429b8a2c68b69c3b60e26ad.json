@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/balanced-relative-resolution-comparison/balanced-bar-comparison-homology-iso-hom.md"}], "id": "af_1429b8a2c68b69c3b60e26ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.balancedBarComparisonHomologyIso_hom"}}]}

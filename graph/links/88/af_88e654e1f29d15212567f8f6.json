@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/quasicategorical-models/homotopy-limit.md"}], "id": "af_88e654e1f29d15212567f8f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.QuasicategoricalModels.homotopyLimit"}}]}

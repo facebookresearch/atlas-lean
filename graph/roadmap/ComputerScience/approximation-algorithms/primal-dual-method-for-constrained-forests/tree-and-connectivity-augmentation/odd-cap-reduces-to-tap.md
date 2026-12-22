@@ -11,7 +11,7 @@ Suppose minimum cuts $S,S'$ cross, with corners $A=S \cap S'$, $B=S \setminus S'
 - [Weighted tree augmentation problem (WTAP)](weighted-tree-augmentation.md)
 - [Weighted connectivity augmentation problem (WCAP)](connectivity-augmentation.md)
 - [Minimum cut size](../../../randomized-algorithms/karger-s-algorithm/is-min-cut.md)
-- [Cactus representations of all minimum cuts](../../../../GraphTheory/paths-cycles-connectivity/cactus-representation-and-sparse-certificates/cactus-representation-of-minimum-cuts.md)
+- [Cactus representations of all minimum cuts](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/cactus-representation-and-sparse-certificates/cactus-representation-of-minimum-cuts.md)
 
 ## Proof depends on
 

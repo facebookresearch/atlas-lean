@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/triangular-inf-law-real-iio-cast.md"}], "id": "af_d8aca6dd521c8e0d495dbeaf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.triangularInfLaw_real_Iio_cast"}}]}

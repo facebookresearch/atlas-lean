@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/periodic-residue-counts/sum-range-mul-of-periodic.md"}], "id": "af_f257b4905be8941fdead7151", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.CupPairing.OrbitSum.sum_range_mul_of_periodic"}}]}

@@ -1,4 +1,16 @@
 # Dispersion of surface gravity waves
 
+A travelling wave reduces the surface conditions to two equations for its
+amplitudes. Closing the layer with vertical walls gives a different family of
+solutions: standing waves. Other pages explore how surface tension changes
+dispersion and how a moving pressure point produces a wake.
+
+- [Linearised water-wave problem over a flat bed](linearised-water-wave-problem.md)
+- [Travelling gravity waves in finite depth](travelling-gravity-wave.md)
 - [Dispersion relation from the linearized free-surface conditions](dispersion-from-surface-conditions.md)
 - [Surface gravity waves have positive squared frequency](dispersion-positive.md)
+- [Phase speed of gravity waves and the shallow-water limit](gravity-wave-phase-speed.md)
+- [Standing waves in a rectangular tank](rectangular-tank-sloshing.md)
+- [Capillary–gravity dispersion in finite depth](capillary-gravity-dispersion.md)
+- [Minimum phase speed of deep-water capillary–gravity waves](minimum-capillary-gravity-speed.md)
+- [Stationary phases in Kelvin's ship-wave pattern](kelvin-ship-wave-wedge.md)

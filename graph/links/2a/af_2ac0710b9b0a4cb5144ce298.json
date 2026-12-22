@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/probabilistic-principal-component-analysis/log-lik-le-sample-mean.md"}], "id": "af_2ac0710b9b0a4cb5144ce298", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.ProbabilisticPCA.logLik_le_sampleMean"}}]}
