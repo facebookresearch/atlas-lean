@@ -5,6 +5,7 @@ Overdamped Fokker–Planck transport in periodic potentials, equilibrium zero-cu
 - [Overdamped Smoluchowski equation in a periodic potential](overdamped-smoluchowski-equation-in-periodic-potential.md)
 - [Zero steady current at thermal equilibrium](zero-current-at-thermal-equilibrium.md)
 - [Stratonovich steady velocity in a tilted periodic potential](stratonovich-steady-velocity-in-tilted-periodic-potential.md)
+- [Stratonovich Steady Velocity Wanted](stratonovich-steady-velocity.md)
 - [Directed transport in the two-state flashing Brownian ratchet](flashing-brownian-ratchet-directed-current.md)
 - [Tightly coupled periodic stepping molecular motor](discrete-tightly-coupled-molecular-motor.md)
 - [Tilted Potential](tilted-potential.md)
