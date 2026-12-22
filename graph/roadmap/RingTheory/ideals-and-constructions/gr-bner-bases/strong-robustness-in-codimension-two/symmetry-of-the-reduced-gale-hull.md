@@ -30,6 +30,9 @@ $$
 - By [Extreme points of a convex hull lie in the generating set](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/convex-hulls-of-finite-sets/extreme-points-of-convex-hull-lie-in-generating-set.md), a vertex $v$ is a reduced row; using the visible lattice points of Proposition 2.4, the proof on pp. 5–6 shows that if $-v$ were not a vertex, reflecting a triangle containing $-v$ would express $v$ as a nontrivial convex combination in $P$.
 - [Hilbert basis of a pointed planar lattice cone](planar-cone-hilbert-basis.md)
 - [Hilbert basis of a reduced Gale diagram](reduced-gale-hilbert-basis.md)
+- [The convex hull of a finite set is compact](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/convex-hulls-of-finite-sets/convex-hull-of-finite-set-is-compact.md)
+- [Krein–Milman theorem](../../../../Analysis/banach-spaces/duality-and-weak-topologies/krein-milman.md)
+- [Convex hulls commute with negation](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/convex-sets-and-convex-hulls/convex-hulls-commute-with-negation.md)
 
 ## Related results
 
