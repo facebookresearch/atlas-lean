@@ -392,7 +392,7 @@ private lemma toggle_two [DecidableEq V] {a b : V} (ab : a ≠ b) {S : Finset V}
 pivot of $G$ at $ab$, and let $T$ exclude both endpoints. On $T\cup\{a, b\}$ the interlace
 polynomial of $G$ is the sum of those of $G$ and $P$ on $T\cup\{b\}$ plus
 $((x - 1) ^ 2 - 1)$ times that of $P$ on $T$. The same endpoint is deleted in the first two
-terms because this pivot interchanges endpoint neighborhoods.
+terms.
 
 Sources:
 - Arratia, Bollobás and Sorkin, [Lemma 2, pp. 4–5](https://arxiv.org/pdf/math/0209054v3#page=4)
