@@ -10,15 +10,15 @@ Then $z$ is outside the essential spectrum of **every** self-adjoint realization
 
 ## Depends on
 
-- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the weight belongs both in the Hilbert norm and in the endpoint estimates. Multiplication by $\sqrt r$ is the unitary identification with ordinary $L^2(dx)$.
-- [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): a self-adjoint realization includes its endpoint domain; the compactly supported restriction acts as $\tau$ on maximal-domain functions with compact support.
-- [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md): local absolute continuity gives the traces used in the interior bracket $W(f,g)=f(pg^\prime)-(pf^\prime)g$.
-- [Spectrum and eigenvalues of a closed operator](../../../operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the spectrum and eigenvalues of a self-adjoint realization, which is closed and densely defined in the separable space $L^2((a,\infty),r\,dx)$.
+- [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the weight belongs both in the Hilbert norm and in the endpoint estimates. Multiplication by $\sqrt r$ is the unitary identification with ordinary $L^2(dx)$.
+- [Densely defined Hilbert operators and their adjoints](../../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): a self-adjoint realization includes its endpoint domain; the compactly supported restriction acts as $\tau$ on maximal-domain functions with compact support.
+- [Absolutely continuous function on an interval](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md): local absolute continuity gives the traces used in the interior bracket $W(f,g)=f(pg^\prime)-(pf^\prime)g$.
+- [Spectrum and eigenvalues of a closed operator](../../../../operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the spectrum and eigenvalues of a self-adjoint realization, which is closed and densely defined in the separable space $L^2((a,\infty),r\,dx)$.
 
 ## Proof depends on
 
-- [Closedness of a partial linear map](../../../operator-theory/spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md): a self-adjoint realization is closed; the right-inverse step of the proof uses this.
-- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): it gives the row-and-column bound that makes the inverse candidate built from the Green kernel bounded on the whole space.
+- [Closedness of a partial linear map](../../../../operator-theory/spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md): a self-adjoint realization is closed; the right-inverse step of the proof uses this.
+- [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): it gives the row-and-column bound that makes the inverse candidate built from the Green kernel bounded on the whole space.
 
 ## Expansion
 
