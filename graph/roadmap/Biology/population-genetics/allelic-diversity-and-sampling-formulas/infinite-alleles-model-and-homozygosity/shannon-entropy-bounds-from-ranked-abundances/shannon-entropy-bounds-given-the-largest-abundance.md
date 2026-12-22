@@ -10,11 +10,13 @@ with the natural logarithm. Fix the largest frequency $p_1 \in [1/n, 1]$.
 
 $$H(\mathbf p) \le H_{\max}(p_1, n) = h(p_1) + (n-1)\, h\!\left(\frac{1 - p_1}{n-1}\right).$$
 
+When $n=1$, the only vector is $(1)$. The tail term denotes an empty sum and is read as zero, so $H_{\max}(1,1)=0$.
+
 **Lower bound.** $H$ is minimized by $\mathbf p^{**} = \bigl(p_1, \dots, p_1, 1 - (\lceil 1/p_1 \rceil - 1)p_1, 0, \dots, 0\bigr)$ with $\lceil 1/p_1 \rceil - 1$ entries equal to $p_1$, so
 
 $$H(\mathbf p) \ge H_{\min}(p_1, n) = \bigl(\lceil 1/p_1 \rceil - 1\bigr) h(p_1) + h\bigl(1 - (\lceil 1/p_1 \rceil - 1) p_1\bigr).$$
 
-For $p_1 \ge 1/2$ the minimizer is $(p_1, 1 - p_1, 0, \dots, 0)$. Both bounds decrease in $p_1$; the lower bound is piecewise, with breakpoints where $1/p_1$ is an integer, and does not depend on $n$ beyond its domain.
+For $n \ge 2$ and $p_1 \ge 1/2$ the minimizer is $(p_1, 1 - p_1, 0, \dots, 0)$. Both bounds decrease in $p_1$; the lower bound is piecewise, with breakpoints where $1/p_1$ is an integer, and does not depend on $n$ beyond its domain.
 
 ## Expansion
 
