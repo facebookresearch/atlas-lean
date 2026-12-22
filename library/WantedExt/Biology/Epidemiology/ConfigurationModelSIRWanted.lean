@@ -50,6 +50,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.ConfigurationModelSIR
+public import Domains.Biology.Epidemiology.ConfigurationModelSIRLimitEquations
 
 @[expose] public section
 
@@ -59,28 +60,6 @@ open MeasureTheory ProbabilityTheory Finset Filter Topology
 open scoped NNReal ENNReal
 
 /-! ### The theorems -/
-
-/-- **The limit equations** (Janson, Luczak and Windridge 2014, Theorem 2.6(a)–(b)). Assume the
-degree conditions (D1)–(D6) (`Conditions`, with limits `α_S, α_I, α_R`, degree law `p` of mean
-`λ`, and degree-sum limits `μ, μ_S, μ_I, μ_R`), `β > 0`, `ρ ≥ 0` and `μ_I > 0`. Then (a) there
-is a unique `θ_∞ ∈ (0, 1)` with `h_I(θ_∞) = 0`; moreover `h_I > 0` on `(θ_∞, 1]` and `h_I < 0`
-on `(0, θ_∞)`; and (b) there is a solution `θ` of `θ' = -β θ p_I(θ)`, `θ_0 = 1` on `[0, ∞)`, any
-two such solutions agree on `[0, ∞)`, and it takes values in `(θ_∞, 1]`, is antitone on
-`[0, ∞)` and tends to `θ_∞`.
-
-Source: Janson, Luczak and Windridge (2014), Theorem 2.6. -/
-theorem_wanted limit_equations (d : (n : ℕ) → Fin n → ℕ) (x₀ : (n : ℕ) → Fin n → Fin 3)
-    (p : ℕ → ℝ) (αS αI αR lam μ μS μI μR β ρ : ℝ)
-    (hcond : Conditions d x₀ p αS αI αR lam μ μS μI μR ρ) (hβ : 0 < β) (hρ : 0 ≤ ρ)
-    (hμI : 0 < μI) :
-    ∃ θinf : ℝ, θinf ∈ Set.Ioo 0 1 ∧ hI αS μ μR β ρ p θinf = 0 ∧
-      (∀ θ ∈ Set.Ioc θinf 1, 0 < hI αS μ μR β ρ p θ) ∧
-      (∀ θ ∈ Set.Ioo 0 θinf, hI αS μ μR β ρ p θ < 0) ∧
-      (∀ θ' ∈ Set.Ioo (0 : ℝ) 1, hI αS μ μR β ρ p θ' = 0 → θ' = θinf) ∧
-      ∃ θ : ℝ → ℝ, IsThetaSolution αS μ μR β ρ p θ ∧
-        (∀ θ' : ℝ → ℝ, IsThetaSolution αS μ μR β ρ p θ' → Set.EqOn θ' θ (Set.Ici 0)) ∧
-        (∀ t, 0 ≤ t → θ t ∈ Set.Ioc θinf 1) ∧ AntitoneOn θ (Set.Ici 0) ∧
-        Tendsto θ atTop (𝓝 θinf)
 
 /-- **Law of large numbers for the epidemic** (Janson, Luczak and Windridge 2014,
 Theorems 2.6(c)–(d) and 2.7). Assume the degree conditions (D1)–(D6) (`Conditions`), `β > 0`,
