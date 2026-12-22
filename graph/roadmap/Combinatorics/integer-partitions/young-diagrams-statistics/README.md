@@ -2,6 +2,7 @@
 
 Statistics and structure of a single partition: conjugation, hook lengths, s-cores, perimeter, diagonal sequences, lit cells, rank and crank, max-rook numbers, perfect and double-perfect partitions, and reconstruction of a partition from pairwise products.
 
+- [Young diagrams and partitions](young-diagrams-and-partitions/README.md)
 - [Balanceable partitions](balanceable-partitions/README.md)
 - [Compositions, conjugate partitions and dominance order](compositions-conjugate-partitions-and-dominance/README.md)
 - [Diagonal sequences of integer partitions](diagonal-sequences-of-integer-partitions/README.md)
