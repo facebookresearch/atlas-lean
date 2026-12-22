@@ -23,23 +23,23 @@ is $u(y)=4e^{-2y^2/3}$ up to equality almost everywhere.
 ## Depends on
 
 - [Fundamental solution of the heat equation](../heat-equation/heat-kernel.md)
-- [Integral pairing of a bounded measurable function and complex measure](../../../MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/complex-integral.md)
+- [Integral pairing of a bounded measurable function and complex measure](../../../../MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/complex-integral.md)
 
 ## Proof depends on
 
-- [Char Fun eq of is Gaussian](../../../Probability/distributions/continuous/multivariate-normal-distribution/char-fun-eq-of-is-gaussian.md): the Fourier transform of a Gaussian.
-- [Characteristic function of a measure](../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md): the Fourier transform of a finite measure.
+- [Char Fun eq of is Gaussian](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/char-fun-eq-of-is-gaussian.md): the Fourier transform of a Gaussian.
+- [Characteristic function of a measure](../../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md): the Fourier transform of a finite measure.
 - [Heat Solution semigroup of exp growth](heat-solution-semigroup-of-exp-growth.md): heat kernels compose by adding times.
 
 ## Expansion
 
 A good expansion links:
 
-- [Gaussian integral](../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md), for the Gaussian integrals behind the semigroup identity and the transforms.
-- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md), for exchanging integrals against $dx$ and $|\eta|$.
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), for continuity of $H_t*\eta$ and the limits in the uniqueness argument.
-- [Total-variation norm bound for a bounded complex integral](../../../MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/norm-complex-integral-le.md), for the bound $|\widehat\eta(\xi)|\le|\eta|(\mathbb R)$.
-- [Jordan decomposition of a finite signed measure](../../../MeasureTheory/signed-vector-measures/jordan-decomposition-of-signed-measures/to-signed-measure-to-jordan-decomposition.md) and [Dynkin's π–λ theorem](../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md), for identifying a measure from its values on open intervals.
+- [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md), for the Gaussian integrals behind the semigroup identity and the transforms.
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md), for exchanging integrals against $dx$ and $|\eta|$.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), for continuity of $H_t*\eta$ and the limits in the uniqueness argument.
+- [Total-variation norm bound for a bounded complex integral](../../../../MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/norm-complex-integral-le.md), for the bound $|\widehat\eta(\xi)|\le|\eta|(\mathbb R)$.
+- [Jordan decomposition of a finite signed measure](../../../../MeasureTheory/signed-vector-measures/jordan-decomposition-of-signed-measures/to-signed-measure-to-jordan-decomposition.md) and [Dynkin's π–λ theorem](../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md), for identifying a measure from its values on open intervals.
 - A page for the polar decomposition $d\eta=h\,d|\eta|$, with $|h|=1$, of a finite complex measure.
 - A page stating that $H_\varepsilon*\varphi\to\varphi$ uniformly as $\varepsilon\downarrow0$ for every compactly supported continuous $\varphi$.
 - A page stating that a finite complex Borel measure on $\mathbb R$ is determined by its integrals of compactly supported continuous functions.
