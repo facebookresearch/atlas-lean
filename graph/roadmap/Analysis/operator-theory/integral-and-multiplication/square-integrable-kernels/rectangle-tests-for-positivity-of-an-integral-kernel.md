@@ -10,6 +10,7 @@ This applies in particular to square-integrable kernels. Positivity here means p
 
 ## Depends on
 
+- [Preserving and improving positivity in $L^2$](../../positivity-and-schr-dinger-ground-states/preserving-and-improving-positivity-in-l2.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the input and output are classes modulo Lebesgue null sets; nonnegative means represented by a real function with values in the closed nonnegative ray almost everywhere.
 - [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Operators determined by square-integrable kernels](operators-and-kernel-norms.md)
