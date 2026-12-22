@@ -8,6 +8,8 @@ Moreover $\sigma_{\rm ac}(A)=\sigma_{\rm sc}(A)=\emptyset$. In particular, zero 
 
 ## Depends on
 
+- [Absolutely continuous, singular continuous and pure point spectral subspaces](../spectrum-of-self-adjoint-operators/spectral-subspaces-of-the-three-measure-types.md): the three subspaces.
+- [Orthogonal decomposition by spectral type](../spectrum-of-self-adjoint-operators/orthogonal-decomposition-by-spectral-type.md): each subspace reduces $A$, so the three restrictions are defined.
 - [Eigenvalues of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
 - [Scalar spectral measure of a vector](../spectral-theorem-for-bounded-self-adjoint-operat/exists-spectral-measure.md): the measures that define the three subspaces.
 - [Diagonal operator on ℓ²](../../integral-and-multiplication/diagonal-operators/diagonal-clm.md): the coefficients are bounded by one.
