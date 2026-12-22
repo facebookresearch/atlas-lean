@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/k-mer-based-assembly-evaluation/card-kmer-multiset.md"}], "id": "af_3064bdbc0f395a1be10a2018", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.KmerEvaluation.card_kmerMultiset"}}]}

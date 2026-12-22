@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/vertex-state-de-bruijn-graph-compaction/card-side-state.md"}], "id": "af_fb2ec1f9a56315fc39f61321", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.FlankingVertexAutomaton.card_sideState"}}]}

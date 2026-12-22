@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/canonical-pinned-api-for-the-upstream-cll-cut-el/equiv-cut-free-proof.md"}], "id": "af_b49eed500a0f468ede3aa443", "object": [{"location": {"declaration": "Cslib.Logic.CLL.CF.Proof.equivCutFreeProof"}}]}

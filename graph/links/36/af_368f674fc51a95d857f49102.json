@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/finite-scenario-linear-recourse/joint-feasible.md"}], "id": "af_368f674fc51a95d857f49102", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.TwoStageLinearProgram.jointFeasible"}}]}

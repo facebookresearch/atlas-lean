@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-computation-tree-logic/exists-next-iff-pre-exists.md"}], "id": "af_5236cc2da653b6cd25c1d2f4", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.existsNext_iff_preExists"}}]}

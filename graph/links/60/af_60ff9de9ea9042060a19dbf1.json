@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-bases/additive-basis-sqrt-asymptotic/optimal-size.md"}], "id": "af_60ff9de9ea9042060a19dbf1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.AdditiveBasisSqrtAsymptoticWanted.optimalSize"}}]}

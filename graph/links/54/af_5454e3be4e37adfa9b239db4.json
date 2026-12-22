@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/decision-theory/weighted-score-contribution.md"}], "id": "af_5454e3be4e37adfa9b239db4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Decision.weightedScoreContribution"}}]}

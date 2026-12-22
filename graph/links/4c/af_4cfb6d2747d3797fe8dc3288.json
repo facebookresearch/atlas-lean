@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/discrete-key-renewal-theorem-and-the-ladder-heig/tendsto-renewal-seq.md"}], "id": "af_4cfb6d2747d3797fe8dc3288", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Renewal.tendsto_renewalSeq"}}]}

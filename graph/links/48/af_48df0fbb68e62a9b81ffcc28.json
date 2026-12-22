@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/well-separated-pair-decompositions/mk-mem-cross-pairs.md"}], "id": "af_48df0fbb68e62a9b81ffcc28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.mk_mem_crossPairs"}}]}

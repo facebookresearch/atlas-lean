@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/sheaves-of-modules/exterior-powers-of-sheaves-of-modules-over-a-sch/exterior-power.md"}], "id": "af_055b3b732f60b4081f3a98c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Modules.exteriorPower"}}]}

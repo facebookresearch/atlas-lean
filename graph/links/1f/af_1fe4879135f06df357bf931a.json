@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/pointwise-modules-of-internal-linear-maps/linear-hom-neg.md"}], "id": "af_1fe4879135f06df357bf931a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ModuleObjCat.linearHomNeg"}}]}

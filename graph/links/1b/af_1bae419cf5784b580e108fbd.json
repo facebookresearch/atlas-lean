@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/lower-bound-for-quantum-search/query-proj.md"}], "id": "af_1bae419cf5784b580e108fbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QuantumSearchLowerBound.queryProj"}}]}

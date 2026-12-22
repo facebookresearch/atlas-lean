@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/online-convex-optimization-algorithms/is-onsrun.md"}], "id": "af_6ed1042d2d9cf21194464f20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.OnlineNewtonStep.IsONSRun"}}]}

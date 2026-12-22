@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/ironing-and-irregular-distributions/slope-eq-of-gap.md"}], "id": "af_75e5ebc66717962b892e75f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleParameter.IsLeastConcaveMajorant.slope_eq_of_gap"}}]}

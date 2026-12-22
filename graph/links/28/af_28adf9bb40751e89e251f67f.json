@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/tail-family.md"}], "id": "af_28adf9bb40751e89e251f67f", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CourantFischer.tailFamily"}}]}

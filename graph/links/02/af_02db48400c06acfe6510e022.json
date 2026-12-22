@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/summability-kernels/poisson-concentration/tendsto-uniformly-on-poisson-kernel-radi.md"}], "id": "af_02db48400c06acfe6510e022", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Circle.tendstoUniformlyOn_poissonKernel_radial_off_one"}}]}

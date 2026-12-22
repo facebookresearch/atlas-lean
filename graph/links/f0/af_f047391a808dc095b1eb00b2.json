@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/principal-component-analysis/exists-rank-le-frob-sq-sub-eq.md"}], "id": "af_f047391a808dc095b1eb00b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.EckartYoungFrobenius.exists_rank_le_frobSq_sub_eq"}}]}

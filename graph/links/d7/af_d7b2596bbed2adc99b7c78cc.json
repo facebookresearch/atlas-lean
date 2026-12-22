@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/flux-port-sign-bridge/flux-port-sign-bridge-correct.md"}], "id": "af_d7b2596bbed2adc99b7c78cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.FluxPortSignBridge.fluxPortSignBridge_correct"}}]}

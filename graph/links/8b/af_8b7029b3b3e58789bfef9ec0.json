@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/log-sum-exp-softmax-and-softplus/tendsto-softmax-neg-div-nhds-gt-zero.md"}], "id": "af_8b7029b3b3e58789bfef9ec0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.tendsto_softmax_neg_div_nhdsGT_zero"}}]}

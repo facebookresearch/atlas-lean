@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/homotopy-theory/serre-fibrations/exists-path-lift.md"}], "id": "af_d014a7c03e92d1e21ad01fb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousMap.IsSerreFibration.exists_path_lift"}}]}

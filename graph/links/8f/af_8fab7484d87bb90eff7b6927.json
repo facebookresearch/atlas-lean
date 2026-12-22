@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/circuit-layers/polylog-ticks.md"}], "id": "af_8fab7484d87bb90eff7b6927", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.ParallelBits.polylog_ticks"}}]}

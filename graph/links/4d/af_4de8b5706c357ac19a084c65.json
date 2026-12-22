@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/ramsey-theory/van-der-waerden-theorems/van-der-waerden-s-theorem/van-der-waerden-number-eq-iff.md"}], "id": "af_4de8b5706c357ac19a084c65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.vanDerWaerdenNumber_eq_iff"}}]}

@@ -12,4 +12,5 @@ Still to attach: the weight lattice, its pairing with coroots and the choice of 
 
 ## Sources
 
-- E. Park, [*Cyclotomic Quiver Hecke Algebras Corresponding to Minuscule Representations*](https://arxiv.org/pdf/1909.00313v3), §1.2, p. 3, last paragraph before diagram (1.2).
+- E. Park, [*Cyclotomic Quiver Hecke Algebras Corresponding to Minuscule Representations*](https://arxiv.org/pdf/1909.00313v3), §1.1, p. 3 (dominant integral weights), and §1.2, p. 3, last paragraph before diagram (1.2).
+- G. Benkart, C. Klivans and V. Reiner, [*Chip Firing on Dynkin Diagrams and McKay Quivers*](https://arxiv.org/pdf/1601.06849v2), §3.5, Definition 3.9, p. 12 (the pairing condition on the weight lattice).

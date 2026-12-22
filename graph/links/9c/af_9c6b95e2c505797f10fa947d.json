@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/priority-rank-le-of-le.md"}], "id": "af_9c6b95e2c505797f10fa947d", "object": [{"location": {"declaration": "Cslib.Games.EncodedParityGame.priorityRank_le_of_le"}}]}

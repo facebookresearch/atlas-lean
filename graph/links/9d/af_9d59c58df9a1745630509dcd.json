@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavior-driven-mosquito-control/is-linearly-stable.md"}], "id": "af_9d59c58df9a1745630509dcd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.BreedingSiteControlGame.IsLinearlyStable"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/unification/unifiable-of-subst.md"}], "id": "af_eae967b3e768ae6c949fe41f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Hybrid.unifiable_of_subst"}}]}

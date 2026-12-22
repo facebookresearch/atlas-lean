@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/regret-nonpos-of-cond-regret-nonpos.md"}], "id": "af_fd98084b8de607f37e3fbe02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.RegretMatchingRule.regret_nonpos_of_condRegret_nonpos"}}]}

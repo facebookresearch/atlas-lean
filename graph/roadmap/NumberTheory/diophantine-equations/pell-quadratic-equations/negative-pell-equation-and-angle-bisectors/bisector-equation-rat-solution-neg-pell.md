@@ -1,7 +1,7 @@
 # Rational solutions of the bisector equation for square-free $d > 1$
 
-Let $d > 1$ be a
-square-free integer and let $a, b, c$ be rational numbers with $|a| \ne |b|$ and
+Let $d > 1$ be an
+integer and let $a, b, c$ be rational numbers with $|a| \ne |b|$ and
 
 $$(a - c)^2 (b^2 + 1) = (b - c)^2 (a^2 + 1).$$
 
@@ -17,4 +17,4 @@ $(\alpha\beta - (\alpha\beta)') / (\alpha + \beta - (\alpha + \beta)')$.
 ## Sources
 
 - the theorem's second part (the factorization of $\alpha, \beta$ through $\eta$, $\xi_p$ and $S(d)$) is not stated here.
-- Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 1(ii), first sentence.
+- Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 1(ii), first sentence, stated there for square-free $d$; the general case $d > 1$ is derived here.

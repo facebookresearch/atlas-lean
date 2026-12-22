@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/counter-and-vector-addition-systems/primality-of-counter-nets/counter-net.md"}], "id": "af_5afeceba5ab837be4b0fe278", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CounterNetsWanted.CounterNet"}}]}

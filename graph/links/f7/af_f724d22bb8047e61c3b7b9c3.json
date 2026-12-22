@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/eq-average-marginal-of-additive.md"}], "id": "af_f724d22bb8047e61c3b7b9c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.eq_average_marginal_of_additive"}}]}
