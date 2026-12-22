@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/quantitative-games/determined-with-value-unique.md"}], "id": "af_8aff3357c34db03f82e4f38d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.MatrixMultiplication.Arena.determinedWithValue_unique"}}]}

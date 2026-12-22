@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/conduction-ports/quadratic-functional-nonneg.md"}], "id": "af_17a5e4a562d4e8df433148e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConductionPorts.quadraticFunctional_nonneg"}}]}

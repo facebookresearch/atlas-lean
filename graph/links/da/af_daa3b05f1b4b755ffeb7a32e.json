@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/closed-under.md"}], "id": "af_daa3b05f1b4b755ffeb7a32e", "object": [{"location": {"declaration": "Cslib.Automata.PDA.ClosedUnder"}}]}

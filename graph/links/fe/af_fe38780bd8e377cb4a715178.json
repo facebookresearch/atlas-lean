@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/partial/finite-domain.md"}], "id": "af_fe38780bd8e377cb4a715178", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LocallyCompactHausPartialCat.finiteDomain"}}]}

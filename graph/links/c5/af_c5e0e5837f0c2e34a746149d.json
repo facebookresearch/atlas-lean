@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/fake-elliptic-curves/canonical-polarization-data/rosati-compatible.md"}], "id": "af_c5e0e5837f0c2e34a746149d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.QMCanonicalPol.RosatiCompatible"}}]}

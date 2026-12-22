@@ -16,9 +16,7 @@
 
 The source's claims beyond the statement above.
 
-> Moreover, a specific AS code can always be defined for any splicing variation, which guarantees the exhaustiveness of the notation system.
-
-— Sammeth, Foissac and Guigó, Results, "A Flexible Code for Alternative Splicing Events".
+Sammeth, Foissac and Guigó (Results, "A Flexible Code for Alternative Splicing Events") add that every splicing variation can be given its own AS code, which makes the notation system exhaustive.
 
 ## Expansion
 

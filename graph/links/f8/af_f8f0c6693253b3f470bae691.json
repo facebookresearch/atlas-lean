@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/finiteness-of-extensions-by-lattices/exists-finite-family-equiv.md"}], "id": "af_f8f0c6693253b3f470bae691", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GroupExtension.exists_finite_family_equiv"}}]}

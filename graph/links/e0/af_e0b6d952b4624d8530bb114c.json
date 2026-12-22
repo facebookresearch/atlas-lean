@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/gram/right-matrix-hom-gram.md"}], "id": "af_e0b6d952b4624d8530bb114c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.rightMatrixHom_gram"}}]}

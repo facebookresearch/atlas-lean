@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/capacity-of-catalan-words/capacity-dist-eq-sum.md"}], "id": "af_20ac680c3da9fd9430e5524a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.capacityDist_eq_sum"}}]}

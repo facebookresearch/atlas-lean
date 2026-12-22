@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/borrow-left.md"}], "id": "af_e69862c3667b1d8a722b4be9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.borrowLeft"}}]}

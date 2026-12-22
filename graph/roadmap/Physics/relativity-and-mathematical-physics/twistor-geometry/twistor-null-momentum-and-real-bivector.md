@@ -18,11 +18,13 @@ $$
 
 ## Proof depends on
 
+
 - [Hermitian parametrisation of real Minkowski space](minkowski-hermitian-parametrisation.md): the Hermitian model and its determinant convention.
+- [Rank-one spinor momentum is future null](spinor-outer-product-future-null.md)
 
 ## Expansion
 
-Both claims are index algebra and are proved separately. First give the real bivector construction its own lemma: in the complexified four-vector space $S\otimes\bar S$, the sum of $\phi^{AB}\epsilon^{A'B'}$ and its conjugate is fixed by the real structure and is alternating in the two vector slots whenever $\phi$ is symmetric. Conjugation exchanges the summands; interchanging the slots preserves each symmetric spinor and negates its alternating factor. This is the converse reading of the standard decomposition of a tensor antisymmetric in its two vector slots into $\epsilon_{AB}\tilde F_{A'B'} + \epsilon_{A'B'} F_{AB}$ with symmetric parts (Adamo, Section 3.1). Apply this lemma to the displayed $\phi$; only the symmetry of $\phi$ is used, not its particular form. For the momentum, the Hermitian outer product has rank one and positive trace. Its determinant is zero and its time component is positive, as required.
+For the bivector claim, isolate the converse of the spinor decomposition of a tensor alternating in its two vector slots. In $S\otimes\bar S$, with $S$ the two-dimensional unprimed spinor space and $\bar S$ its conjugate, show that $\phi^{AB}\epsilon^{A'B'}+\epsilon^{AB}\bar\phi^{A'B'}$ is fixed by Lorentzian conjugation and alternating in the slots $AA'$ and $BB'$ for every symmetric $\phi^{AB}$. Conjugation exchanges the two terms; swapping the slots leaves each symmetric factor unchanged and reverses the sign of its alternating factor. Apply the lemma to $\phi^{AB}=i\,\omega^{(A}\bar\pi^{B)}$: only symmetry of this spinor is needed.
 
 ## Sources
 

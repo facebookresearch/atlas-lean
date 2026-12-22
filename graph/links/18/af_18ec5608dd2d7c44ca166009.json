@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/epistemic-logic/encode-f.md"}], "id": "af_18ec5608dd2d7c44ca166009", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Epistemic.Parameterized.Formula.encodeF"}}]}

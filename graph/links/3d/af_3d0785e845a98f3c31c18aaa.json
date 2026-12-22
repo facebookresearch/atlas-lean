@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/ncard-is-bridge-add-one-le.md"}], "id": "af_3d0785e845a98f3c31c18aaa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.Connected.ncard_isBridge_add_one_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/stable-homotopy-theory/cw-product-topology.md"}], "id": "af_6598d5ceae36378c23dc03ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.SmashProductWanted.cwProductTopology"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/shared-memory-objects/concurrent-history-operations/matches.md"}], "id": "af_0d344cc3d64130b7cbf0f25b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.ConcurrentHistories.Event.Matches"}}]}

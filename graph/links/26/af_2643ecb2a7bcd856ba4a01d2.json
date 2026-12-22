@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/electronics-and-instrumentation/rail-limited-feedback-amplifier/linear-candidate.md"}], "id": "af_2643ecb2a7bcd856ba4a01d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Electronics.RailLimitedFeedback.linearCandidate"}}]}

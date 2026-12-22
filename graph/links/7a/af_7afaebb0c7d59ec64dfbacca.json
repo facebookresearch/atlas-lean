@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/retained-earnings-and-the-value-of-growth/retention-price-eq-gordon-form.md"}], "id": "af_7afaebb0c7d59ec64dfbacca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.RetentionValue.retentionPrice_eq_gordonForm"}}]}

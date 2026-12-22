@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/jacobians-and-compactified-jacobians/compactified-poincare-kernels/sheaf-dual.md"}], "id": "af_9dc46be7dd14f428307e5052", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CompactifiedPoincareKernels.SheafDual"}}]}

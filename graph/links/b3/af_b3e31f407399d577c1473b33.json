@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/normal-form-game-adapters/is-nash-iff-is-pure-nash-cost.md"}], "id": "af_b3e31f407399d577c1473b33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.isNash_iff_isPureNash_cost"}}]}

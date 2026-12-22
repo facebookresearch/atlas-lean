@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/exists-non-unital-completion-hilbert-nor.md"}], "id": "af_f338a6352dc52cc51b3e9b5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarSeminorm.exists_nonUnitalCompletionHilbertNormModel"}}]}

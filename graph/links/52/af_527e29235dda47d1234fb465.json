@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/vertical-transmission-and-leaky-vaccination/dfe-coupling.md"}], "id": "af_527e29235dda47d1234fb465", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.VerticalTransmissionLeakyVaccination.dfeCoupling"}}]}

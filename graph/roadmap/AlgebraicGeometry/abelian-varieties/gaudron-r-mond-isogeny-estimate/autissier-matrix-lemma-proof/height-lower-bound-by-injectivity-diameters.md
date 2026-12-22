@@ -1,6 +1,6 @@
 # Autissier's lower bound for the height by the injectivity diameters
 
-Let $K$ be a number field and $(A, L)$ a principally [polarized](../../polarization.md)
+Let $K$ be a number field and $(A, L)$ a principally [polarized](../../rigidity-line-bundles-and-duality/polarization.md)
 [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
 $g \ge 1$ over $K$. For each embedding $\sigma \colon K \hookrightarrow \mathbb{C}$ let
 $\rho(A_\sigma, L_\sigma)$ be the [injectivity diameter](injectivity-diameter-of-a-polarization.md)
@@ -31,7 +31,7 @@ $-\frac{g}{2} \log(2\pi^2) + \frac{g}{2} \log \frac{3g}{\pi e} = g \log(\kappa \
 ## Depends on
 
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md)
-- [Polarization](../../polarization.md), for principal polarizations
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $K$
 - [The injectivity diameter of a polarized complex abelian variety](injectivity-diameter-of-a-polarization.md),

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/polynomials-over-finite-fields/exists-local-permutation-polynomial-tota.md"}], "id": "af_11fff899e631302e04c052f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.exists_local_permutation_polynomial_totalDegree_eq_mul_sub_two"}}]}

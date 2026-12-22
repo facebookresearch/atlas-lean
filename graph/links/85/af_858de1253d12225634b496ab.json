@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/relational-algebra/compatible-merge-left.md"}], "id": "af_858de1253d12225634b496ab", "object": [{"location": {"declaration": "Cslib.Databases.Tuple.compatible_merge_left"}}]}
