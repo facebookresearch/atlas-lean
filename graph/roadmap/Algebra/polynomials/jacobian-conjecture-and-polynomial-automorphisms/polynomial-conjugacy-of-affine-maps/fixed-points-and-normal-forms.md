@@ -18,7 +18,7 @@ Two maps in this form are polynomially conjugate exactly when their lists of sca
 
 - [Field](../../../rings-and-fields/field.md) gives the base field $K$, and [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) gives the meaning of characteristic zero.
 - [Regular functions](../../polynomial-maps-between-affine-spaces/regular-function.md) describes maps by their coordinate polynomials, and [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md) gives the substitution in the conjugacy equation.
-- [Jordan normal form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md) gives a block representative for a linear part under similarity; its characteristic polynomial splits over $K$.
+- [Jordan normal form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md) gives a block representative for a linear part under similarity; its characteristic polynomial splits over $K$.
 
 ## Proof depends on
 
