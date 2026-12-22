@@ -26,10 +26,6 @@ Monicity means that the leading coefficient of $P$ is $1$. The bound concerns $P
 - The authors establish the count by the computation described in §§5–6, with the resulting polynomials listed in Table 2 (v2, p. 5).
 - [Classification by positions of the negative coefficients](classification-by-negative-positions.md)
 
-## Expansion
-
-Formalize Theorem 4 as the cardinality of the set of integer polynomials satisfying the coefficient, degree, divisibility and cyclotomic-product conditions above.
-
 ## Sources
 
 - P. Drungilas, J. Jankauskas, G. Junevičius, L. Klebonas and J. Šiurys, [*On certain multiples of Littlewood and Newman polynomials*](http://bkms.kms.or.kr/journal/view.html?multi[]=8106), *Bulletin of the Korean Mathematical Society* **55** (2018), no. 5, 1491–1501; Zbl 1444.11044. Locators for the [authors' arXiv:1801.07179v2](https://arxiv.org/pdf/1801.07179v2): definitions on pp. 1–2; §3, Theorem 4 and Table 2 on p. 5; algorithm and computations in §§5–6, especially pp. 9–10.
