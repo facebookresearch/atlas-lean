@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/min-entropy-leakage/information-theoretic-channels/matrix-injective.md"}], "id": "af_54e64943f59faf5d2a13590c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.QuantitativeInformationFlow.FiniteChannel.matrix_injective"}}]}

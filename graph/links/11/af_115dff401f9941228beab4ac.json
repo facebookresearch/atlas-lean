@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/kermack-mckendrick-sir-model/inflow.md"}], "id": "af_115dff401f9941228beab4ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.DecoratedAgeOfInfection.inflow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/fisher-s-geometric-model-of-adaptation/beneficial-prob.md"}], "id": "af_00a34e6f15704e113fc325ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Classical.FisherGeometric.beneficialProb"}}]}

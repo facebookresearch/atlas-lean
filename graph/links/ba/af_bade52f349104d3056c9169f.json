@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/rocket-and-electric-propulsion/velocity-increment-const-mass.md"}], "id": "af_bade52f349104d3056c9169f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.PropulsionPorts.velocity_increment_const_mass"}}]}

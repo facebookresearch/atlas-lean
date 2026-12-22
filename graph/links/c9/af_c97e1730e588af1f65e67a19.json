@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/exterior-winding-witness/ecd-left-region-subset-of-exc.md"}], "id": "af_c97e1730e588af1f65e67a19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.ecd_leftRegion_subset_of_exc"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/enclosed-area-witness/eaw-no-monotone-loop.md"}], "id": "af_e6878cb53f54483e22f6f34d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.eaw_no_monotone_loop"}}]}

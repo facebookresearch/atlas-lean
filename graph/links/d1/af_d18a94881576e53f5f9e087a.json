@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/zero-one-law-for-first-order-logic/zero-one-law.md"}], "id": "af_d18a94881576e53f5f9e087a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ModelTheory.ZeroOneLawWanted.zero_one_law"}}]}

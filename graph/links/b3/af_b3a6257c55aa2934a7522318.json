@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/exists-envy-free-of-is-utilitarian.md"}], "id": "af_b3a6257c55aa2934a7522318", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.FairDivisionWithMoney.Problem.exists_envyFree_of_isUtilitarian"}}]}

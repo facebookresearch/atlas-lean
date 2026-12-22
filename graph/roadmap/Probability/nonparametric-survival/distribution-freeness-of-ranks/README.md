@@ -18,4 +18,4 @@
 ## Related topics
 
 - [Beta-binomial law of the sample rank](../../distributions/discrete/negative-binomial-and-beta-binomial-distribution/sample-rank-law/README.md): the same exchangeability of a tie-free sample makes every ordering equally likely; there it gives the law of the rank of one order statistic among synthetic scores, and it states the absence of ties for atomless i.i.d. scores.
-- [Permutation tests](../../hypothesis-testing/permutation-tests/README.md): permutation p-values use the same invariance of an exchangeable sample under reordering.
+- [Permutation tests](../../hypothesis-testing/rank-and-permutation-tests/permutation-tests/README.md): permutation p-values use the same invariance of an exchangeable sample under reordering.

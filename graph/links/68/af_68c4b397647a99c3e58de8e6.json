@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/is-trace-on.md"}], "id": "af_68c4b397647a99c3e58de8e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CahnHilliardDarcySolute.IsTraceOn"}}]}

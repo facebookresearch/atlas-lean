@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/fubini/fubini-iso-inv-apply.md"}], "id": "af_88c0abe93acf8594bb79f42b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.Fubini.fubiniIso_inv_apply"}}]}

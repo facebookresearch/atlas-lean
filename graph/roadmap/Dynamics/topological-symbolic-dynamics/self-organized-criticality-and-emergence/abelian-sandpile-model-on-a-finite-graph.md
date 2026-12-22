@@ -18,7 +18,7 @@ $$
 
 Statement prerequisites:
 
-- [Reduced Laplacian](../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/reduced-laplacian.md)
+- [Reduced Laplacian](../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/reduced-laplacian.md)
 
 ## Sources
 

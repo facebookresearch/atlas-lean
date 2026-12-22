@@ -16,7 +16,7 @@ The page assumes that $\max(C, D)$ is the concept $E \sqcap (E \to F)$ above, ne
 
 ## Remarks
 
-The source writes: "We can thus introduce w.l.o.g. the $*$-$\mathcal{ALE}$ concept constructor max with the obvious semantics." (p. 13), after the identities $\min(x, y) = x \otimes (x \Rightarrow y)$ and $\max(x, y) = \min(((x \Rightarrow y) \Rightarrow y), ((y \Rightarrow x) \Rightarrow x))$ (p. 13). Of the models of the ontology it writes: "rather than building the whole search tree, models will describe only individual branches of this tree." (p. 13). The page adds the expression of max as a $*$-ALE concept.
+Having noted $\min(x, y) = x \otimes (x \Rightarrow y)$ and $\max(x, y) = \min(((x \Rightarrow y) \Rightarrow y), ((y \Rightarrow x) \Rightarrow x))$, the source allows itself, without loss of generality, a $*$-$\mathcal{ALE}$ concept constructor max with its expected meaning (p. 13). Its models of this ontology, it explains, record a single branch of the search tree instead of the whole tree (p. 13). The page adds the expression of max as a $*$-ALE concept.
 
 ## Depends on
 

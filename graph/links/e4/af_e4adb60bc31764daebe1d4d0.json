@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/tendsto-alaei-q-nhds-gt-one.md"}], "id": "af_e4adb60bc31764daebe1d4d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.tendsto_alaeiQ_nhdsGT_one"}}]}

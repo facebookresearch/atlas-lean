@@ -2,6 +2,7 @@
 
 - [Stateful oracle handlers that are identical until bad](identical-until-bad-handlers.md)
 - [Accumulated bad-event probability over a query-bounded run](accumulated-bad-event-probability.md)
+- [Running an oracle program with private coins against a stateful handler](run-coins-stateful.md)
 - [Fundamental lemma of game playing for stateful oracle handlers](fundamental-lemma-for-stateful-handlers.md)
 - [Triangular (birthday-type) bound for linearly growing bad sets](triangular-bad-event-bound.md)
 - [Effect of overwriting one entry of a memoized random oracle](overwritten-random-oracle-entry.md)
@@ -9,3 +10,8 @@
 - [Bad-event bound for handlers with two independently budgeted query kinds](two-channel-bad-event-bound.md)
 - [Random-oracle programming at high-min-entropy points](random-oracle-programming-at-min-entropy-points.md)
 - [Support criterion for being identical until bad](identical-until-bad-iff-support-subset.md)
+- [Bad states stay bad for a whole run](run-state-apply-eq-zero-of-mem-bad.md)
+- [Whole runs agree at every good final state](run-state-apply-eq-of-not-mem-bad.md)
+- [The two runs end in a bad state with the same probability](to-outer-measure-run-state-bad-eq.md)
+- [An output event differs by at most the bad probability](abs-to-real-to-outer-measure-map-fst-run.md)
+- [The Boolean distinguishing advantage is at most the bad probability](advantage-map-fst-run-state-le.md)

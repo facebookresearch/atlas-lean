@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/wardrop-equilibria-minimize-the-beckmann-potential.md"}], "id": "af_c60d6a9c750f01f3004df237", "object": [{"location": {"declaration": "MathlibExt.GameTheory.SelfishRouting.RoutingInstance.isWardrop_iff_isMinOn_beckmannPotential_and_edgeFlow_unique"}}]}

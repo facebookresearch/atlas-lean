@@ -17,13 +17,13 @@ which is an open subset of a smooth $20$-dimensional quadric hypersurface in $\m
 
 - [Period map and Griffiths infinitesimal period relation](period-map-and-infinitesimal-period-relation.md)
 - [Griffiths transversality for geometric variations of Hodge structure](griffiths-transversality-for-geometric-vhs.md)
-- [Integral cup-product lattice of a K3 surface](../../not-yet-classified/k3-integral-lattice/integral-k3-cup-lattice.md)
+- [Integral cup-product lattice of a K3 surface](../k3-surfaces-hyperkahler-manifolds-and-kahler-cones/k3-integral-lattice/integral-k3-cup-lattice.md)
 
 ## Proof depends on
 
 - [Period map and Griffiths infinitesimal period relation](period-map-and-infinitesimal-period-relation.md)
 - [Griffiths transversality for geometric variations of Hodge structure](griffiths-transversality-for-geometric-vhs.md)
-- [Integral cup-product lattice of a K3 surface](../../not-yet-classified/k3-integral-lattice/integral-k3-cup-lattice.md)
+- [Integral cup-product lattice of a K3 surface](../k3-surfaces-hyperkahler-manifolds-and-kahler-cones/k3-integral-lattice/integral-k3-cup-lattice.md)
 - [Hermitian Laplacians and the Dolbeault Hodge theorem](../kahler-hodge-theory/hermitian-laplacians-and-dolbeault-hodge-theorem.md)
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/is-hodge-tate-cyclotomic.md"}], "id": "af_8b3bf1100ccf835704b12c28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Representation.isHodgeTate_cyclotomic"}}]}

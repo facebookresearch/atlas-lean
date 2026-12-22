@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/basic/app-comp-tensor-hom-nat-trans-app.md"}], "id": "af_9e88c619d9d98fc3261fdb6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.DayFunctor.η_app_comp_tensorHom_natTrans_app"}}]}
