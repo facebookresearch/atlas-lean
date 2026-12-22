@@ -82,10 +82,12 @@ private theorem neumann {ι : Type*} [Fintype ι] [DecidableEq ι] {P : Matrix �
   simpa only [smul_pow] using hasSum_pow_of_spectralRadius_lt_one hρ
 
 /-- **The action value is the unique fixed point of the Q-function Bellman operator.**
-Let $S$ and $A$ be the finite state and action sets of a Markov decision process with real
-rewards $r(x,a)$ and nonnegative transition probabilities $P(y\mid x,a)$ summing to one over $y$.
-Fix a discount $0\le\gamma<1$ and a stochastic policy $\pi$. Write $V^\pi$ for its state value and
-$Q^\pi(x,a)=r(x,a)+\gamma\sum_y P(y\mid x,a)V^\pi(y)$ for its action value.
+Let $S$ and $A$ be the finite state and action sets, either of which may be empty, of a Markov
+decision process with real rewards $r(x,a)$ and nonnegative transition probabilities
+$P(y\mid x,a)$ summing to one over $y$.
+Fix a discount $0\le\gamma<1$ and a stochastic policy $\pi$; when $S$ is nonempty and $A$ is empty
+there is no stochastic policy, and the statement holds vacuously. Write $V^\pi$ for its state value
+and $Q^\pi(x,a)=r(x,a)+\gamma\sum_y P(y\mid x,a)V^\pi(y)$ for its action value.
 The state-action transition matrix has entries $P^\pi((x,a),(y,b))=P(y\mid x,a)\pi(b\mid y)$.
 The Bellman operator on functions $Q:S\times A\to\mathbb R$ is $T^\pi Q=r+\gamma P^\pi Q$.
 
@@ -97,9 +99,11 @@ The Bellman operator on functions $Q:S\times A\to\mathbb R$ is $T^\pi Q=r+\gamma
 
 Source: Munos, Stepleton, Harutyunyan and Bellemare, *Safe and Efficient Off-Policy Reinforcement
 Learning* (NIPS 2016; arXiv:1606.02647v2), §1, equation (1) and the following sentence, for the
-reward-vector series and the Bellman fixed-point identity. Theorem 1 in §3.1 gives uniqueness:
-when all trace coefficients vanish, the operator in (3) is the one-step Bellman operator.
-Invertibility, the matrix-series identity and entrywise absolute convergence are derived here. -/
+reward-vector series and the Bellman fixed-point identity, on a finite
+state space and, for notational simplicity, a finite action space, which the source does not say
+may be empty (not read; unverified).
+The uniqueness of the fixed point, the invertibility, the matrix-series identity and the entrywise
+absolute convergence are derived here. -/
 theorem stochQValue_unique_fixedPoint (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
     (π : StochasticPolicy S A) :
     stochQBellman M γ π (Function.uncurry (stochQValue hM hγ0 hγ1 π)) =

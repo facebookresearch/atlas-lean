@@ -1,40 +1,24 @@
 # The action value is the unique fixed point of the Q-function Bellman operator
 
-The action value $Q^\pi$ of a stochastic policy is the only Q-function $Q$ with $T^\pi Q = Q$; equivalently, $Q^\pi = \sum_{t \ge 0} \gamma^t (P^\pi)^t r = (I - \gamma P^\pi)^{-1} r$.
+Let $S$ and $A$ be the finite state and action sets, either of which may be empty, of a Markov
+decision process with real rewards $r(x,a)$ and nonnegative transition probabilities
+$P(y\mid x,a)$ summing to one over $y$.
+Fix a discount $0\le\gamma<1$ and a stochastic policy $\pi$; when $S$ is nonempty and $A$ is empty
+there is no stochastic policy, and the statement holds vacuously. Write $V^\pi$ for its state value
+and $Q^\pi(x,a)=r(x,a)+\gamma\sum_y P(y\mid x,a)V^\pi(y)$ for its action value.
+The state-action transition matrix has entries $P^\pi((x,a),(y,b))=P(y\mid x,a)\pi(b\mid y)$.
+The Bellman operator on functions $Q:S\times A\to\mathbb R$ is $T^\pi Q=r+\gamma P^\pi Q$.
 
-Let $M$ be a Markov decision process with a finite nonempty set of states $X$, a finite nonempty set of actions $A$, real rewards $r(x,a)$ and transition probabilities $P(x' \mid x,a)$ that are nonnegative and sum to $1$ over $x'$, and let $0 \le \gamma < 1$. Let $\pi$ be a stochastic policy, $V^\pi$ its value, and
+1. $T^\pi Q^\pi=Q^\pi$.
+2. Every $Q$ satisfying $T^\pi Q=Q$ equals $Q^\pi$.
+3. The matrix $I-\gamma P^\pi$ is invertible. The series $\sum_{t=0}^\infty\gamma^t(P^\pi)^t$
+   converges absolutely in each entry and has matrix sum $(I-\gamma P^\pi)^{-1}$. Moreover,
+   $\sum_{t=0}^\infty\gamma^t(P^\pi)^t r=Q^\pi$.
 
-$$Q^\pi(x,a) = r(x,a) + \gamma \sum_{x'} P(x' \mid x,a)\, V^\pi(x')$$
+## Remarks
 
-its action value. Let $P^\pi$ and $T^\pi Q = r + \gamma P^\pi Q$ be the operators on Q-functions $Q : X \times A \to \mathbb{R}$. Then:
-
-1. $T^\pi Q^\pi = Q^\pi$;
-2. every Q-function $Q$ with $T^\pi Q = Q$ equals $Q^\pi$;
-3. the matrix $I - \gamma P^\pi$ is invertible, the series $\sum_{t \ge 0} \gamma^t (P^\pi)^t$ is absolutely convergent with sum $(I - \gamma P^\pi)^{-1}$ (the Neumann series of the nonnegative matrix $\gamma P^\pi$, whose row sums equal $\gamma < 1$), and $Q^\pi = \sum_{t \ge 0} \gamma^t (P^\pi)^t r$.
-
-Item 3 is the form in which the source defines $Q^\pi$; items 1 and 2 identify that definition with the action value defined from $V^\pi$.
-
-## Depends on
-
-- [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
-- [Action value of a stochastic policy](../../../performance-difference-lemma/stoch-qvalue.md)
-- [Value of a stochastic policy](../../../stochastic-policies-and-discounted-occupancy/stoch-value.md)
-- [Neumann series for the Leontief inverse when row sums are below one](../../../../../../Economics/general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)
-- [State Action Kernel mem](../../../simulation-lemma-q/state-action-kernel-mem.md)
-
-## Proof depends on
-
-- [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
-- [Action value of a stochastic policy](../../../performance-difference-lemma/stoch-qvalue.md)
-- [Bellman consistency for stochastic policies](../../../stochastic-policies-and-discounted-occupancy/stoch-value-eq.md)
-- [Neumann series for the Leontief inverse when row sums are below one](../../../../../../Economics/general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)
-- [State Action Kernel mem](../../../simulation-lemma-q/state-action-kernel-mem.md)
-- [Two forms of the state–action transition operator of a stochastic policy](../state-action-kernel-mul-vec-apply.md)
-
-## Expansion
-
-By Bellman consistency, $V^\pi(x') = \sum_{a'} \pi(a' \mid x')\, Q^\pi(x',a') = (\mathbb{E}_\pi Q^\pi)(x')$; substituting into the definition of $Q^\pi$ gives $Q^\pi = r + \gamma P^\pi Q^\pi$. Every row of $P^\pi$ is a probability vector, so $\|P^\pi f\| \le \|f\|$ and $\|T^\pi Q - T^\pi Q'\| \le \gamma \|Q - Q'\|$; two fixed points $Q, Q'$ then satisfy $\|Q - Q'\| \le \gamma \|Q - Q'\|$, hence coincide. The matrix $\gamma P^\pi$ has nonnegative entries and row sums $\gamma < 1$, so its power series converges to $(I - \gamma P^\pi)^{-1}$; absolute convergence holds since the $t$-th term has operator norm $\gamma^t$. Finally $(I - \gamma P^\pi) Q^\pi = r$ by item 1.
+The source's claims beyond the statement above. Munos, Stepleton, Harutyunyan and Bellemare consider an agent in a Markov decision process $(\mathcal{X}, \mathcal{A}, \gamma, P, r)$ with a finite state space $\mathcal{X}$, an action space $\mathcal{A}$, a discount factor $\gamma \in [0, 1)$, a transition function $P$ from state–action pairs to distributions over $\mathcal{X}$ and rewards $r$ with values in $[-R_{\mathrm{MAX}}, R_{\mathrm{MAX}}]$. They take a finite action space to keep the notation simple, and say that Retrace($\lambda$) also handles infinite, possibly continuous, action spaces (Section 1, p. 2 (not read; unverified)). The source states this without proof. In operator notation they write $Q^\pi = \sum_{t \ge 0} \gamma^t (P^\pi)^t r$ (equation (1)), define the Bellman operator of a policy $\pi$ by $\mathcal{T}^\pi Q = r + \gamma P^\pi Q$, and state that its fixed point is $Q^\pi$, so that $\mathcal{T}^\pi Q^\pi = Q^\pi = (I - \gamma P^\pi)^{-1} r$ (Section 1, p. 2 (not read; unverified)).
 
 ## Sources
 
-- R. Munos, T. Stepleton, A. Harutyunyan, M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, Advances in Neural Information Processing Systems 29 (NIPS 2016), arXiv:1606.02647v2, <https://arxiv.org/abs/1606.02647v2>: Section 1, equation (1) and the sentence after it ($T^\pi Q^\pi = Q^\pi = (I - \gamma P^\pi)^{-1} r$).
+- R. Munos, T. Stepleton, A. Harutyunyan, M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, Advances in Neural Information Processing Systems 29 (NIPS 2016), arXiv:1606.02647v2, <https://arxiv.org/abs/1606.02647v2>: Section 1 (p. 2), the setting, equation (1) and the sentence after it ($T^\pi Q^\pi = Q^\pi = (I - \gamma P^\pi)^{-1} r$) (not read; unverified).
