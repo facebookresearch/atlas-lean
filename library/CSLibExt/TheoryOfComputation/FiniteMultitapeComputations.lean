@@ -22,21 +22,30 @@ predicates of that file (`Motion` through `EXPTIMEComplete`), restated here as `
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Computability.Language
 public import Mathlib.Data.Int.Basic
 
-@[expose] public section
+/-!
+# Finite multitape computations with full-tape binary output
+
+This module defines `finite_multitape_computations`: the multitape machine model with full-tape
+binary output, its runs, and its exponential-time, polynomial-time reduction and
+exponential-time completeness predicates.
+-/
+
+public section
 
 set_option autoImplicit false
 
 namespace Cslib.FiniteMultitapeComputationsWanted
 
+@[nolint docBlame]
 structure Action (extraStates extraTapes extraSymbols : ℕ) where
   state : Fin (extraStates + 1)
   write : Fin (extraTapes + 1) → Fin (extraSymbols + 3)
   move : Fin (extraTapes + 1) → {z : ℤ // z = -1 ∨ z = 0 ∨ z = 1}
 
+@[nolint docBlame]
 structure Machine where
   extraStates : ℕ
   extraTapes : ℕ
@@ -44,11 +53,13 @@ structure Machine where
   transition : Fin (extraStates + 1) → (Fin (extraTapes + 1) → Fin (extraSymbols + 3)) →
     Option (Action extraStates extraTapes extraSymbols)
 
+@[nolint docBlame]
 structure Configuration (M : Machine) where
   state : Fin (M.extraStates + 1)
   head : Fin (M.extraTapes + 1) → ℤ
   tape : Fin (M.extraTapes + 1) → ℤ → Fin (M.extraSymbols + 3)
 
+@[expose, nolint docBlame]
 def wordTape (extraSymbols : ℕ) (w : List Bool) (z : ℤ) : Fin (extraSymbols + 3) :=
   if 0 ≤ z then
     match w[z.toNat]? with
@@ -57,6 +68,7 @@ def wordTape (extraSymbols : ℕ) (w : List Bool) (z : ℤ) : Fin (extraSymbols 
     | some true => 2
   else 0
 
+@[nolint docBlame]
 structure ComputationModel where
   initial : (M : Machine) → List Bool → Configuration M
   halted : (M : Machine) → Configuration M → Prop
@@ -66,6 +78,55 @@ structure ComputationModel where
   inEXPTIME : Language Bool → Prop
   polytimeManyOne : Language Bool → Language Bool → Prop
   EXPTIMEComplete : Language Bool → Prop
+
+attribute [nolint docBlame] Action.state Action.write Action.move Machine.extraStates
+  Machine.extraTapes Machine.extraSymbols Machine.transition Configuration.state Configuration.head
+  Configuration.tape ComputationModel.initial ComputationModel.halted ComputationModel.step
+  ComputationModel.run ComputationModel.outputAt ComputationModel.inEXPTIME
+  ComputationModel.polytimeManyOne ComputationModel.EXPTIMEComplete
+
+-- The model, one field at a time.
+
+private def initialOf (M : Machine) (w : List Bool) : Configuration M :=
+  { state := 0
+    head := fun _ => 0
+    tape := fun i z => if i = 0 then wordTape M.extraSymbols w z else 0 }
+
+private def haltedOf (M : Machine) (c : Configuration M) : Prop :=
+  M.transition c.state (fun i => c.tape i (c.head i)) = none
+
+private def stepOf (M : Machine) (c : Configuration M) : Configuration M :=
+  match M.transition c.state (fun i => c.tape i (c.head i)) with
+  | none => c
+  | some a =>
+    { state := a.state
+      head := fun i => c.head i + (a.move i).val
+      tape := fun i z => if z = c.head i then a.write i else c.tape i z }
+
+private def runOf (M : Machine) (w : List Bool) : ℕ → Configuration M
+  | 0 => initialOf M w
+  | t + 1 => stepOf M (runOf M w t)
+
+private def outputOf (M : Machine) (w v : List Bool) (t : ℕ) : Prop :=
+  haltedOf M (runOf M w t) ∧ ∀ z : ℤ, (runOf M w t).tape 0 z = wordTape M.extraSymbols v z
+
+private def expTimeOf (L : Language Bool) : Prop :=
+  ∃ (M : Machine) (c d : ℕ), ∀ w : List Bool,
+    ∃ t ≤ 2 ^ (c * (w.length + 1) ^ d), ∃ b : Bool, outputOf M w [b] t ∧ (b = true ↔ w ∈ L)
+
+private def reductionOf (L K : Language Bool) : Prop :=
+  ∃ (M : Machine) (c d : ℕ), ∀ w : List Bool,
+    ∃ t ≤ c * (w.length + 1) ^ d, ∃ v : List Bool, outputOf M w v t ∧ (w ∈ L ↔ v ∈ K)
+
+private def model : ComputationModel where
+  initial := initialOf
+  halted := haltedOf
+  step := stepOf
+  run := runOf
+  outputAt := outputOf
+  inEXPTIME := expTimeOf
+  polytimeManyOne := reductionOf
+  EXPTIMEComplete K := expTimeOf K ∧ ∀ L : Language Bool, expTimeOf L → reductionOf L K
 
 /-- **Finite multitape computations with full-tape binary output.** The specified model has
 `extraStates + 1` states, `extraTapes + 1` two-sided integer-indexed tapes, and an alphabet
@@ -88,7 +149,8 @@ means membership in this class and such a reduction from every language in the c
 
 Source: [the underlying machine, exact output and complexity predicates]
 (https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/VariableWL.lean#L9-L77). -/
-def_wanted finite_multitape_computations :
+@[nolint defsWithUnderscore]
+def finite_multitape_computations :
     {S : ComputationModel //
       (∀ (M : Machine) (w : List Bool), S.initial M w =
         { state := 0
@@ -118,6 +180,8 @@ def_wanted finite_multitape_computations :
           ∃ t ≤ c * (w.length + 1) ^ d, ∃ v : List Bool,
             S.outputAt M w v t ∧ (w ∈ L ↔ v ∈ K)) ∧
       (∀ K : Language Bool, S.EXPTIMEComplete K ↔
-        S.inEXPTIME K ∧ ∀ L : Language Bool, S.inEXPTIME L → S.polytimeManyOne L K)}
+        S.inEXPTIME K ∧ ∀ L : Language Bool, S.inEXPTIME L → S.polytimeManyOne L K)} :=
+  ⟨model, fun _ _ => rfl, fun _ _ => Iff.rfl, fun _ _ => rfl, fun _ _ => rfl, fun _ _ _ => rfl,
+    fun _ _ _ _ => Iff.rfl, fun _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ => Iff.rfl⟩
 
 end Cslib.FiniteMultitapeComputationsWanted
