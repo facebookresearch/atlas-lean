@@ -21,6 +21,7 @@ The [Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-sp
 - [A finite type representative with a periodic self-map](vn-self-map-existence-witness.md)
 - [Finite spectra of every chromatic type](finite-spectrum-of-each-chromatic-type.md)
 - [The nilpotence theorem](nilpotence-theorem.md)
+- [Thick generation from smash nilpotence](thick-generation-from-smash-nilpotence/README.md)
 - [The thick subcategory theorem](thick-subcategory-theorem.md)
 - [The periodicity theorem](periodicity-theorem.md)
 - [Bousfield class of Johnson–Wilson theory](johnson-wilson-bousfield-class.md)
