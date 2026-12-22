@@ -42,7 +42,9 @@ namespace ExponentialSumCompletion
 
 variable {p : ℕ} [NeZero p]
 
-private lemma sum_residues {M : Type*} [AddCommMonoid M] (F : ZMod p → M) :
+/-- **Sum over residue representatives.** For a nonzero modulus `p`, summing over `ZMod p`
+is equivalent to summing over the natural representatives `0, …, p - 1`. -/
+public lemma sum_residues {M : Type*} [AddCommMonoid M] (F : ZMod p → M) :
     ∑ x : ZMod p, F x = ∑ i ∈ range p, F i := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne p)
   rw [← Fin.sum_univ_eq_sum_range]

@@ -21,6 +21,7 @@ public import MathlibExt.NumberTheory.WeightedSineSum
 public import MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteMonicCubicSumLt
 public import MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteQuadraticSumLt
 public import MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteCubicSumLe
+public import MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteQuadraticSumLtSqrtAddSqrt
 
 /-!
 # Explicit estimates for incomplete exponential sums (statements)
@@ -42,6 +43,8 @@ Lemmas 3.4 and 3.5 are proved in `MathlibExt.NumberTheory.WeightedSineSum`.
 `MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteMonicCubicSumLt`.
 `norm_incomplete_quadratic_sum_lt` is proved in
 `MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteQuadraticSumLt`.
+The uniform bound for `1 ≤ B ≤ p` is proved in
+`MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteQuadraticSumLtSqrtAddSqrt`.
 -/
 
 namespace MetaMathlibExt
@@ -92,18 +95,6 @@ public theorem_wanted norm_incompleteSum_le_min_mul_sup (p : ℕ) (hp : p.Prime)
         (((range p).sup fun y : ℕ =>
           ‖∑ x ∈ Icc 1 p,
             exp (2 * Real.pi * I * ((f.eval (x : ℤ) + y * x : ℤ) : ℂ) / p)‖₊ : NNReal) : ℝ)
-
-/-- **Uniform bound for incomplete quadratic exponential sums.** Let $p$ be a prime, write
-$e_p(t) = e^{2\pi i t/p}$, let $a, b, c$ be integers with $p \nmid a$, and let $B$ be an integer
-with $1 \le B \le p$. Then $\left|\sum_{x=1}^{B} e_p(a x^2 + b x + c)\right| <
-\sqrt{p} + \sqrt{\frac{2}{\pi} p \log p + \frac{p}{2}}$.
-
-Source: Todd Cochrane, *Explicit Estimates for Incomplete Exponential Sums*, INTEGERS 25
-(2025), Article A48, Corollary 6.1 (`integers-2025-A48-cor-6-1`). -/
-public theorem_wanted norm_incomplete_quadratic_sum_lt_sqrt_add_sqrt (p : ℕ) (hp : p.Prime)
-    (a b c : ℤ) (ha : ¬ (p : ℤ) ∣ a) (B : ℕ) (hB₁ : 1 ≤ B) (hB₂ : B ≤ p) :
-    ‖∑ x ∈ Icc 1 B, exp (2 * Real.pi * I * ((a * x ^ 2 + b * x + c : ℤ) : ℂ) / p)‖ <
-      Real.sqrt p + Real.sqrt (2 / Real.pi * p * Real.log p + p / 2)
 
 /-- **Explicit asymptotic for the logarithmic mean of the divisor function.** Let $\tau(n)$ be
 the number of positive divisors of $n$ and let $\gamma$ be the Euler–Mascheroni constant. There
