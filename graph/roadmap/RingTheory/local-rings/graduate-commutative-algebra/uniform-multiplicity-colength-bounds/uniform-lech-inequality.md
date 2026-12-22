@@ -23,7 +23,7 @@ The hypothesis uses $e(A)$, whereas the coefficient on the right uses $e(R)$. Th
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md), [Local ring](../../local-rings-and-residue-fields/local-ring.md) and [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md) specify the ring and the dimension $d$.
 - [Primary ideals and their specified radicals](../../../noetherian-and-artinian-rings/primary-decomposition/primary-ideal.md) gives the meaning of $\mathfrak m$-primary; take the [Length of a module](../filtrations-and-hilbert-functions/module-length.md) for the quotient $R/I$.
 - [Hilbert–Samuel multiplicity](../filtrations-and-hilbert-functions/hilbert-samuel-multiplicity.md) defines $e(I)$, $e(R)$ and $e(A)$.
-- The inverse limit is [The adic completion of a module as compatible residues](../../adic-completion/functoriality-of-adic-completions/completed-module-as-compatible-residues.md), applied with $I=\mathfrak m$ and $M=R$; the quotient defining $A$ removes the [Nilradical of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/nilradical.md) from that completion.
+- The inverse limit is [The adic completion of a module as compatible residues](../../adic-and-derived-completion/adic-completion/functoriality-of-adic-completions/completed-module-as-compatible-residues.md), applied with $I=\mathfrak m$ and $M=R$; the quotient defining $A$ removes the [Nilradical of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md) from that completion.
 
 ## Proof depends on
 
