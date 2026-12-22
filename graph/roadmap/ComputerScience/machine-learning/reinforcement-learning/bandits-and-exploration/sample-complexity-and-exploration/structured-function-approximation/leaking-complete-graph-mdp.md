@@ -22,7 +22,7 @@ The source chooses $m=\lfloor\exp(\gamma^2d/8)\rfloor$ for its lower bound. The 
 
 ## Depends on
 
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Probability measure](../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 
