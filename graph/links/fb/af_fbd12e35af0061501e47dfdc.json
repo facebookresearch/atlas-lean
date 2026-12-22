@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/body-fixed-and-inertial-frames/inertial-to-body-body-to-inertial.md"}], "id": "af_fbd12e35af0061501e47dfdc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.EngineeringFrames.inertialToBody_bodyToInertial"}}]}

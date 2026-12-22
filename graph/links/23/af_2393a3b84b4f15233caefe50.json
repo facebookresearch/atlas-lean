@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/relative-cochain-homotopies/relative-lift-projection.md"}], "id": "af_2393a3b84b4f15233caefe50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.RelativeCochainHomotopies.relativeLift_projection"}}]}

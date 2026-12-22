@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/bit-oracle-mul-self.md"}], "id": "af_0ae0cfcda331ee4593ffa1b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.bitOracle_mul_self"}}]}

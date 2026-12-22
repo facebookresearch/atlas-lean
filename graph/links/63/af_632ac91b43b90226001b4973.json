@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-glasses/sherrington-kirkpatrick-model/spin.md"}], "id": "af_632ac91b43b90226001b4973", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SherringtonKirkpatrick.spin"}}]}

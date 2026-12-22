@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/encrypted-inference/rotation-counts.md"}], "id": "af_1a7cf2eae4a1c9cc19f97304", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.BabyStepGiantStepLinearMap.rotation_counts"}}]}

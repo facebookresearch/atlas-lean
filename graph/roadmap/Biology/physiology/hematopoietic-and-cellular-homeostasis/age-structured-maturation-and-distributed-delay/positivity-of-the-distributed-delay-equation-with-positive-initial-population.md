@@ -18,7 +18,9 @@ This is the positive-initial-population case of Proposition 3.1. No assertion fo
 
 ## Proof depends on
 
-- [Comparison with a strict barrier on an interval](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/differential-inequalities-and-comparison/le-of-lt-on-eq.md)
+
+- [Comparison with a strict barrier on an interval](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/differential-inequalities-and-comparison/le-of-lt-on-eq.md)
+- [Derivative bound at a positive mature population](delay-positive-state-derivative-bound.md)
 
 ## Proof in the source
 

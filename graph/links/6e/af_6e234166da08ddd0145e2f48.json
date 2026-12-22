@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/trigonometric-and-harmonic-series/arcsine-series-and-central-binomial-sums/continuous-on-arcsin-integral-series.md"}], "id": "af_6e234166da08ddd0145e2f48", "object": [{"location": {"declaration": "MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries.continuousOn_arcsinIntegralSeries"}}]}

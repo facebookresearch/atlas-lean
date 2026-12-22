@@ -8,7 +8,7 @@ weight is the classical Hamming weight over the four-letter alphabet $\mathbb{F}
 
 ## Background
 
-- [Bounds on code size](../../../InformationTheory/error-correcting-codes/bounds-on-code-size/README.md): classical codes measured with the same Hamming norm.
+- [Bounds on code size](../../../InformationTheory/error-correcting-codes/hamming-space-bounds/bounds-on-code-size/README.md): classical codes measured with the same Hamming norm.
 
 ## Sources
 

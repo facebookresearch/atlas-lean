@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/commutative-rings/exists-complete-orthogonal-idempotents-f.md"}], "id": "af_d6f53955c6c889a31e31dd35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsNoetherianRing.exists_completeOrthogonalIdempotents_forall_connectedSpace_primeSpectrum"}}]}

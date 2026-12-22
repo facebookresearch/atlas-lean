@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/quadratic-overhead-of-single-tape-simulation/exists-tm0-run-of-tm2-run.md"}], "id": "af_82eec2de4da6fbe77fb42f6a", "object": [{"location": {"declaration": "Cslib.Turing.TM2Time.exists_tm0_run_of_tm2_run"}}]}

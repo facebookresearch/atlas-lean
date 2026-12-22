@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/tendsto-hitting-time.md"}], "id": "af_609255e53f9ba4b06ad52611", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CancerGenomics.TypeGraphHittingTimeWanted.tendsto_hittingTime"}}]}

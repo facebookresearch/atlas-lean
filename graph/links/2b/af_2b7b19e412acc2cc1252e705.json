@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/level-annuities/annuity-immediate.md"}], "id": "af_2b7b19e412acc2cc1252e705", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.annuityImmediate"}}]}

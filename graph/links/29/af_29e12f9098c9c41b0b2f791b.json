@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/syntax-of-integer-state-imp/eval.md"}], "id": "af_29e12f9098c9c41b0b2f791b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.TimedIMP.AExp.eval"}}]}

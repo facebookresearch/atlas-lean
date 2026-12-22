@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoidal-functors-and-transport/monoidal-functor/is-iso-of-is-colimit-left.md"}], "id": "af_3e837c918c3e36ab89a846cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.OplaxMonoidal.isIso_δ_of_isColimit_left"}}]}

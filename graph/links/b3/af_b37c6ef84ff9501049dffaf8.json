@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/support-and-augmentations-of-mapped-cochain-cone/projective-image-term.md"}], "id": "af_b37c6ef84ff9501049dffaf8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.mappingCone.projective_image_term"}}]}

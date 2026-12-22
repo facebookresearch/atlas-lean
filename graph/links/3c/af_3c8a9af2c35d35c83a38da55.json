@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/optimal-stopping-and-the-snell-envelope/is-stopping-time-snell-stopping-time.md"}], "id": "af_3c8a9af2c35d35c83a38da55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.isStoppingTime_snellStoppingTime"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/q-gram-filtering-and-approximate-matching/additional-prefix-q-gram-filtering/pattern.md"}], "id": "af_78b6561ace156c139fe2ef66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Filtering.BlockChain.Pattern"}}]}

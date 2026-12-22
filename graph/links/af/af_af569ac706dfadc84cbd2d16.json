@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/lattices-boolean-algebras/boolean-and-heyting-algebras/implicative-structure/imp-mono.md"}], "id": "af_af569ac706dfadc84cbd2d16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ImplicativeStructure.imp_mono"}}]}

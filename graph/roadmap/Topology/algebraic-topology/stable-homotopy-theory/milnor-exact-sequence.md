@@ -21,23 +21,21 @@ are surjective.
 
 - [Reduced generalized cohomology theories](generalized-cohomology.md)
 - [CW complexes](../homotopy-theory/cw-complex.md)
-- [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
+- [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
 
 ## Proof depends on
 
 - [A CW subcomplex is a cofibration](../homotopy-theory/cw-pair-cofibration.md), for the comparison with the mapping telescope.
-- [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md), for the kernel and cokernel of the difference map.
-- [Mittag–Leffler towers have vanishing first derived limit](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md), for the restriction isomorphism.
+- [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md), for the kernel and cokernel of the difference map.
+- [Mittag–Leffler towers have vanishing first derived limit](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md), for the restriction isomorphism.
+- [A CW subcomplex is a cofibration](../homotopy-theory/cw-pair-cofibration.md)
+- [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
+- [Mittag–Leffler towers have vanishing first derived limit](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md)
+- [Milnor exact sequence for an increasing union of CW subcomplexes](milnor-exact-sequence-absolute.md)
 
 ## Expansion
 
-First compare the relative mapping telescope with the CW union, including
-the case of an empty subspace. Establish the Mayer–Vietoris sequence
-for the generalized theory on the even and odd cylinders. Use the wedge
-axiom to identify the two adjacent Mayer–Vietoris maps, up to isomorphism,
-with the difference maps on the products of the stage cohomology groups.
-Their cokernel in degree $q-1$ and kernel in degree $q$ give the
-short exact sequence.
+- Prove that $X/A$ is the CW complex given as the increasing union of the subcomplexes $X_i/A_i$, with $X_+$ and $(X_i)_+$ when $A$ is empty (used without proof in Hatcher, §3.F, proof of Theorem 3F.8).
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/debt-tax-shield/tax-shield-value.md"}], "id": "af_214e0cad93625adb4fd0d181", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.TaxShield.taxShieldValue"}}]}

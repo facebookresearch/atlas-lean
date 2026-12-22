@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/deligne-faltings-structures/deligne-faltings-sheaves/locally-kummer.md"}], "id": "af_10626ddccc7eb73f95aaf771", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DeligneFaltingsSheaves.LocallyKummer"}}]}

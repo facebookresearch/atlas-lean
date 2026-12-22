@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/hill-conjecture-for-complete-graph-crossing-numb/statement.md"}], "id": "af_c5a95f873796d94525843071", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.HillConjectureForCompleteGraphCrossingNumbersWanted.statement"}}]}
