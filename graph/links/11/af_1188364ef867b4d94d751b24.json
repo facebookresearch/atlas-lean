@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/church-encodings-of-records-and-existentials-for/ty-subst-2.md"}], "id": "af_1188364ef867b4d94d751b24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Exists.ty_subst"}}]}

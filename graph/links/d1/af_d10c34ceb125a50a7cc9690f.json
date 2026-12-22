@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/trace/trace-linear-lift-boundary-comm.md"}], "id": "af_d10c34ceb125a50a7cc9690f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.Matrix.traceLinearLift_boundary_comm"}}]}

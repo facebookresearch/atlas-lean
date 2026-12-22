@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fenwick-tree/prefix-sum-eq-take-sum.md"}], "id": "af_2252a5653363cf0ebd7239f3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FenwickTree.prefixSum_eq_take_sum"}}]}

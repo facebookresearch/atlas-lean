@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/ranked-labeled-histories-of-coalescent-trees/kingman-shape.md"}], "id": "af_78f874f21b484e2e93edb9bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.KingmanHorton.kingmanShape"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/logistic-regression-and-support-vector-machines/dual-weight.md"}], "id": "af_e379472fa958febfab8bf9d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.NuSVR.dualWeight"}}]}

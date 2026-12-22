@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/dimension/vanishes-above-nat-iso-iff.md"}], "id": "af_fc919499a34d247352b7842e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FunctorFamily.vanishesAbove_natIso_iff"}}]}

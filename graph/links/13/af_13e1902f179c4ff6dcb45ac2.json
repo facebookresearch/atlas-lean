@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/cram-r-s-theorem/cramer-lower-bound-differentiable.md"}], "id": "af_13e1902f179c4ff6dcb45ac2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CramerLDPLowerBound.le_liminf_log_empiricalMeanMeasureVec_of_differentiable"}}]}

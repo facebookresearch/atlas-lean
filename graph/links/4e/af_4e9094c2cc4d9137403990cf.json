@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/undecidable-billiard-trajectory-problems/is-periodic.md"}], "id": "af_4e9094c2cc4d9137403990cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Dynamics.BilliardTablesAndFlows.IsPeriodic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lamport-signature/one-time-signature-encodings/forgery-advantage.md"}], "id": "af_478818615a11a836e4840cfd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.AggregateSignatureBinding.forgeryAdvantage"}}]}

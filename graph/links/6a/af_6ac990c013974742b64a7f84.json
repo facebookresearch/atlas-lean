@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/continuation-passing-style-translation/cps-instantiate.md"}], "id": "af_6ac990c013974742b64a7f84", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.CPS.cps_instantiate"}}]}

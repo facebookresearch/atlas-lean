@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/fixed-point-theory/fixed-points-by-finite-dimensional-approximation/schauder-compact-image.md"}], "id": "af_afa66e0a9da34ab88adf2055", "object": [{"location": {"declaration": "MathlibExt.Analysis.SchauderCompactImage.exists_fixedPoint"}}]}

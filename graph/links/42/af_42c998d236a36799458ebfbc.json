@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/standard-scoring-rules/expected-increment-log-rule-lt.md"}], "id": "af_42c998d236a36799458ebfbc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MarketScoringRule.expectedIncrement_logRule_lt"}}]}

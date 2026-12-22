@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-equation/eq-heat-solution-of-exp-growth.md"}], "id": "af_731a79183c43a45f82a79132", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.HeatKernel.eq_heatSolution_of_exp_growth"}}]}

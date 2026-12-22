@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/gtr-identifiability-and-estimation/identifiability-of-the-gtr-model/k80-rate-injective.md"}], "id": "af_25c268025797ac8d1060032c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.GTRIdentifiability.k80Rate_injective"}}]}

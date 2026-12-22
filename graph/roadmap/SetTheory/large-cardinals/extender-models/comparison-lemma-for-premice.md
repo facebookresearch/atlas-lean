@@ -24,12 +24,12 @@ In the first case $i^{\mathcal T}_{0,\alpha} : \mathcal M \to \mathcal M^{\mathc
 
 - [Iteration trees and iteration strategies for premice](iteration-trees-and-iteration-strategies.md)
 - [Fine extender sequences and premice](fine-extender-sequences-and-premice.md)
+- [Extenders used in a comparison of premice are pairwise incompatible](comparison-lemma-for-premice-proof/comparison-extenders-pairwise-incompatible.md)
+- [Comparison of premice stops before θ⁺](comparison-lemma-for-premice-proof/comparison-stops-before-theta-plus.md)
 
 ## Expansion
 
-- Missing proof subresult: agreement of models along an iteration tree (source Lemma 3.5, proved in the source during the description of the game).
 - Missing proof subresult: preservation of degree, projecta, standard parameters and cores along non-dropping branches (source Theorem 3.8; proof omitted there, referred to Mitchell–Steel 1994, 4.7), using Lemma 2.23 (Mitchell–Steel 4.5–4.6).
-- Missing proof subresult: termination of the comparison process before θ⁺, which uses the initial segment condition of fine extender sequences and a reflection argument (source pp. 28–31).
 - Missing definitions inherited from the premouse page: n-soundness for n > 1 (Mitchell–Steel 1994, §2).
 
 ## Sources

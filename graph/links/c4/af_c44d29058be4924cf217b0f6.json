@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/deligne-faltings-structures/deligne-faltings-categories/divisor-object.md"}], "id": "af_c44d29058be4924cf217b0f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DeligneFaltingsCategories.DivisorObject"}}]}

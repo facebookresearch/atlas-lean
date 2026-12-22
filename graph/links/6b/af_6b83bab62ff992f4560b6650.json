@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/latching/latching-object-functor-map.md"}], "id": "af_6b83bab62ff992f4560b6650", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.latchingObjectFunctor_map_ι"}}]}

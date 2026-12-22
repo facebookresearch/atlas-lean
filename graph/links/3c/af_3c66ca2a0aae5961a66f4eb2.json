@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/non-unital-gelfand/norm-non-unital-gelfand-transform-le.md"}], "id": "af_3c66ca2a0aae5961a66f4eb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeakDual.norm_nonUnitalGelfandTransform_le"}}]}

@@ -12,3 +12,7 @@ Termination of the oblivious, semi-oblivious and restricted chase for existentia
 - [Chase variants and their termination classes](chase-variants-and-termination-classes.md)
 - [Irrelevance of a constraint for the chase is undecidable](irrelevance-of-a-constraint-for-the-chase-undecidable.md)
 - [Some-branch termination of the standard chase on all instances is Π⁰₂-complete](standard-chase-some-branch-termination-core.md)
+- [Three-counter machines with a time counter](three-counter-machine.md)
+- [Prime-exponent coding of three-counter configurations](three-counter-configuration-code.md)
+- [Existential rules for the three-counter simulation](three-counter-chase-rules.md)
+- [The successor chain from a single End fact](end-seed-chase-chain.md)

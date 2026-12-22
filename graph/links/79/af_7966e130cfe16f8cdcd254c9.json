@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/stable-curves-and-their-moduli/stable-marked-curve/is-smooth-point.md"}], "id": "af_7966e130cfe16f8cdcd254c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StableMarkedCurve.IsSmoothPoint"}}]}

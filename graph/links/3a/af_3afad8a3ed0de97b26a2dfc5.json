@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/covering-systems/erdos-graham-covering/is-non-intersecting-of-prime.md"}], "id": "af_3afad8a3ed0de97b26a2dfc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosGrahamCoveringWanted.isNonIntersecting_of_prime"}}]}

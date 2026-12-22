@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/k-dnf-resolution/proof-of-resolution-derivable.md"}], "id": "af_5aef45f910ecf9c27d393e48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.ResK.proof_of_resolutionDerivable"}}]}

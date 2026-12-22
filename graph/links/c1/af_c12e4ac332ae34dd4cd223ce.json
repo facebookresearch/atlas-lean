@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-scalar-composition-sources/single-restriction-source.md"}], "id": "af_c12e4ac332ae34dd4cd223ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeScalarCompositionSources.SingleRestrictionSource"}}]}

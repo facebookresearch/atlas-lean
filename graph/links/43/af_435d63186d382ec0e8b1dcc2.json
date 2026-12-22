@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/hochschild-cyclic-and-mixed-complexes/the-canonical-coefficient-hochschild-bar/bar.md"}], "id": "af_435d63186d382ec0e8b1dcc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.bar"}}]}

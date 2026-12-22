@@ -20,14 +20,16 @@ Explicit constants. If $F$ lies within distance $R$ of some $f_0$, then $R' = c/
 
 ## Depends on
 
-- [Covering numbers and Dudley entropy integral](../rademacher-complexity/covering-numbers-and-dudley-entropy-integral.md)
+- [Sample Values](../rademacher-complexity/sample-values.md)
+- [Empirical L2 Dist](../rademacher-complexity/empirical-l2-dist.md)
+- [Empirical Covering Number](../rademacher-complexity/empirical-covering-number.md)
 - [Dudley's entropy bound](../../../../Probability/high-dimensional-probability/generic-chaining-and-gaussian-processes/integral-i-sup-le-dudley.md)
 - [Empirical Rademacher complexity](../rademacher-complexity/rademacher-complexity.md)
 
 ## Proof depends on
 
 - [Massart's finite-class lemma](../rademacher-complexity/rademacher-complexity-le-of-finite.md)
-- [Dudley's packing bound for classes of bounded VC dimension](../../pac-learning/sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/dudley-packing-bound-for-vc-classes.md)
+- [Dudley's packing bound for classes of bounded VC dimension](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/dudley-packing-bound-for-vc-classes.md)
 - [Rademacher generalization bound for bounded function classes](rademacher-generalization-bound.md)
 - [Dudley's chaining bound for Rademacher sums](../../../randomized-algorithms/random-strings-and-fingerprints/chaining-bound-for-rademacher-sums.md)
 

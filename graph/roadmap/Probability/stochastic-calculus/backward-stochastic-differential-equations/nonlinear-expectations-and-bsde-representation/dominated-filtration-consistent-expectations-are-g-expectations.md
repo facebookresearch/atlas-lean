@@ -28,7 +28,7 @@ So the translation-invariant nonlinear expectations that are dominated by some $
 - [Existence and uniqueness for BSDEs with Lipschitz generators](../bsde-exists-unique.md): solving the equations that define the candidate driver and the comparison processes.
 - [Comparison theorem for one-dimensional BSDEs](../bsde-comparison.md): monotonicity of $\mathcal{E}_g$ and the bounds $\mathcal{E}_{-\mu} \le \mathcal{E} \le \mathcal{E}_\mu$ on conditional increments.
 - [Itô's formula](../../it-s-formula/ito-formula.md): the $L^2$ estimate $E[\mathcal{E}_\mu[X \mid \mathcal{F}_t]^2]$ $\le e^{\mu^2 (T - t)} E[X^2]$.
-- [Girsanov's theorem for bounded progressive drift](../../it-s-formula/girsanov-change-of-measure-for-bounded-drift.md): continuity of $\mathcal{E}_g$ in $L^{1 + \varepsilon}$ by writing it as an expectation under an equivalent measure.
+- [Girsanov's theorem for bounded progressive drift](../../it-s-formula/girsanov-theorem-for-bounded-progressive-drift.md): continuity of $\mathcal{E}_g$ in $L^{1 + \varepsilon}$ by writing it as an expectation under an equivalent measure.
 
 ## Expansion
 

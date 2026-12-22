@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/arrangements-and-duality/halfplane-discrepancy-spec-2.md"}], "id": "af_1885daa754a226493f60ba9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.halfplaneDiscrepancy_spec"}}]}
