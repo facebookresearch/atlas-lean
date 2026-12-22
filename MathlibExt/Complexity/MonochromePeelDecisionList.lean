@@ -56,7 +56,7 @@ assumption or efficiency guarantee is needed.
 Source: R. L. Rivest, *Learning Decision Lists*, Machine Learning 2 (1987), 229–246,
 <https://people.csail.mit.edu/rivest/pubs/Riv87b.pdf>, §5.2, pp. 243–244, gives the greedy
 algorithm and shows that it finds a consistent list exactly when one exists, whichever admissible
-first item it picks; §5.3, p. 244, allows an arbitrary family of tests. -/
+first item it picks. -/
 theorem criterion {I X : Type*} (ask : I → X → Bool) (v : X → Bool) (S : Finset X) :
     (Fits ask v S ↔ ¬∃ U ⊆ S,Core ask v U) ∧
     (Fits ask v S → ∃ (s : List (I × Bool)) (d : Bool),s.length≤S.card ∧
