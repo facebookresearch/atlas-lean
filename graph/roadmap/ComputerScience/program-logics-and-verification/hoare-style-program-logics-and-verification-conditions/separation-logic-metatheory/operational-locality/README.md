@@ -9,3 +9,6 @@ Safety monotonicity and the frame property as the operational content of localit
 - [Local actions correspond to safety-monotone relations with the frame property](local-actions-and-framing-relations.md)
 - [Local predicate transformers](local-predicate-transformers.md)
 - [Adaptation completeness of the frame rule](adaptation-completeness-of-the-frame-rule.md)
+- [Small-step semantics of Yang and O’Hearn’s RAM language](yang-ohearn-ram-small-step.md)
+- [Allocation can keep the same base after removing a disjoint heap](fresh-allocation-preserves-frame.md)
+- [A safe primitive heap access addresses an allocated cell](safe-heap-access-is-allocated.md)
