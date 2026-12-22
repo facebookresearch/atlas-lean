@@ -20,3 +20,4 @@
 - [Rational roots of a monic integer quadratic are integers](monic-integer-quadratic-rational-roots.md) — Reduces the search for rational roots to integer roots.
 - [Conjugate quadratic factors after square substitution](square-substitution-conjugate-quadratic-factors.md) — Gives the paired monic factors with opposite linear coefficients.
 - [Rational roots at the square-substitution parameters](square-substitution-zero-parameter-roots.md) — Identifies the only parameter and root for which the original quadratic splits.
+- [Irreducibility with consecutive coefficients](irreducibility-with-consecutive-coefficients/README.md)
