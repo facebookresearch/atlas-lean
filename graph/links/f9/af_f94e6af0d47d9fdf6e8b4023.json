@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/lower-bounds-for-ac0-circuits/rho-prob.md"}], "id": "af_f94e6af0d47d9fdf6e8b4023", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ExtendedSwitchingLemmaWanted.rhoProb"}}]}

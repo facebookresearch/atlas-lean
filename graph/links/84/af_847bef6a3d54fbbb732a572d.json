@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-mechanism-synthesis/dec-qt.md"}], "id": "af_847bef6a3d54fbbb732a572d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Lean.MechanismDesign.GeneralizedWelfare.Encoding.decQT"}}]}

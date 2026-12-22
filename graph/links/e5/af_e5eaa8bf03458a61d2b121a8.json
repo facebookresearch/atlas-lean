@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-sfunctor-maps/diagonal-core-natural-map.md"}], "id": "af_e5eaa8bf03458a61d2b121a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinitySFunctorMaps.diagonalCoreNaturalMap"}}]}

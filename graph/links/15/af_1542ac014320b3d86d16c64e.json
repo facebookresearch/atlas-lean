@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/halt-word.md"}], "id": "af_1542ac014320b3d86d16c64e", "object": [{"location": {"declaration": "Cslib.Decidability.TMRewriting.haltWord"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/boussinesq-point-load-on-an-elastic-half-space/tendsto-boussinesq-antiderivative-at-top.md"}], "id": "af_d510ecb000f557afd3c68fee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.tendsto_boussinesq_antiderivative_atTop"}}]}

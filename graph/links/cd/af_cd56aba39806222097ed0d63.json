@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/toric-ideals-and-markov-bases/is-markov-basis.md"}], "id": "af_cd56aba39806222097ed0d63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.MarkovBasis.IsMarkovBasis"}}]}

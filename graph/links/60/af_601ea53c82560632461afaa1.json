@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/critical-path-scheduling-statements-sch-001-prov/is-covered.md"}], "id": "af_601ea53c82560632461afaa1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Scheduling.CriticalPath.IsCovered"}}]}

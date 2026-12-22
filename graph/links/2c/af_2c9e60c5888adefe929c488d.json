@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/pram-steps-memory-access-legality-and-pointer-ju/step-crcw-of-common.md"}], "id": "af_2c9e60c5888adefe929c488d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Parallel.PRAM.stepCRCW_of_common"}}]}

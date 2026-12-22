@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/regulatory-and-signalling-circuits/six-variable-repressilator/has-fderiv-at-m-row.md"}], "id": "af_daab347fcc8a8391c2e94c0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.RepressilatorSixVar.hasFDerivAt_mRow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/finite-gram/finite-gram-nonneg.md"}], "id": "af_bbbab07ec9b752e5e759b257", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.finite_gram_nonneg"}}]}

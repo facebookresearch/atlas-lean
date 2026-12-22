@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/structured-population-models-and-demography/leslie-matrix-model/leslie-matrix.md"}], "id": "af_a08944828782855542025351", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.Leslie.leslieMatrix"}}]}

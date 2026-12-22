@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/fibonacci-polynomials/first-kind-lucas-polynomial-evaluations/pq-rlucas-one-four.md"}], "id": "af_91ceb7e61d49cd214bdd4aa5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.pqRLucas_one_four"}}]}

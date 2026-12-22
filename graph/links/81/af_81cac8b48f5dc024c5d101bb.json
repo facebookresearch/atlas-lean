@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lamport-signature/one-time-signature-encodings/correct.md"}], "id": "af_81cac8b48f5dc024c5d101bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.AggregateSignatureBinding.AggregateScheme.Correct"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/presheaf-tensor-locality/is-linear-section-curry-app.md"}], "id": "af_85d8430b5c82a0069eb21f33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.isLinearSection_curryApp"}}]}

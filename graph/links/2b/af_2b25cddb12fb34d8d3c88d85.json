@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/inertia-and-places-above-a-prime/eq-one-of-pow-eq-one-of-mem-principal-un.md"}], "id": "af_2b25cddb12fb34d8d3c88d85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDiscreteValuationRing.eq_one_of_pow_eq_one_of_mem_principalUnits"}}]}

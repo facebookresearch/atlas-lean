@@ -7,7 +7,7 @@ Let $\mathit{bf}$ be the Barcan formula $\forall x\, \Box P(x) \to \Box\, \foral
 
 ## Remarks
 
-The source states: "Remark 2.8. Theorem 2.6 and Corollary 2.7 hold true if we replace every logic $L$ mentioned in their statements with $L \oplus \mathit{bf}$, where $\mathit{bf} = \forall x\, \Box P(x) \to \Box\, \forall x\, P(x)$; adding $\mathit{bf}$ to $L$ forces us to consider only predicate frames for $L$ with constant domains." (p. 9). Item 1 is Theorem 2.6 with its bounds $\mathbf{QK}$, $\mathbf{QGL}$ and $\mathbf{QGrz}$ so replaced, and item 2 is Corollary 2.7 so replaced. The page reads the source's $\oplus$ as the closure under the rules of its definition of $\mathbf{Q}L$: "Given a propositional normal modal logic $L$, let $\mathbf{Q}L$ be $\mathbf{QCl} \oplus L$ where $\oplus$ is the operation of closure under (predicate) substitution, modus ponens, generalization, and necessitation." (p. 4).
+Remark 2.8 of the source (p. 9): Theorem 2.6 and Corollary 2.7 stay true when each logic $L$ named in them is replaced by $L \oplus \mathit{bf}$, where $\mathit{bf} = \forall x\, \Box P(x) \to \Box\, \forall x\, P(x)$, the effect of adding $\mathit{bf}$ being to restrict attention to predicate frames for $L$ with constant domains. Item 1 is Theorem 2.6 with its bounds $\mathbf{QK}$, $\mathbf{QGL}$ and $\mathbf{QGrz}$ so replaced, and item 2 is Corollary 2.7 so replaced. The page reads the source's $\oplus$ as the closure under the rules of its definition of $\mathbf{Q}L$: on p. 4 the source sets $\mathbf{Q}L = \mathbf{QCl} \oplus L$ for a propositional normal modal logic $L$, with $\oplus$ meaning closure under (predicate) substitution, modus ponens, generalization and necessitation.
 
 ## Depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/perfect-hashing/total-secondary-space-eq-sum-sq.md"}], "id": "af_e2d8a626bbccc3b5707161f3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PerfectHashing.totalSecondarySpace_eq_sum_sq"}}]}

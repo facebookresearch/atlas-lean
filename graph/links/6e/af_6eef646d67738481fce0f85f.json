@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/not-yet-classified/identification-soundness/q-factor-eq-prod-c-components-in.md"}], "id": "af_6eef646d67738481fce0f85f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.qFactor_eq_prod_cComponentsIn"}}]}

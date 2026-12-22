@@ -7,18 +7,18 @@ The ring $\mathbb Z$ is Jacobson. More generally, suppose $R$ is a Noetherian in
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../Algebra/rings-and-fields/domain.md)
 - [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Ideal of a ring](../ideal.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../products-and-powers-of-ideals/radical-intersection-primes.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../maximal-ideal-field.md)
+- [Ideal of a ring](../ideals-and-ideal-operations/ideal.md)
+- [The radical of an ideal is the intersection of the prime ideals containing it](../ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../ideals-and-ideal-operations/maximal-ideal-field.md)
 - [Finite set](../../../SetTheory/finite-sets/finite-set.md)
 - [Jacobson ring](jacobson-ring.md)
 
 ## Proof depends on
 
 - [Testing a Jacobson ring on prime ideals](prime-intersection-criterion.md)
-- [Quotient ring of a commutative ring by an ideal](../quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../ideals-and-ideal-operations/quotient-ring.md)
 - [In a principal ideal domain every nonzero prime ideal is maximal](../../factorization-domains/pid-nonzero-prime-ideal-maximal.md)
-- [A finitely generated commutative algebra over a Noetherian commutative ring is Noetherian](../../algebras-and-differentials/finitely-generated-algebra-noetherian.md)
+- [A finitely generated commutative algebra over a Noetherian commutative ring is Noetherian](../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra-noetherian.md)
 - [Principal ideal ring and principal ideal domain](../../factorization-domains/principal-ideal-ring.md)
 
 ## Sources

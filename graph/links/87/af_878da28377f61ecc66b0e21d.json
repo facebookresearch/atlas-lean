@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/the-star-forall-system-f-fragment-inside-pure-f/from-system-f-target-ty-subst.md"}], "id": "af_878da28377f61ecc66b0e21d", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Tm.fromSystemF_target_tySubst"}}]}

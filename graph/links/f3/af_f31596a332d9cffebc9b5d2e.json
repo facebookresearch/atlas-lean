@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/fredholm-alternative/ker-smul-id-sub-eq-eigenspace.md"}], "id": "af_f31596a332d9cffebc9b5d2e", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CompactSelfAdjointFredholmAlternative.ker_smul_id_sub_eq_eigenspace"}}]}

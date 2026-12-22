@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/alon-boppana-bound-for-regular-normal-digraphs/no-unbounded-is-rnormal-family.md"}], "id": "af_fb59cd7c778e28ae61f350c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.no_unbounded_isRNormal_family"}}]}

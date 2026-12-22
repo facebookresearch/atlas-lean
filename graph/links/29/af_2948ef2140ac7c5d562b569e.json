@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/online-bipartite-matching/greedy-spec.md"}], "id": "af_2948ef2140ac7c5d562b569e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.BipartiteMatching.greedy_spec"}}]}

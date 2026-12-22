@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bimodule/to-bimod-regular-iso.md"}], "id": "af_6a3fa3303bd9f4cdd6a650d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.toBimodRegularIso"}}]}

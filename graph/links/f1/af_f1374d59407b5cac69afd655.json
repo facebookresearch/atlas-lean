@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/homogeneous-entire-functions/mem-homogeneous-entire.md"}], "id": "af_f1374d59407b5cac69afd655", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.mem_homogeneousEntire"}}]}

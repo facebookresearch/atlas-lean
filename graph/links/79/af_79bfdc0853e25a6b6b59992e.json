@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/ordered-algebraic-structures/ordered-rings-and-fields/ordered-fields-and-semifields/affine-ratio-sub-affine-ratio.md"}], "id": "af_79bfdc0853e25a6b6b59992e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.affineRatio_sub_affineRatio"}}]}

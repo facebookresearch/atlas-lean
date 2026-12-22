@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/shapley-formula-individually-rational-fi.md"}], "id": "af_3e7ba0d816c47178e0307083", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyTwoPlayer.shapleyFormula_individuallyRational_fin_two_iff"}}]}
