@@ -14,6 +14,7 @@ Let $n\geq 1$, let $\Omega$ be a nonempty open subset of $\mathbb R^n$ with Lebe
 - [Lebesgue measure of a half-open box](../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-of-a-half-open-box.md)
 - [Open ball in a pseudometric space](../../Topology/metric-spaces/metric-open-ball.md)
 - [A dense set meets every nonempty basis element](../../Topology/topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md)
+- [Cardinality of a bounded open interval](../../SetTheory/cardinal-arithmetic/cardinalities-of-real-intervals/bounded-open.md)
 
 ## Sources
 
