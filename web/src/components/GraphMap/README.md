@@ -53,6 +53,8 @@ saying so.
   turn the others faint). Changed here: the fewest columns that hold the widest layer win among those
   that read as well (a chain takes the width); titles keep two lines (BAND2); Edges off does not hide
   the routes; the routes carry no flowing dots; the legend names them only with Syllabus on.
+- 2026-12-17: when you zoom out of an opened part, its selection arrows still replace the matching
+  Syllabus routes. See [Reading the graph](../../../README.md#reading-the-graph) for an example.
 
 ## License
 
@@ -79,3 +81,11 @@ The map keeps its place in the address (`#result=<id>`, `#part=<id>`; under a ha
 Edit the files here, and add a line to "Changes made here". When the data's format changes,
 refresh it with `scripts/refresh-graph-map.py` and adapt `engine.js`. Build the site (both builds, and
 under the hash router) and check the Graph page.
+
+Run the arrow regression test from the repository root with Node 18 or later. It bundles the website's
+engine with Autoform's pinned esbuild and exercises the SVG in jsdom, without a site build or map download.
+
+```sh
+npm --prefix autoform ci --ignore-scripts
+node --test web/tests/graph-map.test.mjs
+```
