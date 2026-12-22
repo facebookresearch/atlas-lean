@@ -195,10 +195,6 @@ lemma bma_boxMengerAttachment {n : ℕ}
     h ω hω x₁ x₂ x₃ hb1 hb2 hb3 hi1 hi2 hi3 hcd12 hcd13 hcd23
   exact bma_attachment_of_three_clusterAttachments ω x₁ x₂ x₃ hcd12 hcd13 hcd23 ha1 ha2 ha3
 
-lemma bma_boxMergeFreeInsertion_of_clusterAttachment {n : ℕ}
-    (h : bma_BoxClusterAttachment d n) : tre_BoxMergeFreeInsertion d n :=
-  bmm_boxMergeFreeInsertion_of_attachment (bma_boxMengerAttachment h)
-
 lemma bma_disjointRouting_of_clusterAttachment {n : ℕ}
     (h : bma_BoxClusterAttachment d n) : hrHD_DisjointRouting d n :=
   bmm_disjointRouting_of_attachment (bma_boxMengerAttachment h)

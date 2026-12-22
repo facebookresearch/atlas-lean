@@ -104,11 +104,6 @@ lemma bc72_notMem_of_removeSites_open {T : Finset (Site d)} {ω : ConfigSpace (S
   · rw [ite_eq_left hc] at h; exact absurd h (by simp)
   · refine ⟨fun ha => hc ⟨a, ha, by simp⟩, fun hb => hc ⟨b, hb, by simp⟩⟩
 
-lemma bc72_notMem_box_of_cut_adj {L : ℕ} {y a b : Site d} {ω : ConfigSpace (Sym2 (Site d))}
-    (hadj : (openSubgraph d (removeSites (bc61_boxAround d L y) ω)).Adj a b) :
-    a ∉ bc61_boxAround d L y ∧ b ∉ bc61_boxAround d L y :=
-  bc72_notMem_of_removeSites_open hadj.2
-
 lemma bc72_quot_edge_to_removeSites {L : ℕ} {y u v : Site d} {ω : ConfigSpace (Sym2 (Site d))}
     (hadj : (bc72_quotGraph (openSubgraph d ω) (bc72_collapseBox L y)).Adj u v)
     (huy : u ≠ y) (hvy : v ≠ y) :
