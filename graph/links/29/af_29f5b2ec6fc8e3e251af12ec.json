@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/simplicial-bar-resolutions-of-a-comonad/comonad-pow-add-obj.md"}], "id": "af_29f5b2ec6fc8e3e251af12ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.comonadPow_add_obj"}}]}

@@ -13,14 +13,14 @@ A **cube complex** $X$ is a cell complex obtained from a disjoint union of Eucli
 
 ## Depends on
 
-- [CAT(0) space](../../../../Geometry/metric-geometry/cat-0-spaces/is-catzero.md)
+- [CAT(0) space](../../../metric-geometry/nonpositive-curvature/cat-0-spaces/is-catzero.md)
 - [Geodesic metric space](../../../../Geometry/metric-geometry/geodesics-in-metric-spaces/is-geodesic-space.md)
 - [Metric convexity, uniqueness of geodesics, and CN inequality in CAT(0) spaces](../cat-0-geometry-and-flat-torus/cat-0-comparison-and-metric-convexity.md)
 
 ## Proof depends on
 
 - [Metric convexity, uniqueness of geodesics, and CN inequality in CAT(0) spaces](../cat-0-geometry-and-flat-torus/cat-0-comparison-and-metric-convexity.md)
-- [CAT(0) space](../../../../Geometry/metric-geometry/cat-0-spaces/is-catzero.md)
+- [CAT(0) space](../../../metric-geometry/nonpositive-curvature/cat-0-spaces/is-catzero.md)
 
 ## Sources
 

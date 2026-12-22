@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/matrix-concentration-inequalities/integral-trace-exp-sum-le.md"}], "id": "af_d8e17e9cd1e3eaf10adb655d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MatrixConcentrationWanted.integral_trace_exp_sum_le"}}]}

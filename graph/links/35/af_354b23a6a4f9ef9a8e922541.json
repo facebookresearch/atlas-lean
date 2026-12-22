@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/continuous-stirred-tank-reactor/solution-eq.md"}], "id": "af_354b23a6a4f9ef9a8e922541", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.CSTR.solution_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/zermelo/separation-sentence-mem-zermelo-theory.md"}], "id": "af_3b68659c23961cb909c8dc63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.separationSentence_mem_zermeloTheory"}}]}

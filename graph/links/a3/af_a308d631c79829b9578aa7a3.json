@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/probability-mass-functions/abs-to-real-to-outer-measure-sub-le-of-s.md"}], "id": "af_a308d631c79829b9578aa7a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PMF.abs_toReal_toOuterMeasure_sub_le_of_sdiff_eq"}}]}

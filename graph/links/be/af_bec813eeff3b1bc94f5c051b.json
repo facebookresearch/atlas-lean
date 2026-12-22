@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/is-pivotal-weighted-game-coe-iff-of-not.md"}], "id": "af_bec813eeff3b1bc94f5c051b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.WeightedVoting.isPivotal_weightedGame_coe_iff_of_notMem"}}]}

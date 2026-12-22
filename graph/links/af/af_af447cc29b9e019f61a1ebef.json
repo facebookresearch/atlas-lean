@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/ordinary-word-equations/normalize-word-subst-of-mem.md"}], "id": "af_af447cc29b9e019f61a1ebef", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.normalizeWordSubst_of_mem"}}]}

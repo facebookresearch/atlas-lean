@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/worst-case-to-average-case-lattice-reductions/bounded-distance-decoding.md"}], "id": "af_ef68eb402aa536b166a602af", "object": [{"location": {"declaration": "Cslib.Crypto.Lattice.boundedDistanceDecoding"}}]}

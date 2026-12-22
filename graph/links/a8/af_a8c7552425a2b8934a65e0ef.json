@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/topological-data-analysis/simplicial-complexes-from-point-clouds/flag-faces-is-simplicial-complex.md"}], "id": "af_a8c7552425a2b8934a65e0ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.TDA.flagFaces_isSimplicialComplex"}}]}

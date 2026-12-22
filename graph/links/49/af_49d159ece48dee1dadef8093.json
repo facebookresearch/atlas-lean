@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/count-splitting-for-latent-variable-inference/pseudobulk-differential-expression/cell-kernel.md"}], "id": "af_49d159ece48dee1dadef8093", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.PseudobulkGammaPoisson.cellKernel"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/complex-geometry/complex-tori-as-complex-manifolds/mul-add-map.md"}], "id": "af_0063753eab1623ed7d7a6158", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.mulAddMap"}}]}

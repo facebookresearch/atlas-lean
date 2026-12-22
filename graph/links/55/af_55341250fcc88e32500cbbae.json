@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/consistent-hashing/is-monotone-iff-moves-to-new.md"}], "id": "af_55341250fcc88e32500cbbae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RangedHashFunction.isMonotone_iff_moves_to_new"}}]}

@@ -6,7 +6,7 @@ $$\bar d_\infty(\Pi_\tau P^\pi Z, \Pi_\tau P^\pi Y) \le \bar d_\infty(Z, Y).$$
 
 ## Remarks
 
-*The source.* Dabney, Rowland, Bellemare and Munos state: "Lemma 3. Consider an MDP with countable state and action spaces. Let $Z, Y$ be value distributions such that each state-action distribution $Z(x, a)$, $Y(x, a)$ is given by a single Dirac. Consider the particular case where rewards are identically 0 and $\gamma = 1$, and let $\tau \in [0, 1]$. Denote by $\Pi_\tau$ the projection operator that maps a probability distribution onto a Dirac delta located at its $\tau^{th}$ quantile. Then $\bar d_\infty(\Pi_\tau \mathcal{T}^\pi Z, \Pi_\tau \mathcal{T}^\pi Y) \le \bar d_\infty(Z, Y)$" (supporting results of the appendix, p. 2901). Their operator is that of Bellemare, Dabney and Munos, "$\mathcal{T}^\pi Z(x, a) :\overset{D}{=} R(x, a) + \gamma P^\pi Z(x, a)$. (5)" (p. 451).
+*The source.* Dabney, Rowland, Bellemare and Munos, Lemma 3 (supporting results of the appendix, p. 2901). Their operator is that of Bellemare, Dabney and Munos, $\mathcal{T}^\pi Z(x, a) :\overset{D}{=} R(x, a) + \gamma P^\pi Z(x, a)$, their (5) (p. 451).
 
 ## Depends on
 

@@ -1,7 +1,7 @@
 # The Albanese–Picard definition of the Cassels–Tate pairing
 
 Let $K$ be a number field, $A$ an [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md) over
-$K$ with [dual](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md) $A^\vee$, and $V$ either $A$ or a
+$K$ with [dual](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md) $A^\vee$, and $V$ either $A$ or a
 principal homogeneous space $X$ of $A$ over $K$, with the exact sequences and the pairings $\cup$ (the
 [Albanese–Picard pairing](albanese-picard-pairing-of-zero-cycles-and-divisors.md) on $Y^0 \times \operatorname{Div}^0$ and
 evaluation on $Z^0 \times \bar K(V)^\times/\bar K^\times$) of $V$ over $K$ and over each completion $K_v$, the group law of $\bar K^\times$
@@ -43,8 +43,8 @@ This node is still to be broken down. A good expansion states and links:
 - [The Albanese–Picard pairing of zero-cycles and divisors](albanese-picard-pairing-of-zero-cycles-and-divisors.md)
 - [The Shafarevich–Tate and Selmer groups of an abelian variety](../selmer-and-shafarevich-tate-groups/selmer-and-shafarevich-tate-groups.md), for $\text{Ш}(K, A)$ and $\text{Ш}(K, A^\vee)$
 - [Vanishing of the third cohomology of the multiplicative group of a number field](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/vanishing-of-h3-of-the-multiplicative-group.md), for $\epsilon$
-- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the local invariant maps (its item 2)
-- [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cup-products.md), for cochains and their cup products
+- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the local invariant maps (its item 2)
+- [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cup-products.md), for cochains and their cup products
 
 ## Proof depends on
 

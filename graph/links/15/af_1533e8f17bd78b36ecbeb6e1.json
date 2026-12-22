@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mean-field-variational-inference/elbo-eq-log-evidence-sub-kl.md"}], "id": "af_1533e8f17bd78b36ecbeb6e1", "object": [{"location": {"declaration": "Cslib.MachineLearning.Variational.elbo_eq_log_evidence_sub_kl"}}]}

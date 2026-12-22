@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/bipower-variation-jump-robust-realized-quadratic/jump-increment-mul-succ-eq-zero.md"}], "id": "af_d5ea3b6d05e7b0903c74653c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.jumpIncrement_mul_succ_eq_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-08/sat3-dec-mem-np.md"}], "id": "af_0201bb5c168a44472b8e0335", "object": [{"location": {"declaration": "Cslib.Complexity.SatVerifier.Machine.sat3Dec_mem_NP"}}]}
