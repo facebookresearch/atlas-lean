@@ -37,6 +37,18 @@ The following tests give ways to find, transport, or reflect a monic equation fo
 - [Fraction field of the integral closure in an algebraic extension](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Localization/Integral.lean#L431 "integralClosure.isFractionRing_of_algebraic")
 - [A ring integrally closed in an ambient field is integrally closed in its fraction field](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegrallyClosed.lean#L277 "IsIntegrallyClosed.of_isIntegrallyClosedIn")
 
+## Restricting and lifting field maps
+
+The following references distinguish restriction of maps to integral elements from extension of maps after passing to fractions.
+
+- [Restriction of a field map to integral elements](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegralRestrict.lean#L53 "galRestrict'")
+- [Restriction to integral closures respects composition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegralRestrict.lean#L71 "galRestrict'_comp")
+- [Lifting an algebra map by clearing base denominators](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegralRestrict.lean#L88 "galLift")
+- [Lifting the restriction recovers the field map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegralRestrict.lean#L127 "galLift_galRestrict'")
+- [Restricting the lift recovers the integral-closure map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegralRestrict.lean#L135 "galRestrict'_galLift")
+- [Field and integral-closure endomorphisms under composition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegralRestrict.lean#L161 "galRestrictHom")
+- [Field automorphisms and automorphisms of the integral closure](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegralRestrict.lean#L180 "galRestrict")
+
 ## Polynomial rings
 
 - [Integral closure inside a polynomial algebra is coefficientwise](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/IsIntegral.lean#L158 "Polynomial.isIntegral_iff_isIntegral_coeff")
