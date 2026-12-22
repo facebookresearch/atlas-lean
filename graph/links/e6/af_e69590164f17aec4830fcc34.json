@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/timed-automata/to-ltsabstract.md"}], "id": "af_e69590164f17aec4830fcc34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Timed.TimedAutomaton.toLTSAbstract"}}]}

@@ -16,7 +16,7 @@ The proof has two independent parts: [FEEDBACK VERTEX SET on bipartite planar gr
 - [FEEDBACK VERTEX SET on bipartite planar graphs of maximum degree 4 belongs to NP](feedback-vertex-set-bipartite-planar-max-2-2.md)
 - [SAT reduces to FEEDBACK VERTEX SET on bipartite planar graphs of maximum degree 4](sat-dec-poly-many-one-red-feedback-verte.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

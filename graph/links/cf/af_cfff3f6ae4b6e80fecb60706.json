@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/norm-estimates-stability-and-cohomology/tail-clamp-inclusion.md"}], "id": "af_cfff3f6ae4b6e80fecb60706", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AsymptoticAlgebra.tailClamp_inclusion"}}]}

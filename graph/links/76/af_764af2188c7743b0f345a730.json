@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/original-attach-cells-desc/cell-original-desc.md"}], "id": "af_764af2188c7743b0f345a730", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.AttachCells.cell_originalDesc"}}]}

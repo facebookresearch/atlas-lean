@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/contractible/of-contractible.md"}], "id": "af_30ec8a1023bdedf335206f27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousMap.HomotopyEquiv.ofContractible"}}]}

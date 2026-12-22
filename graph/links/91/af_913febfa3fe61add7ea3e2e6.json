@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/laws-of-large-numbers/russian-roulette-path-weights-and-masses/survival-weight.md"}], "id": "af_913febfa3fe61add7ea3e2e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RussianRoulette.survivalWeight"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/waring-figurate/waring-classical-lower/waring-lower-bound.md"}], "id": "af_c68cf5db7b39faa18fabef4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.waring_lower_bound"}}]}

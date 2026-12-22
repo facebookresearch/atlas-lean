@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/won-by-drop-iff.md"}], "id": "af_5e4a144e45e50e93687a5bbc", "object": [{"location": {"declaration": "Cslib.Games.ParityGame.wonBy_drop_iff"}}]}

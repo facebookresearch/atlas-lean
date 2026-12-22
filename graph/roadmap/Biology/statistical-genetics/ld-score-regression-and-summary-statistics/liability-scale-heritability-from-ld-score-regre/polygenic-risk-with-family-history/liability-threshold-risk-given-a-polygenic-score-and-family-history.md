@@ -23,8 +23,8 @@ with threshold $T_{\mathrm{offspring}} = \Phi^{-1}(1 - K_{\mathrm{offspring}})$ 
 - [Liability-scale R² of a jointly Gaussian score from its observed R²](../corr-sq-liability-eq.md): the score calibration $V = \mathrm{corr}(\mathrm{PRS}, Z)^2 K(1-K)/\varphi(T)^2$
 - [Prevalence of the threshold model](../prevalence.md): $K = 1 - \Phi(T)$
 - [Standard normal density at the threshold](../threshold-density.md): $\varphi(T)$
-- [Gaussian conditioning (Schur complement)](../../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): conditioning the joint law on $\mathrm{PRS}_o$
-- [Response to truncation selection on a Gaussian score](../../../../../Probability/not-yet-classified/part-06/gaussian-selection/conditional-mean-shift-standardized-uppe.md): the Pearson–Aitken update for an affected relative
+- [Gaussian conditioning (Schur complement)](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): conditioning the joint law on $\mathrm{PRS}_o$
+- [Response to truncation selection on a Gaussian score](../../../../../Probability/causal-inference/gaussian-selection/conditional-mean-shift-standardized-uppe.md): the Pearson–Aitken update for an affected relative
 - [Standard normal CDF](../../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md): $\Phi$ in the predicted risk
 
 ## Expansion

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/gradient-form.md"}], "id": "af_74455eeb639217709bc1a3a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.WeakSolutions.gradientForm"}}]}

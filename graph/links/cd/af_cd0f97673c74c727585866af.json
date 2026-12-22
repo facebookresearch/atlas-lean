@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/disk-attachment/coefficient-iso-boundary.md"}], "id": "af_cd0f97673c74c727585866af", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.DiskAttachment.coefficientIso_boundary"}}]}

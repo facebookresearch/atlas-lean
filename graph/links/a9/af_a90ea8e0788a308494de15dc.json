@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/logarithmic-inequalities/solving-x-u-v-log-x/strict-anti-on-log-affine-root.md"}], "id": "af_a90ea8e0788a308494de15dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.strictAntiOn_logAffineRoot"}}]}

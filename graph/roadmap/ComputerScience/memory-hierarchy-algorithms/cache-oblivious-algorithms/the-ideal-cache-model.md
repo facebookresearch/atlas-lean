@@ -6,7 +6,7 @@ Let $Z$ and $L$ be natural numbers with $0 < L \le Z$. The $(Z, L)$ ideal cache 
 
 By [Cache Misses le](cache-misses-le.md), no legal way of serving the same line requests from an empty cache with room for $\lfloor Z/L \rfloor$ lines has fewer misses, which is why the source calls this replacement strategy optimal.
 
-Algorithms are measured on this cache by their work $W(n)$ and their cache complexity $Q(n; Z, L)$, and are called cache aware or cache oblivious; these notions and the tall-cache assumption $Z = \Omega(L^2)$ are defined in [Cache complexity and cache-oblivious algorithms](cache-complexity-and-cache-oblivious-algorithms.md).
+An algorithm's [work and cache complexity](execution-costs.md) are measured on its [RAM access trace](ram-trace.md). The distinction between [cache-aware and cache-oblivious algorithms](cache-algorithm.md) concerns how the program is chosen, whereas the [tall-cache assumption](tall-cache.md) concerns how $Z$ grows relative to $L$.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-08/reduced-integral-eq-edge-integral-add-ho.md"}], "id": "af_e2292470e1d1a7ae2b3f65eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.reducedIntegral_eq_edgeIntegralAddHom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/automorphisms/fixed-points-of-automorphisms/twisted-conjugacy-classes/not-has-rinfinity-iff.md"}], "id": "af_781571623dbb7b22c8b2b7dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.TwistedConjugacy.not_hasRInfinity_iff"}}]}

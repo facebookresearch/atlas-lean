@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/second-order-sequences/pell-and-pell-lucas-numbers/pell-number-initial.md"}], "id": "af_0ef77199a76608be3872f60e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.pellNumber_initial"}}]}

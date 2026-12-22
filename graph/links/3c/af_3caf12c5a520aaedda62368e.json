@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/semantic-ll-1-predictive-parsing/nullable-form.md"}], "id": "af_3caf12c5a520aaedda62368e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LL1ParsingWanted.nullableForm"}}]}
