@@ -23,9 +23,10 @@ and positive genotype viabilities measured relative to the heterozygote, whose v
 the slope of the pooled map at fixation of either homozygote is the reciprocal of the weighted
 harmonic mean of that homozygote's viabilities.
 
-Source: J. Felsenstein, *Theoretical Evolutionary Genetics* (December 2019), §IV.10,
-pp. 196–198, equations (IV-42)–(IV-46) and the remarks on weighted harmonic means on
-pp. 197–198. <https://felsenst.github.io/pgbook/pgbook.pdf>
+## References
+
+- [J. Felsenstein, *Theoretical Evolutionary Genetics* (December 2019, §IV.10, pp. 196–198,
+  equations (IV-42)–(IV-46) and the weighted harmonic means on pp. 197–198)][felsenstein2019teg].
 -/
 
 public section
@@ -60,9 +61,9 @@ every $a_i = 1$, then $H$ is the identity on $[0, 1]$. If $m_1 = 1$, then
 $H(p) - p = -(m_2 - 1) p^2 + O(p^3)$ as $p \to 0$, $m_2 = 1$ exactly when every $a_i = 1$, and
 otherwise $H(p) < p$ for all sufficiently small $p > 0$.
 
-Source: J. Felsenstein, *Theoretical Evolutionary Genetics* (December 2019), §IV.10: the
-diploid map is (IV-42)–(IV-43) on p. 196, and the endpoint conditions are (IV-44)–(IV-46) on
-p. 197. The source gives the haploid model only through a numerical example (p. 198) and the remark
+Source: [J. Felsenstein, *Theoretical Evolutionary Genetics* (December 2019, §IV.10,
+pp. 196–199)][felsenstein2019teg]: the diploid map is (IV-42)–(IV-43) on p. 196, and the
+endpoint conditions are (IV-44)–(IV-46) on p. 197. The source gives the haploid model only through a numerical example (p. 198) and the remark
 that haploid dynamics are those of diploids with geometric fitnesses (pp. 198–199). The source
 does not prove the interior fixed point, the convergence of iterates at the endpoints, or the
 haploid clauses. -/
