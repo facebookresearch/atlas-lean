@@ -18,11 +18,11 @@ For $0 \le \delta < 1$ and every real vector $v_0$, the series $(1-\delta)\, v_0
 
 Statement prerequisites:
 
-- [Stationary distribution](../../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
+- [Stationary distribution](../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
 
 Proof prerequisites:
 
-- [Existence of a stationary distribution](../../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/exists-stationary.md)
+- [Existence of a stationary distribution](../../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/exists-stationary.md)
 - [Neumann series for the Leontief inverse when row sums are below one](../../../../../Economics/general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)
 
 ## Sources

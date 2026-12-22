@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/exists-dominating-card-le.md"}], "id": "af_63d8f3efc8307345c3008ce2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.exists_dominating_card_le"}}]}

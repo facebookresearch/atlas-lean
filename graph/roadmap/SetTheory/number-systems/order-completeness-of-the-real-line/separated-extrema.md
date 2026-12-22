@@ -4,7 +4,7 @@ Suppose $A$ and $B$ are nonempty subsets of $\mathbb R$, with $a\leq b$ for each
 
 ## Depends on
 
-- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 - [Greatest lower bound of a subset](greatest-lower-bound.md)
 - [Existence of suprema in the real line](real-supremum-existence.md)
 - [Existence of infima in the real line](real-infimum-existence.md)

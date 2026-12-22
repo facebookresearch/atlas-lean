@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/finite-locally-free/cartier-dual-hopf-spec-iso.md"}], "id": "af_ba8220b5a6cc2558fa32cf1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.FiniteLocallyFreeCommAffineGroupSchemeCat.cartierDualHopfSpecIso"}}]}

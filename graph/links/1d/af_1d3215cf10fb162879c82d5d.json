@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/ideal-class-group/exists-is-unit-coe-ideal-sup-eq-top.md"}], "id": "af_1d3215cf10fb162879c82d5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.exists_isUnit_coeIdeal_sup_eq_top"}}]}

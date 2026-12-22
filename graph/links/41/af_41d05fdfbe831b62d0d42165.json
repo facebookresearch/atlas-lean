@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/orthogonal-sum/block-diagonal.md"}], "id": "af_41d05fdfbe831b62d0d42165", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OrthogonalSum.blockDiagonal"}}]}

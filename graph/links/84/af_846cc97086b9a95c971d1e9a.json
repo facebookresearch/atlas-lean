@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/monoidal/ring-sheaf.md"}], "id": "af_846cc97086b9a95c971d1e9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SheafOfModules.ringSheaf"}}]}

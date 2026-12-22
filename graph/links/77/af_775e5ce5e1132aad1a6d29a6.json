@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/row-major.md"}], "id": "af_775e5ce5e1132aad1a6d29a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.HomomorphicSquareMatrixProduct.rowMajor"}}]}

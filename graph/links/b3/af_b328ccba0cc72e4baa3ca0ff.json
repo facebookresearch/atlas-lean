@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/cardinality/mk-elements-i-sup-lt-of-is-regular.md"}], "id": "af_b328ccba0cc72e4baa3ca0ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Subfunctor.mk_elements_iSup_lt_of_isRegular"}}]}

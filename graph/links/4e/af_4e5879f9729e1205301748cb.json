@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/coalescing-walks-and-voter-chains/at-zero.md"}], "id": "af_4e5879f9729e1205301748cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectedConfiguration.IsScaledAbsorptionLaw.at_zero"}}]}

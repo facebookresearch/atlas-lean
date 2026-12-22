@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plasticity/deviatoric-return-map-in-the-frobenius-metric/deviatoric-return-maximum-plastic-work.md"}], "id": "af_3e5338656aae807e6e4a8903", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Plasticity.deviatoric_return_maximum_plastic_work"}}]}

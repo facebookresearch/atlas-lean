@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/nat-tail/tail-cocone-is-colimit.md"}], "id": "af_b0a91423ddf5b0127efb14d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.OriginalNatTailGeometry.tailCoconeIsColimit"}}]}

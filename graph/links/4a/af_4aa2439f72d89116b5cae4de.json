@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/soluble-finite-groups/carter-subgroups/is-carter-subgroup-iff-normalizer-le.md"}], "id": "af_4aa2439f72d89116b5cae4de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subgroup.isCarterSubgroup_iff_normalizer_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/functors-of-sites-and-pullback/slice-sites-and-their-categories-of-sheaves/is-sheaf-fiber-iff.md"}], "id": "af_2a0314eba25ced83db578fee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.Elements.isSheaf_fiber_iff"}}]}

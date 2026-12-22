@@ -1,16 +1,30 @@
 # A regular expression has finitely many derivatives modulo ACI
 
-Let $\sim$ be the least congruence on regular expressions that makes $+$ associative, commutative and idempotent:
-$r + (s + t) \sim (r + s) + t$, $r + s \sim s + r$ and $r + r \sim r$, closed under reflexivity, symmetry, transitivity, $+$, $\cdot$ and $^*$. Extend the [derivative](brzozowski-derivatives.md) by a letter to words by $\partial_\varepsilon r = r$ and $\partial_{wa} r = \partial_a(\partial_w r)$. For every regular expression $r$
-over $\Sigma$, the set $\{[\partial_w r]_\sim : w \in \Sigma^*\}$ of derivatives of $r$ up to $\sim$ is finite (Brzozowski). Since $\sim$-equivalent
-expressions have the same language and $\sim$ is preserved by derivatives, these classes are the states of a deterministic finite automaton
-with initial state $[r]_\sim$, transitions $[s]_\sim \xrightarrow{a} [\partial_a s]_\sim$ and accepting states the classes of the expressions $s$ with $\mathrm{matchEpsilon}(s)$, that is, whose language contains the empty word, which recognizes $L(r)$; without the
-quotient the derivatives of $a^*$ are already pairwise distinct. Comparing the derivative automata of two expressions decides their
-equivalence.
+Let $\Sigma$ be an alphabet with decidable equality, not necessarily finite. On regular expressions
+use [ACI equivalence](aciequiv.md) $\sim$, the least congruence for sum, concatenation and star
+that makes sum associative, commutative and idempotent. Extend the
+[Brzozowski derivative](brzozowski-derivatives.md) to words by $\partial_\varepsilon r = r$
+and $\partial_{wa} r = \partial_a(\partial_w r)$ for a word $w$ and letter $a$.
 
-## Depends on
+For every regular expression $r$ over $\Sigma$, the set of derivative classes
 
-- [Brzozowski derivatives of regular expressions](brzozowski-derivatives.md)
+$$
+D(r) = \{[\partial_w r]_\sim : w \in \Sigma^*\}
+$$
+
+is finite (Brzozowski). In contrast, for each letter $a$, the expressions
+$\partial_{a^n}(a^*)$ for $n = 0, 1, 2, \ldots$ are pairwise distinct before taking classes.
+
+Write $L(s)$ for the language of $s$. If $s \sim t$, then $L(s) = L(t)$ and
+$\partial_a s \sim \partial_a t$ for every letter $a$. There is a deterministic automaton
+recognizing $L(r)$ with state set $D(r)$, initial state $[r]_\sim$ and transitions
+$[s]_\sim \xrightarrow{a} [\partial_a s]_\sim$. It accepts at $[s]_\sim$ exactly when
+$\mathrm{matchEpsilon}(s)$ is true, that is, when $\varepsilon \in L(s)$.
+
+For every regular expression $s$ over $\Sigma$, $L(r) = L(s)$ if and only if
+$\mathrm{matchEpsilon}(\partial_w r) = \mathrm{matchEpsilon}(\partial_w s)$ for every
+word $w$ of length strictly less than $|D(r)|\,|D(s)|$. This comparison of the two automata
+tests only finitely many words when $\Sigma$ is finite, but not necessarily when it is infinite.
 
 ## Sources
 

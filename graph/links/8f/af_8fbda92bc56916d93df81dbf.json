@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/polynomial-universal-hashing/eval-is-bounded-universal.md"}], "id": "af_8fbda92bc56916d93df81dbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PolynomialHashing.eval_isBoundedUniversal"}}]}

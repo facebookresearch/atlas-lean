@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/vickrey-price-eq-of-forall-le.md"}], "id": "af_f2e7bca7cff28a9bd2cdb3bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.BulowKlemperer.vickreyPrice_eq_of_forall_le"}}]}

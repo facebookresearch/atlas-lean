@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/is-ef-iff-sum-ite-le.md"}], "id": "af_8b8c500ae0de9d8cc08e6676", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.isEF_iff_sum_ite_le"}}]}

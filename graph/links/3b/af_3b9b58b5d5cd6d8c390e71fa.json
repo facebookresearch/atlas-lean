@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/assembly-graph-repeat-resolution/card-event-coords-le.md"}], "id": "af_3b9b58b5d5cd6d8c390e71fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algorithms.DominatedIntervalFilter.card_eventCoords_le"}}]}

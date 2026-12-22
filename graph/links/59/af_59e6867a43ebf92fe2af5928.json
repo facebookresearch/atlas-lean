@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/approximate-cores/total-le-weighted-cost.md"}], "id": "af_59e6867a43ebf92fe2af5928", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ApproximateCore.IsBalancedWeights.total_le_weightedCost"}}]}

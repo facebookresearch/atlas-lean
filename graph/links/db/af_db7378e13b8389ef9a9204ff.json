@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/avl-tree/delete.md"}], "id": "af_db7378e13b8389ef9a9204ff", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AvlTree.delete"}}]}

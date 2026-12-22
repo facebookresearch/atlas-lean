@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/housing-markets/ttc-remaining-nonempty-of-lt-ttc-rounds.md"}], "id": "af_349b42abd3e0f1b9ebda035f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.HousingMarket.ttcRemaining_nonempty_of_lt_ttcRounds"}}]}

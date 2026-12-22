@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/geometric-function-theory/product-structure-of-quasiconformal-maps/dilatation.md"}], "id": "af_3c74043ec98eaceeb9850e46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ProductQuasiconformalMapsWanted.dilatation"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/subset-theory.md"}], "id": "af_f67bd4d94f781c6c7fee931b", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.MaximalConsistent.subset_theory"}}]}

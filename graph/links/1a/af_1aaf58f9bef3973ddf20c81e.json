@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/bgw-secret-sharing-and-protocol-correctness/exec-share.md"}], "id": "af_1aaf58f9bef3973ddf20c81e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Crypto.Protocols.BGW.execShare"}}]}

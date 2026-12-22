@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/decode-at.md"}], "id": "af_d67ce9aed5ef6cff4d731a1e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Kruskal.decodeAt"}}]}
