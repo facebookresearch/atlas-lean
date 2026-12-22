@@ -12,3 +12,7 @@
 
 - [Field extensions stay irreducible under finite separable base change](irreducible-space-tensor-product-of-is-s.md)
 - [Testing tensor products of fields by common embeddings](field-tensor-products-and-common-embeddings/README.md)
+
+## Generators over finite fields
+
+- [Irreducible composed products over finite fields](irreducible-composed-products-over-finite-fields/README.md)
