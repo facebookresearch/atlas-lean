@@ -161,11 +161,6 @@ lemma bc46_armFunnelGeometry_of_neighborArmFunnel (ω : ConfigSpace (Sym2 (Site 
       exact bc46_armLink_survives t ω (Ne.symm hxt) (Ne.symm hbxt) hedge
     · rw [hid x hxtri]
 
-lemma bc46_parentFunneling_of_armFunnelGeometry (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    (hgeo : bc46_ArmFunnelGeometry ω n) : bc37_ParentFunneling ω n :=
-  bc45_parentFunneling_of_cutGeometryFixed' ω n
-    (bc46_armCutGeometryFixed'_of_armFunnelGeometry ω n hgeo)
-
 lemma bc46_selfDownArm_of_armFunnelGeometry (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hgeo : bc46_ArmFunnelGeometry ω n) : bc36_SelfDownArm ω n :=
   bc45_selfDownArm_of_cutGeometryFixed' ω n
