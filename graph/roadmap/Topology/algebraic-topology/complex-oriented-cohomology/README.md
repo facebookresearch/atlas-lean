@@ -32,6 +32,7 @@ The algebraic starting point is the definition of [a one-dimensional formal grou
 - [Complex cobordism cooperations](mu-cooperations.md)
 - [The Brown–Peterson spectrum](brown-peterson-spectrum.md)
 - [Brown–Peterson cooperations](bp-cooperations.md)
+- [Cobar resolution and complex](cobar-complex-comodule.md)
 - [Landweber exact functor theorem](landweber-exactness.md)
 
 ## Sources
