@@ -40,7 +40,7 @@ noncomputable def passFail (p : S → ℝ) (bad : S → Finset I) :=
 on $N\ge2$ inputs, and let $m$ and $v$ be the $p$-weighted mean and variance across tapes of
 the number of failing inputs. The weighted pass-then-fail count is $m(N-m)-v$. If $m<N$, its
 ratio $r$ to $(N-1)(N-m)$ satisfies $r-m/N=(m(N-m)-Nv)/(N(N-1)(N-m))$, and each of the three
-signs of $r-m/N$ holds exactly when $v$ compares the same way with $m(1-m/N)$.
+signs of $r-m/N$ holds exactly when $v$ compares the opposite way with $m(1-m/N)$.
 
 Reading, not proved here: for nonnegative weights, a tape drawn from $p$ is tested on a uniform
 input and then on a distinct uniform input, and $r$ is read as the second failure rate given a
