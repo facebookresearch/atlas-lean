@@ -39,6 +39,11 @@ when `s ≤ m` and the identity
 For every natural `m`, the variant weighted by `(-2)^n` instead is the binomial expansion of
 `(1 - 2 * β)^m = (√5)^m`.
 
+The generating series of this argument are public, in the namespace
+`MathlibExt.NumberTheory.FibonacciBernoulliSeries`: the Fibonacci series `fibSeries`, the scaled
+Bernoulli series `bernSeries` and the exponential series `expSeries`, with Binet's formula
+`fibSeries_mul_scaled_X` and the product `fibSeries_mul_bernSeries`.
+
 ## References
 
 * Fatima Zohra Bensaci, Rachid Boumahdi, and Laala Khaldi, *Finite Sums Involving Fibonacci and
@@ -73,25 +78,36 @@ theorem fibBeta_eq_goldenConj : fibBeta = Real.goldenConj := rfl
 `Real.goldenRatio`, so Mathlib's golden-ratio identities apply to it. -/
 theorem fibAlpha_eq_goldenRatio : fibAlpha = Real.goldenRatio := rfl
 
-open PowerSeries Finset
+end MathlibExt.NumberTheory.FiniteSumsFibLucasWanted
+
+namespace MathlibExt.NumberTheory.FibonacciBernoulliSeries
+
+open PowerSeries
 open scoped goldenRatio
 
--- The generating-series lemmas below repeat private lemmas of
--- `MathlibExt.NumberTheory.BernoulliFibonacciMultinomial`.
-
-/-- The exponential generating series of `F_(j+1) / (j+1)`. -/
-private noncomputable def fibSeries : PowerSeries ℝ :=
+/-- **The Fibonacci series.** The formal power series
+$\sum_{j \ge 0} \frac{F_{j+1}}{j+1} \frac{t^j}{j!}$ over $\mathbb{R}$, where $F_n$ are the
+Fibonacci numbers ($F_0 = 0$, $F_1 = 1$). -/
+noncomputable def fibSeries : PowerSeries ℝ :=
   mk fun j => (Nat.fib (j + 1) : ℝ) / (j + 1 : ℕ) / j.factorial
 
-/-- The exponential generating series of `√5^k B_k`. -/
-private noncomputable abbrev bernSeries :=
+/-- **The scaled Bernoulli series.** The formal power series
+$\sum_{k \ge 0} \sqrt{5}^{\,k} B_k t^k / k!$ over $\mathbb{R}$, where $B_k$ are the Bernoulli
+numbers with $B_1 = -1/2$: the exponential generating series of the $B_k$ with $t$ replaced by
+$\sqrt{5}\,t$. -/
+noncomputable abbrev bernSeries :=
   rescale (Real.sqrt 5) (bernoulliPowerSeries ℝ)
 
-/-- The exponential series of `a t`. -/
-private noncomputable abbrev expSeries (a : ℝ) := rescale a (exp ℝ)
+/-- **The exponential series.** For a real number $a$, the formal power series
+$e^{a t} = \sum_{n \ge 0} a^n t^n / n!$ over $\mathbb{R}$. -/
+noncomputable abbrev expSeries (a : ℝ) := rescale a (exp ℝ)
 
-/-- Binet's formula: `√5 t` times the series of `F_(j+1) / (j+1)` is `e^(φ t) - e^(ψ t)`. -/
-private theorem fibSeries_mul_scaled_X :
+/-- **Binet's formula for exponential generating series.** Let $\varphi = (1 + \sqrt{5})/2$ and
+$\psi = (1 - \sqrt{5})/2$, and let $F_n$ be the Fibonacci numbers ($F_0 = 0$, $F_1 = 1$). In the
+ring of formal power series in $t$ over $\mathbb{R}$,
+$\sqrt{5}\, t \sum_{j \ge 0} \frac{F_{j+1}}{j+1} \frac{t^j}{j!} = e^{\varphi t} - e^{\psi t}$,
+where $e^{a t}$ denotes $\sum_{n \ge 0} a^n t^n / n!$. -/
+theorem fibSeries_mul_scaled_X :
     fibSeries * (C (Real.sqrt 5) * X) = expSeries φ - expSeries ψ := by
   rw [← mul_assoc]
   ext n
@@ -102,8 +118,13 @@ private theorem fibSeries_mul_scaled_X :
     rw [coeff_succ_mul_X, coeff_mul_C, fibSeries, coeff_mk, Real.coe_fib_eq]
     simp [expSeries, Nat.factorial_succ, field]
 
-/-- The product of the Fibonacci and Bernoulli series is the exponential series at `ψ`. -/
-private theorem fibSeries_mul_bernSeries : fibSeries * bernSeries = expSeries ψ := by
+/-- **The Fibonacci series times the scaled Bernoulli series.** Let $\psi = (1 - \sqrt{5})/2$, let
+$F_n$ be the Fibonacci numbers ($F_0 = 0$, $F_1 = 1$) and let $B_k$ be the Bernoulli numbers with
+$B_1 = -1/2$. In the ring of formal power series in $t$ over $\mathbb{R}$,
+$\left(\sum_{j \ge 0} \frac{F_{j+1}}{j+1} \frac{t^j}{j!}\right)
+\left(\sum_{k \ge 0} \sqrt{5}^{\,k} B_k \frac{t^k}{k!}\right) = e^{\psi t}$,
+where $e^{\psi t}$ denotes $\sum_{n \ge 0} \psi^n t^n / n!$. -/
+theorem fibSeries_mul_bernSeries : fibSeries * bernSeries = expSeries ψ := by
   have hB : bernSeries * (expSeries (Real.sqrt 5) - 1) = C (Real.sqrt 5) * X := by
     simpa [bernSeries, expSeries] using
       congrArg (rescale (Real.sqrt 5)) (bernoulliPowerSeries_mul_exp_sub_one ℝ)
@@ -117,6 +138,14 @@ private theorem fibSeries_mul_bernSeries : fibSeries * bernSeries = expSeries ψ
     _ = (expSeries φ - expSeries ψ) * bernSeries := by rw [← fibSeries_mul_scaled_X]; ring
     _ = expSeries ψ * (bernSeries * (expSeries (Real.sqrt 5) - 1)) := by rw [← hφ]; ring
     _ = _ := by rw [hB]
+
+end MathlibExt.NumberTheory.FibonacciBernoulliSeries
+
+namespace MathlibExt.NumberTheory.FiniteSumsFibLucasWanted
+
+open PowerSeries Finset
+open scoped goldenRatio
+open FibonacciBernoulliSeries
 
 /-- The inner Bernoulli–Fibonacci coefficient is a power of the conjugate golden ratio. -/
 private theorem sum_bernoulli_fib_eq_fibBeta_pow (n : ℕ) :
