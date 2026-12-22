@@ -18,11 +18,27 @@ Clause 2 applies, for instance, to $\mathbb{Z} \times H$ for every finitely gene
 ## Proof depends on
 
 - [The tiling problem is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
+- [Thick ends in groups that are not virtually free](non-virtually-free-groups-have-thick-ends.md)
+- [Thick ends are preserved by passage to finite-index subgroups](finite-index-invariance-of-thick-ends.md)
+- [A ray avoiding powers from a central cyclic subgroup](central-cyclic-subgroup-avoiding-ray.md)
+- [Undecidability of the domino problem passes from a finitely generated subgroup to the group](domino-problem-undecidable-of-subgroup.md)
+- [A central element of infinite order and a transverse ray imply undecidability of the domino problem](domino-problem-undecidable-central-element.md)
+- [Subgroup](../../../GroupTheory/group-basics/subgroup.md)
+- [Finitely generated group](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
+- [Free group](../../../GroupTheory/free-groups/free-group.md)
 
 ## Expansion
 
-If $G$ is not virtually free, the source finds a thick end in $G$ and, through an extension of a result of Halin, a structure resembling a half-grid; this reduces the domino problem of $\mathbb{Z}^2$ to that of $G$ (using Lemma 4.2 for groups with a central element of infinite order and Lemma 4.1 that undecidability passes from subgroups to the whole group). On finitely generated virtually free groups the domino problem is decidable, as the source recalls from work of Muller and Schupp and of Kuske and Lohrey; A good expansion links pages for Halin's theorem, its extension and the decidability for virtually free groups.
+- Prove that $G$ has a torsion-free nilpotent [subgroup](../../../GroupTheory/group-basics/subgroup.md) $H$ of finite index (stated without proof in Ballier and Stein, 2018, arXiv:1311.4222v4, Section 4, proof of Theorem 1.1).
+- Prove that $H$ is [finitely generated](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md) (used without proof in Ballier and Stein, 2018, arXiv:1311.4222v4, Section 4, proof of Theorem 1.1).
+- Prove that if $G$ is not virtually free then $H$ has a thick end (Ballier and Stein, 2018, arXiv:1311.4222v4, Section 4, proof of Theorem 1.1).
+- Prove that the center of $H$ is finitely generated (used without proof in Ballier and Stein, 2018, arXiv:1311.4222v4, Section 4, proof of Theorem 1.1, citing Wagner, *Stable Groups*, 1997, Lemma 1.2.2).
+- Prove that the center of $H$ is non-trivial (stated without proof in Ballier and Stein, 2018, arXiv:1311.4222v4, Section 4, proof of Theorem 1.1).
+- Prove that if the domino problem of $H$ is undecidable then the domino problem of $G$ is undecidable (Ballier and Stein, 2018, arXiv:1311.4222v4, Section 4, proof of Theorem 1.1).
+- Prove that every finitely generated virtually [free group](../../../GroupTheory/free-groups/free-group.md) has decidable [domino problem](domino-problem-of-a-group.md) (used without proof in Ballier and Stein, 2018, arXiv:1311.4222v4, Section 1, citing Muller and Schupp, *Groups, the theory of ends, and context-free languages*, 1983, and Kuske and Lohrey, *Logical aspects of Cayley-graphs: the group case*, 2005).
+- Prove that if $G$ satisfies the hypothesis of clause 2 and is not virtually free, then $G$ has generators $g_1,\ldots,g_n$ with $g_1$ central of infinite order and a ray $w\in\{g_1,\ldots,g_n\}^{\mathbb N}$ none of whose nonempty finite subwords represents an element of $\langle g_1\rangle$ (stated without proof in Ballier and Stein, 2018, arXiv:1311.4222v4, Section 4, proof of Theorem 1.2).
 
 ## Sources
 
 - A. Ballier and M. Stein, "The domino problem on groups of polynomial growth", Groups, Geometry, and Dynamics 12 (2018), no. 1, 93–105, https://doi.org/10.4171/GGD/439; read in arXiv:1311.4222v4, whose numbering is used here (Theorems 1.1 and 1.2 and Lemmas 4.1 and 4.2 of arXiv:1311.4222v4).
+- Ballier and Stein, arXiv:1311.4222v4 (2018), read; published as the work cited above.

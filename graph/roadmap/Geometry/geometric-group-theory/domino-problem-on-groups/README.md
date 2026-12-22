@@ -15,3 +15,8 @@ The pages describe tilings of finitely generated groups by local rules and compa
 - [A row carrying a head forces the forward computation](group-machine-forward-rows.md)
 - [A marked blank start exists exactly when the machine does not accept](marked-blank-run-nonacceptance.md)
 - [Markers for the two coset families in the free product](free-product-coset-markers.md)
+- [Thick ends in groups that are not virtually free](non-virtually-free-groups-have-thick-ends.md)
+- [Thick ends are preserved by passage to finite-index subgroups](finite-index-invariance-of-thick-ends.md)
+- [A ray avoiding powers from a central cyclic subgroup](central-cyclic-subgroup-avoiding-ray.md)
+- [Undecidability of the domino problem passes from a finitely generated subgroup to the group](domino-problem-undecidable-of-subgroup.md)
+- [A central element of infinite order and a transverse ray imply undecidability of the domino problem](domino-problem-undecidable-central-element.md)
