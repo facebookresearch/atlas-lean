@@ -26,5 +26,6 @@ Syntax, proof calculi and semantics of first-order predicate logic, including so
 - [Decidability of Presburger arithmetic](decidability-of-presburger-arithmetic/README.md)
 - [Quantifier elimination for Presburger arithmetic](quantifier-elimination-for-presburger-arithmetic/README.md)
 - [Unary negation fragment](unary-negation-fragment/README.md)
+- [Truth of a finite conjunction of first-order formulas](truth-of-a-finite-conjunction.md)
 - [Undecidable fragments of first-order logic](undecidable-fragments-of-first-order-logic/README.md)
 - [Undecidable prefix classes](undecidable-prefix-classes/README.md)

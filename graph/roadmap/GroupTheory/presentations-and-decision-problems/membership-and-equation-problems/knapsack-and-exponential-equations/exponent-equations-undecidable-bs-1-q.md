@@ -28,6 +28,7 @@ The source also proves that the knapsack problem for $\mathrm{BS}(1, q)$ is NP-c
 - [Addition encoded by powers in a Baumslag–Solitar group](bs1q-addition-encoding.md)
 - [Strict order encoded by an exponent equation in a Baumslag–Solitar group](bs1q-strict-order-encoding.md)
 - [Multiplication by a power of the base encoded by conjugation](bs1q-exponential-scaling-encoding.md)
+- [Truth of a finite conjunction of first-order formulas](../../../../Logic/first-order-logic/truth-of-a-finite-conjunction.md)
 
 ## Expansion
 
