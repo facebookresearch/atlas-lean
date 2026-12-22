@@ -26,6 +26,7 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Basic.Real.Basic
+public import CSLibExt.Complexity.NPComplete.ToleranceGraphRecognitionToleranceGraphRecognitionMemNP
 
 @[expose] public section
 
@@ -53,56 +54,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP` (`toleranceGraphRecognition_mem_NP`) and a polynomial-time many-one
-reduction `Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
-`satDec_polyManyOneRed_toleranceGraphRecognition`. `Cslib.Complexity.NPHard.of_polyManyOneRed`,
-applied to `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into
-NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership.
+NP membership is proved and re-exported by the module header above; only the
+polynomial-time many-one reduction remains wanted here.
 -/
-
-/-- An instance: vertex count `n` (vertices `0, …, n - 1`) and edge list. -/
-abbrev ToleranceGraphRecognitionInstance := ℕ × List (ℕ × ℕ)
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : ToleranceGraphRecognitionInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `0, …, n - 1` (no
-duplicate edges in either orientation, no self-loops, endpoints in range). -/
-def WellFormed (i : ToleranceGraphRecognitionInstance) : Prop :=
-  i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2
-
-/-- The length of the intersection of the intervals `[a, b]` and `[c, d]` (`0` if they are
-disjoint). -/
-noncomputable def overlap (a b c d : ℝ) : ℝ := max 0 (min b d - max a c)
-
-/-- `(l, r, t)` is a tolerance representation of `G`: vertex `v` has the closed interval
-`[l v, r v]` and the positive tolerance `t v`, and two distinct vertices are adjacent if and
-only if their intervals intersect in length at least the smaller of their tolerances. -/
-def IsToleranceRepresentation {V : Type*} (G : SimpleGraph V) (l r t : V → ℝ) : Prop :=
-  (∀ v, l v ≤ r v ∧ 0 < t v) ∧
-    ∀ u v, u ≠ v → (G.Adj u v ↔ min (t u) (t v) ≤ overlap (l u) (r u) (l v) (r v))
-
-/-- The graph of the instance is a tolerance graph. -/
-def ToleranceGraphRecognitionFeasible (i : ToleranceGraphRecognitionInstance) : Prop :=
-  ∃ l r t : Fin i.1 → ℝ, IsToleranceRepresentation (Graph i) l r t
-
-open Classical in
-/-- TOLERANCE GRAPH RECOGNITION as a decision problem over bitstrings. -/
-noncomputable def toleranceGraphRecognitionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ToleranceGraphRecognitionInstance) x with
-  | some i => decide (WellFormed i ∧ ToleranceGraphRecognitionFeasible i)
-  | none => false
-
-/-- **TOLERANCE GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time.
-
-For membership: Hayward and Shamir (2004), as Mertzios, Sau and Zaks (2011), Section 1, cite it. -/
-public theorem_wanted toleranceGraphRecognition_mem_NP :
-    toleranceGraphRecognitionDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to TOLERANCE GRAPH RECOGNITION.** The reduction is polynomial-time and preserves
 the decision on every bit string.
