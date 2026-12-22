@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-spectra-infinity-source/initial-spectrum-map.md"}], "id": "af_e94b7e71fd63de46576417ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableSpectraInfinitySource.initialSpectrumMap"}}]}

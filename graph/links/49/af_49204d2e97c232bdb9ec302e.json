@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/subsingleton-hom.md"}], "id": "af_49204d2e97c232bdb9ec302e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.WeierstrassModel.subsingleton_hom"}}]}

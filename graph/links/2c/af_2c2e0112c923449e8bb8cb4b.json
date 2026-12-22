@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/lp-based-approximation/covers.md"}], "id": "af_2c2e0112c923449e8bb8cb4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Approximation.PrimalDualSetCover.Problem.Covers"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/envy-gap-le-maximum.md"}], "id": "af_4f0ecaa1ab9307eadce155f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.EnvyCycleElimination.envy_gap_le_maximum"}}]}

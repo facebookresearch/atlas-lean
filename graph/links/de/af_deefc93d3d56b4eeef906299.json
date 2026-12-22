@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/pencil-puzzles-and-latin-square-completion/pencil-puzzles/cols-4.md"}], "id": "af_deefc93d3d56b4eeef906299", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.OrientalHouse.cols"}}]}

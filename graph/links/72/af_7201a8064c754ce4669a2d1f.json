@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/featherweight-java-type-soundness/featherweight-java-core/length.md"}], "id": "af_7201a8064c754ce4669a2d1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.FeatherweightJava.Expr.Args.length"}}]}

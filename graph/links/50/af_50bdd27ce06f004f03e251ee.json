@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/latching/latching-diagram-map.md"}], "id": "af_50bdd27ce06f004f03e251ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.latchingDiagramMap"}}]}

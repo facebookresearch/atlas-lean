@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/molecular-timing-of-copy-number-gains/stage-copies.md"}], "id": "af_14e731ffa2af2aa1e09978dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CopyNumberGainTiming.HistoryMatrix.stageCopies"}}]}

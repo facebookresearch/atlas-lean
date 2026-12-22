@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-load-balancing/sum-weight-le-mul-makespan.md"}], "id": "af_ece310d45903d1a6a3c14b72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LoadBalancing.sum_weight_le_mul_makespan"}}]}

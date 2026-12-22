@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/emptiness-of-b-chi-automata/buchi-kosaraju-emptiness/block-cyclic-bc-fst.md"}], "id": "af_f73a9362aad81bb40e6ce7df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BuchiKosarajuEmptiness.blockCyclicBC_fst"}}]}

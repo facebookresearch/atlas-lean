@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/regularity-problem-for-context-free-languages/is-regular-reg-lang-top.md"}], "id": "af_85a30913543bc0b8a6609374", "object": [{"location": {"declaration": "Cslib.Decidability.Regularity.isRegular_regLang_top"}}]}

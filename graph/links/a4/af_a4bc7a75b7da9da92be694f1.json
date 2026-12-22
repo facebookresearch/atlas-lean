@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/regional-somatic-mutation-burden/one-le-intermutation-distance.md"}], "id": "af_a4bc7a75b7da9da92be694f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.IntermutationDistance.one_le_intermutationDistance"}}]}

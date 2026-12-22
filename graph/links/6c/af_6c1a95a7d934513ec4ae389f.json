@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/conduction-ports/robin-energy-deriv-nonpos.md"}], "id": "af_6c1a95a7d934513ec4ae389f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConductionPorts.robinEnergy_deriv_nonpos"}}]}

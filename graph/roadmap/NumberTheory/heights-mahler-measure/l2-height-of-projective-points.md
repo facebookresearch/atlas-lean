@@ -28,7 +28,7 @@ particular $h_2(P) \ge 0$.
 
 ## Depends on
 
-- [Height of a cycle](../../AlgebraicGeometry/arakelov-geometry/height-of-a-cycle.md), for the
+- [Height of a cycle](../../AlgebraicGeometry/arakelov-geometry/arithmetic-intersection-theory/height-of-a-cycle.md), for the
   arithmetic degree of a point of $\mathbb{P}^N_{\mathbb{Z}}$ with the Fubini–Study metric
 
 ## Proof depends on

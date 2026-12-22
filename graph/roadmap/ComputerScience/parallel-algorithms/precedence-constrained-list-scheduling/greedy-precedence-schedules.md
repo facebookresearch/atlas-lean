@@ -5,7 +5,7 @@ Jobs $J$ with integer processing times $p_j \ge 1$ and an acyclic precedence rel
 ## Depends on
 
 - [Brent's theorem with the work and span laws](../work-span-model-and-brent-s-theorem/brent.md)
-- [Graham's list scheduling](../../approximation-algorithms/list-scheduling-on-identical-machines/list-schedule.md)
+- [Graham's list scheduling](../../approximation-algorithms/approximation-for-scheduling/list-scheduling-on-identical-machines/list-schedule.md)
 
 ## Sources
 

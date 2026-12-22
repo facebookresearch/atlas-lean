@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/sieve-methods/gpy-maynard-sieve/maynard-simplex.md"}], "id": "af_9d9a606d3776848c6f6075a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.GPYMaynard.maynardSimplex"}}]}

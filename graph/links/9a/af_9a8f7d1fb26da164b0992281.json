@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/multiple-testing/sorted-prefix-rejection/sorted-prefix-rejections.md"}], "id": "af_9a8f7d1fb26da164b0992281", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.sortedPrefixRejections"}}]}

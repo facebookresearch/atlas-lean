@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/rod-cutting/cut-rod-solution-correct.md"}], "id": "af_d28010d1a0bb1f38dc73fc57", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RodCutting.cutRodSolution_correct"}}]}

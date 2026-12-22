@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/majorization-bounds-for-sums-of-convex-functions/sum-le-mul-add-of-sum-eq.md"}], "id": "af_38afb7e793994b509a7fd1a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConvexOn.sum_le_mul_add_of_sum_eq"}}]}

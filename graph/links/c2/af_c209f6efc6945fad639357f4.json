@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/discrete-jordan-separation-false/djsf-not-bd-edge-empty.md"}], "id": "af_c209f6efc6945fad639357f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.djsf_not_bdEdge_empty"}}]}

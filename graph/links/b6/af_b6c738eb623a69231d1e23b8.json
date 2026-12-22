@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/is-partial-parking-function-cons-iff.md"}], "id": "af_b6c738eb623a69231d1e23b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isPartialParkingFunction_cons_iff"}}]}

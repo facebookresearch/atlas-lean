@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/naturality-of-balanced-tensor-maps-under-change/component-mk.md"}], "id": "af_2a9a293bc858d1880ec9587c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.BalancedTensor.Along.component_mk"}}]}

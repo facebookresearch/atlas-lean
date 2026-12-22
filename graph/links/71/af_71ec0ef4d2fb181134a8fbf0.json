@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/brun-s-theorem/brun-constant-lower-bound.md"}], "id": "af_71ec0ef4d2fb181134a8fbf0", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.PrimeCounting.brunConstant_lower_bound"}}]}

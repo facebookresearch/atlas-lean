@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/critical-probability-of-the-square-lattice/zfe-primal-subdiv.md"}], "id": "af_936d936ce52e1e77f788d851", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.zfe_primalSubdiv"}}]}

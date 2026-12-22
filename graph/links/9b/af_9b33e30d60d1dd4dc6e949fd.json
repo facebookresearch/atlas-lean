@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/zero-sum-subset-sums/perfect-subset-sum-covers-of-abelian-2-groups/is-perfect-mcover-one-zsmul.md"}], "id": "af_9b33e30d60d1dd4dc6e949fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isPerfectMCover_one_zsmul"}}]}

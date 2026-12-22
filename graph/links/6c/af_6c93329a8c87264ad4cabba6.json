@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/discrete-dirac/discrete-dirac-eigenvalue-bound-of-has-e.md"}], "id": "af_6c93329a8c87264ad4cabba6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "lp.discreteDirac_eigenvalue_bound_of_hasEigenvalue"}}]}

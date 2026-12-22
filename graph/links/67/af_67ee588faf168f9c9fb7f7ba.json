@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/convex-hull-algorithms/le-height-of-decides-all-good.md"}], "id": "af_67ee588faf168f9c9fb7f7ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.AlignmentFilterLowerBound.le_height_of_decidesAllGood"}}]}

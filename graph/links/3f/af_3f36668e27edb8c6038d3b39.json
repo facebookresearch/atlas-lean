@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/mean-field-games/mean-field-game-system-uniqueness.md"}], "id": "af_3f36668e27edb8c6038d3b39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MeanFieldGameSystem.isMFGClassicalSolution_unique"}}]}

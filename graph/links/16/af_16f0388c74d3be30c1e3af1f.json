@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/free/free-comp-hom-equiv-symm.md"}], "id": "af_16f0388c74d3be30c1e3af1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.SymmetricSequence.freeι_comp_homEquiv_symm"}}]}
