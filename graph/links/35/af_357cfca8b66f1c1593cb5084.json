@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/constrained-two-link-pendulum/kinetic-energy-pos.md"}], "id": "af_357cfca8b66f1c1593cb5084", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.ConstrainedTwoLink.kineticEnergy_pos"}}]}

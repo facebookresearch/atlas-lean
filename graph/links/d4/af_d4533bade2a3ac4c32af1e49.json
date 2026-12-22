@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/reduced-splitting-trees/has-deriv-within-at-zero.md"}], "id": "af_d4533bade2a3ac4c32af1e49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ReducedSplitting.SolvesInverseTail.hasDerivWithinAt_zero"}}]}

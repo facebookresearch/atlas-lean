@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/polygonal-drawing/is-good.md"}], "id": "af_bd96a386dc7b75257255b5a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.PolygonalDrawing.Drawing.IsGood"}}]}

@@ -1,0 +1,99 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Data.List.Palindrome
+public import Mathlib.Data.Nat.Digits.Lemmas
+public import Mathlib.Data.Nat.Prime.Defs
+public import MathlibExt.NumberTheory.Digits.BinomialDigits
+public import MathlibExt.NumberTheory.Digits.BinomialFormTwoPowBase
+public import MathlibExt.NumberTheory.Digits.DigitsPowAndPowAddOne
+public import MathlibExt.NumberTheory.Digits.MinBasePalindrome
+public import MathlibExt.NumberTheory.Digits.OneCOneTwoPow
+public import MathlibExt.NumberTheory.Digits.PalindromicTwoPowBinomialForm
+public import MathlibExt.NumberTheory.Digits.SmallBaseBinomialForm
+public import MathlibExt.NumberTheory.Digits.ThreeDigitBinomialForm
+public import MathlibExt.NumberTheory.Digits.ThreeDigitPalindromeTwoPow
+public import MathlibExt.NumberTheory.Digits.TwoPowBinomialForm
+public import MathlibExt.NumberTheory.Digits.MinBasePalindromeMinPalindromicBaseEqPred
+
+/-!
+# Minimum-base palindromic representations of powers of 2
+
+Statements from D. L. Kreher and D. R. Stinson, *On Minimum-Base Palindromic
+Representations of Powers of 2*, INTEGERS 24 (2024), Article A69
+(arXiv:2401.07351).
+
+The base-`b` representation `(c_k, …, c_0)_b` of `N` (leading digit nonzero) is
+Mathlib's little-endian `Nat.digits b N = [c_0, …, c_k]`; `N` is a palindrome in
+base `b` when this list is a `List.Palindrome`. A `(k+1)`-digit representation
+has `(Nat.digits b N).length = k + 1`.
+
+The divisibility of even-length palindromes in base `b` by `b + 1` is proved, with the same name,
+statement and docstring, as `succ_dvd_of_palindrome_even_length` in
+`MathlibExt.NumberTheory.Digits.MinBasePalindrome`.
+-/
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+/-- **The minimum palindromic base of two.** The smallest base $b \ge 2$ in which the number $2$
+is a palindrome is $b(2) = 3$: in base $2$ the number $2$ is written $(1, 0)_2$, which is not a
+palindrome, while in base $3$ it is the one-digit palindrome $(2)_3$.
+
+Source: D. L. Kreher and D. R. Stinson, *On Minimum-Base Palindromic
+Representations of Powers of 2*, INTEGERS 24 (2024), Article A69, Table 1. -/
+public theorem minPalindromicBase_two : minPalindromicBase 2 = 3 := by
+  have h3 : (3 : ℕ) ∈ {b | 2 ≤ b ∧ (Nat.digits b 2).Palindrome} := by
+    refine ⟨by norm_num, ?_⟩
+    rw [show Nat.digits 3 2 = [2] by norm_num]
+    exact List.Palindrome.singleton 2
+  unfold minPalindromicBase
+  apply le_antisymm (Nat.sInf_le h3)
+  apply le_csInf ⟨3, h3⟩
+  rintro b ⟨hb, hp⟩
+  by_contra h
+  have hb2 : b = 2 := Nat.le_antisymm (Nat.le_of_lt_succ (Nat.lt_of_not_le h)) hb
+  subst hb2
+  rw [show Nat.digits 2 2 = [0, 1] by norm_num] at hp
+  have := hp.reverse_eq
+  simp at this
+
+/-- **The binomial form of 2023 in base 16.** The number $2023$ has a base-$16$ representation in
+binomial form: its base-$16$ digits are $7, 14, 7$, that is
+$7\binom{2}{2}, 7\binom{2}{1}, 7\binom{2}{0}$.
+
+Source: D. L. Kreher and D. R. Stinson, *On Minimum-Base Palindromic
+Representations of Powers of 2*, INTEGERS 24 (2024), Article A69, Section 1. -/
+public theorem hasBinomialForm_16_2023 : HasBinomialForm 16 2023 :=
+  ⟨7, 2, by norm_num, by norm_num, by norm_num [List.range_succ]⟩
+
+/-- **The Nagell–Ljunggren equation in natural numbers (Bugeaud–Mihăilescu).** Let $x, y, n, q$
+be natural numbers with $x \ge 2$, $y \ge 2$, $n \ge 3$ and $q \ge 2$ such that
+$(x^n - 1)/(x - 1) = y^q$. If $q = 2$, or $3 \mid n$, or $4 \mid n$, or $q = 3$ and
+$n \not\equiv 5 \pmod 6$, then $(x, y, n, q)$ is one of $(3, 11, 5, 2)$, $(7, 20, 4, 2)$ and
+$(18, 7, 3, 3)$; these are $11^2 = (1,1,1,1,1)_3$, $20^2 = (1,1,1,1)_7$ and $7^3 = (1,1,1)_{18}$.
+
+The ranges $x, y \ge 2$, $n \ge 3$, $q \ge 2$ are the standard ones for this equation (not
+displayed in the paper).
+
+Source: D. L. Kreher and D. R. Stinson, *On Minimum-Base Palindromic
+Representations of Powers of 2*, INTEGERS 24 (2024), Article A69, Theorem 8
+(`integers-2024-A69-thm-8`), quoting Bugeaud and Mihăilescu. -/
+public theorem_wanted nagell_ljunggren_solutions (x y n q : ℕ) (hx : 2 ≤ x) (hy : 2 ≤ y)
+    (hn : 3 ≤ n) (hq : 2 ≤ q) (h : (x ^ n - 1) / (x - 1) = y ^ q)
+    (hc : q = 2 ∨ 3 ∣ n ∨ 4 ∣ n ∨ (q = 3 ∧ n % 6 ≠ 5)) :
+    (x, y, n, q) = (3, 11, 5, 2) ∨ (x, y, n, q) = (7, 20, 4, 2) ∨ (x, y, n, q) = (18, 7, 3, 3)
+
+end
+
+end MetaMathlibExt

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/signed-pearson-mem-icc.md"}], "id": "af_b43111c108ccc965a7111731", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.RefittedCorrelation.signedPearson_mem_Icc"}}]}

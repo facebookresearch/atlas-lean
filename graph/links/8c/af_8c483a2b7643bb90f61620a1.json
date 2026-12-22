@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/progenitor-prob.md"}], "id": "af_8c483a2b7643bb90f61620a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CloneSizeIndexed.DivisionProbs.progenitorProb"}}]}

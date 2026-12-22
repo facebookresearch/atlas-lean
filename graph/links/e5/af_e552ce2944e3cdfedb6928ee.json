@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/oeis-a379240/primorial-base-log.md"}], "id": "af_e552ce2944e3cdfedb6928ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA379240Wanted.primorialBaseLog"}}]}

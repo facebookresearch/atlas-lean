@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/rabin-karp-algorithm/rabin-karp-matches.md"}], "id": "af_b3363eb52adbeafa1e98d2ca", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.rabinKarpMatches"}}]}

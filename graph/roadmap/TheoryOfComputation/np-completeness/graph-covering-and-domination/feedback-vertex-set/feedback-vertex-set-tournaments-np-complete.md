@@ -15,8 +15,8 @@ The proof has two independent parts: [FEEDBACK VERTEX SET belongs to NP on tourn
 
 - [FEEDBACK VERTEX SET belongs to NP on tournaments](feedback-vertex-set-tournaments-mem-np.md)
 - [VERTEX COVER reduces to FEEDBACK VERTEX SET on tournaments](vertex-cover-dec-poly-many-one-red-feedb.md)
-- [VERTEX-COVER (exact size $k$) is NP-complete](../clique-independent-set-and-vertex-cover/part-08/vertex-cover-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [VERTEX-COVER (exact size $k$) is NP-complete](../cliques-independent-sets-and-bicliques/clique-independent-set-and-vertex-cover/part-08/vertex-cover-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

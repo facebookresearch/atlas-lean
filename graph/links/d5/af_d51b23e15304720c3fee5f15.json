@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/computable-reduction-of-context-free-grammars/unit-step.md"}], "id": "af_d51b23e15304720c3fee5f15", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.unitStep"}}]}

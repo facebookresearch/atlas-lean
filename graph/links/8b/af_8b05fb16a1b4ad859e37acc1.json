@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/relations-with-disjoint-union-tensor/mono.md"}], "id": "af_8b05fb16a1b4ad859e37acc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SumRelCat.FeedbackPath.mono"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/stabbing-planes-and-semi-algebraic-branching/apply-eq-true-iff.md"}], "id": "af_6ed08af4d2c5c421e9158853", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.MonotoneRealCircuit.apply_eq_true_iff"}}]}

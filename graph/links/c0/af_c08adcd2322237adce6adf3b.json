@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/kinetic-crowd-evacuation-with-contagion/total-flux.md"}], "id": "af_c08adcd2322237adce6adf3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.KineticCrowdContagion.totalFlux"}}]}

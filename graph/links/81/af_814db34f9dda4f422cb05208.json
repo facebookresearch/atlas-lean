@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/kesten-pc-le-half.md"}], "id": "af_814db34f9dda4f422cb05208", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.kesten_pc_le_half"}}]}

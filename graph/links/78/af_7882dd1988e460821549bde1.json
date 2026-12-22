@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/lorentz-transformations/eq-of-forall-lorentz-form-eq.md"}], "id": "af_7882dd1988e460821549bde1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.eq_of_forall_lorentzForm_eq"}}]}

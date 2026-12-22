@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/summable-fourier-coeff-on-of-has-deriv-a.md"}], "id": "af_4c6be687ca89473db1238f75", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.AddCircle.C1FourierSummable.summable_fourierCoeffOn_of_hasDerivAt"}}]}

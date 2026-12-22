@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/excess-synonymous-constraint/is-rate-matrix-mg94-rate.md"}], "id": "af_c6c08bc371efb01481bb0e0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.SynonymousConstraint.isRateMatrix_mg94Rate"}}]}

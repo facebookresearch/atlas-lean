@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-bases/knight-and-king-distances-on-the-integer-lattice/exists-knight-path-on-box.md"}], "id": "af_b8b2b2dc03b009b527d52804", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.exists_knight_path_on_box"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/homogeneous-hier-eq-structure.md"}], "id": "af_1c7f1f427bfa2d94dc8426d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.homogeneous_hierEqStructure"}}]}

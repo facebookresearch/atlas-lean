@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/minimax-control-of-metapopulation-epidemics/migration-rate-matrices.md"}], "id": "af_85e9f839f7c3b0fe77a4f63d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MetapopulationMinimax.migrationRateMatrices"}}]}

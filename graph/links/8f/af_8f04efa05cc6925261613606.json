@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-weierstrass-parametrization-is-locally-bihol/analytic-at-weierstrass-p-prod.md"}], "id": "af_8f04efa05cc6925261613606", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.analyticAt_weierstrassP_prod"}}]}
