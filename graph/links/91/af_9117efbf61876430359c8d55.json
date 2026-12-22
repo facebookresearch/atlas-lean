@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/cauchy-interlacing-theorem/compression-rayleigh.md"}], "id": "af_9117efbf61876430359c8d55", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CauchyInterlacing.compression_rayleigh"}}]}

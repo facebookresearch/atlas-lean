@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/two-sequence-karlin-altschul-statistics/exceed-moment.md"}], "id": "af_d463f543b598ce4ba4aa2727", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.TwoSequence.exceedMoment"}}]}

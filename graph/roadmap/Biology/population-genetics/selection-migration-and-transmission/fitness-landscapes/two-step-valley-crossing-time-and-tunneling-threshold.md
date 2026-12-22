@@ -29,7 +29,7 @@ With $p_2 = s$ the recursion for $p_1$ is the $K=2$ case of the general formula.
 ## Depends on
 
 - [Success probability of a mutant lineage in a fitness valley](success-probability-of-a-mutant-lineage-in-a-fitness-valley.md)
-- [Kimura's fixation probability](../../diffusion-theory/wright-fisher-diffusion/kimura-fixation.md)
+- [Kimura's fixation probability](../../diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md)
 
 ## Sources
 

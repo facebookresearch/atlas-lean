@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/lock-sharing-systems/lock-op.md"}], "id": "af_e7a5be20ba64795ddd473812", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.LockSharing.LockOp"}}]}

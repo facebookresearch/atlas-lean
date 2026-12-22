@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/has-deriv-at-zero-of-eq-max.md"}], "id": "af_b29a11ad5362bbade29ff7d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalMax.hasDerivAt_zero_of_eq_max"}}]}

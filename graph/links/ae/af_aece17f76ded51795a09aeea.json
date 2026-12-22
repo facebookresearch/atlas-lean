@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/routing-and-shortest-paths/two-layer-routing/runs-horizontally.md"}], "id": "af_aece17f76ded51795a09aeea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TwoLayerChannelRouting.RunsHorizontally"}}]}

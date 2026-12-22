@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/stinespring-dilation.md"}], "id": "af_d86d6f48e3003bfeab6702b9", "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.StinespringWanted.stinespring_dilation"}}]}

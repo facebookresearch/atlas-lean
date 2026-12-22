@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/f-divergences/lumping-property-of-f-divergences.md"}], "id": "af_efaae3df46be2e1913128037", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.FDivergence.fDiv_map_le"}}]}

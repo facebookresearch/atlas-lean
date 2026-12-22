@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/valued-line-fibres/evaluate-section-smul.md"}], "id": "af_db87ce175d28f72f43b62807", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ValuedLineFibres.evaluateSection_smul"}}]}

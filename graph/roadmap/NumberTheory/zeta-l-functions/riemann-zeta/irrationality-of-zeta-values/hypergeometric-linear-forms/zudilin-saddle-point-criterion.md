@@ -24,23 +24,26 @@ At $q = 13$ with $\eta_0 = 91$, $\eta_1 = \eta_2 = \eta_3 = 27$, and $\eta_j = 2
 
 ## Depends on
 
+
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
 - [Zudilin's well-poised derivative linear forms in odd zeta values](zudilin-well-poised-derivative-forms.md)
+- [Saddle phase for Zudilin’s derivative forms](zudilin-saddle-phase.md)
+- [Floor minimum for Zudilin’s arithmetic cancellation](zudilin-cancellation-floor-minimum.md)
 
 ## Proof depends on
+
 
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
 - [Zudilin's well-poised derivative linear forms in odd zeta values](zudilin-well-poised-derivative-forms.md)
 - [Prime-number-theorem asymptotic for the cancellation factor $\Phi_n$](arithmetic-cancellation-pnt-asymptotic.md)
 - [Prime-number-theorem asymptotic for $\operatorname{lcm}(1, \dots, n)$](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/log-lcm-upto-asymptotic.md)
+- [First two cancellation levels for Zudilin’s four-value parameters](zudilin-first-cancellation-levels.md)
 
 ## Expansion
 
-Separate the analytic and numerical steps of Zudilin (2004, §8, Lemma 20, Proposition 5, and Theorem 3):
-
-1. Contour-integral representation of $F(\mathbf{h})$ using $(\pi / \sin(\pi s))^3$ and residues at integers $k \ge 1 - h_1$, reducing $F(\mathbf{h})$ to the real part of a Mellin–Barnes integral.
-2. Steepest-descent / saddle-point asymptotic evaluation at $\tau_0$ proving $\limsup_{n \to \infty} \frac{1}{n} \log |F(\mathbf{h})| = \operatorname{Re} f_0(\tau_0)$ and nonvanishing along a subsequence when $\operatorname{Im} f_0(\tau_0) \notin \pi \mathbb{Z}$ (Lemma 20).
-3. Certified interval verification of $\tau_0 = 87.47900541\dots + i\, 3.32820690\dots$, $C_0 > 227.58$, and the piecewise-constant regions $\Omega_1, \dots, \Omega_9$ of $\phi(x)$ certifying $C_2 < 226.25 < C_0$ at $q = 13$.
+1. Derive the contour representation of $F(\mathbf h)$ with kernel $(\pi/\sin(\pi s))^3$. Evaluate the residues at integers $k\ge 1-h_1$ and justify the reduction to the real part of a Mellin–Barnes integral.
+2. Justify the contour deformation and steepest-descent estimate at $\tau_0$ in Lemma 20. Prove that $\limsup_{n\to\infty}n^{-1}\log|F(\mathbf h)|=\operatorname{Re}f_0(\tau_0)$, with nonvanishing along a subsequence when $\operatorname{Im}f_0(\tau_0)\notin\pi\mathbb Z$.
+3. For the stated $q=13$ parameters, certify that the upper-half-plane root of maximal real part is the one near $87.47900541+i\,3.32820690$, verify the saddle hypotheses, and certify $C_0>227.58$. Use the common first two cancellation levels to complete and verify the remaining regions $\Omega_3,\ldots,\Omega_9$, including their endpoints, and bound the integrals to certify $C_2<226.25<C_0$.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-unit-lower-triangular-mul-submatr.md"}], "id": "af_65f1f34ddf1a4c84138d0433", "object": [{"location": {"declaration": "Matrix.exists_unitLowerTriangular_mul_submatrix_isRowEchelon"}}]}

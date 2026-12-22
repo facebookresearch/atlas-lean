@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/arithmetic-circuits/length-eq-mul-count-add-add-sub-count.md"}], "id": "af_7b8582e215768edcad018b10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.StraightLineProgram.length_eq_mulCount_add_addSubCount"}}]}

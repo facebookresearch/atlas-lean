@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/pseudoprimes-and-carmichael-numbers/even-pseudoprimes/even.md"}], "id": "af_45d04aa3d48e305703c23224", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.IsEvenPseudoprime.even"}}]}

@@ -1,0 +1,17 @@
+# Variance and confidence of sign sketches for frequency moments
+
+- [Online signed counter vector](run.md)
+- [Net frequency after insertions and deletions](net.md)
+- [Linear invariant and chunk merging](invariant.md)
+- [Absolute traffic bounds each counter](capacity.md)
+- [Readout of a single group of counters](numerator.md)
+- [Integer upper median of block numerators](middle.md)
+- [Second moment of net frequencies](moment.md)
+- [Unit insertions recover the ordinary frequency moment](insertions.md)
+- [Arithmetic block estimate from the online state](block.md)
+- [Seed assumptions for one group](row-law.md)
+- [Exact variance and relative-error tail of the online block](block-tail.md)
+- [Upper median read from the entire counter bank](readout.md)
+- [Relative confidence for a single-pass bank](confidence.md)
+- [Numerical specialization for the unamplified mean](one-percent.md)
+- [Bit capacity of seeds, signed counters and block numerators](storage.md)

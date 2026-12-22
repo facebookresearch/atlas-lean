@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/interatomic-pair-potentials/bond-modulus-estimate-lennard-jones.md"}], "id": "af_fb0b8e9eb606aae42431e485", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PairPotentials.bondModulusEstimate_lennardJones"}}]}

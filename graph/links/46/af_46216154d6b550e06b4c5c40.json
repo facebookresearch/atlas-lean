@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/entropy-functional-one-add-mul-ge.md"}], "id": "af_46216154d6b550e06b4c5c40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.entropyFunctional_one_add_mul_ge"}}]}

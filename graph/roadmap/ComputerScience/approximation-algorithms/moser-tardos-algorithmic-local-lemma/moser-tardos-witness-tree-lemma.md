@@ -18,4 +18,4 @@ Couple the tree with the table: for each vertex $v$, check $A_{[v]}$ on the assi
 
 ## Sources
 
-- Robin A. Moser and Gábor Tardos, "A Constructive Proof of the General Lovász Local Lemma", Journal of the ACM 57(2), 2010. (not read; unverified)
+- Robin A. Moser and Gábor Tardos, "A Constructive Proof of the General Lovász Local Lemma", Journal of the ACM 57(2), 2010.

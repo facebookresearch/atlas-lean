@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/degree-parity-removal/odd-degree-nimber.md"}], "id": "af_a1df86fb7d780e6d9ae3a9ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DegreeParityRemoval.odd_degree_nimber"}}]}

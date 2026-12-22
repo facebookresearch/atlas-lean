@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/infinitary-combinatorics/aronszajn-suslin-and-special-trees/is-suslin-tree-at-of-splits.md"}], "id": "af_db86ca461634ab3017131445", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsTreeAt.isSuslinTreeAt_of_splits"}}]}

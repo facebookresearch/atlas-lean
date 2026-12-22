@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/one-sub-smul-backward-apply.md"}], "id": "af_34fa1ddb49bace00fca3440f", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftEssentialSpectrum.one_sub_smul_backward_apply"}}]}

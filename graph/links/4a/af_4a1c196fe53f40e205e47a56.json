@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-with-shared-services/part-05/subst-endpoint-from-split.md"}], "id": "af_4a1c196fe53f40e205e47a56", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Runtime.HasType.subst_endpoint_from_split"}}]}

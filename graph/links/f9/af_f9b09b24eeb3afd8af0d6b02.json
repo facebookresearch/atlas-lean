@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/linear-bandits/linucb.md"}], "id": "af_f9b09b24eeb3afd8af0d6b02", "object": [{"location": {"declaration": "Cslib.MachineLearning.LinearBandit.IsLinUCB"}}]}

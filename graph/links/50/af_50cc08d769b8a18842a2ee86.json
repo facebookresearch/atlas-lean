@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-functions/convex-on-neg-sqrt-mul-sqrt.md"}], "id": "af_50cc08d769b8a18842a2ee86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConcaveOn.convexOn_neg_sqrt_mul_sqrt"}}]}

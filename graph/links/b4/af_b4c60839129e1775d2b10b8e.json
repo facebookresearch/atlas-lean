@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/groupoids-and-connected-categories/based-functor/based-functor-map-of-not-nonempty.md"}], "id": "af_b4c60839129e1775d2b10b8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Groupoid.basedFunctorMap_of_not_nonempty"}}]}
