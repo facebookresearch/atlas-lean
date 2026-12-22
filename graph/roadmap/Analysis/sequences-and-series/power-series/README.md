@@ -5,6 +5,7 @@ Identities and transformations of power series and exponential-type series: Lagr
 - [Radius of convergence from consecutive coefficient ratios](radius-of-convergence-from-consecutive-coefficient-ratios.md)
 - [Taylor coefficient bounds transfer to the relative holomorphic hull](taylor-coefficient-bounds-transfer-to-the-relative-holomorphic-hull.md)
 - [Abel-type exponential series](abel-type-exponential-series/README.md)
+- [Complex power series and the radius of convergence](complex-power-series/README.md)
 - [Lagrange inversion series](lagrange-inversion-series/README.md)
 - [Newton's identities for summable sequences](newton-s-identities-for-summable-sequences/README.md)
 - [Series transformations via Taylor shifts](series-transformations-via-taylor-shifts/README.md)
