@@ -18,7 +18,7 @@ $\boldsymbol\beta^\top M^{-1}\mathbf{p}$ is the expected total infectiousness of
 
 ## Remarks
 
-Earn and McCluskey state "Theorem 2. If $\mathcal{R}_0 > 1$, then Eq. 2 has a globally asymptotically stable endemic equilibrium", and prove that "any solution to Eq. 2 with strictly positive initial conditions tends to $X_{ee}$". The basin stated here, every nonnegative initial state from which transmission can eventually occur, extends that domain to boundary states; the extension is derived, since such a state enters the open orthant at once. Existence and nonnegativity of solutions are the footnote to Eq. 3 and Methods, "Biological well-posedness"; positivity of the endemic equilibrium is their Lemma.
+Earn and McCluskey's Theorem 2 states that for $\mathcal{R}_0 > 1$ Eq. 2 has an endemic equilibrium that is globally asymptotically stable, and they prove that every solution of Eq. 2 starting from strictly positive initial conditions converges to $X_{ee}$. The basin stated here, every nonnegative initial state from which transmission can eventually occur, extends that domain to boundary states; the extension is derived, since such a state enters the open orthant at once. Existence and nonnegativity of solutions are the footnote to Eq. 3 and Methods, "Biological well-posedness"; positivity of the endemic equilibrium is their Lemma.
 
 ## Sources
 

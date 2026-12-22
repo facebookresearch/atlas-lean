@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exterior-power/scalar-extension-to-tensor-equiv.md"}], "id": "af_20d07d2681a6b112d3095516", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.scalarExtensionToTensorEquiv"}}]}

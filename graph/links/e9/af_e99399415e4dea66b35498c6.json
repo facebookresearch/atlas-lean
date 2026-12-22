@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/is-non-proliferous.md"}], "id": "af_e99399415e4dea66b35498c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.SafeNormalProgram.IsNonProliferous"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/survival-prob-const.md"}], "id": "af_ec3efa7f742e0a936b10286f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.InhomogeneousLinearBirthDeath.survivalProb_const"}}]}

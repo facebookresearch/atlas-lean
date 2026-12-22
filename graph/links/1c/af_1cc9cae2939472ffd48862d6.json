@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/social-cost-eq-network-cost.md"}], "id": "af_1cc9cae2939472ffd48862d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.FairCostSharing.socialCost_eq_networkCost"}}]}

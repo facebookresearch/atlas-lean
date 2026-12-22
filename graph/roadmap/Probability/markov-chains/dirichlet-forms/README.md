@@ -96,26 +96,26 @@ in which quasi-regularity is phrased.
 
 ## Related topics
 
-- [Mixing times of Markov chains](../mixing-times-of-markov-chains/README.md): Sinclair's identity for the
+- [Mixing times of Markov chains](../mixing-times-and-card-shuffling/mixing-times-of-markov-chains/README.md): Sinclair's identity for the
   Dirichlet form of a reversible matrix and his route from a Poincaré inequality to mixing, expressed in
   terms of the spectral gap.
-- [Canonical paths and multicommodity flow](../canonical-paths-and-multicommodity-flow/README.md): geometric
+- [Canonical paths and multicommodity flow](../mixing-times-and-card-shuffling/canonical-paths-and-multicommodity-flow/README.md): geometric
   lower bounds on the spectral gap, i.e. Poincaré inequalities for the Dirichlet form.
 - [Finite continuous-time Markov chains](../finite-continuous-time-markov-chains/README.md): rate matrices
   (conservative sub-Markovian generators), detailed balance and the semigroup $e^{tQ}$ whose form is studied here.
 - [Markov processes from transition semigroups](../markov-processes-from-transition-semigroups/README.md):
   processes built from semigroups by projective limits, the measure-theoretic side of the form–process
   correspondence.
-- [Construction and sample paths of Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/README.md):
+- [Construction and sample paths of Brownian motion](../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/README.md):
   Brownian motion, whose Dirichlet form is $\tfrac12 \int |\nabla f|^2$.
-- [Random walks on finite groups](../../random-walks/random-walks-on-finite-groups/README.md): Diaconis's
+- [Random walks on finite groups](../../random-walks/recurrence-and-walks-on-graphs-and-groups/random-walks-on-finite-groups/README.md): Diaconis's
   random walks, a main source of finite reversible chains with computable spectral gaps.
 - [Transport-cost inequalities](../../concentration-inequalities/transport-cost-inequalities/README.md):
   log-Sobolev inequalities on metric measure spaces and the Otto–Villani theorem.
 - [Potential theory](../../../Analysis/potential-theory/README.md): Dirichlet forms were introduced by
   Beurling and Deny as an axiomatic potential theory; nests, exceptional sets and quasi-continuity
   extend the classical notions.
-- [Effective resistance and electrical networks](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/README.md): for a reversible chain with conductances $\pi(x) P(x, y)$, the Dirichlet form is the network energy, whose minimum over potentials equal to $0$ and $1$ at two states is their effective conductance (Dirichlet's principle).
+- [Effective resistance and electrical networks](../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/effective-resistance-and-electrical-networks/README.md): for a reversible chain with conductances $\pi(x) P(x, y)$, the Dirichlet form is the network energy, whose minimum over potentials equal to $0$ and $1$ at two states is their effective conductance (Dirichlet's principle).
 
 - [Second-moment formula for weighted variance](weighted-variance-eq-sum-sq-sub.md)
 

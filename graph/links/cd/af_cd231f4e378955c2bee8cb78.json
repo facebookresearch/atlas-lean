@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/pruned-tries/prefix-tuple.md"}], "id": "af_cd231f4e378955c2bee8cb78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.PrunedTrieSpaceMinimization.prefixTuple"}}]}

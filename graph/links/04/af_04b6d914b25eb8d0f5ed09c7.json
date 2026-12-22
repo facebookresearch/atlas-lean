@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-09/exists-top-succ.md"}], "id": "af_04b6d914b25eb8d0f5ed09c7", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.exists_top_succ"}}]}

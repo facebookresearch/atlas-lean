@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/simplicial-group-kan/kan-complex-of-add-group.md"}], "id": "af_a30a2e4d967fd5bd5ee83bea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.kanComplex_of_addGroup"}}]}

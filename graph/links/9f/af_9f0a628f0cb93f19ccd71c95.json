@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/circulant-matrices/the-fourier-matrix/fourier-matrix-mul-inv.md"}], "id": "af_9f0a628f0cb93f19ccd71c95", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.CirculantSpectrum.fourierMatrix_mul_inv"}}]}

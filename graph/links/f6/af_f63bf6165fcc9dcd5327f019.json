@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/strategy-logic/has-profile-shift.md"}], "id": "af_f63bf6165fcc9dcd5327f019", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.StrategyLogic.Assignment.hasProfile_shift"}}]}

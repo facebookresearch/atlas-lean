@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/monoidal/to-pmod.md"}], "id": "af_36c9bc2ad95cb7bdaeb49ead", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SheafOfModules.toPMod"}}]}

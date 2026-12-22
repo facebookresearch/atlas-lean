@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regret-and-empirical-equilibria/is-correlated-eq-zero-iff-cond-gain.md"}], "id": "af_61393526579c37389dc973b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalDeviations.isCorrelatedEq_zero_iff_condGain"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/nucleolus-and-ntu-games/is-balanced-iff.md"}], "id": "af_301b9774268cda08b8857753", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NTUGame.isBalanced_iff"}}]}

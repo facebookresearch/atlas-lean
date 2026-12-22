@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/dots-boxes-controlled-value/keeps-iff.md"}], "id": "af_c84a98df8b991a3dbb84778a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DotsBoxesControlledValue.keeps_iff"}}]}

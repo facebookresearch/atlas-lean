@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/testing-and-runtime-verification/multiple-condition-coverage.md"}], "id": "af_e7b8275026f7809996fa6cf8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Testing.ControlFlowCoverage.MultipleConditionCoverage"}}]}

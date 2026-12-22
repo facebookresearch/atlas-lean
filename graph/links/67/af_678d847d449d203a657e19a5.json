@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/adelic-box/adelic-pglhaar-image-pos.md"}], "id": "af_678d847d449d203a657e19a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicCentre.adelicPGLHaar_image_pos"}}]}

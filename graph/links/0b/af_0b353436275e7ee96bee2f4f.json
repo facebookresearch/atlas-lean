@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/kakeya-sets/kakeya-direction-dimension/conjecture-holds.md"}], "id": "af_0b353436275e7ee96bee2f4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.KakeyaDirectionDimensionWanted.conjecture_holds"}}]}

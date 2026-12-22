@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/median-of-medians/median-of-medians-eq-none-iff.md"}], "id": "af_4cc74eaa6e2c8459a3bf6a80", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.medianOfMedians_eq_none_iff"}}]}
