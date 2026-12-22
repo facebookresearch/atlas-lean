@@ -19,7 +19,7 @@ be the increasing enumeration of the infinite set $\mathbb N\setminus B_{x,s}$; 
 
 ## Depends on
 
-- [Codes with finite domain](../../computability/finiteness-problem-for-programs/finite-code.md)
+- [Codes with finite domain](../../computability/undecidable-properties-of-programs/finiteness-problem-for-programs/finite-code.md)
 
 ## Proof depends on
 

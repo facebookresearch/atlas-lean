@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/multi-target-rna-sequence-design/entry-count-cc-adm-le.md"}], "id": "af_20b9ccff061ed701165a6c95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.MultiTargetDesign.entryCount_ccAdm_le"}}]}

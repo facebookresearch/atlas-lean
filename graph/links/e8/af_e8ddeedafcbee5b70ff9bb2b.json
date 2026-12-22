@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-error-budgets-for-a-bar-and-lumpe/integral-sq-physical-error.md"}], "id": "af_e8ddeedafcbee5b70ff9bb2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhysicalErrorBudgets.integral_sq_physicalError"}}]}

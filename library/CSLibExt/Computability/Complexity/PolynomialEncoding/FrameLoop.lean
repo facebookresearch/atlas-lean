@@ -71,7 +71,7 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 -- `some true` before a payload bit, and `none` once the frame has ended; `left` keeps the payload
 -- bits and `right` the bits after the frame. `firstFrame` and `afterFrame` spell out their
 -- instances of it, because a public definition's exposed body cannot name a private one.
-private def cutStep (left right : Bool) : Option Bool → Bool → Option Bool × List Bool
+def cutStep (left right : Bool) : Option Bool → Bool → Option Bool × List Bool
   | none, b => (none, if right then [b] else [])
   | some false, b => (if b then some true else none, [])
   | some true, b => (some false, if left then [b] else [])
@@ -109,7 +109,7 @@ def afterFrame : List Bool → List Bool :=
     | some false => (if b then some true else none, [])
     | some true => (some false, [])) (fun _ => []) (some false)
 
-private theorem firstFrame_eq :
+theorem firstFrame_eq :
     firstFrame = scan (cutStep true false) (fun _ => []) (some false) := by
   unfold firstFrame
   congr 1
@@ -118,7 +118,7 @@ private theorem firstFrame_eq :
   | none => rfl
   | some c => cases c <;> rfl
 
-private theorem afterFrame_eq :
+theorem afterFrame_eq :
     afterFrame = scan (cutStep false true) (fun _ => []) (some false) := by
   unfold afterFrame
   congr 1
@@ -212,8 +212,10 @@ theorem polyHead {f : List Bool → List Bool} (hf : IsPolyTime f) :
     IsPolyTime (fun x => (f x).headD false) :=
   hf.comp (isPolyTime_dup.comp (isPolyTime_heads fun b _ => b))
 
--- A Boolean answer written as a one-bit string.
-private theorem polyBit {g : List Bool → Bool} (hg : IsPolyTime g) : IsPolyTime (fun x => [g x]) :=
+/-- **A polynomial-time test as a one-bit string.** If $g$ is a polynomial-time computable map from
+bit strings to Booleans, then so is the map sending $x$ to the bit string of length one whose bit is
+$g(x)$. -/
+theorem polyBit {g : List Bool → Bool} (hg : IsPolyTime g) : IsPolyTime (fun x => [g x]) :=
   hg.comp isPolyTime_singleton
 
 /-- **Negating a polynomial-time test is polynomial-time.** If $g$ is a polynomial-time computable
@@ -377,7 +379,10 @@ private theorem frames_isEmpty (bs : List (List Bool)) :
   | nil => rfl
   | cons b bs => cases b <;> simp [delimit]
 
-private theorem frames_cons_isEmpty (b : List Bool) (bs : List (List Bool)) :
+/-- **A nonempty list of frames is a nonempty bit string.** Writing $\delta(b)$ for the
+self-delimiting form of a bit string $b$, the concatenation $\delta(b)\,\delta(b_1) \cdots
+\delta(b_k)$ is never empty. -/
+theorem frames_cons_isEmpty (b : List Bool) (bs : List (List Bool)) :
     (delimit b ++ (bs.map delimit).flatten).isEmpty = false := by
   cases b <;> simp [delimit]
 
@@ -818,7 +823,11 @@ private def stepC (s : List Bool) : List Bool :=
     [if a.headD false == b.headD false then v.headD false else b.headD false,
       v.tail.headD false && (a.headD false == b.headD false)])
 
-private theorem cmp_bit (x y : Bool) (A B : ℕ) (lt : Bool) :
+/-- **Comparing binary numbers from their low bits.** Let $x, y$ be bits, read as $0$ or $1$, let
+$A, B$ be natural numbers and let $\ell$ be a Boolean. Deciding whether $x + 2A < y + 2B$, with
+answer $\ell$ when the two are equal, gives the same answer as deciding whether $A < B$ when
+$A \ne B$, and, when $A = B$, answering $\ell$ if $x = y$ and $y$ otherwise. -/
+theorem cmp_bit (x y : Bool) (A B : ℕ) (lt : Bool) :
     (if A = B then (if (x == y) = true then lt else y) else decide (A < B)) =
       (if x.toNat + 2 * A = y.toNat + 2 * B then lt
         else decide (x.toNat + 2 * A < y.toNat + 2 * B)) := by

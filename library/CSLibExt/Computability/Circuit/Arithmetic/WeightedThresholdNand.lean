@@ -205,7 +205,8 @@ wiring, not runtime inputs. Only binary NAND (negated conjunction) occurs; three
 both constant values from a data pin. Outside the representable signed range the word wraps.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The signed accumulator and pure NAND
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The signed accumulator and pure NAND
 realization of the fixed-parameter threshold are defined here. -/
 public def threshold {n : ℕ} (hn : 1 < n) (a : Fin n → ℤ) (b : ℤ) : Circuit Basis n 1 :=
   let w := 2 * n + 2
@@ -241,7 +242,8 @@ The circuit has at most $61n^2$ binary NAND gates, including the gates producing
 signals. Input positions and wires do not count. Parameters are fixed when the circuit is built.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Correctness and the quadratic NAND budget
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Correctness and the quadratic NAND budget
 under the displayed bounds on the weights and bias are proved here. -/
 public theorem threshold_spec {n : ℕ} (hn : 1 < n) (a : Fin n → ℤ) (b : ℤ)
     (ha : ∀ i, -(2 ^ n) ≤ a i ∧ a i ≤ 2 ^ n) (hb : -(2 ^ n) ≤ b ∧ b ≤ 2 ^ n) :

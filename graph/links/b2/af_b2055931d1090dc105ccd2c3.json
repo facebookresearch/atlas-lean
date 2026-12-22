@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/bar-eilenberg-moore/em-literal-bar-iso.md"}], "id": "af_b2055931d1090dc105ccd2c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.emLiteralBarIso"}}]}

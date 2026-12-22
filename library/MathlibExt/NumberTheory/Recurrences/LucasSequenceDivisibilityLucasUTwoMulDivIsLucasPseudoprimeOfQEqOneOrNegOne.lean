@@ -299,21 +299,29 @@ private theorem quotient_pos (L : LucasSequenceParams) (hP : L.p ≠ 0)
     rw [hneg] at hU
     nlinarith
 
+/-- For Lucas parameters with `P ≠ 0`, the quotients `W n = U_{2n}/P` satisfy
+`W (n+2) = (P² - 2Q) W (n+1) - Q² W n` for every natural `n`. -/
+public theorem lucasU_two_mul_div_add_two (L : LucasSequenceParams) (hP : L.p ≠ 0) (n : ℕ) :
+    lucasU L (2 * (n + 2)) / L.p =
+      (L.p ^ 2 - 2 * L.q) * (lucasU L (2 * (n + 1)) / L.p) -
+        L.q ^ 2 * (lucasU L (2 * n) / L.p) := by
+  have hquot (j : ℕ) : L.p * (lucasU L (2 * j) / L.p) = lucasU L (2 * j) :=
+    Int.mul_ediv_cancel' ((p_dvd_lucasU_two_mul_and_lucasV_of_odd L).1 j)
+  have hs := (subsequence_secondOrderRecurrence L (lucasU L) (lucasU_add_two L)
+    2 0 (by decide)).1 n
+  have hv2 : lucasV L 2 = L.p ^ 2 - 2 * L.q := by simp only [lucasV]; ring
+  simp only [Nat.add_zero, hv2] at hs
+  apply mul_left_cancel₀ hP
+  rw [hquot, mul_sub, ← mul_assoc, mul_comm L.p (L.p ^ 2 - 2 * L.q),
+    mul_assoc, hquot, ← mul_assoc, mul_comm L.p (L.q ^ 2), mul_assoc, hquot]
+  exact hs
+
 private theorem quotient_modEq_discriminant (L : LucasSequenceParams) (hP : L.p ≠ 0)
     (hQ : L.q = 1 ∨ L.q = -1) (m : ℕ) (hm : Odd m) :
     lucasU L (2 * m) / L.p ≡ m [ZMOD L.p ^ 2 - 4 * L.q] := by
   let W (n : ℕ) := lucasU L (2 * n) / L.p
-  have hquot (n : ℕ) : L.p * W n = lucasU L (2 * n) :=
-    Int.mul_ediv_cancel' ((p_dvd_lucasU_two_mul_and_lucasV_of_odd L).1 n)
-  have hrec (n : ℕ) : W (n + 2) = (L.p ^ 2 - 2 * L.q) * W (n + 1) - L.q ^ 2 * W n := by
-    have hs := (subsequence_secondOrderRecurrence L (lucasU L) (lucasU_add_two L)
-      2 0 (by decide)).1 n
-    have hv2 : lucasV L 2 = L.p ^ 2 - 2 * L.q := by simp only [lucasV]; ring
-    simp only [Nat.add_zero, hv2] at hs
-    apply mul_left_cancel₀ hP
-    rw [hquot, mul_sub, ← mul_assoc, mul_comm L.p (L.p ^ 2 - 2 * L.q),
-      mul_assoc, hquot, ← mul_assoc, mul_comm L.p (L.q ^ 2), mul_assoc, hquot]
-    exact hs
+  have hrec (n : ℕ) : W (n + 2) = (L.p ^ 2 - 2 * L.q) * W (n + 1) - L.q ^ 2 * W n :=
+    lucasU_two_mul_div_add_two L hP n
   have h0 : W 0 = 0 := by simp [W, lucasU_zero]
   have h1 : W 1 = 1 := by simp [W, lucasU_two, hP]
   have hC : L.p ^ 2 - 2 * L.q ≡ 2 * L.q [ZMOD L.p ^ 2 - 4 * L.q] := by
@@ -462,6 +470,59 @@ private theorem quotient_candidate_properties (L : LucasSequenceParams)
   have hcomposite := (lucasU_composite_of_discr_pos L hcop hP hD m hm5 hm).2
   exact ⟨hD, hNPD, hn3, hodd, hcomposite⟩
 
+/-- Let `Q = ±1`, with `(P,Q)` nondegenerate and either `P` odd or `P` even and `Q = -1`.
+Suppose `m` is an odd prime or a Lucas pseudoprime for `(P,Q)`, coprime to `PD` where
+`D = P² - 4Q`. If `W = U_{2m}/P` is odd, then `N = |W|` equals `W`, the Jacobi symbols
+`(D/N)` and `(D/m)` agree, and `2m` divides the Lucas pseudoprime index of `N`. -/
+public theorem lucasU_two_mul_div_index (L : LucasSequenceParams)
+    (hL : IsNondegenerateLucasPair L.p L.q) (hQ : L.q = 1 ∨ L.q = -1)
+    (m : ℕ) (hm : (m.Prime ∧ Odd m) ∨ IsLucasPseudoprime L m)
+    (hmD : Int.gcd m (L.p * (L.p ^ 2 - 4 * L.q)) = 1)
+    (hNodd : Odd (lucasU L (2 * m) / L.p)) (hpar : Odd L.p ∨ (Even L.p ∧ L.q = -1)) :
+    let N := (lucasU L (2 * m) / L.p).natAbs
+    (N : ℤ) = lucasU L (2 * m) / L.p ∧
+      jacobiSym (L.p ^ 2 - 4 * L.q) N = jacobiSym (L.p ^ 2 - 4 * L.q) m ∧
+      2 * m ∣ lucasPseudoprimeIndex L N := by
+  obtain ⟨hP, hD, -⟩ := unit_q_parameters L hL hQ
+  have hm1 : 1 < m := hm.elim (fun h => h.1.one_lt) (fun h => h.2.1)
+  have hmodd : Odd m := hm.elim And.right And.left
+  have hpos := quotient_pos L hP hD m (by omega)
+  let N := (lucasU L (2 * m) / L.p).natAbs
+  have hNz : (N : ℤ) = lucasU L (2 * m) / L.p :=
+    Int.natAbs_of_nonneg hpos.le
+  have htest : (m : ℤ) ∣ lucasU L (lucasPseudoprimeIndex L m) := by
+    rcases hm with hp | hp
+    · exact prime_lucas_test L hQ m hp.1 hp.2 hmD
+    · exact hp.2.2.2.2
+  have hcong := quotient_modEq_of_lucas_test L hQ m hmodd hm1 hmD htest
+  have hjac : jacobiSym (L.p ^ 2 - 4 * L.q) N =
+      jacobiSym (L.p ^ 2 - 4 * L.q) m :=
+    quotient_jacobi L hP hQ hD m hmodd hNodd hpar
+  have hdelta := jacobiSym.eq_one_or_neg_one
+    (Int.isCoprime_iff_gcd_eq_one.mp
+      (Int.isCoprime_iff_gcd_eq_one.mpr hmD).of_mul_right_right.symm)
+  have hidx : (lucasPseudoprimeIndex L N : ℤ) =
+      (N : ℤ) - jacobiSym (L.p ^ 2 - 4 * L.q) m := by
+    simp only [lucasPseudoprimeIndex, hjac]
+    apply Int.toNat_of_nonneg
+    rcases hdelta with h | h <;> rw [h] <;> omega
+  have hdivm : (m : ℤ) ∣ (lucasPseudoprimeIndex L N : ℤ) := by
+    have hd := dvd_neg.mpr (Int.modEq_iff_dvd.mp hcong)
+    rw [← hNz] at hd
+    simpa only [hidx, neg_sub] using hd
+  have hdivtwo : (2 : ℤ) ∣ (lucasPseudoprimeIndex L N : ℤ) := by
+    rw [hidx]
+    apply even_iff_two_dvd.mp
+    apply ((Int.odd_natCast N).mpr hNodd.natAbs).sub_odd
+    rcases hdelta with h | h
+    · rw [h]; exact odd_one
+    · rw [h]; exact odd_one.neg
+  have hindex : 2 * m ∣ lucasPseudoprimeIndex L N := by
+    have hd := ((Int.odd_natCast m).mpr hmodd).isCoprime_two.mul_dvd hdivm hdivtwo
+    have hn : m * 2 ∣ lucasPseudoprimeIndex L N := by exact_mod_cast hd
+    simpa only [mul_comm] using hn
+  exact ⟨hNz, hjac, hindex⟩
+
 /-- **$|U_{2m}/P|$ is a Lucas pseudoprime when $Q = \pm 1$.** Let $P$ and $Q$ be integers with
 $Q = 1$ or $Q = -1$ such that the Lucas pair $(P, Q)$ is nondegenerate, let $U_n$ be the Lucas
 sequence $U(P, Q)$, and let $D = P^2 - 4Q$. Let $m \ge 5$ be either an odd prime or a Lucas
@@ -491,17 +552,7 @@ public theorem lucasU_two_mul_div_isLucasPseudoprime_of_q_eq_one_or_neg_one
   refine ⟨hD, hNPD, hn3, ?_⟩
   intro hpar
   let N := (lucasU L (2 * m) / L.p).natAbs
-  have hP : L.p ≠ 0 := (unit_q_parameters L hL hQ).1
-  have hNz : (N : ℤ) = lucasU L (2 * m) / L.p :=
-    Int.natAbs_of_nonneg (quotient_pos L hP hD m (by omega)).le
-  have htest : (m : ℤ) ∣ lucasU L (lucasPseudoprimeIndex L m) := by
-    rcases hm with hp | hp
-    · exact prime_lucas_test L hQ m hp.1 hp.2 hmD
-    · exact hp.2.2.2.2
-  have hcong := quotient_modEq_of_lucas_test L hQ m hmodd (by omega) hmD htest
-  have hjac : jacobiSym (L.p ^ 2 - 4 * L.q) N =
-      jacobiSym (L.p ^ 2 - 4 * L.q) m :=
-    quotient_jacobi L hP hQ hD m hmodd hNodd hpar
+  obtain ⟨hNz, -, hindex⟩ := lucasU_two_mul_div_index L hL hQ m hm hmD hNodd hpar
   have hND : Int.gcd (lucasU L (2 * m) / L.p) (L.p ^ 2 - 4 * L.q) = 1 :=
     Int.isCoprime_iff_gcd_eq_one.mp
       (Int.isCoprime_iff_gcd_eq_one.mpr hNPD).of_mul_right_right
@@ -510,29 +561,6 @@ public theorem lucasU_two_mul_div_isLucasPseudoprime_of_q_eq_one_or_neg_one
     rcases hQ with h | h <;>
       simpa only [h, one_mul, neg_one_mul, Int.gcd_neg] using hND
   refine ⟨hNodd.natAbs, hN1, hNprime, hNQD, ?_⟩
-  have hdelta := jacobiSym.eq_one_or_neg_one
-    (Int.isCoprime_iff_gcd_eq_one.mp
-      (Int.isCoprime_iff_gcd_eq_one.mpr hmD).of_mul_right_right.symm)
-  have hidx : (lucasPseudoprimeIndex L N : ℤ) =
-      (N : ℤ) - jacobiSym (L.p ^ 2 - 4 * L.q) m := by
-    simp only [lucasPseudoprimeIndex, hjac]
-    apply Int.toNat_of_nonneg
-    rcases hdelta with h | h <;> rw [h] <;> omega
-  have hdivm : (m : ℤ) ∣ (lucasPseudoprimeIndex L N : ℤ) := by
-    have hd := dvd_neg.mpr (Int.modEq_iff_dvd.mp hcong)
-    rw [← hNz] at hd
-    simpa only [hidx, neg_sub] using hd
-  have hdivtwo : (2 : ℤ) ∣ (lucasPseudoprimeIndex L N : ℤ) := by
-    rw [hidx]
-    apply even_iff_two_dvd.mp
-    apply ((Int.odd_natCast N).mpr hNodd.natAbs).sub_odd
-    rcases hdelta with h | h
-    · rw [h]; exact odd_one
-    · rw [h]; exact odd_one.neg
-  have hindex : 2 * m ∣ lucasPseudoprimeIndex L N := by
-    have hd := ((Int.odd_natCast m).mpr hmodd).isCoprime_two.mul_dvd hdivm hdivtwo
-    have hn : m * 2 ∣ lucasPseudoprimeIndex L N := by exact_mod_cast hd
-    simpa only [mul_comm] using hn
   have hNdiv : (N : ℤ) ∣ lucasU L (2 * m) := by
     have hd : (N : ℤ) ∣ lucasU L (2 * m) / L.p := by
       rw [← Int.dvd_natAbs]

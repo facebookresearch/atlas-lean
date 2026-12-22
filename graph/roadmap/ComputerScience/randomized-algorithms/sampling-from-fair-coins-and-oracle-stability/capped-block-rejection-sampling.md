@@ -8,7 +8,7 @@ In particular, for every positive integer $m$, a uniform element of $\{0, \dots,
 
 Statement prerequisites:
 
-- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 Proof prerequisites:
 

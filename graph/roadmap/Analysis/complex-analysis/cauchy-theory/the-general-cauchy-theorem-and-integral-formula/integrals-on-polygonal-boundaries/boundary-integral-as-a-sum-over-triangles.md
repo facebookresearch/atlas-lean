@@ -17,7 +17,7 @@ $$
 
 ## Proof depends on
 
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): use the affine parametrizations of the two directions of a common edge; substituting $1-t$ in one and reversing the tangent vector gives equal integrals with opposite signs.
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): use the affine parametrizations of the two directions of a common edge; substituting $1-t$ in one and reversing the tangent vector gives equal integrals with opposite signs.
 - [Oriented triangle area](../../../../../Geometry/discrete-geometry/part-01/convex-and-general-position-of-point-sets/oriented-triangle-area.md): counterclockwise vertex order puts the triangle interior to the left of each directed edge.
 
 ## Expansion
@@ -31,5 +31,5 @@ Attach the edge-incidence argument identifying the edges belonging to just one t
 
 ## Related topics
 
-- [Boundary integral is additive under a coordinate cut](../../../../not-yet-classified/admissible-grid/part-01/boundary-integral-rectangle-of-box-split.md): a split of an axis-aligned box gives a rectangular cancellation formula.
-- [Discrete Stokes equality for a finite grid filling](../../../../not-yet-classified/admissible-grid/part-10/to-cycle-integral-eq-reduced-integral.md): the sum of selected square-cell boundary integrals equals the reduced edge integral after internal edges cancel; it does not cover arbitrary triangles.
+- [Boundary integral is additive under a coordinate cut](../../admissible-grid/part-01/boundary-integral-rectangle-of-box-split.md): a split of an axis-aligned box gives a rectangular cancellation formula.
+- [Discrete Stokes equality for a finite grid filling](../../admissible-grid/part-10/to-cycle-integral-eq-reduced-integral.md): the sum of selected square-cell boundary integrals equals the reduced edge integral after internal edges cancel; it does not cover arbitrary triangles.

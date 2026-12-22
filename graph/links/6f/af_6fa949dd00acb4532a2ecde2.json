@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/crash-safety/crash-sync-iff.md"}], "id": "af_6fa949dd00acb4532a2ecde2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Hoare.AsyncDisk.crash_sync_iff"}}]}

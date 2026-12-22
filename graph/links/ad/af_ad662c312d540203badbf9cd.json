@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/norms-traces-and-discriminants/det-mul-mod-linear-eq-resultant.md"}], "id": "af_ad662c312d540203badbf9cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.det_mulModLinear_eq_resultant"}}]}

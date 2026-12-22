@@ -66,28 +66,6 @@ public theorem_wanted regularCubicOverlinedCount_mod_four (k n : ℕ) :
       (0 < k → (4 : ℤ) ∣ regularCubicOverlinedCount (4 * k) (4 * n + 2)) ∧
       (0 < k → (4 : ℤ) ∣ regularCubicOverlinedCount (4 * k + 1) (4 * n + 3))
 
-/-- **Congruences modulo 6 for 3-regular cubic partitions with odd parts overlined.** Let
-$a_3(n)$ be the number of $3$-regular cubic partitions of $n$ with odd parts overlined, and let
-$f_k = \prod_{m \ge 1} (1 - q^{km})$. Let $p \ge 5$ be a prime with Legendre symbol
-$\left(\frac{-3}{p}\right) = -1$, and let $\delta \ge 0$. Then for every $n \ge 0$,
-$$a_3\left(8p^{2\delta} n + \frac{4p^{2\delta} - 1}{3}\right) \equiv 2c_n \pmod 6,$$
-where $c_n$ is the coefficient of $q^n$ in $f_1 f_3$, and for all $n \ge 0$ and all $t$ with
-$1 \le t \le p - 1$,
-$$a_3\left(8p^{2\delta+2} n + 8p^{2\delta+1} t + \frac{4p^{2\delta+2} - 1}{3}\right)
-\equiv 0 \pmod 6.$$
-The divisions by $3$ are exact.
-
-Source: Pujashree Buragohain and Nipen Saikia, *Some New Congruences for l-Regular Cubic
-Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101, Theorem 7, eq. (46)
-and the unnumbered congruence after it (`integers-2024-A101-thm-7`). -/
-public theorem_wanted regularCubicOverlinedCount_three_prime_mod_six (p : ℕ) [Fact p.Prime]
-    (hp : 5 ≤ p) (hleg : legendreSym p (-3) = -1) (δ : ℕ) :
-    (∀ n : ℕ, regularCubicOverlinedCount 3 (8 * p ^ (2 * δ) * n + (4 * p ^ (2 * δ) - 1) / 3) ≡
-        2 * coeff n (𝔣 1 * 𝔣 3) [ZMOD 6]) ∧
-      ∀ n t : ℕ, 1 ≤ t → t ≤ p - 1 →
-        regularCubicOverlinedCount 3 (8 * p ^ (2 * δ + 2) * n + 8 * p ^ (2 * δ + 1) * t +
-          (4 * p ^ (2 * δ + 2) - 1) / 3) ≡ 0 [ZMOD 6]
-
 /-- **Congruences modulo 8, 56 and 24 for the regular cubic Euler quotient at $\ell=4$.**
 Let $a_4(n)$ be the $n$th coefficient of $f_2 f_4^2 f_{16} / (f_1^2 f_4 f_8)$, where
 $f_k = \prod_{m \ge 1} (1 - q^{km})$. Then for every $n \ge 0$, $8$ divides $a_4(4n + 3)$, $56$
@@ -100,54 +78,6 @@ public theorem_wanted regularCubicOverlinedCount_four_mod_eight_fiftySix_twentyF
     (8 : ℤ) ∣ regularCubicOverlinedCount 4 (4 * n + 3) ∧
       (∀ j ∈ Finset.Icc 1 6, (56 : ℤ) ∣ regularCubicOverlinedCount 4 (28 * n + 4 * j + 3)) ∧
       (24 : ℤ) ∣ regularCubicOverlinedCount 4 (36 * n + 19)
-
-/-- **Congruences modulo 8 for 5-regular cubic partitions with odd parts overlined.** Write
-$f_k = \prod_{m \ge 1} (1 - q^{km})$ for the Euler products in the ring of integer power series
-in $q$, and $a_5(n)$ for the $n$th coefficient of $f_2 f_5^2 f_{20} / (f_1^2 f_4 f_{10})$, the
-number of $5$-regular cubic partitions of $n$ with odd parts overlined. Let $p \ge 5$ be a prime
-with Legendre symbol $\left(\frac{-3}{p}\right) = -1$, let $s = (p - 1)/6$ if $p \equiv 1 \pmod 6$
-and $s = (-p - 1)/6$ otherwise, and let $\delta \ge 0$. Then, comparing coefficients of power
-series in $q$,
-$$
-\sum_{n \ge 0} a_5\left(10p^{2\delta} n + \frac{5p^{2\delta} - 2}{3}\right) q^n \equiv
-2 (-1)^{\delta s} f_2^2 \pmod{8},
-$$
-$$
-f_4 \sum_{n \ge 0} a_5\left(40p^{2\delta} n + \frac{65p^{2\delta} - 2}{3}\right) q^n \equiv
-4 (-1)^{\delta s} f_1 f_8^2 \pmod{8},
-$$
-and for all $n \ge 0$ and $1 \le t \le p - 1$,
-$$
-a_5\left(10p^{2\delta+2} n + 10p^{2\delta+1} t + \frac{5p^{2\delta+2} - 2}{3}\right) \equiv 0
-\pmod{8},
-$$
-$$
-a_5\left(40p^{2\delta+2} n + 40p^{2\delta+1} t + \frac{65p^{2\delta+2} - 2}{3}\right) \equiv 0
-\pmod{8}.
-$$
-
-The divisions by $3$ are exact. With $\psi(q) = f_2^2 / f_1$ and $\psi(q^4) = f_8^2 / f_4$, the
-power series congruences are the paper's $\sum_n a_5(\ldots) q^n \equiv 2 (-1)^{\delta s} f_1
-\psi(q) \pmod{8}$ and $\sum_n a_5(\ldots) q^n \equiv 4 (-1)^{\delta s} f_1 \psi(q^4) \pmod{8}$,
-the second multiplied by $f_4$.
-
-Source: Pujashree Buragohain and Nipen Saikia, *Some New Congruences for l-Regular Cubic
-Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101, Theorem 9,
-eqs. (64)–(67) (`integers-2024-A101-thm-9`). -/
-public theorem_wanted regularCubicOverlinedCount_five_prime_mod_eight (p : ℕ) [Fact p.Prime]
-    (hp : 5 ≤ p) (hleg : legendreSym p (-3) = -1)
-    (s : ℤ) (hs : s = if p % 6 = 1 then ((p : ℤ) - 1) / 6 else (-(p : ℤ) - 1) / 6) (δ : ℕ) :
-    (∀ n : ℕ, regularCubicOverlinedCount 5 (10 * p ^ (2 * δ) * n + (5 * p ^ (2 * δ) - 2) / 3) ≡
-        2 * (-1) ^ ((δ : ℤ) * s).natAbs * coeff n (𝔣 2 ^ 2) [ZMOD 8]) ∧
-      (∀ n t : ℕ, 1 ≤ t → t ≤ p - 1 →
-        regularCubicOverlinedCount 5 (10 * p ^ (2 * δ + 2) * n + 10 * p ^ (2 * δ + 1) * t +
-          (5 * p ^ (2 * δ + 2) - 2) / 3) ≡ 0 [ZMOD 8]) ∧
-      (∀ n : ℕ, coeff n (𝔣 4 * PowerSeries.mk fun m =>
-          regularCubicOverlinedCount 5 (40 * p ^ (2 * δ) * m + (65 * p ^ (2 * δ) - 2) / 3)) ≡
-        4 * (-1) ^ ((δ : ℤ) * s).natAbs * coeff n (𝔣 1 * 𝔣 8 ^ 2) [ZMOD 8]) ∧
-      ∀ n t : ℕ, 1 ≤ t → t ≤ p - 1 →
-        regularCubicOverlinedCount 5 (40 * p ^ (2 * δ + 2) * n + 40 * p ^ (2 * δ + 1) * t +
-          (65 * p ^ (2 * δ + 2) - 2) / 3) ≡ 0 [ZMOD 8]
 
 /-- **Congruences modulo 4 for 5-regular cubic partitions with odd parts overlined.** Write
 $f_k = \prod_{m \ge 1} (1 - q^{km})$ for the Euler products in the ring of integer power series

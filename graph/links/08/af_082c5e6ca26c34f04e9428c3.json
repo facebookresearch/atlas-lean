@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/blackwell-approachability/strategy-sums.md"}], "id": "af_082c5e6ca26c34f04e9428c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BlackwellApproachability.strategySums"}}]}

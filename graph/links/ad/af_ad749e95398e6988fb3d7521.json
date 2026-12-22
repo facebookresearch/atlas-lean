@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/optimality-certificates-for-dc-economic-dispatch/dual-vector.md"}], "id": "af_ad749e95398e6988fb3d7521", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DCDispatchCertificate.dualVector"}}]}

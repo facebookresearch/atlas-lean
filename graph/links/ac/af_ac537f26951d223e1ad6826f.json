@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coherent-cone-subset/cone-weight-marking.md"}], "id": "af_ac537f26951d223e1ad6826f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.CoherentWeight.coneWeight_marking"}}]}

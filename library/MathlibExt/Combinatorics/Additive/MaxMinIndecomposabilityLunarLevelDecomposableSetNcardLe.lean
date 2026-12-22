@@ -16,7 +16,7 @@ import Mathlib.Data.Set.Card
 import Mathlib.Tactic
 
 /-!
-# Nonextremal level-decomposable lunar numbers
+# Nonextremal lunar numbers with level or degree restrictions
 
 We prove the bound of Lemma 26 of Baily et al. by counting Boolean level supports and then
 counting the digit strings above each support. The Boolean count uses a direct encoding,
@@ -35,6 +35,10 @@ digit strings. Nonextremality bounds `k`; the inequalities `a ≤ b - a ≤ 2 * 
 `(b - a) / b ≤ 2 / 3` bound every such fiber by
 `(b / 2) ^ (n + 1) * 2 ^ ((n + 1) / 6 + d / 2)`. Multiplying these estimates gives the wanted
 bound, with a spare factor `2 ^ (-5 / 6)`. The zero-degree case has no nontrivial level factors.
+
+For the low-degree bound use level one. The smaller span is at most `⌊v⌋₊`. The two deviation
+centers differ by `(b - 1) / b ≥ 1 / 2`, so each exceptional set has size at most `d + 1 / 2`.
+This saves one power of `n` across the two sets. Only digits on the support have a choice.
 
 ## References
 
@@ -276,14 +280,14 @@ private theorem reconstruct_second {k l : ℕ} (hk : 0 < k) (A B B' : Finset ℕ
     · simp [show t ∉ B from fun h => (not_le_of_gt ht) (hB _ h),
         show t ∉ B' from fun h => (not_le_of_gt ht) (hB' _ h)]
 
-private structure FactorCodeInput (n : ℕ) (d : ℝ) where
+private structure FactorCodeInput (n w : ℕ) (d : ℝ) where
   shift : ℕ
   k : ℕ
   l : ℕ
   small : Finset ℕ
   large : Finset ℕ
   k_pos : 0 < k
-  k_le_l : k ≤ l
+  k_le_width : k ≤ w
   degree_le : shift + k + l ≤ n
   small_zero : 0 ∈ small
   large_zero : 0 ∈ large
@@ -293,11 +297,11 @@ private structure FactorCodeInput (n : ℕ) (d : ℝ) where
   large_le : ∀ t ∈ large, t ≤ l
   small_excess : ((small + large).card : ℝ) ≤ small.card + large.card + d
 
-private abbrev FactorCode (n q : ℕ) :=
-  Fin n × Fin n × (Fin (n / 2) → Bool) × (Fin q → Fin n) × (Fin q → Fin n)
+private abbrev FactorCode (n w q : ℕ) :=
+  Fin n × Fin n × (Fin w → Bool) × (Fin q → Fin n) × (Fin q → Fin n)
 
-private noncomputable def encode {n : ℕ} {d : ℝ} (p : FactorCodeInput n d) :
-    FactorCode n ⌊d + 1⌋₊ :=
+private noncomputable def encode {n w : ℕ} {d : ℝ} (p : FactorCodeInput n w d) :
+    FactorCode n w ⌊d + 1⌋₊ :=
   ⟨⟨p.shift, by have := p.k_pos; have := p.degree_le; omega⟩,
     ⟨p.k + p.l - 1, by have := p.k_pos; have := p.degree_le; omega⟩,
     (fun i => decide (i.val + 1 ∈ p.small)),
@@ -308,30 +312,25 @@ private noncomputable def encode {n : ℕ} {d : ℝ} (p : FactorCodeInput n d) :
       (exceptions p.large p.small p.l) (fun _ => exception_lt p.large_le p.small_le p.small_top
         (by have := p.degree_le; omega))⟩
 
-private theorem small_le_half {n : ℕ} {d : ℝ} (p : FactorCodeInput n d) : p.k ≤ n / 2 := by
-  have := p.k_le_l
-  have := p.degree_le
-  omega
-
-private theorem encode_injective {n : ℕ} {d : ℝ} (hd : 0 < d) :
-    Function.Injective (encode (n := n) (d := d)) := by
+private theorem encode_injective {n w : ℕ} {d : ℝ} (hd : 0 ≤ d + 1) :
+    Function.Injective (encode (n := n) (w := w) (d := d)) := by
   intro p r e
-  have es := congrArg (fun c : FactorCode n ⌊d + 1⌋₊ => c.1.val) e
-  have em := congrArg (fun c : FactorCode n ⌊d + 1⌋₊ => c.2.1.val) e
+  have es := congrArg (fun c : FactorCode n w ⌊d + 1⌋₊ => c.1.val) e
+  have em := congrArg (fun c : FactorCode n w ⌊d + 1⌋₊ => c.2.1.val) e
   have eA : p.small = r.small := by
     ext t
     rcases t with _ | t
     · simp [p.small_zero, r.small_zero]
-    by_cases ht : t < n / 2
-    · have hc := congrFun (congrArg (fun c : FactorCode n ⌊d + 1⌋₊ => c.2.2.1) e)
-        (⟨t, ht⟩ : Fin (n / 2))
+    by_cases ht : t < w
+    · have hc := congrFun (congrArg (fun c : FactorCode n w ⌊d + 1⌋₊ => c.2.2.1) e)
+        (⟨t, ht⟩ : Fin w)
       change decide (t + 1 ∈ p.small) = decide (t + 1 ∈ r.small) at hc
       simpa only [decide_eq_decide] using hc
     · have hp : t + 1 ∉ p.small := fun h => by
-        have := (p.small_le _ h).trans (small_le_half p)
+        have := (p.small_le _ h).trans p.k_le_width
         omega
       have hr : t + 1 ∉ r.small := fun h => by
-        have := (r.small_le _ h).trans (small_le_half r)
+        have := (r.small_le _ h).trans r.k_le_width
         omega
       simp [hp, hr]
   have ek : p.k = r.k := by
@@ -348,9 +347,9 @@ private theorem encode_injective {n : ℕ} {d : ℝ} (hd : 0 < d) :
       (bF : (F.card : ℝ) ≤ d + 1) (hn : 0 < n)
       (h : pad (q := ⌊d + 1⌋₊) hn E hE = pad hn F hF) : E = F := by
     ext t
-    rw [mem_iff_pad hn E hE ((Nat.le_floor_iff (by positivity : 0 ≤ d + 1)).mpr bE) zE,
-      mem_iff_pad hn F hF ((Nat.le_floor_iff (by positivity : 0 ≤ d + 1)).mpr bF) zF, h]
-  have deg (x : FactorCodeInput n d) : x.k + x.l ≤ n := by
+    rw [mem_iff_pad hn E hE ((Nat.le_floor_iff hd).mpr bE) zE,
+      mem_iff_pad hn F hF ((Nat.le_floor_iff hd).mpr bF) zF, h]
+  have deg (x : FactorCodeInput n w d) : x.k + x.l ≤ n := by
     have := x.degree_le
     omega
   have eX : exceptions p.small p.large p.k = exceptions r.small r.large r.k := by
@@ -359,7 +358,7 @@ private theorem encode_injective {n : ℕ} {d : ℝ} (hd : 0 < d) :
       (zero_not_mem_exceptions p.small_zero) (zero_not_mem_exceptions r.small_zero)
       (exceptions_card_le p.small_top p.large_zero p.small_le p.small_excess)
       (exceptions_card_le r.small_top r.large_zero r.small_le r.small_excess)
-    exact congrArg (fun c : FactorCode n ⌊d + 1⌋₊ => c.2.2.2.1) e
+    exact congrArg (fun c : FactorCode n w ⌊d + 1⌋₊ => c.2.2.2.1) e
   have eY : exceptions p.large p.small p.l = exceptions r.large r.small r.l := by
     apply pad_inj
       (fun _ => exception_lt p.large_le p.small_le p.small_top (by simpa [add_comm] using deg p))
@@ -371,7 +370,7 @@ private theorem encode_injective {n : ℕ} {d : ℝ} (hd : 0 < d) :
     · exact exceptions_card_le r.large_top r.small_zero r.large_le
         (by simpa only [add_comm r.large r.small, add_comm (r.large.card : ℝ) r.small.card]
           using r.small_excess)
-    · exact congrArg (fun c : FactorCode n ⌊d + 1⌋₊ => c.2.2.2.2) e
+    · exact congrArg (fun c : FactorCode n w ⌊d + 1⌋₊ => c.2.2.2.2) e
   have eB : p.large = r.large :=
     reconstruct_second p.k_pos p.small p.large r.large p.large_le
       (el.symm ▸ r.large_le) p.small_zero p.large_zero r.large_zero p.small_top p.large_top
@@ -381,13 +380,14 @@ private theorem encode_injective {n : ℕ} {d : ℝ} (hd : 0 < d) :
   cases r
   simp_all
 
-private def supportProduct {n : ℕ} {d : ℝ} (p : FactorCodeInput n d) : Finset ℕ :=
+private def supportProduct {n w : ℕ} {d : ℝ} (p : FactorCodeInput n w d) : Finset ℕ :=
   (p.small + p.large).image (p.shift + ·)
 
-private theorem normalize_pair {n : ℕ} {d : ℝ} {A B : Finset ℕ}
+private theorem normalize_pair {n w : ℕ} {d : ℝ} {A B : Finset ℕ}
     (hA : 2 ≤ A.card) (hB : 2 ≤ B.card) (hN : ∀ t ∈ A + B, t ≤ n)
+    (hw : n / 2 ≤ w ∨ ∀ x ∈ A, x ≤ w)
     (hD : ((A + B).card : ℝ) ≤ A.card + B.card + d) :
-    ∃ p : FactorCodeInput n d, supportProduct p = A + B := by
+    ∃ p : FactorCodeInput n w d, supportProduct p = A + B := by
   let a := A.min' (Finset.card_pos.mp (by omega : 0 < A.card))
   let b := B.min' (Finset.card_pos.mp (by omega : 0 < B.card))
   have ha : a ∈ A := Finset.min'_mem _ _
@@ -446,43 +446,47 @@ private theorem normalize_pair {n : ℕ} {d : ℝ} {A B : Finset ℕ}
   have hfg : (F + G).card = (A + B).card := by
     rw [← he, Finset.card_image_of_injective _ (fun _ _ h => by omega)]
   have hexc : ((F + G).card : ℝ) ≤ F.card + G.card + d := by rwa [hfg, hF, hG]
+  have hwidth : min k l ≤ w := by
+    rcases hw with hw | hw
+    · omega
+    · obtain ⟨x, hx, heq⟩ := Finset.mem_image.mp hk
+      have := hw x hx
+      omega
   by_cases hkl : k ≤ l
-  · exact ⟨⟨a + b, k, l, F, G, hkp, hkl, hdeg, hF0, hG0, hk, hl,
+  · exact ⟨⟨a + b, k, l, F, G, hkp, by omega, hdeg, hF0, hG0, hk, hl,
       fun _ => hkmax, fun _ => hlmax, hexc⟩, he⟩
   · refine ⟨⟨a + b, l, k, G, F, hlp, by omega, by omega, hG0, hF0, hl, hk,
       fun _ => hlmax, fun _ => hkmax, ?_⟩, ?_⟩
     · simpa only [add_comm G F, add_comm (G.card : ℝ) F.card] using hexc
     · simpa only [supportProduct, add_comm G F] using he
 
-private theorem count_supports {n : ℕ} (hn : 0 < n) {d : ℝ} (hd : 0 < d) :
-    ((Set.range (supportProduct (n := n) (d := d))).ncard : ℝ) ≤
-      (n : ℝ) ^ (2 * d + 4) * (2 : ℝ) ^ ((n : ℝ) / 2) := by
-  let : Finite (FactorCodeInput n d) := Finite.of_injective _ (encode_injective hd)
-  have hc : Nat.card (FactorCodeInput n d) ≤
-      n * (n * (2 ^ (n / 2) * (n ^ ⌊d + 1⌋₊ * n ^ ⌊d + 1⌋₊))) := by
-    have h := Nat.card_le_card_of_injective _ (encode_injective (n := n) hd)
+private theorem count_supports {n w : ℕ} (hn : 0 < n) {d u : ℝ} (hd : 0 ≤ d + 1)
+    (hw : (w : ℝ) ≤ u) :
+    ((Set.range (supportProduct (n := n) (w := w) (d := d))).ncard : ℝ) ≤
+      (n : ℝ) ^ (2 * d + 4) * (2 : ℝ) ^ u := by
+  let : Finite (FactorCodeInput n w d) := Finite.of_injective _ (encode_injective hd)
+  have hc : Nat.card (FactorCodeInput n w d) ≤
+      n * (n * (2 ^ w * (n ^ ⌊d + 1⌋₊ * n ^ ⌊d + 1⌋₊))) := by
+    have h := Nat.card_le_card_of_injective _ (encode_injective (n := n) (w := w) hd)
     simpa [FactorCode, Nat.card_eq_fintype_card] using h
-  have hr := Set.ncard_image_le (s := (Set.univ : Set (FactorCodeInput n d)))
+  have hr := Set.ncard_image_le (s := (Set.univ : Set (FactorCodeInput n w d)))
     (f := supportProduct)
   rw [Set.image_univ, Set.ncard_univ] at hr
   have hb : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hq : (⌊d + 1⌋₊ : ℝ) ≤ d + 1 := Nat.floor_le (by positivity)
-  have hc' : ((Set.range (supportProduct (n := n) (d := d))).ncard : ℝ) ≤
-      (n : ℝ) * ((n : ℝ) * ((2 : ℝ) ^ (n / 2 : ℕ) *
+  have hq : (⌊d + 1⌋₊ : ℝ) ≤ d + 1 := Nat.floor_le hd
+  have hc' : ((Set.range (supportProduct (n := n) (w := w) (d := d))).ncard : ℝ) ≤
+      (n : ℝ) * ((n : ℝ) * ((2 : ℝ) ^ w *
         ((n : ℝ) ^ ⌊d + 1⌋₊ * (n : ℝ) ^ ⌊d + 1⌋₊))) := by
     exact_mod_cast hr.trans hc
-  have hhalf : ((n / 2 : ℕ) : ℝ) ≤ (n : ℝ) / 2 := by
-    apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 2)).2
-    exact_mod_cast (Nat.div_mul_le_self n 2)
   refine hc'.trans ?_
   calc
     _ = (n : ℝ) ^ (2 + (⌊d + 1⌋₊ : ℝ) + (⌊d + 1⌋₊ : ℝ)) *
-        (2 : ℝ) ^ ((n / 2 : ℕ) : ℝ) := by
+        (2 : ℝ) ^ (w : ℝ) := by
       simp only [Real.rpow_add (by positivity : 0 < (n : ℝ)), Real.rpow_two,
         Real.rpow_natCast]
       ring
     _ ≤ _ := mul_le_mul (Real.rpow_le_rpow_of_exponent_le hb (by linarith))
-      (Real.rpow_le_rpow_of_exponent_le (by norm_num) hhalf) (by positivity) (by positivity)
+      (Real.rpow_le_rpow_of_exponent_le (by norm_num) hw) (by positivity) (by positivity)
 
 
 
@@ -624,6 +628,54 @@ private theorem finish_estimate (b n : ℕ) (d : ℝ) :
       exact mul_le_mul_of_nonneg_left
         (Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)) (by positivity)
 
+-- Partition by support, then bound each fiber by the choices for its digits.
+private theorem count_by_support {b n a w : ℕ} {d u M : ℝ} {D : Set (Fin (n + 1) → Fin b)}
+    (ha : a ≤ b) (hd : 0 ≤ d + 1) (hw : (w : ℝ) ≤ u) (hM : 0 ≤ M)
+    (hs : ∀ h ∈ D, levelSupport a h ∈ Set.range (supportProduct (n := n) (w := w) (d := d)))
+    (hbound : ∀ h ∈ D, (a : ℝ) ^ (n + 1 - (levelSupport a h).card) *
+      ((b - a : ℕ) : ℝ) ^ (levelSupport a h).card ≤ M) :
+    (D.ncard : ℝ) ≤ (n : ℝ) ^ (2 * d + 4) * (2 : ℝ) ^ u * M := by
+  classical
+  obtain hD | ⟨h, hh⟩ := D.eq_empty_or_nonempty
+  · rw [hD, Set.ncard_empty, Nat.cast_zero]
+    positivity
+  obtain ⟨p, _⟩ := hs h hh
+  have hnp : 0 < n := by have := p.k_pos; have := p.degree_le; omega
+  let U := D.toFinite.toFinset
+  let I := U.image (levelSupport a)
+  have hU : U.card = D.ncard := by rw [Set.ncard_eq_toFinset_card D D.toFinite]
+  have hsubset : (I : Set (Finset ℕ)) ⊆ Set.range (supportProduct (n := n) (w := w) (d := d)) := by
+    intro t ht
+    obtain ⟨h, hh, rfl⟩ := Finset.mem_image.mp ht
+    exact hs _ (D.toFinite.mem_toFinset.mp hh)
+  let _ : Finite (FactorCodeInput n w d) := Finite.of_injective _ (encode_injective hd)
+  have hI : (I.card : ℝ) ≤ (n : ℝ) ^ (2 * d + 4) * (2 : ℝ) ^ u := by
+    have hc := Set.ncard_le_ncard hsubset (Set.finite_range _)
+    rw [Set.ncard_coe_finset] at hc
+    exact (Nat.cast_le.mpr hc).trans (count_supports hnp hd hw)
+  have hF (S : Finset ℕ) (hS : S ∈ I) :
+      (((U.filter fun h => levelSupport a h = S).card : ℕ) : ℝ) ≤ M := by
+    obtain ⟨h, hh, rfl⟩ := Finset.mem_image.mp hS
+    have hSa := levelSupport_subset_range a h
+    have hfib : ((U.filter fun f => levelSupport a f = levelSupport a h) :
+        Set (Fin (n + 1) → Fin b)) ⊆ {f | levelSupport a f = levelSupport a h} := by
+      intro f hf
+      exact (Finset.mem_filter.mp hf).2
+    have hcount := (Set.ncard_le_ncard hfib).trans
+      (ncard_fiber_le ha hSa)
+    rw [Set.ncard_coe_finset] at hcount
+    have hcount' : (((U.filter fun f => levelSupport a f = levelSupport a h).card : ℕ) : ℝ) ≤
+        (a : ℝ) ^ (n + 1 - (levelSupport a h).card) *
+          ((b - a : ℕ) : ℝ) ^ (levelSupport a h).card := by exact_mod_cast hcount
+    exact hcount'.trans (hbound _ (D.toFinite.mem_toFinset.mp hh))
+  have hpart : (U.card : ℝ) = ∑ S ∈ I, ((U.filter fun h => levelSupport a h = S).card : ℝ) := by
+    exact_mod_cast Finset.card_eq_sum_card_image (levelSupport a) U
+  rw [← hU, hpart]
+  calc
+    _ ≤ ∑ _S ∈ I, M := Finset.sum_le_sum hF
+    _ = (I.card : ℝ) * M := by simp
+    _ ≤ _ := mul_le_mul_of_nonneg_right hI hM
+
 /-- **Bound on level-decomposable lunar numbers that are not Hoeffding extremal.** Let $b \ge 2$
 and $n$ be natural numbers and $d > 0$ a real number. The number of elements of
 $\mathcal{D}_b^n \setminus \mathcal{H}_b^n(d)$ is at most $n^{2d+4} 2^{d/2-n/3} b^{n+1}$, where
@@ -637,49 +689,26 @@ public theorem lunarLevelDecomposableSet_diff_ncard_le {b : ℕ} (hb : 2 ≤ b) 
     {d : ℝ} (hd : 0 < d) :
     ((lunarLevelDecomposableSet b n \ lunarHoeffdingExtremalSet b n d).ncard : ℝ) ≤
       (n : ℝ) ^ (2 * d + 4) * (2 : ℝ) ^ (d / 2 - n / 3) * (b : ℝ) ^ (n + 1) := by
-  classical
   let D := lunarLevelDecomposableSet b n \ lunarHoeffdingExtremalSet b n d
   let a := b / 2
-  have hs h (hh : h ∈ D) : levelSupport a h ∈ Set.range (supportProduct (n := n) (d := d)) := by
+  have hhalf : ((n / 2 : ℕ) : ℝ) ≤ (n : ℝ) / 2 := by
+    apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 2)).2
+    exact_mod_cast (Nat.div_mul_le_self n 2)
+  have hs h (hh : h ∈ D) :
+      levelSupport a h ∈ Set.range (supportProduct (n := n) (w := n / 2) (d := d)) := by
     obtain ⟨⟨f, g, hf, hg, hfg⟩, hH⟩ := hh
     obtain ⟨heq, hexc⟩ := nonextremal_support_factorization hb hH hfg
     have ht : ∀ t ∈ levelSupport a f + levelSupport a g, t ≤ n := by
       rw [heq]
       exact fun t ht => Nat.le_of_lt_succ (Finset.mem_range.mp (levelSupport_subset_range a h ht))
     obtain ⟨p, hp⟩ := normalize_pair (by rwa [card_levelSupport])
-      (by rwa [card_levelSupport]) ht hexc
+      (by rwa [card_levelSupport]) ht (Or.inl (le_refl (n / 2))) hexc
     exact ⟨p, hp.trans heq⟩
-  by_cases hn : n = 0
-  · have hD : D = ∅ := by
-      ext h
-      simp only [Set.mem_empty_iff_false, iff_false]
-      intro hh
-      obtain ⟨p, _⟩ := hs h hh
-      have hk := p.k_pos
-      have hg := p.degree_le
-      omega
-    change (D.ncard : ℝ) ≤ _
-    rw [hD, Set.ncard_empty, Nat.cast_zero]
-    positivity
-  have hnp : 0 < n := Nat.pos_of_ne_zero hn
-  let U := D.toFinite.toFinset
-  let I := U.image (levelSupport a)
-  have hU : U.card = D.ncard := by rw [Set.ncard_eq_toFinset_card D D.toFinite]
-  have hsubset : (I : Set (Finset ℕ)) ⊆ Set.range (supportProduct (n := n) (d := d)) := by
-    intro t ht
-    obtain ⟨h, hh, rfl⟩ := Finset.mem_image.mp ht
-    exact hs _ (D.toFinite.mem_toFinset.mp hh)
-  let _ : Finite (FactorCodeInput n d) := Finite.of_injective _ (encode_injective hd)
-  have hI : (I.card : ℝ) ≤ (n : ℝ) ^ (2 * d + 4) * (2 : ℝ) ^ ((n : ℝ) / 2) := by
-    have hc := Set.ncard_le_ncard hsubset (Set.finite_range _)
-    rw [Set.ncard_coe_finset] at hc
-    exact (Nat.cast_le.mpr hc).trans (count_supports hnp hd)
   let M := ((b : ℝ) / 2) ^ (n + 1) * (2 : ℝ) ^ (((n : ℝ) + 1) / 6 + d / 2)
   have hM : 0 ≤ M := by dsimp [M]; positivity
-  have hF (S : Finset ℕ) (hS : S ∈ I) :
-      (((U.filter fun h => levelSupport a h = S).card : ℕ) : ℝ) ≤ M := by
-    obtain ⟨h, hh, rfl⟩ := Finset.mem_image.mp hS
-    have hH := (D.toFinite.mem_toFinset.mp hh : h ∈ D).2
+  have hbound (h) (hh : h ∈ D) : (a : ℝ) ^ (n + 1 - (levelSupport a h).card) *
+      ((b - a : ℕ) : ℝ) ^ (levelSupport a h).card ≤ M := by
+    have hH := hh.2
     have haux := ((notMem_lunarHoeffdingExtremalSet_iff.mp hH) a
       (by dsimp [a]; omega) (by dsimp [a]; omega)).1
     have hsc : (levelSupport a h).card ≤ n + 1 := by
@@ -693,34 +722,116 @@ public theorem lunarLevelDecomposableSet_diff_ncard_le {b : ℕ} (hb : 2 ≤ b) 
         exact_mod_cast (Nat.le_succ n)) (sub_nonneg.mpr ha)
       have := div_le_div_of_nonneg_right hc (Nat.cast_nonneg b : (0 : ℝ) ≤ b)
       linarith
-    have hSa := levelSupport_subset_range a h
-    have hfib : ((U.filter fun f => levelSupport a f = levelSupport a h) :
-        Set (Fin (n + 1) → Fin b)) ⊆ {f | levelSupport a f = levelSupport a h} := by
-      intro f hf
-      exact (Finset.mem_filter.mp hf).2
-    have hcount := (Set.ncard_le_ncard hfib).trans
-      (ncard_fiber_le (show a ≤ b by dsimp [a]; omega) hSa)
-    rw [Set.ncard_coe_finset] at hcount
-    have hcount' : (((U.filter fun f => levelSupport a f = levelSupport a h).card : ℕ) : ℝ) ≤
-        (a : ℝ) ^ (n + 1 - (levelSupport a h).card) *
-          ((b - a : ℕ) : ℝ) ^ (levelSupport a h).card := by exact_mod_cast hcount
-    have hf := digit_fiber_bound hb hsc hd.le hsmall
-    push_cast at hf
-    exact hcount'.trans hf
-  have hpart : (U.card : ℝ) = ∑ S ∈ I, ((U.filter fun h => levelSupport a h = S).card : ℝ) := by
-    exact_mod_cast Finset.card_eq_sum_card_image (levelSupport a) U
-  change (D.ncard : ℝ) ≤ _
-  rw [← hU, hpart]
+    simpa only [Nat.cast_add, Nat.cast_one] using digit_fiber_bound hb hsc hd.le hsmall
   calc
-    _ ≤ ∑ _S ∈ I, M := Finset.sum_le_sum hF
-    _ = (I.card : ℝ) * M := by simp
-    _ ≤ ((n : ℝ) ^ (2 * d + 4) * (2 : ℝ) ^ ((n : ℝ) / 2)) * M :=
-      mul_le_mul_of_nonneg_right hI hM
+    (D.ncard : ℝ) ≤ (n : ℝ) ^ (2 * d + 4) * (2 : ℝ) ^ ((n : ℝ) / 2) * M :=
+      count_by_support (by dsimp [a]; omega) (by positivity) hhalf hM hs hbound
     _ = (n : ℝ) ^ (2 * d + 4) * ((2 : ℝ) ^ ((n : ℝ) / 2) * M) := by rw [mul_assoc]
     _ ≤ (n : ℝ) ^ (2 * d + 4) * ((2 : ℝ) ^ (d / 2 - (n : ℝ) / 3) * (b : ℝ) ^ (n + 1)) :=
       mul_le_mul_of_nonneg_left (finish_estimate b n d) (by positivity)
     _ = _ := by rw [mul_assoc]
 
+/-- **Decomposable lunar numbers.** For natural numbers $b$ and $n$, let $\mathcal{L}_b^n$ be the
+set of lunar numbers of base $b$ and degree at most $n$, that is, polynomials
+$c_0 \oplus c_1 x \oplus \dots \oplus c_n x^n$ with digits $c_k \in \{0, \dots, b - 1\}$. The set
+$\Sigma_b^n$ of decomposable lunar numbers consists of the $h \in \mathcal{L}_b^n$ that factor as
+$h = f \otimes g$ under the max-min product, with $f, g \in \mathcal{L}_b^n$ each having at least
+two nonzero digits.
+
+A monomial is $t x^m$ with $t \in \{0, \dots, b - 1\}$, so the factors are exactly the
+non-monomials. Every factor of a nonzero lunar number of degree at most $n$ lies in
+$\mathcal{L}_b^n$.
+
+Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
+Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
+Section 2, before Proposition 21. -/
+public def lunarDecomposableSet (b n : ℕ) : Set (Fin (n + 1) → Fin b) :=
+  {h | ∃ f g : Fin (n + 1) → Fin b, 2 ≤ lunarLevelCount 1 f ∧ 2 ≤ lunarLevelCount 1 g ∧
+    maxMinMul (digitSeq f) (digitSeq g) = digitSeq h}
+
+/-- **Decomposable lunar numbers with a low-degree factor.** Let $b \ge 2$ and $n$ be natural
+numbers and let $d > 0$ and $v > 0$ be reals. Count the lunar numbers $h$ of base $b$ and degree at
+most $n$ that lie in $\Sigma_b^n \setminus \mathcal{H}_b^n(d)$ (decomposable but not $d$-Hoeffding
+extremal) and can be written as $h = f \otimes g$, with $\otimes$ the max-min product, where $f$
+and $g$ are lunar numbers of base $b$ and degree at most $n$, each with at least two nonzero
+digits, and every digit $f_k$ with $k > v$ is zero. Their number is at most
+$v \, n^{2d+3} \, 2^v \, (b - 1)^{(b-1)n/b + d/2}$.
+
+The factorization is required to be nontrivial, as in the source's proof; if trivial
+factorizations $h = (b - 1) \otimes h$ counted, the claim would fail at $b = 2$, $n = 2$, $d = 5$,
+$v = 10^{-4}$: the lunar number with digit string $(1, 1, 1)$, that is $1 \oplus x \oplus x^2$
+with $\oplus$ the lunar sum (digitwise maximum), lies in $\Sigma_2^2 \setminus \mathcal{H}_2^2(5)$,
+but the bound is $8192 \cdot 10^{-4} \cdot 2^{10^{-4}} < 1$.
+
+Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
+Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
+Lemma 27 (`jis-2025-25.2.7-lem-27`). -/
+public theorem lunar_low_degree_factor_ncard_le {b : ℕ} (hb : 2 ≤ b) (n : ℕ) {d v : ℝ}
+    (hd : 0 < d) (hv : 0 < v) :
+    ({h | h ∈ lunarDecomposableSet b n \ lunarHoeffdingExtremalSet b n d ∧
+        ∃ f g : Fin (n + 1) → Fin b, 2 ≤ lunarLevelCount 1 f ∧ 2 ≤ lunarLevelCount 1 g ∧
+          (∀ k : Fin (n + 1), v < (k : ℝ) → (f k : ℕ) = 0) ∧
+          maxMinMul (digitSeq f) (digitSeq g) = digitSeq h}.ncard : ℝ) ≤
+      v * (n : ℝ) ^ (2 * d + 3) * (2 : ℝ) ^ v *
+        ((b : ℝ) - 1) ^ (((b : ℝ) - 1) * n / b + d / 2) := by
+  let D := {h | h ∈ lunarDecomposableSet b n \ lunarHoeffdingExtremalSet b n d ∧
+    ∃ f g : Fin (n + 1) → Fin b, 2 ≤ lunarLevelCount 1 f ∧ 2 ≤ lunarLevelCount 1 g ∧
+      (∀ k : Fin (n + 1), v < (k : ℝ) → (f k : ℕ) = 0) ∧
+      maxMinMul (digitSeq f) (digitSeq g) = digitSeq h}
+  have hb' : (2 : ℝ) ≤ b := by exact_mod_cast hb
+  have hb₁ : (1 : ℝ) ≤ (b : ℝ) - 1 := by linarith
+  have hib : 1 ≤ b - 1 := by omega
+  have hs h (hh : h ∈ D) : levelSupport 1 h ∈
+      Set.range (supportProduct (n := n) (w := ⌊v⌋₊) (d := d - 1 / 2)) := by
+    obtain ⟨⟨_, hH⟩, f, g, hf, hg, hlow, hfg⟩ := hh
+    have heq := levelSupport_add (by decide : 0 < 1) hfg
+    have ht : ∀ t ∈ levelSupport 1 f + levelSupport 1 g, t ≤ n := by
+      rw [heq]
+      exact fun t ht => Nat.le_of_lt_succ (Finset.mem_range.mp (levelSupport_subset_range 1 h ht))
+    have hw : ∀ x ∈ levelSupport 1 f, x ≤ ⌊v⌋₊ := by
+      intro x hx
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hx
+      have hi' := (Finset.mem_filter.mp hi).2
+      apply (Nat.le_floor_iff hv.le).mpr
+      exact le_of_not_gt fun e => (Nat.ne_of_gt hi') (hlow i e)
+    -- Retain the gap between the two centers rather than bounding it below by zero.
+    have hexc : ((levelSupport 1 f + levelSupport 1 g).card : ℝ) ≤
+        (levelSupport 1 f).card + (levelSupport 1 g).card + (d - 1 / 2) := by
+      rw [heq, card_levelSupport, card_levelSupport, card_levelSupport]
+      obtain ⟨hprod, hfac⟩ := notMem_lunarHoeffdingExtremalSet_iff.mp hH 1 le_rfl hib
+      have hgap : ((b : ℝ) - 1) * n / b + 1 / 2 ≤ ((b : ℝ) - 1) * (n + 1) / b := by
+        rw [mul_add, mul_one, add_div]
+        exact add_le_add_right ((le_div_iff₀ (by positivity : (0 : ℝ) < b)).mpr (by linarith)) _
+      have hh₁ := (abs_le.mp hprod).2
+      have hh₂ := (abs_le.mp (hfac f g hfg)).1
+      rw [Nat.cast_one] at hh₁ hh₂
+      linarith
+    obtain ⟨p, hp⟩ := normalize_pair (by rwa [card_levelSupport])
+      (by rwa [card_levelSupport]) ht (Or.inr hw) hexc
+    exact ⟨p, hp.trans heq⟩
+  let M := ((b : ℝ) - 1) ^ (((b : ℝ) - 1) * n / b + d / 2)
+  have hM : 0 ≤ M := Real.rpow_nonneg (by linarith) _
+  have hbound h (hh : h ∈ D) : (1 : ℝ) ^ (n + 1 - (levelSupport 1 h).card) *
+      ((b - 1 : ℕ) : ℝ) ^ (levelSupport 1 h).card ≤ M := by
+    have hcnt := (abs_le.mp ((notMem_lunarHoeffdingExtremalSet_iff.mp hh.1.2 1 le_rfl hib).1)).2
+    rw [Nat.cast_one] at hcnt
+    rw [one_pow, one_mul, Nat.cast_sub (by omega : 1 ≤ b), Nat.cast_one, card_levelSupport,
+      ← Real.rpow_natCast]
+    exact Real.rpow_le_rpow_of_exponent_le hb₁ (by linarith)
+  change (D.ncard : ℝ) ≤ _
+  obtain hD | ⟨h, hh⟩ := D.eq_empty_or_nonempty
+  · rw [hD, Set.ncard_empty, Nat.cast_zero]
+    exact mul_nonneg (by positivity) hM
+  -- A nontrivial factor has positive span, so the extra factor v is at least one.
+  obtain ⟨p, _⟩ := hs h hh
+  have hv₁ : 1 ≤ v := by
+    have hk : 1 ≤ ⌊v⌋₊ := p.k_pos.trans_le p.k_le_width
+    simpa using (Nat.le_floor_iff hv.le).mp hk
+  have hc := count_by_support (by omega : 1 ≤ b) (by linarith : 0 ≤ d - 1 / 2 + 1)
+    (Nat.floor_le hv.le) hM hs (by simpa only [Nat.cast_one] using hbound)
+  rw [show 2 * (d - 1 / 2) + 4 = 2 * d + 3 by ring] at hc
+  exact hc.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+    (le_mul_of_one_le_left (by positivity) hv₁) (by positivity)) hM)
 
 end
 

@@ -519,12 +519,6 @@ variable {π : ι → ℝ} {s : Matrix ι ι ℝ} [MeasurableSpace ι] [Measurab
 noncomputable def empiricalDivergence (X : ℕ → Ω → ι × ι) (n : ℕ) (ω : Ω) : Matrix ι ι ℝ :=
   Matrix.of fun i j => GTRInference.empiricalFreq X n ω (i, j)
 
-omit [Fintype ι] [DecidableEq ι] [MeasurableSpace ι] [MeasurableSingletonClass ι]
-  [MeasurableSpace Ω] in
-theorem continuous_reshape :
-    Continuous fun p : ι × ι → ℝ => (Matrix.of fun i j => p (i, j) : Matrix ι ι ℝ) :=
-  continuous_pi fun i => continuous_pi fun j => continuous_apply (i, j)
-
 /-- **Recovery consistency from data (almost surely).** Let the aligned site pairs
 `X i : Ω → ι × ι` be measurable, pairwise independent and identically distributed with the GTR
 divergence law `P (X 0 = (i, j)) = π i * P(t) i j` under a finite measure `P` (`π > 0`,
@@ -549,7 +543,8 @@ theorem ae_tendsto_rateEstimate_empirical [Nontrivial ι] (hπ : ∀ i, 0 < π i
         diagonal π * ctmcTransition (gtrRate π s) t :=
     Matrix.ext fun i j => (Matrix.diagonal_mul π (ctmcTransition (gtrRate π s) t) i j).symm
   rw [← hreshape]
-  exact (continuous_reshape.tendsto _).comp hω
+  exact ((continuous_pi fun i => continuous_pi fun j =>
+    continuous_apply (A := fun _ : ι × ι => ℝ) (i, j)).tendsto _).comp hω
 
 /-- **Recovery consistency from data (in probability)**, entrywise: under the sampling law of
 `ae_tendsto_rateEstimate_empirical`, every entry of the log-det rate estimate of the empirical
@@ -576,7 +571,8 @@ theorem tendstoInMeasure_rateEstimate_empirical [Nontrivial ι] (hπ : ∀ i, 0 
     rw [← hreshape]
     have hfreq := GTRInference.tendstoInMeasure_empiricalFreq hX hindep hident hlaw
     have := hfreq.comp_const_of_continuousAt
-      (hf.comp_of_eq continuous_reshape.continuousAt hreshape)
+      (hf.comp_of_eq (continuous_pi fun i => continuous_pi fun j =>
+        continuous_apply (A := fun _ : ι × ι => ℝ) (i, j)).continuousAt hreshape)
     exact this
   refine ⟨fun i j => ?_, ?_⟩
   · rw [← rateEstimate_gtr hπ hsymm hs' ht.ne']

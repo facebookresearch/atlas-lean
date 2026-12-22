@@ -19,7 +19,7 @@ on:
         type: choice
         options: [list, full]
         default: list
-  # CI's runs; the tasks job takes only a passing push of this repository's own main.
+  # CI's runs; the tasks job takes only a passing push or dispatch of this repository's own main.
   workflow_run:
     workflows: [CI]
     types: [completed]
@@ -36,7 +36,8 @@ jobs:
     name: write the job list
     if: >-
       github.ref == 'refs/heads/main' && github.event_name == 'workflow_run'
-      && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.conclusion == 'success'
+      && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
       && github.event.workflow_run.head_branch == 'main'
       && github.event.workflow_run.head_repository.full_name == github.repository
     concurrency:
@@ -239,7 +240,11 @@ jobs:
 
       # Only files that pass the checks are uploaded: the job list's exact format, and an in-progress list holding
       # metadata and claims of the job list's ids only. The job list goes first, as the list was computed against it.
+      # A job list replaces the published one only from the same commit or a later one: a run that finishes after a
+      # newer one (a dispatch started before a push, say) publishes neither its job list nor the in-progress list made
+      # against it.
       - name: Check and upload
+        id: upload
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -259,9 +264,51 @@ jobs:
             gh release create work-data --prerelease --target main --title "Work data" \
               --notes "Job list and in-progress list for task picking (docs/contributing/picking-work.md)."
           fi
+          # Before a job list replaces the published one, the release's files are listed: with no job list there yet,
+          # this one is the first. One there is replaced only by a job list from its commit or a later one, which the
+          # commits alone (no trees) must show within 1000 commits. A release that cannot be listed, a published job
+          # list that cannot be read, an older commit or an order that cannot be shown publishes nothing.
+          if [[ -f build/tasks.json.gz ]]; then
+            candidate="$(gunzip -c build/tasks.json.gz | jq -r .commit)"
+            if ! assets="$(gh release view work-data --json assets --jq '.assets[].name')"; then
+              echo "::notice title=work data not published::the release's files cannot be listed; nothing is published"
+              exit 0
+            fi
+            if ! grep -qxF tasks.json.gz <<< "$assets"; then
+              echo "::notice title=work data::the release has no job list yet: this one is the first"
+            elif ! published="$(gh release download work-data --pattern tasks.json.gz --output - | gunzip -c \
+                  | jq -r .commit)" || ! [[ "$published" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::notice title=work data not published::the published job list exists but cannot be read;" \
+                "nothing is published"
+              exit 0
+            elif [[ "$candidate" != "$published" ]]; then
+              ancestry="$(mktemp -d "$RUNNER_TEMP/ancestry.XXXXXX")"
+              git init -q --bare "$ancestry"
+              git -C "$ancestry" remote add origin "https://github.com/$GITHUB_REPOSITORY"
+              why="the two commits could not be fetched"
+              if [[ "$candidate" =~ ^[0-9a-f]{40}$ ]] \
+                  && timeout 120 git -C "$ancestry" fetch -q --no-tags --filter=tree:0 --depth=1000 origin \
+                    "$candidate" "$published"; then
+                why="neither is an ancestor of the other within 1000 commits"
+                if git -C "$ancestry" merge-base --is-ancestor "$published" "$candidate"; then
+                  why=""
+                elif git -C "$ancestry" merge-base --is-ancestor "$candidate" "$published"; then
+                  echo "::notice title=work data not published::this run's job list, from ${candidate:0:12}, is older" \
+                    "than the published one, from ${published:0:12}; the published files stay"
+                  exit 0
+                fi
+              fi
+              if [[ -n "$why" ]]; then
+                echo "::notice title=work data not published::could not verify that ${candidate:0:12}, this run's" \
+                  "commit, descends from ${published:0:12}, the published job list's: $why; the published files stay"
+                exit 0
+              fi
+            fi
+          fi
           if [[ -f build/tasks.json.gz ]]; then gh release upload work-data build/tasks.json.gz --clobber; fi
           gh release upload work-data build/in-progress.json.gz --clobber
           if [[ -f build/legacy-claims.json ]]; then gh release upload work-data build/legacy-claims.json --clobber; fi
+          echo "published=true" >> "$GITHUB_OUTPUT"
 
       # The two files just checked and published, also as the one commit, with no parent, of the branch
       # work-data-files: raw.githubusercontent.com serves them to the control board with cross-origin reads allowed,
@@ -269,6 +316,7 @@ jobs:
       # git-data API with this job's token, so no workflow runs on it (none runs on a push to any branch but main). It
       # is a copy: any failure here is a warning that leaves the branch as it was, never a failed publish.
       - name: Put the published files on work-data-files
+        if: steps.upload.outputs.published == 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}

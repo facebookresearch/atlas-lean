@@ -107,12 +107,6 @@ in at least one direction. For symmetric projection distances the two directions
 def projectionGraph {I : Type*} (d : I → I → I → ℝ≥0∞) (K : ℝ≥0∞) : SimpleGraph I :=
   SimpleGraph.fromRel (fun x z => ProjectionComplex.largeProjections d K x z = ∅)
 
-/-- Adjacency in the projection graph, including the symmetrization for arbitrary distances. -/
-theorem projectionGraph_adj {I : Type*} (d : I → I → I → ℝ≥0∞) (K : ℝ≥0∞) (x z : I) :
-    (projectionGraph d K).Adj x z ↔
-      x ≠ z ∧ (ProjectionComplex.largeProjections d K x z = ∅ ∨ ProjectionComplex.largeProjections d K z x = ∅) :=
-  SimpleGraph.fromRel_adj _ _ _
-
 /-- The real-valued vertex distance of a preconnected graph as a pseudometric.
 The preconnectedness hypothesis ensures the triangle inequality. -/
 noncomputable abbrev graphPseudoMetric {I : Type*} (Q : SimpleGraph I) (hQ : Q.Preconnected) :

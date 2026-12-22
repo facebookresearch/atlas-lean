@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/robertson-schr-dinger-uncertainty-relation/inner-self-of-is-self-adjoint.md"}], "id": "af_9ef13e5c08a305e5c542883d", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.RobertsonUncertainty.inner_self_of_isSelfAdjoint"}}]}

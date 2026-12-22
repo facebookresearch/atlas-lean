@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/orthogonal-and-unitary-groups/is-compact-orthogonal-group.md"}], "id": "af_973f5dc0c754ec3c59f71f30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.isCompact_orthogonalGroup"}}]}

@@ -25,12 +25,12 @@ universe of `EP146.DegenerateExtremalClaim`.
 
 module
 
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import Mathlib.Combinatorics.SimpleGraph.Extremal.Basic
 public import MathlibExt.Combinatorics.SimpleGraph.Degeneracy
 
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
@@ -2292,6 +2292,38 @@ theorem exponentGain_pos : 0 < exponentGain := by
   unfold exponentGain
   exact div_pos certifiedWindowWidth_pos
     (mul_pos (by norm_num) (sub_pos.mpr midpointBeta_lt_one))
+
+/-- **The entropy window for Hamming sampling.** For binary entropy $h$ in bits, put
+$\tau=(\sqrt{3}-1)/2$, $\kappa=3/2-(3/4)\log_2 3$, $L=\kappa+\tau\log_2 3$ and
+$U=2h(\tau)-1$. The width $U-L$ equals $W=\log_2((97+56\sqrt{3})/192)/4>0$.
+The midpoint $\beta=(L+U)/2$ belongs to both $(L,U)$ and $(0,1)$. The slack $s=W/8$
+and gain $g=W/(8(1-\beta))$ are positive, so the exponent $\gamma=3/2+g$ exceeds $3/2$.
+
+Source: ATLAS roadmap, *The entropy window for Hamming sampling*
+(`hamming-sampling/entropy-window.md`). The page attributes the claim to
+[OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*
+(Chapter 10, 6 August 2026)][openai2026tenadvances] (unrefereed; not read; unverified)
+and cites [OpenAI, *CompactnessAndDegeneracy.lean* (lines 9384–9394, 11358–11368,
+11409–11418, 11457–11503, 11524–11560 and 18125–18131)][openaiTenProofs94bc0feb]
+(not read; unverified). The proof combines the lemmas in this file.
+-/
+public theorem hammingSamplingEntropyWindow :
+    let log₂ := fun x : ℝ => Real.log x / Real.log 2
+    let h := fun x : ℝ => Real.binEntropy x / Real.log 2
+    let τ := (Real.sqrt 3 - 1) / 2
+    let κ := 3 / 2 - (3 / 4) * log₂ 3
+    let L := κ + τ * log₂ 3
+    let U := 2 * h τ - 1
+    let W := log₂ ((97 + 56 * Real.sqrt 3) / 192) / 4
+    let β := (L + U) / 2
+    let s := W / 8
+    let g := W / (8 * (1 - β))
+    let γ := 3 / 2 + g
+    U - L = W ∧ 0 < W ∧ L < β ∧ β < U ∧ 0 < β ∧ β < 1 ∧ 0 < s ∧ 0 < g ∧ 3 / 2 < γ :=
+  ⟨entropyWindow_eq_certifiedWindowWidth, certifiedWindowWidth_pos,
+    midpointBeta_gt_lower_unconditional, midpointBeta_lt_upper_unconditional,
+    midpointBeta_pos, midpointBeta_lt_one, entropySlack_pos, exponentGain_pos,
+    lt_add_of_pos_right _ exponentGain_pos⟩
 
 noncomputable def empiricalEntropyError (layerSize : ℕ) : ℝ :=
   (1 + logTwo 3) / (layerSize : ℝ) +

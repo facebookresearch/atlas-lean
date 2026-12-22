@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/energy-balance-of-a-dc-motor/motor-incidence-mul-vec-const.md"}], "id": "af_9acbb9569a8777b85183a781", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DCMotorEnergyBridge.motorIncidence_mulVec_const"}}]}

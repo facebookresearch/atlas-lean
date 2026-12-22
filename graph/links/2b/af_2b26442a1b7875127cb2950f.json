@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/range-avoidance-and-near-maximum-lower-bounds/is-remote-point.md"}], "id": "af_2b26442a1b7875127cb2950f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.RemotePointWanted.IsRemotePoint"}}]}

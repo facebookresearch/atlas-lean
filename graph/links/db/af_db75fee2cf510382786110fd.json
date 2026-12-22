@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/dcj-indel-distance-of-natural-genomes/greedy-copies.md"}], "id": "af_db75fee2cf510382786110fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.DCJIndelRecombinations.greedyCopies"}}]}

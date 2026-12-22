@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/power-sum-inequalities-for-monotone-sequences/sum-icc-fib-rpow-two.md"}], "id": "af_d03bc33eb282b720fa6a6733", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Nat.sum_Icc_fib_rpow_two"}}]}

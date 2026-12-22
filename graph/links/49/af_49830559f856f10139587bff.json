@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/log-determinant-potential-of-online-newton-step.md"}], "id": "af_49830559f856f10139587bff", "object": [{"location": {"declaration": "Cslib.MachineLearning.OnlineNewtonStep.logDetPotential"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/determinacy/non-determined-games/exists-not-determined-bool.md"}], "id": "af_f6206530ca45086ebac12ffb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SetTheory.Determinacy.exists_not_determined_bool"}}]}

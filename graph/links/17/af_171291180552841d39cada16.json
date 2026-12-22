@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/logic-programs/splitting-set-of-a-ground-normal-program.md"}], "id": "af_171291180552841d39cada16", "object": [{"location": {"declaration": "Cslib.LogicProgramming.NormalProgram.splittingSet"}}]}

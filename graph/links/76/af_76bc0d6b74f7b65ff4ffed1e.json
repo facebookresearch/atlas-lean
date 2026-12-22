@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/lorentzian-polynomials/basis-generating-polynomial-mem-l.md"}], "id": "af_76bc0d6b74f7b65ff4ffed1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.LorentzianToolboxWanted.basisGeneratingPolynomial_mem_L"}}]}

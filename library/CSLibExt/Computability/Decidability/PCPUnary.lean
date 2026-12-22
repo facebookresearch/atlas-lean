@@ -44,13 +44,6 @@ namespace Cslib.Decidability.Post
 
 variable {α : Type*}
 
-theorem length_top (s : List (Domino α)) : (top s).length = (s.map fun d ↦ d.1.length).sum :=
-  List.length_flatMap
-
-theorem length_bottom (s : List (Domino α)) :
-    (bottom s).length = (s.map fun d ↦ d.2.length).sum :=
-  List.length_flatMap
-
 /-- **Total length of dominoes that are at least as long on top.** Write $|w|$ for the length of a
 word $w$. Let $s$ be a finite sequence of dominoes over an alphabet. If every domino $(t, b)$ in
 $s$ satisfies $|b| \le |t|$, then the concatenation of the bottom words of $s$ is no longer than
@@ -95,11 +88,11 @@ def swap (s : List (Domino α)) : List (Domino α) := s.map Prod.swap
 
 theorem top_replicate (n : ℕ) (d : Domino α) :
     (top (List.replicate n d)).length = n * d.1.length := by
-  rw [length_top, List.map_replicate, List.sum_replicate, smul_eq_mul]
+  rw [top, List.length_flatMap, List.map_replicate, List.sum_replicate, smul_eq_mul]
 
 theorem bottom_replicate (n : ℕ) (d : Domino α) :
     (bottom (List.replicate n d)).length = n * d.2.length := by
-  rw [length_bottom, List.map_replicate, List.sum_replicate, smul_eq_mul]
+  rw [bottom, List.length_flatMap, List.map_replicate, List.sum_replicate, smul_eq_mul]
 
 private theorem primrec_list_any [Primcodable α] {p : Domino α → Bool} (hp : Primrec p) :
     Primrec fun P : List (Domino α) ↦ P.any p := by
@@ -157,8 +150,9 @@ theorem pcp_iff_of_subsingleton (P : List (Domino α)) :
         rcases List.mem_append.mp hx with hx | hx <;>
           obtain ⟨-, rfl⟩ := List.mem_replicate.mp hx <;> assumption
       · refine List.ext_getElem ?_ fun _ _ _ ↦ Subsingleton.elim _ _
-        rw [top_append, bottom_append, List.length_append, List.length_append, top_replicate,
-          top_replicate, bottom_replicate, bottom_replicate]
+        rw [top, bottom, List.flatMap_append, List.flatMap_append, List.length_append,
+          List.length_append, ← top, ← top, ← bottom, ← bottom, top_replicate, top_replicate,
+          bottom_replicate, bottom_replicate]
         obtain ⟨a, ha⟩ := Nat.exists_eq_add_of_lt helt
         obtain ⟨b, hb⟩ := Nat.exists_eq_add_of_lt hdlt
         rw [ha, hb, show e.2.length + a + 1 - e.2.length = a + 1 by omega,

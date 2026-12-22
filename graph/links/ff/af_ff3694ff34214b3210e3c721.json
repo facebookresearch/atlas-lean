@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/ramification-index-and-inertia-degree/finite-residue-field-of-finite-dimension.md"}], "id": "af_ff3694ff34214b3210e3c721", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDiscreteValuationRing.finite_residueField_of_finiteDimensional"}}]}

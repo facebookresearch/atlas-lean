@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/producer-theory/cost-function/concave-on-cost-fn.md"}], "id": "af_ce59f1e48e5add39c7982e31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Producer.concaveOn_costFn"}}]}

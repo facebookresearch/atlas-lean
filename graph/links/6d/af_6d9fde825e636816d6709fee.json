@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/txn-before.md"}], "id": "af_6d9fde825e636816d6709fee", "object": [{"location": {"declaration": "Cslib.Databases.TxnBefore"}}]}

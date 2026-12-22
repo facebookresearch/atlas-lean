@@ -61,11 +61,6 @@ SAT (`Cslib.CookLevin.satDec`), which is already proved NP-complete.
 NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
 
-/-- **EVEN LENGTH PATH (directed) belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted evenLengthPath_mem_NP :
-    evenLengthPathDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to EVEN LENGTH PATH (directed).** The reduction is polynomial-time and preserves
 the decision on every bit string.
 

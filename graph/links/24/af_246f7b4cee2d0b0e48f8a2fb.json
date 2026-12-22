@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/isometries-of-quadratic-forms/smul.md"}], "id": "af_246f7b4cee2d0b0e48f8a2fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuadraticMap.IsometryEquiv.smul"}}]}
