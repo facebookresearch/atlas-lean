@@ -14,6 +14,7 @@ public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import MathlibExt.NumberTheory.HeightOneMultipleZetaHyperharmonicSeries
 public import MathlibExt.NumberTheory.HeightOneMultipleZetaMulNat
 public import MathlibExt.NumberTheory.HeightOneMultipleZetaMulNegNat
 public import MathlibExt.NumberTheory.HeightOneMultipleZetaSeries
@@ -57,21 +58,6 @@ Source: Paul Thomas Young, *Series of Height One Multiple Zeta Functions*, INTEG
 public theorem_wanted hasSum_heightOneMultipleZeta_mul_pow {s r : ℂ} (hs : 1 < s.re)
     (hr : ‖r - 1‖ < ‖s - 1‖) (hrs : r.re < s.re) :
     HasSum (fun j : ℕ => heightOneMultipleZeta s j * (r - 1) ^ j) (multipleHurwitzZeta r s)
-
-/-- **Expansion of the hyperharmonic zeta function in height one multiple zeta values.** Let $r$
-and $s$ be complex numbers with $\operatorname{Re} s > 0$, $|r| < |s|$ and
-$\operatorname{Re} r < \operatorname{Re} s$. Write $\zeta(s, \{1\}^j)$ for the height one multiple
-zeta function, $H_m^{[r]}(k)$ for the generalized hyperharmonic numbers and
-$H_m^{[r]} = H_m^{[r]}(1)$; equivalently, $H_m^{[r]}$ is the derivative of $\binom{m + r - 1}{m}$
-with respect to $r$. Then the series $\sum_{j \ge 0} (j + 1) \, \zeta(s + 1, \{1\}^j) \, r^j$ is
-summable with sum the hyperharmonic zeta function $\sigma(r, s) = \sum_{m \ge 1} H_m^{[r]} m^{-s}$.
-
-Source: Paul Thomas Young, *Series of Height One Multiple Zeta Functions*, INTEGERS 24
-(2024), Article A43, Theorem 3, second equality (`integers-2024-A43-thm-3`). -/
-public theorem_wanted hasSum_succ_mul_heightOneMultipleZeta_mul_pow {r s : ℂ} (hs : 0 < s.re)
-    (hr : ‖r‖ < ‖s‖) (hrs : r.re < s.re) :
-    HasSum (fun j : ℕ => ((j : ℂ) + 1) * heightOneMultipleZeta (s + 1) j * r ^ j)
-      (∑' m : ℕ, generalizedHyperharmonic (m + 1) 1 r * ((m : ℂ) + 1) ^ (-s))
 
 /-- **Linear Laurent coefficient of the height one multiple zeta function.** Let $j \ge 1$ be an
 integer, write $\zeta(s, \{1\}^{j-1})$ for the height one multiple zeta function and $\zeta_r(s)$
