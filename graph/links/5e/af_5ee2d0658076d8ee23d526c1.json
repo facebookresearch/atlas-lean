@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/fresh-count.md"}], "id": "af_5ee2d0658076d8ee23d526c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.PushdownSaturation.DenseNormalForm.freshCount"}}]}

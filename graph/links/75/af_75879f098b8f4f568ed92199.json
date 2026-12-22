@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/automorphisms/fixed-points-of-automorphisms/twisted-conjugacy-classes/infinite-conj-trans-iff.md"}], "id": "af_75879f098b8f4f568ed92199", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.TwistedConjugacy.infinite_conj_trans_iff"}}]}

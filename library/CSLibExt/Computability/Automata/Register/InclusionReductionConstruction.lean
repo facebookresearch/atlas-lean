@@ -570,17 +570,12 @@ theorem mem_bStates_of_step {last : Option (Fin A.rules.length)} {pend : Bool} {
   (mem_allSrc_good_iff last pend qb).mp (step_iff.mp h).1
 
 omit [DecidableEq S] [DecidableEq QA] [DecidableEq QB] in
-theorem src_mem_bStates {b : TransitionRule QB S Sig rB} (hb : b ∈ B.rules) :
-    b.src ∈ bStates B :=
-  List.mem_map.mpr ⟨b, hb, rfl⟩
-
-omit [DecidableEq S] [DecidableEq QA] [DecidableEq QB] in
 theorem mem_bStates_of_mem_configLang_cons {qb : QB} {a : Fin rB → Option Atom}
     {p : S × Atom} {w : List (S × Atom)} (h : p :: w ∈ (B.toRA M).configLang ⟨qb, a⟩) :
     qb ∈ bStates B := by
   obtain ⟨c₁, ⟨t, ht, hsrc, -⟩, -⟩ := (mem_configLang_cons _ _ _ _).mp h
   have hq : t.src = qb := hsrc
-  exact hq ▸ src_mem_bStates ((ListDesc.mem_toRA_rules _ _).mp ht)
+  exact hq ▸ List.mem_map.mpr ⟨t, (ListDesc.mem_toRA_rules _ _).mp ht, rfl⟩
 
 theorem mem_reduce_init (σ : RedState A.rules.length rA QB) :
     σ ∈ (reduce A B).init ↔

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/circles-and-conics/similarity-and-homothety/internal-similitude-center.md"}], "id": "af_700dbab9fb0d75f208a4af52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.Sphere.internalSimilitudeCenter"}}]}

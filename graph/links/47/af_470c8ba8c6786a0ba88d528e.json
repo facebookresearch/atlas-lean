@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/internal-hom/ihom-hom-ext.md"}], "id": "af_470c8ba8c6786a0ba88d528e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.ihom_hom_ext"}}]}

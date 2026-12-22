@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/pi-witness-lt-second-highest-bid.md"}], "id": "af_312e0635e7c683c5cdd1f737", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.pi_witness_lt_secondHighestBid"}}]}

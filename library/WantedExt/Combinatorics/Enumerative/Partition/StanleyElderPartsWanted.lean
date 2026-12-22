@@ -24,23 +24,22 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderPartsNe
 /-!
 # Stanley's and Elder's theorems on parts of partitions
 
-The two classical results quoted in the introduction of Shruti Sharma and Amandeep Kaur,
-*Enumerating Parts of n-Color Partitions*, INTEGERS 25 (2025), Article A94, and the paper's
-`n`-color divisor-sum corollaries whose objects the records define, except
-`sigmaOdd_eq_sum_nColor_partsDiff_mul_distinct`, which is proved in
-`MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderPartsSigmaOddEqSumNColorPartsDiffMulDistinct`
-(the rest are listed as blocked in the audit table).
+The remaining target counts parts in all `n`-color partitions, splitting the total by parity
+of the number of parts. Its two identities are stated as identities of formal power series
+in `ℚ⟦X⟧`, with `q = X`, infinite sums and products taken in the coefficientwise
+(`PowerSeries.WithPiTopology`) topology and `(1 ∓ q^k)⁻¹` the power-series inverse.
 
-The paper's generating-function theorems (Theorems 3-12, stated "for `|q| < 1`") are stated as
-identities of formal power series in `ℚ⟦X⟧`, with `q = X`, infinite sums and products taken in
-the coefficientwise (`PowerSeries.WithPiTopology`) topology and `(1 ∓ q^k)⁻¹` the power-series
-inverse. The generating-function theorem `nColor_distinctTotalParts_generatingFunction` is
-proved in
-`MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderPartsNColorDistinctTotalPartsGeneratingFunction`.
-The divisor-sum corollary `sigmaOdd_eq_sum_nColor_distinctTotalParts_mul_signed` is proved in
-`MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderPartsSigmaOddEqSumNColorDistinctTotalPartsMulSigned`.
-The divisor-sum corollary `neg_one_pow_mul_sigmaOdd_eq_sum_nColor_oddPartsDiff` is proved in
-`MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderPartsNegOnePowMulSigmaOddEqSumNColorOddPartsDiff`.
+In `MathlibExt.Combinatorics.Enumerative.Partition`, the module
+`StanleyElderPartsSigmaOddEqSumNColorPartsDiffMulDistinct` proves both divisor-sum identities
+`sigmaOdd_eq_sum_nColor_partsDiff_mul_distinct` and `sigma_eq_sum_nColor_distinctPartsDiff`.
+`StanleyElderPartsNColorDistinctTotalPartsGeneratingFunction` proves
+`nColor_distinctTotalParts_generatingFunction`.
+`StanleyElderPartsSigmaOddEqSumNColorDistinctTotalPartsMulSigned` proves
+`sigmaOdd_eq_sum_nColor_distinctTotalParts_mul_signed`.
+`StanleyElderPartsNegOnePowMulSigmaOddEqSumNColorOddPartsDiff` proves
+`neg_one_pow_mul_sigmaOdd_eq_sum_nColor_oddPartsDiff`.
+`StanleyElderPartsNColorOddPartitionPartsByParityGeneratingFunction` proves
+`nColor_oddPartitionParts_byParity_generatingFunction`.
 -/
 
 open PowerSeries
@@ -49,27 +48,6 @@ open scoped PowerSeries.WithPiTopology
 namespace MetaMathlibExt
 
 @[expose] public section
-
-
-/-- **Divisor sum via distinct $n$-color partitions.** For $r \ge 0$ let $C(r)$ be the number
-of $n$-color partitions of $r$, and let $C_o(D, r)$ (resp. $C_e(D, r)$) be the total number of
-parts over the $n$-color partitions of $r$ into an odd (resp. even) number of distinct colored
-parts. Then for every $m \ge 1$,
-$$\sigma(m) = \sum_{k=1}^{m} \bigl(C_o(D, k) - C_e(D, k)\bigr)\, C(m-k),$$
-where $\sigma(m)$ is the sum of the divisors of $m$.
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Corollary 8 (`integers-2025-A94-cor-8`). -/
-public theorem_wanted sigma_eq_sum_nColor_distinctPartsDiff (m : ℕ) (hm : 1 ≤ m) :
-    (ArithmeticFunction.sigma 1 m : ℤ) =
-      ∑ k ∈ Finset.Icc 1 m,
-        (((∑ s ∈ (nColorPartitions k).filter (fun s => s.Nodup ∧ Odd s.card), s.card : ℕ) : ℤ) -
-            ((∑ s ∈ (nColorPartitions k).filter (fun s => s.Nodup ∧ Even s.card), s.card : ℕ) :
-              ℤ)) *
-          (nColorPartitions (m - k)).card
-
-
-
 
 /-- **Generating functions for the total number of parts of $n$-color partitions.** For
 $m \ge 0$ let $T_o(m)$ (resp. $T_e(m)$) be the total number of parts, counted with
@@ -94,43 +72,6 @@ public theorem_wanted nColor_totalParts_generatingFunction :
           PowerSeries.mk fun n =>
             ((∑ s ∈ (nColorPartitions n).filter (fun s => Odd s.card), s.card : ℕ) : ℚ) -
               ((∑ s ∈ (nColorPartitions n).filter (fun s => Even s.card), s.card : ℕ) : ℚ)
-
-/-- **Parts of n-color partitions into odd parts, by parity of the number of parts.** For
-$i \ge 0$ let $U_o(i)$ (resp. $U_e(i)$) be the total number of parts, counted with multiplicity,
-over the $n$-color partitions of $i$ into odd parts (every part has odd size) that have an odd
-(resp. even) number of parts. Then in the ring $\mathbb{Q}[[q]]$ of formal power series, with
-infinite sums and products taken coefficientwise,
-$$
-\sum_{m \ge 0} \frac{(2m+1)\,q^{2m+1}}{1 - q^{2m+1}} =
-\prod_{m \ge 0} (1 - q^{2m+1})^{2m+1} \sum_{i \ge 0} \bigl(U_o(i) + U_e(i)\bigr) q^i
-$$
-and
-$$
-\sum_{m \ge 0} \frac{(2m+1)\,q^{2m+1}}{1 + q^{2m+1}} =
-\prod_{m \ge 0} (1 + q^{2m+1})^{2m+1} \sum_{i \ge 0} \bigl(U_o(i) - U_e(i)\bigr) q^i.
-$$
-
-The paper's printed definition swaps the subscripts ($U_e$ for an odd number of parts); with it
-the second identity fails at $q^1$: the left side has coefficient $1$, the right side
-$U_o(1) - U_e(1) = 0 - 1 = -1$.
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Theorem 12 (`integers-2025-A94-thm-12`). -/
-public theorem_wanted nColor_oddPartitionParts_byParity_generatingFunction :
-    (∑' m : ℕ, ((2 * m + 1 : ℕ) : ℚ⟦X⟧) * X ^ (2 * m + 1) * (1 - X ^ (2 * m + 1))⁻¹ =
-        (∏' m : ℕ, (1 - X ^ (2 * m + 1)) ^ (2 * m + 1) : ℚ⟦X⟧) *
-          PowerSeries.mk fun n =>
-            ((∑ s ∈ (nColorPartitions n).filter (fun s => (∀ p ∈ s, Odd p.1) ∧ Odd s.card), s.card :
-              ℕ) : ℚ) +
-            ((∑ s ∈ (nColorPartitions n).filter (fun s => (∀ p ∈ s, Odd p.1) ∧ Even s.card),
-              s.card : ℕ) : ℚ)) ∧
-      ∑' m : ℕ, ((2 * m + 1 : ℕ) : ℚ⟦X⟧) * X ^ (2 * m + 1) * (1 + X ^ (2 * m + 1))⁻¹ =
-        (∏' m : ℕ, (1 + X ^ (2 * m + 1)) ^ (2 * m + 1) : ℚ⟦X⟧) *
-          PowerSeries.mk fun n =>
-            ((∑ s ∈ (nColorPartitions n).filter (fun s => (∀ p ∈ s, Odd p.1) ∧ Odd s.card), s.card :
-              ℕ) : ℚ) -
-            ((∑ s ∈ (nColorPartitions n).filter (fun s => (∀ p ∈ s, Odd p.1) ∧ Even s.card),
-              s.card : ℕ) : ℚ)
 
 end
 

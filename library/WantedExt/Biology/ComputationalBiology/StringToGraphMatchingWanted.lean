@@ -31,11 +31,10 @@ one, and `compatibilityDec Bool` the compatible instances over the binary alphab
   compatibility with labels of length one is in NP, and SAT reduces to it in polynomial time.
 * `binaryCompatibilityDec_mem_NP`, `polyManyOneRed_satDec_binaryCompatibilityDec`
   (Theorem 2): the same over a binary alphabet.
-* `np_subset_p_of_unitRestrictedMatchingAlgorithm` and
-  `np_subset_p_of_binaryRestrictedMatchingAlgorithm` (Theorem 3): a polynomial-time algorithm
-  that returns a restricted approximate matching whenever one exists, on the instances with
-  labels of length one or on the instances over `Bool`, as every approximation algorithm with
-  any factor does, puts NP inside P.
+* `np_subset_p_of_unitRestrictedMatchingAlgorithm` (Theorem 3): for labels of length one,
+  a polynomial-time algorithm that returns a restricted approximate matching whenever one exists
+  puts NP inside P. The binary-alphabet case is proved in
+  `Domains.Biology.ComputationalBiology.StringToGraphMatchingBinaryHardness`.
 * `unitCompatibility_fpt` (Theorem 6): with labels of length one, compatibility is
   fixed-parameter tractable in the length of the query.
 
@@ -113,21 +112,6 @@ matching", arXiv:2001.01961 (2020), Section 3.2, Theorem 3. -/
 public theorem_wanted np_subset_p_of_unitRestrictedMatchingAlgorithm
     (A : CompatibilityInstance ℕ → List ℕ) (hA : IsPolyTime A)
     (hfeas : ∀ i : CompatibilityInstance ℕ, HasUnitLabels i → IsCompatibleInstance i →
-      ∃ p : List (Fin i.1), A i = p.map Fin.val ∧
-        ∃ k, IsRestrictedApproxMatching (instanceGraph i) (instanceLabel i) i.2.2.2 p k) :
-    Cslib.Complexity.NP ⊆ Cslib.Complexity.P
-
-/-- **Restricted matching is not approximable over a binary alphabet unless P = NP** (Theorem 3).
-Let `A` be a polynomial-time computable map (`IsPolyTime`) from encoded instances over `Bool` to
-lists of numbers such that, on every compatible encoded instance `i`, `A i` lists the vertices of a
-restricted approximate matching of the query of `i`, requiring some number of edit operations. Then
-`Cslib.Complexity.NP ⊆ Cslib.Complexity.P`.
-
-Source: R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph approximate
-matching", arXiv:2001.01961 (2020), Section 3.2, Theorem 3. -/
-public theorem_wanted np_subset_p_of_binaryRestrictedMatchingAlgorithm
-    (A : CompatibilityInstance Bool → List ℕ) (hA : IsPolyTime A)
-    (hfeas : ∀ i : CompatibilityInstance Bool, IsCompatibleInstance i →
       ∃ p : List (Fin i.1), A i = p.map Fin.val ∧
         ∃ k, IsRestrictedApproxMatching (instanceGraph i) (instanceLabel i) i.2.2.2 p k) :
     Cslib.Complexity.NP ⊆ Cslib.Complexity.P

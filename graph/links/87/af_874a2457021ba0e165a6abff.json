@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/components-pairwise-disjoint.md"}], "id": "af_874a2457021ba0e165a6abff", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StronglyConnectedComponents.components_pairwise_disjoint"}}]}

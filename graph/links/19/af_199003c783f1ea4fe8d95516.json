@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/smith-waterman-local-alignment/sw-tab-eq-sw-score.md"}], "id": "af_199003c783f1ea4fe8d95516", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.SmithWaterman.swTab_eq_swScore"}}]}

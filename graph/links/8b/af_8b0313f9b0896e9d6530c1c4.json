@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/completely-positive-maps/lp-coordinate-apply.md"}], "id": "af_8b0313f9b0896e9d6530c1c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.lpCoordinate_apply"}}]}

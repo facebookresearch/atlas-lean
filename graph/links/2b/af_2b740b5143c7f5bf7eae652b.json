@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/homogeneous-dynamics/unipotent-flows/horocycle.md"}], "id": "af_2b740b5143c7f5bf7eae652b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.UnipotentFlowsWanted.horocycle"}}]}

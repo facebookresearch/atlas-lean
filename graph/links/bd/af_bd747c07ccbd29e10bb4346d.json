@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/lintegral-sum-eager-reserve-pay-le.md"}], "id": "af_bd747c07ccbd29e10bb4346d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve.lintegral_sum_eagerReserve_pay_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/batch-mass.md"}], "id": "af_1d2f085a6be5ee5ff8663ece", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quantum.VariationalQuantumEigensolver.batchMass"}}]}

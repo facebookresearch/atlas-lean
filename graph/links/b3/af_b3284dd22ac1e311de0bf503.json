@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/condition-numbers-of-sign-matrices/condition-number-eq-top-of-smallest-eq-z.md"}], "id": "af_b3284dd22ac1e311de0bf503", "object": [{"location": {"declaration": "Matrix.SignConditionNumber.conditionNumber_eq_top_of_smallest_eq_zero"}}]}

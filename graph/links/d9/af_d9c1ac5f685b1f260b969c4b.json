@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/g-del-s-completeness-theorem/instantiate-mem-of-all-mem.md"}], "id": "af_d9c1ac5f685b1f260b969c4b", "object": [{"location": {"declaration": "Cslib.Logic.FOL.MaximalConsistent.instantiate_mem_of_all_mem"}}]}

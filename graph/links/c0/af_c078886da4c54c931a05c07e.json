@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/real-sequences-and-subsequences/extremal-limit-sums/limsup-add-eq-iff-common-subsequence.md"}], "id": "af_c078886da4c54c931a05c07e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.limsup_add_eq_iff_common_subsequence"}}]}

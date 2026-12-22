@@ -21,6 +21,7 @@ doi:10.1007/978-1-4684-2001-2_9.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianPathBetweenTwoPointsDefs
 public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
@@ -49,8 +50,8 @@ CIRCUIT NP-complete. This is the undirected problem; the directed one with both 
 given is the proved HAMPATH of `CSLibExt.Computability.Complexity.Karp.HamPath`.
 
 The graph is a vertex count `n` (vertices `Fin n`) with an edge list, as in HAMILTONIAN PATH
-(`HamiltonianPathUndirectedWanted`), whose well-formedness is reused for that part
-(`HamiltonianPathUndirected.WellFormed`: `0 < n` and a simple edge list). The two specified
+(`HamiltonianPathUndirectedWanted`), with the same well-formedness condition
+(`0 < n` and a simple edge list) as for undirected Hamiltonian cycles. The two specified
 vertices are below `n`; they need not be distinct (for `u = v` a Hamiltonian path from `u` to
 `u` exists only when `n = 1`). A Hamiltonian path from `u` to `v` is a walk from `u` to `v` in
 Mathlib's sense that visits every vertex exactly once (`SimpleGraph.Walk.IsHamiltonian`).
@@ -67,43 +68,6 @@ which is already proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed`
 hardness of VERTEX COVER turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk`
 combines it with membership into NP-completeness.
 -/
-
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, start vertex `u`, end
-vertex `v`. The raw type is any such tuple: the edge list may repeat an edge in either
-orientation, list a loop or an endpoint `≥ n`, and `u` and `v` are natural numbers that need not
-be below `n`; `WellFormed` asks for a well-formed HAMILTONIAN PATH instance (`0 < n` and a
-simple edge list) and `u, v < n`. No condition makes `u` and `v` distinct. -/
-abbrev HamiltonianPathBetweenTwoPointsInstance := ℕ × List (ℕ × ℕ) × ℕ × ℕ
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : HamiltonianPathBetweenTwoPointsInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
-/-- Well-formedness of an instance: the vertex count and edge list form a well-formed
-HAMILTONIAN PATH instance (`0 < n`, no duplicate edges in either orientation, no self-loops,
-endpoints in range), and `u` and `v` are vertices below `n`. -/
-def WellFormed (i : HamiltonianPathBetweenTwoPointsInstance) : Prop :=
-  HamiltonianPathUndirected.WellFormed (i.1, i.2.1) ∧ i.2.2.1 < i.1 ∧ i.2.2.2 < i.1
-
-/-- Some walk from `u` to `v` visits every vertex exactly once. -/
-def HamiltonianPathBetweenTwoPointsFeasible (i : HamiltonianPathBetweenTwoPointsInstance) :
-    Prop :=
-  ∃ (hu : i.2.2.1 < i.1) (hv : i.2.2.2 < i.1)
-    (p : (Graph i).Walk ⟨i.2.2.1, hu⟩ ⟨i.2.2.2, hv⟩), p.IsHamiltonian
-
-open Classical in
-/-- HAMILTONIAN PATH BETWEEN TWO POINTS as a decision problem over bitstrings. -/
-noncomputable def hamiltonianPathBetweenTwoPointsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianPathBetweenTwoPointsInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianPathBetweenTwoPointsFeasible i)
-  | none => false
-
-/-- **HAMILTONIAN PATH BETWEEN TWO POINTS belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted hamiltonianPathBetweenTwoPoints_mem_NP :
-    hamiltonianPathBetweenTwoPointsDec ∈ Cslib.Complexity.NP
 
 /-- **VERTEX COVER reduces to HAMILTONIAN PATH BETWEEN TWO POINTS.** The reduction is
 polynomial-time and preserves the decision on every bit string.

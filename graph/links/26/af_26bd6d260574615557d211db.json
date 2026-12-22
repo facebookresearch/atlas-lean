@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/stein-equation-series-solution-and-uniqueness.md"}], "id": "af_26bd6d260574615557d211db", "object": [{"location": {"declaration": "MathlibExt.Analysis.SteinEquation.stein_equation_series_solution_unique"}}]}

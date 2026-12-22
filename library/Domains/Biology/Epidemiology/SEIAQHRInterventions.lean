@@ -378,8 +378,6 @@ theorem den_pos : 0 < p.μ * (p.ε + p.ω + p.μ) :=
   mul_pos hp.μ_pos (by linarith [hp.ε_nonneg, hp.ω_nonneg, hp.μ_pos])
 theorem Sstar_pos : 0 < p.Sstar :=
   div_pos (mul_pos hp.Λ_pos (by linarith [hp.ε_nonneg, hp.μ_pos])) hp.den_pos
-theorem Sqstar_nonneg : 0 ≤ p.Sqstar :=
-  div_nonneg (mul_nonneg hp.Λ_pos.le hp.ω_nonneg) hp.den_pos.le
 
 -- `R_c ≥ 0` for admissible parameters.
 theorem Rc_nonneg : 0 ≤ Rc p := by
@@ -1463,7 +1461,8 @@ private theorem entire_eq_dfe {p : Parameters} (hp : p.IsAdmissible) (hRc : Rc p
   have hμ := hp.μ_pos
   have hεωμ : p.ε + p.ω + p.μ ≠ 0 := by linarith [hp.ε_nonneg, hp.ω_nonneg]
   have hSS := Sstar_add_Sqstar hμ.ne' hεωμ
-  have hS0 := hp.Sstar_pos; have hSq0 := hp.Sqstar_nonneg
+  have hS0 := hp.Sstar_pos
+  have hSq0 : 0 ≤ p.Sqstar := div_nonneg (mul_nonneg hp.Λ_pos.le hp.ω_nonneg) hp.den_pos.le
   -- no force of infection
   have hlam : ∀ s, forceOfInfection p (φ s) = 0 := by
     intro s
@@ -1814,7 +1813,8 @@ theorem unstable_of_one_lt_Rc {p : Parameters} (hp : p.IsAdmissible) (hRc : 1 < 
     (by linarith [hp.ε_nonneg, hp.ω_nonneg, hp.μ_pos] : p.ε + p.ω + p.μ ≠ 0)
   have hx₀Ω : x₀ ∈ feasibleRegion p := by
     refine ⟨fun j => ?_, ?_⟩
-    · rcases j with j | j <;> fin_cases j <;> simp [hx₀, hd.le, hdS, hp.Sqstar_nonneg]
+    · have hSq0 : 0 ≤ p.Sqstar := div_nonneg (mul_nonneg hp.Λ_pos.le hp.ω_nonneg) hp.den_pos.le
+      rcases j with j | j <;> fin_cases j <;> simp [hx₀, hd.le, hdS, hSq0]
     · simp [hx₀, Fintype.sum_sum_type, Fin.sum_univ_five, Fin.sum_univ_three]
       linarith
   have hx₀d : ‖x₀ - dfe p‖ ≤ d := by

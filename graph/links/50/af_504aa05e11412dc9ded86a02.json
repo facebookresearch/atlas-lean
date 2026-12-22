@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/fluctuations-and-first-passage/simple-walk-maximum/first-passage-time.md"}], "id": "af_504aa05e11412dc9ded86a02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SimpleRandomWalkMaximum.firstPassageTime"}}]}

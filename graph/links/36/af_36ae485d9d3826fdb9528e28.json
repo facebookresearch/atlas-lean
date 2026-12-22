@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/geometry-of-banach-spaces/kadec-klee-property/tendsto-iff-forall-tendsto-and-tendsto-n.md"}], "id": "af_36ae485d9d3826fdb9528e28", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Module.KadecKlee.tendsto_iff_forall_tendsto_and_tendsto_norm"}}]}

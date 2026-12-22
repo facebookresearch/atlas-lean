@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/eventually-nonnegative-powers/strongly-positive-on-circles.md"}], "id": "af_1fa13bee0ad318423facbad1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.StronglyPositiveOnCircles"}}]}

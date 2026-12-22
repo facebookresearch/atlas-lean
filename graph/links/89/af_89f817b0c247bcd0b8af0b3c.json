@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/quadratic-norm-fibers.md"}], "id": "af_89f817b0c247bcd0b8af0b3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "FiniteField.quadratic_norm_fibers"}}]}

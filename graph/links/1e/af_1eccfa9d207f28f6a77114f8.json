@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/opinion-driven-risk-perception-in-sis-epidemics/beta-star.md"}], "id": "af_1eccfa9d207f28f6a77114f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.OpinionDrivenSIS.Params.betaStar"}}]}

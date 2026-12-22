@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/vertex-reliability/count-eq.md"}], "id": "af_9cffa807ed306d52c7d51d39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ComplexityTheory.VertexReliability.count_eq"}}]}
