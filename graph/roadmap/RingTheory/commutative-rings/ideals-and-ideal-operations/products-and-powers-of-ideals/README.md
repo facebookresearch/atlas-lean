@@ -12,4 +12,3 @@
 - [Divided powers on ideals](divided-powers-on-ideals/README.md)
 - [Saturated powers of sums in tensor products](saturated-powers-of-sums-in-tensor-products/README.md)
 - [Two-absorbing ideals](two-absorbing-ideals/README.md)
-- [Reduction maps modulo powers of an ideal](reduction-maps-modulo-powers-of-an-ideal/README.md)
