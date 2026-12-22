@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/commutative-rings/scalar-extension-of-finite-trivial-square-zero-a/map-coefficients.md"}], "id": "af_b83556599c3237c007164919", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TrivSqZeroExt.mapCoefficients"}}]}

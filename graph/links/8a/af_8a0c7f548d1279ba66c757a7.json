@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/prefix/factor-coefficient.md"}], "id": "af_8a0c7f548d1279ba66c757a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.PrefixGluing.Family.factor_coefficient"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/semilinear/completed-semilinear-equiv-pure.md"}], "id": "af_33a1955b1982058d47d0f1bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.completedSemilinearEquiv_pure"}}]}

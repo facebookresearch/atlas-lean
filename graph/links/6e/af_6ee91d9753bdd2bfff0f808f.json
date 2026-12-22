@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/jump-pmf-of-not-is-active.md"}], "id": "af_6ee91d9753bdd2bfff0f808f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SizeDependentBranching.jumpPMF_of_not_isActive"}}]}

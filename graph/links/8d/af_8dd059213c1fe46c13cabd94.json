@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/symmetric-arc-diagrams-of-rna-structures/symmetric-crossing-diagrams.md"}], "id": "af_8dd059213c1fe46c13cabd94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ArcDiagram.symmetricCrossingDiagrams"}}]}

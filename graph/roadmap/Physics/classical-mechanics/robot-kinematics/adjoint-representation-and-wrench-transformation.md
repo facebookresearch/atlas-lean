@@ -63,14 +63,21 @@ for all $\mathcal{V}_a \in \mathbb{R}^6$, forcing $\mathcal{F}_a = \mathrm{Ad}_{
 
 ## Depends on
 
-- [Lie algebra se(3), spatial twists, and the twist Lie bracket](lie-algebra-se3-twists-and-lie-bracket.md)
+- [The matrix Lie algebra se(3)](se3-twists/se3.md)
+- [The space twist of a rigid motion](se3-twists/space-twist.md)
+- [The body twist of a rigid motion](se3-twists/body-twist.md)
+- [The adjoint-algebra matrix gives the twist bracket](se3-twists/adjoint-algebra-matrix.md)
 - [The space Jacobian of the product-of-exponentials formula](the-space-jacobian-of-the-product-of-exponentials-formula.md)
 
 ## Proof depends on
 
 - [Homogeneous transformation matrices represent rigid motions](homogeneous-transformation-matrices-represent-rigid-motions.md)
 - [Lie algebra so(3) and the cross-product isomorphism](lie-algebra-so3-and-cross-product-isomorphism.md)
-- [Lie algebra se(3), spatial twists, and the twist Lie bracket](lie-algebra-se3-twists-and-lie-bracket.md)
+- [The vee map for se(3)](se3-twists/se3-vee.md)
+- [The space twist of a rigid motion](se3-twists/space-twist.md)
+- [The body twist of a rigid motion](se3-twists/body-twist.md)
+- [The twist bracket is the matrix commutator](se3-twists/twist-bracket-commutator.md)
+- [The adjoint-algebra matrix gives the twist bracket](se3-twists/adjoint-algebra-matrix.md)
 - [The space Jacobian of the product-of-exponentials formula](the-space-jacobian-of-the-product-of-exponentials-formula.md)
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/triangularization/exists-basis-upper-triangular-to-matrix.md"}], "id": "af_f76ae57242a5bb8f7ae0e438", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.TriangularizationWanted.exists_basis_upperTriangular_toMatrix"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/finite-nonnegative-matrix-rate/matrix-positive-reachable.md"}], "id": "af_5ba8cc8b267319f22231c1d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.MatrixPositiveReachable"}}]}

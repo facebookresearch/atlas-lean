@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/basic/is-admissible-mahler-base.md"}], "id": "af_c784e01dfc9eb1f4a7d82b99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.SymmetricMahlerVolumeWanted.IsAdmissibleMahlerBase"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/query-language-expressiveness/exists-level.md"}], "id": "af_220ab5944e378e2a08d411ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.REWB.Expr.exists_level"}}]}

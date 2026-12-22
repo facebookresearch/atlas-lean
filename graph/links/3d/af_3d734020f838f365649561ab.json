@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/d-ary-heap/min-le.md"}], "id": "af_3d734020f838f365649561ab", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DaryMinHeap.min?_le"}}]}

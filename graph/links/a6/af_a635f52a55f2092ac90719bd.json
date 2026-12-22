@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/splittance/exists-split-partition-iff-degree-sum.md"}], "id": "af_a635f52a55f2092ac90719bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.exists_splitPartition_iff_degree_sum"}}]}

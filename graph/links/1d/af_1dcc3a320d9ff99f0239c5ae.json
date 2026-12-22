@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/mazur-s-principle/mazur-principle-toric-exclusion-of-scala.md"}], "id": "af_1dcc3a320d9ff99f0239c5ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.mazurPrinciple_toric_exclusion_of_scalar"}}]}

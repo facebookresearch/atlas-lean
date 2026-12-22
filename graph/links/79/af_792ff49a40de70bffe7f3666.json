@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/oracle-algorithms/run-bind.md"}], "id": "af_792ff49a40de70bffe7f3666", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.OracleComp.run_bind"}}]}

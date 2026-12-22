@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/semi-global-and-overlap-alignment/nw-score-le-fitting-score.md"}], "id": "af_3b41205ed64c4422697e914e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.nwScore_le_fittingScore"}}]}

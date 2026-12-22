@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/arrow-s-impossibility-theorem/nonempty-strict-total-order.md"}], "id": "af_6fd677ee74f0e92b7e8553c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.ArrowArbitraryAlternatives.nonempty_strictTotalOrder"}}]}

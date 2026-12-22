@@ -7,7 +7,7 @@ branch susceptances `b_e` and node phase angles `θ_v`, the [DC nodal injection]
 `p = B f = L_b θ`,
 
 where `f` is the [DC branch flow](dc-branch-flow.md), `B` the
-[electrical incidence](../../../../GraphTheory/algebraic-graph-theory/part-01/oriented-incidence-matrices/oriented-incidence.md)
+[electrical incidence](../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/oriented-incidence-matrices/oriented-incidence.md)
 and `L_b = B diag(b) Bᵀ` the full [susceptance-weighted Laplacian](weighted-laplacian.md). An
 inductive branch, of series reactance `x_e > 0`, has positive susceptance `b_e = 1/x_e`; the
 identity holds for all real `b`.
