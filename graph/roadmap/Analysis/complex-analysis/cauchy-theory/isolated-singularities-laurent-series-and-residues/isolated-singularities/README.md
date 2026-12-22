@@ -12,3 +12,4 @@
 - [Meromorphic function on a region](meromorphic-function-on-a-region.md)
 - [Meromorphic functions in normal form](meromorphic-normal-form.md)
 - [Order of a meromorphic function at a point](meromorphic-order-at.md)
+- [The logarithmic term of the modulus at a zero or pole](the-logarithmic-term-of-the-modulus-at-a-zero-or-pole.md)
