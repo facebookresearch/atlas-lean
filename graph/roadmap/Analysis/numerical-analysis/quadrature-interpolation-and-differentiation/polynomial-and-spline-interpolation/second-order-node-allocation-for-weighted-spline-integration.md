@@ -21,20 +21,20 @@ Here $J$ ranges over one period of gaps in $y$. The primitive itself need not be
 ## Depends on
 
 - [Quadrature rule](../numerical-quadrature/quadrature-rule.md)
-- [Absolutely continuous function on an interval](../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
+- [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
 
 ## Proof depends on
 
-- [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): integration by parts on each gap.
-- [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): the error bound on a fixed mesh and its extremal functions.
-- [Taylor's theorem with the Lagrange remainder](../../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md): the expansion of the cost of a short gap.
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): integration by parts on each gap.
+- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): the error bound on a fixed mesh and its extremal functions.
+- [Taylor's theorem with the Lagrange remainder](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md): the expansion of the cost of a short gap.
 
 ## Expansion
 
 A good expansion links:
 
 - Integration by parts for an absolutely continuous function against a smooth one on a compact interval, and on a period for periodic functions.
-- [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-theorem.md), for the two-sided bound on the cost of one gap.
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md), for the two-sided bound on the cost of one gap.
 - Convergence of Riemann sums of a continuous function on tagged meshes whose largest gap tends to zero.
 - Weak convergence of finite measures on the circle, the sense in which the normalized counting measures converge.
 - The worst-case error of an adaptive deterministic algorithm on a class of functions, and its least value $e_n$ over algorithms using $n$ point values.
