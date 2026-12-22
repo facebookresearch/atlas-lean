@@ -15,8 +15,7 @@ These articles concern inference of evolutionary trees, networks and recorded ce
 - [Convergence-divergence models](convergence-divergence-models/README.md)
 - [Distance-based species tree estimation](distance-based-species-tree-estimation/README.md)
 - [Structured Markov genealogy processes](structured-markov-genealogy-processes/README.md)
-- [Tropical Fermat–Weber tree reconstruction](tropical-fermat-weber-tree-reconstruction/README.md)
-- [Tropical principal component analysis on tree space](tropical-principal-component-analysis-on-tree-space/README.md)
+- [Tree space and maximum-likelihood supertrees](tree-space-and-likelihood-supertrees/README.md)
 
 ## Networks and recorded lineages
 
@@ -37,3 +36,4 @@ These articles concern inference of evolutionary trees, networks and recorded ce
 - [Monte Carlo phylogenetic bootstrap support](phylogenetic-bootstrap-support-definition-and-no.md)
 - [Phylogenetic network identifiability, recombination tests, and tree-space geometry](phylogenetic-network-identifiability-and-geometry/README.md)
 - [Constrained tree merging and skyline models](constrained-tree-merging-and-skyline-models/README.md)
+- [Multiple consensus trees for tree profiles](multiple-consensus-trees/README.md)

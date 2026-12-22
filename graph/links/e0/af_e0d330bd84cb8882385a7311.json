@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/inertia-and-places-above-a-prime/rationals-localized-at-a-prime-as-a-subring-of/localized-at.md"}], "id": "af_e0d330bd84cb8882385a7311", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["Rat.mem_localizedAt"]}}, "object": [{"location": {"declaration": "Rat.localizedAt"}}]}

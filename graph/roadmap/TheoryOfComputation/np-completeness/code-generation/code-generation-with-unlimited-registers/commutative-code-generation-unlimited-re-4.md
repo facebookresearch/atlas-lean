@@ -16,7 +16,7 @@ The proof has two independent parts: [COMMUTATIVE CODE GENERATION WITH UNLIMITED
 - [COMMUTATIVE CODE GENERATION WITH UNLIMITED REGISTERS belongs to NP](commutative-code-generation-unlimited-re-4-2.md)
 - [SAT reduces to COMMUTATIVE CODE GENERATION WITH UNLIMITED REGISTERS](sat-dec-poly-many-one-red-commutative-co.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/fleischner-s-theorem/collapse-outside-of-mem.md"}], "id": "af_c52daca6c11ea93d5b36cd4d", "object": [{"location": {"declaration": "SimpleGraph.collapseOutside_of_mem"}}]}

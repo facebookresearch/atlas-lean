@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/real-sequences-and-subsequences/convergent-squares/tendsto-signed-roots-iff-eventual-sign.md"}], "id": "af_c79510fefb774f47c9e4cbad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.tendsto_signed_roots_iff_eventual_sign"}}]}

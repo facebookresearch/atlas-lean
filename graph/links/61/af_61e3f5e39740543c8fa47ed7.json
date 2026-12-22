@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/gadget-matrix-mul-bit-decomp.md"}], "id": "af_61e3f5e39740543c8fa47ed7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Lattice.gadgetMatrix_mul_bitDecomp"}}]}

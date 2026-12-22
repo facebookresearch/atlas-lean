@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/initial-functor-comparison-glue/component-stage-eq.md"}], "id": "af_d2615e9711b269f1a19ea178", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.InitialFunctorComparisonGlue.component_stage_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/copointed-endofunctors-and-their-inverse-towers/of-comonad.md"}], "id": "af_5f53e23f663f5ea36950b359", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CopointedEndofunctor.ofComonad"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/primrec-num-thompson-states.md"}], "id": "af_b25381ccb65538cbcf8e7756", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.primrec_numThompsonStates"}}]}

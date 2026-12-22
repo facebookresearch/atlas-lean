@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/projector-eq-zero-of-mem.md"}], "id": "af_fc80a8823712a96a138123a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.SpectralProjectors.projector_eq_zero_of_mem"}}]}

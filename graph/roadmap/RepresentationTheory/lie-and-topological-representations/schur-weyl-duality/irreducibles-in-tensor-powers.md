@@ -17,4 +17,4 @@ Let $k$ be an algebraically closed field of characteristic zero and $V$ an $N$-d
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.22, conclusion of Theorem 5.22.1 at the top of p. 133, and §5.19, Corollary 5.19.2, p. 125. (not read; unverified)
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.22, conclusion of Theorem 5.22.1 at the top of p. 133, and §5.19, Corollary 5.19.2, p. 125.

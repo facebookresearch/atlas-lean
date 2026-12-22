@@ -10,7 +10,7 @@ At each vertex the prover proves, with the SNARK, the statement "the local predi
 
 - [Incrementally verifiable computation scheme for an iterated function](ivc-scheme.md)
 - [Proof-carrying data for a compliance predicate](pcd-scheme.md)
-- [Succinct arguments and SNARKs](../zero-knowledge-and-arguments/succinct-arguments-and-snarks.md)
+- [Succinct arguments and SNARKs](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/succinct-arguments-and-snarks.md)
 - [Collision resistance](../../security-games/collision-resistant-and-target-collision-resista/collision-resistant.md)
 
 ## Proof depends on

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/free-bicategories-strictification-and-coherence/free-bicategory-with-formal-pseudofunctors/map-path.md"}], "id": "af_c1c36ba2f1ae15f53cae77f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FreeFunctorBicategory.mapPath"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/weighted-resolution-modularity/score-const.md"}], "id": "af_d0e928a14f3be4f81d1e0a74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ResolutionModularity.Network.score_const"}}]}

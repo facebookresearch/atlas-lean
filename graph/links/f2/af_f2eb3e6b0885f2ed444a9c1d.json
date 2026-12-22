@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-in-finite-ccs/choice-assoc-observation-congruent.md"}], "id": "af_f2eb3e6b0885f2ed444a9c1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.Process.choice_assoc_observationCongruent"}}]}

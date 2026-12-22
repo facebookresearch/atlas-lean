@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/dgone-sided/is-least-iso-closure-one-sided.md"}], "id": "af_d8e2f3aaadb628f64ba57408", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGTwistedObject.isLeast_isoClosure_oneSided"}}]}

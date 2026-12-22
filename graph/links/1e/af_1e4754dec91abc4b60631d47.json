@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/matroid-intersection-theorem/has-packing-covering-iff.md"}], "id": "af_1e4754dec91abc4b60631d47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.hasPackingCovering_iff"}}]}

@@ -5,7 +5,7 @@ Let $G=(V,E,x)$ be a graph with weights $x \ge 0$ and a distinguished edge $e_0=
 ## Depends on
 
 - [Subtour elimination LP of a metric TSP instance](subtour-elimination-lp.md)
-- [Cut capacity](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/cut-capacity.md)
+- [Cut capacity](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/cut-capacity.md)
 
 ## Sources
 

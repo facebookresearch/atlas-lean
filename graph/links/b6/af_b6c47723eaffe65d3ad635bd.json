@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-condition-on-infinite-sequences/is-max-inf-occ.md"}], "id": "af_b6c47723eaffe65d3ad635bd", "extensions": {"org.atlas-wiki": {"duplicates": ["Cslib.ωSequence.isMaxInfOcc_iff_isGreatest_infOcc"]}}, "object": [{"location": {"declaration": "Cslib.ωSequence.IsMaxInfOcc"}}]}

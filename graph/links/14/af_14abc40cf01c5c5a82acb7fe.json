@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/rellich-kondrachov-theorem/is-closed-rellich-ball.md"}], "id": "af_14abc40cf01c5c5a82acb7fe", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.RellichKondrachov.isClosed_rellichBall"}}]}
