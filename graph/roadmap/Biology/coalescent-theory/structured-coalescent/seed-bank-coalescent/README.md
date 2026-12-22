@@ -2,6 +2,10 @@
 
 - [Seed-bank coalescent](seed-bank-coalescent-active-dormant-lineages.md)
 - [The seed-bank coalescent on the natural numbers](marked-active-dormant-seed-bank-coalescent-on-n.md)
+- [Coloured seed-bank coalescent coupling](coloured-seed-bank-coalescent-coupling.md)
+- [Coupling inequalities and monotonicity of the coloured seed-bank coalescent](coloured-seed-bank-coalescent-dominance.md)
+- [Infinitely many deactivations occur before any positive time](infinitely-many-deactivations-before-any-positive-time.md)
+- [Independent dormant-block survival and all-time infinity of the seed bank](dormant-block-survival-and-all-time-infinity.md)
 - [The seed-bank coalescent does not come down from infinity](the-seed-bank-coalescent-does-not-come-down-from.md)
 - [Lower bound on the expected time to the most recent common ancestor of the seed-bank coalescent](lower-bound-on-the-expected-time-to-the-most-rec.md)
 - [Upper bound on the expected time to the most recent common ancestor of the seed-bank coalescent](upper-bound-on-the-expected-time-to-the-most-rec.md)
@@ -20,6 +24,7 @@
 - [Seed bank diffusion with simultaneous switching](seed-bank-diffusion-with-simultaneous-switching/README.md)
 - [Seed bank coalescent with simultaneous switching](seed-bank-coalescent-with-simultaneous-switching/README.md)
 - [F_ST and site frequency spectrum of seed-bank coalescents](fst-and-site-frequency-spectrum-of-seed-bank-coalescents/README.md)
+- [Equilibrium of a single seed-bank lineage](equilibrium-of-a-single-seed-bank-lineage.md)
 
 ## Sources
 

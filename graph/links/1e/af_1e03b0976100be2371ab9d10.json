@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/excess.md"}], "id": "af_1e03b0976100be2371ab9d10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.excess"}}]}

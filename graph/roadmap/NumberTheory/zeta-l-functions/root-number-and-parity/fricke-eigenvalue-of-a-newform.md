@@ -45,10 +45,10 @@ This node is still to be broken down. Clauses 3 and 4 of the proof outline are t
 
 ## Depends on
 
-- [Petersson pairing of cusp forms for Γ₀(N)](../../modular-forms-q-series/modular-forms/petersson-inner-product/petersson.md), for the Petersson product that defines $S_2^{\mathrm{new}}(N)$
+- [Petersson pairing of cusp forms for Γ₀(N)](../../modular-forms-q-series/modular-forms/petersson-inner-product-and-l-functions/petersson-inner-product/petersson.md), for the Petersson product that defines $S_2^{\mathrm{new}}(N)$
 - [Rescaling cusp forms to a higher level](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/oldforms-and-level-raising/rescale-lin.md), for the oldforms
 - [The Fricke matrix normalises $\Gamma_0(N)$ and acts on weight-two cusp forms as an involution](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md), for $W_N$
-- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md), for the Hecke operators of which $f$ is an eigenvector
+- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md), for the Hecke operators of which $f$ is an eigenvector
 
 ## Proof depends on
 

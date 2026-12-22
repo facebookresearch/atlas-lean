@@ -176,19 +176,18 @@ private lemma integral_normalized_empirical (x : ℕ → ℝ) (n m : ℕ) (f : �
     field_simp [hs, hm']
     rw [Real.sq_sqrt (Nat.cast_nonneg m)]
 
--- Positive variance is part of Theorem 2.1(a); the CLT used here also covers variance zero.
-set_option linter.unusedVariables false in
 /-- **Bickel–Freedman bootstrap central limit theorem for the mean** (P. J. Bickel and
 D. A. Freedman, *Ann. Statist.* 9 (1981), Theorem 2.1(a)). Let `X₀, X₁, …` be i.i.d. real
-random variables with finite positive variance `σ²`, and let `μ_n` be the mean of the first
-`n + 1` of them. Along almost every sample sequence, as `n` and `m` tend to infinity jointly,
-the conditional law of `√m (μ*_m - μ_n)` given the data converges weakly to `N(0, σ²)`; here the
-conditional expectation of `f(√m (μ*_m - μ_n))` is the average over all resampling maps
-`I : Fin m → Fin (n + 1)`. -/
+random variables with finite variance `σ² ≥ 0`, and let `μ_n` be the mean of the first `n + 1` of
+them. Along almost every sample sequence, as `n` and `m` tend to infinity jointly, the conditional
+law of `√m (μ*_m - μ_n)` given the data converges weakly to `N(0, σ²)` (the point mass at `0` when
+`σ² = 0`); here the conditional expectation of `f(√m (μ*_m - μ_n))` is the average over all
+resampling maps `I : Fin m → Fin (n + 1)`.
+The source assumes positive variance `σ² > 0`; the degenerate case `σ² = 0` is derived here. -/
 theorem bootstrap_mean_tendsto_gaussianReal {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} (hmeas : ∀ i, Measurable (X i))
     (hindep : iIndepFun X P) (hident : ∀ i, IdentDistrib (X i) (X 0) P P)
-    (hL2 : MemLp (X 0) 2 P) {σsq : ℝ≥0} (hvar : variance (X 0) P = σsq) (hpos : 0 < σsq) :
+    (hL2 : MemLp (X 0) 2 P) {σsq : ℝ≥0} (hvar : variance (X 0) P = σsq) :
     ∀ᵐ ω ∂P, ∀ f : ℝ →ᵇ ℝ, Tendsto (fun nm : ℕ × ℕ =>
         (((nm.1 + 1 : ℕ) : ℝ) ^ nm.2)⁻¹ * ∑ I : Fin nm.2 → Fin (nm.1 + 1),
           f (Real.sqrt nm.2 * ((nm.2 : ℝ)⁻¹ * ∑ j, X (I j) ω -

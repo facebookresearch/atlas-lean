@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/limits-of-diagrams/colimit-hom-family-functions/hom-eq-of-full-generators.md"}], "id": "af_c9c8a387fad787ffd8cc8ea1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.ColimitHomFamily.hom_eq_of_full_generators"}}]}

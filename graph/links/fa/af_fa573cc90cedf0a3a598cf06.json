@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/pc-far-contour/pc-far-exit-darts-same-orbit-of-far.md"}], "id": "af_fa573cc90cedf0a3a598cf06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.pcFar_exitDartsSameOrbit_of_far"}}]}

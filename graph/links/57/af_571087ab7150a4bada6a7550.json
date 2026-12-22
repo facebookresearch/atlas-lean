@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/bounded-cohomology-of-groups/foundations/bounded-cochain.md"}], "id": "af_571087ab7150a4bada6a7550", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.BoundedSingularCohomology.BoundedCochain"}}]}

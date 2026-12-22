@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/left-to-right-merge-transcription/merge-lo-count-at-least-word.md"}], "id": "af_b74d251c2863d67b2d509d36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mergeLoCountAtLeastWord"}}]}

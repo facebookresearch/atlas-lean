@@ -139,10 +139,6 @@ def quotientSheaf (P : EtaleEquivalencePresentation.{u}) : FppfSheaf.{u} :=
 def atlas (P : EtaleEquivalencePresentation.{u}) : represented.obj P.U ⟶ quotientSheaf P :=
   coequalizer.π (represented.map P.source) (represented.map P.target)
 
-theorem atlas_relation (P : EtaleEquivalencePresentation.{u}) :
-    represented.map P.source ≫ atlas P = represented.map P.target ≫ atlas P :=
-  coequalizer.condition _ _
-
 instance atlas_epi (P : EtaleEquivalencePresentation.{u}) : Epi (atlas P) := by
   constructor
   intro F a b h
@@ -151,7 +147,8 @@ instance atlas_epi (P : EtaleEquivalencePresentation.{u}) : Epi (atlas P) := by
 /-- The comparison map `R ⟶ U ×_{U/R} U`. -/
 def relationComparison (P : EtaleEquivalencePresentation.{u}) :
     represented.obj P.R ⟶ pullback (atlas P) (atlas P) :=
-  pullback.lift (represented.map P.source) (represented.map P.target) (atlas_relation P)
+  pullback.lift (represented.map P.source) (represented.map P.target)
+    (coequalizer.condition _ _)
 
 @[simp] theorem relationComparison_fst (P : EtaleEquivalencePresentation.{u}) :
     relationComparison P ≫ pullback.fst (atlas P) (atlas P) = represented.map P.source :=
@@ -184,7 +181,9 @@ theorem descend_unique (P : EtaleEquivalencePresentation.{u}) {F : FppfSheaf.{u}
 equalize `s` and `t`. -/
 def descentHomEquiv (P : EtaleEquivalencePresentation.{u}) (F : FppfSheaf.{u}) :
     (quotientSheaf P ⟶ F) ≃ MapDescentData P F where
-  toFun g := ⟨atlas P ≫ g, by rw [← Category.assoc, atlas_relation P, Category.assoc]⟩
+  toFun g := ⟨atlas P ≫ g, by
+    rw [← Category.assoc, show represented.map P.source ≫ atlas P =
+      represented.map P.target ≫ atlas P from coequalizer.condition _ _, Category.assoc]⟩
   invFun := descend P
   left_inv g := by symm; exact descend_unique P _ g rfl
   right_inv a := by apply Subtype.ext; exact atlas_descend P a

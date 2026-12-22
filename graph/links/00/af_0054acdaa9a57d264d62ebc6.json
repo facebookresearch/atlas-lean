@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/shapley-formula-veto-game.md"}], "id": "af_0054acdaa9a57d264d62ebc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.WeightedVotingExamples.shapleyFormula_vetoGame"}}]}

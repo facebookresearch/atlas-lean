@@ -45,15 +45,6 @@ open MotivicPointedProducts MotivicTateThomModels MotivicTorusClassModels
 open MotivicCofiberComparisons GeneralMotivicBundleThom
 open FiniteBundleCycleRealization FiniteBundleThomComparisons
 
-/-- The computed frame map has its actual restriction to the nonzero complement. -/
-public def_wanted native_frame_complement (k : Type) [Field k]
-    [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
-    (P : SmoothProductSystem k) (A : StandardSchemes P)
-    (X : SmoothScheme k) (M : X.scheme.left.Modules) (d : ℕ)
-    (G : BundleGeometry X M d)
-    (φ : M ≅ SheafOfModules.free (R := X.scheme.left.ringCatSheaf) (Fin d)) :
-    FrameComplementMap A G φ
-
 /-- The original section map on a pulled-back bundle preserves the nonzero complement. -/
 public def_wanted native_pullback_complement (k : Type) [Field k]
     [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
@@ -61,15 +52,6 @@ public def_wanted native_pullback_complement (k : Type) [Field k]
     (G : BundleGeometry Y M d)
     (H : BundleGeometry X ((Scheme.Modules.pullback f.left).obj M) d) :
     ComplementMap H G f (𝟙 _)
-
-/-- A locally free cokernel makes the original monomorphism fibrewise injective. -/
-public def_wanted native_subbundle_complement (k : Type) [Field k]
-    [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
-    (X : SmoothScheme k) (M N : X.scheme.left.Modules) (d e q : ℕ)
-    (G : BundleGeometry X M d) (H : BundleGeometry X N e)
-    (a : M ⟶ (Scheme.Modules.pullback (𝟙 X.scheme.left)).obj N) [Mono a]
-    (hQ : AlgebraicBundleGeometry.IsBundle (cokernel a) q) :
-    ComplementMap G H (𝟙 X) a
 
 /-- Construct the native bundle-base and parameterized diagonals on all original simplices. -/
 public def_wanted native_bundle_thom_diagonals (k : Type) [Field k]

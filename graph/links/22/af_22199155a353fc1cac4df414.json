@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/equal-share-exchange/demands-iff.md"}], "id": "af_22199155a353fc1cac4df414", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Exchange.EqualShare.demands_iff"}}]}

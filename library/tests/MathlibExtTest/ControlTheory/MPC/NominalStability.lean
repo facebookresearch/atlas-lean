@@ -170,9 +170,9 @@ example : ∀ k, Good ((next^[k]) (scalarVec 3)) := by
   have hlocal : ∀ x : E, ‖x‖ < 1 → x ∈ box 1 ∧ Vf x ≤ 2 * ‖x‖ ^ 2 :=
     fun x hx => ⟨hx.le, by simp [Vf, coord_sq]⟩
   have h := nominal_value_and_stability (f := f) (Vf := Vf) (κ := fun x => -x)
-    (by norm_num : 0 < 1) (by simp [f]) (hbox0 3 (by norm_num)) (hbox0 2 (by norm_num))
-    (hbox0 1 zero_le_one) hsub hQ hQ hα (fun x _ => mul_nonneg (by norm_num) (sq_nonneg _))
-    (by simp [Vf, coord]) (neg_zero) hκU hκf (by norm_num) (by norm_num) hlocal opt
+    (by norm_num : 0 < 1) hsub hQ hQ hα
+    (fun x _ => mul_nonneg (by norm_num) (sq_nonneg _))
+    hκU hκf (by norm_num) (by norm_num) hlocal opt
   dsimp only at h
   simp only [hℓ] at h
   have hterm : ∀ x ∈ box 1, Vf (f x (-x)) - Vf x ≤ -ℓ x (-x) := by

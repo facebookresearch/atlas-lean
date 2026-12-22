@@ -36,7 +36,7 @@ and image in $G_{j+s}[p^j] = G_j$, and $\operatorname{rk} G_{j+s} = \operatornam
 sequences $0 \to G_s \to G_{j+s} \to G_j \to 0$ (Chai–Oort, (1.18)); item 2 dualizes them into the
 exact sequences that define the Serre dual (Chai–Oort, (1.20)). These arguments hold for every
 $p$-divisible group, for instance $\mu_{p^\infty}$, of height $1$, which is not the $p$-divisible
-group of an abelian scheme. The pages on the [dual abelian variety](../dual-abelian-variety.md) and
+group of an abelian scheme. The pages on the [dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md) and
 the [dual abelian scheme](../abelian-schemes/dual-abelian-scheme.md) use 3 with $X = A$, $G = \operatorname{Ker}(f)$
 and $Y = B$ for an isogeny $f \colon A \to B$, which is faithfully flat with $A \times_B A \cong A
 \times_S \operatorname{Ker}(f)$, so that $B$ is the quotient, to identify the kernel of the dual
@@ -44,7 +44,7 @@ isogeny with $\operatorname{Ker}(f)^D$ (van der Geer–Moonen, Theorem (7.5)).
 
 ## Depends on
 
-- [The fppf topology on schemes](../../grothendieck-topologies/fppf-topology-on-schemes.md), for the
+- [The fppf topology on schemes](../../grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/fppf-topology-on-schemes.md), for the
   fppf sheaves of the statement
 - [The topology induced on an over category](../../../CategoryTheory/sites-and-sheaves/functors-of-sites-and-pullback/topology-on-an-over-category.md),
   for the fppf site of schemes over $S$
@@ -54,13 +54,13 @@ isogeny with $\operatorname{Ker}(f)^D$ (van der Geer–Moonen, Theorem (7.5)).
 
 ## Proof depends on
 
-- [Closed immersions are the proper monomorphisms](../../schemes-and-morphisms/zariski-s-main-theorem/closed-immersion-iff-proper-and-mono.md),
+- [Closed immersions are the proper monomorphisms](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/zariski-s-main-theorem/closed-immersion-iff-proper-and-mono.md),
   for the converse in 1: the monomorphism $G / K \to G''$, a morphism of finite $S$-schemes, is
   proper, hence a closed immersion
-- [Closed immersions preserving the rank over the base are isomorphisms](../../schemes-and-morphisms/closed-and-open-immersions/is-iso-of-is-closed-immersion-of-finrank.md),
+- [Closed immersions preserving the rank over the base are isomorphisms](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/closed-and-open-immersions/is-iso-of-is-closed-immersion-of-finrank.md),
   for the converse in 1: a closed immersion $G / K \to G''$ between finite locally free $S$-schemes
   of the same rank is an isomorphism
-- [Spectra of commutative Hopf algebras](../../schemes-and-morphisms/affine-group-schemes-and-hopf-algebras/spec-of-commutative-hopf-algebras.md),
+- [Spectra of commutative Hopf algebras](../../schemes-and-morphisms/group-schemes-and-hopf-algebras/affine-group-schemes-and-hopf-algebras/spec-of-commutative-hopf-algebras.md),
   for the group scheme $\operatorname{Spec}$ of the dual Hopf algebra over an affine open subscheme
   on which $G$ is finite free, the candidate for $G^D$ there (Oort, I.2); its identification with
   the character sheaf, the gluing and biduality are further steps

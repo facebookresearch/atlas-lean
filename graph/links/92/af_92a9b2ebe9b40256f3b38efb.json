@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/parameter-estimation-for-dynamic-models/one-step-estimation-in-ode-models/root-nconsistent.md"}], "id": "af_92a9b2ebe9b40256f3b38efb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.OneStepODEEfficiencyWanted.RootNConsistent"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/spaces-of-test-functions/variable-order-ball.md"}], "id": "af_39b2c338477fb639b418b917", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.VariableOrderNeighbourhoodsWanted.variableOrderBall"}}]}

@@ -18,7 +18,7 @@ $$
 
 ## Depends on
 
-- [Delta domains](../../singularity-analysis/transfer-theorems/delta-domain.md)
+- [Delta domains](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/delta-domain.md)
 - [Span and period of a coefficient support](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/support-span.md)
 - [Coefficient profiles for fractional singularities](fractional-singularity-coefficient-profiles.md)
 

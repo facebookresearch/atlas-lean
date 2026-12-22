@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/k-d-tree/to-list-build-root-perm.md"}], "id": "af_ead57758162025263206b17b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KdTree.toList_buildRoot_perm"}}]}

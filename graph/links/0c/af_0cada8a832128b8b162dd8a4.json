@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/fisher-s-exact-test/allelic-pvalue.md"}], "id": "af_0cada8a832128b8b162dd8a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.AssociationTests.Calibration.allelicPValue"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/real-time-scheduling/fixed-priority-schedulability-tests/critical-instant-feasibility-examples.md"}], "id": "af_8d17e7e76c259b2a0f0eae5c", "object": [{"location": {"declaration": "Cslib.Scheduling.RealTime.critical_instant_feasibility_examples"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/bridges-and-bridgeless-graphs/to-simple-graph-reachable-iff.md"}], "id": "af_e8ca8374e7dc8f5d83e2060c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Graph.toSimpleGraph_reachable_iff"}}]}

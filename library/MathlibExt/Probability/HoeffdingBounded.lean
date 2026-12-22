@@ -39,7 +39,7 @@ open scoped BigOperators NNReal
 
 namespace MathlibExt.Probability.HoeffdingBounded
 
-variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
 /-- **Hoeffding's inequality for averages** (one-sided). If `Z₁, …, Zₙ` are independent real
 random variables with `Zᵢ ∈ [a, b]` almost surely, then for every `t ≥ 0`,
@@ -54,6 +54,8 @@ theorem measureReal_avg_sub_ge_le {n : ℕ} {Z : Fin n → Ω → ℝ} (h_indep 
     (hZ : ∀ i, ∀ᵐ ω ∂μ, Z i ω ∈ Set.Icc a b) {t : ℝ} (ht : 0 ≤ t) :
     μ.real {ω | t ≤ (1 / n : ℝ) * ∑ i, Z i ω - (1 / n : ℝ) * ∑ i, μ[Z i]} ≤
       exp (-2 * n * t ^ 2 / (b - a) ^ 2) := by
+  -- Independence makes `μ` a probability measure.
+  have : IsProbabilityMeasure μ := h_indep.isProbabilityMeasure
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp only [Finset.univ_eq_empty, Finset.sum_empty, mul_zero, sub_zero, CharP.cast_eq_zero,
       zero_mul, zero_div, exp_zero]
@@ -127,6 +129,7 @@ theorem measureReal_abs_avg_sub_ge_le {n : ℕ} {Z : Fin n → Ω → ℝ} (h_in
     (hZ : ∀ i, ∀ᵐ ω ∂μ, Z i ω ∈ Set.Icc a b) {t : ℝ} (ht : 0 ≤ t) :
     μ.real {ω | t ≤ |(1 / n : ℝ) * ∑ i, Z i ω - (1 / n : ℝ) * ∑ i, μ[Z i]|} ≤
       2 * exp (-2 * n * t ^ 2 / (b - a) ^ 2) := by
+  have : IsProbabilityMeasure μ := h_indep.isProbabilityMeasure
   have hup := measureReal_avg_sub_ge_le h_indep hmeas hZ ht
   have hlow := measureReal_avg_sub_le_neg_le h_indep hmeas hZ ht
   have hsub : {ω | t ≤ |(1 / n : ℝ) * ∑ i, Z i ω - (1 / n : ℝ) * ∑ i, μ[Z i]|} ⊆

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/abs-fl-sub-le-of-is-float.md"}], "id": "af_2d6475a44964c94eccb71a18", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloatingPoint.abs_fl_sub_le_of_isFloat"}}]}

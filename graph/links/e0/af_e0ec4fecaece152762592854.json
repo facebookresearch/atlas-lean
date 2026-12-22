@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pointed-exact-sequence/range-zeroth-homotopy-map-homotopy-fiber.md"}], "id": "af_e0ec4fecaece152762592854", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.range_zerothHomotopyMap_homotopyFiberToTotal"}}]}

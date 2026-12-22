@@ -1,16 +1,10 @@
 # Trace-class operators on an arbitrary Hilbert space
 
-Let $H$ be a complex Hilbert space and let $A$ be a bounded operator on $H$. Let $|A|$ denote the unique nonnegative bounded square root of $A^*A$. For an orthonormal basis $(\varphi_i)_{i\in I}$, form the unordered nonnegative sum
+Let $H$ be a complex Hilbert space with inner product linear in the second argument. Let $A$ be a bounded linear operator on $H$ with [adjoint](../../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md) $A^*$. Write $|A|$ for the [unique](../../../operator-algebras/banach-algebras-and-functional-calculus/powers-and-square-roots-of-positive-operators/mul-self-eq-mul-self-iff.md) [nonnegative square root](../../../operator-algebras/banach-algebras-and-functional-calculus/powers-and-square-roots-of-positive-operators/nonneg-iff-exists-nonneg-and-eq-mul-self.md) of $A^*A$ in the bounded operators on $H$. For an orthonormal basis $(\varphi_i)_{i\in I}$, form the unordered nonnegative sum
 
 $$\tau_\varphi(A)=\sum_{i\in I}\langle |A|\varphi_i,\varphi_i\rangle\in[0,\infty].$$
 
 An operator is trace class when this sum is finite for some orthonormal basis. The empty basis is permitted. The sum is an extended nonnegative sum, so divergence is not assigned the value zero. The corresponding basis trace expression is $\sum_i\langle\varphi_i,A\varphi_i\rangle$ whenever it converges absolutely; its independence of the basis is a separate statement.
-
-## Depends on
-
-- [Bounded Hilbert adjoints](../../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
-- [Existence of bounded positive square roots](../../../operator-algebras/banach-algebras-and-functional-calculus/powers-and-square-roots-of-positive-operators/nonneg-iff-exists-nonneg-and-eq-mul-self.md)
-- [Uniqueness of bounded positive square roots](../../../operator-algebras/banach-algebras-and-functional-calculus/powers-and-square-roots-of-positive-operators/mul-self-eq-mul-self-iff.md)
 
 ## Sources
 

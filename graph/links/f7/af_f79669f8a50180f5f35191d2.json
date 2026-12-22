@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/canonical-simplex-factor-eq-native.md"}], "id": "af_f79669f8a50180f5f35191d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.ReedyR4OneDegreeFunctorPreflight.canonicalSimplexFactor_eq_native"}}]}

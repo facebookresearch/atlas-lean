@@ -10,3 +10,6 @@ Numbers of solutions of linear, power and quadratic congruences modulo n, value 
 - [Counting square roots modulo n](modular-square-root-counts/README.md)
 - [Value sets of polynomials modulo integers](polynomial-value-set/README.md)
 - [Unions of residue classes under dilation](residue-class-union-dilation/README.md)
+
+- [Counting a residue class in a half-open interval](counting-a-residue-class-in-a-half-open-interval/README.md)
+- [Simultaneous congruence modulo pairwise coprime moduli](simultaneous-congruence-modulo-pairwise-coprime/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/mordell-weil-rank/one-le-mordell-weil-rank-iff.md"}], "id": "af_45d83fc391e36f70da854c89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.one_le_mordellWeilRank_iff"}}]}

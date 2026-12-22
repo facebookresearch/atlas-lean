@@ -42,12 +42,15 @@ normalization at `-∞`), with stopping at exit replaced by
 * `hcont`: every path of the compensator is right-continuous;
 * `hfut`: nothing is learned after exit, `B ∩ {X ≤ s} ∈ ℱ s` for `B ∈ ℱ t`, `s ≤ t`.
 
+With `B = Ω` and `t = s`, `hfut` gives `{X ≤ s} ∈ ℱ s`, hence `hX`; the theorems below that
+assume `hfut` derive `hX` instead of taking it.
+
 `hfut` is the counterpart, after exit, of `hpast`. For T56's history filtration both hold
 (`history_inter_obsTime_le`, `history_inter_or_subset`).
 
 ## Main results
 
-* `ae_stopped_of_martingale`: under `hX` and `hfut`, a martingale with almost surely
+* `ae_stopped_of_martingale`: under `hfut`, a martingale with almost surely
   right-continuous paths is almost surely stopped at `X`.
 * `measurable_stopped_strictPast`: if `A` is predictable with right-continuous paths, the stopped
   process `A (t ∧ X)` is predictable.
@@ -211,15 +214,20 @@ private theorem martingale_of_ae_eq {M M' : ℝ → Ω → ℝ} (hM : Martingale
 
 variable [IsFiniteMeasure P]
 
-/-- **A right-continuous martingale is stopped at exit.** If `{X > s} ∈ ℱ s` and nothing is
-learned after exit (`B ∩ {X ≤ s} ∈ ℱ s` for `B ∈ ℱ t`, `s ≤ t`), a martingale with almost surely
-right-continuous paths satisfies `M t = M (t ∧ X)` for all `t`, almost surely. -/
-theorem ae_stopped_of_martingale (hX : ∀ s, MeasurableSet[ℱ s] {ω | s < X ω})
+/-- **A right-continuous martingale is stopped at exit.** If nothing is learned after exit
+(`B ∩ {X ≤ s} ∈ ℱ s` for `B ∈ ℱ t`, `s ≤ t`; with `B = Ω` and `t = s` this gives
+`{X > s} ∈ ℱ s`), a martingale with almost surely right-continuous paths satisfies
+`M t = M (t ∧ X)` for all `t`, almost surely. -/
+theorem ae_stopped_of_martingale
     (hfut : ∀ s t (B : Set Ω), s ≤ t → MeasurableSet[ℱ t] B →
       MeasurableSet[ℱ s] (B ∩ {ω | X ω ≤ s}))
     {M : ℝ → Ω → ℝ} (hM : Martingale M ℱ P)
     (hMcont : ∀ᵐ ω ∂P, ∀ t, ContinuousWithinAt (fun s => M s ω) (Ici t) t) :
     ∀ᵐ ω ∂P, ∀ t, M t ω = M (min t (X ω)) ω := by
+  -- `hfut` with `B = univ` and `t = s` gives `{X ≤ s} ∈ ℱ s`, hence `{X > s} ∈ ℱ s`.
+  have hX : ∀ s, MeasurableSet[ℱ s] {ω | s < X ω} := fun s => by
+    have h := (hfut s s univ le_rfl MeasurableSet.univ).compl
+    simpa only [univ_inter, compl_ofPred, not_le] using h
   -- For fixed `s ≤ t`, `M t = M s` almost surely on `{X ≤ s}`.
   have hpair : ∀ s t : ℝ, s ≤ t → ∀ᵐ ω ∂P, X ω ≤ s → M t ω = M s ω := by
     intro s t hst
@@ -282,14 +290,14 @@ theorem ae_stopped_of_martingale (hX : ∀ s, MeasurableSet[ℱ s] {ω | s < X �
 /-- **Uniqueness of càdlàg compensators for a single-jump history.**
 
 On a finite measure space, let `ℱ` be a filtration on `ℝ` and `X` a random time such that
-`{X > s} ∈ ℱ s`, every `ℱ s`-event contains `{X > s}` or misses it (nothing is learned before
-exit), and `B ∩ {X ≤ s} ∈ ℱ s` for every `ℱ t`-event `B`, `s ≤ t` (nothing is learned after
-exit). Let `A` and `A'` be two compensators of the same process `N`: both are predictable (`A t`
-is `ℱ_{t-}`-measurable), every path is right-continuous, almost every path is of finite variation
-on compact intervals and tends to `0` at `-∞`, and `N - A`, `N - A'` are martingales. Then `A`
-and `A'` are indistinguishable. No stopping at exit is assumed. -/
+every `ℱ s`-event contains `{X > s}` or misses it (nothing is learned before exit), and
+`B ∩ {X ≤ s} ∈ ℱ s` for every `ℱ t`-event `B`, `s ≤ t` (nothing is learned after exit; with
+`B = Ω` and `t = s` this gives `{X > s} ∈ ℱ s`). Let `A` and `A'` be two compensators of the
+same process `N`: both are predictable (`A t` is `ℱ_{t-}`-measurable), every path is
+right-continuous, almost every path is of finite variation on compact intervals and tends to `0`
+at `-∞`, and `N - A`, `N - A'` are martingales. Then `A` and `A'` are indistinguishable. No
+stopping at exit is assumed. -/
 theorem ae_forall_eq_of_isCompensator_cadlag {N A A' : ℝ → Ω → ℝ}
-    (hX : ∀ s, MeasurableSet[ℱ s] {ω | s < X ω})
     (hpast : ∀ s (B : Set Ω), MeasurableSet[ℱ s] B →
       B ∩ {ω | s < X ω} = ∅ ∨ {ω | s < X ω} ⊆ B)
     (hfut : ∀ s t (B : Set Ω), s ≤ t → MeasurableSet[ℱ t] B →
@@ -304,12 +312,16 @@ theorem ae_forall_eq_of_isCompensator_cadlag {N A A' : ℝ → Ω → ℝ}
     (hAlim : ∀ᵐ ω ∂P, Tendsto (fun t => A t ω) atBot (𝓝 0))
     (hA'lim : ∀ᵐ ω ∂P, Tendsto (fun t => A' t ω) atBot (𝓝 0)) :
     ∀ᵐ ω ∂P, ∀ t, A t ω = A' t ω := by
+  -- `hfut` with `B = univ` and `t = s` gives `{X ≤ s} ∈ ℱ s`, hence `{X > s} ∈ ℱ s`.
+  have hX : ∀ s, MeasurableSet[ℱ s] {ω | s < X ω} := fun s => by
+    have h := (hfut s s univ le_rfl MeasurableSet.univ).compl
+    simpa only [univ_inter, compl_ofPred, not_le] using h
   set D : ℝ → Ω → ℝ := fun t ω => A t ω - A' t ω with hD_def
   have hD : Martingale D ℱ P := by
     have : D = (fun t => N t - A' t) - fun t => N t - A t := by
       funext t ω; simp only [hD_def, Pi.sub_apply]; ring
     rw [this]; exact hA'.sub hA
-  have hDstop := ae_stopped_of_martingale hX hfut hD
+  have hDstop := ae_stopped_of_martingale hfut hD
     (ae_of_all _ fun ω t => (hAcont ω t).sub (hA'cont ω t))
   set Ab : ℝ → Ω → ℝ := fun t ω => A (min t (X ω)) ω with hAb_def
   set Ab' : ℝ → Ω → ℝ := fun t ω => A' (min t (X ω)) ω with hAb'_def
@@ -434,7 +446,7 @@ theorem ae_forall_eq_of_isCompensator_cadlag_history [IsFiniteMeasure P] {A A' :
     (hA'lim : ∀ᵐ ω ∂P, Tendsto (fun t => A' t ω) atBot (𝓝 0)) :
     ∀ᵐ ω ∂P, ∀ t, A t ω = A' t ω :=
   ae_forall_eq_of_isCompensator_cadlag (X := obsTime T C)
-    (measurableSet_lt_obsTime_history hT hC) (fun _ _ hB => history_inter_or_subset hT hC hB)
+    (fun _ _ hB => history_inter_or_subset hT hC hB)
     (fun _ _ _ _ hB => history_inter_obsTime_le hT hC hB) hA hA' hApred hA'pred
     hAcont hA'cont hAfv hA'fv hAlim hA'lim
 
@@ -453,7 +465,7 @@ theorem ae_forall_eq_compensator_cadlag [IsProbabilityMeasure P] (hind : IndepFu
     (hA'lim : ∀ᵐ ω ∂P, Tendsto (fun t => A' t ω) atBot (𝓝 0)) :
     ∀ᵐ ω ∂P, ∀ t, A' t ω = compensator T C (hazardMeasure (P.map T)) t ω := by
   have hX := measurableSet_lt_obsTime_history hT hC
-  have hstop := ae_stopped_of_martingale hX
+  have hstop := ae_stopped_of_martingale
     (fun _ _ _ _ hB => history_inter_obsTime_le hT hC hB) hA'
     (ae_of_all _ fun ω t => (continuousWithinAt_countingProcess ω t).sub (hA'cont ω t))
   have hN : ∀ t ω, countingProcess T C t ω =

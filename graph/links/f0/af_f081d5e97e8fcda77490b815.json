@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/dividends-and-share-repurchases/dividend-total-eq-repurchase-total.md"}], "id": "af_f081d5e97e8fcda77490b815", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.PayoutNeutrality.dividendTotal_eq_repurchaseTotal"}}]}

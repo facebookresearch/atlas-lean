@@ -19,15 +19,15 @@ A sound expansion has separate pages for:
 
 ## Depends on
 
-- [Floating-point numbers of a bounded format](../../../ComputerScience/algebraic-and-numerical-algorithms/floating-point-rounding/is-float-in.md)
+- [Floating-point numbers of a bounded format](../../../ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/is-float-in.md)
 
 ## Proof depends on
 
-- [Fundamental theorem of interval arithmetic and the dependency effect](fundamental-theorem-of-interval-arithmetic-and-the-dependenc.md)
+- [Interval evaluation encloses the range](interval-arithmetic/interval-evaluation-encloses-the-range.md)
 
 ## Related topics
 
-- [Round to nearest, ties to even](../../../ComputerScience/algebraic-and-numerical-algorithms/floating-point-rounding/fl.md)
+- [Round to nearest, ties to even](../../../ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/fl.md)
 
 ## Sources
 

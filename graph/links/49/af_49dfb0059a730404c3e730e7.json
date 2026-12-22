@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/metric-spaces/metric-on-the-orbit-space-of-an-isometric-action/eq-of-dist-eq-zero-iff-is-closed-orbit.md"}], "id": "af_49dfb0059a730404c3e730e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulAction.eq_of_dist_eq_zero_iff_isClosed_orbit"}}]}

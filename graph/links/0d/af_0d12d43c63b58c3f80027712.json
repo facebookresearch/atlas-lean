@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-recognizable-language-eq.md"}], "id": "af_0d12d43c63b58c3f80027712", "object": [{"location": {"declaration": "Cslib.Decidability.exists_not_tm2Recognizable_language_eq"}}]}

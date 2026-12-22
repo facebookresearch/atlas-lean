@@ -13,7 +13,7 @@ If even one such ball has zero $\mu$-mass, set **both** derivatives equal to $+\
 
 - [Regular measure](../../../measures/regular-measures/radon-measures/regular.md)
 - [Euclidean space $\mathbb{R}^n$](../../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 
 ## Sources
 

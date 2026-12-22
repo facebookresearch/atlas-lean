@@ -402,11 +402,6 @@ theorem nullProximityMean_le_diam [Finite V] {G : SimpleGraph V} (hconn : G.Conn
         Finset.sum_le_sum fun b _ => closestProximity_le_diam hconn (draws b).1 (draws b).2
       _ = (G.diam : ℝ) * (B : ℝ) := by simp [mul_comm]
 
-theorem nullProximityStd_nonneg (G : SimpleGraph V) {B : ℕ}
-    (draws : Fin B → Finset V × Finset V) :
-    0 ≤ nullProximityStd G draws :=
-  Real.sqrt_nonneg _
-
 theorem nullProximityMean_swap (G : SimpleGraph V) {B : ℕ}
     (draws : Fin B → Finset V × Finset V) :
     nullProximityMean G (fun b => ((draws b).2, (draws b).1)) = nullProximityMean G draws := by
@@ -485,7 +480,7 @@ theorem isSome_proximityZScore_iff (G : SimpleGraph V) (C T : Finset V) {B : ℕ
 theorem proximityZScore_eq_none_iff (G : SimpleGraph V) (C T : Finset V) {B : ℕ}
     (draws : Fin B → Finset V × Finset V) :
     proximityZScore G C T draws = none ↔ nullProximityStd G draws = 0 := by
-  have hnn : 0 ≤ nullProximityStd G draws := nullProximityStd_nonneg G draws
+  have hnn : 0 ≤ nullProximityStd G draws := Real.sqrt_nonneg _
   dsimp only [proximityZScore]
   split_ifs with h
   · simp [h.ne']

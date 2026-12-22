@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/immigration-death-law-nonneg.md"}], "id": "af_62bcc45853a4bb00648b45fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.immigrationDeathLaw_nonneg"}}]}

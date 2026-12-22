@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/kannan-lov-sz-simonovits-conjecture/poincare-cheeger-upper-bound.md"}], "id": "af_565d9dd126dc6b63e8b8cf30", "object": [{"location": {"declaration": "MathlibExt.Probability.KLS.poincare_cheeger_upper_bound"}}]}

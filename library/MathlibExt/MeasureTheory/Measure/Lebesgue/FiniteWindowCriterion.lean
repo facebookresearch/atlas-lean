@@ -33,7 +33,7 @@ the completion of $\mu$ if and only if $\mu^*(A)+\mu^*(D\setminus A)=\mu(D)$, wh
 denotes the outer measure associated to $\mu$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6,
-Exercise 4.16, p. 41.
+Exercise 4.16, p. 41 (not read; unverified).
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem nullMeasurableSet_iff_measure_add_sdiff {D A : Set X} (hD : MeasurableSet D)
     (hf : μ D ≠ ∞) (hAD : A ⊆ D) :

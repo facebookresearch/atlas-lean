@@ -22,7 +22,7 @@ where $R[[t]]$ is the ring of formal power series and $R((t)) = R[[t]][t^{-1}]$.
 
 - [Moduli stack Bun_G of principal G-bundles and Weil's adelic uniformization](moduli-stack-bun-g-and-adelic-uniformization.md), for $G$-torsors and formal-disc uniformization
 - [Meromorphic Group Factorization unique](../../../AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/meromorphic-modifications-of-g-torsors/meromorphic-group-factorization-unique.md), for meromorphic modifications of $G$-torsors on punctured discs
-- [Bounded Perfect Projective Representation](../../../AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/witt-lattice-grassmannian/bounded-perfect-projective-representatio.md), for the mixed-characteristic Witt-vector affine Grassmannian parallel
+- [Bounded Perfect Projective Representation](../../../AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/witt-vector-affine-grassmannians/witt-lattice-grassmannian/bounded-perfect-projective-representatio.md), for the mixed-characteristic Witt-vector affine Grassmannian parallel
 
 ## Proof depends on
 

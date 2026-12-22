@@ -2,7 +2,9 @@
 
 For a nonzero real multiaffine polynomial, a sign test on real space detects whether the polynomial has a zero when every coordinate is in the open upper half-plane. In two variables the test uses just one determinant formed from the four coefficients.
 
-- [Rayleigh differences after separating one variable](separating-one-variable.md)
+- [Rayleigh difference of a polynomial](rayleigh-difference.md)
+- [Constant and linear parts of a multiaffine polynomial in one variable](constant-and-linear-parts-in-one-variable.md)
+- [Rayleigh differences after separating one variable](rayleigh-difference-in-the-remaining-variables.md)
 - [The Rayleigh difference criterion for real stability](all-real-points.md)
 - [A determinant test for real stability in two variables](two-variable-determinant.md)
 

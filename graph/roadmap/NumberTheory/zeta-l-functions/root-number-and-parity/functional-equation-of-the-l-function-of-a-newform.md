@@ -3,7 +3,7 @@
 Let $N \ge 1$ and let $f$ be a cusp form of weight $2$ on $\Gamma_0(N)$ that is an eigenform of the
 [Fricke involution](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md),
 $f \mid_2 W_N = \varepsilon f$ for some $\varepsilon \in \mathbb{C}$, and let $\Lambda(f, s) = N^{s/2} \int_0^\infty f(it) t^{s-1} \, dt$ as in the
-[Mellin transform page](../../modular-forms-q-series/modular-forms/l-functions-of-modular-forms/mellin-transform-of-a-weight-two-cusp-form.md). Then the integral converges absolutely for every
+[Mellin transform page](../../modular-forms-q-series/modular-forms/petersson-inner-product-and-l-functions/l-functions-of-modular-forms/mellin-transform-of-a-weight-two-cusp-form.md). Then the integral converges absolutely for every
 $s \in \mathbb{C}$ and defines an entire function, which agrees with $(2\pi)^{-s}\Gamma(s)N^{s/2}L(f, s)$ where the
 Dirichlet series converges absolutely, and
 
