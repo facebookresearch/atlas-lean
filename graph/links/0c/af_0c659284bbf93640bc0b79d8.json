@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/eq-projector-of-range-of-mul.md"}], "id": "af_0c659284bbf93640bc0b79d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.SpectralProjectors.eq_projector_of_range_of_mul"}}]}

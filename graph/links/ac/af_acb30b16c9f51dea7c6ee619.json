@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/subject-reduction-for-endpoint-typing/part-06/lift-zero-injective.md"}], "id": "af_acb30b16c9f51dea7c6ee619", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.lift_zero_injective"}}]}

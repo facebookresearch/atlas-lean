@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/random-walks-on-finite-groups/oriented.md"}], "id": "af_9280745082f1df966a107a9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.RandomTranspositionEstimates.oriented"}}]}

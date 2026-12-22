@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/dual-objective-eq.md"}], "id": "af_a16dfa114a16fff51ae0cba6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.dualObjective_eq"}}]}

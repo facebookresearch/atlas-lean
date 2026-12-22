@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/the-derived-adjunction-of-the-original-separate/left-comparison-is-iso.md"}], "id": "af_f352ad743c25f228ffb68878", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ChosenReplacementDerivedAdjunction.leftComparison_isIso"}}]}

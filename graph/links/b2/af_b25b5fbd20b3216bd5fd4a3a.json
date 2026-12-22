@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/etale-monoid-coherence/composition-unit.md"}], "id": "af_b25b5fbd20b3216bd5fd4a3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EtaleMonoidCoherence.composition_unit"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/supercongruences-of-binomial-sums/oeis-a001818/conjecture1-holds.md"}], "id": "af_5341c5c3053545955e8582d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA001818Wanted.conjecture1_holds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-discriminant-of-a-lattice-is-nonzero/discriminant-of-tau-eq-eta.md"}], "id": "af_bc344d7d8a413d45ba35a48b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.discriminant_ofTau_eq_eta"}}]}

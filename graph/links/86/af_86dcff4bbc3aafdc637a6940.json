@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-the-precomputation-composed-with-the/emb-c.md"}], "id": "af_86dcff4bbc3aafdc637a6940", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Precompute.embC"}}]}

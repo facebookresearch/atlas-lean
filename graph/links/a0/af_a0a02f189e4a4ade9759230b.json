@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/accessible-adjunction/component-iso-hom-counit.md"}], "id": "af_a0a02f189e4a4ade9759230b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.AccessibleAdjunction.componentIso_hom_counit"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/rings-and-algebras/scalar-restriction-of-commutative-algebras/restrict-scalars.md"}], "id": "af_a66be5dc6dea1d32345f7b1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.restrictScalars"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-nonneg.md"}], "id": "af_febf8e83c58f1193c92349fb", "object": [{"location": {"declaration": "ProbabilityTheory.IsRateMatrix.ctmcTransition_nonneg"}}]}

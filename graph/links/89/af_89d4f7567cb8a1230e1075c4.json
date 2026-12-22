@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/tok-ks.md"}], "id": "af_89d4f7567cb8a1230e1075c4", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.TokThen.tokKs"}}]}

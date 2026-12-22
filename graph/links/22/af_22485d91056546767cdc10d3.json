@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/local-distributed-algorithms/piecewise-legal-closed.md"}], "id": "af_22485d91056546767cdc10d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.TokenRing.piecewiseLegal_closed"}}]}

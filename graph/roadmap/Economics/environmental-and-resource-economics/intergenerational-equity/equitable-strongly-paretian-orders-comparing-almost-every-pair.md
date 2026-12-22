@@ -20,7 +20,7 @@ for every $k$; hence $P(\Gamma_\sigma) = 0$. For $X = \{0,1\}^{\mathbb{N}}$ the 
 
 *A partial order on the classes.* A finite permutation $\pi$ that fixes every $n$ outside a finite set $F$ maps $F$ onto itself, so $\sum_{n \in F} y_{\pi(n)} = \sum_{n \in F} y_n$. Consequently, if $x \ge \pi(y)$ and $\sum_{n \in F} x_n = \sum_{n \in F} y_n$, then $x_n = y_{\pi(n)}$ for every $n \in F$. For classes put $[x] \geqq [y]$ when $x \ge \sigma(y)$ for some finite permutation $\sigma$. This does not depend on the representatives, it is reflexive, and it is transitive, because $y \ge \tau(z)$ gives $\sigma(y) \ge \sigma(\tau(z)) = (\tau \circ \sigma)(z)$. It is antisymmetric: if $x \ge \sigma(y)$ and $y \ge \tau(x)$, then $x \ge \sigma(y) \ge (\tau \circ \sigma)(x)$, so by the sum argument $x$ and $(\tau \circ \sigma)(x)$ agree on $F$, and they agree off $F$ by the choice of $F$; hence $x = (\tau \circ \sigma)(x)$, so $x = \sigma(y)$ and $[x] = [y]$. Also, if $x > y$ then $[x] \geqq [y]$ and $[x] \ne [y]$: otherwise $x = \pi(y)$ for some $\pi$; then $\sum_{n \in F} x_n = \sum_{n \in F} y_n$, so $x \ge y$ forces $x_n = y_n$ on $F$, while off $F$ $x_n = y_{\pi(n)} = y_n$, so $x = y$.
 
-*Linear extension.* The partial orders on the set of classes that contain $\geqq$, ordered by inclusion, form a nonempty family in which the union of a chain is again such a partial order, so by [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md) there is a maximal one, $\le^\ast$. It is linear: if classes $a, b$ were incomparable, adding the pairs $(p, q)$ with $p \le^\ast a$ and $b \le^\ast q$ would give a larger partial order containing $(a, b)$, since each failure of transitivity or antisymmetry it could create would give $b \le^\ast a$; this contradicts maximality.
+*Linear extension.* The partial orders on the set of classes that contain $\geqq$, ordered by inclusion, form a nonempty family in which the union of a chain is again such a partial order, so by [Zorn's lemma](../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md) there is a maximal one, $\le^\ast$. It is linear: if classes $a, b$ were incomparable, adding the pairs $(p, q)$ with $p \le^\ast a$ and $b \le^\ast q$ would give a larger partial order containing $(a, b)$, since each failure of transitivity or antisymmetry it could create would give $b \le^\ast a$; this contradicts maximality.
 
 *The relation.* Define $x \succeq y$ when $[y] \le^\ast [x]$. It is complete and transitive, and since $\le^\ast$ is antisymmetric, $x \sim y$ exactly when $x \equiv y$. In particular $x \sim \sigma(x)$, so by transitivity $y \succ x$ holds exactly when $\tau(y) \succ \sigma(x)$: $\succeq$ displays intergenerational equity. If $x > y$, then $[y] \le^\ast [x]$ with $[x] \ne [y]$, so $x \succ y$: $\succeq$ respects the strong Pareto ordering. Its indifference set is the graph of $\equiv$.
 
@@ -33,7 +33,7 @@ The strict relation $\succ$ is irreflexive and equitable, and its set of pairs t
 ## Proof depends on
 
 - [Borel σ-algebra of a countable product of second-countable spaces](../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/borel-sets-of-countable-products/pi-borel-space.md)
-- [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md)
+- [Zorn's lemma](../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md)
 
 ## Sources
 

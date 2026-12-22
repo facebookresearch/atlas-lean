@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/sqrt-card-le-of-tight.md"}], "id": "af_f3abd9a87f07be6daf0164aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GameTheory.SingleMinded.sqrt_card_le_of_tight"}}]}

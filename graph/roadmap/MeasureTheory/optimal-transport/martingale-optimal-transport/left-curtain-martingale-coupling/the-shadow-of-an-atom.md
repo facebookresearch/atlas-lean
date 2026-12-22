@@ -11,7 +11,7 @@ In the notation of the [shadow](the-shadow-of-a-measure.md), let $\delta = \alph
 - [Splitting off an atom in the convex order](../../../../Probability/correlation-inequalities/convex-order-and-martingale-couplings/splitting-off-an-atom-in-the-convex-order.md)
 - [Elementary relations in the convex order](../../../../Probability/correlation-inequalities/convex-order-and-martingale-couplings/elementary-relations-in-the-convex-order.md)
 - [The extended convex order through a dominated measure](../../../../Probability/correlation-inequalities/convex-order-and-martingale-couplings/extended-convex-order-through-a-dominated-measure.md)
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 - [The shadow of a measure](the-shadow-of-a-measure.md)
 
 ## Proof

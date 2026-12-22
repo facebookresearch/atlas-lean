@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-reaction-networks/occupation-measures-of-transcriptional-processes/mixture-pmf.md"}], "id": "af_dfdfd79dff109bf0f8ca2036", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TransientBirthDeathOccupationWanted.mixturePMF"}}]}

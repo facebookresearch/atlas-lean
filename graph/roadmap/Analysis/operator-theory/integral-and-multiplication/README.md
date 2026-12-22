@@ -2,6 +2,7 @@
 
 Volterra and kernel integral operators, Cesàro and Hilbert operators, multiplication operators on C(X) and L², diagonal operators, Schur tests, L^p bounds for integral operators.
 
+- [Spectral supports from the Borel transform](spectral-supports-from-the-borel-transform/README.md)
 - [Cesàro operator](ces-ro-operator/README.md)
 - [Diagonal operators](diagonal-operators/README.md)
 - [Integral operators with continuous kernels](integral-operators-with-continuous-kernels/README.md)
@@ -15,5 +16,12 @@ Volterra and kernel integral operators, Cesàro and Hilbert operators, multiplic
 - [Volterra operator](volterra-operator/README.md)
 - [An $L^p$ bound for Hilbert's integral operator](e-lp-norm-hilbert-integral-operator-le.md)
 - [Integral operators with an $L^p$ kernel map $L^q$ to $L^p$](integrable-kernel-mul-and-exists-clm-int.md)
-- [Exact domain of a composition of unbounded spectral integrals](composition-domain-for-unbounded-spectral-integrals.md)
+- [Factored Schur bound for an integral operator](factored-schur-bound-for-an-integral-operator.md)
 - [The Laplace transform is bounded on $L^p((0,\infty))$ exactly when $p = 2$](laplace-transform-bounded-on-lp-iff-eq-t.md)
+- [Pushforward coordinates for real multipliers](pushforward-coordinates-for-real-multipliers/README.md)
+- [Spectral recovery of the scalar Green kernel](spectral-recovery-of-the-scalar-green-kernel/README.md)
+- [Coordinate generators and free momentum](coordinate-generators-and-free-momentum/README.md)
+- [Potential domains for the Dirichlet Laplacian](potential-domains-for-the-dirichlet-laplacian/README.md)
+- [Schur Test Operator Matrix](tsum-norm-tsum-apply-sq-le-of-schur-test.md)
+- [The Volterra operator and the image of the unit ball](volterra-operator-unit-ball/README.md)
+- [Exact domain of a composition of unbounded spectral integrals](composition-domain-for-unbounded-spectral-integrals.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/schauder-s-theorem-on-compact-adjoints/is-compact-operator-adjoint-of-finite-ra.md"}], "id": "af_881af90d6f421c94649cb409", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CompactOperatorAdjoint.isCompactOperator_adjoint_of_finiteRank"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/transition-prob-zero-right-lt-one.md"}], "id": "af_11a071273da3ae86eae351f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LinearBirthDeath.transitionProb_zero_right_lt_one"}}]}

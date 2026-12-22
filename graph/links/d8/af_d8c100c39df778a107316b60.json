@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/inner-self-apply-eq-expansion.md"}], "id": "af_d8c100c39df778a107316b60", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CourantFischer.inner_self_apply_eq_expansion"}}]}

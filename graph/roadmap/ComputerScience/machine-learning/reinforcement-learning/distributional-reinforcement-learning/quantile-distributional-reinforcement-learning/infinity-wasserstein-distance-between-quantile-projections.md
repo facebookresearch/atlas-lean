@@ -6,7 +6,7 @@ $$d_\infty(\Pi_{W_1} \nu_1, \Pi_{W_1} \nu_2) = \max_{i = 1, \dots, N} \Bigl\lver
 
 ## Remarks
 
-*The source.* Dabney, Rowland, Bellemare and Munos state: "Lemma 4. For any two probability distributions $\nu_1, \nu_2$ over the real numbers, and the Wasserstein projection operator $\Pi_{W_1}$ that projects distributions onto support of size $n$, we have that $d_\infty(\Pi_{W_1} \nu_1, \Pi_{W_1} \nu_2) = \max_{i = 1, \dots, n} \bigl|F_{\nu_1}^{-1}\bigl(\frac{2i - 1}{2n}\bigr) - F_{\nu_2}^{-1}\bigl(\frac{2i - 1}{2n}\bigr)\bigr|$." (supporting results of the appendix, p. 2901).
+*The source.* Dabney, Rowland, Bellemare and Munos, Lemma 4 (supporting results of the appendix, p. 2901).
 
 ## Depends on
 
