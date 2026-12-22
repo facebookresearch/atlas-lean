@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/coherence/coefficient-int-map.md"}], "id": "af_f698b4ca8522300b57edd78e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.coefficientIntMap"}}]}

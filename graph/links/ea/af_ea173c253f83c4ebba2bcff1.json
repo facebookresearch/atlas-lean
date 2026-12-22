@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/global-stability-of-the-seir-model/endemic-s-lt.md"}], "id": "af_ea173c253f83c4ebba2bcff1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SEIRVital.endemicS_lt"}}]}

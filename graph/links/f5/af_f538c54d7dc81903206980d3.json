@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/signed-integer-regrading-and-homology-coordinate/signed-regrading-cycles-iso-inv-i-cycles.md"}], "id": "af_f538c54d7dc81903206980d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.signedRegradingCyclesIso_inv_iCycles"}}]}

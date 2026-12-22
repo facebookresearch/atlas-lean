@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/quotient/quotient-image-map.md"}], "id": "af_cd7fb613f5fc569b99d4a18e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarPairCat.quotientImageMap"}}]}

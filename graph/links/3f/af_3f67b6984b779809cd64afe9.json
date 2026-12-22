@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/maps-to-domain.md"}], "id": "af_3f67b6984b779809cd64afe9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.TwoThresholdInterventionSIR.IsSolutionWith.mapsTo_domain"}}]}

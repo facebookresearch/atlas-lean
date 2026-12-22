@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/is-stochastic.md"}], "id": "af_cf495406e906232f75ab3fe3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.ContextPairHMM.Param.IsStochastic"}}]}

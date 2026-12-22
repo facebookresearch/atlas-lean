@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/learning-under-the-uniform-distribution/reconstruction.md"}], "id": "af_6f32f9b1a4a5a7ea817a1d74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.ExactBooleanLearningWanted.reconstruction"}}]}

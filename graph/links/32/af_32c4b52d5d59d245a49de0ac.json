@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependency-reasoning/chase-for-functional-and-inclusion-dependencies/infinite-run-of-the-fd-chase.md"}], "id": "af_32c4b52d5d59d245a49de0ac", "object": [{"location": {"declaration": "Cslib.Databases.FDChase.InfiniteRun"}}]}

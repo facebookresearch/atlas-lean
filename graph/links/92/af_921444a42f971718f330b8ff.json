@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/cole-vishkin-deterministic-coin-tossing/cv-color-lt.md"}], "id": "af_921444a42f971718f330b8ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.ColeVishkin.cvColor_lt"}}]}

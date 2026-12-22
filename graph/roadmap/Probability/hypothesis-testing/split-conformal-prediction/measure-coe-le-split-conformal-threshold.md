@@ -10,7 +10,7 @@ The proof follows the source: the test score is covered iff fewer than $k$ of al
 
 - [Exactly $k$ coordinates have rank count below $k$](card-filter-rank-count-lt-of-injective.md): the deterministic count of positions among the $k$ smallest when there are no ties.
 - [Coverage through the strict lower count](coe-le-split-conformal-threshold-iff.md): coverage is the rank condition "fewer than $k$ scores strictly below".
-- [Averaging over an invariant finite group](../permutation-tests/measure-eq-card-div-of-ae-card-filter-sm.md): the exchangeability step, turning an almost-sure count of permutations into a probability.
+- [Averaging over an invariant finite group](../rank-and-permutation-tests/permutation-tests/measure-eq-card-div-of-ae-card-filter-sm.md): the exchangeability step, turning an almost-sure count of permutations into a probability.
 
 ## Background
 

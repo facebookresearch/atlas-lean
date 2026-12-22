@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/the-first-coordinate-of-a-tensor-power/cons-index-equiv.md"}], "id": "af_d4c019ac8b2a7a5467302ac6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorPower.consIndexEquiv"}}]}

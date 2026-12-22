@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjunctions-with-parameters/function-unit/unit-inverse-adjoint.md"}], "id": "af_1ebd8d4a670aa1ea76a7652f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FunctionUnitAdjunction.unitInverse_adjoint"}}]}

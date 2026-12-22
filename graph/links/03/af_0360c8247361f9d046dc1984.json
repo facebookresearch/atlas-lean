@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-linear-temporal-logic/mem-counterexample-iff.md"}], "id": "af_0360c8247361f9d046dc1984", "object": [{"location": {"declaration": "Cslib.LTL.ModelChecking.mem_counterexample_iff"}}]}

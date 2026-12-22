@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binomial-heap/remove-min-tree-spec.md"}], "id": "af_bf4f3692acb4a49becbf1a6b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinomialForest.removeMinTree_spec"}}]}

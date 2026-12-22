@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/present-value-of-dated-cash-flows/discount-factor.md"}], "id": "af_d1c43348a04a2580617a1019", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.discountFactor"}}]}

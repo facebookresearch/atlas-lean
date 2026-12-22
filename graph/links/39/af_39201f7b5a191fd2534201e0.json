@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/condition-numbers-of-sign-matrices/minimum-condition-number-attained.md"}], "id": "af_39201f7b5a191fd2534201e0", "object": [{"location": {"declaration": "Matrix.SignConditionNumber.minimumConditionNumber_attained"}}]}

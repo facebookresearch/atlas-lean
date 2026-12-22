@@ -23,3 +23,6 @@ Two-dimensional parabolic–elliptic Patlak–Keller–Segel chemotaxis: mass co
 - [Two-dimensional Keller–Segel virial identity](keller-segel-two-dimensional-virial-identity.md)
 - [Supercritical finite-time blow-up above the 8pi mass threshold](keller-segel-supercritical-finite-time-blow-up.md)
 - [Subcritical global existence below 8pi via logarithmic HLS](keller-segel-subcritical-global-existence-via-log-hls.md)
+- [Subcritical signed-entropy bound assuming log-HLS](subcritical-signed-entropy-upper-bound.md)
+- [Absolute entropy from signed entropy and the second moment](absolute-entropy-from-second-moment.md)
+- [An entropy bound controls high-density tails uniformly in time](entropy-controls-density-tails.md)

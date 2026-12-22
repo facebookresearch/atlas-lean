@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/wave-pinning-and-local-perturbation-analysis/bulk-surface-turing-model-of-cdc42-polarisation/space.md"}], "id": "af_e021cde8a5965272564032b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.Cdc42BulkSurface.Space"}}]}

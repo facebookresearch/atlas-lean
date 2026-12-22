@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/aho-corasick-semantic-specification-of-the-state/state-spec-is-suffix.md"}], "id": "af_96fb9e9ae2ffef36af73b428", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.AhoCorasick.stateSpec_isSuffix"}}]}

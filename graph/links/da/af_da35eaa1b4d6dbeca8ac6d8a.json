@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/recursive-least-squares/rls-energy-add-half-sum-le-log.md"}], "id": "af_da35eaa1b4d6dbeca8ac6d8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.RecursiveLeastSquares.rls_energy_add_half_sum_le_log"}}]}

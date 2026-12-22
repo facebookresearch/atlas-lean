@@ -14,8 +14,8 @@ If $\hat q = q_i$ with $h(p,q_i) > r$, then $q_i$'s likelihood is at least that 
 
 ## Depends on
 
-- [Maximum likelihood estimator](../../likelihood-and-maximum-likelihood-estimators/is-maximum-likelihood-estimator.md)
-- [Hellinger distance](../../../convergence-of-measures/hellinger-distance/hellinger-dist.md)
+- [Maximum likelihood estimator](../../likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/is-maximum-likelihood-estimator.md)
+- [Hellinger distance](../../../convergence-of-measures/distances-between-probability-measures/hellinger-distance/hellinger-dist.md)
 
 ## Proof depends on
 

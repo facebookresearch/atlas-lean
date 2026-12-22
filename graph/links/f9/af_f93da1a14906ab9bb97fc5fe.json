@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/beam-modes-simply-supported-mode-and-clamped-fre/mode-family-iterated-deriv-four.md"}], "id": "af_f93da1a14906ab9bb97fc5fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BeamModes.modeFamily_iteratedDeriv_four"}}]}
