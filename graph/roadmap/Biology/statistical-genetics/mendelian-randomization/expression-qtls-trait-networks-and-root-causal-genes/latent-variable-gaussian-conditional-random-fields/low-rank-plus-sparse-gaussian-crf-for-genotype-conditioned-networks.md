@@ -35,7 +35,7 @@ In the scaling regime where $S^*$ has degree of order $\log(p+m)^b$ and the numb
 
 ## Depends on
 
-- [Gaussian conditioning (Schur complement)](../../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
+- [Gaussian conditioning (Schur complement)](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
 
 ## Expansion
 

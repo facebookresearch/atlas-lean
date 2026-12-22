@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/kantorovich-bhatia-davis-and-popoviciu-inequalit/apply-eigenvector-basis-real.md"}], "id": "af_dfaed47f64dc757150b46881", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.KantorovichInequality.apply_eigenvectorBasis_real"}}]}

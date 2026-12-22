@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/saturating-argmin-eq-min-max.md"}], "id": "af_535b10ad4a760c88d4915d0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.saturatingArgmin_eq_min_max"}}]}

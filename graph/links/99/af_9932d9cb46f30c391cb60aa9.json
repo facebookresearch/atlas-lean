@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/piece-count-bounds-for-univariate-relu-networks/pieces-le-affine.md"}], "id": "af_9932d9cb46f30c391cb60aa9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.DepthSeparationPieces.piecesLE_affine"}}]}

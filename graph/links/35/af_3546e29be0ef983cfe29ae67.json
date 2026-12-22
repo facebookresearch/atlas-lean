@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/a-linear-time-machine-for-total-binary-payload-n/is-poly-time-normalize-nat.md"}], "id": "af_3546e29be0ef983cfe29ae67", "object": [{"location": {"declaration": "Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat"}}]}

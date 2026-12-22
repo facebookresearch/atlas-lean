@@ -14,7 +14,7 @@ Here $\sec x=1/\cos x$. The final term alone is a particular solution.
 
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): primes denote differentiation on the interval.
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md): linear combinations of the forcing derivatives use real constant coefficients.
-- [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof sketch
 

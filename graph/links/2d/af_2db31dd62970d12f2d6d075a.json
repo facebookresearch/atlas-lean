@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bifunctor-braiding/map-bifunctor-flip-braiding-iso.md"}], "id": "af_2db31dd62970d12f2d6d075a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.mapBifunctorFlipBraidingIso"}}]}

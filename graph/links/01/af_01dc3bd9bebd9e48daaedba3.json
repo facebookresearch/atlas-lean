@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/phase-field-models-of-tumor-growth/entropy-production.md"}], "id": "af_01dc3bd9bebd9e48daaedba3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.WeakEntropyTumorWanted.entropyProduction"}}]}

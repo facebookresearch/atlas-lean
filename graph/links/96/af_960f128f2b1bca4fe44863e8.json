@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/has-subsupports-hier-eq-structure.md"}], "id": "af_960f128f2b1bca4fe44863e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.hasSubsupports_hierEqStructure"}}]}

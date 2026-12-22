@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/explore-then-commit-allocation/etc-arm.md"}], "id": "af_d12d8dae55bc07c5b5fc613e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.ETC.etcArm"}}]}

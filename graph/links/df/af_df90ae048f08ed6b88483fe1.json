@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/king-separation-secorner/cat-ksd-cross-arc-thick.md"}], "id": "af_df90ae048f08ed6b88483fe1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.cat_ksd_crossArcThick"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/latent-factor-markov-networks-for-gene-networks/edge-set-symm.md"}], "id": "af_c62c378c141f99df80126612", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.LatentFactorPoissonNetwork.edgeSet_symm"}}]}

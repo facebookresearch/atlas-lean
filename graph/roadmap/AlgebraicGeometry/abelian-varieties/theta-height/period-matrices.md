@@ -1,7 +1,7 @@
 # Period matrices of principally polarized complex abelian varieties
 
 Let $B$ be an [abelian variety](../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g \ge 1$ over $\mathbb{C}$ with
-a principal [polarization](../polarization.md) $\lambda$. Let $\mathfrak{S}_g$ be the Siegel upper
+a principal [polarization](../rigidity-line-bundles-and-duality/polarization.md) $\lambda$. Let $\mathfrak{S}_g$ be the Siegel upper
 half space, the set of symmetric $g \times g$ complex matrices $\tau$ whose imaginary part
 $\operatorname{Im} \tau$ is positive definite, on which the group $\operatorname{Sp}_{2g}(\mathbb{Z})$
 of integral $2g \times 2g$ matrices $\gamma$ with ${}^t\gamma J \gamma = J$, $J = \begin{pmatrix} 0
@@ -64,7 +64,7 @@ This node is still to be broken down. A good expansion states and links:
 - [Riemann Theta](../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md),
   for the Riemann theta function and the divisor $\Theta_\tau$
 - [Abelian scheme](../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over $\mathbb{C}$
-- [Polarization](../polarization.md), for principal polarizations
+- [Polarization](../rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
 
 ## Sources
 

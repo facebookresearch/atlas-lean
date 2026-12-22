@@ -9,3 +9,4 @@
 - [Almost-sure winning for limit-average objectives in POMDPs is undecidable](almost-sure-limit-average-pomdps-undecidable.md)
 - [Approximating the optimal cost of almost-sure reachability in POMDPs is undecidable](approximating-almost-sure-reachability-cost.md)
 - [The optimal observability problem for POMDPs is undecidable](optimal-observability-problem-undecidable.md)
+- [Strict threshold emptiness for probabilistic finite automata](pfa-strict-threshold-emptiness.md)

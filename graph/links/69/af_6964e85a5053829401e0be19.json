@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/laplace-transform/volterra-equation-with-a-convolution-kernel.md"}], "id": "af_6964e85a5053829401e0be19", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"atlas": "MathlibExt.Probability.Renewal.IsRenewalSolution", "relation": "variant"}]}}}

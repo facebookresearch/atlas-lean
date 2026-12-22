@@ -10,7 +10,7 @@ The second sum is indexed by arrows, not pairs of adjacent vertices.
 
 ## Depends on
 
-- [Finite Quiver](../../../AlgebraicGeometry/not-yet-classified/quiver-git/finite-quiver.md)
+- [Finite Quiver](../../../AlgebraicGeometry/group-schemes/torsors-and-quotients/quiver-git/finite-quiver.md)
 - [The Euler form of a quiver](euler-form.md)
 
 ## Sources

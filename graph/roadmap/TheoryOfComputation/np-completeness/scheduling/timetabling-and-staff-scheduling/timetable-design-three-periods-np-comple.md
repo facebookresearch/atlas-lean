@@ -16,7 +16,7 @@ The proof has two independent parts: [TIMETABLE DESIGN belongs to NP with `|H| =
 - [TIMETABLE DESIGN belongs to NP with `|H| = 3`, `A(t) = H` for every task, and `R(c, t) ∈ {0, 1}`](timetable-design-three-periods-mem-np.md)
 - [SAT reduces to TIMETABLE DESIGN with `|H| = 3`, `A(t) = H` for every task, and `R(c, t) ∈ {0, 1}`](sat-dec-poly-many-one-red-timetable-desi.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/mellin-convergent-gaussian-laplace.md"}], "id": "af_0afdbd1928c6f2c77f5d5463", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "mellinConvergent_gaussian_laplace"}}]}
