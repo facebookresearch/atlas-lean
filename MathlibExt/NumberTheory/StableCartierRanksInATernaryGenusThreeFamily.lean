@@ -9,9 +9,9 @@ module
 
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.FieldTheory.Finite.Basic
-public import Mathlib.LinearAlgebra.Matrix.Notation
-public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.Tactic
 
 /-!
@@ -61,7 +61,7 @@ private lemma mulNorm {K : Type*} [Field K] (D : K[X]) (x : K) (hD : D.Monic)
 
 private lemma special {K : Type*} [Field K] [CharP K 3] [IsAlgClosed K] (a b : K) :
     resultant (h a b) (d a b) 7 6 = b * (b ^ 5 - 1) * (a ^ 2 * b ^ 3 - 1) ^ 4 := by
-  let D := d a b; obtain ⟨hm, hn, dm, dn⟩ := monics a b
+  let D := d a b; obtain ⟨_, _, dm, dn⟩ := monics a b
   have mon : D.Monic := dm; have deg : D.natDegree = 6 := dn
   have spl : D.Splits := IsAlgClosed.splits _
   have card : D.roots.card = 6 := spl.natDegree_eq_card_roots.symm.trans deg
