@@ -10,6 +10,7 @@
 - [Axial separation in elliptic and parabolic cylindrical coordinates](axial-separation-in-elliptic-and-parabolic-cylinders.md)
 - [The first Dirichlet level of multiplicity three on the square](first-triple-dirichlet-level-on-the-square.md)
 - [Opening a nodal crossing inside a square eigenspace](opening-a-nodal-crossing-inside-a-square-eigenspace.md)
+- [Sine factors in a rectangular biharmonic problem](sine-factors-in-a-rectangular-biharmonic-problem.md)
 - [Subcritical Hénon–Lane–Emden nonexistence off the origin](subcritical-henon-lane-emden-nonexistence.md)
 - [Regularity of domain boundaries](regularity-of-domain-boundaries/README.md)
 - [Inverse conductivity problem](inverse-conductivity-problem/README.md)
