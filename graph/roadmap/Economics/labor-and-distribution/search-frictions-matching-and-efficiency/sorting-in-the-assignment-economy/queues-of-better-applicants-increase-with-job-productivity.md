@@ -9,7 +9,8 @@ In the [assignment economy with coordination frictions](../assignment-with-coord
 
 ## Proof depends on
 
-- [The complementary slackness conditions characterize the social optimum, which is unique](../assignment-with-coordination-frictions/complementary-slackness-characterizes-the-unique-social-optimum.md): the optimum is unique and satisfies the conditions, which a variational argument compares across firm types; see Expansion.
+- [The complementary slackness conditions characterize the social optimum, which is unique](../assignment-with-coordination-frictions/complementary-slackness-characterizes-the-unique-social-optimum.md): the optimum is unique.
+- [The social optimum has shadow values](../decentralizing-the-assignment-optimum/the-social-optimum-has-shadow-values.md): the optimum satisfies the complementary slackness conditions, which a variational argument compares across firm types; see Expansion.
 
 ## Expansion
 

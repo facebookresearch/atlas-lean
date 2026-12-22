@@ -6,7 +6,7 @@ satisfies $\Sigma$. If $(S, \bar u) \to (S', \bar v)$, then $(\mathrm{Chase}(S, 
 ## Depends on
 
 - [The chase for inclusion dependencies](the-chase-for-inclusion-dependencies.md)
-- [Containment, equivalence and homomorphisms of conjunctive queries](../../conjunctive-queries/cores-and-minimization/containment-equivalence-and-homomorphisms-of-conjunctive-queries.md)
+- [Containment, equivalence and homomorphisms of conjunctive queries](../../conjunctive-queries-and-join-processing/conjunctive-queries/cores-and-minimization/containment-equivalence-and-homomorphisms-of-conjunctive-queries.md)
 
 ## Proof depends on
 

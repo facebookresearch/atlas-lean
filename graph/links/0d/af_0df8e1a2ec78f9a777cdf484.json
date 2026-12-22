@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/ask-price-le-ask-price-bid.md"}], "id": "af_0df8e1a2ec78f9a777cdf484", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.AscendingAuction.askPrice_le_askPrice_bid"}}]}

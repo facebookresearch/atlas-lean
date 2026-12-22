@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/acyclic-sets-in-planar-oriented-graphs/is-acyclic-induced.md"}], "id": "af_29773b85971057fc10c6f45b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.PlanarOrientedAcyclicThreeFifthsWanted.IsAcyclicInduced"}}]}

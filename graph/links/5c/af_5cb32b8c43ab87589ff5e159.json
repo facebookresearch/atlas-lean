@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/empirical-joint-laws-of-repeated-play/marginal-product-dist.md"}], "id": "af_5cb32b8c43ab87589ff5e159", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalJointLaw.marginal_productDist"}}]}

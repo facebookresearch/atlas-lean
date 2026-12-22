@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/ensemble-averaged-momentum-the-exact-mean-moment/mean-momentum.md"}], "id": "af_cab28ede18361084f26401e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.EnsembleMomentum.mean_momentum"}}]}

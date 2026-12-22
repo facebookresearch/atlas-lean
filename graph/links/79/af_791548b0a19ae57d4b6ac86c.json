@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/convergence-tests/geometric-triangular-series/absolute-sums-diverge.md"}], "id": "af_791548b0a19ae57d4b6ac86c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.GeometricTriangularSeries.absolute_sums_diverge"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/accelerated-zeckendorf-game/is-accel-zeck-game-iff.md"}], "id": "af_4654e8e555dbfd3e8316c1b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isAccelZeckGame_iff"}}]}

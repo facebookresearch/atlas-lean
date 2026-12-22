@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/testing-hardy-weinberg-equilibrium/allele-freq-hat.md"}], "id": "af_e18bb031b95e6be28931e84b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.PearsonLimit.alleleFreqHat"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/modal-logics-of-model-change/mlsr-semantics.md"}], "id": "af_1315a9ae9e59cb18d1f57dfa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.StepwiseRemovalWanted.MlsrSemantics"}}]}

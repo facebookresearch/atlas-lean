@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/has-at-most-orbits-fin-option.md"}], "id": "af_69e01fbc1e5c1759fc4e701d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.hasAtMostOrbits_fin_option"}}]}

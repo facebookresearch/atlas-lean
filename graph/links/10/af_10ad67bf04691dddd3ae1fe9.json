@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/hom-power-accessibility/free-hom-equiv.md"}], "id": "af_10ad67bf04691dddd3ae1fe9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.HomPowerAccessibility.free_homEquiv"}}]}

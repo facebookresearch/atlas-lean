@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/finite-ramification-conductors/lower-group.md"}], "id": "af_47b7f761ce359d82bc056c67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.FiniteRamificationConductors.lowerGroup"}}]}

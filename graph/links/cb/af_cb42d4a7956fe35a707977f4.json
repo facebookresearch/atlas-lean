@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/lifting-properties-and-factorization-systems/homotopy-extension/coprod-inl-mem.md"}], "id": "af_cb42d4a7956fe35a707977f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IntervalHomotopyExtension.coprod_inl_mem"}}]}

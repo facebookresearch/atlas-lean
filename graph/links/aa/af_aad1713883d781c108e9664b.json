@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/le-fixation-prob-comp-of-comparison.md"}], "id": "af_aad1713883d781c108e9664b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BirthDeathChain.le_fixationProb_comp_of_comparison"}}]}

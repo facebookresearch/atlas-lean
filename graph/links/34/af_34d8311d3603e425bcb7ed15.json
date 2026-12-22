@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/geometric-distribution/neg-binomial-trials-pmf-of-lt.md"}], "id": "af_34d8311d3603e425bcb7ed15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.negBinomialTrialsPMF_of_lt"}}]}

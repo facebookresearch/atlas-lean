@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/janson-s-inequalities/random-subset-law.md"}], "id": "af_758338a7380faf3df5ca0dd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Combinatorics.RandomSubset.randomSubsetLaw"}}]}

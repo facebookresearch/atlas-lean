@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-of-equilibria/is-locally-attracting-on-reflect-iff.md"}], "id": "af_33a648f9d8d6f3c834025322", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.FixedPointStability.isLocallyAttractingOn_reflect_iff"}}]}

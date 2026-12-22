@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/binary-fan-descent/of-colimit-presentation-hom-comp.md"}], "id": "af_8fbe9401bc7d56290be64da7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.BinaryFan.ofColimitPresentationHom_comp"}}]}

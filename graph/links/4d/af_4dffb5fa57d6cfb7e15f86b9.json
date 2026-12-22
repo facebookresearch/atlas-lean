@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mem-of-simplex-obj-iff.md"}], "id": "af_4dffb5fa57d6cfb7e15f86b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.prodStdSimplex.mem_ofSimplex_obj_iff"}}]}

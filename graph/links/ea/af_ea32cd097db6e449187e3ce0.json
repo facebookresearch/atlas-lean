@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-01/steiner-ratio/steiner-length-le-mst-length.md"}], "id": "af_ea32cd097db6e449187e3ce0", "object": [{"location": {"declaration": "MathlibExt.Geometry.SteinerRatio.steinerLength_le_mstLength"}}]}

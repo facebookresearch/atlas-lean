@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/closed/is-mod-hom-ihom-hom-equiv-iff.md"}], "id": "af_c07d28e43206c0448f8937cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.isModHom_ihomHomEquiv_iff"}}]}

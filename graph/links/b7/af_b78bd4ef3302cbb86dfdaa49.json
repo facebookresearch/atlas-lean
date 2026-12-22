@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/quickselect/partition3-count-le.md"}], "id": "af_b78bd4ef3302cbb86dfdaa49", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.partition3_count_le"}}]}
