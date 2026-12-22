@@ -12,6 +12,10 @@ $(2^k - 2)/k$ irreducible polynomials of prime degree $k$ to choose from.
 - [At most deg H / k irreducible factors of degree k](card-filter-dvd-mul-le-nat-degree.md)
 - [The fingerprint error count](card-filter-exists-dvd-mul-le-sum-nat-de.md)
 
+## Polynomial composition
+
+- [Dynamically irreducible quadratic families](dynamically-irreducible-quadratic-families/README.md)
+
 ## Related topics
 
 - [Rabin–Karp algorithm](../../../../ComputerScience/string-algorithms/rabin-karp-algorithm/README.md): string matching with fingerprints modulo an integer, here in
