@@ -24,16 +24,16 @@ More precisely, among $C^1$ snapshots $F:\mathbb R\to(0,1)$ with $F'>0$ and limi
 
 ## Depends on
 
-- [The quantile function as a generalized inverse of the cdf](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile-le-iff.md): $Q$ is the spatial position at which the front reaches level $p$. Once $F'>0$, its inverse is the ordinary quantile: the length of $\{p:Q(p)\le x\}$ is $F(x)$. Thus integration against the gradient law amounts to integrating functions of $Q(p)$ over the unit interval.
-- [Convex order of probability measures on the line](../../../../Probability/correlation-inequalities/convex-order-and-martingale-couplings/convex-order.md): for probability laws with finite first moments, convex order compares expectations of convex functions. Affine tests force equal means, so the two interfaces must be aligned for the stated comparison.
+- [The quantile function as a generalized inverse of the cdf](../../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile-le-iff.md): $Q$ is the spatial position at which the front reaches level $p$. Once $F'>0$, its inverse is the ordinary quantile: the length of $\{p:Q(p)\le x\}$ is $F(x)$. Thus integration against the gradient law amounts to integrating functions of $Q(p)$ over the unit interval.
+- [Convex order of probability measures on the line](../../../../../Probability/correlation-inequalities/convex-order-and-martingale-couplings/convex-order.md): for probability laws with finite first moments, convex order compares expectations of convex functions. Affine tests force equal means, so the two interfaces must be aligned for the stated comparison.
 
 ## Proof depends on
 
-- [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
-- [Standard Gaussian density function](../../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/std-gaussian-pdfreal.md)
-- [Picard–Lindelöf theorem with an explicit existence interval](../../../ordinary-differential-equations/picard-iteration/picard-lindelof-theorem.md)
-- [Arzelà–Ascoli in C([0,1])](../../../../Probability/convergence-of-measures/tightness-in-c-0-1-from-a-modulus-of-continuity/is-compact-closure-of-bounded-equicontin.md)
-- [Convex order, measure order and convergence through potential functions](../../../../Probability/correlation-inequalities/convex-order-and-martingale-couplings/convex-order-through-potential-functions.md)
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
+- [Standard Gaussian density function](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/std-gaussian-pdfreal.md)
+- [Picard–Lindelöf theorem with an explicit existence interval](../../../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-lindelof-theorem.md)
+- [Arzelà–Ascoli in C([0,1])](../../../../../Probability/convergence-of-measures/tightness-in-c-0-1-from-a-modulus-of-continuity/is-compact-closure-of-bounded-equicontin.md)
+- [Convex order, measure order and convergence through potential functions](../../../../../Probability/correlation-inequalities/convex-order-and-martingale-couplings/convex-order-through-potential-functions.md)
 
 ## Expansion
 
