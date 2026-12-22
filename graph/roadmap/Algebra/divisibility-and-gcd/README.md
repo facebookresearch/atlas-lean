@@ -11,6 +11,7 @@
 - [A prime divisor of a product of primes](a-prime-divisor-of-a-product-of-primes/README.md)
 - [Association by a unit](association-by-a-unit/README.md)
 - [Divisibility in a semigroup](divisibility-in-a-semigroup/README.md)
+- [Divisibility in a product of semigroups](divisibility-in-a-product-of-semigroups.md)
 - [Divisibility of iterated power differences](divisibility-of-iterated-power-differences/README.md)
 - [The divisibility preorder on association classes](the-divisibility-preorder-on-association-classes/README.md)
 - [Indecomposable members of a family](indecomposable-members-of-a-family/README.md)
