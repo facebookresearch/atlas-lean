@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/catalan-numbers-lattice-paths/catalan-numbers/catalan-numbers/catalan-dp.md"}], "id": "af_a4287096854de178cd78e0cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.catalanDP"}}]}

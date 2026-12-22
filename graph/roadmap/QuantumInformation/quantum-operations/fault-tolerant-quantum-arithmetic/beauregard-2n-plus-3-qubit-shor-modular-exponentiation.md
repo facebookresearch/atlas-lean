@@ -32,13 +32,13 @@ in $O(n^3)$ exact (or $O(n^2 k_{\max})$ with the approximate QFT) gates. Iterati
 
 - [Draper quantum Fourier-transform phase adder](draper-qft-phase-adder.md)
 - [Griffiths–Niu semiclassical single-qubit iterative quantum Fourier transform](semiclassical-single-qubit-iterative-qft.md)
-- [Reversible modular multiplication by a constant unit](../../../ComputerScience/quantum-algorithms/reversible-modular-multiplication-by-a-constant-unit.md)
+- [Reversible modular multiplication by a constant unit](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/reversible-modular-multiplication-by-a-constant-unit.md)
 
 ## Proof depends on
 
 - [Draper quantum Fourier-transform phase adder](draper-qft-phase-adder.md)
 - [Griffiths–Niu semiclassical single-qubit iterative quantum Fourier transform](semiclassical-single-qubit-iterative-qft.md)
-- [Reversible modular multiplication by a constant unit](../../../ComputerScience/quantum-algorithms/reversible-modular-multiplication-by-a-constant-unit.md)
+- [Reversible modular multiplication by a constant unit](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/reversible-modular-multiplication-by-a-constant-unit.md)
 
 ## Sources
 

@@ -24,13 +24,10 @@ of coefficients satisfying the displayed identities.
 ## Proof depends on
 
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
-- [Cayley–Hamilton theorem for endomorphisms of finite free modules](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md)
+- [Cayley–Hamilton theorem for endomorphisms of finite free modules](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md)
 - [Exists finite Free cover](../../../Algebra/not-yet-classified/projective-resolution/exists-finite-free-cover.md)
-
-## Expansion
-
-The missing step is descent of polynomial evaluation along the surjection sending the standard basis to the chosen generators (Altman–Kleiman, §10.1, immediately before Theorem 10.2).
+- [Descent of polynomial evaluation along a finite free cover](polynomial-evaluation-descent.md)
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), September 1, 2013 version, §10.1 and Theorem 10.2, p. 60.
+- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 2013 edition, §10.1 and Theorem 10.2, p. 60.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/head-eq-head-i.md"}], "id": "af_007e87db7dff357d13b545b5", "object": [{"location": {"declaration": "Cslib.Turing.StackTape.head_eq_headI"}}]}

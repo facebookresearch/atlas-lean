@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/coaugmented-functors-and-replacements/factorization-through-a-natural-unit/factor-unique.md"}], "id": "af_38c1041db1ef63ec24687887", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.PointedEndofunctor.factor_unique"}}]}

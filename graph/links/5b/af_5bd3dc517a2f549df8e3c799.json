@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/derived-stacks/simplicial-algebra-geometry/derived-spec-map.md"}], "id": "af_5bd3dc517a2f549df8e3c799", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SimplicialAlgebraGeometry.derivedSpecMap"}}]}

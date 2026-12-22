@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/conduction-ports/efficiency-adiabatic.md"}], "id": "af_fdeafa36a672e7f0493ab2c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConductionPorts.IsFinSteadyState.efficiency_adiabatic"}}]}

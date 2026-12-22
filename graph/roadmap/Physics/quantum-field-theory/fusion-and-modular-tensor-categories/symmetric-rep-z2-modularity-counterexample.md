@@ -2,7 +2,7 @@
 
 Dropping non-degeneracy of the braiding breaks modularity and the Verlinde formula: the symmetric ribbon fusion category $\mathrm{Rep}(\mathbb{Z}/2)$ has singular $S$-matrix $S = \frac{1}{\sqrt{2}} [[1, 1], [1, 1]]$, for which $S^2 \ne I_2$ and the Verlinde sum contradicts the fusion rules.
 
-Let $\mathcal{B} = \mathrm{Rep}(\mathbb{Z}/2)$ be the category of finite-dimensional complex representations of $\mathbb{Z}/2$ equipped with the standard symmetric swap braiding $c_{V,W}(v \otimes w) = w \otimes v$ and trivial twists $\theta_V = \mathrm{id}_V$. By [Maschke's theorem](../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md) and [Schur's lemma](../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/finrank-intertwining-map-eq-one-or-zero.md), $\mathrm{Rep}(\mathbb{Z}/2)$ is a unitary [ribbon fusion category](ribbon-categories-and-topological-twists.md) of [rank](../../../CategoryTheory/monoidal-categories/fusion-categories/rank-of-a-fusion-category.md) $2$ with simple objects $\{1, \varepsilon\}$ (trivial and sign representations), [fusion rules](fusion-ring-and-fusion-rules.md) $\varepsilon \otimes \varepsilon \cong 1$, [quantum dimensions](quantum-dimension-and-global-dimension.md) $d_1 = d_\varepsilon = 1$, and total quantum dimension $\mathcal{D} = \sqrt{1^2 + 1^2} = \sqrt{2}$.
+Let $\mathcal{B} = \mathrm{Rep}(\mathbb{Z}/2)$ be the category of finite-dimensional complex representations of $\mathbb{Z}/2$ equipped with the standard symmetric swap braiding $c_{V,W}(v \otimes w) = w \otimes v$ and trivial twists $\theta_V = \mathrm{id}_V$. By [Maschke's theorem](../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md) and [Schur's lemma](../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/finrank-intertwining-map-eq-one-or-zero.md), $\mathrm{Rep}(\mathbb{Z}/2)$ is a unitary [ribbon fusion category](ribbon-categories-and-topological-twists.md) of [rank](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/rank-of-a-fusion-category.md) $2$ with simple objects $\{1, \varepsilon\}$ (trivial and sign representations), [fusion rules](fusion-ring-and-fusion-rules.md) $\varepsilon \otimes \varepsilon \cong 1$, [quantum dimensions](quantum-dimension-and-global-dimension.md) $d_1 = d_\varepsilon = 1$, and total quantum dimension $\mathcal{D} = \sqrt{1^2 + 1^2} = \sqrt{2}$.
 
 **Theorem (Failure of modularity and Verlinde under degenerate braiding).**
 
@@ -29,7 +29,7 @@ for every triple $(a, b, c) \in \{1, \varepsilon\}^3$, contradicting $N_{1,1}^\v
 
 ## Depends on
 
-- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/fusion-categories/rank-of-a-fusion-category.md)
+- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/rank-of-a-fusion-category.md)
 - [Maschke's theorem](../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md)
 - [Schur's lemma, dimension form](../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/finrank-intertwining-map-eq-one-or-zero.md)
 - [Fusion ring and fusion rules of a fusion category](fusion-ring-and-fusion-rules.md)
@@ -41,7 +41,7 @@ for every triple $(a, b, c) \in \{1, \varepsilon\}^3$, contradicting $N_{1,1}^\v
 
 ## Proof depends on
 
-- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/fusion-categories/rank-of-a-fusion-category.md)
+- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/rank-of-a-fusion-category.md)
 - [Maschke's theorem](../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md)
 - [Schur's lemma, dimension form](../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/finrank-intertwining-map-eq-one-or-zero.md)
 - [Fusion ring and fusion rules of a fusion category](fusion-ring-and-fusion-rules.md)

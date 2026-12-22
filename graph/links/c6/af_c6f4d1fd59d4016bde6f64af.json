@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-continuous-time-markov-chains/forward-kolmogorov-flows-of-time-dependent-rate/is-forward-flow.md"}], "id": "af_c6f4d1fd59d4016bde6f64af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IsForwardFlow"}}]}

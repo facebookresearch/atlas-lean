@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/waldhausen-categories/cofibration-arrow/cofibration-arrow-forget.md"}], "id": "af_59d5831f85fe2a894df2972e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Waldhausen.cofibrationArrowForget"}}]}

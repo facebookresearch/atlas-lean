@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/const-term.md"}], "id": "af_cdf7b3a51e08ab02599ed066", "object": [{"location": {"declaration": "Cslib.Language.KleeneConverse.constTerm"}}]}

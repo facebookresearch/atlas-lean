@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/low-rank-matrix-recovery/rank-sub-le.md"}], "id": "af_3f26951810dbad45a501a7bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.rank_sub_le"}}]}

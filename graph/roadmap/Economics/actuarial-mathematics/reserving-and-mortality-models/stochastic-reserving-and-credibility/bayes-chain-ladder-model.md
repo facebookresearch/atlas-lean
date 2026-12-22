@@ -10,8 +10,8 @@ The Bayes chain-ladder predictor of the ultimate claim is $C^{\mathrm{Bayes}}_{i
 
 ## Depends on
 
-- [Independence of σ-fields, random variables and events](../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md): assumptions (B1) and (B3).
-- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md): conditional moments in (B2) and the Bayes predictor.
+- [Independence of σ-fields, random variables and events](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md): assumptions (B1) and (B3).
+- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md): conditional moments in (B2) and the Bayes predictor.
 
 ## Proof depends on
 

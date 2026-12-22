@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/exists-fin-perm-agree-on.md"}], "id": "af_9ef65bc716b1ce2e1735ff4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.exists_finPerm_agree_on"}}]}
