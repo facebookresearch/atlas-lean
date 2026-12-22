@@ -12,6 +12,7 @@ No self-adjointness of the blocks is required. The formula checks whether their 
 
 ## Depends on
 
+- [Domain of a countable orthogonal sum of operators](../../../spectral-theory/partial-hilbert-operators/graph-closure-under-orthogonal-decomposition/domain-of-a-countable-orthogonal-sum-of-operators.md)
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): $y\in D(A^*)$ means there is a single $z\in H$ with $\langle Ax,y\rangle=\langle x,z\rangle$ for every $x\in D(A)$; density makes this vector unique.
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): each summand has a countable dense subset, as in the Hilbert-space convention used here.
 
