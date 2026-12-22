@@ -44,10 +44,9 @@ private theorem normalizedStringValue_two_one :
 -- cylinder `[1 / 2, 1 / 2 + 2 ^ (-1))`.
 example : ((irwinMeasure 2 1 0 (by norm_num)).restrict
     (Set.Ico (1 / 2 : ℝ) (1 / 2 + (2 : ℝ) ^ (-(1 : ℤ))))) = 0 := by
-  have hmem : (1 / 2 : ℝ) ∈ Set.Ico (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
   have hj : 1 = ([1] : List (Fin 2)).count ⟨1, by norm_num⟩ := by decide
   exact (irwinMeasure_halfOpen_local_mass 2 1 (by norm_num) (by norm_num) (1 / 2) 1
-    hmem hasBaseDepth_two_half ([1] : List (Fin 2)) rfl normalizedStringValue_two_one 1
+    hasBaseDepth_two_half ([1] : List (Fin 2)) rfl normalizedStringValue_two_one 1
     hj).1 0 (by decide)
 
 -- At depth one, the included endpoint `1 / 2` scales to `0`: with `b = 2`, `d = 1`
@@ -55,7 +54,6 @@ example : ((irwinMeasure 2 1 0 (by norm_num)).restrict
 -- of `{0}`.
 example : (irwinMeasure 2 1 1 (by norm_num) {1 / 2}).toReal =
     1 / 2 * (irwinMeasure 2 1 0 (by norm_num) {0}).toReal := by
-  have hmem : (1 / 2 : ℝ) ∈ Set.Ico (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
   have hj : 1 = ([1] : List (Fin 2)).count ⟨1, by norm_num⟩ := by decide
   have hU : ({1 / 2} : Set ℝ) ⊆
       Set.Ico (1 / 2 : ℝ) (1 / 2 + (2 : ℝ) ^ (-(1 : ℤ))) := by
@@ -67,7 +65,7 @@ example : (irwinMeasure 2 1 1 (by norm_num) {1 / 2}).toReal =
     rw [affineScaleSet, Set.image_singleton]
     norm_num
   have h := (irwinMeasure_halfOpen_local_mass 2 1 (by norm_num) (by norm_num) (1 / 2) 1
-    hmem hasBaseDepth_two_half ([1] : List (Fin 2)) rfl normalizedStringValue_two_one 1
+    hasBaseDepth_two_half ([1] : List (Fin 2)) rfl normalizedStringValue_two_one 1
     hj).2 1 le_rfl {1 / 2} hU
   rw [hV] at h
   rw [h]
@@ -83,7 +81,7 @@ example : (irwinMeasure 2 1 0 (by norm_num)
   have hU : Set.Ico (0 : ℝ) 1 ⊆
       Set.Ico (0 : ℝ) (0 + (2 : ℝ) ^ (-(0 : ℤ))) := by simp
   exact (irwinMeasure_halfOpen_local_mass 2 1 (by norm_num) (by norm_num) (0 : ℝ) 0
-    ⟨le_refl 0, by norm_num⟩ ⟨⟨0, by simp⟩, fun q hq => absurd hq (Nat.not_lt_zero q)⟩
+    ⟨⟨0, by simp⟩, fun q hq => absurd hq (Nat.not_lt_zero q)⟩
     ([] : List (Fin 2)) rfl (by simp [normalizedStringValue, stringValue]) 0 rfl).2 0
     (Nat.zero_le 0) _ hU
 
@@ -101,7 +99,7 @@ example (U : Set ℝ) (hU : U ⊆ Set.Ico 0 (1 / 2 : ℝ)) :
       1 / 2 * (irwinMeasure 2 0 0 (by decide) (affineScaleSet 2 1 0 U)).toReal := by
   have hD : HasBaseDepth 2 0 0 := ⟨⟨0, by simp⟩, fun q h => (Nat.not_lt_zero q h).elim⟩
   have h := irwinMeasure_halfOpen_deeper_local_mass 2 0 (by decide) (by decide) 0 0
-    ⟨le_rfl, zero_lt_one⟩ hD [] rfl (by simp [normalizedStringValue, stringValue]) 0 rfl 1
+    hD [] rfl (by simp [normalizedStringValue, stringValue]) 0 rfl 1
     (by decide) 1 (by decide) (by decide) U (by convert hU using 1; norm_num)
   convert h using 1
   norm_num

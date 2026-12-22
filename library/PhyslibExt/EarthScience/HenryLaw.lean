@@ -17,12 +17,13 @@ import Mathlib.Tactic.Ring
 
 ## i. Overview
 
-Under the declared Henry convention `c = H * p` with `H > 0`,
-doubling the gas partial pressure doubles the dissolved equilibrium
-concentration, zero pressure gives zero concentration, and the `H_cp`
-(concentration/pressure) and `H_pc` (pressure/concentration) conventions
-are reciprocals for nonzero constants. Nonreactive dilute gas, fixed
-temperature/solvent, `p ≥ 0`; the equilibrium law is a hypothesis.
+Under the declared Henry convention `c = H * p`, doubling the gas partial
+pressure doubles the dissolved equilibrium concentration and zero pressure
+gives zero concentration as unrestricted real identities (in the physical
+model `H > 0` and `p ≥ 0` for a nonreactive dilute gas at fixed
+temperature/solvent), while the `H_cp` (concentration/pressure) and `H_pc`
+(pressure/concentration) conventions are reciprocals for nonzero constants;
+the equilibrium law is a hypothesis.
 
 ## ii. Key results
 
@@ -58,17 +59,15 @@ namespace EarthScience
 
 /-! ## A. Doubling and zero pressure -/
 
-/-- Henry's law doubling: for a Henry constant `H > 0` and a nonnegative
-partial pressure `p ≥ 0`, under `c = H * p`, doubling the gas partial
+/-- Henry's law doubling: under `c = H * p`, doubling the gas partial
 pressure doubles the dissolved equilibrium concentration. -/
-theorem henry_doubling {H p c : ℝ} (_hH : 0 < H) (_hp : 0 ≤ p) (h : c = H * p) :
+theorem henry_doubling {H p c : ℝ} (h : c = H * p) :
     H * (2 * p) = 2 * c := by
   rw [h]
   ring
 
-/-- Zero partial pressure gives zero dissolved concentration: for a Henry
-constant `H > 0`, if `c = H * 0` then `c = 0`. -/
-theorem henry_zero_pressure {H c : ℝ} (_hH : 0 < H) (h : c = H * (0 : ℝ)) :
+/-- Zero partial pressure gives zero dissolved concentration: if `c = H * 0` then `c = 0`. -/
+theorem henry_zero_pressure {H c : ℝ} (h : c = H * (0 : ℝ)) :
     c = 0 := by
   rw [h, mul_zero]
 
