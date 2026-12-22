@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/shuffle/app-comp-map-eq-tensor-hom-comp-shuffle.md"}], "id": "af_fe4caa9ba1de47ad51d87f7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.DayFunctor.η_app_comp_map_eq_tensorHom_comp_shuffleCofan_inj"}}]}

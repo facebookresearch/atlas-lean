@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/conduction-ports/diffusion-contribution-nonpos.md"}], "id": "af_82456135e22e3432ddcec6f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConductionPorts.diffusion_contribution_nonpos"}}]}

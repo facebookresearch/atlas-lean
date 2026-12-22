@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/graph-ramsey-numbers/graph-ramsey-three-lower.md"}], "id": "af_d94c5fc140e9751e96561631", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RamseyThreeTWanted.graphRamsey_three_lower"}}]}

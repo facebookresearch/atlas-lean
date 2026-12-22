@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/merge-cost-accounting/lengths-eq-nil.md"}], "id": "af_b365af90d0045899d4597f75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.RunProfile.lengths_eq_nil"}}]}

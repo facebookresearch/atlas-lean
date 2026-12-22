@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/card-shuffling-and-cutoff/col-subgroup.md"}], "id": "af_acbcbffb3823f14408983ab1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SignedSpechtSweep.colSubgroup"}}]}

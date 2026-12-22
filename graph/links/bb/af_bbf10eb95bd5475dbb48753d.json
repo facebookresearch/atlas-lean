@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/longest-increasing-subsequence/patience-step.md"}], "id": "af_bbf10eb95bd5475dbb48753d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.patienceStep"}}]}

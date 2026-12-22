@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/infection-matrix.md"}], "id": "af_fd779854ac36f1e4e9143032", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MultigroupAdaptiveSIS.Params.infectionMatrix"}}]}

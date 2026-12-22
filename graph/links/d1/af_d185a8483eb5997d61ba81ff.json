@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/two-compartment-pump-leak-model/denominator.md"}], "id": "af_d185a8483eb5997d61ba81ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PassiveDonnanEquilibriumWanted.denominator"}}]}

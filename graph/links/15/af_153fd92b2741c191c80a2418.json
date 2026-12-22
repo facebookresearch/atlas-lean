@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/finite-laws-from-real-point-masses/is-probability-measure-weight-law.md"}], "id": "af_153fd92b2741c191c80a2418", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.isProbabilityMeasure_weightLaw"}}]}

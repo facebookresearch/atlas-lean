@@ -39,17 +39,6 @@ open MathlibExt.Combinatorics.SimpleGraph.GraphLimits
 open MathlibExt.Combinatorics.FinitelyForcibleOptimumOWR4212Problem011Wanted (IsGraphon)
 open Filter Topology
 
-/-- **Compactness of the graphon space.** Every sequence of graphons has a subsequence converging
-in the cut distance to a graphon: after identifying graphons at cut distance `0`, the space of
-`[0, 1]`-valued graphons with `δ_□` is compact (Lovász and Szegedy, *Szemerédi's lemma for the
-analyst*, Geom. Funct. Anal. 17 (2007), as quoted in Borgs–Chayes–Lovász–Sós–Vesztergombi,
-*Convergent sequences of dense graphs I* (2008), Proposition 3.6 with `I = [0, 1]`; stated here
-in sequential form). -/
-public theorem_wanted exists_subseq_tendsto_cutDistance (W : ℕ → ℝ → ℝ → ℝ)
-    (hW : ∀ n, IsGraphon (W n)) :
-    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ W' : ℝ → ℝ → ℝ, IsGraphon W' ∧
-      Tendsto (fun n => cutDistance (W (φ n)) W') atTop (𝓝 0)
-
 /-- **Left convergence is cut-distance convergence.** For graphons `Wₙ, W` with values in `[0, 1]`,
 `t(F, Wₙ) → t(F, W)` for every simple graph `F` if and only if `δ_□(Wₙ, W) → 0`
 (Borgs–Chayes–Lovász–Sós–Vesztergombi, *Convergent sequences of dense graphs I* (2008),

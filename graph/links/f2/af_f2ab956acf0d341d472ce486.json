@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/flattened-stirling-permutations/neg-mem-part-zero.md"}], "id": "af_f2ab956acf0d341d472ce486", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsTypeBSetPartition.neg_mem_part_zero"}}]}

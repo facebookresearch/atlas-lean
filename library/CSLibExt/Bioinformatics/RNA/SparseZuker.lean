@@ -823,61 +823,13 @@ folding" (recursion for `V`). -/
 noncomputable def zukerV (i len : ℕ) : WithTop ℝ :=
   (zukerVW pair m s E i len).1
 
-variable {pair m s}
-
-private theorem zukerVW_fst' (E : LoopEnergy) (i len : ℕ) :
-    (zukerVW pair m s E i len).1 =
-      if i + m < i + len - 1 ∧ CanPair pair s i (i + len - 1) then
-        min (E.hairpin i (i + len - 1) : WithTop ℝ)
-          (min
-            (Finset.univ.inf fun a : Fin len => Finset.univ.inf fun b : Fin len =>
-              if 1 ≤ a.val ∧ a.val + b.val < len ∧ 1 ≤ b.val then
-                (E.interior i (i + len - 1) (i + a.val) (i + a.val + b.val - 1) : WithTop ℝ) +
-                  (zukerVW pair m s E (i + a.val) b.val).1
-              else ⊤)
-            (Finset.univ.inf fun a : Fin len =>
-              if 1 ≤ a.val ∧ a.val + 2 < len then
-                (E.multiA : WithTop ℝ) + (zukerVW pair m s E (i + 1) a.val).2 +
-                  (zukerVW pair m s E (i + a.val + 1) (len - a.val - 2)).2
-              else ⊤))
-      else ⊤ := by
-  rw [zukerVW]
-
-
-private theorem zukerVW_snd' (E : LoopEnergy) (i len : ℕ) :
-    (zukerVW pair m s E i len).2 =
-      if len = 0 then ⊤
-      else
-        min ((zukerVW pair m s E i len).1 + (E.multiB : WithTop ℝ))
-          (min ((zukerVW pair m s E (i + 1) (len - 1)).2 + (E.multiC : WithTop ℝ))
-            (min ((zukerVW pair m s E i (len - 1)).2 + (E.multiC : WithTop ℝ))
-              (Finset.univ.inf fun a : Fin len =>
-                if 1 ≤ a.val then
-                  (zukerVW pair m s E i a.val).2 + (zukerVW pair m s E (i + a.val) (len - a.val)).2
-                else ⊤))) := by
-  conv_lhs => rw [zukerVW]
-  conv_rhs => rw [zukerVW]
-
-private theorem zukerExterior_zero (E : LoopEnergy) : zukerExterior pair m s E 0 = 0 := by
-  rw [zukerExterior]
-
-private theorem zukerExterior_succ' (E : LoopEnergy) (len : ℕ) :
-    zukerExterior pair m s E (len + 1) =
-      min (zukerExterior pair m s E len)
-        (Finset.univ.inf fun i : Fin (len + 1) =>
-          zukerExterior pair m s E i.val + (zukerVW pair m s E i.val (len + 1 - i.val)).1) := by
-  rw [zukerExterior]
-
-
-variable (pair m s)
-
 /-- **One-base intervals are not closed.** No pair closes the interval `[i, i + 1)`: `V(i, i) = ⊤`.
 
 Source: S. Will and H. Jabbari, "Sparse RNA folding revisited: space-efficient minimum free energy
 structure prediction", Algorithms Mol. Biol. 11 (2016), 7, Methods, "Preliminaries on loop-based RNA
 folding" (`V(i, j) = +∞` unless `i < j - m`). -/
 theorem zukerV_one (i : ℕ) : zukerV pair m s E i 1 = ⊤ := by
-  rw [zukerV, zukerVW_fst', ite_eq_right (by omega)]
+  rw [zukerV, zukerVW_fst, ite_eq_right (by omega)]
 
 /-- **Zuker's fragment table.** Zuker's multiloop-fragment table `WM` is the fragment table `fragWM`
 of its `V`, with branch penalty `b` and unpaired-base penalty `c`.
@@ -890,7 +842,7 @@ theorem zukerVW_snd_eq_fragWM (i len : ℕ) :
   induction len using Nat.strong_induction_on generalizing i with
   | _ len ih =>
   rcases Nat.lt_or_ge len 2 with h | h
-  · rw [fragWM_eq, ite_eq_left (by omega), zukerVW_snd']
+  · rw [fragWM_eq, ite_eq_left (by omega), zukerVW_snd]
     split_ifs with h0
     · rfl
     · obtain rfl : len = 1 := by omega
@@ -901,7 +853,7 @@ theorem zukerVW_snd_eq_fragWM (i len : ℕ) :
       · rw [ih 0 (by omega), fragWM_eq, ite_eq_left (by omega), top_add]
       · rw [ih 0 (by omega), fragWM_eq, ite_eq_left (by omega), top_add]
       · rw [ite_eq_right (by omega)]
-  · rw [zukerVW_snd', ite_eq_right (by omega), fragWM, ite_eq_right (by omega),
+  · rw [zukerVW_snd, ite_eq_right (by omega), fragWM, ite_eq_right (by omega),
       ih (len - 1) (by omega), ih (len - 1) (by omega), ← zukerV]
     congr 3
     refine Finset.inf_congr rfl fun a _ => ?_
@@ -930,7 +882,7 @@ theorem zukerV_eq_sparseWM2 (i len : ℕ) :
             ((E.multiA : WithTop ℝ) +
               sparseWM2 (zukerV pair m s E) E.multiB E.multiC (i + 1) (len - 2)))
       else ⊤ := by
-  rw [zukerV, zukerVW_fst']
+  rw [zukerV, zukerVW_fst]
   split_ifs with hc
   · congr 2
     rw [sparseWM2_eq_fragWM2, fragWM2, add_inf_fin (p := fun x => 1 ≤ x)
@@ -956,7 +908,7 @@ folding" (recursion for `W`). -/
 theorem extW_zero_eq_zukerExterior (n : ℕ) :
     extW (zukerV pair m s E) 0 n = zukerExterior pair m s E n :=
   extW_zero_eq_of _ _ (zukerV_one pair m s E) (by rw [zukerExterior])
-    (fun n => zukerExterior_succ' E n) n
+    (fun n => zukerExterior_succ E n) n
 
 /-- **The exterior table computes the minimum free energy.** `W(0, |s|)` is Zuker's minimum free
 energy, the least free energy of a secondary structure on `s` with minimum hairpin `m`.
@@ -1013,7 +965,7 @@ theorem exists_zukerV_lt_candInterior :
     rcases hp with h | h | h <;> omega
   have htop : ∀ k l, 2 ≤ k → V k l = ⊤ := by
     intro k l hk
-    rw [hVdef, zukerV, zukerVW_fst', ite_eq_right]
+    rw [hVdef, zukerV, zukerVW_fst, ite_eq_right]
     rintro ⟨-, hc⟩
     exact absurd (hcan _ _ hc) (by omega)
   have hWM2 : ∀ i l, 2 ≤ i → 0 ≤ fragWM2 V (E₀.multiB : WithTop ℝ) E₀.multiC i l := by
@@ -1045,7 +997,7 @@ theorem exists_zukerV_lt_candInterior :
     · rw [htop k l h]
       exact le_top
   have hV13 : V 1 3 ≤ ((1 : ℝ) : WithTop ℝ) := by
-    rw [hVdef, zukerV, zukerVW_fst', ite_eq_left (by decide)]
+    rw [hVdef, zukerV, zukerVW_fst, ite_eq_left (by decide)]
     exact (min_le_left _ _).trans_eq (by simp [E₀])
   have hV14 : V 1 4 = ((5 : ℝ) : WithTop ℝ) := by
     rw [hVdef, zukerV_eq_sparseWM2, ite_eq_left (by decide)]
@@ -1080,7 +1032,7 @@ theorem exists_zukerV_lt_candInterior :
     rw [hV14] at h2
     simp [E₀] at h2
   have hupper : V 0 6 ≤ (((-5 : ℝ)) : WithTop ℝ) := by
-    rw [hVdef, zukerV, zukerVW_fst', ite_eq_left (by decide)]
+    rw [hVdef, zukerV, zukerVW_fst, ite_eq_left (by decide)]
     refine (min_le_right _ _).trans ((min_le_left _ _).trans ?_)
     refine (Finset.inf_le (Finset.mem_univ (⟨1, by omega⟩ : Fin 6))).trans ?_
     refine (Finset.inf_le (Finset.mem_univ (⟨4, by omega⟩ : Fin 6))).trans ?_

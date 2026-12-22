@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/functional-completeness/exists-eval-bool-eq.md"}], "id": "af_84c96cbee6cc4295ad416419", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.exists_evalBool_eq"}}]}

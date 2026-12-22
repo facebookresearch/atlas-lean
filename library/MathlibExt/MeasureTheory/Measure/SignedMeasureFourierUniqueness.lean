@@ -84,7 +84,8 @@ $s=t$.
 
 Source: proved here, for Borel sets on a complete second-countable real inner product space, by
 applying uniqueness for finite positive measures to sums of Jordan parts. See also R. F. Bass, *Real
-Analysis for Graduate Students*, v5.0, Exercise 16.6, p. 170, hint pp. 446–447. -/
+Analysis for Graduate Students*, v5.0, Exercise 16.6, p. 170, hint pp. 446–447
+(not read; unverified). -/
 theorem eq_of_integral_exp_eq {s t : SignedMeasure E}
     (h : ∀ u : E, ∫ᵛ x, Complex.exp (⟪x, u⟫_ℝ * Complex.I) ∂<•s =
       ∫ᵛ x, Complex.exp (⟪x, u⟫_ℝ * Complex.I) ∂<•t) :

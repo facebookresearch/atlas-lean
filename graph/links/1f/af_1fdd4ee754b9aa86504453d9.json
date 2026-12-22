@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/satisfies-binary-diamond.md"}], "id": "af_1fdd4ee754b9aa86504453d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AssociativeModalLogic.satisfies_binaryDiamond"}}]}

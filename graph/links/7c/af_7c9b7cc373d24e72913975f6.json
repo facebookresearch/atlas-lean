@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/multiplication-and-tensor-valued-first-order-lin/first-order-mul-equiv-mk-tmul-to-cotange.md"}], "id": "af_7c9b7cc373d24e72913975f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.firstOrderMulEquiv_mk_tmul_toCotangent"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binomial-heap/valid-nil.md"}], "id": "af_f9aae5eb271ff3517d2a934b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinomialForest.valid_nil"}}]}

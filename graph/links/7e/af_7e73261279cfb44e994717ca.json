@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/outputs-iff-mem-eval.md"}], "id": "af_7e73261279cfb44e994717ca", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.outputs_iff_mem_eval"}}]}

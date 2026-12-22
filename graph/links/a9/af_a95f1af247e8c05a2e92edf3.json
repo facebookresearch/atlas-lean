@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/lattices-boolean-algebras/boolean-and-heyting-algebras/stone-representation-theorem.md"}], "id": "af_a95f1af247e8c05a2e92edf3", "object": [{"location": {"declaration": "MathlibExt.Order.BooleanAlgebra.StoneRepresentation.stone_representation_theorem"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/is-consistent-2.md"}], "id": "af_d8168a782abd1884891f5833", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.SafeNormalProgram.IsAnswerSet.isConsistent"}}]}

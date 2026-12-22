@@ -9,12 +9,12 @@ Specifically, for any spanning tree $T \subseteq E$ of $G$, the complementary du
 ## Depends on
 
 - [Kasteleyn orientation and Kasteleyn matrix of a planar graph](kasteleyn-orientation-and-matrix.md)
-- [Spanning tree](../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
+- [Spanning tree](../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
 
 ## Proof depends on
 
 - [Kasteleyn orientation and Kasteleyn matrix of a planar graph](kasteleyn-orientation-and-matrix.md)
-- [Spanning tree](../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
+- [Spanning tree](../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
 
 ## Sources
 

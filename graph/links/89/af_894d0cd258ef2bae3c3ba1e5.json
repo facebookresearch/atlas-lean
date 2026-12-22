@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-02/walk-m-pairs.md"}], "id": "af_894d0cd258ef2bae3c3ba1e5", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitSS.walkM_pairs"}}]}

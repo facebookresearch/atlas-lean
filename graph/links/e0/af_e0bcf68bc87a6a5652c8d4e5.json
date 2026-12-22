@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/replication-and-consistency/convergence-of-operation-based-crdts.md"}], "id": "af_e0bcf68bc87a6a5652c8d4e5", "object": [{"location": {"declaration": "Cslib.Distributed.Replication.strongEventualConsistency_of_concurrent_commute"}}]}

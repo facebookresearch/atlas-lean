@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/maximum-entropy/continuous-on-max-matching-entropy.md"}], "id": "af_148c3abe69c80c6da0f2ab56", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.continuousOn_maxMatchingEntropy"}}]}

@@ -456,6 +456,8 @@ public theorem isRecurrentSeq_constantTerm_mod_prime {r p : ℕ} (hp : p.Prime)
   rw [ZMod.intCast_eq_intCast_iff]
   exact hsplit.trans (by simpa only [one_mul] using hc.mul (Int.ModEq.refl _))
 
+namespace LaurentPowerCongruence
+
 -- In a commutative ring, taking a p-th power gains one p-adic digit of a congruence.
 private theorem lift_pow_congr {A : Type*} [CommRing A] {p : ℕ} (hp : p.Prime)
     {F G : A} (h : (p : A) ∣ F - G) (e : ℕ) :
@@ -500,7 +502,10 @@ private theorem scalar_dvd_of_coeff_dvd {r p : ℕ} (F : AddMonoidAlgebra ℤ (F
   change F.coeff j = (p : ℤ) * (F.coeff j / p)
   rw [mul_comm, Int.ediv_mul_cancel (h j)]
 
-private theorem power_dilate_congr {r p : ℕ} (hp : p.Prime) (e : ℕ)
+/-- For a prime `p` and a Laurent polynomial `P` in `r` variables with integer coefficients,
+each coefficient of `(P ^ p ^ e) ^ p` is congruent modulo `p ^ (e + 1)` to the same coefficient
+of the dilation of `P ^ p ^ e` by `p`, which multiplies every exponent vector by `p`. -/
+public theorem power_dilate_congr {r p : ℕ} (hp : p.Prime) (e : ℕ)
     (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) (j : Fin r → ℤ) :
     ((P ^ p ^ e) ^ p).coeff j ≡ (mapDomain (fun i => p • i) (P ^ p ^ e)).coeff j
       [ZMOD (p : ℤ) ^ (e + 1)] := by
@@ -519,17 +524,21 @@ private theorem power_dilate_congr {r p : ℕ} (hp : p.Prime) (e : ℕ)
   apply Int.modEq_iff_dvd.mpr
   exact ⟨C.coeff j, by simpa [dilate] using h⟩
 
-private theorem coeff_zero_pow_prime_pow {r p : ℕ} (hp : p.Prime) (e : ℕ)
+/-- For a prime `p`, a natural number `e` and a Laurent polynomial `P` in `r` variables with
+integer coefficients, the constant term of `P ^ p ^ e` is congruent to the constant term of `P`
+modulo `p`. This is `constantTerm_pow_mul_modEq_of_laurentDeg_lt` with `R = 1`, `s = e` and
+`n = 1`, whose degree condition `laurentDeg 1 = 0 < p ^ e` always holds. -/
+public theorem coeff_zero_pow_prime_pow {r p : ℕ} (hp : p.Prime) (e : ℕ)
     (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) : (P ^ p ^ e).coeff 0 ≡ P.coeff 0 [ZMOD p] := by
-  induction e with
-  | zero => simp
-  | succ e ih =>
-    rw [pow_succ, pow_mul]
-    apply (prime_dilate_coeff hp _ 0).trans
-    convert ih using 1
-    change Finsupp.mapDomain (fun j : Fin r → ℤ => p • j) (P ^ p ^ e).coeff 0 = _
-    simpa only [smul_zero] using Finsupp.mapDomain_apply_of_injective
-      (smul_right_injective (Fin r → ℤ) hp.ne_zero) (P ^ p ^ e).coeff 0
+  have hdeg : laurentDeg (1 : AddMonoidAlgebra ℤ (Fin r → ℤ)) = 0 := by
+    simp [laurentDeg, one_def, coeff_single]
+  have h := constantTerm_pow_mul_modEq_of_laurentDeg_lt hp P 1 e 1
+    (by rw [hdeg]; exact pow_pos hp.pos e)
+  simpa [one_def, coeff_single] using h
+
+end LaurentPowerCongruence
+
+open LaurentPowerCongruence
 
 -- For a multiplier supported in the box, its constant term sees only the returned coefficients.
 private theorem coeff_zero_mul_of_return {r m q : ℕ}

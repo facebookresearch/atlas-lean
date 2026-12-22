@@ -30,45 +30,6 @@ open Filter Polynomial Set
 
 @[expose] public noncomputable section
 
-private theorem basis_phase_bound (d j : ℕ) (hj : j ≤ d) (t : ℝ) (ht : 0 < t) :
-    |∑ i ∈ Finset.range d,
-      Real.arctan (((d : ℝ) - j - i - 1 / 2) / t)| ≤
-        ∑ i ∈ Finset.range d, Real.arctan (((i : ℝ) + 1 / 2) / t) := by
-  have hj' : (j : ℝ) ≤ d := by exact_mod_cast hj
-  have hupper : (∑ i ∈ Finset.range d,
-      Real.arctan (((d : ℝ) - j - i - 1 / 2) / t)) ≤
-      ∑ i ∈ Finset.range d, Real.arctan (((d : ℝ) - i - 1 / 2) / t) := by
-    apply Finset.sum_le_sum
-    intro i hi
-    apply Real.arctan_strictMono.monotone
-    apply div_le_div_of_nonneg_right _ ht.le
-    have : (0 : ℝ) ≤ j := by positivity
-    linarith
-  have hreverse : (∑ i ∈ Finset.range d,
-      Real.arctan (((d : ℝ) - i - 1 / 2) / t)) =
-      ∑ i ∈ Finset.range d, Real.arctan (((i : ℝ) + 1 / 2) / t) := by
-    rw [← Finset.sum_range_reflect]
-    apply Finset.sum_congr rfl
-    intro i hi
-    have hi' := Finset.mem_range.mp hi
-    have he : ((d - 1 - i : ℕ) : ℝ) = (d : ℝ) - 1 - i := by
-      rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
-      norm_num
-    rw [he]
-    congr 2
-    ring
-  have hlower : -(∑ i ∈ Finset.range d,
-      Real.arctan (((i : ℝ) + 1 / 2) / t)) ≤
-      ∑ i ∈ Finset.range d, Real.arctan (((d : ℝ) - j - i - 1 / 2) / t) := by
-    rw [← Finset.sum_neg_distrib]
-    apply Finset.sum_le_sum
-    intro i hi
-    rw [← Real.arctan_neg, ← neg_div]
-    apply Real.arctan_strictMono.monotone
-    apply div_le_div_of_nonneg_right _ ht.le
-    linarith
-  exact abs_le.mpr ⟨hlower, hreverse ▸ hupper⟩
-
 private theorem model_phase_lt (d : ℕ) (hd : 0 < d) (t T : ℝ)
     (hT : 0 < T) (ht : T < t)
     (hphase : (∑ i ∈ Finset.range d,
@@ -79,73 +40,6 @@ private theorem model_phase_lt (d : ℕ) (hd : 0 < d) (t T : ℝ)
   intro i hi
   apply Real.arctan_strictMono
   exact div_lt_div_of_pos_left (by positivity) hT ht
-
-private theorem factor_polar (s t : ℝ) (ht : 0 < t) :
-    ∃ r : ℝ, 0 < r ∧ (t : ℂ) - (s : ℂ) * Complex.I =
-      (r : ℂ) * Complex.exp ((-Real.arctan (s / t) : ℝ) * Complex.I) := by
-  let θ := Real.arctan (s / t)
-  have hc : 0 < Real.cos θ := Real.cos_pos_of_mem_Ioo
-    ⟨Real.neg_pi_div_two_lt_arctan _, Real.arctan_lt_pi_div_two _⟩
-  have htan : Real.sin θ / Real.cos θ = s / t := by
-    rw [← Real.tan_eq_sin_div_cos]
-    exact Real.tan_arctan _
-  refine ⟨t / Real.cos θ, div_pos ht hc, ?_⟩
-  change (t : ℂ) - (s : ℂ) * Complex.I =
-    ((t / Real.cos θ : ℝ) : ℂ) * Complex.exp ((-θ : ℝ) * Complex.I)
-  rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
-  apply Complex.ext
-  · suffices t = t / Real.cos θ * Real.cos θ by
-      simpa [-Complex.ofReal_cos, -Complex.ofReal_sin, Complex.mul_re, Complex.mul_im]
-        using this
-    exact (div_mul_cancel₀ _ hc.ne').symm
-  · suffices s = t / Real.cos θ * Real.sin θ by
-      simpa [-Complex.ofReal_cos, -Complex.ofReal_sin, Complex.mul_re, Complex.mul_im]
-        using this
-    field_simp at htan ⊢
-    nlinarith
-
-private theorem rotated_basis_re_pos (d j : ℕ) (hj : j ≤ d) (t : ℝ) (ht : 0 < t)
-    (hphase : (∑ i ∈ Finset.range d,
-      Real.arctan (((i : ℝ) + 1 / 2) / t)) < Real.pi / 2) :
-    0 < ((-Complex.I) ^ d * (bBasis d j).eval ⟨-(1 / 2), t⟩).re := by
-  classical
-  let s (i : ℕ) : ℝ := (d : ℝ) - j - i - 1 / 2
-  let r (i : ℕ) : ℝ := (factor_polar (s i) t ht).choose
-  have hr (i : ℕ) : 0 < r i := (factor_polar (s i) t ht).choose_spec.1
-  have he (i : ℕ) : (t : ℂ) - (s i : ℂ) * Complex.I =
-      (r i : ℂ) * Complex.exp ((-Real.arctan (s i / t) : ℝ) * Complex.I) :=
-    (factor_polar (s i) t ht).choose_spec.2
-  have hprod : (-Complex.I) ^ d * (bBasis d j).eval ⟨-(1 / 2), t⟩ =
-      ∏ i ∈ Finset.range d, ((t : ℂ) - (s i : ℂ) * Complex.I) := by
-    simp only [bBasis, eval_prod, eval_add, eval_X, eval_C]
-    rw [show (-Complex.I) ^ d =
-      ∏ _i ∈ Finset.range d, (-Complex.I) by simp, ← Finset.prod_mul_distrib]
-    apply Finset.prod_congr rfl
-    intro i hi
-    apply Complex.ext <;>
-      simp [s, Complex.mul_re, Complex.mul_im]
-    ring
-  let φ : ℝ := ∑ i ∈ Finset.range d, Real.arctan (s i / t)
-  have hφ : |φ| < Real.pi / 2 :=
-    lt_of_le_of_lt (basis_phase_bound d j hj t ht) hphase
-  have heval : (-Complex.I) ^ d * (bBasis d j).eval ⟨-(1 / 2), t⟩ =
-      ((∏ i ∈ Finset.range d, r i : ℝ) : ℂ) * Complex.exp ((-φ : ℝ) * Complex.I) := by
-    rw [hprod]
-    simp_rw [he]
-    rw [Finset.prod_mul_distrib]
-    congr 1
-    · simp
-    · rw [← Complex.exp_sum]
-      congr 1
-      simp only [Complex.ofReal_neg, Finset.sum_neg_distrib, ← Finset.sum_mul]
-      congr 2
-      exact (Complex.ofReal_sum _ _).symm
-  rw [heval, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
-  have hcos : 0 < Real.cos (-φ) := Real.cos_pos_of_mem_Ioo (by
-    rcases abs_lt.mp hφ with ⟨hl, hu⟩
-    constructor <;> linarith)
-  simpa [-Complex.ofReal_cos, -Complex.ofReal_sin, -Complex.ofReal_prod] using
-    mul_pos (Finset.prod_pos (s := Finset.range d) fun i hi => hr i) hcos
 
 private theorem one_sub_pow_coeff (m j : ℕ) :
     PowerSeries.coeff j ((1 - PowerSeries.X : PowerSeries ℂ) ^ m) =
@@ -300,7 +194,7 @@ private theorem snn_rotated_eval_re_pos (f : Polynomial ℂ) (hf : IsSNN f)
     simpa only [Complex.mul_re, Complex.ofReal_re,
       Complex.ofReal_im, zero_mul, sub_zero] using
       mul_nonneg (div_nonneg (hf.2 i hi').1 hfac.le)
-        (rotated_basis_re_pos f.natDegree i hi' t ht hphase).le
+        (bBasis_rotated_re_pos f.natDegree i hi' t ht hphase).le
   · obtain ⟨i, hi, hpos⟩ := snn_positive_coeff f hf
     refine ⟨i, Finset.mem_range.mpr (by omega), ?_⟩
     rw [hc i hi, mul_left_comm]
@@ -308,7 +202,7 @@ private theorem snn_rotated_eval_re_pos (f : Polynomial ℂ) (hf : IsSNN f)
       ((-Complex.I) ^ f.natDegree * (bBasis f.natDegree i).eval ⟨-(1 / 2), t⟩))).re
     simpa only [Complex.mul_re, Complex.ofReal_re,
       Complex.ofReal_im, zero_mul, sub_zero] using
-      mul_pos (div_pos hpos hfac) (rotated_basis_re_pos f.natDegree i hi t ht hphase)
+      mul_pos (div_pos hpos hfac) (bBasis_rotated_re_pos f.natDegree i hi t ht hphase)
 
 private theorem cl_eval_conj (f : Polynomial ℂ) (hf : IsCL f) (z : ℂ) :
     f.eval ((starRingEnd ℂ) z) = (starRingEnd ℂ) (f.eval z) := by

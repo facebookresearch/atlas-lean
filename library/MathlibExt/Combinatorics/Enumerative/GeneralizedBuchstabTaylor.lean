@@ -193,8 +193,8 @@ end GeneralizedBuchstabTaylor
 
 open GeneralizedBuchstabTaylor
 
-set_option linter.unusedVariables false in
-/-- **Recursion for the Taylor coefficients of the generalized Buchstab function.** Let $K > 0$,
+/-- **Recursion for the Taylor coefficients of the generalized Buchstab function.** Let
+$K \in \mathbb{R}$,
 let $\Omega$ be a real function with $\Omega(x) = 1$ for $1 \le x < 2$ and
 $\Omega(x) = 1 + K \int_2^x \frac{\Omega(u-1)}{u-1}\,du$ for $x \ge 2$, and let $c_{n,i}$
 ($n, i \ge 0$) be real numbers such that for every integer $n \ge 1$ and every real $z$ with
@@ -220,7 +220,7 @@ Source: Claude Gravel and Daniel Panario, *Evaluating the Generalized Buchstab
 Function and Revisiting the Variance of the Distribution of the Smallest
 Components of Combinatorial Objects*, INTEGERS 24 (2024), Article A7, Theorem 4
 (`integers-2024-A7-thm-4`). -/
-public theorem generalized_buchstab_taylor_coeff_recursion (K : ℝ) (hK : 0 < K)
+public theorem generalized_buchstab_taylor_coeff_recursion (K : ℝ)
     (Ω : ℝ → ℝ) (hΩ₁ : ∀ x ∈ Set.Ico (1 : ℝ) 2, Ω x = 1)
     (hΩ₂ : ∀ x : ℝ, 2 ≤ x → Ω x = 1 + K * ∫ u in (2 : ℝ)..x, Ω (u - 1) / (u - 1))
     (c : ℕ → ℕ → ℝ)

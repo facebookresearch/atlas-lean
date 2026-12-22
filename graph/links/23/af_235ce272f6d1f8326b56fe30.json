@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/thermal-runaway-and-combustion-acoustics/arrhenius-equilibrium-exists.md"}], "id": "af_235ce272f6d1f8326b56fe30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionAcoustics.arrhenius_equilibrium_exists"}}]}

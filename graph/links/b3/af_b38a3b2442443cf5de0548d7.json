@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/matroid-greedy-algorithm/card-filter-le-matroid-greedy.md"}], "id": "af_b38a3b2442443cf5de0548d7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.card_filter_le_matroidGreedy"}}]}

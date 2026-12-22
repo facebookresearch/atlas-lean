@@ -212,4 +212,26 @@ example : ∃ a : ℕ → ℝ, ∀ l ∈ ({2, 3} : Finset ℕ), ∃ C : ℝ, 1 <
   norm_num at h
   exact h l hl'
 
+-- The public definitions of the Göbel expansion, in their first cases.
+example (k j : ℕ) :
+    GobelExpansion.moment k j = ∑' m : ℕ, ((m : ℝ) + 1) ^ j / (k : ℝ) ^ (m + 1) := rfl
+
+example (k : ℕ) : GobelExpansion.logPoly k 0 = 0 := by
+  simp [GobelExpansion.logPoly]
+
+example (k : ℕ) :
+    GobelExpansion.logPoly k 1 = Polynomial.monomial 1 (GobelExpansion.moment k 1) := by
+  simp [GobelExpansion.logPoly]
+
+example (k : ℕ) : GobelExpansion.expPoly k 0 = 1 := by
+  simp [GobelExpansion.expPoly, GobelExpansion.logPoly]
+
+example (k : ℕ) : GobelExpansion.coeff k 0 = 1 := by
+  simp [GobelExpansion.coeff, GobelExpansion.expPoly, GobelExpansion.logPoly]
+
+example (k : ℕ) : GobelExpansion.coeff k 1 = GobelExpansion.moment k 1 := by
+  simp [GobelExpansion.coeff, GobelExpansion.expPoly, GobelExpansion.logPoly,
+    Finset.sum_range_succ, Polynomial.coeff_one, Polynomial.coeff_monomial]
+
+
 end MetaMathlibExt

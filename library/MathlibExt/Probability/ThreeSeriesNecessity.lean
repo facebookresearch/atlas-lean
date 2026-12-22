@@ -108,13 +108,10 @@ def pairRV (Y : ℕ → Ω → ℝ) (n : ℕ) : Ω × Ω → ℝ × ℝ :=
 def symmRV (Y : ℕ → Ω → ℝ) (n : ℕ) : Ω × Ω → ℝ :=
   (fun p : ℝ × ℝ => p.1 - p.2) ∘ pairRV Y n
 
-theorem measurable_pairRV {Y : ℕ → Ω → ℝ} (hY : ∀ n, Measurable (Y n)) (n : ℕ) :
-    Measurable (pairRV Y n) :=
-  Measurable.prodMk ((hY n).comp measurable_fst) ((hY n).comp measurable_snd)
-
 theorem measurable_symmRV {Y : ℕ → Ω → ℝ} (hY : ∀ n, Measurable (Y n)) (n : ℕ) :
     Measurable (symmRV Y n) :=
-  (measurable_fst.sub measurable_snd).comp (measurable_pairRV hY n)
+  (measurable_fst.sub measurable_snd).comp
+    (Measurable.prodMk ((hY n).comp measurable_fst) ((hY n).comp measurable_snd))
 
 theorem iIndepFun_pairRV {Y : ℕ → Ω → ℝ} (hY : ∀ n, Measurable (Y n))
     (hYindep : iIndepFun Y μ) : iIndepFun (pairRV Y) (μ.prod μ) := by
@@ -151,7 +148,8 @@ theorem iIndepFun_pairRV {Y : ℕ → Ω → ℝ} (hY : ∀ n, Measurable (Y n))
     intro n
     exact (measurable_iff_comap_le (f := pairRV Y n)
       (m₁ := (inferInstance : MeasurableSpace (Ω × Ω)))
-      (m₂ := (inferInstance : MeasurableSpace (ℝ × ℝ)))).mp (measurable_pairRV hY n)
+      (m₂ := (inferInstance : MeasurableSpace (ℝ × ℝ)))).mp
+      (Measurable.prodMk ((hY n).comp measurable_fst) ((hY n).comp measurable_snd))
   have hind : iIndepSets π (μ.prod μ) := by
     rw [iIndepSets_iff]
     intro s f hf

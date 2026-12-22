@@ -32,8 +32,6 @@ constant bounds the circuit depths of all its members.
 
 ## Main results
 
-* `stateCircuitDepth_le`: a state prepared in depth `d` has circuit depth at most `d`.
-* `isPreparedInDepth_stateCircuitDepth`: the circuit depth is attained.
 * `isPreparedInDepth_zero_iff` and `reducedState_zeroState_apply`: depth zero prepares
   exactly `|0⋯0⟩⟨0⋯0|`.
 * `isTrivialStateFamily_iff`: a family is trivial if and only if one depth prepares all its
@@ -128,27 +126,20 @@ theorem IsPreparedInDepth.mono {n : ℕ} {ρ : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)
   obtain ⟨a, C, hC, hL, hρ⟩ := h
   exact ⟨a, C, hC.trans hd, hL, hρ⟩
 
-theorem stateCircuitDepth_le {n : ℕ} {ρ : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ} {d : ℕ}
-    (h : IsPreparedInDepth n ρ d) : stateCircuitDepth n ρ ≤ d :=
-  Nat.sInf_le h
-
-theorem isPreparedInDepth_stateCircuitDepth {n : ℕ}
-    {ρ : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ} {d : ℕ} (h : IsPreparedInDepth n ρ d) :
-    IsPreparedInDepth n ρ (stateCircuitDepth n ρ) :=
-  Nat.sInf_mem (s := {d | IsPreparedInDepth n ρ d}) ⟨d, h⟩
-
 theorem stateCircuitDepth_le_iff {n : ℕ} {ρ : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ} {d : ℕ}
     (h : IsPreparedInDepth n ρ d) (D : ℕ) :
     stateCircuitDepth n ρ ≤ D ↔ IsPreparedInDepth n ρ D :=
-  ⟨fun hD => (isPreparedInDepth_stateCircuitDepth h).mono hD, stateCircuitDepth_le⟩
+  ⟨fun hD => (Nat.sInf_mem (s := {d | IsPreparedInDepth n ρ d}) ⟨d, h⟩).mono hD,
+    fun hD => Nat.sInf_le hD⟩
 
 theorem isTrivialStateFamily_iff (ρ : (n : ℕ) → Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     IsTrivialStateFamily ρ ↔ ∃ D : ℕ, ∀ n, IsPreparedInDepth n (ρ n) D := by
   constructor
   · rintro ⟨D, hD⟩
-    exact ⟨D, fun n => (isPreparedInDepth_stateCircuitDepth (hD n).1.choose_spec).mono (hD n).2⟩
+    exact ⟨D, fun n =>
+      (Nat.sInf_mem (s := {d | IsPreparedInDepth n (ρ n) d}) (hD n).1).mono (hD n).2⟩
   · rintro ⟨D, hD⟩
-    exact ⟨D, fun n => ⟨⟨D, hD n⟩, stateCircuitDepth_le (hD n)⟩⟩
+    exact ⟨D, fun n => ⟨⟨D, hD n⟩, Nat.sInf_le (hD n)⟩⟩
 
 theorem isPreparedInDepth_zero_iff {n : ℕ} (ρ : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     IsPreparedInDepth n ρ 0 ↔ ∃ a : ℕ, reducedState n a (zeroState (n + a)) = ρ := by

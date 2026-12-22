@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/continuous-distributions-sampling-identities-and/maxwell-speed-pdf-nonneg.md"}], "id": "af_e748e50c2f0cfb5a8bf57d73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ContinuousDistributions.maxwellSpeedPDF_nonneg"}}]}

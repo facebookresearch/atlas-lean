@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/fokker-planck-equation/integral-mul-fokker-planck-op.md"}], "id": "af_f0a8c6384e8edbceced230f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FokkerPlanck.integral_mul_fokkerPlanckOp"}}]}

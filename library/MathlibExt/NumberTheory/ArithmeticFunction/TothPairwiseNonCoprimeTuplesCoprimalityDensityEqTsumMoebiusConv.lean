@@ -443,30 +443,18 @@ private lemma sum_fiber {k N : ℕ} (φ : (Fin k → ℕ) → ℝ) :
 
 end CoprimalityDensityMoebiusConv
 
--- The hypothesis `2 ≤ k` of the source is not needed for the series identity.
 open CoprimalityDensityMoebiusConv in
-set_option linter.unusedVariables false in
-/-- **Möbius-convolution series for the coprimality density.** Let $k \ge 2$, let $E$ be a set of
-pairs $(a, b)$ with $1 \le a < b \le k$, let $G$ be the graph on $\{1, \dots, k\}$ with edge set
-$E$, and let $A_G$ be its coprimality density. Let $\delta_G(n_1, \dots, n_k)$ be $1$ if
-$\gcd(n_a, n_b) = 1$ for every $(a, b) \in E$, and $0$ otherwise, and for a tuple
-$n = (n_1, \dots, n_k)$ of positive integers let
-$$(\mu * \delta_G)(n) = \sum_{d_1 \mid n_1, \dots, d_k \mid n_k}
-\mu(d_1) \cdots \mu(d_k) \, \delta_G(n_1/d_1, \dots, n_k/d_k),$$
-the sum running over positive divisors $d_i$ of $n_i$, where $\mu$ is the Möbius function. Then
-$$A_G = \sum_{n_1, \dots, n_k \ge 1} \frac{(\mu * \delta_G)(n)}{n_1 \cdots n_k}.$$
-
-Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
-Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
-(2024), Article 24.8.5, Theorem 9 (`jis-2024-24.8.5-thm-9`). -/
-public theorem coprimalityDensity_eq_tsum_moebius_conv {k : ℕ} (hk : 2 ≤ k)
+/-- For any $k$ and any graph on $\{0, \dots, k-1\}$ with edges $(a,b)$ satisfying
+$a < b$, the series of the Möbius convolution of its coprimality indicator divided by the
+product of the coordinates, over all positive $k$-tuples, converges unconditionally to the
+graph's coprimality density. This convergence statement is derived here. -/
+public theorem hasSum_moebius_conv_coprimalityIndicator {k : ℕ}
     (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2) :
-    coprimalityDensity E =
-      ∑' n : Fin k → ℕ,
+    HasSum (fun n : Fin k → ℕ =>
         (∑ d ∈ Fintype.piFinset (fun i => Nat.divisors (n i + 1)),
             (∏ i, (ArithmeticFunction.moebius (d i) : ℝ)) *
               (coprimalityIndicator E (fun i => (n i + 1) / d i) : ℝ)) /
-          ∏ i, ((n i : ℝ) + 1) := by
+          ∏ i, ((n i : ℝ) + 1)) (coprimalityDensity E) := by
   set G : ℕ → ℝ := fun N => ∑ m ∈ Nat.finMulAntidiag k N, term E m with hGdef
   set Ga : ℕ → ℝ := fun N => ∑ m ∈ Nat.finMulAntidiag k N, |term E m| with hGadef
   have hfun : (fun n : Fin k → ℕ => (∑ d ∈ Fintype.piFinset (fun i => Nat.divisors (n i + 1)),
@@ -550,7 +538,8 @@ public theorem coprimalityDensity_eq_tsum_moebius_conv {k : ℕ} (hk : 2 ≤ k)
       exact mem_fiber_iff.symm
     rw [hset, Finset.tsum_subtype' _ (fun n : Fin k → ℕ => term E (fun i => n i + 1)), sum_fiber]
   rw [hfib'] at hfib
-  rw [← hfib.tsum_eq, ← heuler]
+  rw [hsumF.of_abs.hasSum_iff, ← hfib.tsum_eq, ← heuler]
+  symm
   unfold coprimalityDensity
   refine tprod_congr fun p => ?_
   have hp : (p : ℕ).Prime := p.prop
@@ -569,5 +558,29 @@ public theorem coprimalityDensity_eq_tsum_moebius_conv {k : ℕ} (hk : 2 ≤ k)
     simp only [hGdef, sum_term_prime_pow E hp]
     rw [sum_eq_zero fun F _ => ?_, zero_div]
     rw [ite_eq_right (by have := hcard F; omega), mul_zero]
+
+-- The hypothesis `2 ≤ k` of the source is not needed for the series identity.
+/-- **Möbius-convolution series for the coprimality density.** Let $k \ge 2$, let $E$ be a set of
+pairs $(a, b)$ with $1 \le a < b \le k$, let $G$ be the graph on $\{1, \dots, k\}$ with edge set
+$E$, and let $A_G$ be its coprimality density. Let $\delta_G(n_1, \dots, n_k)$ be $1$ if
+$\gcd(n_a, n_b) = 1$ for every $(a, b) \in E$, and $0$ otherwise, and for a tuple
+$n = (n_1, \dots, n_k)$ of positive integers let
+$$(\mu * \delta_G)(n) = \sum_{d_1 \mid n_1, \dots, d_k \mid n_k}
+\mu(d_1) \cdots \mu(d_k) \, \delta_G(n_1/d_1, \dots, n_k/d_k),$$
+the sum running over positive divisors $d_i$ of $n_i$, where $\mu$ is the Möbius function. Then
+$$A_G = \sum_{n_1, \dots, n_k \ge 1} \frac{(\mu * \delta_G)(n)}{n_1 \cdots n_k}.$$
+
+Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
+Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
+(2024), Article 24.8.5, Theorem 9 (`jis-2024-24.8.5-thm-9`). -/
+public theorem coprimalityDensity_eq_tsum_moebius_conv {k : ℕ} (_hk : 2 ≤ k)
+    (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2) :
+    coprimalityDensity E =
+      ∑' n : Fin k → ℕ,
+        (∑ d ∈ Fintype.piFinset (fun i => Nat.divisors (n i + 1)),
+            (∏ i, (ArithmeticFunction.moebius (d i) : ℝ)) *
+              (coprimalityIndicator E (fun i => (n i + 1) / d i) : ℝ)) /
+          ∏ i, ((n i : ℝ) + 1) :=
+  (hasSum_moebius_conv_coprimalityIndicator E hE).tsum_eq.symm
 
 end MetaMathlibExt

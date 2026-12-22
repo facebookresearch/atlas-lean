@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/volumes-of-hyperbolic-tetrahedra/inscribed-polygons/vertex-mem-side.md"}], "id": "af_bc6048bfa70c4257125ccb74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.InscribedPolygon.vertex_mem_side"}}]}
