@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-revenue-programs/bound.md"}], "id": "af_d5e76fd450b67cdf46ef465e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.UpperCertificate.bound"}}]}

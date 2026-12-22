@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-for-matrix-semigroups/reachable-iff-mul-vec.md"}], "id": "af_b0c3fcf57366b2e2daac0f9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.MatrixScalarReachability.reachable_iff_mulVec"}}]}

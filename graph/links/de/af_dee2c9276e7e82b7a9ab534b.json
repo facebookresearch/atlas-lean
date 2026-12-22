@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/minkowski-sums/co-directed.md"}], "id": "af_dee2c9276e7e82b7a9ab534b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.MinkowskiPolygons.CoDirected"}}]}

@@ -18,7 +18,7 @@ The proof has two independent parts: [SINGLE-MACHINE SCHEDULING WITH RELEASE TIM
 - [SINGLE-MACHINE SCHEDULING WITH RELEASE TIMES AND DEADLINES belongs to NP](release-deadlines-scheduling-mem-np.md)
 - [SAT reduces to SINGLE-MACHINE SCHEDULING WITH RELEASE TIMES AND DEADLINES](sat-dec-poly-many-one-red-release-deadli.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

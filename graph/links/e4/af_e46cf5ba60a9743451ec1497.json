@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/chebotarev-minors/det-fourier-submatrix-ne-zero.md"}], "id": "af_e46cf5ba60a9743451ec1497", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsPrimitiveRoot.det_fourier_submatrix_ne_zero"}}]}

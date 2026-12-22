@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/foster-lyapunov-criteria/step-mean.md"}], "id": "af_187bf2fcf8742f331c1367c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MarkovChainRecurrence.stepMean"}}]}

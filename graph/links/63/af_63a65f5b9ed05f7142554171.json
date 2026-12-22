@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/syzygies-and-resolutions/hilbert-serre.md"}], "id": "af_63a65f5b9ed05f7142554171", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MultigradedHilbertSerre.hilbertSerre"}}]}

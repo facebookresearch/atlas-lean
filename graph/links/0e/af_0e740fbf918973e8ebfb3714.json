@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/gluing-objects-along-subobjects/types-overlap-is-pullback.md"}], "id": "af_0e740fbf918973e8ebfb3714", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.GlueData.types_overlap_isPullback"}}]}

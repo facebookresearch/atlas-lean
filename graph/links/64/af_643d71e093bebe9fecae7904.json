@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/compact/adjoint-operator-mem-finite-rank.md"}], "id": "af_643d71e093bebe9fecae7904", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.adjointOperator_mem_finiteRank"}}]}

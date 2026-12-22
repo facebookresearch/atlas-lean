@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/arc-topology-and-hyperdescent/general-arc-cover-models/rank-at-most-one.md"}], "id": "af_61c4461da4696562013a0d48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeneralArcCoverModels.RankAtMostOne"}}]}

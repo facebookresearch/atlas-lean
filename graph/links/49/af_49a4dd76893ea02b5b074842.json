@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lp-spaces/duality-of-lp-spaces/decomposition-of-a-real-lp-functional.md"}], "id": "af_49a4dd76893ea02b5b074842", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"atlas": "MathlibExt.Analysis.FunctionalAnalysis.realDualJordan", "relation": "variant"}]}, "org.autoform": {"not_ready": true}}}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal-eq-span-ordered.md"}], "id": "af_a2639b6097fa25ff835570a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.minorIdeal_eq_span_ordered"}}]}

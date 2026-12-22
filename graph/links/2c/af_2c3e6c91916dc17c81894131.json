@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/couette-flow-smooth-continuity-equation.md"}], "id": "af_2c3e6c91916dc17c81894131", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.couetteFlow_smoothContinuityEquation"}}]}

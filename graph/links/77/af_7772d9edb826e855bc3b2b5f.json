@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/d-ary-heap/dary-parent-lt-size.md"}], "id": "af_7772d9edb826e855bc3b2b5f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.daryParent_lt_size"}}]}

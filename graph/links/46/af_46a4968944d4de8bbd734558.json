@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fields-electromagnetism/electromagnetic-fields-and-waves/yee-scheme-for-maxwell-s-equations/energy-u.md"}], "id": "af_46a4968944d4de8bbd734558", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Electromagnetism.Numerics.PeriodicYeeMaxwellBridge.energyU"}}]}

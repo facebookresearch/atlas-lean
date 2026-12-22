@@ -16,7 +16,7 @@ For a fixed $r\ge1$, $T^{(r)}(z)=\sum_{n\ge0}\Pr(O_n=r)z^n=R(z)M_H(z)^{r-1}U_H(z
 ## Depends on
 
 - [Weighted autocorrelation of a pattern in a Markov text](weighted-markov-pattern-autocorrelation.md)
-- [Ergodic finite Markov chain](../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/is-ergodic.md): the primitive transition matrix $P$.
+- [Ergodic finite Markov chain](../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/is-ergodic.md): the primitive transition matrix $P$.
 
 ## Sources
 

@@ -14,11 +14,11 @@ $$D=-\ln p_0+O(k)\qquad(k\to0).$$
 
 ## Remarks
 
-The page assumes that $p_0$ is fixed as $k\to0$. Haldane derives (3) "When $k$ is small, taking a generation as a unit of time" (p. 515); his (4), below, shows that for fixed $p_0$ the $O(k)$ term is $\tfrac12k(1-p_0+\ln p_0)+O(k^2)$, whose coefficient $\tfrac12(1-p_0+\ln p_0)$ is unbounded as $p_0\to0$. The page also assumes $0<k\le1$; Haldane gives no range for $k$ in this section and treats $k=1$ on p. 516. He refines the approximation to
+The page assumes that $p_0$ is fixed as $k\to0$. Haldane derives (3) for small $k$, with a generation as the unit of time (p. 515); his (4), below, shows that for fixed $p_0$ the $O(k)$ term is $\tfrac12k(1-p_0+\ln p_0)+O(k^2)$, whose coefficient $\tfrac12(1-p_0+\ln p_0)$ is unbounded as $p_0\to0$. The page also assumes $0<k\le1$; Haldane gives no range for $k$ in this section and treats $k=1$ on p. 516. He refines the approximation to
 
 $$D=\bigl(1-\tfrac12k-\tfrac1{12}k^2\bigr)\ln(p_0^{-1})+\tfrac12k-\bigl(\tfrac12k-\tfrac1{12}k^2\bigr)p_0+O(k^3)+O(k^2p_0^2),$$
 
-his (4), and notes that if $k$ is small $D$ is almost independent of $k$, while if $k$ is large $D$ is less than $-\ln p_0$; when $k=1$, so that a has fitness zero, $D=q_0$, since selection is complete after one generation. With $p_0=10^{-4}$, $D=9.2$ provided selection is slow. He concludes that "when selection is fairly slow, the total number of selective deaths over all generations is usually 5–15 times the total number in the population in each generation" (p. 516), and calls $\ln((1-q_2)/(1-q_1))+O(k)$ the cost of changing $q$ from $q_1$ to $q_2$ when $k$ is small and varies during selection.
+his (4), and notes that if $k$ is small $D$ is almost independent of $k$, while if $k$ is large $D$ is less than $-\ln p_0$; when $k=1$, so that a has fitness zero, $D=q_0$, since selection is complete after one generation. With $p_0=10^{-4}$, $D=9.2$ provided selection is slow. He concludes that, with fairly slow selection, selective deaths summed across the generations usually number 5–15 times the population size of a single generation (p. 516), and calls $\ln((1-q_2)/(1-q_1))+O(k)$ the cost of changing $q$ from $q_1$ to $q_2$ when $k$ is small and varies during selection.
 
 See also [Closed form for repeated haploid selection](../../haploid-selection-and-multiplicative-fitnesses/iterate-select.md).
 

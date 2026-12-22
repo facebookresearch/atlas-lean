@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/not-has-at-most-orbits-split-set.md"}], "id": "af_951279c19c4dd0b2d82a6938", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.SplitExamples.Rationals.not_hasAtMostOrbits_splitSet"}}]}

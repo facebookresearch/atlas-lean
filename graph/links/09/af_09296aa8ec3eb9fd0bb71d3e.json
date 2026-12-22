@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/divisibility-factorization/rising-factorial-lcm/tail-lcm-eq-interval-lcm.md"}], "id": "af_09296aa8ec3eb9fd0bb71d3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.RisingFactorialLCM.tailLCM_eq_intervalLCM"}}]}

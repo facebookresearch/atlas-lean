@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/non-crossover-rate/integral-stratified-estimate.md"}], "id": "af_def6cf2078e2adfe1a971ab5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.NonCrossoverRate.integral_stratifiedEstimate"}}]}

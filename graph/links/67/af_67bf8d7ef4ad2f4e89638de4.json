@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-09/selected-filling-reduced-trace-disjoint.md"}], "id": "af_67bf8d7ef4ad2f4e89638de4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.selectedFilling_reducedTrace_disjoint"}}]}

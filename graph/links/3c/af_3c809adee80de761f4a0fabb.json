@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-stably-isomorphic-stabilize.md"}], "id": "af_3c809adee80de761f4a0fabb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StableSemialgebraicIsomorphism.isStablyIsomorphic_stabilize"}}]}
