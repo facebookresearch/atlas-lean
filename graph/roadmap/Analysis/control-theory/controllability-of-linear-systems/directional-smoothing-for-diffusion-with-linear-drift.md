@@ -32,16 +32,16 @@ The inverse is of the **whole** graded matrix $M$ on $E$, not just its diagonal 
 
 - [Controllability Gramian](gramian.md)
 - [Kalman subspace](kalman-subspace.md)
-- [Moore Penrose](../../../LinearAlgebra/not-yet-classified/moore-penrose/moore-penrose.md)
+- [Moore Penrose](../../../LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/moore-penrose/moore-penrose.md)
 
 ## Proof depends on
 
 - [Quadratic form of the Gramian](inner-gramian-apply.md)
 - [The reachable set from zero is the range of the controllability Gramian](reachable-set-equals-range-of-the-gramian.md)
 - [Plancherel inner-product identity on $L^2$](../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md)
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
-- [Norm of the exponential is bounded by the exponential of the norm](../../operator-algebras/exponential-limits-and-the-lie-trotter-formula/norm-exp-le-exp-norm.md)
+- [Norm of the exponential is bounded by the exponential of the norm](../../operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/norm-exp-le-exp-norm.md)
 
 ## Expansion
 
