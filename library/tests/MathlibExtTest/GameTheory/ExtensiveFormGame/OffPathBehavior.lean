@@ -12,6 +12,11 @@ import MathlibExt.GameTheory.ExtensiveFormGame.OffPathBehavior
 
 open MathlibExt.GameTheory MathlibExt.GameTheory.ExtensiveFormGame
 
+-- Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
+-- lecture notes of 8 September 2016, §4.10, Definition 4.4 and the following example, p. 124
+-- (reduced behavior strategies). The one-decision test below is constructed here: the two
+-- strategies may differ at a Boolean label with no decision node, not at an occurring
+-- information set blocked by an earlier move.
 -- Changing an unused information set in a one-decision tree leaves its distribution unchanged.
 example (β γ : Bool → PMF Bool) (h : β false = γ false) :
     let t : ExtensiveFormGame Unit (fun _ => Bool) (fun _ _ => Bool) :=
