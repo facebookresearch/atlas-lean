@@ -9,13 +9,13 @@ For every positive integer $m$, $N_{\alpha,\beta}(t)\ge m$ if and only if there 
 ## Depends on
 
 - [Robin eigenfunctions on a centered interval](../spectral-theory/spectrum-of-self-adjoint-operators/negative-modes-for-equal-robin-parameters/robin-eigenfunctions-on-a-centered-interval.md): the problem on $(0,L)$ is that problem translated by $L/2$ (the substitution $x\mapsto x-L/2$), with half-length $L/2$ in place of its $L$ and the same parameters $\alpha,\beta$.
-- [Sobolev space $H^1(U)$](../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md): the trial functions are square integrable with square-integrable weak derivative, on a common form domain for all endpoint penalties.
+- [Sobolev space $H^1(U)$](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md): the trial functions are square integrable with square-integrable weak derivative, on a common form domain for all endpoint penalties.
 - [Sobolev trace theorem on bounded C¹ domains](../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md): the two endpoint penalties use the boundary traces of the trial function.
 
 ## Proof depends on
 
 - [Green's first identity](../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md): on the interval the two Robin signs give a positive coefficient sign for each endpoint term in the integration-by-parts expression for the energy: the outward derivative is minus the coordinate derivative on the left.
-- [Spectral integration against a projection-valued measure](../spectral-theory/spectral-integration-against-a-pvm.md): in a spectral representation of the form, projecting onto energies strictly below the threshold separates negative directions from those with nonnegative shifted energy. Threshold eigenfunctions themselves have zero shifted energy.
+- [Spectral integration against a projection-valued measure](../spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md): in a spectral representation of the form, projecting onto energies strictly below the threshold separates negative directions from those with nonnegative shifted energy. Threshold eigenfunctions themselves have zero shifted energy.
 
 ## Expansion
 
