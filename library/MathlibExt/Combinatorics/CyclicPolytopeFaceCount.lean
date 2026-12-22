@@ -45,7 +45,7 @@ statements for simplicial spheres and polytopes
 
 Source: P. McMullen, "The maximum numbers of faces of a convex polytope", Mathematika 17 (1970),
 179–184; R. P. Stanley, "The upper bound conjecture and Cohen–Macaulay rings", Studies in Appl.
-Math. 54 (1975), 135–142.
+Math. 54 (1975), 135–142 (not read; unverified).
 -/
 
 @[expose] public section
