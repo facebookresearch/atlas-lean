@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/singly-linked-list/insert-after-payload.md"}], "id": "af_2fb65f317b032c95bf7a6f09", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SinglyLinkedList.insertAfter_payload"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/strategy-logic/continuation-2.md"}], "id": "af_132e1fa5d973972a596ba35f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.ATLStrategyContexts.Game.Context.continuation"}}]}

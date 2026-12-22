@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/unital-resource-algebras/exists-pcore-of-unit.md"}], "id": "af_21488aa2f827df9ec956bba6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ResourceAlgebra.exists_pcore_of_unit"}}]}

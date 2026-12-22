@@ -25,7 +25,7 @@ when $F$ is totally imaginary.
 ## Depends on
 
 - [Galois groups with restricted ramification and their modules](galois-groups-with-restricted-ramification.md), for $G_S$, the localization maps and $P^i(G_S, A)$
-- [Cyclotomic character and Tate twists](../cyclotomic-character-and-tate-twists.md), for the twists $\mathbb{Q}_\ell/\mathbb{Z}_\ell(i)$ in the example
+- [Cyclotomic character and Tate twists](../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for the twists $\mathbb{Q}_\ell/\mathbb{Z}_\ell(i)$ in the example
 
 ## Proof depends on
 
@@ -42,6 +42,6 @@ when $F$ is totally imaginary.
 - Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
-  distributed there under the Apache License 2.0,
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses $\text{Ш}^1$ of $\mathbb{Q}_\ell/\mathbb{Z}_\ell(-e)$, with localization at the places above $\ell$ only,
   as `Formalism.GaloisCohomology.Sha`, and its $\mathbb{Z}_\ell$-length as `shaLen`.

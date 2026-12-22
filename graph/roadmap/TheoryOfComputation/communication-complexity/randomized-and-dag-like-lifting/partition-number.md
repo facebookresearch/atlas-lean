@@ -4,7 +4,7 @@ For $F : X \times Y \to \{0, 1\}$, the **partition number** $\chi(F)$ is the lea
 
 ## Depends on
 
-- [Deterministic communication complexity](../deterministic-communication-protocols/comm-complexity.md)
+- [Deterministic communication complexity](../rectangles-rank-and-deterministic-protocols/deterministic-communication-protocols/comm-complexity.md)
 - [Certificate complexity, degree and decision-tree depth](../query-and-communication-measures/certificate-complexity-degree-and-decision-tree.md)
 
 ## Sources

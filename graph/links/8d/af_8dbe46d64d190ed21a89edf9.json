@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/search-problems-and-uninformed-search/enqueue-tree.md"}], "id": "af_8dbe46d64d190ed21a89edf9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.DeterministicSearch.BestFirst.Frontier.enqueue_tree"}}]}

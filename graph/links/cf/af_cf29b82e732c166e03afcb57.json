@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/fisher-s-exact-test/measurable-allelic-pvalue.md"}], "id": "af_cf29b82e732c166e03afcb57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.AssociationTests.Calibration.measurable_allelicPValue"}}]}

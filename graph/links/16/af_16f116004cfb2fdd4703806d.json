@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/kurepa/left-factorial-nondivisibility.md"}], "id": "af_16f116004cfb2fdd4703806d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.KurepaWanted.left_factorial_nondivisibility"}}]}

@@ -13,6 +13,7 @@ Legendre duality, the equivalence of Euler–Lagrange and Hamiltonian dynamics, 
 - [Geometric Hamilton–Jacobi theorem](hamilton-jacobi-equation-and-lagrangian-submanifolds.md)
 - [Hamilton–Jacobi equation for the action along extremals](hamilton-jacobi-equation-for-the-action-along-extremals.md)
 - [Jacobi's complete integral theorem](jacobi-complete-integral-theorem.md)
+- [Local generators for canonical transformations](local-generators-for-canonical-transformations/README.md)
 
 ## Related topics
 

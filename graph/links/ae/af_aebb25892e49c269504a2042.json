@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/scalar-kronecker/scalar-kronecker-mul.md"}], "id": "af_aebb25892e49c269504a2042", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.scalarKronecker_mul"}}]}

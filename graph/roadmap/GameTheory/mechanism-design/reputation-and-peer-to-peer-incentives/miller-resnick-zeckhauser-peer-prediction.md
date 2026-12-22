@@ -9,11 +9,11 @@ Given a truthful peer, a rater's expected payment from reporting $s'$ is the exp
 ## Depends on
 
 - [Bayesian Nash equilibrium](../revelation-principle/is-bayes-nash.md)
-- [Characterization of proper scoring rules](../characterization-of-proper-scoring-rules.md)
+- [Strict propriety and strict convexity for regular scoring rules](../proper-scoring-rules/is-strictly-proper-iff-exists-strict-con-2.md)
 
 ## Proof depends on
 
-- [Scoring rules and properness for finite outcomes](../remaining-clauses-of-scoring-rules-and-properness.md)
+- [Is Strictly Proper log Rule](../proper-scoring-rules/is-strictly-proper-log-rule.md)
 
 ## Sources
 

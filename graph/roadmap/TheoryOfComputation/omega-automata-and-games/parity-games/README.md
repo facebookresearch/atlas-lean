@@ -70,3 +70,4 @@ Parity games on finite graphs: players, winning conditions, attractors, position
 - [Min-parity and max-parity games have the same winners after reversing priorities](min-parity-and-max-parity-games-have-the-same.md)
 - [Uniform positional winning strategies on winning regions](uniform-positional-winning-strategies-on.md)
 - [Small progress measures for parity games: a costed verifier](small-progress-measures-for-parity-games-a-coste/README.md)
+- [Winning with a history-dependent strategy](wins-from-with-history.md)

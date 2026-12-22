@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-informatics-and-molecular-design/molecular-descriptors-and-similarity/coulomb-matrix-is-symm.md"}], "id": "af_e1b621ae4a0e6aab6bd50546", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Cheminformatics.CoulombMatrix.coulombMatrix_isSymm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/hopf-ker/rho-sub.md"}], "id": "af_7483b68d6945559cd4380bef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HopfAlgebra.HopfKerHopf.rhoSub"}}]}

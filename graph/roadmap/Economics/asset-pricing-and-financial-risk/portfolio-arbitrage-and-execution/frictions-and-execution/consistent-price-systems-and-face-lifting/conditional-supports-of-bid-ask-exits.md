@@ -9,7 +9,7 @@ $A_n = \{\tau_n = T\}$ and $\Delta_n = (S_{\tau_n} - S_{\tau_{n-1}}) 1_{\Omega \
 ## Depends on
 
 - [Conditional full support and consistent price systems](conditional-full-support.md)
-- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 
 ## Proof depends on
 

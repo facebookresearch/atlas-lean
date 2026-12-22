@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/bootstrap-and-the-mallows-metric/tendsto-cdf-quantile-of-tendsto-in-distr.md"}], "id": "af_a58c904888e5d7e02cc1e0c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.tendsto_cdfQuantile_of_tendstoInDistribution"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/markov-chain-sampling-of-rna-plane-trees/polynomial-relaxation-time-of-a-gibbs-sampler-for-rna-plane-trees.md"}], "id": "af_e1b2bae742f07ffc6ee51e46", "object": [{"location": {"declaration": "WantedExt.Biology.RnaGibbsRelaxationWanted.relaxationTime_isBigO"}}]}

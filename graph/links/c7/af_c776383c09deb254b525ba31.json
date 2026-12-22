@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/comma-sequences/comma-reduced-graph-edge-degree-le-one.md"}], "id": "af_c776383c09deb254b525ba31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.commaReducedGraphEdge_degree_le_one"}}]}

@@ -13,7 +13,7 @@ fibres.
 
 1. $u_K$ extends uniquely to a homomorphism $u \colon \mathcal{A} \to \mathcal{B}$ of group schemes
    over $\mathcal{O}$ (the morphism given by the Néron mapping property, as in [the extension of a
-   morphism to Néron models](../../../not-yet-classified/neron-models/map.md)), which restricts to $u^0 \colon \mathcal{A}^0 \to \mathcal{B}^0$; let
+   morphism to Néron models](../../abelian-schemes/neron-models/map.md)), which restricts to $u^0 \colon \mathcal{A}^0 \to \mathcal{B}^0$; let
    $\mathcal{M} = \operatorname{Ker} u^0$, a group scheme over $\mathcal{O}$. In the global case, for
    a finite place $v$ of $K$ with completion $K_v$ and ring of integers $\mathcal{O}_v$,
    $\mathcal{A} \otimes_{\mathcal{O}} \mathcal{O}_v$ is the Néron model of $A_{K_v}$ over
@@ -43,20 +43,14 @@ that $\mathcal{O}$ is henselian. Raynaud calls $\mathcal{A}^0$ the connected Né
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- that the extension $u$ of $u_K$ given by the Néron mapping property is a homomorphism of group
-  schemes (item 1), and the compatibility of Néron models with the base change $\mathcal{O} \to
-  \mathcal{O}_v$ to a completion;
-- the flatness criteria of item 2 (*Hauteurs et isogénies*, Proposition 1.1.1, which cites SGA 7 I,
-  2.2.1), with the fibrewise criterion of flatness for homomorphisms of group schemes;
-- the decomposition of a quasi-finite separated scheme over a henselian local ring into its finite
-  part and the rest (item 4, §1.2), and the étaleness of $X / \widehat{X}$.
+- Establish that base change from the ring of integers to its completion at a finite place preserves the Néron models of both abelian varieties and identifies the base change of $u$ with the Néron extension of $u_{K_v}$.
+- Apply the linked fibrewise flatness criterion for group-scheme homomorphisms to establish the four equivalences in Proposition 1.1.1 and deduce the fppf exact sequence for $u^0$.
+- Show that the finite part of a quasi-finite separated group scheme in item 4 is an open and closed subgroup scheme. In the flat commutative case, show that the fppf quotient $X/\widehat X$ is represented by an étale group scheme and is the extension by zero of its generic fibre.
 
 ## Depends on
 
 - [Néron model of an abelian variety](../../neron-model.md)
-- [Extension of a morphism to Néron models](../../../not-yet-classified/neron-models/map.md), for $u$
+- [Extension of a morphism to Néron models](../../abelian-schemes/neron-models/map.md), for $u$
 - [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), for isogenies and their
   degree
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
@@ -66,8 +60,12 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
+
 - [Flatness and étaleness criteria for homomorphisms of group
   schemes](../../flatness-and-etaleness-criteria-steps/flatness-and-etaleness-criteria-for-group-schemes.md), for item 2
+- [The extension of a homomorphism to Néron models is a homomorphism](../../../arithmetic-geometry/neron-models/is-mon-hom-map.md)
+- [Finite-part decomposition over a henselian discrete valuation ring](finite-part-of-a-quasi-finite-scheme.md)
+- [Recovery of the finite part by completion along the special fibre](finite-part-as-special-fibre-completion.md)
 
 ## Sources
 

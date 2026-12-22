@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/integral-comp-nat-floor-succ.md"}], "id": "af_e7c4fddad9b819293e59689e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "intervalIntegral.integral_comp_natFloor_succ"}}]}
