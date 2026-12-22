@@ -11,13 +11,13 @@ If $\mathcal A$ is acyclic, it has a cover in which every $\mathcal A_i$ is isol
 ## Depends on
 
 - [Skew-symmetrizable integer matrix](../seed-mutation-and-the-laurent-phenomenon/is-skew-symmetrizable.md) and [Cluster variables of a seed pattern](../seed-mutation-and-the-laurent-phenomenon/cluster-variables.md), for exchange matrices and the variables produced by seed mutation. The normalized coefficient and mutation conventions are those of Muller, §§2.1–2.2 (pp. 2–3).
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md), for survival of a prime after inverting a product of cluster variables.
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md), for survival of a prime after inverting a product of cluster variables.
 - Muller, §§3.1–3.3 (pp. 3–5): freezing $x_k$ replaces the semifield by $\mathbb P\times\langle x_k\rangle$, with $(p x_k^a)\oplus(q x_k^b)=(p\oplus q)x_k^{\min(a,b)}$. Delete row and column $k$ of $B$ and replace $y_j$ by $y_j x_k^{B_{kj}}$ for $j\ne k$. A set of variables is frozen by iterating these operations. Definition 1 requires equality with the localization, not just inclusion in it.
 
 ## Proof depends on
 
 - Muller, §3.2, Lemma 1 (pp. 4–5): if a freezing equals its own upper cluster algebra, it is a cluster localization. Apply [An isolated cover gives equality with the upper cluster algebra](equality-from-an-isolated-cover.md) to the freezing once it has an isolated cover.
-- [Ideal of a ring](../../commutative-rings/ideal.md) and the proof of Proposition 4 (p. 7): in a nonisolated acyclic seed there is a sink $i$ with an incident arrow from $j$. The normalized exchange relation at $i$ gives $(x_i,x_j)=\mathcal A$, and the two single-variable freezings have acyclic seeds of smaller rank.
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md) and the proof of Proposition 4 (p. 7): in a nonisolated acyclic seed there is a sink $i$ with an incident arrow from $j$. The normalized exchange relation at $i$ gives $(x_i,x_j)=\mathcal A$, and the two single-variable freezings have acyclic seeds of smaller rank.
 - Muller, §3.3 (p. 5) and Proposition 4 (p. 7): covers compose. The rank induction starts with zero exchange matrices, in particular in ranks zero and one.
 
 ## Expansion

@@ -15,7 +15,7 @@ If $\mathcal A$ is acyclic or locally acyclic, then $\mathcal A=\mathcal U$. No 
 ## Depends on
 
 - [Skew-symmetrizable integer matrix](../seed-mutation-and-the-laurent-phenomenon/is-skew-symmetrizable.md) and [Cluster variables of a seed pattern](../seed-mutation-and-the-laurent-phenomenon/cluster-variables.md), with the semifield, normalized seeds and upper algebra of Muller, §§2.1–2.2 (pp. 2–3).
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md), for the prime-ideal condition on a cover. Muller defines cluster localization and local acyclicity in Definitions 1 and 2 (pp. 4 and 7).
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md), for the prime-ideal condition on a cover. Muller defines cluster localization and local acyclicity in Definitions 1 and 2 (pp. 4 and 7).
 
 ## Proof depends on
 
