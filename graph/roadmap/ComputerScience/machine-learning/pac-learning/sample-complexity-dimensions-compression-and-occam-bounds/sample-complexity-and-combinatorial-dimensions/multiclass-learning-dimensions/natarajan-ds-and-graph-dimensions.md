@@ -6,7 +6,7 @@ $$
 \mathrm{Ndim}(C) \le \mathrm{DSdim}(C) \le \mathrm{Gdim}(C),
 $$
 
-where $\mathrm{Ndim}$ is the Natarajan dimension and $\mathrm{DSdim}$ the Daniely-Shalev-Shwartz dimension (largest set on which the restriction of $C$ contains a pseudo-cube) (Daniely and Shalev-Shwartz, Section 5: "the new dimension is bounded between the Natarajan and Graph dimensions"; Brukhim, Carmon, Dinur, Moran and Yehudayoff, Definition 6, for the pseudo-cube form of their dimension). If $\beta$ is finite with $k = n + 1 \ge 2$ labels (identified with $\{0, \dots, n\}$), then in the $\Psi$-dimension family of Ben-David, Cesa-Bianchi, Haussler and Long (with graph dimension equal to the $\Psi_G$-dimension and $\Psi_B$ the full binary family):
+where $\mathrm{Ndim}$ is the Natarajan dimension and $\mathrm{DSdim}$ the Daniely-Shalev-Shwartz dimension (largest set on which the restriction of $C$ contains a pseudo-cube) (Daniely and Shalev-Shwartz, Section 5, which bounds the dimension introduced there below by the Natarajan dimension and above by the graph dimension; Brukhim, Carmon, Dinur, Moran and Yehudayoff, Definition 6, for the pseudo-cube form of that dimension). If $\beta$ is finite with $k = n + 1 \ge 2$ labels (identified with $\{0, \dots, n\}$), then in the $\Psi$-dimension family of Ben-David, Cesa-Bianchi, Haussler and Long (with graph dimension equal to the $\Psi_G$-dimension and $\Psi_B$ the full binary family):
 
 1. $\Psi_G$ is a distinguisher, so for every distinguisher $\Psi$ (in particular $\Psi = \Psi_G$) the $\Psi$-dimension is bounded between the Natarajan dimension and the $\Psi_B$-dimension: $\mathrm{Ndim}(C) \le d_{\Psi}(C) \le d_{\Psi_B}(C)$ (Ben-David, Cesa-Bianchi, Haussler and Long, Corollary 6);
 2. the $\Psi_B$-dimension satisfies
