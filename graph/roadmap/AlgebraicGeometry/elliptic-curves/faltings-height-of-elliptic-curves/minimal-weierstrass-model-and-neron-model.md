@@ -39,20 +39,22 @@ non-identity components of its special fibre.
   $\mathcal{E}$ and its mapping property, which gives the morphism of item 1
 - [The invariant differential of a Weierstrass equation](invariant-differential-of-a-weierstrass-equation.md),
   for the invariant differential of $W$ and its behaviour under variable changes
+- [Abstract integral Weierstrass model](../reduction-of-elliptic-curves/weierstrass-model.md)
+- [An open immersion of presheafed spaces](../../../Geometry/ringed-spaces/open-immersions/open-immersions-of-presheafed-spaces/open-immersion.md)
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- abstract integral Weierstrass models over $R$ and the freeness of
-  $H^0(\mathcal{W}^{\mathrm{sm}}, \Omega^1_{\mathcal{W}^{\mathrm{sm}}/R})$ (Conrad, Theorem 2.6), with
-  the Jacobian-criterion computation that $\omega_W$ is a generator, for item 3;
-- the criterion for minimality of a Weierstrass model through $R$-rational maps between Weierstrass
-  models, and an integral Weierstrass model $\mathcal{W}'$ with an open immersion
-  $\mathcal{E}^0 \hookrightarrow \mathcal{W}'^{\mathrm{sm}}$ (Conrad, Corollary 4.6 and Corollary 4.8,
-  as used in the proof of Theorem 5.5), for item 1;
-- the geometry of singular Weierstrass cubics over a field, for item 2 and for the type of the special
-  fibre of $\mathcal{E}^0$ (Conrad, proof of Theorem 5.5).
+- Prove that for an abstract integral Weierstrass model $X$ of $E$, with $R$-smooth locus $X^{\mathrm{sm}}$, the invertible sheaf $\Omega^1_{X^{\mathrm{sm}}/R}$ has a global generator (Conrad, 2015, Theorem 2.6).
+- Prove that for an abstract integral Weierstrass model $X$ of $E$, with $R$-smooth locus $X^{\mathrm{sm}}$, $H^0(X^{\mathrm{sm}},\mathcal{O}_{X^{\mathrm{sm}}})=R$ (Conrad, 2015, Theorem 2.6, proof).
+- Prove that for an abstract integral Weierstrass model $X$ of $E$, with $R$-smooth locus $X^{\mathrm{sm}}$, the $R$-module $H^0(X^{\mathrm{sm}},\Omega^1_{X^{\mathrm{sm}}/R})$ is free of rank one (Conrad, 2015, Theorem 2.6).
+- Prove that on the affine part of $\mathcal{W}$, with $f=y^2+a_1xy+a_3y-x^3-a_2x^2-a_4x-a_6$, $f_x=a_1y-3x^2-2a_2x-a_4$ and $f_y=2y+a_1x+a_3$, the relation $f_x\,dx+f_y\,dy=0$ makes $\Omega^1_{\mathcal{W}^{\mathrm{sm}}/R}$ free on $dx$ where $f_y$ is a unit and free on $dy$ where $f_x$ is a unit, with $dx/f_y=-dy/f_x$ where both are units (not covered in Conrad, 2015, Sections 2 and 5).
+- Prove that for integral Weierstrass models $\mathcal{W},\mathcal{W}'$ of $E$ with discriminants $\Delta,\Delta'$, the $R$-line of invariant differentials of $\mathcal{W}^{\mathrm{sm}}$ is contained in that of $\mathcal{W}'^{\mathrm{sm}}$ inside $H^0(E,\Omega^1_{E/K})$ if and only if $\operatorname{ord}(\Delta)\le\operatorname{ord}(\Delta')$, with equality of orders exactly when $\mathcal{W}$ and $\mathcal{W}'$ are isomorphic as models of $E$ (stated without proof in Conrad, 2015, Corollary 4.6, p. 11).
+- Prove that there exists an integral [Weierstrass model](../reduction-of-elliptic-curves/weierstrass-model.md) $\mathcal{W}'$ of $E$ with an [open immersion](../../../Geometry/ringed-spaces/open-immersions/open-immersions-of-presheafed-spaces/open-immersion.md) $\mathcal{E}^0\hookrightarrow\mathcal{W}'^{\mathrm{sm}}$ extending the identity on $E$ (Conrad, 2015, Corollary 4.8, p. 12, as applied in the proof of Theorem 5.5, p. 14).
+- Prove that an integral Weierstrass model $\mathcal{W}'$ of $E$ whose smooth locus contains $\mathcal{E}^0$ as an open subscheme, as models of $E$, is minimal (Conrad, 2015, proof of Theorem 5.5, pp. 14–15).
+- Prove that the $R$-rational map $\mathcal{W}\dashrightarrow\mathcal{W}'$ induced by $\mathcal{W}^{\mathrm{sm}}\to\mathcal{E}^0\hookrightarrow\mathcal{W}'^{\mathrm{sm}}$ extends to an isomorphism when $\mathcal{W}'$ is minimal (Conrad, 2015, proof of Theorem 5.5, pp. 14–15).
+- Prove that the special fibre of an integral Weierstrass model is smooth exactly when its Weierstrass discriminant is a unit of $R$ (not covered in Conrad, 2015, Example 5.3 and proof of Theorem 5.5).
+- Prove that the smooth locus of a singular Weierstrass cubic over an algebraically closed field, with identity the point at infinity, is isomorphic as an algebraic group to $\mathbb{G}_a$ in the cuspidal case (not covered in Conrad, 2015, proof of Theorem 5.5).
+- Prove that the smooth locus of a singular Weierstrass cubic over an algebraically closed field, with identity the point at infinity, is isomorphic as an algebraic group to $\mathbb{G}_m$ in the nodal case (not covered in Conrad, 2015, proof of Theorem 5.5).
 
 ## Sources
 
