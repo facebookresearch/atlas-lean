@@ -1,0 +1,49 @@
+# Weinberg's power-counting theorem for Feynman integrals
+
+Itzykson and Zuber (Chapter 8 (not read; unverified)) state Weinberg's power-counting theorem: a massive Euclidean Feynman integral converges absolutely if its degree is negative along every loop-momentum subspace, which for a scalar graph holds iff every 1PI subgraph $\gamma$ has $D\,L(\gamma) - 2I(\gamma) < 0$.
+
+**Setting.** Let $D \ge 1$, $L \ge 1$ and $n \ge 1$. For each $e \in \{1, \dots, n\}$ let $c_e = (c_{e1}, \dots, c_{eL}) \in \mathbb{R}^L$, $q_e \in \mathbb{R}^D$ and $m_e > 0$, and write
+
+$$
+\ell_e(k) = \sum_{j=1}^{L} c_{ej}\, k_j + q_e, \qquad f(k) = \prod_{e=1}^{n} \frac{1}{|\ell_e(k)|^2 + m_e^2}, \qquad k = (k_1, \dots, k_L) \in (\mathbb{R}^D)^L = \mathbb{R}^{DL}.
+$$
+
+Here $q_e$ is a fixed linear combination of external momenta. For a nonzero linear subspace $S \subseteq \mathbb{R}^{DL}$, let $n(S)$ be the number of indices $e$ for which the homogeneous part $k \mapsto \sum_j c_{ej} k_j$ is not identically zero on $S$, and define the **degree of divergence along $S$**
+
+$$
+\omega(S) = \dim S - 2\, n(S).
+$$
+
+**Theorem (as stated in Itzykson and Zuber, Chapter 8 (not read; unverified)).** If $\omega(S) < 0$ for every nonzero linear subspace $S \subseteq \mathbb{R}^{DL}$, then $\int_{\mathbb{R}^{DL}} f(k)\, dk$ converges absolutely.
+
+**Graph form.** Let $\Gamma$ be a connected Feynman graph with internal edges $1, \dots, n$, loop number $L$, positive masses $m_e$, and $\ell_e$ the edge momenta of a momentum routing, so $f = I_\Gamma$ is its Euclidean integrand. Then the hypothesis of the theorem holds if and only if
+
+$$
+\omega(\gamma) = D\, L(\gamma) - 2\, I(\gamma) < 0
+$$
+
+for every 1PI subgraph $\gamma$ of $\Gamma$ with $L(\gamma) \ge 1$, including $\Gamma$ itself if it is 1PI; here $L(\gamma)$ and $I(\gamma)$ are the loop number and the number of internal edges of $\gamma$. In that case $I_\Gamma$ is absolutely integrable over $\mathbb{R}^{DL}$ for every choice of external momenta.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+A good breakdown separates:
+
+- Weinberg's asymptotic-coefficient classes of functions with prescribed power behaviour along every subspace, and absolute integrability of functions in those classes;
+- the special case of products of massive Euclidean propagators, where only the high-momentum (ultraviolet) behaviour matters;
+- equivalence of the subspace power-counting condition for a graph integrand with the 1PI subgraph condition $D\, L(\gamma) - 2 I(\gamma) < 0$;
+- Hahn and Zimmermann's elementary proof by sector decomposition, which is the form used in the convergence proof of the forest formula.
+
+A good breakdown of this node includes pages for Feynman graph integrands with momentum routing and for the asymptotic classes of functions on which Weinberg's induction runs.
+
+## Sources
+
+- C. Itzykson and J.-B. Zuber, *Quantum Field Theory*, McGraw-Hill, 1980, Chapter 8 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 26 (not read; unverified).
