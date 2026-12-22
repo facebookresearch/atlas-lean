@@ -22,12 +22,12 @@ The ratio is positive even when the kernel values are negative. There is no hypo
 
 ## Proof depends on
 
-- [Global existence and uniqueness for homogeneous linear ODEs](../../linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
-- [Wronskian](../../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md)
+- [Global existence and uniqueness for homogeneous linear ODEs](../../../linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
+- [Wronskian](../../../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md)
 - [Independence of solutions vanishing at opposite endpoints](../green-functions-for-dirichlet-problems/independence-at-opposite-endpoints.md)
 - [Nonvanishing of the Wronskian of independent solutions](../green-functions-for-dirichlet-problems/nonvanishing-wronskian-of-solutions.md)
 - [Two-solution formula for the Dirichlet Green function](../green-functions-for-dirichlet-problems/two-solution-dirichlet-green-formula.md)
-- [Abel’s identity for solutions of a scalar linear equation](../../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/abel-identity-for-scalar-solutions.md)
+- [Abel’s identity for solutions of a scalar linear equation](../../../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/abel-identity-for-scalar-solutions.md)
 
 ## Expansion
 
