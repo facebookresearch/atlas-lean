@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/information-retrieval/cosine-score-mem-icc.md"}], "id": "af_cd5cd6c919804e04259a1f0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.Corpus.cosineScore_mem_Icc"}}]}

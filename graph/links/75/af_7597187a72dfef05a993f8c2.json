@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/hindley-milner-type-inference/weaken-cons.md"}], "id": "af_7597187a72dfef05a993f8c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.HindleyMilner.HasType.weaken_cons"}}]}

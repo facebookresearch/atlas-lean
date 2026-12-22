@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/completion/completion-cstar-module-inner.md"}], "id": "af_7c55fd9e061bbcc21d1842ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.completionCStarModule_inner"}}]}

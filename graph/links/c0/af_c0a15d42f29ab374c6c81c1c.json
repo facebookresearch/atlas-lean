@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/elementary-flux-modes/is-feasible.md"}], "id": "af_c0a15d42f29ab374c6c81c1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.EnzymeConstraintsWanted.IsFeasible"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/exists-is-open-cont-diff-on-replicator-m.md"}], "id": "af_0ed52a8bada4e11a306eac39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CoordinationReplicator.exists_isOpen_contDiffOn_replicatorMap"}}]}

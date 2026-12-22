@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/church-encodings-of-records-and-existentials-for/typing-pack.md"}], "id": "af_cb58ac048bb3ae08f59f5fca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Exists.typing_pack"}}]}

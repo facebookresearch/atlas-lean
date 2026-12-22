@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/bayesian-alphabet-marker-effect-priors/variance-update.md"}], "id": "af_ef793dcade568442ad800308", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.BayesABPriors.varianceUpdate"}}]}

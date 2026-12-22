@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/sheaves-of-modules/epi-iff-locally-surjective.md"}], "id": "af_e53e2c524ff29b7124fac97e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Modules.Hom.epi_iff_locallySurjective"}}]}

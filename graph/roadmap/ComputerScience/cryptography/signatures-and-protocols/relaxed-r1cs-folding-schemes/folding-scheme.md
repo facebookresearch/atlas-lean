@@ -4,8 +4,8 @@ Let $\mathcal{R}$ be a relation over public parameters $pp$, structures $s$, ins
 
 ## Depends on
 
-- [Knowledge soundness](../zero-knowledge-and-arguments/knowledge-soundness.md)
-- [Interactive arguments](../zero-knowledge-and-arguments/interactive-arguments.md)
+- [Knowledge soundness](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/knowledge-soundness.md)
+- [Interactive arguments](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/interactive-arguments.md)
 
 ## Sources
 

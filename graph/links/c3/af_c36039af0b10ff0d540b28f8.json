@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/ordered-delete.md"}], "id": "af_c36039af0b10ff0d540b28f8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.ordered_delete"}}]}

@@ -8,7 +8,7 @@ Against the opponents' mixture $x_{-i}$, the dominating mixture has strictly sma
 
 ## Depends on
 
-- [Strict, weak and ε-strict dominance by mixed strategies](strict-weak-and-strict-dominance-by-mixed-strategies.md)
+- [Strict dominance by a mixed strategy](strict-weak-and-strict-dominance-by-mixed-strategies.md)
 - [Mixed Nash equilibrium](../is-mixed-nash.md)
 
 ## Proof depends on

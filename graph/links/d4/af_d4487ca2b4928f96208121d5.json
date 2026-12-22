@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/accessible-adjunction/component-iso.md"}], "id": "af_d4487ca2b4928f96208121d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.AccessibleAdjunction.componentIso"}}]}

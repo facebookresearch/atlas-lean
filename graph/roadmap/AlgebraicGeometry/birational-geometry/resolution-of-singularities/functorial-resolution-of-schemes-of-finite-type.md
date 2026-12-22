@@ -65,8 +65,17 @@ has to be defined on disconnected affine schemes (Warning 38).
 - [Principalization of ideal sheaves in characteristic zero](principalization-of-ideal-sheaves.md), for
   Theorem 35 with $E = \emptyset$, including its compatibility with smooth morphisms, change of fields
   and closed embeddings
-- [Embeddings and descent for blow-up sequence functors](embedding-and-descent-for-blow-up-sequence-functors.md),
-  for Proposition 37 and Lemmas 39 and 41
+- [Descent of blow-up sequence functors along smooth surjections](descent-of-blow-up-sequence-functors.md),
+  for Proposition 37
+- [Stable equivalence of closed embeddings of an affine scheme](stable-equivalence-of-affine-embeddings.md),
+  for Lemma 39, by which the blow-up sequence does not depend on the embedding
+- [Local embeddings of smooth morphisms](local-embeddings-of-smooth-morphisms.md), for Lemma 41,
+  through which the compatibility with smooth morphisms reduces to that of principalization
+- [Restriction of blow-up sequences to closed subschemes](restriction-of-blow-up-sequences-to-closed-subschemes.md)
+
+## Expansion
+
+The restriction step is specified centre by centre: blow up the intersection with the current strict transform, then use the resulting strict transform at the next stage. The remaining gap is to specify the affine construction for reducible and nonreduced schemes in place of the variety’s generic-point stopping rule, and to verify its resolution properties and functoriality before applying descent.
 
 ## Sources
 

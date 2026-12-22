@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/sheaves-on-spaces/flasque-sheaves/godement-presheaf-is-sheaf.md"}], "id": "af_50e4f6e10cbe20d9c6b480c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.Sheaves.godementPresheaf_isSheaf"}}]}

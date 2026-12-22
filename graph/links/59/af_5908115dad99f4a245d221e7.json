@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/orthogonal-product-of-bilinear-forms/prod-apply.md"}], "id": "af_5908115dad99f4a245d221e7", "object": [{"location": {"declaration": "LinearMap.BilinForm.prod_apply"}}]}

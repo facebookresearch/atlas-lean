@@ -17,11 +17,22 @@ The proof gives more: for a fixed $d$ and fixed elements $g_1, \dots, g_\lambda 
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Central coordinate of a product of Heisenberg powers](heisenberg-product-central-coordinate.md)
+- [Encoding integer multiplication by Heisenberg powers](heisenberg-integer-multiplication.md)
+- [Solutions of exponential expressions in a direct product](exponential-solutions-in-direct-products.md)
+- [Reduction from integer exponential equations to cyclic-product membership](exponential-to-cyclic-product-membership.md)
 
 ## Expansion
 
-Products of powers of fixed elements of $H_3(\mathbb{Z})$ have central coordinate a quadratic polynomial in the exponents. Using a fixed polynomial whose solvability in a parameter is undecidable (by the DPRM theorem), the source builds a fixed exponential expression $E$ over $H_3(\mathbb{Z})^d \times \mathbb{Z}^e$ for which it is undecidable whether $E = g$ has a solution, given $g$ (Proposition 6.2), and converts it into membership in a product of cyclic subgroups, with $\mathbb{Z} \le H_3(\mathbb{Z})$ absorbing the abelian factor.
+For Proposition 6.2, apply DPRM to obtain a fixed integer polynomial $P$ for which it is undecidable, given a nonnegative integer $a$, whether $P(z_1,\ldots,z_n)=a$ has an integer solution. The proof replaces this equation by a fixed system of multiplication, addition, and constant constraints, together with a constraint setting the output variable to $a$. The Heisenberg multiplication constraint and the direct-product solution identity are recorded separately. The passage from the polynomial to the system, the encodings of addition and constants in $\mathbb Z$, and the assembly of a fixed exponential expression over $H_3(\mathbb Z)^d\times\mathbb Z^e$ whose target alone varies with $a$ remain part of the reduction.
+
+The cyclic-product reduction enforces agreement between repeated exponents using additional free abelian coordinates. To obtain Theorem 6.4 in a pure Heisenberg power, embed each copy of $\mathbb Z$ from both free abelian factors into the center of a separate Heisenberg factor, showing that the embedding is effective and reflects membership in the product. For Theorem 6.5, apply the reduction from Section 3 that replaces each integer power by adjacent nonnegative powers of the base and its inverse.
+
+For Theorem 6.6, Remark 6.3 splits the fixed exponential expression into blocks of length at most four, with bases in distinct blocks commuting; the central fifth factor in each multiplication expression can be put in a separate block. The proof of Theorem 6.6 transfers this decomposition to the cyclic factors and regroups them by position within their blocks, so that the generators at each of the four positions generate one abelian subgroup.
+
+For Theorem 6.8, the central-coordinate lemma supplies the quadratic equation for nonnegative exponents. The other two matrix coordinates supply linear equations. The remaining steps are the reduction from one quadratic equation and linear equations to a single quadratic Diophantine equation, cited as reference [4] (Duchin, Liang and Shapiro); the decision procedure for a quadratic Diophantine equation over the nonnegative integers, cited as reference [9] (Grunewald and Segal); and the extension to $H_3(\mathbb Z)\times\mathbb Z^e$ by including one additional linear equation per abelian coordinate. Finally, Corollary 6.9 combines decidability for $H_3(\mathbb Z)$ from Theorem 6.8 with undecidability for a finite direct power from Theorem 6.5: closure under binary direct products would imply decidability for every finite direct power.
 
 ## Sources
 

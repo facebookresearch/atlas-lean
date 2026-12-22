@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/delta-chain/eq-of-to-nat-list-eq.md"}], "id": "af_9af3a6ffc10459dcc70fac12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategoryGenRel.DeltaChain.eq_of_toNatList_eq"}}]}

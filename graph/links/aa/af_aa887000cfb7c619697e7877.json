@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/recurrences-modulo-m/uniform-distribution-of-recurrences-modulo-m/not-is-regular-mod-iff-of-dvd-zero.md"}], "id": "af_aa887000cfb7c619697e7877", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.not_isRegularMod_iff_of_dvd_zero"}}]}

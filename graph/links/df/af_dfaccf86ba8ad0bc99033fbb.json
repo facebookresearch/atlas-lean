@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/rolewicz-backward-shifts/is-hypercyclic-smul-backward-shift-clm-i.md"}], "id": "af_dfaccf86ba8ad0bc99033fbb", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.Rolewicz.isHypercyclic_smul_backwardShiftCLM_iff"}}]}

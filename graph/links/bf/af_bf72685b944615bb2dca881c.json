@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/doubly-linked-list/list-insert-time.md"}], "id": "af_bf72685b944615bb2dca881c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DoublyLinkedList.listInsert_time"}}]}
