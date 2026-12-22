@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/binary-quadratic-forms/mul-root-add-conj.md"}], "id": "af_d09c773d0274796cb7954d58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryQuadraticForm.mul_root_add_conj"}}]}

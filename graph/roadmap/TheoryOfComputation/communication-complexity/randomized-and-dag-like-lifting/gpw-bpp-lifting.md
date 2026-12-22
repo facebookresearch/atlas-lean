@@ -14,7 +14,7 @@ The upper bound simulates the decision tree, spending $O(\log m)$ bits per query
 
 ## Depends on
 
-- [Public-coin randomized protocol](../randomized-communication-protocols/public-coin-protocol.md)
+- [Public-coin randomized protocol](../randomized-and-distributional-communication/randomized-communication-protocols/public-coin-protocol.md)
 - [Composed functions, gadgets and lifting theorems](composed-function-lifting.md)
 
 ## Proof depends on

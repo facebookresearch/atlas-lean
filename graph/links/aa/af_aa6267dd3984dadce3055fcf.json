@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/bilinear-systems-and-their-growth-rate/mem-entries-iff.md"}], "id": "af_aa6267dd3984dadce3055fcf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BilinearGrowth.System.mem_entries_iff"}}]}

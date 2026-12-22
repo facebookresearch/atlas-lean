@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/nonlinear-expectation/ae-eq-of-forall-indicator-eq.md"}], "id": "af_130f52abed0a13b5f9fb7f94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.NonlinearExpectation.ae_eq_of_forall_indicator_eq"}}]}

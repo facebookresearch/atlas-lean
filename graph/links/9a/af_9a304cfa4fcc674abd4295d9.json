@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/rank-one-convexity-and-quasiconvexity/burkholder-integrand.md"}], "id": "af_9a304cfa4fcc674abd4295d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.burkholderIntegrand"}}]}

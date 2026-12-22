@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/mem-reduced-trace-set-iff-exists-ternary.md"}], "id": "af_eb01d5cc7ebd847192536ee1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionAlgebra.mem_reducedTraceSet_iff_exists_ternary"}}]}

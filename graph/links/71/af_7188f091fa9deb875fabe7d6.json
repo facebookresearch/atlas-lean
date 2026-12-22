@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/one-sub-prod-one-sub-le-sum.md"}], "id": "af_7188f091fa9deb875fabe7d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.one_sub_prod_one_sub_le_sum"}}]}

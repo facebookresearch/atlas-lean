@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/lock-sharing-systems/global-config.md"}], "id": "af_dbf279a3ba1c5ea0f582dd44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.LockSharing.GlobalConfig"}}]}

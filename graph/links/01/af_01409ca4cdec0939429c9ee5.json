@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-functions/prf-real.md"}], "id": "af_01409ca4cdec0939429c9ee5", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.prfReal"}}]}

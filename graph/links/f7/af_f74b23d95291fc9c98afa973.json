@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/two-sided-monadic-bar-construction-levelwise-cor/right-action-pow-assoc-last.md"}], "id": "af_f74b23d95291fc9c98afa973", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.rightActionPow_assoc_last"}}]}

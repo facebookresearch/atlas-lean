@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/perceptron-mistake-bound.md"}], "id": "af_4c58b3b37ab93d97d3b7dd38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductSpace.perceptron_mistake_bound"}}]}

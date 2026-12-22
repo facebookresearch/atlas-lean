@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/vertex-covers/max-indep-weight-eq-total-sub-min-vertex.md"}], "id": "af_cd3595d6ad27b9296db36884", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.maxIndepWeight_eq_total_sub_minVertexCoverWeight"}}]}

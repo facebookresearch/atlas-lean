@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/genome-size-model.md"}], "id": "af_e6da101823b4b2ca8341e043", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.GenomeSizeLogDrift.GenomeSizeModel"}}]}

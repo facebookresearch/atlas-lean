@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/powersort-policy-and-cost-bridge/open-forest-lengths.md"}], "id": "af_5847dc702299911bbb777e4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.openForestLengths"}}]}

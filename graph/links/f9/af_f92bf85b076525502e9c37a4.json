@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/bscquadratic-gap/exists-bsc-radius.md"}], "id": "af_f92bf85b076525502e9c37a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.BSCQuadraticGap.exists_bsc_radius"}}]}

@@ -34,7 +34,7 @@ can have a nonzero square and produce a nonzero convolution residual.
 
 ### Mathematical dependency scaffold
 
-1. Begin with the [signed tensor product of complexes](../complexes-and-homology/tensor-product-chain-complexes.md)
+1. Begin with the [signed tensor product of complexes](../complexes-and-homology/bicomplexes-total-complexes-and-tensor-products/tensor-product-chain-complexes.md)
    and the Hom differential. Use convolution associativity, unit laws, and its
    Leibniz identity with the tensor associators and interchange law.
 2. Start from the ordinary direct-sum reduced tensor bar coalgebra and the
@@ -55,8 +55,8 @@ can have a nonzero square and produce a nonzero convolution residual.
    convergence conditions needed by its formulas and homological comparisons;
    an infinite word-length series is not an element of the ordinary direct sum.
 
-The completed branch uses [derived inverse-system comparisons](../resolutions-and-derived-functors/derived-inverse-systems-and-completion.md)
-and [filtered convergence](../spectral-sequences/filtered-convergence-comparisons.md).
+The completed branch uses [derived inverse-system comparisons](../resolutions-and-derived-functors/derived-limits-and-cohomology-of-diagrams/derived-inverse-systems-and-completion.md)
+and [filtered convergence](../spectral-sequences/spectral-sequences-of-filtered-complexes/filtered-convergence-comparisons.md).
 Finite connective comparisons retain their own length-filtration argument.
 
 ### Unit and counit targets
@@ -126,18 +126,18 @@ with stated tensor and connectivity hypotheses.
 
 ## Depends on
 
-- [The derived category for derived comparisons](derived-category.md)
+- [The derived category for derived comparisons](derived-category-of-an-abelian-category/derived-category.md)
 - [Cochain complexes](../complexes-and-homology/cochain-complex.md)
-- [Tensor product of complexes](../complexes-and-homology/tensor-product-chain-complexes.md)
-- [Maps of Hom complexes](../complexes-and-homology/maps-of-hom-complexes/map.md)
+- [Tensor product of complexes](../complexes-and-homology/bicomplexes-total-complexes-and-tensor-products/tensor-product-chain-complexes.md)
+- [Maps of Hom complexes](../complexes-and-homology/hom-complexes-and-coefficients/maps-of-hom-complexes/map.md)
 
 ## Proof depends on
 
-- [Homotopy equivalence](chain-homotopy-equivalence.md)
+- [Homotopy equivalence](homotopy-category-of-complexes/chain-homotopy-equivalence.md)
 - [Exact couples for length filtrations](../spectral-sequences/exact-couples.md)
-- [Unbounded replacement methods](unbounded-resolution-methods.md)
-- [Derived inverse systems for the completed branch](../resolutions-and-derived-functors/derived-inverse-systems-and-completion.md)
-- [Convergence comparison for the completed branch](../spectral-sequences/filtered-convergence-comparisons.md)
+- [Unbounded replacement methods](derived-category-of-an-abelian-category/unbounded-resolution-methods.md)
+- [Derived inverse systems for the completed branch](../resolutions-and-derived-functors/derived-limits-and-cohomology-of-diagrams/derived-inverse-systems-and-completion.md)
+- [Convergence comparison for the completed branch](../spectral-sequences/spectral-sequences-of-filtered-complexes/filtered-convergence-comparisons.md)
 
 ## Sources
 

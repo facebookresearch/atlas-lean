@@ -32,7 +32,7 @@ $\alpha^{(t)}_j$ is the conditional posterior mean $\mathbb{E}(\alpha_j \mid \ma
 
 ## Depends on
 
-- [Dirichlet distribution](../../../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
+- [Dirichlet distribution](../../../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
 
 ## Proof depends on
 

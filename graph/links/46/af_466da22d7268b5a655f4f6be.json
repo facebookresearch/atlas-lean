@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/neron-models-under-base-change/is-mon-hom-of-is-mon-hom-map.md"}], "id": "af_466da22d7268b5a655f4f6be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NeronModels.NeronModel.isMonHom_of_isMonHom_map"}}]}

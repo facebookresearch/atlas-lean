@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/synchronizing-automata/is-least-reset-threshold.md"}], "id": "af_08c9dd2cdb47ab1dcddabef1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.FLTS.isLeast_resetThreshold"}}]}

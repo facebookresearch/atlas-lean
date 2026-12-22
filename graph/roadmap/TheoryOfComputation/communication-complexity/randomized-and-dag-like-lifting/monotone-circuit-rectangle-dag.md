@@ -9,7 +9,7 @@ Given a monotone circuit, label each gate $v$ by the rectangle $\{x : v(x) = 1\}
 ## Depends on
 
 - [Rectangle-DAGs (dag-like communication protocols)](rectangle-dag.md)
-- [Deterministic communication complexity](../deterministic-communication-protocols/comm-complexity.md)
+- [Deterministic communication complexity](../rectangles-rank-and-deterministic-protocols/deterministic-communication-protocols/comm-complexity.md)
 
 ## Sources
 

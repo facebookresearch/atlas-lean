@@ -14,8 +14,8 @@ there exists a $1$-morphism $\bar{f} \colon [U/R] \to \mathcal{X}$ making the di
 
 - [Stackification of categories fibered in groupoids](stackification-of-categories-fibered-in-groupoids.md)
 - [The 2-Yoneda lemma for fibered categories](two-yoneda-lemma-for-fibered-categories.md)
-- [The fppf topology on schemes](../../grothendieck-topologies/fppf-topology-on-schemes.md)
-- [Algebraic Space Over](../../not-yet-classified/general-stack-geometry/algebraic-space-over.md)
+- [The fppf topology on schemes](../../grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/fppf-topology-on-schemes.md)
+- [Algebraic Space Over](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/algebraic-space-over.md)
 
 ## Proof depends on
 

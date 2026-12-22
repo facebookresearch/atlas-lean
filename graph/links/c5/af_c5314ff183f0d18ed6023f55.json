@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/universal-gate-sets/group-commutator-of-exponentials-approximates-the-exponential-of-the-commutator.md"}], "id": "af_c5314ff183f0d18ed6023f55", "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.Finite.exists_cubic_exponential_commutator_bound"}}]}
