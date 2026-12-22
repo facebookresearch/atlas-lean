@@ -14,6 +14,7 @@ public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Mathlib.Probability.Moments.Variance
 public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepMeanExplosionTimeEq
 public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepFixation
+public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepExplosionTimeMean
 
 /-!
 # Sweep duration and hitchhiking genealogy under dominance: the limit theorems
@@ -229,21 +230,6 @@ theorem_wanted lineageBeneficialProb_incomplete (h : ℝ) (hh : h ∈ Ioo (0 : �
     Tendsto (fun α => ∫ ω, lineageBeneficialProb (ρ α) (fixationTime (X α) ω)
         (fun t => X α (Real.toNNReal t) ω) (fixationTime (X α) ω) ∂μ α) atTop
       (𝓝 (exp (-(κ / h))))
-
-/-- **Mean explosion time of the diffusion conditioned to explode.** For every sample space
-`Ω`, filtration `ℱ`, probability measure `μ` and process `Y` solving the martingale problem
-`IsExplodingSolution ℱ μ Y` with `Y 0 = 0` almost surely, the explosion time
-`T_Y* = explosionTime Y` is integrable and `E[T_Y*] = 4 c_cat / √π`, with
-`c_cat = Real.catalanConstant`.
-
-Source: G. Ewing, J. Hermisson, P. Pfaffelhuber and J. Rudolf, *Selective sweeps for recessive
-alleles and for other modes of dominance*, J. Math. Biol. 63 (2011) 399–431, arXiv:1005.5536,
-Lemma 6.3, equation (6.8). -/
-theorem_wanted explosionTime_mean (Ω : Type) [mΩ : MeasurableSpace Ω] (ℱ : Filtration ℝ≥0 mΩ)
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (Y : ℝ≥0 → Ω → ℝ≥0∞)
-    (hY : IsExplodingSolution ℱ μ Y) (hY0 : ∀ᵐ ω ∂μ, Y 0 ω = 0) :
-    Integrable (fun ω => (explosionTime Y ω : ℝ)) μ ∧
-      ∫ ω, (explosionTime Y ω : ℝ) ∂μ = 4 * Real.catalanConstant / √π
 
 /-- **The rescaled recessive sweep duration converges to the explosion time.** Let `h = 0`.
 For every sample space `Ω` and every family of filtrations `ℱ_α`, probability measures `μ_α`
