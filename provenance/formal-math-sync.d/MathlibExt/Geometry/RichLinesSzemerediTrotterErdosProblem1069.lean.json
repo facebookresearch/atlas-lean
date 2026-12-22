@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/RichLinesSzemerediTrotterErdosProblem1069.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ebb53d5af87596a8642bd8a36ba25dd538375e1b7007fc78262f88bdd43a621c", "rationale": "Moved `richLines`, `richLinesBound` from WantedExt/Geometry/RichLinesSzemerediTrotterErdosProblem1069Wanted.lean when `richLinesBound_holds` was proved, preserving their names, definitions and statements."}
+  ]
+}
