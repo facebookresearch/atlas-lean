@@ -16,4 +16,5 @@ The integral is the limit from $[\varepsilon,a]$ as $\varepsilon\downarrow0$; it
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=37), World Scientific, §13.7, Example 13.36, pp. 413–414, conservation of energy for release from rest and the travel-time functional before (13.70).
+- Peter J. Olver, [*The Calculus of Variations*](https://www-users.cse.umn.edu/~olver/ln_/cv.pdf) (lecture notes, version dated 21 Mar 2021), §3 "The Brachistochrone Problem", (3.19)–(3.22), p. 14.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 13, World Scientific, 2001, §13.7, Example 13.36, pp. 413–414, conservation of energy for release from rest and the travel-time functional before (13.70). (not read; unverified)

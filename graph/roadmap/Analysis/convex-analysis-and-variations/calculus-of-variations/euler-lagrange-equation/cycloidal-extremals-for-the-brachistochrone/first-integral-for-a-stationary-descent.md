@@ -21,4 +21,5 @@ In particular, the depth and the slope satisfy $2g c^2\,u[1+(u')^2]=1$ on that i
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=37), World Scientific, §13.7, Proposition 13.37 and Example 13.38, pp. 414–415, conservation of $L_{Du}\,Du-L$ and simplification of the first integral for (13.70).
+- Peter J. Olver, [*The Calculus of Variations*](https://www-users.cse.umn.edu/~olver/ln_/cv.pdf) (lecture notes, version dated 21 Mar 2021), Theorem 3.2, (3.26)–(3.27), p. 15, applied to (3.23) on p. 16.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 13, World Scientific, 2001, §13.7, Proposition 13.37 and Example 13.38, pp. 414–415, conservation of $L_{Du}\,Du-L$ and simplification of the first integral for (13.70). (not read; unverified)

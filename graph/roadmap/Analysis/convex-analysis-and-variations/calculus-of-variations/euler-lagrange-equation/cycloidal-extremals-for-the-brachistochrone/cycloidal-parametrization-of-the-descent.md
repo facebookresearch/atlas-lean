@@ -25,4 +25,5 @@ Attach the substitution $y=k(1-\cos t)$ into the first integral, the resulting e
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=38), World Scientific, §13.7, Example 13.38, pp. 414–415, parametrization of the solution of (13.70) and the two final endpoint equations.
+- Peter J. Olver, [*The Calculus of Variations*](https://www-users.cse.umn.edu/~olver/ln_/cv.pdf) (lecture notes, version dated 21 Mar 2021), §3 "The Brachistochrone Problem", derivation and (3.30), p. 16.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 13, World Scientific, 2001, §13.7, Example 13.38, pp. 414–415, parametrization of the solution of (13.70) and the two final endpoint equations. (not read; unverified)
