@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/is-regular.md"}], "id": "af_6d4abdfcbf1ce6692cd83725", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.SymmetricForm.IsRegular"}}]}

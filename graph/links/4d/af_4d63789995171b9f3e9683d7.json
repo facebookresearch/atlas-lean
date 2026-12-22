@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/projecting-and-normalizing-a-pair-of-binary-natu/norm-emb.md"}], "id": "af_4d63789995171b9f3e9683d7", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.NatPair.normEmb"}}]}

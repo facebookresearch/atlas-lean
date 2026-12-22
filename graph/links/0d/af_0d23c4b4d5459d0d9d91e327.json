@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/is-probability-measure-inv-gamma-measure.md"}], "id": "af_0d23c4b4d5459d0d9d91e327", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.isProbabilityMeasure_invGammaMeasure"}}]}

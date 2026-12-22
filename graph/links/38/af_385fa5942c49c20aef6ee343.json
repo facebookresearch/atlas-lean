@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/scalar-gaussian-channel/power-capacity-eq-of-le-of-attains.md"}], "id": "af_385fa5942c49c20aef6ee343", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.AWGNCapacityValue.powerCapacity_eq_of_le_of_attains"}}]}

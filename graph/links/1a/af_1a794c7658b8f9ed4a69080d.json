@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/perfect-hashing/bucket-size.md"}], "id": "af_1a794c7658b8f9ed4a69080d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PerfectHashing.bucketSize"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/pipe-poiseuille-flow-smooth-continuity-e.md"}], "id": "af_69fc70bf497130c9628a9ebf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.pipePoiseuilleFlow_smoothContinuityEquation"}}]}

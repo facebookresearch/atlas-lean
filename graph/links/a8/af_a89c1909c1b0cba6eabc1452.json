@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/optimal-robust-and-adaptive-control/hyperbolic-pde-boundary-stabilization/ring-road-optimal-velocity-stop-and-go-instability.md"}], "id": "af_a89c1909c1b0cba6eabc1452", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.OptimalVelocityWanted.ring_road_optimal_velocity_instability"}}]}

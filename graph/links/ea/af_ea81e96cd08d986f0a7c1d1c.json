@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/green-tao-theorem/arith-cut-norm-nonneg.md"}], "id": "af_ea81e96cd08d986f0a7c1d1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.DenseModel.arithCutNorm_nonneg"}}]}

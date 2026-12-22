@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/descent-labelings-and-stable-sorting-fibers/descent-prefix-succ.md"}], "id": "af_d994c0b776eb9017331fbd0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.descentPrefix_succ"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/equivalence/finite-iff.md"}], "id": "af_201b6f6a58cfc7038ff63244", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.finite_iff"}}]}

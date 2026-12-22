@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/finite-locally-free/cartier-dual-dual-nat-iso-hom-app.md"}], "id": "af_4cda4f5352cc96b977b300cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.FiniteLocallyFreeCommAffineGroupSchemeCat.cartierDualDualNatIso_hom_app"}}]}

@@ -1,12 +1,30 @@
 # Groupwise maximin share fairness
 
-Throughout, $N = \{1, \dots, n\}$ is a finite set of agents and $M$ a finite set of indivisible goods; agent $i$ has an additive valuation $v_i(S) = \sum_{g \in S} v_i(g)$ with $v_i(g) \ge 0$. For a complete allocation $X$ and a nonempty set of agents $S \subseteq N$, the maximin share of $i \in S$ restricted to $S$ is $\mu_i^S(X) = \max \min_{k \in S} v_i(P_k)$, the maximum over partitions $(P_k)_{k \in S}$ of $\bigcup_{k \in S} X_k$ into $\lvert S\rvert$ bundles. For $\alpha \in (0, 1]$, $X$ is $\alpha$-GMMS if $v_i(X_i) \ge \alpha\, \mu_i^S(X)$ for every $S$ and every $i \in S$. The case of two-element sets $S$ is $\alpha$-pairwise maximin share fairness, and $S = N$ recovers $\alpha$-MMS.
+Let $N$ be a set of agents and $M$ a finite set of indivisible goods, possibly empty. A complete allocation $X$ assigns every good to one agent; $X_i$ is the bundle assigned to $i$. Each agent $i$ gives each good $g$ a real value $v_i(g)$ and values a bundle $B$ by $v_i(B) = \sum_{g \in B} v_i(g)$.
 
-## Depends on
+For a nonempty finite group $S \subseteq N$ and $i \in S$, the **restricted maximin share** of $i$ is
 
-- [Alpha-maximin share allocation](alpha-maximin-share-allocation.md)
+$$
+\mu_i^S(X) = \max_{(P_k)_{k \in S}} \min_{k \in S} v_i(P_k),
+$$
+
+where the maximum ranges over partitions of $\bigcup_{k \in S} X_k$ into one bundle $P_k$ per member of $S$. Bundles may be empty.
+
+For $\alpha \in \mathbb{R}$, the allocation $X$ is **$\alpha$-groupwise maximin share fair** ($\alpha$-GMMS) if $v_i(X_i) \ge \alpha\,\mu_i^S(X)$ for every such group $S$ and every $i \in S$. If there are no agents, a complete allocation exists only when there are no goods, and the condition is vacuous.
+
+In the [approximate maximin share](alpha-maximin-share-allocation.md) setting, $N = \{1, \dots, n\}$ with $n \ge 1$, all $v_i(g) \ge 0$, and $0 < \alpha \le 1$.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+In that finite, nonnegative setting:
+
+- Testing only two-element groups gives $\alpha$-pairwise maximin share fairness: $v_i(X_i) \ge \alpha\,\mu_i^{\{i,j\}}(X)$ for every pair of distinct agents $i,j$.
+- Testing only $S = N$ gives $\alpha$-MMS: each agent's restricted share is their maximin share of all of $M$.
 
 ## Sources
 
+- The two special cases are proved here in `MathlibExt.GameTheory.FairDivision.GroupwiseMaximinShare` (`forall_card_eq_two_iff_isAlphaPMMS` and `restrictedMaximinShare_univ_and_alphaMMS_iff`, respectively).
 - S. Barman, A. Biswas, S. K. Krishnamurthy, Y. Narahari, "Groupwise Maximin Fair Allocation of Indivisible Goods", AAAI 2018, arXiv:1711.07621.
 - G. Amanatidis, E. Markakis, A. Ntokos, "Multiple Birds with One Stone: Beating 1/2 for EFX and GMMS via Envy Cycle Elimination", AAAI 2020; Theoretical Computer Science 841 (2020), arXiv:1909.07650.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/string-attractors-and-repetitiveness-measures/is-greedy-factorization.md"}], "id": "af_cfb2da98cb7655e3e3af6218", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LZ77.IsGreedyFactorization"}}]}

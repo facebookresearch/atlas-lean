@@ -52,8 +52,10 @@ $\widehat{\deg} \, \widetilde{P}^*(\mathcal{O}(E), \lVert \cdot \rVert)$, these 
   for $\widetilde{P}$
 - [The arithmetic degree of the exceptional bundle at a section](arithmetic-degree-of-the-exceptional-bundle-at-a-section.md),
   for $\widehat{\deg} \, \widetilde{P}^*(\mathcal{O}(E), \lVert \cdot \rVert)$
-- [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-numbers.md),
+- [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md),
   for $\widehat{\deg}$ on hermitian line bundles on $S$
+- [The blow-up of the base points of a hermitian linear system](blow-up-of-the-base-points-of-a-linear-system.md),
+  for $\nu$, $E$ and $i$
 
 ## Sources
 
@@ -62,4 +64,4 @@ $\widehat{\deg} \, \widetilde{P}^*(\mathcal{O}(E), \lVert \cdot \rVert)$, these 
   numbering agrees with arXiv:0907.1458v2, §4.1, p. 14 there (Proposition 4.1; equations (8) and
   (9), "[K : Q]h_L(P) = deĝ P⋆L̄ = deĝ P̃⋆ν⋆L̄" and "[K : Q]h_F̌(P_K) = deĝ(i ◦ P̃)⋆Ō_F̌(1) = deĝ
   P̃⋆i⋆Ō_F̌(1) (this follows from the definitions of h_L and h_F̌)"; "Together with relation (10),
-  the relations (7), (8) and (9) imply the assertion of Proposition 4.1, which is thus proved.").
+  the relations (7), (8) and (9) imply the assertion of Proposition 4.1, which is thus proved."). (not read; unverified)

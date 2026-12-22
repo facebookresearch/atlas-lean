@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-situation-tables-of-a-multi-stack-mac/part-04/clause-sat-dense.md"}], "id": "af_9b2c8f8b622ded54471c777e", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Situation.clauseSat_dense"}}]}

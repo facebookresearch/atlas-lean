@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/rationalizable-set-eq-gfp.md"}], "id": "af_bd2ab27491c0fd58ad1b8c8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.rationalizableSet_eq_gfp"}}]}

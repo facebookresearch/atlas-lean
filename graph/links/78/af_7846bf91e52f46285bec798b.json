@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/reputation-and-peer-to-peer-incentives/root-gap.md"}], "id": "af_7846bf91e52f46285bec798b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GenerosityEquilibrium.rootGap"}}]}

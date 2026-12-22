@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/derivable-in-iff-bool-entails.md"}], "id": "af_05bf5eacfbe0caa54563c97c", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Theory.derivableIn_iff_boolEntails"}}]}

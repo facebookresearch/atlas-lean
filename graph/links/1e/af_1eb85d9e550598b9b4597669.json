@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoidal-functors-and-transport/monoidal-functor/precompose-lax-monoidal-equivalence.md"}], "id": "af_1eb85d9e550598b9b4597669", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Equivalence.precomposeLaxMonoidalEquivalence"}}]}

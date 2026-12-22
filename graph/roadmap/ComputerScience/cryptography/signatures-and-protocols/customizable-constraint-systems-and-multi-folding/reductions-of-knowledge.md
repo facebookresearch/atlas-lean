@@ -5,7 +5,7 @@ For relations $\mathcal{R}_1$ and $\mathcal{R}_2$, a *reduction of knowledge* fr
 ## Depends on
 
 - [Folding scheme for an NP relation](../relaxed-r1cs-folding-schemes/folding-scheme.md)
-- [Knowledge soundness](../zero-knowledge-and-arguments/knowledge-soundness.md)
+- [Knowledge soundness](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/knowledge-soundness.md)
 
 ## Sources
 

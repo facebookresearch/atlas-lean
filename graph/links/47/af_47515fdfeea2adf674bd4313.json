@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/flow-value-aggregate-eq-neg-mul-vec.md"}], "id": "af_47515fdfeea2adf674bd4313", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.ArcNetwork.flowValue_aggregate_eq_neg_mulVec"}}]}

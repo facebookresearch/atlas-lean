@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/logarithmic-inequalities/elementary-bounds-for-exponentials-and-logarithm/abs-log-sub-log-le.md"}], "id": "af_b535dca5f46e15db0de2cf60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.abs_log_sub_log_le"}}]}

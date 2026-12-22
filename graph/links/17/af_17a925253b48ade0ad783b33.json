@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/vector-clocks/clock-step.md"}], "id": "af_17a925253b48ade0ad783b33", "object": [{"location": {"declaration": "Cslib.Distributed.VectorClock.clockStep"}}]}

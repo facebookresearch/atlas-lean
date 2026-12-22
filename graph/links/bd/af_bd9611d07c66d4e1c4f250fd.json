@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reedy-left-le-llp-reedy-right.md"}], "id": "af_bd9611d07c66d4e1c4f250fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.reedyLeft_le_llp_reedyRight"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/syntactic-monoid/syntactic-dfa-accessible.md"}], "id": "af_a416556a7714d213742a9ba6", "object": [{"location": {"declaration": "Cslib.Language.syntacticDFA_accessible"}}]}

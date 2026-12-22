@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/jacobian-conjecture-and-polynomial-automorphisms/laplacian.md"}], "id": "af_debcf9e1abf6ae2d371f4194", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.ZhaoVanishingConjectureQuarticWanted.laplacian"}}]}

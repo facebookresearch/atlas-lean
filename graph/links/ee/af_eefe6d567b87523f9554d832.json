@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/element-vector.md"}], "id": "af_eefe6d567b87523f9554d832", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.FiniteElement1D.elementVector"}}]}

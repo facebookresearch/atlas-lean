@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/calibration-of-karlin-altschul-p-values/measurable-max-segment-score-rv.md"}], "id": "af_b1f3b333c2887dbc8ebd5184", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.measurable_maxSegmentScoreRV"}}]}

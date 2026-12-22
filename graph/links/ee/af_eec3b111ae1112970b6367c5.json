@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/phragmen-lindelof-principle/bounded-on-strips.md"}], "id": "af_eec3b111ae1112970b6367c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.BoundedOnStrips"}}]}

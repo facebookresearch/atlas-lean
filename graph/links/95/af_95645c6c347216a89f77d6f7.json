@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/sylow-and-hall-subgroups/transfer-and-normal-p-complements/transfer-modulo-differences-of-conjugate-elements.md"}], "id": "af_95645c6c347216a89f77d6f7", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "Subgroup.transferFocal_eq_pow", "relation": "stronger"}]}}}
