@@ -6,7 +6,7 @@ The attack graph has vertex set $q$. For distinct atoms $F,G\in q$, there is an 
 
 ## Depends on
 
-- [Schema](../conjunctive-queries-and-join-processing/conjunctive-queries/schema.md)
+- [Schema](../../conjunctive-queries-and-join-processing/conjunctive-queries/schema.md)
 
 ## Proof depends on
 
@@ -14,4 +14,5 @@ None.
 
 ## Sources
 
+- P. Koutris and J. Wijsen, *Consistent query answering for primary keys in logspace*, 22nd International Conference on Database Theory (ICDT 2019), LIPIcs 127, Article 23, Section 3, the paragraphs on atoms and Boolean conjunctive queries (p. 23:4), on functional dependencies and on the attack graph (p. 23:5), and the definitions of weak and strong attacks and strong cycles (p. 23:6); the source states these definitions with functional dependencies over the variables, and this page takes the case where no relation name is declared consistent. <https://doi.org/10.4230/LIPIcs.ICDT.2019.23>
 - Paraschos Koutris and Jef Wijsen, "A Trichotomy in the Data Complexity of Certain Query Answering for Conjunctive Queries", PODS (2015), full version arXiv:1501.07864v1, Section 3, pp. 3–4; Section 4, p. 5; and Appendix A.1, pp. 24–25 (closure construction in the proof of Lemma 18).
