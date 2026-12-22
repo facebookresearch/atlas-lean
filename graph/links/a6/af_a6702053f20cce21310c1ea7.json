@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/stable-curves-and-their-moduli/stable-marked-curve/component-generic-point.md"}], "id": "af_a6702053f20cce21310c1ea7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StableMarkedCurve.componentGenericPoint"}}]}

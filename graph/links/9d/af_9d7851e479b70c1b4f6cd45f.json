@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/sequential-posted-price-revenue-eq.md"}], "id": "af_9d7851e479b70c1b4f6cd45f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.sequentialPostedPriceRevenue_eq"}}]}

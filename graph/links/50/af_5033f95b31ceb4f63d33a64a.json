@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-finite-automata/equiv-b-2.md"}], "id": "af_5033f95b31ceb4f63d33a64a", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.equivB"}}]}

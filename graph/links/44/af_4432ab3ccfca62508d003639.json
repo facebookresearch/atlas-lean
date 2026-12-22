@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/smooth-group-schemes/lift-nilradical.md"}], "id": "af_4432ab3ccfca62508d003639", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Hom.liftNilradical"}}]}

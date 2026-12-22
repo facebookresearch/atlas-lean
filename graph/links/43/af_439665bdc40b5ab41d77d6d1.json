@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/depth-of-sorting-networks/le-of-depth-le-bitonic-sort-n.md"}], "id": "af_439665bdc40b5ab41d77d6d1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.Bitonic.le_of_depthLE_bitonicSortN"}}]}

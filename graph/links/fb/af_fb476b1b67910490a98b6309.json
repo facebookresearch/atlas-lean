@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/chosen-ciphertext-security/public-key-encryption-notions-and-relations/cca1-rounds.md"}], "id": "af_fb476b1b67910490a98b6309", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.cca1Rounds"}}]}

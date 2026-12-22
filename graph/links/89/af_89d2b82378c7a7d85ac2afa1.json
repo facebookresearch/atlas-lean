@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/closed/range-le-based-maps-iff.md"}], "id": "af_89d2b82378c7a7d85ac2afa1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.range_le_basedMaps_iff"}}]}

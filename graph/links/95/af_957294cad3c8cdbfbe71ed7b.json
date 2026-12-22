@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/non-unital-gelfand/non-unital-gelfand-transform-apply.md"}], "id": "af_957294cad3c8cdbfbe71ed7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeakDual.nonUnitalGelfandTransform_apply"}}]}

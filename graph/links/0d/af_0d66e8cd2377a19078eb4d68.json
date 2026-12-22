@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/distribution-freeness-of-ranks/empirical-pvalue.md"}], "id": "af_0d66e8cd2377a19078eb4d68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.empiricalPValue"}}]}

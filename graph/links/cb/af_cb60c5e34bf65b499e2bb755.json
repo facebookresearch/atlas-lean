@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/sheaf-local-generator-localization/is-locally-theta-line.md"}], "id": "af_cb60c5e34bf65b499e2bb755", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.SheafLocalGeneratorLocalization.IsLocallyThetaLine"}}]}

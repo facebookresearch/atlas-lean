@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/special-scheduling-models/well-formed-11.md"}], "id": "af_437314b2d957cb89a3e559f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.OneRegisterCodeGenerationSharedLeafArcs.WellFormed"}}]}

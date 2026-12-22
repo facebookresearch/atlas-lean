@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/canonical-approximate-unit/canonical-approximate-unit-ne-bot.md"}], "id": "af_a32e871aee31df764fcbb673", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.canonicalApproximateUnit_neBot"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/functional-graphs/iterate-card-mem-periodic-pts.md"}], "id": "af_423c7ea0266f7dfb97113e85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Function.iterate_card_mem_periodicPts"}}]}

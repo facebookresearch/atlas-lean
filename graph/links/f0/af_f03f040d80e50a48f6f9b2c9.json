@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/fibonacci-polynomials/sums-of-powers-of-gibonacci-polynomials/aeval-one-lucas-poly.md"}], "id": "af_f03f040d80e50a48f6f9b2c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.aeval_one_lucasPoly"}}]}

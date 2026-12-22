@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/determinantal-and-rayleigh-laws/positive-contraction-matrix-iff-submatri.md"}], "id": "af_ba52cb3989568d005a35ce22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryCylinderLaw.positiveContractionMatrix_iff_submatrix_finset"}}]}

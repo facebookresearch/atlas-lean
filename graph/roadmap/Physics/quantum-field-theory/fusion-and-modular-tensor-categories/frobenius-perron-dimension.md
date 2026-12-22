@@ -2,7 +2,7 @@
 
 Every fusion category $\mathcal{C}$ over an algebraically closed field admits a unique ring homomorphism $\operatorname{FPdim} : K_0(\mathcal{C}) \to \mathbb{R}$ taking strictly positive values on all simple objects, where $\operatorname{FPdim}(X_a) \ge 1$ is the spectral radius of the left fusion matrix $N_a$.
 
-Let $\mathbb{F}$ be an algebraically closed field and let $\mathcal{C}$ be a [fusion category over $\mathbb{F}$](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md) with [fusion ring](fusion-ring-and-fusion-rules.md) $K_0(\mathcal{C})$ and simple objects $\mathrm{Irr}(\mathcal{C}) = \{X_0, \dots, X_{r-1}\}$. For each simple object $X_a$, let $N_a \in M_r(\mathbb{Z}_{\ge 0})$ be the left fusion matrix $(N_a)_{c,b} = N_{ab}^c$, and let $R_{\mathrm{reg}} \in M_r(\mathbb{Z}_{\ge 0})$ be the right multiplication matrix of $\sum_{b \in \mathrm{Irr}(\mathcal{C})} [X_b]$, with entries $(R_{\mathrm{reg}})_{c,a} = \sum_b N_{ab}^c$.
+Let $\mathbb{F}$ be an algebraically closed field and let $\mathcal{C}$ be a [fusion category over $\mathbb{F}$](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md) with [fusion ring](fusion-ring-and-fusion-rules.md) $K_0(\mathcal{C})$ and simple objects $\mathrm{Irr}(\mathcal{C}) = \{X_0, \dots, X_{r-1}\}$. For each simple object $X_a$, let $N_a \in M_r(\mathbb{Z}_{\ge 0})$ be the left fusion matrix $(N_a)_{c,b} = N_{ab}^c$, and let $R_{\mathrm{reg}} \in M_r(\mathbb{Z}_{\ge 0})$ be the right multiplication matrix of $\sum_{b \in \mathrm{Irr}(\mathcal{C})} [X_b]$, with entries $(R_{\mathrm{reg}})_{c,a} = \sum_b N_{ab}^c$.
 
 **Theorem (Frobenius–Perron dimension).**
 
@@ -22,15 +22,15 @@ $$
 
 ## Depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 - [Fusion ring and fusion rules of a fusion category](fusion-ring-and-fusion-rules.md)
 
 ## Proof depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 - [Fusion ring and fusion rules of a fusion category](fusion-ring-and-fusion-rules.md)
-- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md)
-- [Spectral radius from a Perron–Frobenius eigenpair](../../../LinearAlgebra/special-matrices/spectral-radius-eq-of-perron.md)
+- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius.md)
+- [Spectral radius from a Perron–Frobenius eigenpair](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/irreducibility-and-connectivity/spectral-radius-eq-of-perron.md)
 
 ## Sources
 

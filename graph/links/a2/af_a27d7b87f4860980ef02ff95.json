@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-noise-op-eq-sum.md"}], "id": "af_a27d7b87f4860980ef02ff95", "object": [{"location": {"declaration": "BooleanCube.boolNoiseOp_eq_sum"}}]}

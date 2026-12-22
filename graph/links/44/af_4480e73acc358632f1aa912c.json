@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/lucas-critique/policy-outcome.md"}], "id": "af_4480e73acc358632f1aa912c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.PolicyInvariance.policyOutcome"}}]}

@@ -25,7 +25,7 @@ A good expansion has pages for:
 
 - the families of finite simple groups of Lie type: the Chevalley groups and the twisted groups of Steinberg, Suzuki and Ree, with their small exceptions (for example $\mathrm{PSL}_2(\mathbb{F}_2)$ and $\mathrm{PSL}_2(\mathbb{F}_3)$ are not simple), and a stated convention for the Tits group;
 - the list of the $26$ sporadic groups with their orders;
-- the simplicity of each listed group, beginning with the alternating groups ([The alternating group on a finite set with at least five elements is simple](../../permutation-groups/symmetric-groups/alternating-group-simple.md)) and $\mathrm{PSL}_n(\mathbb{F}_q)$ for $n \ge 3$, and for $n = 2$, $q > 3$ (Milne, p. 53);
+- the simplicity of each listed group, beginning with the alternating groups ([The alternating group on a finite set with at least five elements is simple](../../permutation-groups/symmetric-groups/simplicity-of-alternating-groups/alternating-group-simple.md)) and $\mathrm{PSL}_n(\mathbb{F}_q)$ for $n \ge 3$, and for $n = 2$, $q > 3$ (Milne, p. 53);
 - the classification theorem itself, cited to a published account at a pinned edition, with the main components already in this folder: Feit–Thompson, Brauer–Suzuki, Gorenstein–Walter, Bender–Suzuki, and the involution-centralizer strategy described by Milne on p. 53.
 
 ## Sources
