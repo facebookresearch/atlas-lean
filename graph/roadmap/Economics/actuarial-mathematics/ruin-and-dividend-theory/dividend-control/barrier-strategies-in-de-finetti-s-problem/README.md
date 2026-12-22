@@ -1,6 +1,6 @@
 # Barrier strategies in de Finetti's dividend problem
 
-For a spectrally negative Lévy surplus process whose jump measure has a completely monotone density, and a discount rate $q > 0$, paying out everything above the level $a^*$ maximizes the expected dividends discounted at rate $q$ and paid until ruin, among all admissible strategies; here $a^*$ is the largest point of $[0, \infty)$ at which the derivative of the $q$-scale function $W^{(q)}$, with $W^{(q)\prime}(0)$ read as its limit from the right, attains its global minimum.
+For a spectrally negative Lévy surplus process whose jump measure has a completely monotone density, with paths of unbounded variation or with a finite jump measure, and a discount rate $q > 0$, paying out everything above the level $a^*$ maximizes the expected dividends discounted at rate $q$ and paid until ruin, among all admissible strategies; here $a^*$ is the largest point of $[0, \infty)$ at which the derivative of the $q$-scale function $W^{(q)}$, with $W^{(q)\prime}(0)$ read as its limit from the right, attains its global minimum.
 
 ## Idea
 
