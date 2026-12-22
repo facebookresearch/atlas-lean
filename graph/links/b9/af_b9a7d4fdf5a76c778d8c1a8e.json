@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/hoare-style-program-logics-and-verification-conditions/hoare-logic/annotated-cmd.md"}], "id": "af_b9a7d4fdf5a76c778d8c1a8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.SyntacticVCG.AnnotatedCmd"}}]}

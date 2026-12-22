@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/sparse-table/omin-self.md"}], "id": "af_174fd9ad24a34be5fbd8bb3d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SparseTable.omin_self"}}]}

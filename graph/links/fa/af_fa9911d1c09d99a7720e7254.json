@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/thresholds-and-expectation-thresholds/binomial-expected-copies.md"}], "id": "af_fa9911d1c09d99a7720e7254", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.binomialExpectedCopies"}}]}

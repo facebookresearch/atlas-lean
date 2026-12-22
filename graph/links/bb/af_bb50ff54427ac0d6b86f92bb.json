@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/automata-over-data-and-structures/distributed-automata/selection-mode.md"}], "id": "af_bb50ff54427ac0d6b86f92bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.DistributedAutomataSchedulersWanted.SelectionMode"}}]}

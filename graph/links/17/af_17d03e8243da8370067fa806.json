@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/ulift-composition/ulift-functor-within-iso-inv.md"}], "id": "af_17d03e8243da8370067fa806", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.uliftFunctorWithinIso_inv"}}]}

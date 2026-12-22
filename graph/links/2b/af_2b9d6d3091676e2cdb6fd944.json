@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/polynomial-time-problems/graph-reachability/path-dec-mem-p.md"}], "id": "af_2b9d6d3091676e2cdb6fd944", "object": [{"location": {"declaration": "Cslib.Complexity.Path.pathDec_mem_P"}}]}

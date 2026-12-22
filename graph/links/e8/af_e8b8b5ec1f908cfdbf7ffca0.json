@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-space-bounds/bounds-on-code-size/sum-choose-mul-pow-ge-exp.md"}], "id": "af_e8b8b5ec1f908cfdbf7ffca0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.HammingBallVolume.sum_choose_mul_pow_ge_exp"}}]}

@@ -21,14 +21,14 @@ Since $s_i' = -s_i$ and $h_i(s) s_i' = |h_i(s)| > 0$, substituting $s_i' - s_i =
 ## Depends on
 
 - [Binary Hopfield associative memory network and Lyapunov energy](binary-hopfield-network-and-energy.md)
-- [Energy descent at zero threshold](../../../../ComputerScience/not-yet-classified/hopfield/energy-step-lt.md)
-- [Convergence under a fair schedule](../../../../ComputerScience/not-yet-classified/hopfield/exists-stable-tail.md)
+- [Energy descent at zero threshold](../../../../ComputerScience/machine-learning/neural-networks/hopfield/energy-step-lt.md)
+- [Convergence under a fair schedule](../../../../ComputerScience/machine-learning/neural-networks/hopfield/exists-stable-tail.md)
 
 ## Proof depends on
 
 - [Binary Hopfield associative memory network and Lyapunov energy](binary-hopfield-network-and-energy.md)
-- [Energy descent at zero threshold](../../../../ComputerScience/not-yet-classified/hopfield/energy-step-lt.md)
-- [Convergence under a fair schedule](../../../../ComputerScience/not-yet-classified/hopfield/exists-stable-tail.md)
+- [Energy descent at zero threshold](../../../../ComputerScience/machine-learning/neural-networks/hopfield/energy-step-lt.md)
+- [Convergence under a fair schedule](../../../../ComputerScience/machine-learning/neural-networks/hopfield/exists-stable-tail.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/delete-rebuild-valid-root.md"}], "id": "af_388ffc7fd6f912dbb8722add", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.deleteRebuild_validRoot"}}]}

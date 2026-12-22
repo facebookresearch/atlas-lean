@@ -12,13 +12,13 @@ be the Jacobian there. Let $M_{IO}$ be the $(n-1) \times (n-1)$ minor of $J_n$ o
 
 The network has *robust perfect adaptation* (RPA) if $P_{\mathrm{out}}^*$ is independent of $I$ over the input range, for open sets of parameters (no fine tuning).
 
-**Statement.** RPA occurs only when, for all $I$,
+**Statement.** Suppose the steady state is nondegenerate, $\det(J_n) \ne 0$ for all $I$ (for instance, exponentially stable). Then RPA occurs only when, for all $I$,
 
-$$\det(M_{IO}) = 0 \qquad \text{(the RPA equation)},$$
+$$\det(M_{IO}) = 0 \qquad \text{(the RPA equation)}.$$
 
-$$\det(J_n) \ne 0 .$$
+The source lists the nondegeneracy condition $\det J_n \ne 0$ (its Eq. 2, the RPA constraint of Supplementary Note 2) with the RPA equation among the conditions that RPA requires; it is a hypothesis, not a consequence of RPA, since a steady state can vary smoothly with $I$ and adapt perfectly while $J_n$ is singular.
 
-The determinant expansion of $\det(M_{IO})$ is a signed sum of at most $(n-1)!$ terms; each term is a product of a *route factor* (a chain of interactions from the input node to the output node), *circuit products* (multi-node feedback loops disjoint from the route), and *kinetic multipliers* $\partial f_k / \partial P_k$ (single-node cycles). RPA requires these terms to sum to zero for every $I$ while $\det J_n \ne 0$.
+The determinant expansion of $\det(M_{IO})$ is a signed sum of at most $(n-1)!$ terms; each term is a product of a *route factor* (a chain of interactions from the input node to the output node), *circuit products* (multi-node feedback loops disjoint from the route), and *kinetic multipliers* $\partial f_k / \partial P_k$ (single-node cycles). For a nondegenerate steady state, RPA requires these terms to sum to zero for every $I$.
 
 ## Expansion
 
@@ -26,7 +26,7 @@ Differentiate the steady-state equations $f(\pi_n(I); I) = 0$ in $I$:
 
 $$J_n \, \frac{d\pi_n}{dI} = -\frac{\partial f}{\partial I} = -\frac{\partial f_{\mathrm{in}}}{\partial I}\, e_{\mathrm{in}} .$$
 
-With $\det J_n \ne 0$ (a nondegenerate steady state, as required for it to vary smoothly with $I$), Cramer's rule gives
+With $\det J_n \ne 0$ (the nondegeneracy assumed in the statement), Cramer's rule gives
 
 $$\frac{dP^*_{\mathrm{out}}}{dI} = -\frac{\partial f_{\mathrm{in}}}{\partial I}\,\frac{C_{\mathrm{in},\mathrm{out}}}{\det J_n}, \qquad C_{\mathrm{in},\mathrm{out}} = (-1)^{\mathrm{in}+\mathrm{out}} \det(M_{IO}),$$
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/pseudoprimes-and-carmichael-numbers/carmichael-numbers/is-carmichael-number-iff-zmod.md"}], "id": "af_c6347218b37cfb7bc670c61b", "object": [{"location": {"declaration": "Nat.isCarmichaelNumber_iff_zmod"}}]}

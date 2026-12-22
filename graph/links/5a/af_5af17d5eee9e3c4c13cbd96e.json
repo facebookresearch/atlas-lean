@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/cobar-cosimplicial/cobar-coface-app-codegeneracy-succ.md"}], "id": "af_5af17d5eee9e3c4c13cbd96e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.cobarCofaceApp_codegeneracy_succ"}}]}

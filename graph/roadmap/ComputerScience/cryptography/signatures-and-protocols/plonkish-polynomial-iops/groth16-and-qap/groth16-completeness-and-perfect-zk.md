@@ -32,7 +32,7 @@ proving completeness. For perfect zero knowledge, because $\delta \ne 0$ and $(r
 ## Depends on
 
 - [Groth16 pairing-based preprocessing zk-SNARK](groth16-nizk-construction.md)
-- [Zero-knowledge interactive proofs](../../zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
+- [Zero-knowledge interactive proofs](../../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
 
 ## Proof depends on
 

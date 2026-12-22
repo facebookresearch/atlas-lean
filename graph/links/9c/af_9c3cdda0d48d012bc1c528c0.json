@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/propositional-dynamic-logic/relational-interpretation-of-pdl-programs/mem-to-relation.md"}], "id": "af_9c3cdda0d48d012bc1c528c0", "object": [{"location": {"declaration": "Cslib.PDL.Program.mem_toRelation"}}]}
