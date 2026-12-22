@@ -37,14 +37,18 @@ namespace YangChen
 
 variable {k : ℕ}
 
-private def Feasible (r : Fin k → ℕ) (h : ℕ) (s : Fin k → ℕ) : Prop :=
+/-- The coefficient vector `s` is feasible for the capacities `r` and the total `h`: each
+`s i` is at most `r i`, and the `s i` sum to `h`. -/
+@[expose] public def Feasible (r : Fin k → ℕ) (h : ℕ) (s : Fin k → ℕ) : Prop :=
   (∀ i, s i ≤ r i) ∧ ∑ i, s i = h
 
-private def weight (a : Fin k → ℤ) (s : Fin k → ℕ) : ℤ := ∑ i, a i * s i
+/-- The weighted sum $\sum_i a_i s_i$ of the coefficients `s` against the values `a`. -/
+@[expose] public def weight (a : Fin k → ℤ) (s : Fin k → ℕ) : ℤ := ∑ i, a i * s i
 
-private abbrev idx (i : Fin k) : ℤ := i.val
+/-- The index `i : Fin k`, read as an integer. -/
+public abbrev idx (i : Fin k) : ℤ := i.val
 
-private lemma mem_sumset {a : Fin k → ℤ} {r : Fin k → ℕ} {h : ℕ} {x : ℤ} :
+public lemma mem_sumset {a : Fin k → ℤ} {r : Fin k → ℕ} {h : ℕ} {x : ℤ} :
     x ∈ generalizedHFoldSumset a r h ↔ ∃ s, Feasible r h s ∧ weight a s = x := by
   rw [generalizedHFoldSumset_eq_image_coefficients]
   simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and, nsmul_eq_mul]
@@ -77,14 +81,16 @@ private lemma weight_le_of_packed {r s t : Fin k → ℕ} {h : ℕ} {a : Fin k �
       exact mul_nonneg (by omega) (Int.natCast_nonneg _)
   rwa [centered s hs, centered t ht, sub_le_sub_iff_right] at hle
 
-private def capacity (e : Equiv.Perm (Fin k)) (r : Fin k → ℕ) (n : ℕ) : ℕ :=
+/-- The total capacity $\sum r_i$ over the coordinates `i` whose position `e i` is below `n`. -/
+public def capacity (e : Equiv.Perm (Fin k)) (r : Fin k → ℕ) (n : ℕ) : ℕ :=
   ∑ i : Fin k with (e i).val < n, r i
 
-private def cutoff (e : Equiv.Perm (Fin k)) (r : Fin k → ℕ) (h : ℕ) : ℕ :=
+/-- The largest `n ≤ k` such that the capacity of the positions below `n` is at most `h`. -/
+public def cutoff (e : Equiv.Perm (Fin k)) (r : Fin k → ℕ) (h : ℕ) : ℕ :=
   Nat.findGreatest (fun n => capacity e r n ≤ h) k
 
 -- Fill the coordinates in the order prescribed by e, with at most one partial coordinate.
-private lemma exists_packed (e : Equiv.Perm (Fin k)) (r : Fin k → ℕ) (h : ℕ)
+public lemma exists_packed (e : Equiv.Perm (Fin k)) (r : Fin k → ℕ) (h : ℕ)
     (hhr : h ≤ ∑ i, r i) (a : Fin k → ℤ) (b : ℤ) (ha : ∀ i, a i = idx (e i) + b) :
     let m := cutoff e r h
     ∃ s, Feasible r h s ∧
@@ -157,7 +163,7 @@ private lemma exists_packed (e : Equiv.Perm (Fin k)) (r : Fin k → ℕ) (h : �
       have hij := (heq i).not.mp hgt.ne'
       simp [s, base, hgt.not_gt, hij]
 
-private lemma weight_neg (a : Fin k → ℤ) (s : Fin k → ℕ) :
+public lemma weight_neg (a : Fin k → ℤ) (s : Fin k → ℕ) :
     weight (-a) s = -weight a s := by simp [weight]
 
 -- Unless the rightmost packing has been reached, one occupied coordinate has room to its right.
@@ -217,7 +223,7 @@ private lemma move_one {r s : Fin k → ℕ} {h : ℕ} (hs : Feasible r h s)
     simpa [weight, Nat.cast_add, mul_add, mul_ite, apply_ite Nat.cast, Finset.sum_add_distrib]
       using this
 
-private lemma count_steps {r t : Fin k → ℕ} {h : ℕ} {a : Fin k → ℤ}
+public lemma count_steps {r t : Fin k → ℕ} {h : ℕ} {a : Fin k → ℤ}
     (hr : ∀ i, 0 < r i) (hh : 0 < h) (ha : StrictMono a) (ht : Feasible r h t)
     (n : ℕ) (s : Fin k → ℕ) (hs : Feasible r h s) (hn : weight idx s + n ≤ weight idx t) :
     n + 1 ≤ ((generalizedHFoldSumset a r h).filter fun x => weight a s ≤ x).card := by
@@ -253,7 +259,7 @@ private lemma weight_compl {r s : Fin k → ℕ} {h : ℕ} (hs : Feasible r h s)
     weight a (r - s) = weight a r - weight a s := by
   simp only [weight, Pi.sub_apply, Nat.cast_sub (hs.1 _), mul_sub, Finset.sum_sub_distrib]
 
-private lemma count_steps_below {r s t : Fin k → ℕ} {h : ℕ} {a : Fin k → ℤ}
+public lemma count_steps_below {r s t : Fin k → ℕ} {h : ℕ} {a : Fin k → ℤ}
     (hr : ∀ i, 0 < r i) (hh : h < ∑ i, r i) (ha : StrictMono a)
     (hs : Feasible r h s) (ht : Feasible r h t)
     (n : ℕ) (hn : weight idx t + n ≤ weight idx s) :

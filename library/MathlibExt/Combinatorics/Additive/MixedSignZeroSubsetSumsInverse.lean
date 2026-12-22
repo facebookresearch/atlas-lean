@@ -10,8 +10,8 @@ module
 
 public import Mathlib.Algebra.Group.Pointwise.Finset.Scalar
 public import MathlibExt.Combinatorics.Additive.BoundedSubsetSums
-import all MathlibExt.Combinatorics.Additive.BoundedSubsetSumsMixedSign
-import all MathlibExt.Combinatorics.Additive.YangChen
+import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsMixedSign
+import MathlibExt.Combinatorics.Additive.YangChen
 import Mathlib.Tactic.LinearCombination
 
 /-!

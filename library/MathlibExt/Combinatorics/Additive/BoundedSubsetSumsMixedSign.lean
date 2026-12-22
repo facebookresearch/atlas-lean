@@ -51,24 +51,27 @@ namespace MetaMathlibExt
 
 open Finset
 
--- The distinguished coordinate has one slot plus the extra padding slots.
-private def paddedCapacity {k : ℕ} (z : Fin k) (extra : ℕ) (i : Fin k) : ℕ :=
+/-- The capacity of coordinate `i`: one, plus `extra` more when `i` is the distinguished
+coordinate `z`. -/
+@[expose] public def paddedCapacity {k : ℕ} (z : Fin k) (extra : ℕ) (i : Fin k) : ℕ :=
   1 + if i = z then extra else 0
 
-private def triangle (x : ℤ) : ℤ := x * (x + 1) / 2
+/-- The triangular number $x(x+1)/2$ of an integer `x`, with integer division. -/
+@[expose] public def intTriangularNumber (x : ℤ) : ℤ := x * (x + 1) / 2
 
-private lemma triangle_reflect (x : ℤ) : triangle (-x - 1) = triangle x := by
-  unfold triangle
+private lemma triangle_reflect (x : ℤ) : intTriangularNumber (-x - 1) = intTriangularNumber x := by
+  unfold intTriangularNumber
   congr 1
   ring
 
-private lemma triangle_succ (x : ℤ) : triangle (x + 1) = triangle x + (x + 1) := by
-  unfold triangle
+private lemma triangle_succ (x : ℤ) :
+    intTriangularNumber (x + 1) = intTriangularNumber x + (x + 1) := by
+  unfold intTriangularNumber
   rw [show (x + 1) * (x + 1 + 1) = x * (x + 1) + (x + 1) * 2 by ring,
     Int.add_mul_ediv_right _ _ (by decide)]
 
 private lemma sum_range_centered (m : ℕ) (z : ℤ) :
-    (∑ i ∈ range m, ((i : ℤ) - z)) = triangle (m - 1 - z) - triangle z := by
+    (∑ i ∈ range m, ((i : ℤ) - z)) = intTriangularNumber (m - 1 - z) - intTriangularNumber z := by
   induction m with
   | zero =>
     simp only [range_zero, sum_empty, Nat.cast_zero, zero_sub]
@@ -102,7 +105,8 @@ private def leftEnd {k : ℕ} (r : Fin k → ℕ) (h : ℕ) (z : Fin k) : ℤ :=
 
 private lemma leftEnd_paddedCapacity {k α h : ℕ} (z : Fin k) (hα : α < h) (hk : h ≤ k) :
     leftEnd (paddedCapacity z (h - α - 1)) h z =
-      triangle (z.val - h : ℕ) - triangle z.val + triangle (α - z.val : ℕ) := by
+      intTriangularNumber (z.val - h : ℕ) - intTriangularNumber z.val +
+        intTriangularNumber (α - z.val : ℕ) := by
   -- The cutoff falls before, at, or after the padding coordinate.
   let m := if h < z.val then h else if α < z.val then z.val else α + 1
   have hm : m ≤ k := by
@@ -126,13 +130,13 @@ private lemma leftEnd_paddedCapacity {k α h : ℕ} (z : Fin k) (hα : α < h) (
   rw [hcut, sum_paddedCapacity_prefix _ _ _ hm]
   simp only [hweight]
   rw [sum_fin_prefix hm fun j => (j : ℤ) - z.val, sum_range_centered]
-  have hT0 : triangle 0 = 0 := by decide
+  have hT0 : intTriangularNumber 0 = 0 := by decide
   by_cases hh : h < z.val
   · have he : (h : ℤ) - 1 - z.val = -(↑(z.val - h : ℕ) : ℤ) - 1 := by omega
     simp [m, hh, hh.asymm, he, triangle_reflect, show α - z.val = 0 by omega, hT0]
   · by_cases hz : α < z.val
     · have he : (z.val : ℤ) - 1 - z.val = -1 := by omega
-      simp [m, hh, hz, he, show triangle (-1) = 0 by decide, hT0,
+      simp [m, hh, hz, he, show intTriangularNumber (-1) = 0 by decide, hT0,
         show z.val - h = 0 by omega, show α - z.val = 0 by omega]
     · have he : (α : ℤ) - z.val = ↑(α - z.val : ℕ) := by omega
       have hs : α + 1 + (h - α - 1) = h := by omega
@@ -186,11 +190,12 @@ private lemma yangChenBound_eq_leftEnds {k : ℕ} (r : Fin k → ℕ) (h : ℕ) 
   simp only [sub_mul, sum_sub_distrib, ← mul_sum, ← Nat.cast_sum]
   ring
 
-private lemma yangChenBound_paddedCapacity (n p α h : ℕ) (hα : α < h) (hh : h ≤ n + p + 1) :
+public lemma yangChenBound_paddedCapacity (n p α h : ℕ) (hα : α < h) (hh : h ≤ n + p + 1) :
     let z : Fin (n + p + 1) := ⟨n, by omega⟩
     yangChenBound (paddedCapacity z (h - α - 1)) h =
-      triangle p + triangle n + 1 - triangle (n - h : ℕ) - triangle (p - h : ℕ) -
-        triangle (α - n : ℕ) - triangle (α - p : ℕ) := by
+      intTriangularNumber p + intTriangularNumber n + 1 - intTriangularNumber (n - h : ℕ) -
+        intTriangularNumber (p - h : ℕ) - intTriangularNumber (α - n : ℕ) -
+        intTriangularNumber (α - p : ℕ) := by
   dsimp only
   let z : Fin (n + p + 1) := ⟨n, by omega⟩
   have hz : z.rev.val = p := by simp [z, Fin.val_rev]
@@ -200,10 +205,13 @@ private lemma yangChenBound_paddedCapacity (n p α h : ℕ) (hα : α < h) (hh :
     simp only [Function.comp_apply, paddedCapacity, hi]
   rw [yangChenBound_eq_leftEnds _ _ z, hrev,
     leftEnd_paddedCapacity _ hα hh, leftEnd_paddedCapacity _ hα hh, hz]
-  change _ = triangle p + triangle n + 1 - triangle (n - h : ℕ) - triangle (p - h : ℕ) -
-    triangle (α - n : ℕ) - triangle (α - p : ℕ)
-  change -(triangle (p - h : ℕ) - triangle p + triangle (α - p : ℕ)) -
-    (triangle (n - h : ℕ) - triangle n + triangle (α - n : ℕ)) + 1 = _
+  change _ = intTriangularNumber p + intTriangularNumber n + 1 - intTriangularNumber (n - h : ℕ) -
+    intTriangularNumber (p - h : ℕ) - intTriangularNumber (α - n : ℕ) -
+    intTriangularNumber (α - p : ℕ)
+  change -(intTriangularNumber (p - h : ℕ) - intTriangularNumber p +
+      intTriangularNumber (α - p : ℕ)) -
+    (intTriangularNumber (n - h : ℕ) - intTriangularNumber n +
+      intTriangularNumber (α - n : ℕ)) + 1 = _
   ring
 
 private lemma mixedSignSubsetSumBound_eq_paddedCapacity (n p α β : ℕ) (hn : 1 ≤ n) (hnp : n ≤ p)
@@ -215,9 +223,10 @@ private lemma mixedSignSubsetSumBound_eq_paddedCapacity (n p α β : ℕ) (hn : 
   rw [yangChenBound_paddedCapacity n p α (n + p - β) (by omega) (by omega)]
   let h := n + p - β
   have hh : (h : ℤ) = (n : ℤ) + p - β := by omega
-  change _ = triangle p + triangle n + 1 - triangle (n - h : ℕ) - triangle (p - h : ℕ) -
-    triangle (α - n : ℕ) - triangle (α - p : ℕ)
-  have htriangle (x : ℤ) : x * (x + 1) / 2 = triangle x := rfl
+  change _ = intTriangularNumber p + intTriangularNumber n + 1 - intTriangularNumber (n - h : ℕ) -
+    intTriangularNumber (p - h : ℕ) - intTriangularNumber (α - n : ℕ) -
+    intTriangularNumber (α - p : ℕ)
+  have htriangle (x : ℤ) : x * (x + 1) / 2 = intTriangularNumber x := rfl
   simp only [mixedSignSubsetSumBound, ← hh, htriangle]
   have hn₀ : h ≤ n → (↑(n - h : ℕ) : ℤ) = (β : ℤ) - p := by omega
   have hp₀ : h ≤ p → (↑(p - h : ℕ) : ℤ) = (β : ℤ) - n := by omega
@@ -231,7 +240,7 @@ private lemma mixedSignSubsetSumBound_eq_paddedCapacity (n p α β : ℕ) (hn : 
       (first | rw [hp₀ (by omega)] | rw [show p - h = 0 by omega])
       (first | rw [hn₁ (by omega)] | rw [show α - n = 0 by omega])
       (first | rw [hp₁ (by omega)] | rw [show α - p = 0 by omega])
-      simp only [Nat.cast_zero, show triangle 0 = 0 by decide, sub_zero, sub_right_comm]
+      simp only [Nat.cast_zero, show intTriangularNumber 0 = 0 by decide, sub_zero, sub_right_comm]
 
 -- Move the distinguished zero to the first coordinate, as in the padding identities.
 private def zeroFirst {k : ℕ} (z : Fin (k + 1)) : Equiv.Perm (Fin (k + 1)) :=
@@ -288,9 +297,9 @@ private lemma sign_cards_of_erased_image {k : ℕ} (a : Fin k → ℤ) (ha : Str
       ext i
       simp only [mem_filter, mem_univ, true_and, mem_Ioi, ← hz, ha.lt_iff_lt], Fin.card_Ioi]
 
-/-- A finite set `A₀` of `k` integers containing `0`, with exactly `z.val` negative elements, is
-the image of a strictly increasing `a : Fin k → ℤ` with `a z = 0`. -/
-private lemma exists_strictMono_image_eq_of_zero_mem {k : ℕ} (A₀ : Finset ℤ) (z : Fin k)
+-- A finite set `A₀` of `k` integers containing `0`, with exactly `z.val` negative elements, is
+-- the image of a strictly increasing `a : Fin k → ℤ` with `a z = 0`.
+public lemma exists_strictMono_image_eq_of_zero_mem {k : ℕ} (A₀ : Finset ℤ) (z : Fin k)
     (hcard : A₀.card = k) (h0 : 0 ∈ A₀) (hneg : ((A₀.erase 0).filter (· < 0)).card = z.val) :
     ∃ a : Fin k → ℤ, StrictMono a ∧ univ.image a = A₀ ∧ a z = 0 := by
   let a := A₀.orderEmbOfFin hcard
@@ -301,7 +310,7 @@ private lemma exists_strictMono_image_eq_of_zero_mem {k : ℕ} (A₀ : Finset �
     simpa only [himage, hneg] using (sign_cards_of_erased_image a a.strictMono j hj).1.symm
   exact ⟨a, a.strictMono, himage, hjz ▸ hj⟩
 
-private lemma card_eq_add_of_sign_cards (A : Finset ℤ) (hA0 : 0 ∉ A) {n p : ℕ}
+public lemma card_eq_add_of_sign_cards (A : Finset ℤ) (hA0 : 0 ∉ A) {n p : ℕ}
     (hnA : (A.filter (· < 0)).card = n) (hpA : (A.filter (0 < ·)).card = p) :
     A.card = n + p := by
   have hfilter : A.filter (fun x => ¬ x < 0) = A.filter (0 < ·) := by
@@ -366,7 +375,7 @@ public theorem card_boundedSubsetSums_ge_mixedSign (n p α β : ℕ) (hn : 1 ≤
     exact heq
 
 -- Apply the padding identity to the same set, with its zero at the first coordinate.
-private lemma boundedSubsetSums_eq_padded_of_zero_mem {k : ℕ} (a : Fin (k + 1) → ℤ)
+public lemma boundedSubsetSums_eq_padded_of_zero_mem {k : ℕ} (a : Fin (k + 1) → ℤ)
     (ha : StrictMono a) (z : Fin (k + 1)) (hz : a z = 0) (α β : ℕ)
     (hα : 1 ≤ α) (hαβ : α + β + 1 ≤ k + 1) :
     boundedSubsetSums α β (univ.image a) =
