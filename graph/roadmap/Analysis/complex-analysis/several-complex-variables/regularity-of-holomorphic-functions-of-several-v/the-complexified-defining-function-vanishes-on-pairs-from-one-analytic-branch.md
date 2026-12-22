@@ -8,7 +8,7 @@ The points $z$ and $a$ are independent and may be singular points of $B$. The st
 
 ## Depends on
 
-- [Local defining function](../../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/is-local-defining-function.md): $r$ is real-valued, has nonzero differential on $M$, and cuts out $M$ locally; here it has a holomorphic complexification in two independent variables.
+- [Local defining function](../../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/curvature-of-regular-level-sets/is-local-defining-function.md): $r$ is real-valued, has nonzero differential on $M$, and cuts out $M$ locally; here it has a holomorphic complexification in two independent variables.
 - [Zero Set](../analytic-nullstellensatz/zero-set.md): a complex analytic germ is represented near $q$ by common zeros of holomorphic functions. Two representatives determine the same germ when they agree near $q$. Irreducible means it is not the union of two proper analytic subgerms.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): both arguments of $R$ are complex variables; conjugation enters only when points of the second copy are specified.
 
