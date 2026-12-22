@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/logistic-branching-processes/fast-drift-frequency.md"}], "id": "af_5913e2f91baf9e568eb5f527", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LogisticBranching.fastDrift_frequency"}}]}

@@ -18,8 +18,8 @@ Because $k$ is small for short reads (about 4–5% of the read length), the band
 
 ## Depends on
 
-- [q-gram (seed) filtering lemma for approximate matching](../../../../sequence-alignment/q-gram-filtering-lemma-for-approximate-matching.md)
-- [One column update of the bit-vector algorithm](../../../../sequence-alignment/approximate-string-matching/step.md)
+- [q-gram (seed) filtering lemma for approximate matching](../../../../sequence-alignment/q-gram-filtering-and-approximate-matching/q-gram-filtering-lemma-for-approximate-matching.md)
+- [One column update of the bit-vector algorithm](../../../../sequence-alignment/q-gram-filtering-and-approximate-matching/approximate-string-matching/step.md)
 - [Edit distance algorithm](../../../../../../ComputerScience/string-algorithms/edit-distance/edit-distance.md)
 
 ## Expansion

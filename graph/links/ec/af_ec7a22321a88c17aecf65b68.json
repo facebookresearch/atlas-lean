@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/braess-after-is-wardrop.md"}], "id": "af_ec7a22321a88c17aecf65b68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SelfishRouting.braessAfter_isWardrop"}}]}

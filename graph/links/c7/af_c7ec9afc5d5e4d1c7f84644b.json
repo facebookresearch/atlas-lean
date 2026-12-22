@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/hom-complexes-and-coefficients/hom-cochains-from-a-chain-complex/hom-cochain-complex.md"}], "id": "af_c7ec9afc5d5e4d1c7f84644b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.homCochainComplex"}}]}

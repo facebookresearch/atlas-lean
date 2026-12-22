@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/geometric-modeling-and-rendering/de-casteljau-eq-curve.md"}], "id": "af_e217f9950fc39fffadb88928", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Interpolation.Bezier.deCasteljau_eq_curve"}}]}

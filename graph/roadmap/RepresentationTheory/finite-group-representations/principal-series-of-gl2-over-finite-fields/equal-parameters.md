@@ -28,4 +28,5 @@ where $g$ acts on the line $C_\mu$ by $\mu(\det g)$ and $W_\mu$ is irreducible o
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.3, Theorem 5.25.2(2), p. 139, proof pp. 139–140.
+- P. Etingof et al., *Introduction to representation theory*, §5.25.3, Theorem 5.25.2(2), p. 139, proof pp. 139–140.
+- A. Prasad, [*Representations of $\mathrm{GL}_2(\mathbb F_q)$ and $\mathrm{SL}_2(\mathbb F_q)$, and some remarks about $\mathrm{GL}_n(\mathbb F_q)$*](https://arxiv.org/pdf/0712.4051v1), §2.3, Theorem 2.8 and its proof, p. 10 (the determinant line and the degree of the other constituent).

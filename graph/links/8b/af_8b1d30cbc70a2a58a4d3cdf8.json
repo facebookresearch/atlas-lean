@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/partition-refinement-for-strong-bisimilarity/refine-iter-of-hom-bisimilarity.md"}], "id": "af_8b1d30cbc70a2a58a4d3cdf8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.refineIter_of_homBisimilarity"}}]}

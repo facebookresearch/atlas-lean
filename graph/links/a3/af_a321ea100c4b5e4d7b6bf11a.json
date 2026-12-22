@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/normalization-and-logical-relations/sim-cond.md"}], "id": "af_a321ea100c4b5e4d7b6bf11a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculus.LocallyNameless.Untyped.ApplicativeSimilarity.SimCond"}}]}

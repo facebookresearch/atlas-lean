@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/memory-hierarchy-algorithms/cache-oblivious-algorithms/execution-costs.md"}], "id": "af_0433767406f43a812e4f96d8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IdealCache.Config.executionCosts"}}]}

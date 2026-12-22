@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/counter-machines/integral-of-discrete.md"}], "id": "af_c0827993a9534d87ff0ab827", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.DenseChoice.Machine.integral_of_discrete"}}]}

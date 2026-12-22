@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/subharmonic-functions/le-of-le-on-annulus-spheres.md"}], "id": "af_ba3a3fe7d23abfe1ed38687c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.IsContinuousSubharmonicOn.le_of_le_on_annulus_spheres"}}]}

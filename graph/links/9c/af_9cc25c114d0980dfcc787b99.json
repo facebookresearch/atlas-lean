@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/mon/comm-mon-eq-to-hom-hom-hom.md"}], "id": "af_9cc25c114d0980dfcc787b99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.commMon_eqToHom_hom_hom"}}]}

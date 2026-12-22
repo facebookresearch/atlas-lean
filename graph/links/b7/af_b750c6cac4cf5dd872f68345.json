@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/weak-diffusion-ibp.md"}], "id": "af_b750c6cac4cf5dd872f68345", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.weak_diffusion_ibp"}}]}

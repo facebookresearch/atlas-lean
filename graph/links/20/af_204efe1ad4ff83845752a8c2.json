@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-stacks/fppf-stacks-atlases-and-small-sites/general-stack-geometry/to-smooth-atlas.md"}], "id": "af_204efe1ad4ff83845752a8c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.GeneralStackGeometry.EtaleAtlas.toSmoothAtlas"}}]}

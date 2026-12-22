@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/deterministic-transmission-models/biphasic-environmental-decay-of-pathogens/apparent.md"}], "id": "af_5e71e4245de0adf095992c58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.BiphasicDecay.apparent"}}]}

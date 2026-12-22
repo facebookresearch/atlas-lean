@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/elementary-derivatives-and-integrals/abs-exp-sub-linear-le.md"}], "id": "af_c90b83cc188dcad357f10185", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarCalculus.abs_exp_sub_linear_le"}}]}

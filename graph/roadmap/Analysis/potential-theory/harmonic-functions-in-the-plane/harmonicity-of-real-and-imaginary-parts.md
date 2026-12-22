@@ -4,7 +4,7 @@ Let $D$ be a connected open subset of $\mathbb C$. If $f:D\to\mathbb C$ has a co
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the derivative over $\mathbb C$.
 - [Topological space](../../../Topology/topological-spaces/topological-space.md): open sets.
 - [Connected space](../../../Topology/general-topology/connectedness/connected-space.md)
@@ -12,11 +12,9 @@ Let $D$ be a connected open subset of $\mathbb C$. If $f:D\to\mathbb C$ has a co
 
 ## Proof depends on
 
-- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
-
-## Expansion
-
-Link the necessity of the coordinate Cauchy–Riemann equations (§2.3, Theorem 2.3.1(a), pp. 29–30) and continuity of all real partial derivatives of a holomorphic function (§5.1, Corollary 5.1.6, p. 83).
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
+- [Complex differentiability implies the Cauchy–Riemann equations](../../complex-analysis/cauchy-theory/cauchy-riemann-equations/cauchy-riemann-equations-at-a-point.md)
+- [Holomorphic functions are infinitely differentiable](../../complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/holomorphic-is-infinitely-differentiable.md)
 
 ## Related topics
 

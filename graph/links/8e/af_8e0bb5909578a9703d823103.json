@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/randomized-k-server-by-mirror-descent/hessian.md"}], "id": "af_8e0bb5909578a9703d823103", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.MirrorDescent.hessian"}}]}

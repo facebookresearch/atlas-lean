@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/killed-by/cycles-is-killed-by.md"}], "id": "af_dbb852fdbab450f44103d40b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.cycles_isKilledBy"}}]}

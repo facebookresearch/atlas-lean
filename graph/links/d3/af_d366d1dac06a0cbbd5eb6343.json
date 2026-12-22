@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/homomorphic-encryption/mem-support-acyclic-key-chain-iff.md"}], "id": "af_d366d1dac06a0cbbd5eb6343", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Homomorphic.mem_support_acyclicKeyChain_iff"}}]}

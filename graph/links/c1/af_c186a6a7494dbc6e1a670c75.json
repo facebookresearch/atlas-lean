@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exists-finite-sum.md"}], "id": "af_c186a6a7494dbc6e1a670c75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.IsColimit.exists_finite_sum"}}]}

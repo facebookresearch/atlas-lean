@@ -10,7 +10,7 @@ satisfy termination-sensitive noninterference; in particular whether a well-type
 
 ## Remarks
 
-The source's claims beyond the statement above. A. Sabelfeld and A. C. Myers, "Language-based information-flow security" (2003), Section IV-C, "Termination channels": “Assuming that an attacker can observe program termination (or nontermination), program $\mathbf{while}\ h = 1\ \mathbf{do}\ \mathbf{skip}$ is no longer secure.”
+The source's claims beyond the statement above. A. Sabelfeld and A. C. Myers, "Language-based information-flow security" (2003), Section IV-C, "Termination channels", observe that once an attacker can see whether a program terminates, the program $\mathbf{while}\ h = 1\ \mathbf{do}\ \mathbf{skip}$ stops being secure.
 
 ## Expansion
 
