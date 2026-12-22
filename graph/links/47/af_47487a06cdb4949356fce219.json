@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/random-coding-bound-and-gallager-s-exponent/block-transition.md"}], "id": "af_47487a06cdb4949356fce219", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.RandomCodingBound.blockTransition"}}]}

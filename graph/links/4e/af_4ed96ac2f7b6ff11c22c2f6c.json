@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/factorization-corners/lower-latching-at.md"}], "id": "af_4ed96ac2f7b6ff11c22c2f6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.StageBoundaryCones.lowerLatchingAt"}}]}

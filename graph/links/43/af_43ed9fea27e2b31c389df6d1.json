@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torsors-and-quotients/group-torsor-geometry/graph.md"}], "id": "af_43ed9fea27e2b31c389df6d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GroupTorsorGeometry.graph"}}]}

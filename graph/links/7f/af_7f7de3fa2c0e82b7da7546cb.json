@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/propositional-dynamic-logic/relational-interpretation-of-pdl-programs/to-relation-star.md"}], "id": "af_7f7de3fa2c0e82b7da7546cb", "object": [{"location": {"declaration": "Cslib.PDL.Program.toRelation_star"}}]}

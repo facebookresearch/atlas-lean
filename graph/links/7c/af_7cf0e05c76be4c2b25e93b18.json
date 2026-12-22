@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/testing-and-runtime-verification/characterization-sets-of-minimal-finite-state.md"}], "id": "af_7cf0e05c76be4c2b25e93b18", "object": [{"location": {"declaration": "Cslib.Automata.MealyMachine.exists_characterization_set"}}]}

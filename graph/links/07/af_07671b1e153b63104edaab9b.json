@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/jump-hold-chains/hold-rate-eq-total-rate-of-total-rate-ne.md"}], "id": "af_07671b1e153b63104edaab9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Process.EventJumpHold.holdRate_eq_totalRate_of_totalRate_ne_zero"}}]}

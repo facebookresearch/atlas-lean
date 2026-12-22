@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/simultaneous-alignment-and-folding-of-rnas/is-triple.md"}], "id": "af_0e117886242bcd18ec17ebc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.SparseSankoff.IsTriple"}}]}

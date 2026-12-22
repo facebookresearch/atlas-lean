@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/stability-of-evolutionarily-stable-states/is-incentive-stable.md"}], "id": "af_216697767d77b4a09d04c3b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.IncentiveDynamics.IsIncentiveStable"}}]}

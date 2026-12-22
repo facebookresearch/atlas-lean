@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/exact-distance-puncturing/has-minimum.md"}], "id": "af_db5195def54644a20f47c7c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.ExactPuncture.HasMinimum"}}]}

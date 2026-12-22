@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/calibration-fairness-and-language-generation/calibrated-hallucination/bin-index.md"}], "id": "af_97561e5bf5cd901d65657dc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.CalibratedHallucination.binIndex"}}]}

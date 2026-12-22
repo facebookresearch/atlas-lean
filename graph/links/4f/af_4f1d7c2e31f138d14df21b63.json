@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/bar-complexes-and-homology-of-categories/roos-cosimplicial/roos-coface.md"}], "id": "af_4f1d7c2e31f138d14df21b63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CategoryCohomology.roos_coface_π"}}]}

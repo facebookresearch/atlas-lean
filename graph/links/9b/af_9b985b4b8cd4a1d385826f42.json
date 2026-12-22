@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/small-and-sparse-secret-lwe/binary-and-sign-secret-lwe-equivalence.md"}], "id": "af_9b985b4b8cd4a1d385826f42", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret.binaryAndSignSecretsEquivalent"}}]}

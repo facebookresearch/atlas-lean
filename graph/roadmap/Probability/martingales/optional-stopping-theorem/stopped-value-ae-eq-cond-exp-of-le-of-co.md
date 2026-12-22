@@ -15,7 +15,7 @@ almost surely.
 
 ## Background
 
-- [Strong Markov property of Brownian motion](../../stochastic-calculus/strong-markov-property-and-reflection-principle/strong-markov.md):
+- [Strong Markov property of Brownian motion](../../stochastic-calculus/markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/strong-markov.md):
   the same dyadic approximation of a stopping time is used there.
 
 ## Sources

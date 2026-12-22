@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-01/cell-box-le-common-bounding-box-left.md"}], "id": "af_93eb2589ee290451c327171e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.cellBox_le_commonBoundingBox_left"}}]}

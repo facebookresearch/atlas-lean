@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/access-control/eq-enter-of-not-mem-of-mem.md"}], "id": "af_2224652914a4d914e36e36fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.AccessControl.HRU.PrimOp.Yields.eq_enter_of_notMem_of_mem"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/coherent-loops-in-bicategories/coherent-evaluation-of-loop-words-in-an-arbitrar/merge.md"}], "id": "af_eb91a54f32ee5d8a840713a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.CoherentLoop.Word.merge"}}]}

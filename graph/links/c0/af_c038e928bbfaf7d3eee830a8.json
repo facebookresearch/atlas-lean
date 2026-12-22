@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/semilocal-coinduced/smul-as-ideal-eq-map.md"}], "id": "af_c038e928bbfaf7d3eee830a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.PlaceTransport.smul_asIdeal_eq_map"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/odd-perfect-numbers/hbc-admissible-exists-prefix-bound.md"}], "id": "af_a93d9fcb8b932a172c73cb7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.hbcAdmissible_exists_prefix_bound"}}]}

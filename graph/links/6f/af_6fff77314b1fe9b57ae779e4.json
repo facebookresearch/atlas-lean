@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/parikh-vector-append.md"}], "id": "af_6fff77314b1fe9b57ae779e4", "object": [{"location": {"declaration": "Cslib.Language.parikhVector_append"}}]}

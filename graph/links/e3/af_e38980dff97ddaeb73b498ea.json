@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/bilinear-groups-and-pairing-based-assumptions/map-mul-left.md"}], "id": "af_e38980dff97ddaeb73b498ea", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BilinearGroupData.map_mul_left"}}]}
