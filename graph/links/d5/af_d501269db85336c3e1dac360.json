@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/etale-cohomology/small-etale-torsion-coefficients/kummer-class.md"}], "id": "af_d501269db85336c3e1dac360", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SmallEtaleTorsionCoefficients.kummerClass"}}]}

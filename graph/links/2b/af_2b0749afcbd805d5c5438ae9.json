@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/first-and-second-moment-methods/count.md"}], "id": "af_2b0749afcbd805d5c5438ae9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Combinatorics.SecondMomentMethod.count"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/rebalance.md"}], "id": "af_fea1d98f64a69967735636be", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.rebalance"}}]}

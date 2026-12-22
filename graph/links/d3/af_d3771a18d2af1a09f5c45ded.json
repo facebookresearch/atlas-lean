@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/paths-avoiding-closed-walks/far-left-walk/fcc-x-lower-bound.md"}], "id": "af_d3771a18d2af1a09f5c45ded", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.fcc_xLowerBound"}}]}

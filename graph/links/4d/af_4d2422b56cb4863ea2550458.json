@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/self-adjoint-spectrum-subset-icc-nonzero.md"}], "id": "af_4d2422b56cb4863ea2550458", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.SelfAdjointSpectrumBounds.selfAdjoint_spectrum_subset_Icc_nonzero"}}]}

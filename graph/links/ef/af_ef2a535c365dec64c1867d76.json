@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/slow-fast-coinfection-by-opportunistic-diseases/averaged-coefficients-2.md"}], "id": "af_ef2a535c365dec64c1867d76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CoinfectionAggregationWanted.averagedCoefficients"}}]}

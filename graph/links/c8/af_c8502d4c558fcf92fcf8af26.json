@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/fracture-fatigue-damage-and-failure-margins/is-upper-set-damage-hit-set.md"}], "id": "af_c8502d4c558fcf92fcf8af26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Reliability.isUpperSet_damageHitSet"}}]}

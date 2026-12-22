@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/davis-putnam-algorithm/eliminate-all.md"}], "id": "af_4764011dabe3aa02f8222b99", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.eliminateAll"}}]}

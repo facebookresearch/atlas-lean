@@ -4,12 +4,6 @@ Let $R$ be an [integral domain](../../Algebra/rings-and-fields/domain.md) that i
 
 This is the classical notion of a Euclidean domain, division with remainder measured by a function to $\mathbb{N}$, under which the source proves the result. Mathlib's [EuclideanDomain](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/EuclideanDomain/Defs.lean#L74 "EuclideanDomain") replaces the function by a well-founded relation, a more general notion. This property is the standard tool for showing that a principal ideal domain is not Euclidean in the classical sense. It is an elective topic of the undergraduate route.
 
-## Depends on
-
-- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../Algebra/rings-and-fields/domain.md)
-- [Field](../../Algebra/rings-and-fields/field.md)
-- [Unit: an element with a two-sided inverse](../../GroupTheory/semigroups-and-monoids/ring-unit.md)
-
 ## Sources
 
 - Keith Conrad, *Remarks about Euclidean domains*, expository notes, https://kconrad.math.uconn.edu/blurbs/ringtheory/euclideanrk.pdf, Definition 1.2, Theorem 5.18, Remark 5.19, Example 5.20 and Remark 5.21, for a Euclidean function with values in $\mathbb{N}$.

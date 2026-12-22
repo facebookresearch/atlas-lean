@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/minimum-uncovering-branching/state-aux.md"}], "id": "af_89e11c1531f9f8a4f767375b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MultiStatePerfectPhylogeny.CompleteTree.stateAux"}}]}

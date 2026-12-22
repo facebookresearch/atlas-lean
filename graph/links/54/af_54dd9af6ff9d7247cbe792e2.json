@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/prep-spillover-sensitivity-analysis/ngm-v-is-nonsingular-mmatrix.md"}], "id": "af_54dd9af6ff9d7247cbe792e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MultigroupHIVPrEP.ngmV_isNonsingularMMatrix"}}]}

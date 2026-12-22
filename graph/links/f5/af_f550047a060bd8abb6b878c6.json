@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/graph-ramsey-numbers/not-classical-ramsey-of-choose-mul-lt.md"}], "id": "af_f550047a060bd8abb6b878c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RamseyErdosLowerBound.not_classicalRamsey_of_choose_mul_lt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-02/live-val-ents-of.md"}], "id": "af_afc2c0e2f9751f39d786ca31", "object": [{"location": {"declaration": "Cslib.Complexity.SatVerifier.liveVal_entsOf"}}]}

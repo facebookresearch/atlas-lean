@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/search-eq-none-iff.md"}], "id": "af_6d086a4e80c471dfe8096470", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.search_eq_none_iff"}}]}

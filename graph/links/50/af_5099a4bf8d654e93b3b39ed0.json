@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/compress-polynomial-mk-apply.md"}], "id": "af_5099a4bf8d654e93b3b39ed0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.MLKEM.compressPolynomial_mk_apply"}}]}

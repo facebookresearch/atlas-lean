@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-t/denotational-semantics-of-system-t/denote-subst.md"}], "id": "af_4d7d7cbc2fd3fa1eb78c6edf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemT.Tm.denote_subst"}}]}

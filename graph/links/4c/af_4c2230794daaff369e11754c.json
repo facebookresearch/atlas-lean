@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/mason-s-conjectures-on-independent-sets/independent-set-count-log-concave.md"}], "id": "af_4c2230794daaff369e11754c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.WeakMasonWanted.independentSetCount_logConcave"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/sets-functions-relations/tuple-shell-rank/tuple-shell-rank.md"}], "id": "af_727070786ab6e5e48c60149c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.tupleShellRank"}}]}

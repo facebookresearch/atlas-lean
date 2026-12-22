@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/internal-hom-with-the-target-scalar-action/internal-hom-pre-linear.md"}], "id": "af_846c54b9015e041836a6cfa4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.internalHomPreLinear"}}]}

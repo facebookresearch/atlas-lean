@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/geometric-function-theory/preimages-of-regular-curves-under-conformal-maps/conjecture.md"}], "id": "af_bacfca1c1d6baae6cbe28445", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ConformalPreimageFiniteLengthWanted.conjecture"}}]}

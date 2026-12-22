@@ -8,7 +8,7 @@ By induction on $k$: of the at most $n - k + 1$ processes that have completed ro
 
 ## Depends on
 
-- [Mutual exclusion in Peterson's algorithm](../../peterson-s-mutual-exclusion-algorithm/mutual-exclusion.md)
+- [Mutual exclusion in Peterson's algorithm](../../mutual-exclusion-and-deadlock/peterson-s-mutual-exclusion-algorithm/mutual-exclusion.md)
 - [The asynchronous shared-memory model](../the-asynchronous-shared-memory-model.md)
 - [Progress conditions for concurrent implementations](../progress-conditions-for-concurrent.md)
 

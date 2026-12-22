@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/hadamard-and-complex-hadamard-matrices/circulant-hadamard-difference-set/is-hadamard-circulant-sign-iff.md"}], "id": "af_875f290b96467be665e69b6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.isHadamard_circulant_sign_iff"}}]}

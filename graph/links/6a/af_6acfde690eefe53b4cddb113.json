@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/orientation/eq-of-is-fundamental-class.md"}], "id": "af_6acfde690eefe53b4cddb113", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.HomologicalOrientation.eq_of_isFundamentalClass"}}]}

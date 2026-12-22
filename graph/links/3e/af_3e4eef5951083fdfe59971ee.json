@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/equivalence/comm-hopf-alg-cat-op-equiv-affine-group.md"}], "id": "af_3e4eef5951083fdfe59971ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.commHopfAlgCatOpEquivAffineGroupSchemeCat"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/qr-factorization/qr-factorization-by-householder-reflections.md"}], "id": "af_2c9c4fee321bf958d1e03933", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.QR.exists_householder_qr"}}]}

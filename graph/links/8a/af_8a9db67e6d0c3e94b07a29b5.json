@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/basic/whisker-left-comp-app-comp-right-unitor.md"}], "id": "af_8a9db67e6d0c3e94b07a29b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.DayFunctor.whiskerLeft_ν_comp_η_app_comp_rightUnitor_hom_natTrans_app"}}]}

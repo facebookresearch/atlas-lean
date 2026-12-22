@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/residual-variance-staircase/residual-variance-staircase.md"}], "id": "af_6679c02aa6a1429e431fb2f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.residual_variance_staircase"}}]}

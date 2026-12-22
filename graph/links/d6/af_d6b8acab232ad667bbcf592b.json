@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/overrepresentation-bounds-for-degenerate-motifs/sig-score-2.md"}], "id": "af_d6b8acab232ad667bbcf592b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CompositeMotifSigWanted.sigScore"}}]}
