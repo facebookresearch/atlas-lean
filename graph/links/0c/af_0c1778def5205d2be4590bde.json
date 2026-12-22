@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-performance-models/weak-efficiency-pos.md"}], "id": "af_0c1778def5205d2be4590bde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.ParallelTiming.weakEfficiency_pos"}}]}

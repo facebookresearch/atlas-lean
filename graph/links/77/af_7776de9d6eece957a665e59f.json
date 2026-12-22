@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/ideal-functor.md"}], "id": "af_7776de9d6eece957a665e59f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarPairCat.idealFunctor"}}]}

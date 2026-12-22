@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/partial/exists-unique-of-open-proper-map.md"}], "id": "af_e1ed65b235cb7ebb1c8894b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LocallyCompactHausPartialCat.existsUnique_ofOpenProperMap"}}]}

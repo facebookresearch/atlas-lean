@@ -22,14 +22,14 @@ snake lemma, through the Kummer sequences $\varinjlim_n A(K)/m^nA(K) \to H^1(\cd
 ## Depends on
 
 - [The Shafarevich–Tate and Selmer groups of an abelian variety](selmer-and-shafarevich-tate-groups.md), for $G_S$, $A(m)$ and the localization maps
-- [Inflation, restriction and conjugation](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/inflation-restriction-and-conjugation.md), for inflation
+- [Inflation, restriction and conjugation](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/inflation-restriction-and-conjugation.md), for inflation
 
 ## Proof depends on
 
 - [Places of good reduction](places-of-good-reduction.md), for $H^1(G_v/I_v, A(K_v^{\mathrm{un}})) = 0$ at $v \notin S$ (its statement) and the unramified extensions $K_v(m^{-1}c_v)$ (clause 2 of the local form of the reduction lemma that the node covers)
 - [The reduction lemma for isogenies over the ring of S-integers](reduction-lemma-for-isogenies.md), for $A_m \subseteq A(K_S)$ and the Kummer sequences
-- [The five term exact sequence](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/five-term-exact-sequence.md), for the injectivity of inflation on $H^1$
-- [Cohomology commutes with direct limits](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-commutes-with-direct-limits.md), for $H^1(\cdot, A(m)) = \varinjlim_n H^1(\cdot, A_{m^n})$
+- [The five term exact sequence](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/five-term-exact-sequence.md), for the injectivity of inflation on $H^1$
+- [Cohomology commutes with direct limits](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-commutes-with-direct-limits.md), for $H^1(\cdot, A(m)) = \varinjlim_n H^1(\cdot, A_{m^n})$
 
 ## Sources
 

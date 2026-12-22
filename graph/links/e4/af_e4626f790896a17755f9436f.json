@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/chromosome-partition-to-distinct-spindle-poles/row-measure.md"}], "id": "af_e4626f790896a17755f9436f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MultipolarPartition.rowMeasure"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/kramers-wannier/ray-count-parity-flips-across-lattice-edges/rpc-v-cross-edge.md"}], "id": "af_0126e75e422b892ca0d951dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Walls.rpc_vCrossEdge"}}]}

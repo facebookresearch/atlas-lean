@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/symmetric-semigroup-chomp/bite.md"}], "id": "af_097f6bfddf44358a8abeb7cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SemigroupChomp.bite"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/statistical-distance-and-couplings/map-uniform-selector-equiv.md"}], "id": "af_438867ce42cc4acfc22a0e0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.XorConstruction.map_uniform_selectorEquiv"}}]}

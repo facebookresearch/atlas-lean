@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/products-coproducts-and-cofans/iterated-products/chosen-pi-pi-iso.md"}], "id": "af_f3939c6ccbbf23c8f3a01cc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.chosenPiPiIso"}}]}

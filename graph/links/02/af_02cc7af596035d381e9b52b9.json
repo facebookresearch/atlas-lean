@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/log-sum-exp-softmax-and-softplus/softmax-dist.md"}], "id": "af_02cc7af596035d381e9b52b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.softmaxDist"}}]}

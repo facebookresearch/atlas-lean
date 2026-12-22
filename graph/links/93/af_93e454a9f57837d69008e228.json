@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/phylogenetic-stochastic-context-free-grammars/phylo-scfg-fold-potential-score.md"}], "id": "af_93e454a9f57837d69008e228", "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.PhyloSCFG.foldPotentialScore"}}]}

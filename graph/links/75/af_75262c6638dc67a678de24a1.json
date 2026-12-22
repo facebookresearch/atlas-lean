@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/subset-sum/exact-subset-sum-sums-length-le-sum.md"}], "id": "af_75262c6638dc67a678de24a1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ExactSubsetSum.exactSubsetSumSums_length_le_sum"}}]}

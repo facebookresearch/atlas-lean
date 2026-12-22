@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/variant-calling-and-interpretation/genotype-likelihoods-from-sequencing-data/site-likelihood.md"}], "id": "af_38ea5f14f7178b69c019f9a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SiteAlleleFrequencyWanted.siteLikelihood"}}]}

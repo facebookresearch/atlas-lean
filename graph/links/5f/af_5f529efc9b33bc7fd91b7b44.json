@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/tur-n-problems-in-the-hypercube/hypercube-turan-number-le-edge-set-ncard.md"}], "id": "af_5f529efc9b33bc7fd91b7b44", "object": [{"location": {"declaration": "SimpleGraph.hypercubeTuranNumber_le_edgeSet_ncard"}}]}

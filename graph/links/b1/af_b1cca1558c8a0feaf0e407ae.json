@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/mem-from-list.md"}], "id": "af_b1cca1558c8a0feaf0e407ae", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.mem_fromList"}}]}

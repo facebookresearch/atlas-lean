@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/closure-properties-and-constructions/closure-properties-of-regular-languages/is-path-code.md"}], "id": "af_eac4cd58be78767d5b0720b3", "object": [{"location": {"declaration": "Cslib.Language.HomImage.isPath_code"}}]}

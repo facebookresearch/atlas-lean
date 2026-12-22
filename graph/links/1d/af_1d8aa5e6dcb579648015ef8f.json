@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/cubic-cost-of-indexed-cyk/row-time-le.md"}], "id": "af_1d8aa5e6dcb579648015ef8f", "object": [{"location": {"declaration": "Cslib.Language.CYKIndexed.row_time_le"}}]}

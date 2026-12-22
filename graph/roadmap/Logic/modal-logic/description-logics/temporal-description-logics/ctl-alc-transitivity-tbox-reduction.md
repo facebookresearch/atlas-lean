@@ -7,7 +7,7 @@ Fix $\mathrm{CTL}_{\mathcal{ALC}}^{\mathsf{EF},\mathsf{AG}}$ or $\mathrm{CTL}_{\
 - [Concepts of branching-time ALC and EL](ctl-dl-concept.md)
 - [Temporal interpretations for branching-time ALC](ctl-dl-interpretation.md)
 - [TBox semantics and root satisfiability](ctl-dl-tbox.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 

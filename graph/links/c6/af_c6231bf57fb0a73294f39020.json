@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/tanner-high-rate-tradeoff/inner-budget.md"}], "id": "af_c6231bf57fb0a73294f39020", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.TannerHighRate.inner_budget"}}]}

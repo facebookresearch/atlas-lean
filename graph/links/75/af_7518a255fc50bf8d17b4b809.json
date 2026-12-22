@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/normed-groups-and-fields/direct-limit/add-group-seminorm-of-eventually-bounded.md"}], "id": "af_7518a255fc50bf8d17b4b809", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectLimit.addGroupSeminormOfEventuallyBounded"}}]}

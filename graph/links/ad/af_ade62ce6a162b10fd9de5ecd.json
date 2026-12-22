@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/the-smooth-locus/eval-pderiv-ne-zero-or-of-is-smooth-at.md"}], "id": "af_ade62ce6a162b10fd9de5ecd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.eval_pderiv_ne_zero_or_of_isSmoothAt"}}]}

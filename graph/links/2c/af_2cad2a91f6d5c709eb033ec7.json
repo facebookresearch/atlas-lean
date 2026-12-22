@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-situation-tables-of-a-multi-stack-mac/part-07/unsat-of-no-accept.md"}], "id": "af_2cad2a91f6d5c709eb033ec7", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Situation.Enc.unsat_of_noAccept"}}]}
