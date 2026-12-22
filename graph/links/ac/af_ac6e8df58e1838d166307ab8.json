@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/lp-based-approximation/fractional-cover.md"}], "id": "af_ac6e8df58e1838d166307ab8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Approximation.PrimalDualSetCover.Problem.FractionalCover"}}]}

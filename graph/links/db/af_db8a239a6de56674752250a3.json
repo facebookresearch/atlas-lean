@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/double-tree-approximation-for-metric-tsp/sum-edge-finset-eq.md"}], "id": "af_db8a239a6de56674752250a3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MetricTSP.sum_edgeFinset_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/the-two-by-two-zero-sum-game-with-diagonal-payof/payoff.md"}], "id": "af_c1826ab7c0592af282192c27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DiagonalTwoOneGame.payoff"}}]}

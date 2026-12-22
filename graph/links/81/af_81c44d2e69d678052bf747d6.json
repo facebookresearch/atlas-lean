@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/geometry-of-banach-spaces/forest-segment-spaces/is-closed-segment-coordinate-space.md"}], "id": "af_81c44d2e69d678052bf747d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ForestSegmentSpace.isClosed_segmentCoordinateSpace"}}]}

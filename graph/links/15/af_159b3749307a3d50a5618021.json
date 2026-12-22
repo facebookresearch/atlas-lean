@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md"}], "id": "af_159b3749307a3d50a5618021", "object": [{"location": {"declaration": "MetaMathlibExt.routhHurwitzCubic_iff"}}]}

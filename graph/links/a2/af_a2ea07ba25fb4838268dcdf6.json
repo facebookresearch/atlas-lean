@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/lp-brunn-minkowski/wulff-body.md"}], "id": "af_a2ea07ba25fb4838268dcdf6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.LPBrunnMinkowskiConjectureWanted.wulffBody"}}]}

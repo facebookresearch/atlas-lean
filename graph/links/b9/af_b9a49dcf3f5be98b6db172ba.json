@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-syntax/realize-all-formula.md"}], "id": "af_b9a49dcf3f5be98b6db172ba", "object": [{"location": {"declaration": "Cslib.Logic.FOL.realize_all_formula"}}]}

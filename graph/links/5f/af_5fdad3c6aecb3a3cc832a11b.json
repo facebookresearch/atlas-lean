@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/poker-nim/nim-sum-outcome.md"}], "id": "af_5fdad3c6aecb3a3cc832a11b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PokerNim.nim_sum_outcome"}}]}

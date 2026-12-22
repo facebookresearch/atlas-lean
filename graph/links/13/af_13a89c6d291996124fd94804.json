@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/split-degree-coherence/pointwise-homology-projection-inclusion.md"}], "id": "af_13a89c6d291996124fd94804", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.pointwiseHomologyProjectionInclusion_map"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/coarse-geometry/gromov-hyperbolic-spaces/is-delta-hyperbolic-two-mul-of-basepoint.md"}], "id": "af_562170d054502f39cbf5ea67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Metric.isDeltaHyperbolic_two_mul_of_basepoint"}}]}

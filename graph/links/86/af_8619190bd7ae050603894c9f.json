@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/infinite-volume-random-cluster-measures/burton-keane/fld-outward-arm.md"}], "id": "af_8619190bd7ae050603894c9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.fld_OutwardArm"}}]}

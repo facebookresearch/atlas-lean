@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/spectral-radius-le-of-positive-vector.md"}], "id": "af_6c89ff76d9c44989df9266b6", "object": [{"location": {"declaration": "Matrix.spectralRadius_le_of_mulVec_le_smul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/comap-equivalence/quotient-equiv-comap-is-two-sided.md"}], "id": "af_7dab6151d4c9f43b232cce11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarSubalgebra.quotientEquivComap_isTwoSided"}}]}

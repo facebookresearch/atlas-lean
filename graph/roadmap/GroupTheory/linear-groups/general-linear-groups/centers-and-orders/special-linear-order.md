@@ -8,5 +8,5 @@ $$
 
 ## Sources
 
-- Peter J. Cameron, [*Classical Groups*, Chapter 2](https://webspace.maths.qmul.ac.uk/p.j.cameron/class_gps/ch2.pdf), University of London course A31 (2000), §2.1, Theorems 2.2(a) and 2.3(a), pp. 15–16 (the latter divides the former count by $q-1$).
+- Peter J. Cameron, *Classical Groups*, Chapter 2, §2.1, Theorems 2.2(a) and 2.3(a), pp. 15–16.
 - The Mathlib Community, *mathlib4* at revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`Matrix.card_SL_field`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/Card.lean#L129 "Matrix.card_SL_field").

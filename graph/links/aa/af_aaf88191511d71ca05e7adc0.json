@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/invariant-gibbs-sweep.md"}], "id": "af_aaf88191511d71ca05e7adc0", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sampling.invariant_gibbsSweep"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/nonlinear-controllability-and-stabilisation/is-locally-asymptotically-stable.md"}], "id": "af_2e3e3fcac02640c074a6741a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.IsLocallyAsymptoticallyStable"}}]}

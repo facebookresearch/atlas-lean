@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/probabilistic-oracle-programs/random-permutation-extends-partial-assignment.md"}], "id": "af_1c01f302150e0f9600c6473b", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.LazySampling.permutation_extension_count_and_probability"}}]}

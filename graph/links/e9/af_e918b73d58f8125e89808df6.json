@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/bridges-and-bridgeless-graphs/is-bridgeless-iff.md"}], "id": "af_e918b73d58f8125e89808df6", "object": [{"location": {"declaration": "SimpleGraph.isBridgeless_iff"}}]}
