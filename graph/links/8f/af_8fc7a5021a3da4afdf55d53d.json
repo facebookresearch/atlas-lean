@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/bounds-on-the-critical-probability/one-div-two-mul-le-pc.md"}], "id": "af_8fc7a5021a3da4afdf55d53d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.one_div_two_mul_le_pc"}}]}

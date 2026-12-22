@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/motivic-permutation-bundle-models/is-descent.md"}], "id": "af_3c102092085f6a60d76860e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MotivicPermutationBundleModels.PermutationFrame.IsDescent"}}]}

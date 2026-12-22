@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoidal-functors-and-transport/monoidal-functor/is-iso-tensor-unit-right.md"}], "id": "af_48ba340d90008c7d3a2b8fca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.OplaxMonoidal.isIso_δ_tensorUnit_right"}}]}

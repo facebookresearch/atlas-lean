@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/weak-memory-models/sw-source.md"}], "id": "af_88487a9106c8f966dbb94343", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.WeakMemory.RC11.Execution.sw_source"}}]}

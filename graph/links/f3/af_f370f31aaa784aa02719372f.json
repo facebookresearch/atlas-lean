@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multilinearization-of-multivariate-polynomials/multilinearize-x-pow-succ.md"}], "id": "af_f370f31aaa784aa02719372f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.multilinearize_X_pow_succ"}}]}

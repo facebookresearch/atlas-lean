@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/ordered-instance-reduction/ordered-instance-reduction.md"}], "id": "af_eade6300d75bc4c6ca2d806f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.ordered_instance_reduction"}}]}

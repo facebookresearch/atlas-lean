@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/coefficient/coefficient-lift-unique.md"}], "id": "af_b4eddff84dba47ea5737d9e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KaehlerDifferential.coefficientLift_unique"}}]}

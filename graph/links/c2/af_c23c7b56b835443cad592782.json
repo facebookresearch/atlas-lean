@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/riemann-zeta/zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/window-zeros.md"}], "id": "af_c23c7b56b835443cad592782", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ComplexZeroCounts.windowZeros"}}]}

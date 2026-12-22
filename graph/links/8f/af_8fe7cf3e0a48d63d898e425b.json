@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/hom-complexes-and-coefficients/maps-of-hom-complexes/map-linear.md"}], "id": "af_8fe7cf3e0a48d63d898e425b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.HomComplex.mapLinear"}}]}

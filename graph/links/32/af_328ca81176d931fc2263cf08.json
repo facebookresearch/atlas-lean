@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/linear-multistep-methods/explicit-update.md"}], "id": "af_328ca81176d931fc2263cf08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.LinearMultistepData.explicit_update"}}]}

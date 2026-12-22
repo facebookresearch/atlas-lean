@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/eq-on-icc-of-integral-eq-affine.md"}], "id": "af_8de0dc1d8b623aae162c443c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.eqOn_Icc_of_integral_eq_affine"}}]}

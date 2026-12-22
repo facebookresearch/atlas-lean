@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/linearizability/linearizable-of-forall-proj.md"}], "id": "af_cd07b73fca8c3afb44ada3ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.Linearizability.linearizable_of_forall_proj"}}]}

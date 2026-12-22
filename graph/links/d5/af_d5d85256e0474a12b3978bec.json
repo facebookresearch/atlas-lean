@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/toeplitz-operators/tsum-norm-toeplitz-delta.md"}], "id": "af_d5d85256e0474a12b3978bec", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ToeplitzOperator.tsum_norm_toeplitzDelta"}}]}

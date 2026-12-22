@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/exists-tv-dist-pow-le.md"}], "id": "af_3e4bf7062df370449e4a4826", "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteMarkovChainConvergence.exists_tvDist_pow_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-01/add-sum-digits-eq-iff.md"}], "id": "af_0732e9b35c929f45a0ed2ac6", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.add_sum_digits_eq_iff"}}]}

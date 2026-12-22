@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/fundamental-group/holonomy-comp-of-fundamental-group.md"}], "id": "af_f468f4a0c711ba2d5dbd15ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ActionFundamentalGroup.holonomy_comp_ofFundamentalGroup"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/is-display-optimal-dual-iff-value-eq.md"}], "id": "af_3b629609bc329899394abb14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerDuals.isDisplayOptimalDual_iff_value_eq"}}]}

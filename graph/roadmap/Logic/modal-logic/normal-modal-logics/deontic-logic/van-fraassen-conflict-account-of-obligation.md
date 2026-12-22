@@ -39,7 +39,7 @@ Here $F$ is a maximal consistent subset of $H$ when $F\subseteq H$, $F$ is consi
 
 ## Proof depends on
 
-- [Zorn's lemma](../../../../Order/ordered-sets/zorns-lemma.md)
+- [Zorn's lemma](../../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md)
 - [Compactness](../../../propositional-logic/propositional-natural-deduction/bool-satisfiable-iff-forall-finset.md)
 - [Satisfaction in a Kripke model](../../kripke-semantics/satisfies.md)
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/const-one-mem-momentum-operator-domain.md"}], "id": "af_60f699e31a1a85ae6a996cac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quantum.FiniteState.const_one_mem_momentumOperator_domain"}}]}

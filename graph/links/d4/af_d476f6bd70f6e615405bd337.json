@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/is-cyclic-units-quotient-and-nat-card-eq.md"}], "id": "af_d476f6bd70f6e615405bd337", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FiniteField.isCyclic_units_quotient_and_natCard_eq"}}]}

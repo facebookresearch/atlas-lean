@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/locate-steps.md"}], "id": "af_95d77c36f2b7605c72c16962", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.SuffixArrayBWT.locateSteps"}}]}
