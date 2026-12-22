@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/centring-and-covariance-before-pca/rank-center-le-rank.md"}], "id": "af_85129490c769b0f577761b61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.CovarianceBridge.rank_center_le_rank"}}]}

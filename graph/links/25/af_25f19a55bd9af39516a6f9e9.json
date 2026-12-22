@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/palindromes-lcp-arrays-and-multipattern-matching/maximal-palindromic-radius.md"}], "id": "af_25f19a55bd9af39516a6f9e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.maximalPalindromicRadius"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/curve-similarity/id-apply.md"}], "id": "af_69bf2429009f9be9c37ac2fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.CurveReparameterization.id_apply"}}]}

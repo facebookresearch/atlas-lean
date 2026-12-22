@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/zone-thermal-plant/thermal-plant.md"}], "id": "af_2bf63a47e82e09c62dd3e8c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZoneHeatInventory.thermalPlant"}}]}

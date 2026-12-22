@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/entropy-bound-for-a-source-faithful-powersort-me/run-profile.md"}], "id": "af_12cb416260180fe7dc2c34d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.PowerMergePlanValid.runProfile"}}]}

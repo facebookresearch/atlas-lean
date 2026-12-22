@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/correctness-of-the-two-biased-gallops/gallop-sorted-range-of-sorted.md"}], "id": "af_3494ac74e1d9c5a93f17d645", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.gallopSortedRange_of_sorted"}}]}

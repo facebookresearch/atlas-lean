@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/stable-mechanism-incentives/exists-blocking-pair-of-improvement.md"}], "id": "af_27131c7428ce00e090577939", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.StableMechanism.exists_blockingPair_of_improvement"}}]}

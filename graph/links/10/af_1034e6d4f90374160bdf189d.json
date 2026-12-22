@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/covered-interest-parity/asset-price.md"}], "id": "af_1034e6d4f90374160bdf189d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.CoveredInterestParity.assetPrice"}}]}

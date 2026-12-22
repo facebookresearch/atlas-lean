@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/forest-coloring/four-colors-suffice.md"}], "id": "af_0395f7c75223a3bc699939ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ForestColoring.four_colors_suffice"}}]}

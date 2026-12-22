@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/tur-n-problems-in-the-hypercube/hypercube-parity-subgraph.md"}], "id": "af_119abc6f712d968a9718298d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.hypercubeParitySubgraph"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/complements-and-transversals-of-subgroups/schreier-rep-scan-contract-nth.md"}], "id": "af_6efcbc8724fd0f9afe7160b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subgroup.RightTransversal.schreierRepScan_contractNth"}}]}

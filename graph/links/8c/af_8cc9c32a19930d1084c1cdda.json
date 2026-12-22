@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/is-stable-range-n-pow.md"}], "id": "af_8cc9c32a19930d1084c1cdda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhiNModule.isStable_range_N_pow"}}]}

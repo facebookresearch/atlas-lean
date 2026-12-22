@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/cox-processes-and-survival-hazards/integral-mul-indicator-survival.md"}], "id": "af_37412f87d2e34172f97af11f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IsCoxConstruction.integral_mul_indicator_survival"}}]}

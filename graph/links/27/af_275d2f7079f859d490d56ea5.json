@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/maximal-unramified-subextension/restrict-scalars.md"}], "id": "af_275d2f7079f859d490d56ea5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IntermediateField.IsFiniteUnramified.restrictScalars"}}]}

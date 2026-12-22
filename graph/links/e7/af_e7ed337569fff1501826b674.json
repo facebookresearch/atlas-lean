@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/computation-tree-logic/exists-finally-eq-lfp.md"}], "id": "af_e7ed337569fff1501826b674", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.existsFinally_eq_lfp"}}]}

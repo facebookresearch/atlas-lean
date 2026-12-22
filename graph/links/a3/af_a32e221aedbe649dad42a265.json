@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-pointwise-ret.md"}], "id": "af_a32e221aedbe649dad42a265", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftPointwise_ret"}}]}

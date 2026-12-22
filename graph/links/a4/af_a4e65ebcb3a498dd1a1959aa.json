@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/fundamental-relation-of-thermodynamics/d-sd-v-eq-fderiv.md"}], "id": "af_a4e65ebcb3a498dd1a1959aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Thermodynamics.dSdV_eq_fderiv"}}]}
