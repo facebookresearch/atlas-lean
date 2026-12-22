@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/add-smul-one-nonneg.md"}], "id": "af_a443adf8b6df28afa1061ac9", "object": [{"location": {"declaration": "ProbabilityTheory.IsRateMatrix.add_smul_one_nonneg"}}]}

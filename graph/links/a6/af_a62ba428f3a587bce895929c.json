@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/string-indexes-sketches-and-sequence-complexity/fracminhash-sketching/minimizer.md"}], "id": "af_a62ba428f3a587bce895929c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.LocalKmerSelectionDensity.minimizer"}}]}

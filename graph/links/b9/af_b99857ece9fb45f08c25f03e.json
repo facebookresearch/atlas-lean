@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/guarded-darcy-friction-loss-and-its-dissipated-p/duct-shape.md"}], "id": "af_b99857ece9fb45f08c25f03e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PipeFrictionPorts.DuctShape"}}]}

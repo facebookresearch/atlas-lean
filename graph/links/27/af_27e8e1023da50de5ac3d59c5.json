@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/epidemic-inference-and-surveillance/seasonal-component-spec.md"}], "id": "af_27e8e1023da50de5ac3d59c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.seasonalComponent_spec"}}]}

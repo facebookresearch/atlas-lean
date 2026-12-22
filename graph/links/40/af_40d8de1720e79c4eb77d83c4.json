@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-coherent-squares/refinement-step-mono.md"}], "id": "af_40d8de1720e79c4eb77d83c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumCoherentSquares.refinementStep_mono"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/combinatorics-in-groups/neumann-s-lemma-on-coverings-by-cosets/is-left-or-right-coset.md"}], "id": "af_24173fe0a2347c255ef61d4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.CosetUnionComplementBoundWanted.IsLeftOrRightCoset"}}]}

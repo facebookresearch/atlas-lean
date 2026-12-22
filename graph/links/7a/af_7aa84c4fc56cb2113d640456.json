@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/second-order-sequences/integer-values-of-recurrence-generating-function/fibonacci-pair-orbit.md"}], "id": "af_7aa84c4fc56cb2113d640456", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.fibonacciPairOrbit"}}]}

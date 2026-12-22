@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/generalized-amplitude-damping/kraus-complete.md"}], "id": "af_da5d633d6415583fe60c4632", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.QuantumInfo.GeneralizedAmplitudeDamping.Parameters.kraus_complete"}}]}

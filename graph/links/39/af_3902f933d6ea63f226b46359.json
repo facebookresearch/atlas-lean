@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/automatic-sequences/regular-sequences/is-kregular-sequence-over-iff-finite-dim.md"}], "id": "af_3902f933d6ea63f226b46359", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isKRegularSequenceOver_iff_finiteDimensional"}}]}

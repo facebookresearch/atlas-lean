@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/weihrauch-reducibility/dom-strong-comp.md"}], "id": "af_93e96d73c095ed9b74aee78a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SetRel.dom_strongComp"}}]}

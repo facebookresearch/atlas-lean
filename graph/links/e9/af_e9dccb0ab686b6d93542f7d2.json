@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/physisorption-surface-area-and-porosity/gurvich-pore-volume-scale.md"}], "id": "af_e9dccb0ab686b6d93542f7d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Physisorption.GurvichRule.gurvichPoreVolume_scale"}}]}

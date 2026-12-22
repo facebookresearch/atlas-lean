@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/nilpotent-yoneda/nilpotent-eval.md"}], "id": "af_9258bb26f2a57f6ce79e3a2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.nilpotentEval"}}]}

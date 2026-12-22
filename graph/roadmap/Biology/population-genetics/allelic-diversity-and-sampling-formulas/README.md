@@ -6,3 +6,4 @@ Counts and partitions of alleles in a sample: the infinite-alleles model with it
 - [Allele counts and the coalescent with killing](allele-counts-and-the-coalescent-with-killing/README.md)
 - [Infinite-alleles model and homozygosity](infinite-alleles-model-and-homozygosity/README.md)
 - [Founder sampling and allelic richness](founder-sampling-and-allelic-richness/README.md)
+- [The Chao–Lee estimator of the number of species](chao-lee-estimator/README.md)

@@ -13,23 +13,25 @@ where $b>0$ is fecundity, $\mu_l,\mu_p,\mu_a\in(0,1)$ are larval, pupal and adul
 
 $$R_0=\frac{b(1-\mu_l)(1-\mu_p)}{\mu_a}.$$
 
-**Theorem.**
+**Theorem.** In items 1 and 2 the state space is the nonnegative orthant.
 
-1. The region $\Omega=\{L\le\hat L,\ P\le\hat P,\ A_1\le\hat A_1,\ A_2\le\hat A_1/\mu_a+A_2(0)\}$, with $\hat L=\frac{b}{ec_1}$, $\hat P=(1-\mu_l)\hat L$ and $\hat A_1=(1-\mu_p)\hat P$, is positively invariant.
+1. The region $\Omega=\{(L,P,A_1,A_2)\in\mathbb R_{\ge 0}^4 : L\le\hat L,\ P\le\hat P,\ A_1\le\hat A_1,\ A_2\le\hat A_1/\mu_a+A_2(0)\}$, with $\hat L=\frac{b}{ec_1}$, $\hat P=(1-\mu_l)\hat L$ and $\hat A_1=(1-\mu_p)\hat P$, is positively invariant.
 2. The extinction equilibrium $E^0$ is locally and globally asymptotically stable if $R_0<1$, and unstable if $R_0>1$.
 3. For $R_0>1$ there is a unique positive equilibrium $E^*$, with $A_2^*=\dfrac{\ln R_0}{c_1+c_2}$, $A_1^*=\mu_aA_2^*e^{c_2A_2^*}$, $L^*=bA_2^*e^{-c_1A_2^*}$ and $P^*=(1-\mu_l)L^*$. It is locally asymptotically stable when
 
 $$1<R_0<\min\Big\{\exp\Big(1+\frac{c_2}{c_1}\Big),\ \exp\Big(\frac{1-\mu_a}{\mu_a}\Big(1+\frac{c_1}{c_2}\Big)\Big)\Big\}$$
 
-and globally asymptotically stable when
+Moreover, $E^*$ attracts every orbit starting from a nonzero state in $\mathbb R_{\ge 0}^4$ when
 
 $$1<R_0<\min\Big\{e,\ \frac{ec_1(1-\mu_a)}{c_2\mu_a}\Big\}.$$
 
-Bifurcations of $E^*$ outside these ranges are explored numerically: the LPAA model shows sustained cycles outside these ranges but, at the fitted parameters, no chaos where the LPA model is chaotic (Sections 7 and 8 of the source).
+## Remarks
+
+The source's claims beyond the statement above. For the parameter slice with $c_2=0$ and $\mu_p=0$, the authors report sustained cycles beyond their stability regions (end of Section 7 and Figure 4). With the other parameters held at their fitted medians, the adult-mortality sweep shows no evidence of chaos in the LPAA simulations, while some mortality values give evidence of chaos in the LPA simulations (Section 8, Figure 8). These are numerical observations.
 
 ## Proof sketch
 
-At $E^0$ the linearization is a non-negative projection matrix, and by Perron–Frobenius its dominant eigenvalue is below $1$ iff $R_0<1$. The full projection matrix is dominated entrywise by the inherent one, so a comparison argument upgrades local to global stability. At $E^*$ the balance $\mu_a=b(1-\mu_l)(1-\mu_p)e^{-(c_1+c_2)A_2^*}$ gives $A_2^*=\ln R_0/(c_1+c_2)$. Local stability follows the Cushing–Zhou argument for the LPA model: the Jacobian at $E^*$ is non-negative and primitive exactly when $A_2^*<1/c_1$ and $A_2^*<\frac{1-\mu_a}{c_2\mu_a}$, which translate into the stated bounds on $R_0$. The stronger condition gives global stability. Separating callow from mature adults removes the chaos that the LPA model predicts as adult mortality varies: at the fitted parameters the source finds no chaotic dynamics for any value of $\mu_a$ (Section 8). When fitted to new laboratory census data on *Tribolium confusum*, the LPA model gave biologically implausible parameters, while the LPAA model fitted better.
+At $E^0$ the linearization is a non-negative projection matrix, and by Perron–Frobenius its dominant eigenvalue is below $1$ iff $R_0<1$. The full projection matrix is dominated entrywise by the inherent one, so a comparison argument upgrades local to global stability. At $E^*$ the balance $\mu_a=b(1-\mu_l)(1-\mu_p)e^{-(c_1+c_2)A_2^*}$ gives $A_2^*=\ln R_0/(c_1+c_2)$. Local stability follows the Cushing–Zhou argument for the LPA model: the Jacobian at $E^*$ is non-negative and primitive exactly when $A_2^*<1/c_1$ and $A_2^*<\frac{1-\mu_a}{c_2\mu_a}$, which translate into the stated bounds on $R_0$. The stronger condition gives global stability. When fitted to new laboratory census data on *Tribolium confusum*, the LPA model gave biologically implausible parameters, while the LPAA model fitted better.
 
 ## Sources
 

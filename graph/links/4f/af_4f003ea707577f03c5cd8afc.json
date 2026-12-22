@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/ws1s-syntax-semantics-and-g-del-numbering/code-ws1-sterm-injective.md"}], "id": "af_4f003ea707577f03c5cd8afc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.WS1S.codeWS1STerm_injective"}}]}

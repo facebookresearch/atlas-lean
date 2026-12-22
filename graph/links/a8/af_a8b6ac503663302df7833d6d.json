@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-05/horizontal-point-mem-edge-trace.md"}], "id": "af_a8b6ac503663302df7833d6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.horizontal_point_mem_edgeTrace"}}]}

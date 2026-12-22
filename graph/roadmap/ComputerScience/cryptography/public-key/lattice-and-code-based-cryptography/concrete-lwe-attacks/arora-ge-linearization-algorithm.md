@@ -22,12 +22,10 @@ Truncation for the true oracle: for a centred normal $r$ of standard deviation $
 
 ## Expansion
 
-A good expansion adds pages for:
+Two proof ingredients remain:
 
-- the Gaussian tail bound $\Pr[|r|>k\sigma]\le2e^{-k^2/2}$ for a centred normal $r$ of standard deviation $\sigma$;
-- the Schwartz–Zippel lemma over $\mathrm{GF}(q)$;
-- the point-mass estimate for the rounded normal, $\Pr[\eta=0]=\Omega(1/\sigma)$ for $\sigma\ge1$ (Arora–Ge, Lemma 3.2);
-- the non-vanishing of the linearized constraint polynomial for an assignment with some $y_{e_i}\ne u_i$ (Arora–Ge, Lemma 3.4).
+- The Schwartz–Zippel bound over $\mathrm{GF}(q)$: for a nonzero polynomial $f$ in $n\ge 1$ variables of total degree $D<q$, a uniform $a\in\mathrm{GF}(q)^n$ satisfies $\Pr[f(a)=0]\le D/q$.
+- The rounded-normal zero-mass estimate from Arora–Ge, Lemma 3.2(2): if $\eta$ is obtained by rounding a centered normal of standard deviation $\sigma\ge 1$ to the nearest integer and reducing modulo the prime $q$, then $\Pr[\eta=0]\ge c/\sigma$ for an absolute constant $c>0$.
 
 ## Depends on
 
@@ -35,7 +33,9 @@ A good expansion adds pages for:
 
 ## Proof depends on
 
-None.
+
+- [Two-sided Gaussian tail](../../../../../Probability/high-dimensional-probability/generic-chaining-and-gaussian-processes/gaussian-real-abs-tail.md)
+- [Nonvanishing of a noiseless Arora–Ge linearized constraint](arora-ge-constraint-nonvanishing.md)
 
 ## Sources
 

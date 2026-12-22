@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/hilbert-schmidt-operators/tendsto-hs-trunc-finset-sum.md"}], "id": "af_bb69bc9da37c84fe6a21a32a", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HilbertSchmidt.tendsto_hsTrunc_finset_sum"}}]}

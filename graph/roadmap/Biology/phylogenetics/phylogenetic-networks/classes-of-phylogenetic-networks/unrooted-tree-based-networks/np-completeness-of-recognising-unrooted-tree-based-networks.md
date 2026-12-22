@@ -13,7 +13,7 @@ This contrasts with rooted phylogenetic networks, where deciding tree-basedness 
 
 ## Proof depends on
 
-- [HAMILTONIAN CIRCUIT ON PLANAR CUBIC GRAPHS is NP-complete](../../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-circuit-on-restricted-graph-classes/hamiltonian-circuit-cubic-planar-np-comp.md)
+- [HAMILTONIAN CIRCUIT ON PLANAR CUBIC GRAPHS is NP-complete](../../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-and-induced-cycles-and-tours/hamiltonian-circuit-on-restricted-graph-classes/hamiltonian-circuit-cubic-planar-np-comp.md)
 
 ## Expansion
 

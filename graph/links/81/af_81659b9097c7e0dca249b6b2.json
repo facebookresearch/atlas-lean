@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/atmosphere-and-climate/climate-data-assimilation/weak-constraint-four-dvar-cost.md"}], "id": "af_81659b9097c7e0dca249b6b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.EarthScience.StrongConstraintFourDVarWanted.weakConstraintFourDVarCost"}}]}

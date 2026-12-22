@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/normalization/total-pinfty-homotopy.md"}], "id": "af_4eec50a855fd4d151d37d65a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.BisimplicialNormalization.totalPInftyHomotopy"}}]}

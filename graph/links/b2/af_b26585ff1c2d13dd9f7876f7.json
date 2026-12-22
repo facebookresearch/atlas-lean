@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/goldwasser-micali-encryption/ind-exp-scheme-vec-hybrid.md"}], "id": "af_b26585ff1c2d13dd9f7876f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.GoldwasserMicali.indExp_schemeVec_hybrid"}}]}

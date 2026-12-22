@@ -8,7 +8,7 @@ Let $n>0$ be even and $h_0,\ldots,h_{n-1}\in\{-1,1\}$ be integers. If $\left|\su
 
 ## Proof depends on
 
-- [Classification of real circulant Hadamard orders](../../LinearAlgebra/special-matrices/hadamard-matrices/circulant-hadamard-orders.md) and the cyclic-autocorrelation reduction for even lengths above two.
+- [Classification of real circulant Hadamard orders](../../LinearAlgebra/special-matrices/hadamard-and-complex-hadamard-matrices/hadamard-matrices/circulant-hadamard-orders.md) and the cyclic-autocorrelation reduction for even lengths above two.
 
 ## Expansion
 
