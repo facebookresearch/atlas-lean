@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/universal-hitting-sets-of-words/forbidden-run-length.md"}], "id": "af_2405234ac8cbb788b28e74e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.UniversalHittingSet.forbiddenRunLength"}}]}

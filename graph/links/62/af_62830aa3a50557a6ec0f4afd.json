@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/higher-order-sequences/k-generalized-fibonacci-numbers/comp-prod-sum-pell-fib-step.md"}], "id": "af_62830aa3a50557a6ec0f4afd", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted.compProdSum_pell_fibStep"}}]}

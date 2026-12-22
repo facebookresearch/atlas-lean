@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/analysis-of-linear-probing/card-lin-success.md"}], "id": "af_4a12136c50c547db264dde4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinearProbing.card_linSuccess"}}]}

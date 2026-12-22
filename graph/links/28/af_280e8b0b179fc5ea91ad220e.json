@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/determinants-and-deligne-pairings/finite-point-norm-lines/norm-element.md"}], "id": "af_280e8b0b179fc5ea91ad220e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FinitePointNormLines.normElement"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/peano-arithmetic-and-robinson-s-q/realize-t-mul.md"}], "id": "af_2e14c495d0427d09e6690051", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.FOL.Arithmetic.realize_tMul"}}]}

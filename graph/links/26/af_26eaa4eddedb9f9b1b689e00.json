@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/sheafification-and-limits-of-sheaves/sheafification-and-its-left-exactness/sheafify.md"}], "id": "af_26eaa4eddedb9f9b1b689e00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.PresheafPseudoTorsor.sheafify"}}]}

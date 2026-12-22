@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/emptiness-problem-for-linear-bounded-automata/read.md"}], "id": "af_d9f9cba8149c0786e3e36bba", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.FenceSymbol.read"}}]}

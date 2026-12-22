@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/classifying-bars-and-universal-bundles/topological-classifying-and-universal-bars/top-tuple-insert.md"}], "id": "af_6e26a4b1797d3b79b8980b34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.topTupleInsert"}}]}

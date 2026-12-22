@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/integer-exact-sequence/next-three.md"}], "id": "af_fbb4b9d0a9a1bfeb49f47c7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.IntegerSequence.next_three"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/decidability-of-presburger-arithmetic/induction-axiom.md"}], "id": "af_487e090a0a540eccc0d2b26a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PresburgerWanted.Presburger.inductionAxiom"}}]}

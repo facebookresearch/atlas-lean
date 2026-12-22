@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/integer-degree/sphere-integer-degree-comp.md"}], "id": "af_02d2386befc2b78934ca76d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.sphereIntegerDegree_comp"}}]}

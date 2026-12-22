@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-module-homology/module-cat-homology.md"}], "id": "af_ea0712b528cd13392e17e58a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.ShortExact.moduleCat_δ_homologyπ"}}]}

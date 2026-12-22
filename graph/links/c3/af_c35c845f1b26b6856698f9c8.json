@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/lists-and-multisets/adjacent-inversion/inversion-weight-contract-lt.md"}], "id": "af_c35c845f1b26b6856698f9c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "List.inversionWeight_contract_lt"}}]}

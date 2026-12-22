@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/waldhausen-categories/cofibration-arrow/right.md"}], "id": "af_18c13a166b7e9db82c93c48a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Waldhausen.IsRelativeCofibration.right"}}]}

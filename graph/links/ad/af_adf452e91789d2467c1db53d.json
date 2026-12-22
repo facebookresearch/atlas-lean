@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/outer-scalar-actions-on-balanced-tensor-functors/additive.md"}], "id": "af_adf452e91789d2467c1db53d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.BalancedTensor.Left.additive"}}]}

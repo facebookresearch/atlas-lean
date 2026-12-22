@@ -30,9 +30,7 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. Gonçalves et al. (2020), Methods, "Model": "Based
-on this model, the basic reproduction number, …, the average number of cells infected by a single
-infected cell at the beginning of the infection, is" (symbol elided: $R_0$; citation numbers omitted) $R_0 = p\beta T_0/(\delta(c+\beta T_0))$
+The source's claims beyond the statement above. Gonçalves et al. (2020), Methods, "Model": $R_0 = p\beta T_0/(\delta(c+\beta T_0))$
 (Eq. 2).
 
 ## Sources

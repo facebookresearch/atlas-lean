@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/ancestral-lineage-counting-and-tavar-s-formula/tendsto-smul-wf-lineage-matrix-sub-one.md"}], "id": "af_5917fa2c576ba432fb4106d5", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.KingmanBlockCounting.tendsto_smul_wfLineageMatrix_sub_one"}}]}

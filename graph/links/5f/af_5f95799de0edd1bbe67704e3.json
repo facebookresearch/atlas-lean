@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/longest-common-subsequence-length-eq-nw.md"}], "id": "af_5f95799de0edd1bbe67704e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.longestCommonSubsequence_length_eq_nwScore"}}]}

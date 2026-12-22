@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/enclosed-area-witness/eaw-cycle-odd-cell-2.md"}], "id": "af_11e2ecfba0d37c150ab6c2f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.eaw_cycle_oddCell'"}}]}

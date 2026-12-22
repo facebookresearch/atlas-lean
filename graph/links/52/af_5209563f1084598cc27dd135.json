@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/labeled-bond-percolation/independent-bond-percolation-with-edge-labels/bond-graph.md"}], "id": "af_5209563f1084598cc27dd135", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LabelledBondPercolation.BondGraph"}}]}

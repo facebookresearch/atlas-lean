@@ -18,7 +18,7 @@ unipotently.
 ## Proof depends on
 
 - [Inertia and tame inertia of a p-adic field](inertia-and-tame-inertia-of-a-p-adic-field.md), for $I_K/P_{K,\ell} \cong T_\ell(\mu(\bar k))$ and the relation $g t g^{-1} = t^{\chi_\ell(g)}$, which makes the eigenvalues of $\rho(t)$ roots of unity
-- [Cyclotomic character and Tate twists](../cyclotomic-character-and-tate-twists.md), for the $\ell$-adic cyclotomic character, whose image is open in $\mathbb{Z}_\ell^\times$ because $K(\mu_\ell)$ contains only finitely many $\ell$-power roots of unity
+- [Cyclotomic character and Tate twists](../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for the $\ell$-adic cyclotomic character, whose image is open in $\mathbb{Z}_\ell^\times$ because $K(\mu_\ell)$ contains only finitely many $\ell$-power roots of unity
 
 ## Sources
 
