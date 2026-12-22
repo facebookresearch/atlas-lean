@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/azuma-s-inequality/cond-exp-exp-mul-le-of-abs-le.md"}], "id": "af_1b49c39539e3a6e3bb648aea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.condExp_exp_mul_le_of_abs_le"}}]}

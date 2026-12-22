@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/replicable-private-and-universal-learning/has-kvcltree-one-iff.md"}], "id": "af_bdf68f467fa0205f3792127b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Littlestone.hasKVCLTree_one_iff"}}]}

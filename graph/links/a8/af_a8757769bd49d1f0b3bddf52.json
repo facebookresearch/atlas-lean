@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/public-functional-correctness-of-listsort/listsort-correct-keyed.md"}], "id": "af_a8757769bd49d1f0b3bddf52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.listsort_correct_keyed"}}]}

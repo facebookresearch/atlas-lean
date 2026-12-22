@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/closure-properties-of-negligible-functions/of-eventually-le.md"}], "id": "af_c225caeb0e8360dd5b941703", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.NegligibleAdv.of_eventually_le"}}]}

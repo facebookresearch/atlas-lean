@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/homotopy-and-derived-categories/dg-categories-and-dg-functors/dgfunctor-hom-complex/enriched-comp.md"}], "id": "af_315c5c28c97ebb5f0ec10190", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGCategoryData.enrichedComp"}}]}

@@ -1,7 +1,11 @@
 # Metric Distortion of Voting Rules
 
 - [Maximal lotteries](maximal-lotteries.md)
-- [Metric election and distortion of a voting rule](metric-election-and-distortion.md)
+- [Ranking profile consistent with a pseudometric](is-consistent.md)
+- [Social cost of a candidate](social-cost.md)
+- [Extended cost ratio with a zero-denominator convention](cost-ratio.md)
+- [Metric distortion of a deterministic voting rule](metric-election-and-distortion.md)
+- [Metric distortion of a randomized voting rule](randomized-distortion.md)
 - [No deterministic voting rule has metric distortion below three](deterministic-distortion-lower-bound-three.md)
 - [Domination graph of a candidate](domination-graph-of-a-candidate.md)
 - [Random dictatorship has metric distortion 3 - 2/n](random-dictatorship-distortion.md)

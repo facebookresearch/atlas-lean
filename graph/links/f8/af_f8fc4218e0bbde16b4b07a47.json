@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/existence-of-competitive-equilibrium/to-demand-form.md"}], "id": "af_f8fc4218e0bbde16b4b07a47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEconomy.toDemandForm"}}]}

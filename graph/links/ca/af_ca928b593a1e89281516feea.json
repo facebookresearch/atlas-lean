@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/one-exponential-divided-by-a-sum-of-independent/has-law-exponential-ratio.md"}], "id": "af_ca928b593a1e89281516feea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hasLaw_exponential_ratio"}}]}

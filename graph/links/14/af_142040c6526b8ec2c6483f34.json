@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtind-kappa-models/compact-inclusion.md"}], "id": "af_142040c6526b8ec2c6483f34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTIndKappaModels.compactInclusion"}}]}

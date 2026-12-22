@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/generalized-collatz-problem/value-progression.md"}], "id": "af_74697be338af7d0d8f8522ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GeneralizedCollatz.Table.value_progression"}}]}

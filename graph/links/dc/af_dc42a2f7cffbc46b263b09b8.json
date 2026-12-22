@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/happy-numbers/digit-rank-lt.md"}], "id": "af_dc42a2f7cffbc46b263b09b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.digitRank_lt"}}]}

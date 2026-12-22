@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fenwick-tree/block-sum-array.md"}], "id": "af_d5885cb8dcbe1ad46f9a0376", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FenwickTree.blockSumArray"}}]}

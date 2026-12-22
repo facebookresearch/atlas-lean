@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/emptiness-problem-for-linear-bounded-automata/is-lba-fence.md"}], "id": "af_dc1201b30defdb87df54e3a2", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.isLBA_fence"}}]}

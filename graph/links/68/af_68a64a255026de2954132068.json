@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/fibration-pullback/exists-mapping-path-inverse.md"}], "id": "af_68a64a255026de2954132068", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.exists_mappingPathInverse"}}]}

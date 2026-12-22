@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/sobolev-embedding-theorem/exists-holder-seminorm-le-mul-dot-hsemin.md"}], "id": "af_2b7da8113b46396726cc1201", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.HomogeneousSobolevHolderEmbeddingWanted.exists_holderSeminorm_le_mul_dotHSeminorm"}}]}
