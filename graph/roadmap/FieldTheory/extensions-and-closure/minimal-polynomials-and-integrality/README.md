@@ -25,7 +25,3 @@ Related field-extension pages: [Minimal polynomial of an algebraic element](../a
 ## Integrally closed domains
 
 - [Integrality via equality of minimal polynomials](minpoly-eq-map-iff-is-integral.md)
-
-## Cardinality
-
-- [Counting elements of an algebraic extension](counting-elements-of-an-algebraic-extension/README.md)
