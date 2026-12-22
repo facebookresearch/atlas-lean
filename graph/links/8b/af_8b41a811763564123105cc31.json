@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/random-k-sat/clipped-first-failure-of-cap-le.md"}], "id": "af_8b41a811763564123105cc31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Combinatorics.RandomKSat.clippedFirstFailure_of_cap_le"}}]}

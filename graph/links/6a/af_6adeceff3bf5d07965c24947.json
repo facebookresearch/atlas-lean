@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/molecular-timing-of-copy-number-gains/exists-eq-initiation-bound.md"}], "id": "af_6adeceff3bf5d07965c24947", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CopyNumberGainTiming.HistoryMatrix.exists_eq_initiationBound"}}]}

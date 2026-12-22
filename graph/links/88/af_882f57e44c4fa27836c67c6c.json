@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/normalized-section-algebras/multiply-unique.md"}], "id": "af_882f57e44c4fa27836c67c6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NormalizedSectionAlgebras.multiply_unique"}}]}

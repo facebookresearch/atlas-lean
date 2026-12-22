@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/double-tree-approximation-for-metric-tsp/is-spanning-prim-forest.md"}], "id": "af_6810c3c1a1b1e4b88291fa24", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MetricTSP.isSpanning_primForest"}}]}

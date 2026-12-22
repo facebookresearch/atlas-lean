@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness/sharpness-of-the-phase-transition-for-bernoulli/summable-conn-prob-of-lt-pc.md"}], "id": "af_b34657013508555cb52e02fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.summable_connProb_of_lt_pc"}}]}

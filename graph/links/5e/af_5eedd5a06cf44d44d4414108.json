@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/feasible-pair-equal-objectives-optimal.md"}], "id": "af_5eedd5a06cf44d44d4414108", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LPCertificate.feasible_pair_equal_objectives_optimal"}}]}

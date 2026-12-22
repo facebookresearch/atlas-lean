@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/unit-ball-graphs/exists-pairwise-not-similar-unit-ball-gr.md"}], "id": "af_06635c94cc995391a278303b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.UnitBall.exists_pairwise_not_similar_unitBallGraph"}}]}

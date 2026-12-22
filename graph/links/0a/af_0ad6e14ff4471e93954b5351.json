@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/existential-abstraction-of-labelled-transition-s/is-simulation-exists-abs.md"}], "id": "af_0ad6e14ff4471e93954b5351", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.isSimulation_existsAbs"}}]}

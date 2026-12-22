@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/equivalence/functor-obj.md"}], "id": "af_bb1d223a03eb910bb1d14c16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.commHopfAlgCatOpEquivAffineGroupSchemeCat.functor_obj"}}]}

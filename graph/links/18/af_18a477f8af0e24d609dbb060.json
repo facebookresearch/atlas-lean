@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/streaming-sketching-and-sublinear-complexity/one-way-communication-complexity.md"}], "id": "af_18a477f8af0e24d609dbb060", "object": [{"location": {"declaration": "Cslib.OneWayCommunicationComplexityWanted.oneWayCommComplexity"}}]}

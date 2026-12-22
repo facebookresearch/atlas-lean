@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/local-fields-units-and-extensions/spectral-norm-on-algebraic-extensions/norm-alg-equiv.md"}], "id": "af_697bda7ca68e51f6ad685578", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NormedAlgebra.norm_algEquiv"}}]}

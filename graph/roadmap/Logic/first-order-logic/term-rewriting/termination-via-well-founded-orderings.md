@@ -9,10 +9,6 @@ Hence $\to$ is terminating if and only if it is contained in some well-founded s
 
 **Proof.** An infinite $\to$-chain would be an infinite descending $>$-chain. Conversely, $\to^+$ is transitive; a cycle $a \to^+ a$ or an infinite descending $\to^+$-chain would give an infinite $\to$-chain.
 
-## Depends on
-
-- [Abstract reduction system](abstract-reduction-system.md)
-
 ## Sources
 
 - U. Waldmann, *Automated Reasoning*, lecture notes, Max Planck Institute for Informatics, winter semester 2019/20, <https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf>, Section 1.3, Lemmas 1.2 and 1.3 with the proof of Lemma 1.3, p. 5.

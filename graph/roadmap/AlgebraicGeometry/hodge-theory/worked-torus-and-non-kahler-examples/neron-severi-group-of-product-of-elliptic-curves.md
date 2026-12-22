@@ -28,15 +28,15 @@ and hence the Picard rank formula $\rho(E_1 \times E_2) = 2 + \operatorname{rank
 
 - [Explicit Hodge diamond and intersection lattice of a complex 2-torus](worked-hodge-diamond-of-complex-two-torus.md)
 - [Lefschetz $(1,1)$ theorem](../algebraic-cycles-and-lefschetz/lefschetz-one-one-theorem.md)
-- [Künneth formula for de Rham cohomology](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/kunneth-formula-de-rham.md)
-- [Isogeny of elliptic curves](../../elliptic-curves/isogenies-of-elliptic-curves/isogeny-of-elliptic-curves.md)
+- [Künneth formula for de Rham cohomology](../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/compactly-supported-forms-and-duality/de-rham-cohomology/kunneth-formula-de-rham.md)
+- [Isogeny of elliptic curves](../../elliptic-curves/isogenies-and-endomorphisms/isogenies-of-elliptic-curves/isogeny-of-elliptic-curves.md)
 
 ## Proof depends on
 
 - [Explicit Hodge diamond and intersection lattice of a complex 2-torus](worked-hodge-diamond-of-complex-two-torus.md)
 - [Lefschetz $(1,1)$ theorem](../algebraic-cycles-and-lefschetz/lefschetz-one-one-theorem.md)
-- [Künneth formula for de Rham cohomology](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/kunneth-formula-de-rham.md)
-- [Isogeny of elliptic curves](../../elliptic-curves/isogenies-of-elliptic-curves/isogeny-of-elliptic-curves.md)
+- [Künneth formula for de Rham cohomology](../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/compactly-supported-forms-and-duality/de-rham-cohomology/kunneth-formula-de-rham.md)
+- [Isogeny of elliptic curves](../../elliptic-curves/isogenies-and-endomorphisms/isogenies-of-elliptic-curves/isogeny-of-elliptic-curves.md)
 
 ## Sources
 
