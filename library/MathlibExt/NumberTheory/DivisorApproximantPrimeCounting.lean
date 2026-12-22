@@ -91,8 +91,8 @@ public theorem one_le_pi_div_two_sq_mul_sq_mul_sin_sq (k n : ℕ) (hk : 1 ≤ k)
       div_le_div_of_nonneg_right (pow_le_pow_left₀ (by norm_num) hp 2) (by norm_num)
     _ = _ := by ring
 
-set_option linter.unusedVariables false in
-/-- **Sine lower bound at non-divisors.** For all positive integers $k$ and $n$ with $k \nmid n$,
+/-- **Sine lower bound at non-divisors.** For all natural numbers $k \ge 1$ and $n$ with
+$k \nmid n$,
 $$\frac{\pi^2 k^2}{2} \sin^2\frac{n\pi}{k} \ge 1.$$
 In other words, $A(k, n) = \pi^2 k^2 / 2$ satisfies the hypothesis
 $A(k, n) \sin^2(n\pi/k) \ge 1$ of the exponential approximation of the divisibility indicator.
@@ -101,7 +101,7 @@ This follows from Lemma 4 with twice the weight.
 Source: Carlos M. Alberto and Mavacala N. Saidi, *A New Asymptotic Formula for π(n) with the
 Divisor Counting Function*, INTEGERS 26 (2026), Article A46, Lemma 4 (`integers-2026-A46-lem-4`). -/
 public theorem one_le_pi_sq_mul_sq_div_two_mul_sin_sq (k n : ℕ) (hk : 1 ≤ k)
-    (hn : 1 ≤ n) (hkn : ¬ k ∣ n) :
+    (hkn : ¬ k ∣ n) :
     1 ≤ Real.pi ^ 2 * k ^ 2 / 2 * Real.sin (n * Real.pi / k) ^ 2 := by
   have h := one_le_pi_div_two_sq_mul_sq_mul_sin_sq k n hk hkn
   calc

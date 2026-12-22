@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/algebraic/raw-inner-balance-relation-right.md"}], "id": "af_cde711d495e6f5cc328fff6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.rawInner_balanceRelation_right"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/admixture-graph-models/admixture-graphs/f3-admixture-of-prop-eq-one.md"}], "id": "af_64050e82699bd477d53be93f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.AdmixtureGraph.f3_admixture_of_prop_eq_one"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/preprocessing-loss-dilate-curve.md"}], "id": "af_4ee42acbf1f3daa8c6745405", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.preprocessing_loss_dilateCurve"}}]}

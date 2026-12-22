@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/prophet-inequalities/to-prefix-rule-2.md"}], "id": "af_e9abd318ed8876923ad4271d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MatroidPrefix.SecretaryRule.toPrefixRule"}}]}

@@ -11,8 +11,8 @@ $$\frac{f(x)}{g(x)}=\sum_{n\ge0}q_nx^n.$$
 
 - [Convergence of a series in order](../../../Analysis/sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md), for convergence of the real series near zero.
 - [Positive log-convex coefficients](has-positive-log-convex-coefficients.md), for the hypothesis on the denominator.
-- [Successor criterion for monotone sequences](../../../Order/ordered-sets/monotone-sequences/monotone-nat-iff-le-succ.md)
-- [Successor criterion for antitone sequences](../../../Order/ordered-sets/monotone-sequences/antitone-nat-iff-succ-le.md)
+- [Successor criterion for monotone sequences](../../../Order/ordered-sets/monotone-functions-maxima-and-minima/monotone-sequences/monotone-nat-iff-le-succ.md)
+- [Successor criterion for antitone sequences](../../../Order/ordered-sets/monotone-functions-maxima-and-minima/monotone-sequences/antitone-nat-iff-succ-le.md)
 
 ## Proof depends on
 

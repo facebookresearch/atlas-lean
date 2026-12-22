@@ -6,7 +6,7 @@ Let $R$ be a Noetherian commutative ring with identity. If $\mathbb{AG}(R)$ is n
 
 - [The graph of ideals with nonzero annihilator](ideal-vertices.md)
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Prime ideal of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Proof depends on
 

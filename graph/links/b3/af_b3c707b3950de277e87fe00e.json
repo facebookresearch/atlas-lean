@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mem-realized-boundary-of-zero-coord.md"}], "id": "af_b3c707b3950de277e87fe00e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.mem_realizedBoundary_of_zeroCoord"}}]}

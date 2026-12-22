@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/idempotent-range/mem-trivialization-atlas-range-fiber-bun.md"}], "id": "af_b7add14bff589531740c8d32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.mem_trivializationAtlas_rangeFiberBundle_iff"}}]}

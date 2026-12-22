@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/collecting-semantics-of-imp/collecting-step-monotone.md"}], "id": "af_363bb09ed4a0869a3aa9e295", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.collectingStep_monotone"}}]}

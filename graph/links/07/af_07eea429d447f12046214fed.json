@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/k-d-tree/head-coord.md"}], "id": "af_07eea429d447f12046214fed", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KdTree.headCoord"}}]}

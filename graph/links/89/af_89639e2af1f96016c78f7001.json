@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/feedback-plans-and-navigation-functions/distance.md"}], "id": "af_89639e2af1f96016c78f7001", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.Navigation.distance"}}]}

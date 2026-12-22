@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/ergodic-theorems-and-averages/maximal-birkhoff/maximal-ergodic-inequality.md"}], "id": "af_52b05060e3616beead6d9dc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Birkhoff.maximal_ergodic_inequality"}}]}

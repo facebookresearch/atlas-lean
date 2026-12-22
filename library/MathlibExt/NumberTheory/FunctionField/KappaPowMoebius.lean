@@ -115,7 +115,7 @@ private theorem finite_monic_dvd [Finite F] {f : F[X]} (hf : f ≠ 0) :
     {r : F[X] | r.Monic ∧ r ∣ f}.Finite :=
   (finite_natDegree_le f.natDegree).subset fun _ hr ↦ natDegree_le_of_dvd hr.2 hf
 
-private theorem kappaPow_monic (κ : F[X] → ℕ) (r : F[X]) :
+theorem kappaPow_monic (κ : F[X] → ℕ) (r : F[X]) :
     (kappaPow κ r).Monic := by
   classical
   apply monic_multiset_prod_of_monic
@@ -124,7 +124,7 @@ private theorem kappaPow_monic (κ : F[X] → ℕ) (r : F[X]) :
   · simp at hp
   exact ((Polynomial.mem_normalizedFactors_iff hr).mp hp).2.1.pow _
 
-private theorem kappaPow_mul (κ : F[X] → ℕ) {p r : F[X]} (hp : p ≠ 0) (hr : r ≠ 0) :
+theorem kappaPow_mul (κ : F[X] → ℕ) {p r : F[X]} (hp : p ≠ 0) (hr : r ≠ 0) :
     kappaPow κ (p * r) = kappaPow κ p * kappaPow κ r := by
   classical
   simp [kappaPow, normalizedFactors_mul hp hr]
@@ -254,12 +254,11 @@ private theorem card_le_pow [Fintype F] (d : ℕ) (s : Finset F[X])
 end abs_sum_moebius_kappaPow_le
 
 open abs_sum_moebius_kappaPow_le in
-set_option linter.unusedVariables false in
 /-- **Bound on the Möbius sum over κ-th powers.** Let $F$ be a finite field with $q$ elements and
 let $\kappa$ assign a natural number to each polynomial in $F[T]$, with $\kappa(P) \ge 2$ for
 every monic irreducible $P$. Let $\kappa_{\min}$ be the minimum of $\kappa(P)$ over the monic
 irreducible $P$, and for monic $r = \prod_P P^{\nu_P}$ write
-$r^\kappa = \prod_P P^{\nu_P \kappa(P)}$. Then for every natural number $N \ge 1$,
+$r^\kappa = \prod_P P^{\nu_P \kappa(P)}$. Then for every natural number $N$,
 $$
 \Bigl|\sum_{r} \mu(r) \sum_{f \mid r^\kappa} \sum_{\ell \mid f} \mu(\ell)\Bigr| \le
 q^{N/\kappa_{\min}},
@@ -271,7 +270,7 @@ Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Prob
 Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 8, eq. (6)
 (`integers-2026-A80-lem-8`). -/
 public theorem abs_sum_moebius_kappaPow_le {F : Type*} [Field F] [Fintype F]
-    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {N : ℕ} (hN : 1 ≤ N) :
+    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {N : ℕ} :
     |∑ᶠ r ∈ {r : F[X] | r.Monic ∧ (kappaPow κ r).natDegree ≤ N},
         (moebius r : ℝ) * ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f ∣ kappaPow κ r},
           ∑ᶠ ℓ ∈ {ℓ : F[X] | ℓ.Monic ∧ ℓ ∣ f}, (moebius ℓ : ℝ)| ≤

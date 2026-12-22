@@ -20,18 +20,12 @@ The case $K = \mathbb{Q}$ includes the undecidability of the theory of $\mathbb{
 ## Proof depends on
 
 - [The first-order theory of the ring of integers is undecidable](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/undecidability-of-the-ring-of-integers/the-ring-of-integers-has-undecidable-theory.md)
+- [The natural numbers are first-order definable in a number ring](natural-numbers-definable-in-a-number-ring.md)
 
 ## Expansion
 
-The definition of $\mathcal{O}_K$ in $K$ follows Robinson's definition of $\mathbb{Z}$ in $\mathbb{Q}$, using quadratic forms and the Hasse–Minkowski local-global principle, which holds over every number field. To define $\mathbb{N}$ in $\mathcal{O}_K$, let $l = [K : \mathbb{Q}]$ and use that for every nonzero $f \in \mathcal{O}_K$ only finitely many $a \in \mathcal{O}_K$ satisfy $a + 1 \mid f, \dots, a + l \mid f$. With
 
-$$
-\rho(a, f, g, h) :\equiv f \neq 0 \wedge (a + 1 \mid f) \wedge \dots \wedge (a + l \mid f) \wedge (1 + ag \mid h),
-$$
-
-an element $n \in \mathcal{O}_K$ is a natural number exactly when there are $f, g, h$ with $\rho(0, f, g, h)$ such that every $a$ with $\rho(a, f, g, h)$ has $\rho(a + 1, f, g, h)$ or $a = n$. For $n \in \mathbb{N}$ one takes $f = (n + l)!$, a large natural number $g$ separating the finitely many candidates, and $h = (1 + g)(1 + 2g) \cdots (1 + ng)$. Since $\mathbb{Z} = \mathbb{N} \cup (-\mathbb{N})$ is then definable, sentences about $(\mathbb{Z}, +, \cdot, 0, 1)$ translate computably into sentences about $\mathcal{O}_K$, and by composing the definitions into sentences about $K$; the theory of $\mathbb{Z}$ is undecidable, so both theories are.
-
-A good expansion adds and links pages for the Hasse–Minkowski principle for quadratic forms over number fields, for Robinson's first-order definition of $\mathcal{O}_K$ in $K$, and for the definition of $\mathbb{N}$ in $\mathcal{O}_K$ given above.
+Robinson's [definition of the natural numbers in a number ring](natural-numbers-definable-in-a-number-ring.md) uses [finiteness of consecutive divisor blocks](finite-consecutive-divisor-blocks.md) to force a definable set containing $0$ to stop at a natural number. Taking the union with its negatives defines $\mathbb{Z}$ in $\mathcal{O}_K$. Relativizing quantifiers then gives a computable translation from sentences about $\mathbb{Z}$ to sentences about $\mathcal{O}_K$, and a definition of $\mathcal{O}_K$ in $K$ gives the next translation. The remaining step is to spell out the local quadratic-form conditions and how Hasse–Minkowski combines them to define $\mathcal{O}_K$ in $K$; Koenigsmann only sketches this part at the start of the proof of Theorem 2.13 (§2.3, p. 16 of arXiv:1309.0441v1).
 
 ## Sources
 

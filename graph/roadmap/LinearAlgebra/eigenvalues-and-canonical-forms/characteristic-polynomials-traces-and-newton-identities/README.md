@@ -9,3 +9,9 @@ Characteristic polynomials and the Cayley–Hamilton theorem, their coefficients
 - [Newton's recurrence for the reversed characteristic polynomial](newton/README.md)
 - [Jacobian of the characteristic coefficients at a nilpotent matrix](nilpotent-charpoly-jacobian-rank/README.md)
 - [Rado's replacement theorem for characteristic polynomials](rado-replacement/README.md)
+
+- [Discriminant of a matrix](discriminant-of-a-matrix/README.md)
+- [The minimal polynomial divides the characteristic polynomial](the-minimal-polynomial-divides-the-characteristi/README.md)
+- [Trace in an orthonormal basis](trace-in-an-orthonormal-basis/README.md)
+- [Matrix rows as linear polynomials](matrix-rows-as-linear-polynomials/README.md)
+- [Polynomial root tests for eigenvalues](polynomial-root-tests-for-eigenvalues/README.md)

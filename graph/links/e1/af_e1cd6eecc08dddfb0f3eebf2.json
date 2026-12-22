@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/binary-parity-extension/extend.md"}], "id": "af_e1cd6eecc08dddfb0f3eebf2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.ParityExtension.extend"}}]}

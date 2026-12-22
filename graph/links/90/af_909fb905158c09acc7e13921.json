@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/matrix-spaces-wong-sequences-and-blow-ups/the-second-wong-sequence-and-shrunk-subspaces/second-wong-seq-le-succ.md"}], "id": "af_909fb905158c09acc7e13921", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.secondWongSeq_le_succ"}}]}

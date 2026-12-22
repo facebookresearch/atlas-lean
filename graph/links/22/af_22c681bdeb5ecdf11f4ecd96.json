@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/matrix-relative-entropy/convex-set-of-pred-pos-def.md"}], "id": "af_22c681bdeb5ecdf11f4ecd96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.convex_setOfPred_posDef"}}]}

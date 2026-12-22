@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/tango-trees-and-loglog-competitive-bsts/is-search-tree.md"}], "id": "af_d8f596e6fca3932bd9124a75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SearchTreesOnTrees.IsSearchTree"}}]}

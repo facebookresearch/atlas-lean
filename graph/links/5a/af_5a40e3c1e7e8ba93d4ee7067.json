@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/dense-cnf-encoding-of-sat/sat-dec-of-decode-cnf-eq-none.md"}], "id": "af_5a40e3c1e7e8ba93d4ee7067", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.ToBinary.satDec_of_decodeCNF_eq_none"}}]}

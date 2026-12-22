@@ -23,10 +23,9 @@ example : naplesParkInt 0 [] [1, 1, 3, 4] = [4, 3, 2, 1] ∧
     naplesParkInt 1 [] [1, 1, 3, 4] = [4, 3, 0, 1] := by decide
 
 example : ∀ s ∈ naplesParkInt 1 [] [1, 1, 3, 4], 0 ≤ s ∧ s ≤ 4 := by
-  apply naplesParkInt_succ_mem_Icc (k := 0) (n := 4) rfl
-  · decide
-  · intro s
-    have h : naplesParkInt 0 [] [1, 1, 3, 4] = [4, 3, 2, 1] := by decide
-    rw [h]
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
+  apply naplesParkInt_succ_mem_Icc (k := 0) (n := 4)
+  intro s
+  have h : naplesParkInt 0 [] [1, 1, 3, 4] = [4, 3, 2, 1] := by decide
+  rw [h]
+  simp only [List.mem_cons, List.not_mem_nil, or_false]
+  omega

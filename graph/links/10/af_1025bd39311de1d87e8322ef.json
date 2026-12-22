@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/lambda-calculus-with-references/loc-of-value.md"}], "id": "af_1025bd39311de1d87e8322ef", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.References.HasType.loc_of_value"}}]}

@@ -73,10 +73,6 @@ variable {d : ℕ}
 
 /-! ## A. Results -/
 
-lemma bc69_subtypeVal_injOn {p : Site d → Prop} (S : Set (Subtype p)) :
-    Set.InjOn (Subtype.val : Subtype p → Site d) S :=
-  Subtype.val_injective.injOn
-
 /-- The box `B_R` is nonempty: it contains the origin. -/
 noncomputable instance bc69_boxNonempty (d R : ℕ) : Nonempty (↑(box d R) : Type) :=
   ⟨⟨0, by intro i; simp⟩⟩
@@ -99,7 +95,7 @@ lemma bc69_forestData_of_globalForest (ω : ConfigSpace (Sym2 (Site d))) (L R : 
   obtain ⟨S, hSfin, hSne, G, hGdec, ιU, hacyc, hmin, hdeg3, hιinj, hlammap⟩ := h
   refine ⟨(↑S : Type), hSfin, hSne, inferInstance, G, hGdec, ιU,
     (Subtype.val : (↑S : Type) → Site d), hacyc, hmin, hdeg3, hιinj, hlammap, ?_⟩
-  exact bc69_subtypeVal_injOn _
+  exact Subtype.val_injective.injOn
 
 lemma bc69_coarseTcount_le_boundary (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ)
     (h : bc69_Gn_globalForest ω L R) :
@@ -111,7 +107,7 @@ lemma bc69_leaf_card_le_boundary_subtype (R : ℕ) {S : Set (Site d)} [Fintype (
     (hlammap : ∀ v : (↑S : Type), G.degree v = 1 → (v : Site d) ∈ vertexBoundary d R) :
     (univ.filter (fun v => G.degree v = 1)).card ≤ boxSV_boundaryCard d R :=
   flc2_leaf_card_le_boundary G R (Subtype.val : (↑S : Type) → Site d) hlammap
-    (bc69_subtypeVal_injOn _)
+    Subtype.val_injective.injOn
 
 lemma bc69_single_edge_degree {V : Type*} [Fintype V] (a b : V) (hab : a ≠ b)
     [DecidableRel (SimpleGraph.fromEdgeSet {s(a,b)}).Adj] :
@@ -226,7 +222,7 @@ lemma bc69_status :
   · intro V _ _ G _ hacyc hmin
     exact Percolation.flc2_forest_internal_le_leaves G hacyc hmin
   · intro R S
-    exact bc69_subtypeVal_injOn S
+    exact Subtype.val_injective.injOn
   · intro ω L R h
     exact bc69_coarseTcount_le_boundary ω L R h
 

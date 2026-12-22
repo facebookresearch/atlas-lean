@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/deligne-faltings-structures/divisor-native-operations/line-landing.md"}], "id": "af_471525304872164ea8ba30f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DivisorNativeOperations.lineLanding"}}]}

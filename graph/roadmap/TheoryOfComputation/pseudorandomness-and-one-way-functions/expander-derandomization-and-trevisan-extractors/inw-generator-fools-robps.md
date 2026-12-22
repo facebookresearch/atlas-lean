@@ -30,7 +30,7 @@ At level $j$, splitting the length-$2^j$ program into two length-$2^{j-1}$ halve
 ## Proof depends on
 
 - [Impagliazzo–Nisan–Wigderson expander-based space-bounded PRG](inw-space-bounded-generator.md)
-- [Expander mixing lemma](../../../GraphTheory/graph-families-and-operations/expander-graphs/expander-mixing-lemma.md)
+- [Expander mixing lemma](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/expander-mixing-lemma.md)
 
 ## Background
 

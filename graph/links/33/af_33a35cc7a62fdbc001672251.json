@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/min-root-append.md"}], "id": "af_33a35cc7a62fdbc001672251", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciForest.minRoot_append"}}]}

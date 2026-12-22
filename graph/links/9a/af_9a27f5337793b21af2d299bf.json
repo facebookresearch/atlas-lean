@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/gene-tree-prob-restrict-clusters.md"}], "id": "af_9a27f5337793b21af2d299bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PopulationGenetics.TaxonDeletionWanted.geneTreeProb_restrictClusters"}}]}

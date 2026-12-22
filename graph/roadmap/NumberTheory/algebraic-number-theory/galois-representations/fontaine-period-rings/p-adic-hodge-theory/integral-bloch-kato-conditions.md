@@ -41,7 +41,7 @@ $\ell^n$, not from Flach's case, and they are not stated on this page.
 - [Bloch–Kato subgroups of local Galois cohomology](bloch-kato-subgroups.md), for $H^1_e$, $H^1_f$ and $H^1_g$ with $\mathbb{Q}_\ell$-coefficients
 - [Galois cohomology of Tate twists over a p-adic field](../../galois-cohomology-of-local-fields/cohomology-of-tate-twists-over-p-adic-fields.md), for $H^2(K, \mathbb{Q}_\ell/\mathbb{Z}_\ell(1)) \cong \mathbb{Q}_\ell/\mathbb{Z}_\ell$
 - [Galois cohomology of ℓ-adic representations of a p-adic field](../../galois-cohomology-of-local-fields/galois-cohomology-of-l-adic-representations.md), for continuous cohomology of $T$ and $V$
-- [Cyclotomic character and Tate twists](../../cyclotomic-character-and-tate-twists.md), for $T^*(1)$ and $\mathbb{Q}_\ell/\mathbb{Z}_\ell(1)$
+- [Cyclotomic character and Tate twists](../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for $T^*(1)$ and $\mathbb{Q}_\ell/\mathbb{Z}_\ell(1)$
 
 ## Proof depends on
 

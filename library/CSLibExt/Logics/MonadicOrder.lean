@@ -218,7 +218,11 @@ theorem Formula.holds_weak_nat_iff_toWS1S (φ : Sentence Empty)
 def theoryOf {P : Type u} (M : Model.{u, v} P) (mode : SetQuantification) : Set (Sentence P) :=
   {φ | φ.holds M mode}
 
-/-- The common monadic theory of a class of linear orders. -/
+/-- Fix a type $P$ of unary predicate symbols. Each model in the class $K$ has a nonempty linear
+order and interprets each symbol in $P$ as a subset of its own underlying order.
+The monadic theory of $K$ consists of exactly the sentences true in every model in $K$.
+Set quantifiers range over all subsets of the order in full mode and over only the finite
+subsets in weak mode. -/
 def theoryOfClass {P : Type u} (K : Set (Model.{u, v} P)) (mode : SetQuantification) :
     Set (Sentence P) := {φ | ∀ M ∈ K, φ.holds M mode}
 

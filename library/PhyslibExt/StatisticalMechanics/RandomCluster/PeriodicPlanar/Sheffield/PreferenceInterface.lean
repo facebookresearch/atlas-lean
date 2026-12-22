@@ -138,11 +138,6 @@ lemma boolTransitionCount_parity (a : Bool) (xs : List Bool) :
         simp only [Bool.true_eq_false, Bool.false_eq_true, ite_false, ite_true,
           Nat.zero_mod, Nat.one_mod] at ihb ⊢ <;> omega
 
-lemma boolTransitionCount_odd_of_ne_last (a : Bool) (xs : List Bool)
-    (hne : a ≠ (a :: xs).getLastD a) :
-    Odd (boolTransitionCount (a :: xs)) := by
-  rw [Nat.odd_iff, boolTransitionCount_parity, ite_eq_right hne]
-
 /-- The number of color changes between consecutive values of `f : Fin (n + 1) → Bool`. -/
 def finBoolTransitionCount {n : Nat} (f : Fin (n + 1) → Bool) : Nat :=
   ∑ i : Fin n, if f i.castSucc = f i.succ then 0 else 1
@@ -178,11 +173,6 @@ lemma finBoolTransitionCount_parity {n : Nat}
           generalize f 1 = b
           generalize f (Fin.last (n + 1)) = z
           cases a <;> cases b <;> cases z <;> simp
-
-lemma finBoolTransitionCount_odd {n : Nat}
-    (f : Fin (n + 1) → Bool) (hne : f 0 ≠ f (Fin.last n)) :
-    Odd (finBoolTransitionCount f) := by
-  rw [Nat.odd_iff, finBoolTransitionCount_parity, ite_eq_right hne]
 
 /-- The number of color changes around a triangle with vertex colors `a`, `b`, `c`. -/
 def boolTriangleTransitionCount (a b c : Bool) : Nat :=
@@ -663,9 +653,8 @@ lemma preferenceInterface_left_odd_degree {n m : Nat}
     (hend : preferenceLeftColor (n := n) (m := m) color 0 ≠
       preferenceLeftColor (n := n) (m := m) color (Fin.last m)) :
     Odd ((preferenceInterfaceGraph color).degree (.left)) := by
-  rw [preferenceInterface_degree_left (hn := hn),
-    preferenceLeftActiveRows_card (hn := hn)]
-  exact finBoolTransitionCount_odd _ hend
+  rw [preferenceInterface_degree_left (hn := hn), preferenceLeftActiveRows_card (hn := hn),
+    Nat.odd_iff, finBoolTransitionCount_parity, ite_eq_right hend]
 
 lemma preferenceInterface_exterior_degree_zero {n m : Nat}
     (color : PreferenceGridVertex n m → Bool)

@@ -25,7 +25,7 @@ $$
 - [Laplace–Beltrami operator](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md): the spatial coordinate Laplacian.
 - [Euclidean Volume](../../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Least upper bound of a subset](../../../../../Order/ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Proof depends on
 
@@ -39,4 +39,4 @@ Attach the scalar inequality $ab\le a^2/(4\varepsilon)+\varepsilon b^2$ for nonn
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf#page=184), UC Davis, revised June 18, 2014, §6.1, Dirichlet problem (6.2), p. 177; the three-line estimate of the forcing integral between (6.3) and (6.4), p. 178. (not read; unverified)
+- John K. Hunter, *Notes on Partial Differential Equations*, UC Davis, revised June 18, 2014, §6.1, Dirichlet problem (6.2), p. 177; the three-line estimate of the forcing integral between (6.3) and (6.4), p. 178. (not read; unverified)

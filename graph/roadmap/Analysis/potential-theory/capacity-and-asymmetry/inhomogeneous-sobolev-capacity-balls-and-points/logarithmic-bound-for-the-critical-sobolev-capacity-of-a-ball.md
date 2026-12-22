@@ -18,7 +18,7 @@ The infimum runs over real $u\in W^{1,p}(\mathbb R^n)$ for which some open $U\su
 
 ## Depends on
 
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md): capacity is defined by an infimum in the extended nonnegative reals.
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): capacity is defined by an infimum in the extended nonnegative reals.
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
 - [Weak derivative](../../../function-spaces/sobolev-embedding-theorem/is-weak-deriv.md)
 - [Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
@@ -30,11 +30,13 @@ The infimum runs over real $u\in W^{1,p}(\mathbb R^n)$ for which some open $U\su
 
 ## Proof depends on
 
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md): the infimum for the center is at most the infimum over the smaller class of tests for the ball.
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): the infimum for the center is at most the infimum over the smaller class of tests for the ball.
+- [Logarithmic cutoff for critical Sobolev capacity](logarithmic-cutoff-for-critical-sobolev-capacity.md)
 
 ## Expansion
 
-Supply the Sobolev admissibility and full-energy bound for the logarithmic cutoff on the annulus in Remark 4.13 (p. 100).
+
+Use the [logarithmic cutoff for critical Sobolev capacity](logarithmic-cutoff-for-critical-sobolev-capacity.md) from Remark 4.13. Verify that it lies in $W^{1,n}(\mathbb R^n)$ and is admissible for the open ball, then bound both the function term and the weak-gradient term in the full Sobolev energy.
 
 ## Sources
 

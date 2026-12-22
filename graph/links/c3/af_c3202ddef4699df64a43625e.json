@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/curve-similarity/exists-dist-eq-frechet-leash-length.md"}], "id": "af_c3202ddef4699df64a43625e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.exists_dist_eq_frechetLeashLength"}}]}

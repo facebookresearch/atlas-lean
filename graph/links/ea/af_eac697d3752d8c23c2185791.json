@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-total-augmentation-quasi-iso/total-degree-is-zero-of-original-bound.md"}], "id": "af_eac697d3752d8c23c2185791", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.totalDegree_isZero_of_original_bound"}}]}

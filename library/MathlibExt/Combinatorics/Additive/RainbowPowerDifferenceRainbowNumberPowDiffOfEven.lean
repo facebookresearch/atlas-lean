@@ -371,7 +371,7 @@ public theorem rainbowNumber_powDiff_of_even (p k : ℕ) [Fact p.Prime] (hk : Ev
           exact one_ne_zero hmm.symm
         have hrf11 : ∀ x y z : ZMod p, x - y = (fun b : ZMod p => b ^ k) z →
             ¬ (c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z) := hrf
-        exact component_monochromatic_of_rainbowFree p 3 (fun b : ZMod p => b ^ k) c hc
+        exact component_monochromatic_of_rainbowFree p 3 (fun b : ZMod p => b ^ k) c
           hrf11 1 h0avoid a 1 hiter ⟨0, 0, rfl⟩
       have himg : ∀ a : ZMod p, c a = c 0 ∨ c a = c 1 := by
         intro a

@@ -19,7 +19,7 @@ open Real Set MathlibExt.Analysis.SturmSeparationWanted.Analysis.ODE
 example : ∃! c, c ∈ Ioo (0 : ℝ) π ∧ cos c = 0 := by
   refine sturm_separation (fun _ => 0) (fun _ => 1) sin cos 0 π pi_pos (Ioi (-π))
     isOpen_Ioi isPreconnected_Ioi (fun x hx => (neg_lt_zero.mpr pi_pos).trans_le hx.1)
-    continuousOn_const continuousOn_const ?_ ?_ ?_ ?_ ?_ sin_zero sin_pi
+    continuousOn_const ?_ ?_ ?_ ?_ ?_ sin_zero sin_pi
     (fun x hx => (sin_pos_of_pos_of_lt_pi hx.1 hx.2).ne')
   · intro x _
     simpa only [Real.deriv_sin] using hasDerivAt_sin x

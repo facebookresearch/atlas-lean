@@ -121,7 +121,7 @@ example : relativeAttenuationError 1 1 1 2 < 1 / 2 := by
 /-- The forward root at `sigma = 2` has real part equal to the
 attenuation constant. -/
 example : (propagationConstant 1 1 1 2).re = attenuationConstant 1 1 1 2 := by
-  have hβ := phaseConstant_pos 1 1 1 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have hβ := phaseConstant_pos 1 1 1 2 (by norm_num) (by norm_num) (by norm_num)
   have him : 0 < (propagationConstant 1 1 1 2).im := by
     simpa [propagationConstant] using hβ
   exact forwardRoot_re_eq_attenuationConstant 1 1 1 2 (by norm_num) (by norm_num)
@@ -135,7 +135,7 @@ example : 0 ≤ 1 - (propagationConstant 1 1 1 2).re / goodConductorAttenuation 
   have hr : conductionRatio 1 1 2 = 1 / 2 := by
     unfold conductionRatio
     norm_num
-  have hβ := phaseConstant_pos 1 1 1 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have hβ := phaseConstant_pos 1 1 1 2 (by norm_num) (by norm_num) (by norm_num)
   have him : 0 < (propagationConstant 1 1 1 2).im := by
     simpa [propagationConstant] using hβ
   obtain ⟨h0, h1, -⟩ := forwardRoot_skinDepthApproximation_error 1 1 1 2 (by norm_num)
@@ -156,7 +156,7 @@ example : satisfiesDispersionEquation 1 1 1 2 (-propagationConstant 1 1 1 2) ∧
   have hα := attenuationConstant_pos_of_sigma_pos 1 1 1 2 (by norm_num) (by norm_num)
     (by norm_num) (by norm_num)
   obtain ⟨-, him⟩ := neg_propagationConstant_not_forward 1 1 1 2 (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
   refine ⟨?_, him, ?_⟩
   · unfold satisfiesDispersionEquation at hsq ⊢
     rw [neg_sq]

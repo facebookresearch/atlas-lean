@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/perfect-hashing/lookup-eq-none-iff.md"}], "id": "af_7909fde642fdf1e50c84a13c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PerfectHashing.lookup_eq_none_iff"}}]}
