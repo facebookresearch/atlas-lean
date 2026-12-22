@@ -2,6 +2,7 @@
 
 Groups carrying a compatible topology: metrizability, profinite groups and profinite completions, and functions on locally compact groups.
 
+- [Topology on the units of a monoid](topology-on-the-units-of-a-monoid/README.md)
 - [Completion of topological groups](completion-of-topological-groups/README.md)
 - [Continuous general linear groups and kernel commutators](continuous-general-linear-groups-and-kernel-comm/README.md)
 - [Continuous homomorphisms from compact groups to the reals](continuous-homomorphisms-from-compact-groups-to/README.md)
