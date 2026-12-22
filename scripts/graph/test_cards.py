@@ -3384,6 +3384,87 @@ class StatementRetirement(Vault):
         self.assertEqual((status, errors), (0, ""))
         self.assertEqual(made["replacements"], {af(24): {"kind": "page", "node": f"{g}/moved"}})
 
+    def test_a_folder_replacement_moves_out_of_the_retired_statement_address_only_after_the_retirement(self) -> None:
+        # Statement 20 was retired in place at g/node, replaced by folder 50 (e.g. an expansion into a subfolder);
+        # later folder 50 moves out of g/node to g/moved-folder. Moving out as 50 after the retirement is accepted
+        # (and the site hook redirects both page and folder routes for g/node to g/moved-folder); moving before the
+        # retirement or moving a different folder out of g/node is refused.
+        g = self.g
+        self.folder(f"{g}/moved-folder/README.md", "Moved", ["child.md"], {"id": af(50)})
+        self.leaf(f"{g}/moved-folder/child.md", 52, facts=None)
+        self.write()
+        retire = {"statement": af(20), "page": f"{g}/node", "replaced_by": af(50)}
+        move = {"folder": f"{g}/node", "to": f"{g}/moved-folder", "article_id": af(50)}
+        status, errors, made = self.check(retire, move)
+        self.assertEqual((status, errors), (0, ""))
+        self.assertEqual(made["replacements"], {af(50): {"kind": "folder", "node": f"{g}/moved-folder"}})
+        # Site hook replay redirects both the retired statement route and the old folder route to g/moved-folder.
+        hook = load_hook()
+        pages = hook.Pages(hook.read_index(site_index(hook)))
+        replacements = {article: (info["kind"], info["node"]) for article, info in made["replacements"].items()}
+        read = hook.read_ledger([(cards.MOVES, "".join(json.dumps(row) + "\n" for row in (retire, move)))])
+        routes = hook.history(read, pages, replacements)
+        self.assertEqual(routes[("page", f"{g}/node")], f"{g}/moved-folder")
+        self.assertEqual(routes[("folder", f"{g}/node")], f"{g}/moved-folder")
+        # Reversing order is refused by order_problems.
+        status, errors, _ = self.check(move, retire)
+        self.assertEqual(status, 1)
+        self.assertIn(f"{cards.MOVES}:1: it builds on line 2, below it; a file's rows come in the order they happened",
+                      errors)
+        # Moving a different folder out of g/node stays refused by both card_moves and moved.read_ledger.
+        self.folder(f"{g}/other-folder/README.md", "Other", [], {"id": af(51)})
+        self.write()
+        wrong_move = {"folder": f"{g}/node", "to": f"{g}/other-folder", "article_id": af(51)}
+        self.assertRefused(retire, wrong_move,
+                           error=f"{g}/node is the last address of the retired statement {af(20)} and moved")
+        with self.assertRaises(hook.CardDataError):
+            hook.read_ledger([(cards.MOVES, "".join(json.dumps(row) + "\n" for row in (retire, wrong_move)))])
+
+    def test_later_card_retirement_keeps_earlier_folder_replacement_move_valid(self) -> None:
+        # Statement 20 is retired at g/node for card/folder 50, folder 50 moves g/node -> g/moved-card,
+        # and later card 50 is retired at g/moved-card for live card 1 (at g/c): ownership at the move row
+        # is still 50, while redirects follow 20 -> 50 -> 1 to g/c.
+        g = self.g
+        retire_stmt = {"statement": af(20), "page": f"{g}/node", "replaced_by": af(50)}
+        move_folder = {"folder": f"{g}/node", "to": f"{g}/moved-card", "article_id": af(50)}
+        retire_card = {"card": af(50), "folder": f"{g}/moved-card", "replaced_by": af(1)}
+        status, errors, made = self.check(retire_stmt, move_folder, retire_card)
+        self.assertEqual((status, errors), (0, ""))
+        self.assertEqual(made["replacements"], {af(1): {"kind": "folder", "node": f"{g}/c"}})
+        hook = load_hook()
+        pages = hook.Pages(hook.read_index(site_index(hook)))
+        replacements = {article: (info["kind"], info["node"]) for article, info in made["replacements"].items()}
+        read = hook.read_ledger([(cards.MOVES, "".join(
+            json.dumps(row) + "\n" for row in (retire_stmt, move_folder, retire_card)))])
+        routes = hook.history(read, pages, replacements)
+        self.assertEqual(routes[("page", f"{g}/node")], f"{g}/c")
+        self.assertEqual(routes[("folder", f"{g}/node")], f"{g}/c")
+
+    def test_later_retirement_cannot_retroactively_legitimize_wrong_folder_move(self) -> None:
+        # Statement 20 is retired at g/node for 21; moving unrelated folder 50 through g/node and only later
+        # retiring 21 at g/node-a for 50 must be refused by both card_moves and moved.read_ledger.
+        g = self.g
+        self.remove(f"{g}/node-a.md")
+        self.folder(f"{g}/moved-folder/README.md", "Moved", ["child.md"], {"id": af(50)})
+        self.leaf(f"{g}/moved-folder/child.md", 52, facts=None)
+        self.write()
+        first = {"statement": af(20), "page": f"{g}/node", "replaced_by": af(21)}
+        move_in = {"folder": f"{g}/earlier-folder", "to": f"{g}/node", "article_id": af(50)}
+        move_out = {"folder": f"{g}/node", "to": f"{g}/moved-folder", "article_id": af(50)}
+        later = {"statement": af(21), "page": f"{g}/node-a", "replaced_by": af(50)}
+        status, errors, _ = self.check(first, move_in, move_out, later)
+        self.assertEqual(status, 1)
+        self.assertIn(f"{g}/node is the last address of the retired statement {af(20)} and moved", errors)
+        self.assertIn("it builds on line 4, below it", errors)
+        hook = load_hook()
+        with self.assertRaises(hook.CardDataError):
+            hook.read_ledger([(cards.MOVES, "".join(
+                json.dumps(row) + "\n" for row in (first, move_in, move_out, later)))])
+        # Placing `later` before the moves makes the sequence valid.
+        status, errors, made = self.check(first, later, move_in, move_out)
+        self.assertEqual((status, errors), (0, ""))
+        self.assertEqual(made["replacements"], {af(50): {"kind": "folder", "node": f"{g}/moved-folder"}})
+
     def test_a_final_replacement_moves_out_only_after_the_retirement_that_freed_the_address(self) -> None:
         # 20 is retired at g/node for 21, 21 at g/node-a for 24; 24 lives at g/node, then moves to g/moved.
         g = self.g
@@ -3947,6 +4028,73 @@ class Fragments(Vault):
                 status, errors = self.moves("--base", empty)
                 self.assertEqual((status, self.output.exists()), (1, False))
                 self.assertIn(message, errors)
+
+    def test_chained_retirement_and_folder_move_cannot_split_across_two_new_fragments(self) -> None:
+        # Published base retires statement 20 at g/p for 21. Adding A (retire 21 at g/q for folder 50) and B
+        # (move folder 50 g/f -> g/p -> g/f2) in one fragment passes; splitting them across two new fragments
+        # must be declined by guard() in BOTH filename orders; once A is published, B alone in a later fragment passes.
+        g = self.g
+        self.remove(f"{g}/p.md")
+        self.write()
+        self.fragment("20260101T000000Z-base.jsonl", {"statement": af(20), "page": f"{g}/p", "replaced_by": af(21)})
+        published = self.commit("publish 20 -> 21 at g/p")
+        at_published = copy.deepcopy(self.rows)
+        retire_bridge = {"statement": af(21), "page": f"{g}/q", "replaced_by": af(50)}
+        move_in = {"folder": f"{g}/f", "to": f"{g}/p", "article_id": af(50)}
+        move_out = {"folder": f"{g}/p", "to": f"{g}/f2", "article_id": af(50)}
+        move_child = {"page": f"{g}/f/u", "to": f"{g}/f2/u", "article_id": af(23)}
+
+        def apply_tree() -> None:
+            self.rows = copy.deepcopy(at_published)
+            self.remove(f"{g}/q.md")
+            self.relocate(f"{g}/f/README.md", f"{g}/f2/README.md")
+            self.relocate(f"{g}/f/u.md", f"{g}/f2/u.md")
+            self.write()
+
+        # 1. One new fragment with A before B: passes everywhere.
+        self.git("checkout", "-q", "-B", "one-frag", published)
+        apply_tree()
+        self.fragment("20260102T000000Z-combined.jsonl", retire_bridge, move_in, move_out, move_child)
+        self.commit("combined fragment")
+        self.assertEqual(self.moves("--base", published), (0, ""))
+        self.assertEqual(self.strict(published), [])
+
+        # 2. Two new fragments, A sorts before B: guard() must decline them.
+        self.git("checkout", "-q", "-B", "two-frag-ab", published)
+        apply_tree()
+        frag_a = self.fragment("20260102T000000Z-a.jsonl", retire_bridge)
+        frag_b = self.fragment("20260103T000000Z-b.jsonl", move_in, move_out, move_child)
+        self.commit("two new fragments A then B")
+        status, errors = self.moves("--base", published)
+        self.assertEqual(status, 1)
+        self.assertIn(f"{frag_a} and {frag_b}, both new, touch the id {af(50)}", errors)
+        self.assertTrue(any("both new, touch" in err for err in self.strict(published)))
+
+        # 3. Same two new fragments with filenames swapped (B sorts before A): declined by guard() and order_problems.
+        self.git("checkout", "-q", "-B", "two-frag-ba", published)
+        apply_tree()
+        frag_b2 = self.fragment("20260102T000000Z-b.jsonl", move_in, move_out, move_child)
+        frag_a2 = self.fragment("20260103T000000Z-a.jsonl", retire_bridge)
+        self.commit("two new fragments B then A")
+        status, errors = self.moves("--base", published)
+        self.assertEqual(status, 1)
+        self.assertIn(f"{frag_b2} and {frag_a2}, both new, touch the id {af(50)}", errors)
+        self.assertIn(f"it builds on {frag_a2}, which sorts after it", errors)
+
+        # 4. Once A is published in base, B alone in a later new fragment passes cleanly.
+        self.git("checkout", "-q", "-B", "pub-a-then-b", published)
+        self.rows = copy.deepcopy(at_published)
+        self.remove(f"{g}/q.md")
+        self.write()
+        self.fragment("20260102T000000Z-a.jsonl", retire_bridge)
+        with_a = self.commit("publish A")
+        self.relocate(f"{g}/f/README.md", f"{g}/f2/README.md")
+        self.relocate(f"{g}/f/u.md", f"{g}/f2/u.md")
+        self.write()
+        self.fragment("20260103T000000Z-b.jsonl", move_in, move_out, move_child)
+        self.commit("B after published A")
+        self.assertEqual(self.moves("--base", with_a), (0, ""))
+        self.assertEqual(self.strict(with_a), [])
 
     def test_what_converges_lawfully_still_passes(self) -> None:
         # One article moving on from where it moved; two retired statements naming one successor; and a page and a
