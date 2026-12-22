@@ -5,6 +5,7 @@ Compact and finite-rank operators, Schauder's theorem, complete continuity, Hilb
 - [Strictness and closed range under finite-rank perturbation](strictness-and-closed-range-under-finite-rank-pe/README.md)
 - [The Fredholm condition for a continuous linear map](the-fredholm-condition-for-a-continuous-linear-m/README.md)
 - [Atkinson's compact-parametrix characterization](atkinson-compact-parametrix.md)
+- [A self-adjoint interval system with one fixed endpoint component](self-adjoint-interval-system-with-one-fixed-component.md)
 
 - [Closed range theorem](closed-range-theorem/README.md)
 - [Compact operators](compact-operators/README.md)
