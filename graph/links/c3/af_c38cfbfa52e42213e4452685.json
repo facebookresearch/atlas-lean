@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pasting-and-interchange/horizontal-composition-in-a-bicategory/horizontal-comp-functor.md"}], "id": "af_c38cfbfa52e42213e4452685", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.horizontalCompFunctor"}}]}

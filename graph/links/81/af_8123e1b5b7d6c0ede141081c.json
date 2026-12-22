@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-strongly-convex-linear.md"}], "id": "af_8123e1b5b7d6c0ede141081c", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.GradientDescentStronglyConvex.gradient_descent_strongly_convex_linear_rate"}}]}

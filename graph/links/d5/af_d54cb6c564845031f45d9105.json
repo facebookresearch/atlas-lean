@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/pell-quadratic-equations/consecutive-legs/consecutive-sq-sum-iff.md"}], "id": "af_d54cb6c564845031f45d9105", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SumSquares.consecutive_sq_sum_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/order/cond-embedding-count.md"}], "id": "af_bd174a9427f7903c921fa638", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionAlgebra.condEmbeddingCount"}}]}

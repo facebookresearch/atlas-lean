@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/stackelberg-commitment/policy.md"}], "id": "af_32be3a09320de964fb319202", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BinaryPersuasion.Policy"}}]}

@@ -21,12 +21,12 @@ so $\lim_{N \to \infty} \mathbb{P}(N\,\operatorname{PLV}^2 \ge z) = e^{-z}$ for 
 ## Depends on
 
 - [Phase-locking value (PLV) and debiased pairwise phase consistency (PPC)](phase-locking-value.md)
-- [Chi-square distribution](../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md)
+- [Chi-square distribution](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md)
 
 ## Proof depends on
 
 - [Phase-locking value (PLV) and debiased pairwise phase consistency (PPC)](phase-locking-value.md)
-- [Chi-square distribution](../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md)
+- [Chi-square distribution](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md)
 - [Multivariate central limit theorem](../../../Probability/central-limit-theorems/multivariate-central-limit-theorem/tendsto-in-distribution-inv-sqrt-smul-su.md)
 
 ## Sources

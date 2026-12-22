@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/claw-free-domination/is-claw-free-line-graph.md"}], "id": "af_b5789391eff3d7bbaade976a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.isClawFree_lineGraph"}}]}

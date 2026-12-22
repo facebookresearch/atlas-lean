@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/quantity-calculus-and-dimensionless-groups/boltzmann-factor.md"}], "id": "af_04d7369a730939d19e752243", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.QuantityCalculus.boltzmannFactor"}}]}

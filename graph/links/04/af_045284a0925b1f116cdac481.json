@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/shapley-value-of-facts/fact-shapley-value-is-empty.md"}], "id": "af_045284a0925b1f116cdac481", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.ShapleyValueOfFacts.factShapleyValue_isEmpty"}}]}

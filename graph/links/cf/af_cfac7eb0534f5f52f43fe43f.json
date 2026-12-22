@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/exit-orbit-anchored-cycle/acc-anchored-cycle-exists-of-odd-origin.md"}], "id": "af_cfac7eb0534f5f52f43fe43f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.acc_anchoredCycleExists_of_oddOrigin"}}]}

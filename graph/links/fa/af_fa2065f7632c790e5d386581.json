@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/explore-then-commit-allocation/regret-etc-two-le.md"}], "id": "af_fa2065f7632c790e5d386581", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.ETC.regret_etc_two_le"}}]}

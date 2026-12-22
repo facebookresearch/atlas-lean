@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/orbit-edge-transport/unit-edge-orbit-transport.md"}], "id": "af_924dfb08cc34cd0b88481202", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.UnitEdgeOrbitTransport"}}]}

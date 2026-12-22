@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/learning-under-the-uniform-distribution/learning-from-uniform-random-examples.md"}], "id": "af_caa6da63fe507b4fba18bb9b", "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.LearnsUniformExamples"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/replication-in-the-multi-period-binomial-model/wealth.md"}], "id": "af_63a3023eea899ca6ceaa1989", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.BinomialReplication.wealth"}}]}

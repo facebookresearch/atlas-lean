@@ -1,0 +1,89 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES is NP-complete
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [SS4] SEQUENCING TO MINIMIZE
+WEIGHTED COMPLETION TIME, p. 237, comment ("If there are individual task release times instead
+of deadline, ... The "preemptive" version of this latter problem is NP-complete in the strong
+sense [Labetoulle, Lawler, Lenstra, and Rinnooy Kan, 1978]"), and [SS12] PREEMPTIVE SCHEDULING,
+p. 240 (preemptive schedules);
+J. Labetoulle, E. L. Lawler, J. K. Lenstra, and A. H. G. Rinnooy Kan, "Preemptive scheduling of
+uniform machines subject to release dates", in *Progress in Combinatorial Optimization*
+(W. R. Pulleyblank, ed.), Academic Press (1984), 245-261,
+doi:10.1016/B978-0-12-566780-7.50020-9, Section 4 (`1|rⱼ, pmtn|∑ wⱼCⱼ` is NP-hard, by a
+reduction from PARTITION, and NP-hard in the strong sense, by a reduction from 3-PARTITION).
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Partition
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.PreemptiveWeightedCompletionTimeWithReleaseTimesDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.PreemptiveWeightedCompletionTimeWithReleaseTimes
+
+/-!
+# PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES is NP-complete
+
+INSTANCE: a set `T` of tasks, for each task `t ∈ T` a length `l(t) ∈ ℤ⁺`, a release time
+`r(t) ∈ ℤ₀⁺` and a weight `w(t) ∈ ℤ⁺`, and a positive integer `K`. QUESTION: is there a
+preemptive one-processor schedule for `T` that processes no task before its release time and
+for which the sum, over all `t ∈ T`, of `w(t)` times the completion time of `t` is `K` or less?
+
+This is the "preemptive" version of Garey and Johnson's [SS4] with individual task release
+times in place of the partial order (`1|rⱼ, pmtn|∑ wⱼCⱼ`), as in the comment to [SS4]. The
+nonpreemptive problem is `WeightedCompletionTimeWithReleaseTimesWanted`, whose instance class
+is the same: its instance (task triples `(l(t), r(t), w(t))` and `K`), the task accessors and
+`WellFormed` (all lengths, weights and `K` positive) are reused.
+
+Preemptive schedules are those of Garey and Johnson's [SS12]: an ordinary schedule, except that
+each task `t` may be subdivided into subtasks `t₁, …, t_k` of positive integer lengths summing
+to `l(t)`, with `σ(tᵢ₊₁) ≥ σ(tᵢ) + l(tᵢ)`; the subtasks of all tasks form a one-processor
+schedule. With integer start times and lengths, such a schedule is the same as giving each task
+`t` a set `S(t)` of exactly `l(t)` unit time slots `[u, u + 1)`, `u ∈ ℤ₀⁺`, no slot used by two
+tasks (a subtask starting at `u` with length `m` uses the slots `u, …, u + m - 1`; conversely
+the maximal runs of consecutive slots of `S(t)` are its subtasks). The release time constraint
+`σ(t₁) ≥ r(t)` says that every slot of `t` is at least `r(t)`, and the completion time of `t`,
+`σ(t_k) + l(t_k)`, is one more than its last slot. Labetoulle, Lawler, Lenstra and Rinnooy Kan
+allow preemption at arbitrary real times; with integer data this does not change the minimum:
+processing, at every moment, the released unfinished task that completes first in a given
+preemptive schedule completes no task later, and switches tasks only at release times and
+completions, which are then integers.
+
+`PreemptiveWeightedCompletionTimeWithReleaseTimesMemNP` proves membership in NP. Its certificate
+lists one deadline per task, rather than enumerating the potentially exponential slot sets.
+The verifier checks weighted cost and the processing demand in each release-to-deadline interval.
+
+The tasks are `Fin n`, one per listed triple. Binary encoding of all numbers (the problem is
+NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+This module states the remaining NP-hardness target: a polynomial-time many-one reduction from
+PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
+-/
+
+/-- **PARTITION reduces to PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE
+TIMES.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS4], comment; Labetoulle,
+Lawler, Lenstra, and Rinnooy Kan (1984), Section 4. -/
+public theorem_wanted partitionDec_polyManyOneRed_preemptiveWeightedCompletionTimeWithReleaseTimes :
+    Cslib.Complexity.PolyManyOneRed
+      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec
+      preemptiveWeightedCompletionTimeWithReleaseTimesDec
+
+end MetaMathlibExt.Complexity.NPComplete.PreemptiveWeightedCompletionTimeWithReleaseTimes

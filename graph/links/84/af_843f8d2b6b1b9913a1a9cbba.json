@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/markov-processes-from-transition-semigroups/path-measure-with-an-initial-law.md"}], "id": "af_843f8d2b6b1b9913a1a9cbba", "object": [{"location": {"declaration": "MathlibExt.Probability.MarkovPathMeasure.exists_unique_pathMeasure"}}]}

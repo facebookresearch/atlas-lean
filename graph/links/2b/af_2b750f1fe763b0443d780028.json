@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/length-tseitin-aux.md"}], "id": "af_2b750f1fe763b0443d780028", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.length_tseitinAux"}}]}

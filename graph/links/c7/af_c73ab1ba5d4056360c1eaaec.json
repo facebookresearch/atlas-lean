@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/packings-and-coverings/euclidean-sphere-packings/sphere-packing-in-four-dimensions/bounds-on-the-optimal-density/upper-bound-trivial.md"}], "id": "af_c73ab1ba5d4056360c1eaaec", "object": [{"location": {"declaration": "MathlibExt.Geometry.SpherePackingDensityFourWanted.upperBound_trivial"}}]}

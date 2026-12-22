@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/colimits-of-marked-simplicial-sets/colimit-cocone.md"}], "id": "af_5c181c59d459c74a8be58a73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.colimitCocone"}}]}

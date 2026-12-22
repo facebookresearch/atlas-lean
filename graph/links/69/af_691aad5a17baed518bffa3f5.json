@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/insertion-sort/insertion-sort-perm.md"}], "id": "af_691aad5a17baed518bffa3f5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.insertionSort_perm"}}]}
