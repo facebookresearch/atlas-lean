@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/preservation-and-creation/discrete-source-mapping/mapped-cone-projection.md"}], "id": "af_331528e355ca862a53d443bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.OriginalDiscreteSourceMapping.mappedCone_projection"}}]}

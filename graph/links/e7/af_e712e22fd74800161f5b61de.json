@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/mono.md"}], "id": "af_e712e22fd74800161f5b61de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ExactCategory.IsAdmissibleMono.mono"}}]}

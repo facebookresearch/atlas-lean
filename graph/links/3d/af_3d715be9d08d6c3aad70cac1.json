@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/exists-monotone-submodular-connectivity.md"}], "id": "af_3d715be9d08d6c3aad70cac1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.exists_monotone_submodular_connectivity_eq"}}]}

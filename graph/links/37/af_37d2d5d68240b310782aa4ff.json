@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/capped-monitoring-payoff.md"}], "id": "af_37d2d5d68240b310782aa4ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.FamilyFirmsWanted.cappedMonitoringPayoff"}}]}

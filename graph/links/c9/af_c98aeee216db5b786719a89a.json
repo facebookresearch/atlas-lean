@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cooper-s-reduction-sat-to-positive-probability-i/to-bayes-net.md"}], "id": "af_c98aeee216db5b786719a89a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Cooper.RatNet.toBayesNet"}}]}

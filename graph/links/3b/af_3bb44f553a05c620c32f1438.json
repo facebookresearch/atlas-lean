@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/viscous-dispersive-and-kinetic-evolution/classical-exponential-sum-cole-hopf-solutions/heat-moment-cont-diff.md"}], "id": "af_3bb44f553a05c620c32f1438", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ColeHopf.heatMoment_contDiff"}}]}

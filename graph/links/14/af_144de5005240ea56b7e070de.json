@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/quillen-adjunctions-and-quillen-functors/preserves-fibrations-2.md"}], "id": "af_144de5005240ea56b7e070de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.IsQuillenAdjunction.preservesFibrations"}}]}

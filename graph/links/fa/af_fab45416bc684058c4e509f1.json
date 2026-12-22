@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/monoid-action-pages/forget-monoid-module-spectral-sequence-i.md"}], "id": "af_fab45416bc684058c4e509f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.forgetMonoidModuleSpectralSequenceIso"}}]}

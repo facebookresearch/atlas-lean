@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/simultaneous-minimum-and-maximum/min-max-singleton.md"}], "id": "af_484943a2c89d3158488ee815", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.minMax_singleton"}}]}

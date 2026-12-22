@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/erdos-problem92/has-min-equidistant-property.md"}], "id": "af_a73b1ea081e1cb8d30f7627d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.ErdosProblem92Wanted.hasMinEquidistantProperty"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/log-normal-distribution/log-normal-pdfreal-le-mode.md"}], "id": "af_812e4d430623d0305c3f78d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.logNormalPDFReal_le_mode"}}]}

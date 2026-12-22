@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/bar-change/bar-change-map-bar-degeneracy.md"}], "id": "af_a3eb332febc0fa6211fe69f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.barChangeMap_barDegeneracy"}}]}

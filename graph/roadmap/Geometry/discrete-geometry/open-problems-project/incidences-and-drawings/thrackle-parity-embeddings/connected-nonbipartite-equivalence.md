@@ -19,7 +19,7 @@ A parity embedding is a topological embedding that sends each even circuit to a 
 
 Record the oriented-closed-surface theorem (Theorem 2, with its forward and reverse directions in §§3–4). Corollary 2 is the connected nonbipartite result, not a statement about disconnected graphs or the bipartite case.
 
-Source: Cairns and Nikolayevsky state Corollary 2, for the plane, as an immediate corollary of Theorem 2 (§7, p. 129); the passage to the sphere is derived here.
+Source: Cairns and Nikolayevsky state Corollary 2, for the plane, as an immediate corollary of Theorem 2 (§7, p. 129) (not read; unverified); the passage to the sphere is derived here.
 
 ## Sources
 

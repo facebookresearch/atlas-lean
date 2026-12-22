@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/intervene-pa-of-ne.md"}], "id": "af_15e095b896b435ea41bd9bfc", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.intervene_pa_of_ne"}}]}

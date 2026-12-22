@@ -16,16 +16,21 @@ The notions in items 1 and 2 are those of [computably categorical structures](co
 
 ## Depends on
 
+
 - [Computably categorical structures](computably-categorical-structure.md)
+- [Effective existential atomicity](effective-existential-atomicity.md)
 
 ## Proof depends on
 
+
 - [Computably categorical structures](computably-categorical-structure.md)
+- [Uniform computable categoricity implies effective existential atomicity](uniform-categoricity-implies-atomicity.md)
+- [Deciding blocked inputs gives dense convergence extensions](generic-input-convergence-density.md)
 
 ## Expansion
 
-- Proof prerequisite not yet a page: Ventsov's theorem (source Theorem III.18): for a computable structure, effectively ∃-atomic ⟺ uniformly relatively computably categorical ⟺ uniformly computably categorical.
-- Proof prerequisite not yet a page: generic enumerations and pull-back presentations (source Definitions IV.15 and V.21) with the forcing lemma used in Claim VIII.4.1.
+- Ventsov’s theorem (Theorem III.18): uniform computable categoricity implies effective existential atomicity by the finite-oracle argument. The converse through uniform relative computable categoricity still requires the uniform back-and-forth construction from a c.e. Scott family (Observation III.14 and Lemma III.15), followed by restriction to computable copies.
+- Generic enumerations and pull-back presentations (Definitions IV.15 and V.21): the definitions and the 2-genericity facts used in Claim VIII.4.1 remain prerequisites. The input-convergence lemma supplies the density step for totality. The full claim still requires a prefix excluding finite diagram disagreements and, above each extension of that prefix, a completion for which the computed map is onto as well as total and diagram-preserving.
 
 ## Sources
 

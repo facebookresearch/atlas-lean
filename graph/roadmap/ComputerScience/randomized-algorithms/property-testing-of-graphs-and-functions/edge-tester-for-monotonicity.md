@@ -8,7 +8,7 @@ Sorting operators: for each direction $i$, swapping the values on violated edges
 
 ## Depends on
 
-- [Relative Hamming distance on the Boolean cube](../../../TheoryOfComputation/pcp-and-inapproximability/blum-luby-rubinfeld-linearity-test/bool-dist.md)
+- [Relative Hamming distance on the Boolean cube](../../../TheoryOfComputation/pcp-and-inapproximability/property-testing-linearity-and-dictator-tests/blum-luby-rubinfeld-linearity-test/bool-dist.md)
 
 ## Sources
 

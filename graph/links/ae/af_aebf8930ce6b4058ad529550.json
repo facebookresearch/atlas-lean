@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/smaller-child-valid.md"}], "id": "af_aebf8930ce6b4058ad529550", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.smallerChild_valid"}}]}

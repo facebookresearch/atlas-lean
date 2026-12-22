@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/peak-eliminating-code/encode-with-cost.md"}], "id": "af_07a89c0ded5f93de4d72785b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.PeakElimination.encodeWithCost"}}]}
