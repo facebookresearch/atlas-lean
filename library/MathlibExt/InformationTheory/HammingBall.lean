@@ -31,8 +31,20 @@ theorem mem_ball {x y : ι → F} {e : ℕ} : y ∈ ball x e ↔ hammingDist x y
 private def support (x y : ι → F) : Finset ι :=
   Finset.univ.filter fun i => x i ≠ y i
 
-private def sphere (x : ι → F) (k : ℕ) : Finset (ι → F) :=
+/-- **Hamming sphere.** For finite types $\iota$ and $F$, a word $x : \iota \to F$ and a natural
+number $k$, the Hamming sphere of radius $k$ about $x$ is the finite set of all words
+$y : \iota \to F$ whose Hamming distance from $x$ is exactly $k$.
+
+Source: [R. V. Belavkin, A. Channon, E. Aston, J. Aston, R. Krašovec and C. G. Knight,
+*Monotonicity of fitness landscapes and mutation rate control* (section "Representation and
+assumptions")][belavkin2016monotonicity], which defines spheres in a metric space of genotypes,
+such as $\{1, \dots, \alpha\}^l$ with the Hamming distance. -/
+def sphere (x : ι → F) (k : ℕ) : Finset (ι → F) :=
   Finset.univ.filter fun y => hammingDist x y = k
+
+@[simp]
+theorem mem_sphere {x y : ι → F} {k : ℕ} : y ∈ sphere x k ↔ hammingDist x y = k := by
+  simp [sphere]
 
 private def supportFiber (x : ι → F) (s : Finset ι) : Finset (ι → F) :=
   Fintype.piFinset fun i => if i ∈ s then Finset.univ.erase (x i) else {x i}
@@ -84,8 +96,16 @@ private theorem sphere_eq_biUnion (x : ι → F) (k : ℕ) :
     rw [hsy]
     exact (Finset.mem_powersetCard.mp hs).2
 
+/-- **Size of a Hamming sphere.** For finite types $\iota$ and $F$, every word $x : \iota \to F$
+and every natural number $k$, the Hamming sphere of radius $k$ about $x$ has
+$\binom{|\iota|}{k} (|F| - 1)^k$ elements, where $|F| - 1$ is read as $0$ when $F$ is empty.
+
+Source: [R. V. Belavkin, A. Channon, E. Aston, J. Aston, R. Krašovec and C. G. Knight,
+*Monotonicity of fitness landscapes and mutation rate control* (section "Probability of adaptation
+in a Hamming space", Eq. (3))][belavkin2016monotonicity], which states it for words in
+$\{1, \dots, \alpha\}^l$. -/
 @[simp]
-private theorem card_sphere (x : ι → F) (k : ℕ) :
+theorem card_sphere (x : ι → F) (k : ℕ) :
     (sphere x k).card =
       (Fintype.card ι).choose k * (Fintype.card F - 1) ^ k := by
   rw [sphere_eq_biUnion, Finset.card_biUnion]
