@@ -20,15 +20,15 @@ $$
 ## Proof depends on
 
 - [Angular and hertz Fourier transforms agree](fourier-angular-eq.md)
-- [Fourier transform of a Gaussian on a real inner product space](../../harmonic-analysis/time-frequency-representations/gaussian-fourier-transform.md)
-- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+- [Fourier transform of a Gaussian on a real inner product space](../../../harmonic-analysis/time-frequency-representations/gaussian-fourier-transform.md)
+- [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 - [Modulation rule for the Fourier transform](fourier-modulation.md)
 
 ## Expansion
 
 A good expansion links:
 
-- [Integrability of Gaussian moments of bounded data](../../real-functions/integration/gaussian-integrals-with-exponential-weights/integrable-gaussian-moment.md), for the integrability of $xg$ and $x^2g$.
+- [Integrability of Gaussian moments of bounded data](../../../real-functions/integration/evaluations-of-definite-and-improper-integrals/gaussian-integrals-with-exponential-weights/integrable-gaussian-moment.md), for the integrability of $xg$ and $x^2g$.
 - A page for the Gaussian transform in this normalization, $\widehat g=G$ (Ivrii, Example 5.2.3, printed pp. 187–188 (not read; unverified)).
 - A page for the rule $\widehat{xf}=i(\widehat f)'$ in this normalization, for integrable $f$ with $xf$ integrable (Ivrii, Theorem 5.2.3(iv), printed p. 185 (not read; unverified)).
 - A page for the modulation rule in this normalization, $\widehat{e^{i\beta x}f}(k)=\widehat f(k-\beta)$ for integrable $f$ and real $\beta$ (Ivrii, Theorem 5.2.3(ii), printed p. 185 (not read; unverified)).
