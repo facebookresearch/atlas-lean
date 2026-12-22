@@ -18,6 +18,8 @@ For finite types of variables and event labels, the model specifies measurable b
 products of their designated variable sets. The overlap graph is a `SimpleGraph` on the labels,
 the graph interface of the finite general Lovász local lemma. The run itself needs no local-lemma
 inequality. The designated sets need not be minimal, unlike the convention in the paper.
+Lopsidependence is a relation on the labels that only events with overlapping designated sets
+can satisfy.
 
 Independent entries with each variable's own probability law are supplied by the product measure
 on the space of tables. Fixing a table and a seed makes the run deterministic. The rule may use
@@ -30,6 +32,8 @@ on its choices, is asserted. We define every finite prefix and a log that need n
   *Journal of the ACM* **57**(2), Article 11 (2010), pp. 11:1–11:15,
   §1, Algorithm 1.1 (p. 11:3), and §2, execution logs and the random source (pp. 11:5, 11:7).
   doi:10.1145/1667053.1667060
+* [Robin A. Moser and Gábor Tardos, *A constructive proof of the general Lovász Local Lemma*,
+  arXiv:0903.0544v3 (§6, lopsidependence)][moser2009constructive] (not read; unverified)
 -/
 
 @[expose] public section
@@ -89,6 +93,51 @@ def VariableModel.dependencyGraph (M : VariableModel V E X) : SimpleGraph E wher
   Adj e f := e ≠ f ∧ ¬Disjoint (M.vbl e) (M.vbl f)
   symm := ⟨fun _ _ h ↦ ⟨Ne.symm h.1, fun h' ↦ h.2 h'.symm⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
+/-- **Lopsidependence.** Events $i$ and $j$ of a variable model $M$ are lopsidependent if there
+are assignments $f$ and $g$ of all the variables with $f(v) = g(v)$ for every variable $v$
+outside $\mathrm{vbl}(i) \cap \mathrm{vbl}(j)$, such that $i$ holds at $f$, $j$ holds at $g$, and
+$j$ does not hold at $f$ or $i$ does not hold at $g$. Here $\mathrm{vbl}(i)$ is the designated
+variable set of $i$, which need not be minimal.
+
+Moser and Tardos define lopsidependence (§6, p. 9) (not read; unverified) with the minimal set
+of variables determining each event (§1, p. 2) (not read; unverified) in place of its designated
+set; the source does not consider non-minimal designated sets.
+
+Source: [Robin A. Moser and Gábor Tardos, *A constructive proof of the general Lovász Local
+Lemma*, arXiv:0903.0544v3 (§6, p. 9)][moser2009constructive] (not read; unverified) -/
+def VariableModel.Lopsidependent (M : VariableModel V E X) (i j : E) : Prop :=
+  ∃ f g : (v : V) → X v, (∀ v ∉ (M.vbl i : Set V) ∩ M.vbl j, f v = g v) ∧
+    M.Holds f i ∧ M.Holds g j ∧ (¬M.Holds f j ∨ ¬M.Holds g i)
+
+/-- **Events with disjoint variable sets are never lopsidependent.** In a variable model $M$, if
+the designated variable sets $\mathrm{vbl}(i)$ and $\mathrm{vbl}(j)$ of events $i$ and $j$ are
+disjoint, then $i$ and $j$ are not lopsidependent.
+
+Source: derived here. -/
+theorem VariableModel.not_lopsidependent_of_disjoint (M : VariableModel V E X) {i j : E}
+    (h : Disjoint (M.vbl i) (M.vbl j)) : ¬M.Lopsidependent i j := by
+  rintro ⟨f, g, hfg, hfi, hgj, hn⟩
+  obtain rfl : f = g := funext fun v ↦ hfg v fun hv ↦ Finset.disjoint_left.mp h hv.1 hv.2
+  exact hn.elim (· hgj) (· hfi)
+
+theorem VariableModel.not_lopsidependent_self (M : VariableModel V E X) (i : E) :
+    ¬M.Lopsidependent i i := by
+  rintro ⟨f, g, -, hfi, hgi, hn⟩
+  exact hn.elim (· hfi) (· hgi)
+
+@[symm]
+theorem VariableModel.Lopsidependent.symm {M : VariableModel V E X} {i j : E}
+    (h : M.Lopsidependent i j) : M.Lopsidependent j i := by
+  obtain ⟨f, g, hfg, hfi, hgj, hn⟩ := h
+  exact ⟨g, f, fun v hv ↦ (hfg v fun h' ↦ hv ⟨h'.2, h'.1⟩).symm, hgj, hfi, hn.symm⟩
+
+theorem VariableModel.Lopsidependent.adj {M : VariableModel V E X} {i j : E}
+    (h : M.Lopsidependent i j) : M.dependencyGraph.Adj i j := by
+  refine show i ≠ j ∧ ¬Disjoint (M.vbl i) (M.vbl j) from
+    ⟨?_, fun hd ↦ M.not_lopsidependent_of_disjoint hd h⟩
+  rintro rfl
+  exact M.not_lopsidependent_self i h
 
 /-- **Valid event selection.** Given a seed, the whole table `T`, the current resampling counts
 `k`, and the chronological log so far, `choose` returns `some e` or `none`. For every such input,
