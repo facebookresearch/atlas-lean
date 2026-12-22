@@ -1,19 +1,23 @@
 
 # The telephone-line matching rate
 
-In the [telephone-line matching process](telephone-line-matching-process.md), the steady state is unique, with waiting share
+For a [telephone-line matching process](process.md), there is a unique [steady state](steady-state.md), with waiting share
 
 $$\frac{v_0}{v} = \frac{\gamma v}{\alpha u + \gamma v},$$
 
-and the matching rate is
+and the [matching rate](matching-rate.md) is
 
 $$m(u, v) = p\, \frac{\alpha u\, \gamma v}{\alpha u + \gamma v}.$$
 
 ## Depends on
 
-- [Telephone-line matching process](telephone-line-matching-process.md)
+- [Telephone-line matching process](process.md)
+- [Steady state of a telephone-line matching process](steady-state.md)
+- [Matching rate of a telephone-line matching process](matching-rate.md)
 
 ## Proof depends on
+
+- [Contact rate of a telephone-line matching process](contact-rate.md)
 
 The proof solves one linear equation; it cites no outside theorem.
 
