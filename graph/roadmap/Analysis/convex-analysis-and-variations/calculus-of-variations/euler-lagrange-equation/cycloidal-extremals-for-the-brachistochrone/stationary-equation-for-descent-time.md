@@ -27,5 +27,5 @@ Attach the position and slope partial derivatives of the travel-time integrand o
 
 ## Sources
 
-- Peter J. Olver, [*The Calculus of Variations*](https://www-users.cse.umn.edu/~olver/ln_/cv.pdf) (lecture notes, version dated 21 Mar 2021), §3 "The Brachistochrone Problem", (3.23)–(3.24), pp. 14–15 (general Euler–Lagrange equation (3.13), p. 11).
+- Peter J. Olver, [*The Calculus of Variations*](https://www-users.cse.umn.edu/~olver/ln_/cv.pdf) (lecture notes, version dated 21 Mar 2021), §3 "The Brachistochrone Problem", (3.23)–(3.24), pp. 14–15 (general Euler–Lagrange equation (3.13), p. 12).
 - John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 13, World Scientific, 2001, §13.7, Example 13.36, p. 414, (13.70), with the fixed-endpoint first variation and Euler–Lagrange equation (13.67)–(13.69), pp. 411–413. (not read; unverified)
