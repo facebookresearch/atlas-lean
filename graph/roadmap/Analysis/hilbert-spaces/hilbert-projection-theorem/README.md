@@ -19,6 +19,7 @@
 
 - [Orthogonal complement in a Hilbert space](orthogonal-complement.md)
 - [Closed subspaces as ranges of orthogonal projections](closed-subspaces-and-ranges-of-orthogonal-projections.md)
+- [The order of orthogonal projections is inclusion of their ranges](order-of-orthogonal-projections-by-range-inclusion.md)
 - [Projection onto the complementary orthogonal summand](projection-onto-the-complementary-summand.md)
 - [Even and odd projections in $L^2(\mathbb{R})$](even-and-odd-projections-on-the-real-line.md)
 - [Sharp decay for alternating projections onto two parity subspaces](sharp-decay-for-two-parity-projections.md)
