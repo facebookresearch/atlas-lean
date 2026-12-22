@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-bundle-revenue/brev-le-opt.md"}], "id": "af_3c8cc3c9415cf31352c17a7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteBundleRevenue.brev_le_opt"}}]}

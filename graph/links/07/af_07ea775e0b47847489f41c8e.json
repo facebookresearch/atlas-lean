@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-mechanism-synthesis/attainable-iff.md"}], "id": "af_07ea775e0b47847489f41c8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteSynthesis.LPBridge.attainable_iff"}}]}

@@ -12,7 +12,7 @@ where $\varphi(m)$ is Euler’s totient. A gap here is the difference of exponen
 
 ## Depends on
 
-- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md) specifies the prime $p$ and the primes in the square-freeness condition on $m$; [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md) counts the reduced residue classes modulo $m$.
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md) specifies the prime $p$ and the primes in the square-freeness condition on $m$; [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md) counts the reduced residue classes modulo $m$.
 - [Order of an element of a group](../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md) specifies which elements of $\mathbb C^\times$ occur in the defining product (v3, p. 1).
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md) gives the coefficient function, here with values in $\mathbb Z$; its nonzero indices form the ordered support used in Definition 10 (v3, p. 7).
 

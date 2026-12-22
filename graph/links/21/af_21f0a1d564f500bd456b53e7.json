@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/ind-sheaf-derived-source-requests/actual-ind-tensor-source.md"}], "id": "af_21f0a1d564f500bd456b53e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels.actual_ind_tensor_source"}}]}

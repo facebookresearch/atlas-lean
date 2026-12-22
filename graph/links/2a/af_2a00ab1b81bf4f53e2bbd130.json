@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/nuclear-magnetic-resonance/excess-fraction-lower.md"}], "id": "af_2a00ab1b81bf4f53e2bbd130", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.QuantitativeNMR.excessFraction_lower"}}]}

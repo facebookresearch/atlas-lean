@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/equipercentile-linking/cdf-pushforward-eq-volume-restrict-icc.md"}], "id": "af_febda5b9d1c8234a5036458c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuantileLink.cdf_pushforward_eq_volume_restrict_Icc"}}]}

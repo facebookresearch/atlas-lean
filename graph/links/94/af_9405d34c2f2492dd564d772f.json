@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/dining-philosophers-problem/naive-mutex.md"}], "id": "af_9405d34c2f2492dd564d772f", "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.DiningPhilosophers.naive_mutex"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/real-rooted-polynomials/splits-derivative.md"}], "id": "af_238e5736ee70b6afcfae6b85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.splits_derivative"}}]}

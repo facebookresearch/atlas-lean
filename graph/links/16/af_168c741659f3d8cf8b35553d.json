@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/generalized-elements-with-a-prescribed-restricti/hom-pullback-equiv.md"}], "id": "af_168c741659f3d8cf8b35553d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.homPullbackEquiv"}}]}

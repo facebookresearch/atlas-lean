@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/weighted-shifts/bdd-above-trunc-weights.md"}], "id": "af_70d31fd4c2e93ac39cf828c3", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.WeightedShiftCompact.bddAbove_truncWeights"}}]}

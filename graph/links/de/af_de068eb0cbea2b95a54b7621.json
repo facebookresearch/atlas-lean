@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/azuma-s-inequality/has-subgaussian-mgf-sub-of-abs-sub-le.md"}], "id": "af_de068eb0cbea2b95a54b7621", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.Martingale.hasSubgaussianMGF_sub_of_abs_sub_le"}}]}

@@ -2,7 +2,7 @@
 
 No algorithm decides, for every finite simple relation algebra, whether it is representable: there is no function $f : \mathbb{N} \to \mathbb{N}$ computed by a multi-stack machine, in the sense of [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), such that, for every finite simple relation algebra $\mathfrak{A}$ whose universe is $\{0, \dots, m - 1\}$ for some $m \ge 1$, $f(\ulcorner \mathfrak{A} \urcorner) = 1$ if and only if $\mathfrak{A}$ is representable.
 
-Here relation algebras, simplicity and representability are as on [Relation algebras, simple relation algebras and their representations](relation-algebras.md). The page assumes that such an algebra is given by the tables of its operations, coded by a natural number $\ulcorner \mathfrak{A} \urcorner$ through a fixed computable coding.
+Here simplicity and representability are as in [Simple relation algebras](simple-relation-algebras.md) and [Representability on a single base](representability-on-a-single-base.md). The page assumes that such an algebra is given by the tables of its operations, coded by a natural number $\ulcorner \mathfrak{A} \urcorner$ through a fixed computable coding.
 
 ## Remarks
 
@@ -12,13 +12,14 @@ Theorem 8 of Hirsch and Hodkinson: whether a given finite relation algebra can b
 
 ## Depends on
 
-- [Relation algebras, simple relation algebras and their representations](relation-algebras.md)
+- [Simple relation algebras](simple-relation-algebras.md)
+- [Representability on a single base](representability-on-a-single-base.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [The tiling problem is undecidable](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 
