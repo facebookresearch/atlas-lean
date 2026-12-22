@@ -2,7 +2,7 @@
 
 $V^0$ is the two-sorted theory of bounded arithmetic for $\mathsf{AC}^0$, with number variables and string variables and comprehension for $\Sigma^B_0$-formulas; $VNC^1$ adds an axiom for evaluating monotone formulas. Over $V^0$ one defines formulas, satisfaction, tautologies and proofs of propositional proof systems.
 
-**Language and formulas.** The language $\mathcal L^2_A$ has number variables $x,y,z,\dots$, string (finite set) variables $X,Y,Z,\dots$, and the symbols $+,\cdot,\le,0,1,|\cdot|,=_1,=_2,\in$, where $|X|$ is the largest element of $X$ plus one and $X(y)$ abbreviates $y\in X$. A number quantifier is bounded if it has the form $\exists x\,(x\le t\wedge\dots)$ or $\forall x\,(x\le t\to\dots)$, and a string quantifier if it has the form $\exists X\,(|X|\le t\wedge\dots)$ or $\forall X\,(|X|\le t\to\dots)$, for a number term $t$ in which the quantified variable $x$, respectively $X$, does not occur. $\Sigma^B_0=\Pi^B_0$ consists of the formulas with no string quantifiers and only bounded number quantifiers; $\Sigma^B_{i+1}$ ($\Pi^B_{i+1}$) formulas are bounded existential (universal) string quantifiers in front of a $\Pi^B_i$ ($\Sigma^B_i$) formula. A relation definable by both a $\Sigma^B_i$ and a $\Pi^B_i$ formula is $\Delta^B_i$.
+**Language and formulas.** The language $\mathcal L^2_A$ has number variables $x,y,z,\dots$, string (finite set) variables $X,Y,Z,\dots$, and the symbols $+,\cdot,\le,0,1,|\cdot|,=_1,=_2,\in$, where $|X|$ is the largest element of $X$ plus one and $X(y)$ abbreviates $y\in X$. A number quantifier is bounded if it has the form $\exists x\,(x\le t\wedge\dots)$ or $\forall x\,(x\le t\to\dots)$, and a string quantifier if it has the form $\exists X\,(|X|\le t\wedge\dots)$ or $\forall X\,(|X|\le t\to\dots)$, for a number term $t$ in which the quantified variable $x$, respectively $X$, does not occur. $\Sigma^B_0=\Pi^B_0$ consists of the formulas that quantify no string variable and whose number quantifiers are all bounded; $\Sigma^B_{i+1}$ ($\Pi^B_{i+1}$) formulas are bounded existential (universal) string quantifiers in front of a $\Pi^B_i$ ($\Sigma^B_i$) formula. A relation definable by both a $\Sigma^B_i$ and a $\Pi^B_i$ formula is $\Delta^B_i$.
 
 **$V^0$.** The axioms of $V^0$ are the twelve basic axioms of $\mathrm{PA}^-$ for $0,1,+,\cdot,\le$, the axioms $X(y)\to y<|X|$ and $y+1=|X|\to X(y)$, string extensionality $(|X|=|Y|\wedge\forall i\le|X|\,(X(i)\leftrightarrow Y(i)))\to X=Y$, and the comprehension scheme
 
@@ -23,8 +23,8 @@ Here $G$ encodes a monotone formula as a binary tree ($G(x)$ true when node $x$ 
 **Predicates for propositional proofs.** Over $V^0$:
 
 - $\mathrm{Fla}(X)$ is a $\Sigma^B_0$-formula saying that the string $X$ codes a propositional formula;
-- $Z\vDash X$ is a $\Delta^B_1$-definable relation saying that the truth assignment $Z$ satisfies the formula $X$;
-- $\mathrm{Taut}(X)$ is the $\Pi^B_1$-formula $\mathrm{Fla}(X)\wedge\forall Z\le t(|X|)\ Z\vDash X$, where $t$ bounds the number of variables of formulas coded by strings of length $|X|$;
+- $Z\vDash X$ is a $\Delta^B_1$-definable relation saying that the formula with code $X$ is true under the assignment $Z$;
+- $\mathrm{Taut}(X)$ abbreviates $\mathrm{Fla}(X)\wedge\forall Z\le t(|X|)\ Z\vDash X$, a $\Pi^B_1$-formula, where $t$ bounds how many variables a formula can have when its code has length $|X|$;
 - $\mathrm{Prf}_{F_d}(\Pi,A)$ and $\mathrm{Prf}_F(\Pi,A)$ are $\Sigma^B_0$-definable predicates saying that $\Pi$ is a depth-$d$ Frege proof of $A$ (a Frege proof all of whose formulas have depth at most $d$), respectively a Frege proof of $A$;
 - for a propositional proof system $P$, $\mathrm{Prf}_P(\Pi,X)$ is a $\Delta^B_1$-predicate formalizing that $\Pi$ is a $P$-proof of $X$.
 
