@@ -25,6 +25,8 @@ where the denominator satisfies $D(\phi) > 0$ for every $\phi \in Q^h(G) \setmin
 - [Bavard's commutator identity for the defect of a homogeneous quasimorphism](bavard-commutator-defect-identity.md)
 - [Conjugacy invariance and abelian additivity of homogeneous quasimorphisms](conjugacy-invariance-and-commutator-bounds.md)
 - [Hahn–Banach extension with the same norm](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-norm-preserving-extension.md)
+- [When an indexed supremum is strictly above the least element](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/suprema-of-families-in-complete-lattices/bot-lt-isup.md)
+- [The real supremum of the empty set in Mathlib](../../../../SetTheory/number-systems/order-completeness-and-the-archimedean-property/real-ssup-empty.md)
 
 ## Expansion
 
