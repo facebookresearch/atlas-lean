@@ -13,12 +13,12 @@ The augmented action has integrand $L-\sum_j\lambda_j(t)a_j(q,t)\cdot\dot q$, an
 ## Depends on
 
 - [Smooth one-forms](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/weinstein-conjecture/one-form.md): at fixed time each covector acts linearly on the velocity or the virtual displacement.
-- [Partial derivative of the Lagrangian in velocity](../../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/lagrangian-partial-v.md): differentiate in velocity while holding position and time fixed; the total time derivative is then evaluated along the motion.
-- [Partial derivative of the Lagrangian in position](../../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/lagrangian-partial-x.md): the position derivative instead keeps the velocity fixed.
+- [Partial derivative of the Lagrangian in velocity](../../../../Analysis/convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/lagrangian-partial-v.md): differentiate in velocity while holding position and time fixed; the total time derivative is then evaluated along the motion.
+- [Partial derivative of the Lagrangian in position](../../../../Analysis/convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/lagrangian-partial-x.md): the position derivative instead keeps the velocity fixed.
 
 ## Proof depends on
 
-- [Euler–Lagrange equation](../../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/euler-lagrange-equation.md): apply the fixed-endpoint Euler–Lagrange rule one coordinate at a time to the augmented action. Unlike the mechanical equations, it differentiates the constraint covectors along the curve as well as differentiating the multipliers.
+- [Euler–Lagrange equation](../../../../Analysis/convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/euler-lagrange-equation.md): apply the fixed-endpoint Euler–Lagrange rule one coordinate at a time to the augmented action. Unlike the mechanical equations, it differentiates the constraint covectors along the curve as well as differentiating the multipliers.
 
 ## Sources
 
