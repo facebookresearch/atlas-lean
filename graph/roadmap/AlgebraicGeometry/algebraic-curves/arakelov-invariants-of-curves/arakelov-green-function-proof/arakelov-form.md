@@ -30,7 +30,10 @@ This node is still to be broken down. A good expansion states and links:
 - the positivity of $\mu$ at every point, that is, that the holomorphic differentials of a compact
   Riemann surface of genus $g \ge 1$ have no common zero.
 
+- Prove that $\dim H^0(X, \Omega^1_X) = g$ (used without proof in Javanpeykar, 2014, arXiv:1403.6404v1, Section 2.1).
+
 ## Sources
 
 - A. Javanpeykar, *Polynomial bounds for Arakelov invariants of Belyi curves*, Algebra Number Theory 8 (2014), 89–140, <https://doi.org/10.2140/ant.2014.8.89>, §2.1, pp. 93–94.
 - R. de Jong, *Arakelov invariants of Riemann surfaces*, Doc. Math. 10 (2005), 311–329, <https://doi.org/10.4171/dm/190>, §1, p. 312, where the independence of the basis is "verified immediately".
+- arXiv:1403.6404v1 (2014), read; published as A. Javanpeykar, *Polynomial bounds for Arakelov invariants of Belyi curves*, Algebra Number Theory 8 (2014), 89–140. The step locators follow the arXiv version.
