@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-logics-on-data-words/freeze-iff.md"}], "id": "af_1816cc277f0b6bd0dd2e23c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Freeze.SatisfiesAt.freeze_iff"}}]}

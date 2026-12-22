@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/quasimaps/quasimap-section-lengths/invariant-ring.md"}], "id": "af_d94ffb225f8846a775b7ae9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.QuasimapSectionLengths.invariantRing"}}]}

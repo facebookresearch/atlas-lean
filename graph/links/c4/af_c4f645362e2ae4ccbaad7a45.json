@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/activate-rules.md"}], "id": "af_c4f645362e2ae4ccbaad7a45", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.activateRules"}}]}

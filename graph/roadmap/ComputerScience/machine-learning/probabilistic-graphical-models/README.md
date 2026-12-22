@@ -29,3 +29,4 @@ Bayesian networks and their Markov properties, structure scores and Markov equiv
 - [Bucket elimination over a commutative semiring](bucket-elimination-over-a-commutative-semiring.md)
 - [Transportability via S-admissible sets](transportability-via-s-admissible-sets.md)
 - [Variable elimination computes BN marginals](variable-elimination-computes-bn-marginals.md)
+- [The width is at most the noncompliance rate](width-le-noncompliance.md)

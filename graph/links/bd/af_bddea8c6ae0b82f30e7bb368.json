@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/topological-codes/vertex-check-mul-vec-apply.md"}], "id": "af_bddea8c6ae0b82f30e7bb368", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ToricCode.vertexCheck_mulVec_apply"}}]}

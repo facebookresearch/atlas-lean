@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/block-sums-and-reindexing-of-finite-matrix-proje/block-diagonal.md"}], "id": "af_3bfe5f98c3156b1838a57e9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.blockDiagonal"}}]}

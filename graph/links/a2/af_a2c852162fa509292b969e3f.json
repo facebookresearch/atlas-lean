@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/of-many-one-reducible.md"}], "id": "af_a2c852162fa509292b969e3f", "object": [{"location": {"declaration": "Cslib.Decidability.REPred.of_manyOneReducible"}}]}

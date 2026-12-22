@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/hadamard-contractive-iff-exists-inner.md"}], "id": "af_389fe085001f5e53bad71783", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Matrix.hadamard_contractive_iff_exists_inner"}}]}

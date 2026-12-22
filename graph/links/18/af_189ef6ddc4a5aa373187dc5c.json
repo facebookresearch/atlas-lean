@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/semi-global-and-overlap-alignment/exists-nw-score-eq-overlap-score.md"}], "id": "af_189ef6ddc4a5aa373187dc5c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.exists_nwScore_eq_overlapScore"}}]}

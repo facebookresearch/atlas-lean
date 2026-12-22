@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/is-integral-at-iff-is-integral.md"}], "id": "af_5b7f2e3955bdcab51960a4cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.isIntegralAt_iff_isIntegral"}}]}

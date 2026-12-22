@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/the-gumbel-distribution-function-and-its-quantil/strict-mono-gumbel-cdf.md"}], "id": "af_4fcfe93b8ada16a98e9b4172", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.strictMono_gumbelCDF"}}]}

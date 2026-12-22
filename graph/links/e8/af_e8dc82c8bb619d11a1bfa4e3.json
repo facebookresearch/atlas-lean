@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/sheaf-module-graded-cohomology/ring-unit.md"}], "id": "af_e8dc82c8bb619d11a1bfa4e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SheafModuleGradedCohomology.ringUnit"}}]}

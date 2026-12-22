@@ -14,7 +14,7 @@ Let $M$ be a Fisher market or an Arrow–Debreu market with [additively separabl
 - [Basic feasible points are the extreme points](../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/basic-feasible-solutions/is-basic-pt-iff-mem-extreme-points.md)
 - [Vertices of standard-form polyhedra have small denominators](../../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/vertices-of-standard-form-polyhedra-have-small-denominators.md)
 - [The measure L exceeds the encoding size by at most a constant](../../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/the-measure-l-is-at-most-the-encoding-size.md)
-- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
+- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
 
 ## Proof sketch
 
