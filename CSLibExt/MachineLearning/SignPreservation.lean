@@ -207,8 +207,7 @@ outcome, the sign at a placement's cell is still there at the end exactly when n
 removed that placement. No such conclusion is asserted for a cell reused by a later move.
 
 Source: Qiao and Valiant, [*Stronger Calibration Lower Bounds via Sidestepping*, §2, p. 8](https://arxiv.org/pdf/2012.03454#page=8),
-for the original game's preservation rule. Its equivalence with the final board in this
-sequential-removal encoding is proved here. -/
+for the original game's preservation rule. -/
 theorem original_board_preserved {n s : ℕ} (p : PointerStrategy n s true)
     (l : LabelerStrategy n s true) (i : Fin (outcome p l).val.length) :
     let h := (outcome p l).val
