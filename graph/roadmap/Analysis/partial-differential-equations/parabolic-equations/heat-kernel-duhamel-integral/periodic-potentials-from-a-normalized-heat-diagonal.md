@@ -16,19 +16,19 @@ These are positive finite bounds, not claimed optimal. In particular $n_V\in H^1
 
 ## Depends on
 
-- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../harmonic-analysis/fourier-series/convolutions-and-translates-on-the-circle/t.md)
-- [Dual Sobolev space H^{-1}(U)](../../function-spaces/sobolev-spaces-and-variational-foundations/dual-sobolev-space-h-minus-one.md)
+- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../../harmonic-analysis/fourier-series/fourier-coefficients/convolutions-and-translates-on-the-circle/t.md)
+- [Dual Sobolev space H^{-1}(U)](../../../function-spaces/sobolev-spaces-and-variational-foundations/dual-sobolev-space-h-minus-one.md)
 
 ## Proof depends on
 
 - [Heat Duhamel](heat-duhamel.md)
-- [Brownian bridge from x to y](../../../Probability/stochastic-calculus/strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-bridge.md)
-- [Fourier series of a square-integrable function converge in L²](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md)
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Brownian bridge from x to y](../../../../Probability/stochastic-calculus/markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-bridge.md)
+- [Fourier series of a square-integrable function converge in L²](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
 ## Related topics
 
-- [Hohenberg–Kohn theorem](../../../Chemistry/quantum-chemistry-and-spectroscopy/density-functional-theory/hohenberg-kohn-theorem.md): a ground-state one-particle density identifies an external potential under different hypotheses; the observable and the quantitative stability norms above are different.
+- [Hohenberg–Kohn theorem](../../../../Chemistry/quantum-chemistry-and-spectroscopy/density-functional-theory/hohenberg-kohn-theorem.md): a ground-state one-particle density identifies an external potential under different hypotheses; the observable and the quantitative stability norms above are different.
 
 ## Expansion
 
