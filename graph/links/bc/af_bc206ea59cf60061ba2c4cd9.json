@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/endemic-infected.md"}], "id": "af_bc206ea59cf60061ba2c4cd9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.AdaptiveContactRateSIR.endemicInfected"}}]}

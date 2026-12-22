@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/ergodic-theorems-and-averages/von-neumann-mean-ergodic-theorem/is-ergodic.md"}], "id": "af_faac70a02e85b80accf9cfa0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.MeanErgodicFlow.MeasurePreservingFlow.IsErgodic"}}]}

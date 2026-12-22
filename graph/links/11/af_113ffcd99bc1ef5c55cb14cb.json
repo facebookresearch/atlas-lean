@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/read-cost-semantics-of-the-imperative-language-w/erase.md"}], "id": "af_113ffcd99bc1ef5c55cb14cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Languages.MiniImp.ReadSteps.erase"}}]}

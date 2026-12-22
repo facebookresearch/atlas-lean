@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/discrepancy-theory/beck-fiala-discrepancy/conjecture.md"}], "id": "af_cd8302230a3e55d6c0771c11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.BeckFialaDiscrepancyWanted.conjecture"}}]}

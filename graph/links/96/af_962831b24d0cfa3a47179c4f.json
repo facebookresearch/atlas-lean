@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-05/ents-of-cons.md"}], "id": "af_962831b24d0cfa3a47179c4f", "object": [{"location": {"declaration": "Cslib.Complexity.SatVerifier.Tokenizer.entsOf_cons"}}]}

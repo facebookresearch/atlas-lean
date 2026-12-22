@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-total-augmentation-quasi-iso/cell-is-zero-of-total-degree-lt.md"}], "id": "af_da5a6943c836b3acdbf94f5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.cell_isZero_of_total_degree_lt"}}]}

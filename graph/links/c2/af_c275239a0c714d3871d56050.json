@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-radiator-temperature-bounds-and-batte/battery-flow.md"}], "id": "af_c275239a0c714d3871d56050", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ThermalPowerPorts.batteryFlow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-subdivision/eval-bernstein-expansion-subdivide-left.md"}], "id": "af_9e94b50998071f495ec8054a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.eval_bernsteinExpansion_subdivideLeft"}}]}

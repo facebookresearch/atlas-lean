@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/spherical-geometry/spherical-trigonometry/polar-duality/polar-polar.md"}], "id": "af_95f56186d522323b44726f07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductGeometry.SphericalTriangle.polar_polar"}}]}

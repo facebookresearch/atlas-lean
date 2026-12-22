@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/revenue-maximization-with-multiple-items/positive-revenue-prod-le.md"}], "id": "af_07f91875f03f54ddfe7f4bba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.positiveRevenue_prod_le"}}]}

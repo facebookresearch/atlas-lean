@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coefficient-preservation/coefficient-relative-matching-equations.md"}], "id": "af_53b6c82731b8fd6ec869237f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.coefficientRelativeMatching_equations"}}]}

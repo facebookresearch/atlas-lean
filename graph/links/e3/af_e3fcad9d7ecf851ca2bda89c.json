@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/actuarial-mathematics/limit-of-the-b-hlmann-credibility-factor/tendsto-credibility-factor.md"}], "id": "af_e3fcad9d7ecf851ca2bda89c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.Actuarial.Buhlmann.tendsto_credibilityFactor"}}]}

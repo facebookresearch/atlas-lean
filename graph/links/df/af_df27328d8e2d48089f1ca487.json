@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/the-real-list-sort-impl-policy-trace-replays/found-new-run-policy-replay.md"}], "id": "af_df27328d8e2d48089f1ca487", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.foundNewRun_policyReplay"}}]}

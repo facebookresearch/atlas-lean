@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/cancer-cell-fraction-estimation/fraction-law-pure-birth-eq-beta.md"}], "id": "af_746a02aef304763bb92ba77e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PassengerMutationFraction.fractionLaw_pure_birth_eq_beta"}}]}

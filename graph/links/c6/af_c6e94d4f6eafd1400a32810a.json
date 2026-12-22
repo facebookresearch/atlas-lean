@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/append-input-stack.md"}], "id": "af_c6e94d4f6eafd1400a32810a", "object": [{"location": {"declaration": "Cslib.Automata.PDA.Derives.append_input_stack"}}]}

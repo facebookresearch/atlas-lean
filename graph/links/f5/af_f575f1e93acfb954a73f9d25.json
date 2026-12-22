@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/period-functions-and-limit-cycles-of-planar-syst/is-solution.md"}], "id": "af_f575f1e93acfb954a73f9d25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.EquivariantCenterPeriodFunctionAMR46Problem0016Wanted.IsSolution"}}]}

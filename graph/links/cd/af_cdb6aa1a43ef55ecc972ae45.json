@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/nondegenerate-of-finrank-eq-two.md"}], "id": "af_cdb6aa1a43ef55ecc972ae45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.IsAlt.nondegenerate_of_finrank_eq_two"}}]}

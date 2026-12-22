@@ -10,12 +10,12 @@ This answers the question of decidability of hyperboolean modal logic posed by G
 
 - [Associative normal modal logic](associative-normal-modal-logic.md)
 - [Associative frames](is-associative.md)
-- [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-algebra.md)
+- [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-and-heyting-algebras/boolean-algebra.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Associative modal logics valid on the union frame are undecidable](associative-modal-logics-below-the-union-frame.md)
+- [Associative normal modal logics contained in the logic of the powerset-union frame are undecidable](associative-logics-below-the-union-frame/associative-logics-below-the-union-frame-undecidable.md)
 
 ## Expansion
 

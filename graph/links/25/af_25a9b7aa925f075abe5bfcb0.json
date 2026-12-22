@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-biochemical-dynamics/ribosome-flow-model-with-random-rates/ribosome-matrix.md"}], "id": "af_25a9b7aa925f075abe5bfcb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.RibosomeFlowUniversalityWanted.ribosomeMatrix"}}]}

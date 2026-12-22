@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-09/to-cycle-index-eq-cell-coeff-of-mem-cell.md"}], "id": "af_25301ac1b9c19fa3389afcf9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.toCycle_index_eq_cellCoeff_of_mem_cellInterior"}}]}

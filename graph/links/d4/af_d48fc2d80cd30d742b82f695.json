@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-kparametrized-source/native-kparameter.md"}], "id": "af_d48fc2d80cd30d742b82f695", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeKParametrizedSource.nativeKParameter"}}]}
