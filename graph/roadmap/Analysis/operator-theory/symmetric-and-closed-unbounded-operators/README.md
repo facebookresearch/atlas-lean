@@ -14,6 +14,7 @@ Operators defined on a subspace of a complex Hilbert space: symmetric operators 
 - [Graph-norm criterion for closedness, and the closure as the smallest closed extension](graph-norm-and-smallest-closed-extension.md)
 - [Half-resolvent test for relative form boundedness](half-resolvent-test-for-relative-form-boundedness.md)
 - [Closedness of the adjoint, and the closure as the double adjoint](adjoint-is-closed-and-closure-is-double-adjoint.md)
+- [Adjoint domain for an unbounded complex spectral integral](adjoint-domain-for-an-unbounded-complex-spectral-integral.md)
 - [Adjoint and closure of the inverse of a densely defined operator](adjoint-and-closure-of-the-inverse.md)
 - [Resolvent of the adjoint at the conjugate point](resolvent-of-the-adjoint-at-the-conjugate-point.md)
 - [Essentially self-adjoint operator and core](essentially-self-adjoint-operator-and-core.md)
