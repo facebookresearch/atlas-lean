@@ -64,6 +64,7 @@ public import Mathlib.Logic.Function.Iterate
 public import Mathlib.RingTheory.Ideal.Colon
 public import Mathlib.RingTheory.Ideal.Height
 public import Domains.Biology.Biophysics.ToricDynamicalSystemsModuliIdealEqToricIdeal
+public import Domains.Biology.Biophysics.ToricDynamicalSystems
 
 @[expose] public section
 
@@ -105,15 +106,6 @@ namespace MassActionGraph
 
 variable {V Sp : Type*} (G : MassActionGraph V Sp)
 
-/-- For a finite vertex set `V` (`[Fintype V]`), the deficiency `δ = n - σ - l`: the number of
-nodes `|V|`, minus the `ℚ`-dimension of the span of the edge vectors `y_j - y_i`, minus the number
-of connected components. -/
-noncomputable def deficiency [Fintype V] : ℤ :=
-  (Fintype.card V : ℤ) -
-    Module.finrank ℚ (Submodule.span ℚ
-      ((fun e : V × V => fun s => (G.Y e.2 s : ℚ) - G.Y e.1 s) '' G.E)) -
-    Nat.card G.undirected.ConnectedComponent
-
 end MassActionGraph
 
 end CayleyMatrix
@@ -121,17 +113,6 @@ end CayleyMatrix
 section Theorem
 
 open MassActionGraph MathlibExt.RingTheory.ToricIdeal
-
-/-- **Codimension of the moduli ideal** (Craciun–Dickenstein–Shiu–Sturmfels 2009, Theorem 9,
-second part). For a mass-action graph whose connected components are strongly connected, with
-finitely many nodes (`[Fintype V]`) and species (`[Fintype Sp]`), the codimension (height) of the
-toric ideal of the Cayley matrix in `ℚ[K_1, …, K_n]` equals the deficiency `δ`.
-
-Source: G. Craciun, A. Dickenstein, A. Shiu, B. Sturmfels, J. Symbolic Comput. 44 (2009)
-1551–1565, Theorem 9. -/
-theorem_wanted height_toricIdeal_cayley {V Sp : Type*} [Fintype V] [Fintype Sp]
-    (G : MassActionGraph V Sp) (hG : G.ComponentsStronglyConnected) :
-    ((toricIdeal ℚ G.cayley).height : ℕ∞) = (G.deficiency.toNat : ℕ∞) ∧ 0 ≤ G.deficiency
 
 end Theorem
 
