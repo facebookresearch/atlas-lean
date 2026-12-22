@@ -1,6 +1,6 @@
 # Least boundary-speed energy for finite Blaschke products
 
-Fix $N\ge1$ and $a$ in the open unit disk. Let $B$ range over finite Blaschke products of degree $N$ with $B(0)=a$. Write $B(e^{it})=e^{i\beta(t)}$ with an increasing real lift, and call $v(t)=\beta'(t)$ its boundary angular speed. Use $dm(t)=dt/(2\pi)$ on any full period. Put
+Fix $N\ge1$ and $a$ in the open unit disk. Let $B$ range over finite Blaschke products of degree $N$ with $B(0)=a$, that is, maps $B(z)=c\prod_{k=1}^N\frac{z-b_k}{1-\bar b_k z}$ with $|c|=1$ and $b_1,\dots,b_N$ in the open unit disk (repetitions allowed). Write $B(e^{it})=e^{i\beta(t)}$ with an increasing real lift, and call $v(t)=\beta'(t)$ its boundary angular speed. Use $dm(t)=dt/(2\pi)$ on any full period. Put
 
 $$P(y)=\frac{1-|a|^2}{|e^{iy}-a|^2},\qquad \phi_a(z)=\frac{z-a}{1-\bar a z}.$$
 
@@ -14,8 +14,7 @@ $$ E_*=N^2\frac{1+|a|^2}{1-|a|^2},\qquad \int v\,dm=N.$$
 
 ## Depends on
 
-- [Blaschke products](blaschke-product.md): the class of maps $B$, here with finitely many zeros (degree $N$, zeros counted with multiplicity).
-- [Blaschke factors](blaschke-factor.md): $\phi_a$ is, up to a unimodular constant, the Blaschke factor with zero $a$, and it appears in the extremal maps $B_\gamma$.
+- [Blaschke factors](blaschke-factor.md): for $a\ne0$, $\phi_a$ differs from the Blaschke factor with zero $a$ by a unimodular constant; for $a=0$, $\phi_0(z)=z$. It appears in the extremal maps $B_\gamma$.
 
 ## Proof depends on
 
