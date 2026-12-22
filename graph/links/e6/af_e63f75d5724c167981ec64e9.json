@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/is-canonical-boltzmann-prob.md"}], "id": "af_e63f75d5724c167981ec64e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.FiniteEnsembles.isCanonical_boltzmannProb"}}]}

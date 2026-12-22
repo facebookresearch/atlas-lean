@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/domain-theoretic-models/not-eval-pa-of-invariant.md"}], "id": "af_beb79a8e3c84ac4d74248a8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.PlotkinPCF.Tm.not_evalPA_of_invariant"}}]}

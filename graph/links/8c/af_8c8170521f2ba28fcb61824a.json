@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/decision-problems-for-subshifts-of-finite-type/maps-to-left-shift-iff.md"}], "id": "af_8c8170521f2ba28fcb61824a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SymbolicDynamics.GroupSubshift.GeneratingAlphabet.mapsTo_leftShift_iff"}}]}

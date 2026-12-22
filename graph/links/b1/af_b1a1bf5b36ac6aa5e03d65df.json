@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/is-semi-balanced-of-is-euler-path.md"}], "id": "af_b1a1bf5b36ac6aa5e03d65df", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Hierholzer.isSemiBalanced_of_isEulerPath"}}]}

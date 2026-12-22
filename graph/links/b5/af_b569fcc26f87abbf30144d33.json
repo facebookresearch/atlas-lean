@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/reindex/reindex-ring-equiv-symm-apply.md"}], "id": "af_b569fcc26f87abbf30144d33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.LocallyFinite.reindexRingEquiv_symm_apply"}}]}

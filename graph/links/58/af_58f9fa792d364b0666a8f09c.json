@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generalization-bounds-and-concentration/rademacher-complexity/le-two-mul-sqrt-of-forall.md"}], "id": "af_58f9fa792d364b0666a8f09c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Rademacher.le_two_mul_sqrt_of_forall"}}]}

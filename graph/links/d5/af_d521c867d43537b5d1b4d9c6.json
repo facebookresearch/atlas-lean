@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/choice-laws-for-matching-with-contracts/pre-market.md"}], "id": "af_d521c867d43537b5d1b4d9c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.PreMarket"}}]}

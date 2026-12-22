@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/reedy-model-structures-and-factorizations/matching-corner-trivial-fibrations-iff.md"}], "id": "af_8868122594303fba61137b93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ReedyModel.matchingCorner_trivialFibrations_iff"}}]}

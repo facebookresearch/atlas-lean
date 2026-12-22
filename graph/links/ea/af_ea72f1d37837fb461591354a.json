@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/components-is-sccpartition.md"}], "id": "af_ea72f1d37837fb461591354a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StronglyConnectedComponents.components_isSCCPartition"}}]}

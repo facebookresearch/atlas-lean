@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/energy-source-removal-steady-slab-heated-cylinde/eq-coolant-temperature.md"}], "id": "af_4bd795083053195986b799e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.IsSteadyCoolantProfile.eq_coolantTemperature"}}]}

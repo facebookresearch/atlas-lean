@@ -16,4 +16,4 @@ Suppose $(X,d)$ is an infinite metric space and $f:X\to X$ is continuous. In the
 
 ## Related topics
 
-- [Chaotic operators](../../../Analysis/operator-theory/bounded-operators/chaotic-semigroups-and-operators/is-chaotic-operator.md)
+- [Chaotic operators](../../../Analysis/operator-theory/bounded-operators/invariant-subspaces-and-orbits/chaotic-semigroups-and-operators/is-chaotic-operator.md)

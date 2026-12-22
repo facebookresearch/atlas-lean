@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/restriction-quantification-and-satisfying-paths/is-robdd-exists-var.md"}], "id": "af_bb5d14e659464bbf301daf7e", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.isROBDD_existsVar"}}]}

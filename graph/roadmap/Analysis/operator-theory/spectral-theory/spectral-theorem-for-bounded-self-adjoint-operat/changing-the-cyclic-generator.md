@@ -22,7 +22,7 @@ For two such operators with chosen cyclic vectors, a unitary intertwiner carryin
 ## Depends on
 
 - [Scalar spectral measure of a vector](exists-spectral-measure.md): the measure on the complex spectrum is viewed on $\mathbb R$ by taking the real coordinate; self-adjointness makes the spectrum real.
-- [Spectral theorem for unbounded self-adjoint operators, and trace-class operators](../unbounded-self-adjoint-and-trace-class-operators.md): only its Borel spectral projections are needed here, in the bounded case.
+- [Spectral theorem for unbounded self-adjoint operators, and trace-class operators](../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): only its Borel spectral projections are needed here, in the bounded case.
 - [Multiplication by an essentially bounded function on $L^2$](../../integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm.md)
 
 ## Proof depends on

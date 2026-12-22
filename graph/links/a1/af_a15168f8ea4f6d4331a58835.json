@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/arithmetic-coding/intervals-of-distinct-blocks-are-disjoint.md"}], "id": "af_a15168f8ea4f6d4331a58835", "extensions": {"org.atlas-wiki": {"kind": "lemma", "counterpart": [{"atlas": "MathlibExt.InformationTheory.ArithmeticCoding.cum_add_le_cum_of_lt", "relation": "variant"}]}}}

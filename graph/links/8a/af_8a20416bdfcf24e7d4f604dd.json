@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/housing-markets/rotation-mem-weak-core-diff-strict-core.md"}], "id": "af_8a20416bdfcf24e7d4f604dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.HousingMarket.rotation_mem_weakCore_diff_strictCore"}}]}

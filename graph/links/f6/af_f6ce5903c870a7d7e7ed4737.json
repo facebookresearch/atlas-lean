@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/suspension/scalar-suspension-equiv.md"}], "id": "af_f6ce5903c870a7d7e7ed4737", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalCStarAlgCat.scalarSuspensionEquiv"}}]}

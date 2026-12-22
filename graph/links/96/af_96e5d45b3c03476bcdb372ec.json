@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/not-yet-classified/identification-soundness/identified-on-do-marginal-of-id-eq-ok.md"}], "id": "af_96e5d45b3c03476bcdb372ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.identifiedOn_doMarginal_of_ID_eq_ok"}}]}

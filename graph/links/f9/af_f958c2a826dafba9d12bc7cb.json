@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/algebraic/balancing-span-le-ker-raw-model-map.md"}], "id": "af_f958c2a826dafba9d12bc7cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.balancingSpan_le_ker_rawModelMap"}}]}
