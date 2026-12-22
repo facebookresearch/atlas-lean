@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/kinetic-theory-fluctuations-and-transport/gaussian-law-zero-diffusivity.md"}], "id": "af_072a80df7ed9f1d92a221068", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EinsteinBrownianMotion.gaussian_law_zero_diffusivity"}}]}

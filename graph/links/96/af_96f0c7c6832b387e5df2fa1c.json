@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/matroid-secretary-problems/arrival-law-apply.md"}], "id": "af_96f0c7c6832b387e5df2fa1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.MatroidSecretary.arrivalLaw_apply"}}]}

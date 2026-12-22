@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/complexity-of-the-permanent/permanent-eq-det-of-char-p-two.md"}], "id": "af_7cfc764502497d05a3d44a7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.PermanentCounting.permanent_eq_det_of_charP_two"}}]}

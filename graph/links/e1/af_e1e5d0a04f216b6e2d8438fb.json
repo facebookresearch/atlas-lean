@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/starts-infinite.md"}], "id": "af_e1e5d0a04f216b6e2d8438fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.MonitorCounters.Run.starts_infinite"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/spectral-structure-of-boolean-functions/eq-of-bool-fourier-coeff-eq-of-ltf.md"}], "id": "af_82e3a0825fb616745d92b10c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.eq_of_boolFourierCoeff_eq_of_ltf"}}]}

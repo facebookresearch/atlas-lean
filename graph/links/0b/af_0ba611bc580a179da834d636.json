@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/centered-valuation-sections/filtered-volume.md"}], "id": "af_0ba611bc580a179da834d636", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CenteredValuationSections.filteredVolume"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-error-budgets-for-a-bar-and-lumpe/unit-profile-eq-inv-bar-amplitude-mul.md"}], "id": "af_7c7714c07a32bfb8386c8c5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhysicalErrorBudgets.unitProfile_eq_inv_barAmplitude_mul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/more-sums-than-differences/unions-of-two-progressions-are-not-sum-dominant/sum-card-le.md"}], "id": "af_ba1b22dc28b6b435d2867387", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sum_card_le"}}]}

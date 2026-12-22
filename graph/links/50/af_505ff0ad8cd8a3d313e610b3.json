@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/autotetraploid-pair-ancestry/marked-copy.md"}], "id": "af_505ff0ad8cd8a3d313e610b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.AutotetraploidPair.markedCopy"}}]}

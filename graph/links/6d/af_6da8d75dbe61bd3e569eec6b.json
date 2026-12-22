@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/of-surjective.md"}], "id": "af_6da8d75dbe61bd3e569eec6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.GroupOrderProblem.OrderProblemSolvable.of_surjective"}}]}

@@ -12,7 +12,7 @@ For Neumann conditions on both sides, one may take $X_0=1$, and the condition is
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): the interior equation here is $u_{xx}+u_{yy}=0$.
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md): the interior equation here is $u_{xx}+u_{yy}=0$.
 - [Continuous derivatives up to the boundary](../green-s-identities-and-green-s-functions/differentiability-up-to-the-boundary.md): use endpoint traces of the classical derivatives on each bounded slab; the condition on the finite edge uses the derivative in increasing height.
 
 ## Proof depends on

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/bicommutant-mem-strong-closure.md"}], "id": "af_5abb08566e3064d999b3a125", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.bicommutant_mem_strongClosure"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/covers-gluing-and-limits/limits-of-schemes/is-affine-hom-pullback-map.md"}], "id": "af_be0323b9b5c1d4bcb36ec064", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.isAffineHom_pullback_map"}}]}

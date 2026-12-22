@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/f-divergences/lumping-of-a-distribution.md"}], "id": "af_d74c43784e1ccc23ba315072", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.FDivergence.lump"}}]}

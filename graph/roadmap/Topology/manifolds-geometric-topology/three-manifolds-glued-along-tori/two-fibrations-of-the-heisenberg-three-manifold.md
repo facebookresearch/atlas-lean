@@ -20,14 +20,14 @@ Let $N=\Gamma\backslash H$ be the quotient on the **left** by the integer triple
 ## Depends on
 
 - [Model space of the two-torus](../fragmentation-norms-on-surface-diffeomorphism-gr/torus-model.md)
-- [Closed two-forms modulo exact two-forms](../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/de-rham-h2.md)
+- [Closed two-forms modulo exact two-forms](../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/manifold-differential-forms/de-rham-h2.md)
 - [Integral of a compactly supported top form](../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
 
 ## Proof depends on
 
 - [Integral homology of torus mapping tori](integral-homology-of-torus-mapping-tori.md)
 - [Stokes’ theorem for a smooth manifold with boundary](../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
-- [Radial homotopy on a star-shaped open set](../../../Analysis/real-functions/multivariable-calculus/radial-homotopy-on-a-star-shaped-open.md)
+- [Radial homotopy on a star-shaped open set](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/radial-homotopy-on-a-star-shaped-open.md)
 - [Inverse function theorem](../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md)
 - [Wedge duality from a finite smooth cover](../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/compactly-supported-forms-and-duality/finite-cover-wedge-duality.md)
 

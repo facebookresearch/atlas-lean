@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/standard-examples/smooth-structure-on-grassmannians/charted-space-core.md"}], "id": "af_a3fbf9ffc59ed806f866302a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RealGrassmannian.chartedSpaceCore"}}]}

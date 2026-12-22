@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/module/day-structure-map-comap.md"}], "id": "af_4dfaa1d0bbdbe5893630f3e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.dayStructureMap_comap"}}]}

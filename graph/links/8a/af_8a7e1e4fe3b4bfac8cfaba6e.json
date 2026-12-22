@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/unclonable-quantum-cryptography/search-win-prob.md"}], "id": "af_8a7e1e4fe3b4bfac8cfaba6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.UnclonableEncryption.searchWinProb"}}]}
