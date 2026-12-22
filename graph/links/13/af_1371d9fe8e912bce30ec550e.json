@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-total-augmentation-quasi-iso/bounded-signed-bicomplex-functor.md"}], "id": "af_1371d9fe8e912bce30ec550e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.boundedSignedBicomplexFunctor"}}]}

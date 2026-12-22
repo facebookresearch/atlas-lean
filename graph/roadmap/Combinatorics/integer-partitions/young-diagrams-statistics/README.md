@@ -13,3 +13,4 @@ Statistics and structure of a single partition: conjugation, hook lengths, s-cor
 - [Reconstructing partitions from pairwise products](reconstructing-partitions-from-pairwise-products/README.md)
 - [Simultaneous core partitions](simultaneous-core-partitions/README.md)
 - [Partitions with non-negative crank](crank-nonneg-partition-count.md)
+- [Parity of partitions with a given max-rook number](rook-parity/README.md)

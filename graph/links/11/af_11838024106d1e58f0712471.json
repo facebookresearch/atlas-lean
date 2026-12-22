@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/zero-one-knapsack-problem/recon-split.md"}], "id": "af_11838024106d1e58f0712471", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.Knapsack.ProfitDP.recon_split"}}]}

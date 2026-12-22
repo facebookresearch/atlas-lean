@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/plane-poiseuille-velocity-upper-wall.md"}], "id": "af_696d36e44e6f231145f1bc47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.planePoiseuilleVelocity_upper_wall"}}]}

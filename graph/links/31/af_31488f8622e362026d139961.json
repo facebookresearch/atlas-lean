@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/ram-decidable-iff-computable-pred.md"}], "id": "af_31488f8622e362026d139961", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.RAMMachineEquivalenceWanted.ram_decidable_iff_computablePred"}}]}

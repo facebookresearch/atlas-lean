@@ -10,9 +10,9 @@ $$\frac{1}{[K : \mathbb{Q}]} \widehat{\deg} \bigl( \varepsilon_P^* \overline{\ma
 \hat h_L(P),$$
 
 where $\widehat{\deg}$ is the
-[arithmetic degree](../../../arakelov-geometry/arithmetic-intersection-numbers.md) of a hermitian line
+[arithmetic degree](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md) of a hermitian line
 bundle on $\operatorname{Spec} \mathcal{O}_K$ and $\hat h_L$ is the normalized
-[Néron–Tate height](../../../not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
+[Néron–Tate height](../../abelian-arithmetic-heights/neron-tate-height.md)
 attached to $L$.
 
 ## Expansion
@@ -26,13 +26,14 @@ fonction thêta de Riemann*, Compositio Math. 75 (1990), 203–217.
 ## Depends on
 
 - [Moret-Bailly models and MB number fields](moret-bailly-model.md)
-- [The Néron–Tate height of an abelian variety over a number field](../../../not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md),
+- [The Néron–Tate height of an abelian variety over a number field](../../abelian-arithmetic-heights/neron-tate-height.md),
   for $\hat h_L$
-- [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-numbers.md),
+- [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md),
   for $\widehat{\deg}$
+- [Abelian Scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md)
 
 ## Sources
 
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: Theorem 3.4 (ii), p. 33, with the proof reference on p. 34;
-  the numbering agrees with arXiv:0907.1458v2.
+  the numbering agrees with arXiv:0907.1458v2. (not read; unverified)

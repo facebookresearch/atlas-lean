@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/toric-ideals-and-markov-bases/move-step-symm.md"}], "id": "af_6c5a9a8cc6c9bf70ef5ff02e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.MarkovBasis.moveStep_symm"}}]}

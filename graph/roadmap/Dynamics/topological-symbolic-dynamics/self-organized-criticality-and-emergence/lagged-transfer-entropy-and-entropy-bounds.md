@@ -10,7 +10,7 @@ $$
 \mathrm{TE}_{J \to I}^{(k, \ell)} = \sum_{x, u, v} P(x, u, v) \log_2 \frac{P(x \mid u, v)}{P(x \mid u)},
 $$
 
-summed over triples $(x, u, v)$ in $\mathcal{A} \times \mathcal{A}^k \times \mathcal{B}^\ell$ with $P(x, u, v) > 0$. Extending the equal-lag conditional-mutual-information representation of [transfer entropy](../../../Biology/mathematical-neuroscience/neural-coding/neural-data-analysis-and-model-fitting/transfer-entropy-connectivity-inference/transfer-entropy.md):
+summed over triples $(x, u, v)$ in $\mathcal{A} \times \mathcal{A}^k \times \mathcal{B}^\ell$ with $P(x, u, v) > 0$. The equal-lag case is [Transfer entropy is conditional mutual information](../../../Biology/mathematical-neuroscience/neural-coding/neural-data-analysis-and-model-fitting/transfer-entropy-connectivity-inference/transfer-entropy-eq-cmi.md). For arbitrary history lengths:
 
 1. (**Conditional mutual information and lag monotonicity.**) For all $k, \ell \ge 1$,
 
@@ -45,7 +45,6 @@ Conditioning on the additional variable $J_{n-\ell}$ cannot increase the second 
 
 ## Proof depends on
 
-- [Transfer entropy](../../../Biology/mathematical-neuroscience/neural-coding/neural-data-analysis-and-model-fitting/transfer-entropy-connectivity-inference/transfer-entropy.md)
 - [Conditional mutual information of a finite joint law](../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-conditional-mutual-information.md)
 
 ## Sources

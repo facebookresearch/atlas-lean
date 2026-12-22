@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/phase-field-models-of-tumor-growth/mixed-lp.md"}], "id": "af_e0ab79a4f56bea1a7364625f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.WeakEntropyTumorWanted.MixedLp"}}]}

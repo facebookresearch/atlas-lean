@@ -18,7 +18,7 @@ In each case, expressing the first $R + 1$ derivatives (for the corresponding or
 ## Proof depends on
 
 - [D-finite formal power series](d-finite-formal-power-series.md)
-- [Leibniz rule for iterated derivations](../../../RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md)
+- [Leibniz rule for iterated derivations](../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md)
 - [Differentiating a formal integral](../../../RingTheory/formal-power-series/formal-differential-equations-and-cole-hopf-series/formal-causal-differential-equations/pderiv-p-integral.md)
 
 ## Sources

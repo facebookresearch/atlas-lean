@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/matching-polytope/matching-polytope.md"}], "id": "af_b69b486b7a9f3d00ff3d20df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.MatchingPolytopeWanted.matchingPolytope"}}]}

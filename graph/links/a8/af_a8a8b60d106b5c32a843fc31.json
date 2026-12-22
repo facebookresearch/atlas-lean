@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/join-list-catenable-heap/to-list-eq-to-list-naive.md"}], "id": "af_a8a8b60d106b5c32a843fc31", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CatenableHeap.toList_eq_toListNaive"}}]}

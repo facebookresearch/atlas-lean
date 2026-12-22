@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/instrumental-variables-identification-of-the-loc/late-eq-of-map-eq.md"}], "id": "af_220ed80e7ab3135de078765c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.late_eq_of_map_eq"}}]}

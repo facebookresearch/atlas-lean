@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-functions/cpa-game-eq-prf-real.md"}], "id": "af_1ea4b3f14801a91a6b588fee", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.cpaGame_eq_prfReal"}}]}
