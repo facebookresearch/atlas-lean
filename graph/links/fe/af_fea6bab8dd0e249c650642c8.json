@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/unit-demand-item-pricing/value-law-singleton.md"}], "id": "af_fea6bab8dd0e249c650642c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.UnitDemandPricing.RegularValues.valueLaw_singleton"}}]}

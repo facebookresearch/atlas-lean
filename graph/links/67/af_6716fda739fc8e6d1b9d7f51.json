@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-and-observation-congruence-in/restriction-choice-weakly-bisimilar.md"}], "id": "af_6716fda739fc8e6d1b9d7f51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.restriction_choice_weaklyBisimilar"}}]}

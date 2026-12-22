@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/memory-hierarchy-algorithms/cache-oblivious-algorithms/addresses.md"}], "id": "af_37f6efb7587fd6680864ce3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CircularQueueCache.addresses"}}]}

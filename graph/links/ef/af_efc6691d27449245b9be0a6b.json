@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/strongly-joinable-rbt/srbt-rule-cost-l.md"}], "id": "af_efc6691d27449245b9be0a6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.JoinableBinarySearchTree.srbt_rule_cost_L"}}]}

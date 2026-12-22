@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/preservation-and-creation/parametrized-source-limits/source-tensor-desc-first.md"}], "id": "af_d8a2a5e1b2e78dcf7693fe8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ParametrizedAdjunction.sourceTensorDesc_first"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multiple-merger-coalescents/site-frequency-spectrum-under-coalescents/jump-step.md"}], "id": "af_ac0a30e8aa115b23f3197ab0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaSFS.jumpStep"}}]}

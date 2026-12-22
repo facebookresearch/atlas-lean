@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/pcp-iff-exists-domino-cons.md"}], "id": "af_9f196f5ce8c622bcb96827f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.Post.pcp_iff_exists_domino_cons"}}]}

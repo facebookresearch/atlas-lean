@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/dependence-on-initial-data/continuous-on-primitive-icc-prod.md"}], "id": "af_93a829ebfc7bd5b0b1d8161f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "intervalIntegral.continuousOn_primitive_Icc_prod"}}]}

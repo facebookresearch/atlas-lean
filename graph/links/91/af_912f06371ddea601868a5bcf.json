@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/waring-figurate/waring-classical-lower/is-least-waring-witness.md"}], "id": "af_912f06371ddea601868a5bcf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.isLeast_waring_witness"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/inv-gamma-measure-icc.md"}], "id": "af_470ea445f255160a45f11c03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.invGammaMeasure_Icc"}}]}

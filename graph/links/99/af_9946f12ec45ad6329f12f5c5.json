@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/flatten/flatten-star-alg-equiv-apply.md"}], "id": "af_9946f12ec45ad6329f12f5c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.flattenStarAlgEquiv_apply"}}]}

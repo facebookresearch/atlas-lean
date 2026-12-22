@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/identification-of-a-mean-with-a-missing-outcome/ipw-mean-eq-integral-of-mar.md"}], "id": "af_974ee61af615da47cb425ee1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.ipwMean_eq_integral_of_mar"}}]}

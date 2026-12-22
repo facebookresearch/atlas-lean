@@ -76,7 +76,7 @@ The pressure is $C^1$ in the interior of each $U_\beta^q$. Along every coexisten
 - [A maximizing truncated phase recovers the original contour model](maximizing-truncated-phase-recovers-original-contour-weights.md): identification of the physical and truncated pressures in stable regions
 - [Truncated Blume–Capel weights are uniformly stable](truncated-blume-capel-weights-are-uniformly-stable.md): construction and convergence of the truncated pressures
 - [Exponentially stable contour weights give a convergent pressure](tau-stable-contour-weights-give-a-convergent-pressure.md): equation (7.95), the derivative bound $|\partial\widehat g^q|\le\varepsilon$
-- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md): the $C^1$ graphs solving the equal-pressure equations after (7.96)
+- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): the $C^1$ graphs solving the equal-pressure equations after (7.96)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/block-ciphers-and-strong-prps/uniform-length.md"}], "id": "af_a988cfc9f412e501c5ef8e2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.BlockCipher.UniformLength"}}]}

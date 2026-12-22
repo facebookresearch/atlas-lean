@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/orders-and-spectra/solubility-from-many-elements-of-one-order/count-lemma.md"}], "id": "af_2020ecd805fde62826837cd8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.KourovkaProblem2143SolvableElementOrdersWanted.count_lemma"}}]}

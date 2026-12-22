@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/algebraically-closed-padic-tests/field-test.md"}], "id": "af_8a71005871f6b0f0cf52df35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AlgebraicallyClosedPadicTests.FieldTest"}}]}

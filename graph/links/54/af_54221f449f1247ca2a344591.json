@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-05/lit-fail.md"}], "id": "af_54221f449f1247ca2a344591", "object": [{"location": {"declaration": "Cslib.Complexity.SatVerifier.Tokenizer.lit_fail"}}]}

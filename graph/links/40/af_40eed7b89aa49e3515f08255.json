@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/counting-partitions/bounds-on-the-partition-function/exists-logb-card-bounds.md"}], "id": "af_40eed7b89aa49e3515f08255", "object": [{"location": {"declaration": "Nat.Partition.exists_logb_card_bounds"}}]}

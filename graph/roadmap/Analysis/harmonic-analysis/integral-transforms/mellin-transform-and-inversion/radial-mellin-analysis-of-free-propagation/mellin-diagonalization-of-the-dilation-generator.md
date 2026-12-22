@@ -6,11 +6,11 @@ Let $U(s)\psi(x)=e^{-ns/2}\psi(e^{-s}x)$ on $L^2(\mathbb R^n)$, and write $U(s)=
 
 - [Infinitesimal generator of a one-parameter unitary group](../../../../operator-theory/spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/generator-of-a-one-parameter-unitary-group.md)
 - [Radial Mellin transform on Euclidean space](radial-mellin-transform-on-euclidean-space.md)
-- [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
+- [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): the polar radial factor becomes $e^{n\rho}\,d\rho$, so its square root is absorbed into the log-radius profile.
+- [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): the polar radial factor becomes $e^{n\rho}\,d\rho$, so its square root is absorbed into the log-radius profile.
 - [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../../../fourier-transform/the-l2-fourier-transform-agrees-with-the-fourier-integral-on-l1-cap-l2.md)
 
 ## Expansion

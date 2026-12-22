@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/higgs-bundles/polarized-higgs-stability/is-stable.md"}], "id": "af_abdf2e207e8253d2764d4e41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PolarizedHiggsStability.IsStable"}}]}

@@ -16,7 +16,7 @@ The proof has two independent parts: [PARALLEL MACHINES WITH A SINGLE SERVER, un
 - [PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, total completion time (`P;S1|s_i=1|ΣC_i`) belongs to NP](single-server-unit-setup-total-completio-4-2.md)
 - [SAT reduces to PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, total completion time (`P;S1|s_i=1|ΣC_i`)](sat-dec-poly-many-one-red-single-server-6.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

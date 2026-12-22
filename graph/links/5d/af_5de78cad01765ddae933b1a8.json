@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/decidable-consequences-of-not-is-satisfi.md"}], "id": "af_5de78cad01765ddae933b1a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.decidableConsequences_of_not_isSatisfiable"}}]}

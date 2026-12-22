@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/double-tree-approximation-for-metric-tsp/is-min-spanning.md"}], "id": "af_335087d4ff08a056eba439e6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MetricTSP.IsMinSpanning"}}]}

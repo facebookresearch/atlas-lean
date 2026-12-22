@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/insert-key-with-cost.md"}], "id": "af_ce8aa19cf1512e7d9adbdc51", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.insertKeyWithCost"}}]}

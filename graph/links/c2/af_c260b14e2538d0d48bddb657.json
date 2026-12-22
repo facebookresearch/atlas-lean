@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/games-and-advantages/guess-advantage-eq-advantage-fair-coin.md"}], "id": "af_c260b14e2538d0d48bddb657", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.guessAdvantage_eq_advantage_fairCoin"}}]}

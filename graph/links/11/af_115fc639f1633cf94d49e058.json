@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/blum-mansour-swap-regret-decomposition/scaled-loss.md"}], "id": "af_115fc639f1633cf94d49e058", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.scaledLoss"}}]}
