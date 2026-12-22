@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/lifting/lower-matching-map-left.md"}], "id": "af_dc032bbcf187ab66c79d4920", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.Lifting.lowerMatchingMap_left"}}]}

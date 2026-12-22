@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/regeneration-of-stochastic-reaction-networks/future-sigma.md"}], "id": "af_a327781fc23cbc859db03f52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNRegeneration.futureSigma"}}]}

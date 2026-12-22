@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/stabilized-general-linear-groups-and-matrix-comm/stabilization-injective.md"}], "id": "af_7ea9fcf248cd31f960a45053", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.stabilization_injective"}}]}

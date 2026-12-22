@@ -4,7 +4,7 @@ Let $G = (V, E, w)$ be a connected undirected graph and $T$ a spanning tree of $
 
 ## Depends on
 
-- [Spanning tree](../../../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
+- [Spanning tree](../../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
 - [Cuts of a multigraph](../../../../randomized-algorithms/karger-s-algorithm/is-cut.md)
 
 ## Sources

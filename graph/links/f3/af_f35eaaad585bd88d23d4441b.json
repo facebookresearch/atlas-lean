@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-cone/cone-eq-cone-point-of-is-empty.md"}], "id": "af_f35eaaad585bd88d23d4441b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.cone_eq_conePoint_of_isEmpty"}}]}

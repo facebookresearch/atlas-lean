@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/declassification/termination-insensitive-knowledge-nil.md"}], "id": "af_dbb388f1f76bf56d50b03078", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.terminationInsensitiveKnowledge_nil"}}]}

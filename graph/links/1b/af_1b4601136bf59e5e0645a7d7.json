@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/decidability-of-presburger-arithmetic/succ-bvar.md"}], "id": "af_1b4601136bf59e5e0645a7d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PresburgerWanted.Presburger.succBvar"}}]}

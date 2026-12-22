@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/moore-penrose-mul-eq-reverse-iff.md"}], "id": "af_1e0973ea43d9743953da8268", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.moorePenrose_mul_eq_reverse_iff"}}]}

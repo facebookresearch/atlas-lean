@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/of-semigroup.md"}], "id": "af_b68f70307bce4af1b0f76c7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AssociativeModalLogic.Frame.ofSemigroup"}}]}

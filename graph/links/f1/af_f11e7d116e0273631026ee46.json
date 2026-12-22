@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/poisson-random-field-model/current-prf-density-of-ne-zero.md"}], "id": "af_f11e7d116e0273631026ee46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Diffusion.current_prfDensity_of_ne_zero"}}]}

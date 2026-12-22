@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/automata-on-infinite-trees/infinite-tree-automata-model/parity-tree-automata/is-run.md"}], "id": "af_eca2fad8f562b29101dcea2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.TreeAutomata.ParityTreeAutomaton.IsRun"}}]}

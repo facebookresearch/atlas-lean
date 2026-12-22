@@ -8,7 +8,7 @@ Compute deterministically, in $m^{1+o(1)}$ time, an expander decomposition with 
 
 ## Depends on
 
-- [(phi, epsilon)-expander decompositions of an undirected graph](../../../../../GraphTheory/graph-families-and-operations/expander-decomposition-and-pruning/phi-epsilon-expander-decomposition.md)
+- [(phi, epsilon)-expander decompositions of an undirected graph](../../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-decomposition-and-pruning/phi-epsilon-expander-decomposition.md)
 - [Contractions preserving all non-trivial minimum cuts of a simple graph](nontrivial-mincut-preserving-contraction.md)
 
 ## Sources

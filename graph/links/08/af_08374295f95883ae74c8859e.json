@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/membership-and-equation-problems/yes-instance.md"}], "id": "af_08374295f95883ae74c8859e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.RationalSubsetMembership.YesInstance"}}]}

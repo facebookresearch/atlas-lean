@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/chemostat/feedback-2.md"}], "id": "af_009557c4926288cf8dace50d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.AgeStructuredChemostatStabilizationWanted.feedback"}}]}

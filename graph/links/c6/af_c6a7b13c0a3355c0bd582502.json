@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/binary-counter/increment-time.md"}], "id": "af_c6a7b13c0a3355c0bd582502", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinaryCounter.increment_time"}}]}

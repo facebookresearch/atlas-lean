@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/eilenberg-moore-categories/underlying-cokleisli-functor-obj-of.md"}], "id": "af_37e123532b3af29aa5ce2f5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MixedDistributiveLaw.underlyingCokleisliFunctor_obj_of"}}]}

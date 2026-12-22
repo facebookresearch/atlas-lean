@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/van-der-waerden-permanent-bound/van-der-waerden-permanent.md"}], "id": "af_629a71e6c9830dc0d95a3703", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.VanDerWaerdenWanted.van_der_waerden_permanent"}}]}

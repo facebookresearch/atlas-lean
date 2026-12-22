@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/product-functor-comparison/map-pi-comparison.md"}], "id": "af_b69d901565981481b24dd192", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.Pi.map'_piComparison"}}]}

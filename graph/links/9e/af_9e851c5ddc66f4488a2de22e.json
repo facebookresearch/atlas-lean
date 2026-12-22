@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/higgs-bundles/polarized-higgs-stability/is-polystable.md"}], "id": "af_9e851c5ddc66f4488a2de22e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PolarizedHiggsStability.IsPolystable"}}]}

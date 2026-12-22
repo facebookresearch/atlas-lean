@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/singly-linked-list/search-aux.md"}], "id": "af_80a43ffcab3a05ab47fb03d9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SinglyLinkedList.searchAux"}}]}

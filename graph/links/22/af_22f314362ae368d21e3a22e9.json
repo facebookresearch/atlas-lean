@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/entropy-alphabet-monotonicity/nat-compare.md"}], "id": "af_22f314362ae368d21e3a22e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.EntropyAlphabet.nat_compare"}}]}
