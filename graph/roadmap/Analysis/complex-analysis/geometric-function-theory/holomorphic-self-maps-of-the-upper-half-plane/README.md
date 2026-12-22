@@ -13,3 +13,4 @@
 - [Complex boundary values of half-plane self-maps](complex-boundary-values-of-half-plane-self-maps/README.md)
 - [Boundary measures under the Cayley map](boundary-measures-under-the-cayley-map/README.md)
 - [Boundary recovery of Herglotz measures](boundary-recovery-of-herglotz-measures/README.md)
+- [Uniform $L^p$ bounds at positive heights control the Herglotz measure](uniform-height-bounds-control-the-herglotz-measure-density.md)
