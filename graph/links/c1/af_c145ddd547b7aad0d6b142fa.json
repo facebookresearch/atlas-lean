@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-of-equilibria/exists-forall-has-deriv-at-mem-icc.md"}], "id": "af_c145ddd547b7aad0d6b142fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.exists_forall_hasDerivAt_mem_Icc"}}]}

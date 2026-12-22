@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/rot-head-differs-across-streamlines.md"}], "id": "af_337efcf726b151d721165377", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.rot_head_differs_across_streamlines"}}]}

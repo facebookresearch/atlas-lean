@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/gotoh-affine-gap-alignment/is-alignment-cons-gap-y.md"}], "id": "af_3c72050ce0b3058678d76912", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.isAlignment_cons_gapY"}}]}

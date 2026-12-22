@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/lr-1-grammars/rightmost-derives.md"}], "id": "af_d775d07ad3b79f452244c4f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LR1ParsingWanted.RightmostDerives"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/virtual-quantile-eq-of-le-one.md"}], "id": "af_bd6c3c7eeb58734ac8d08695", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.virtualQuantile_eq_of_le_one"}}]}

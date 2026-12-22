@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/gamma-poisson-counts-and-empirical-bayes-shrinka/sample-mean.md"}], "id": "af_3dafb5aa5da4ddfd949a9b26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.HierarchicalCount.sampleMean"}}]}

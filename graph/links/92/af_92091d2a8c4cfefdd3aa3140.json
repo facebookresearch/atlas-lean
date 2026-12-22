@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/cost-congr-centers.md"}], "id": "af_92091d2a8c4cfefdd3aa3140", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.KMeans.cost_congr_centers"}}]}

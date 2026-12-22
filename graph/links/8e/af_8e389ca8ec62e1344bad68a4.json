@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/doubly-linked-list/list-delete-time-le.md"}], "id": "af_8e389ca8ec62e1344bad68a4", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DoublyLinkedList.listDelete_time_le"}}]}

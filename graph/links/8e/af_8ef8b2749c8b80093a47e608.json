@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/brauer-evaluation/geometric-cech-augmentation.md"}], "id": "af_8ef8b2749c8b80093a47e608", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.BrauerEvaluation.geometricCechAugmentation"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/exists-support-of-is-split-on-2.md"}], "id": "af_4777038dd22e8b2bb4b47b81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.DclSystem.exists_support_of_isSplitOn"}}]}

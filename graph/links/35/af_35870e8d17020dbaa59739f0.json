@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/universal-hashing/is-universal-bound-empty.md"}], "id": "af_35870e8d17020dbaa59739f0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UniversalHashing.isUniversal_bound_empty"}}]}

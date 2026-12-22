@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/radix-trie/lookup-empty.md"}], "id": "af_11a003e823c4104c126a2641", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RadixTrie.lookup_empty"}}]}

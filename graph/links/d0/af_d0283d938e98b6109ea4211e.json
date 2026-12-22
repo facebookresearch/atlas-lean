@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/covering-spaces-and-quotient-coverings/surjective.md"}], "id": "af_d0283d938e98b6109ea4211e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCoveringMap.surjective"}}]}

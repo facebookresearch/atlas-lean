@@ -10,3 +10,5 @@ Probability models of the sequencing experiment and its errors: Lander–Waterma
 - [Ribosome profiling P-site offsets](ribosome-profiling-p-site-offsets/README.md)
 - [DNA sample contamination](dna-sample-contamination/README.md)
 - [Essential genes from Tn-Seq read counts](essential-genes-from-tn-seq-read-counts/README.md)
+- [Rounded Ratio](rounded-ratio-consistent.md)
+- [Midpoint Median Majority](two-copy-majority-median-failure.md)

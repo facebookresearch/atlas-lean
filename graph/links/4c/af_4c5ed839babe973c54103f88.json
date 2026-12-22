@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/optimality-certificates-for-dc-economic-dispatch/cast-vec-rat-encode.md"}], "id": "af_4c5ed839babe973c54103f88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DCDispatchCertificate.castVec_ratEncode"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/banach-ne-as-babu-ka-theorem/is-inf-sup.md"}], "id": "af_374f9364bec17c06ccb88b3a", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BanachNecasBabuska.IsInfSup"}}]}

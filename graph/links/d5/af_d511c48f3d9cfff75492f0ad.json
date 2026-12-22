@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/topological-modules/is-zero-of-subsingleton.md"}], "id": "af_d511c48f3d9cfff75492f0ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopModuleCat.isZero_of_subsingleton"}}]}

@@ -19,8 +19,8 @@ $$\det_{\mathbb R} B=\left|\det_{\mathbb C} A\right|^2.$$
 
 ## Related topics
 
-- [Complex Real Block](../../../../LinearAlgebra/not-yet-classified/norm-sq-det-add-i-smul-eq-det-from-block.md): the real blocks are formed from the real and imaginary parts of the complex derivative.
-- [Complex Block Det](../../../../LinearAlgebra/not-yet-classified/det-from-blocks-neg-eq-det-add-i-smul-mu.md): the algebraic block identity gives the same product in grouped real and imaginary coordinates: take its two inputs to be $\operatorname{Re} A$ and $-\operatorname{Im} A$. It is a matrix identity, not a differentiability statement.
+- [Complex Real Block](../../../../LinearAlgebra/determinants-and-matrix-identities/block-determinants-and-schur-complements/norm-sq-det-add-i-smul-eq-det-from-block.md): the real blocks are formed from the real and imaginary parts of the complex derivative.
+- [Complex Block Det](../../../../LinearAlgebra/determinants-and-matrix-identities/block-determinants-and-schur-complements/det-from-blocks-neg-eq-det-add-i-smul-mu.md): the algebraic block identity gives the same product in grouped real and imaginary coordinates: take its two inputs to be $\operatorname{Re} A$ and $-\operatorname{Im} A$. It is a matrix identity, not a differentiability statement.
 
 ## Remarks
 

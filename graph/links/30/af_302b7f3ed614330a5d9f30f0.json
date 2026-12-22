@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/riesz-integral/to-cycle-cauchy-formula.md"}], "id": "af_302b7f3ed614330a5d9f30f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.toCycle_cauchy_formula"}}]}
