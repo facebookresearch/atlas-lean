@@ -15,6 +15,7 @@
 - [Weierstrass preparation theorem, uniqueness](weierstrass-preparation-unique.md)
 - [Generic small tilts separate the zeros of a Weierstrass polynomial](generic-small-tilts-separate-the-zeros-of-a-weierstrass-polynomial.md)
 - [A circle integral for the unit in Weierstrass preparation](a-circle-integral-for-the-unit-in-weierstrass-preparation.md)
+- [Finite sheets off a discrete set for an irreducible Weierstrass plane curve](finite-sheets-over-a-punctured-disc-for-an-irreducible-weierstrass-plane-curve.md)
 
 ## Choice of the distinguished axis
 
