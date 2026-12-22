@@ -27,16 +27,16 @@ Thus a finite-cost completion minimizes exactly when its auxiliary corner is pos
 ## Depends on
 
 - [Squared Hilbert–Schmidt norm in a family](../../operator-theory/compact-and-fredholm/hilbert-schmidt-operators/hs-norm-sq-2.md)
-- [Trace-class operators on an arbitrary Hilbert space](../../operator-theory/spectral-theory/trace-class-operators.md)
-- [The trace-class ideal and its basis-independent cyclic trace](../../operator-theory/spectral-theory/trace-class-ideal-and-cyclic-trace.md)
-- [Polar decomposition of a closed densely defined operator](../../operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md)
-- [Positive elements are the squares of positive elements](../../operator-algebras/powers-and-square-roots-of-positive-operators/nonneg-iff-exists-nonneg-and-eq-mul-self.md)
+- [Trace-class operators on an arbitrary Hilbert space](../../operator-theory/spectral-theory/trace-class-and-traces/trace-class-operators.md)
+- [The trace-class ideal and its basis-independent cyclic trace](../../operator-theory/spectral-theory/trace-class-and-traces/trace-class-ideal-and-cyclic-trace.md)
+- [Polar decomposition of a closed densely defined operator](../../operator-theory/spectral-theory/spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md)
+- [Positive elements are the squares of positive elements](../../operator-algebras/banach-algebras-and-functional-calculus/powers-and-square-roots-of-positive-operators/nonneg-iff-exists-nonneg-and-eq-mul-self.md)
 
 ## Proof depends on
 
 - [Spectral theorem for compact normal operators](../../operator-theory/spectral-theory/compact-normal-hilbert-basis.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
-- [Positive square roots are unique](../../operator-algebras/powers-and-square-roots-of-positive-operators/mul-self-eq-mul-self-iff.md)
+- [Positive square roots are unique](../../operator-algebras/banach-algebras-and-functional-calculus/powers-and-square-roots-of-positive-operators/mul-self-eq-mul-self-iff.md)
 
 ## Expansion
 
