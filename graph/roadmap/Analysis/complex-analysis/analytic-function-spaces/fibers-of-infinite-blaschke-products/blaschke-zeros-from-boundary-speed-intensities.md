@@ -22,7 +22,7 @@ At a fixed reference configuration satisfying the separation condition the follo
 
 - [The Poisson kernel has average one](../../../potential-theory/poisson-integral-formula-on-a-disc/circle-average-poisson-kernel.md)
 - [Newton's recurrence for the power sums of a polynomial](../../../../Algebra/polynomials/deep-power-sum-congruences/poly-power-sum-succ.md)
-- [Residue theorem for a simple closed curve](../../cauchy-theory/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md)
+- [Residue theorem for a simple closed curve](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md)
 
 ## Expansion
 
