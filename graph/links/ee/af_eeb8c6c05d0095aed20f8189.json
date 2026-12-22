@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/next-fit-bin-packing/packings-and-the-volume-bound/ceil-volume-le.md"}], "id": "af_eeb8c6c05d0095aed20f8189", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.BinPacking.ceil_volume_le"}}]}

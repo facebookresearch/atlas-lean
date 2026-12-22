@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/impartial-pebbling-games/pebbling-complete-is-p-iff-of-sum-eq-suc.md"}], "id": "af_5fc6ced74596bc3f7a306779", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.pebbling_complete_isP_iff_of_sum_eq_succ"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/balanced-three-phase-fault-current/fault-voltage-eq-sub.md"}], "id": "af_62de9da33ee223b7c749f2bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.BalancedFaultCurrent.faultVoltage_eq_sub"}}]}

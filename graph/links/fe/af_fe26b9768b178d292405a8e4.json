@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/discounted-resolvent-supermartingale.md"}], "id": "af_fe26b9768b178d292405a8e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.discounted_resolvent_supermartingale"}}]}

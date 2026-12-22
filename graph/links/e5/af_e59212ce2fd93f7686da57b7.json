@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/erdos-problem1150/conjecture.md"}], "id": "af_e59212ce2fd93f7686da57b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ErdosProblem1150Wanted.conjecture"}}]}

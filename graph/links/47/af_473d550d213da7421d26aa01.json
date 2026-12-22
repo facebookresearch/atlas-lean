@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-functions/pick.md"}], "id": "af_473d550d213da7421d26aa01", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.pick"}}]}

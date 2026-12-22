@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/deterministic-context-free-languages/is-deterministic-context-free.md"}], "id": "af_66dc1deace2e4406c1eec374", "object": [{"location": {"declaration": "Cslib.Language.IsDeterministicContextFree"}}]}

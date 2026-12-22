@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/abelian-verschiebung/kernel.md"}], "id": "af_7d597d52f3ac44c9e3cf3e5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AbelianVerschiebung.VerschiebungData.kernel"}}]}

@@ -21,12 +21,12 @@ $$
 ## Depends on
 
 - [Standard normalized Brownian excursion](normalized-brownian-excursion.md)
-- [Brownian bridge from x to y](../../../strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-bridge.md)
+- [Brownian bridge from x to y](../../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-bridge.md)
 
 ## Proof depends on
 
 - [Standard normalized Brownian excursion](normalized-brownian-excursion.md)
-- [Brownian bridge from x to y](../../../strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-bridge.md)
+- [Brownian bridge from x to y](../../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-bridge.md)
 
 ## Sources
 

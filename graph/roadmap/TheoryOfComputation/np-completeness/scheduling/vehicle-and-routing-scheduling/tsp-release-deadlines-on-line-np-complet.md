@@ -16,7 +16,7 @@ The proof has two independent parts: [TSP WITH RELEASE TIMES AND DEADLINES ON A 
 - [TSP WITH RELEASE TIMES AND DEADLINES ON A LINE belongs to NP](tsp-release-deadlines-on-line-mem-np.md)
 - [SAT reduces to TSP WITH RELEASE TIMES AND DEADLINES ON A LINE](sat-dec-poly-many-one-red-tsp-release-de.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
