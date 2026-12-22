@@ -157,7 +157,7 @@ lemma bc114_isInternal_of_mem_support (F : SimpleGraph V) {s t : V} (p : F.Walk 
       rw [← hvi, this, p.getVert_length]
 
 omit [Fintype V] [DecidableEq V] in
-lemma bc114_internal_of_reachable_boundary (F : SimpleGraph V) {a z : V} (hr : F.Reachable a z)
+lemma bc114_internal_of_reachable_boundary (F : SimpleGraph V) {a z : V}
     {v : V} (hva : v ≠ a) (hvz : v ≠ z)
     (hmem : ∃ p : F.Walk a z, p.IsPath ∧ v ∈ p.support) :
     bc114_IsInternal F v := by

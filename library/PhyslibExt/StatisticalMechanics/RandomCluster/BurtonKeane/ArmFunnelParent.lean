@@ -197,7 +197,7 @@ lemma bc46_parentFunneling_of_correctedParentGeometry (ω : ConfigSpace (Sym2 (S
     obtain ⟨hbox, hedge, hinf⟩ := hdata x hxbox htri
     exact ⟨hbox, hedge.connected, hinf⟩
   refine ⟨b, bc45_armDepthRank ω n, bc45_armForestPar ω n, hdataC,
-    bc45_armDepthRank_injective ω n, ?_⟩
+    fun a _ _ b _ _ hab _ => bc45_armDepthRank_injective ω n a b hab, ?_⟩
   intro x hxbox htri y hybox htriy hxy hconn hlt
   obtain ⟨hparT, hpadj, _⟩ :=
     bc45_rooting_spec ω n x hxbox htri y hybox htriy hxy hconn hlt
