@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/non-trivial-circuit-analysis/gate-value-clear-unused.md"}], "id": "af_d02e87cda4ae5706f2049ff4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.NontrivialCircuitAnalysis.gateValue_clearUnused"}}]}

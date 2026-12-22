@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/gen-fun.md"}], "id": "af_ba1296f93de28bc62c50b6f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MultitypeGaltonWatson.genFun"}}]}

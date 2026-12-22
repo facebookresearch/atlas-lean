@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/fast-swap-regret-and-correlated-equilibria/meta-loss.md"}], "id": "af_c3f360791163438942b1be67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.MultiscaleHedge.metaLoss"}}]}

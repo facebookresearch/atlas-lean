@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/green-laffont-holmstr-m-uniqueness-of-groves-mechanisms.md"}], "id": "af_08615740e9e9880b33e39ccf", "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.GrovesUniqueness.exists_eq_sub_othersWelfare_of_isPreconnected"}}]}

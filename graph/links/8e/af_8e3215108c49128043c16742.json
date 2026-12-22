@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/exists-has-eigenvalue-norm-eq.md"}], "id": "af_8e3215108c49128043c16742", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CompactSelfAdjointNormEigenvalue.exists_hasEigenvalue_norm_eq"}}]}

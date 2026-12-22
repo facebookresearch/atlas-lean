@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-on-cslib-s-single-tape-machines/sym-val-injective.md"}], "id": "af_c73d32f76784f22d9f818c47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.symVal_injective"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/emptiness-problem-for-linear-bounded-automata/of-cell.md"}], "id": "af_6d1f8fe13484fc6254847aeb", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.FenceSymbol.ofCell"}}]}

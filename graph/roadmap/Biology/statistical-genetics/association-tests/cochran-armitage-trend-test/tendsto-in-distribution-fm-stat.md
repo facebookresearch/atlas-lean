@@ -8,7 +8,7 @@ not random; designs of different sizes need not share subjects). Suppose the nul
 `π_case = π_ctrl`, that the genotype score has positive variance under `π_case`, and that `R_N → ∞`
 and `N − R_N → ∞`. Then the [fixed-margin statistic](fm-stat.md) `T(R_N, N, G_{N,·})` converges in
 distribution under `P`, as `N → ∞`, to the
-[χ² law with one degree of freedom](../../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md).
+[χ² law with one degree of freedom](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md).
 
 No condition on the case fraction `R_N / N` is needed: it may oscillate or tend to `0` or `1`.
 Measurability is assumed for every `G_{N,k}`, also for the entries `k ≥ N` that the statistic does

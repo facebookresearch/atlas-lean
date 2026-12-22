@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/running-two-single-tape-machines-one-after-the-o/transition-relation-comp-cfg-left.md"}], "id": "af_24e7bd63ee84822b4e60c533", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.transitionRelation_compCfgLeft"}}]}

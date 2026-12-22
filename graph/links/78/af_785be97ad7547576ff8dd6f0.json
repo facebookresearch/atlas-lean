@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/bipower-variation-jump-robust-realized-quadratic/integral-abs-gaussian-real.md"}], "id": "af_785be97ad7547576ff8dd6f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.integral_abs_gaussianReal"}}]}

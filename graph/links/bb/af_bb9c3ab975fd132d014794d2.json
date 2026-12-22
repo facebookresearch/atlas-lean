@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-proof-complexity/polynomially-bounded-iff-image.md"}], "id": "af_bb9c3ab975fd132d014794d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.CookReckhowSystem.polynomiallyBounded_iff_image"}}]}

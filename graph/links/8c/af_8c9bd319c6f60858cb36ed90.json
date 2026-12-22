@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multilinearization-of-multivariate-polynomials/exponent-le-one-of-mem-multilinearize-su.md"}], "id": "af_8c9bd319c6f60858cb36ed90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.exponent_le_one_of_mem_multilinearize_support"}}]}

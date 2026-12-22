@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/left-fence-anchor/lfa-left-fence-winding-witness.md"}], "id": "af_764b8922c019b4bbeedb6d27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.lfa_leftFence_windingWitness"}}]}

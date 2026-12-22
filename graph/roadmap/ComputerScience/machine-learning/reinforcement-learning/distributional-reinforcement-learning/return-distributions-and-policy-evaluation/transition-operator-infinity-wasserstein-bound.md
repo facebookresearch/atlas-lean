@@ -8,7 +8,7 @@ an inequality in $[0, \infty]$.
 
 ## Remarks
 
-*The source.* In their proof of Lemma 3, Bellemare, Dabney and Munos write: "By the properties of $d_p$, we have $d_p(\mathcal{T}^\pi Z_1(x, a), \mathcal{T}^\pi Z_2(x, a)) = d_p(R(x, a) + \gamma P^\pi Z_1(x, a), R(x, a) + \gamma P^\pi Z_2(x, a)) \le \gamma d_p(P^\pi Z_1(x, a), P^\pi Z_2(x, a)) \le \gamma \sup_{x', a'} d_p(Z_1(x', a'), Z_2(x', a'))$, where the last line follows from the definition of $P^\pi$ (see (4))." (arXiv:1707.06887v1, Appendix B, p. 12), their $L_p$ norms being defined "for $1 \le p \le \infty$" (Section 3.1, p. 451).
+*The source.* Bellemare, Dabney and Munos prove their Lemma 3 (arXiv:1707.06887v1, Appendix B, p. 12) with the chain $d_p(\mathcal{T}^\pi Z_1(x, a), \mathcal{T}^\pi Z_2(x, a)) = d_p(R(x, a) + \gamma P^\pi Z_1(x, a), R(x, a) + \gamma P^\pi Z_2(x, a)) \le \gamma d_p(P^\pi Z_1(x, a), P^\pi Z_2(x, a)) \le \gamma \sup_{x', a'} d_p(Z_1(x', a'), Z_2(x', a'))$, justifying the first steps by the properties of $d_p$ and the last by the definition (4) of $P^\pi$. Their $L_p$ norms cover every $1 \le p \le \infty$ (Section 3.1, p. 451).
 
 ## Depends on
 

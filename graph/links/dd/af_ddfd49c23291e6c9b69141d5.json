@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/historical/degree-last.md"}], "id": "af_ddfd49c23291e6c9b69141d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.ReedyR4DegreeStagePreflight.DegreeLT.degreeLast"}}]}

@@ -8,10 +8,16 @@ The inclusion $\mathsf{CZPLP}\subseteq\mathsf{CZPL}\subseteq\mathsf{CBPL}=\maths
 
 ## Depends on
 
-- [Polynomial-time catalytic logspace CLP and zero-error polynomial-time catalytic logspace CZPLP](polynomial-time-catalytic-logspace-classes.md)
+- [Catalytic logspace (CL)](cl.md)
+- [Zero-error randomized catalytic logspace (CZPL)](czpl.md)
+- [Zero-error polynomial-time catalytic logspace (CZPLP)](czplp.md)
+- [Polynomial time on multi-tape machines](../../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
+- [ZPP](../../time-and-space-complexity-classes/zpp.md)
 
 ## Proof depends on
 
+- [CZPLP is contained in CZPL](czplp-subset-czpl.md)
+- [CZPLP is contained in ZPP](czplp-subset-zpp.md)
 - [Cook–Li–Mertz–Pyne: randomized catalytic logspace is derandomized unconditionally (CBPL = CL)](clmp-cbpl-equals-cl.md)
 - [Cook–Li–Mertz–Pyne compress-or-compute: a long-running catalytic computation compresses its own tape](clmp-runtime-compress-or-compute.md)
 

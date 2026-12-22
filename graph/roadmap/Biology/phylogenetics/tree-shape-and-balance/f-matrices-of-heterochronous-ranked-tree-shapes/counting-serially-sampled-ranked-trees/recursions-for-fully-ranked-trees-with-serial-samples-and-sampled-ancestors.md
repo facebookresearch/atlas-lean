@@ -10,7 +10,9 @@ of them. A **fully ranked (FR) tree** also ranks the leaves: a surjection $h$ fr
 
 $$F(n_1,\dots,n_m) = \sum_{i=1}^{n_m}\frac{R(n_m)}{R(i)}\,F(n_1,\dots,n_{m-2},n_{m-1}+i),$$
 
-$$S(n_1,\dots,n_m) = \sum_{i=1}^{n_m}\sum_{j=0}^{\min(i,n_{m-1})}\binom ij\binom{n_{m-1}}{j}\frac{R(n_m)}{R(i)}\,S(n_1,\dots,n_{m-2},n_{m-1}+i-j).$$
+$$S(n_1,\dots,n_m) = \sum_{i=1}^{n_m}\sum_{j=0}^{\min(i,n_{m-1})}\binom ij\binom{n_{m-1}}{j}\,j!\,\frac{R(n_m)}{R(i)}\,S(n_1,\dots,n_{m-2},n_{m-1}+i-j).$$
+
+The source prints this recursion without the factor $j!$.
 
 With $A^j(\alpha) = F(n_1,\dots,n_j+\alpha)/R(\alpha)$ the first recursion becomes
 
@@ -24,7 +26,7 @@ $$A^j(0) = R(n_j)\sum_{i=1}^{n_j}A^{j-1}(i), \qquad A^j(\alpha+1) = \frac{(n_j+\
 
 ## Expansion
 
-Read the tree backwards in time as a coalescent. Between the youngest epoch $m$ and epoch $m-1$, the $n_m$ youngest lineages coalesce to some number $i$ of ancestral lineages, in $R(n_m)/R(i)$ ranked ways (all ranked histories of $n_m$ lineages, divided by the ranked histories of the $i$ survivors that are not yet determined). The $i$ survivors are then treated as additional labelled samples at epoch $m-1$, which yields the recursion; distinct $i$ or distinct coalescence patterns give distinct trees. With sampled ancestors, $j$ of the $i$ ancestral lineages may coincide with individuals sampled at epoch $m-1$ (chosen in $\binom ij\binom{n_{m-1}}j$ ways), leaving $n_{m-1} + i - j$ lineages. The ratio $R(n+1)/R(n) = \binom{n+1}{2}$ is what makes the incremental update of $A^j$ cheap. Such counts normalize uniform priors on ranked tree space for serially sampled Bayesian phylogenetics.
+Read the tree backwards in time as a coalescent. Between the youngest epoch $m$ and epoch $m-1$, the $n_m$ youngest lineages coalesce to some number $i$ of ancestral lineages, in $R(n_m)/R(i)$ ranked ways (all ranked histories of $n_m$ lineages, divided by the ranked histories of the $i$ survivors that are not yet determined). The $i$ survivors are then treated as additional labelled samples at epoch $m-1$, which yields the recursion; distinct $i$ or distinct coalescence patterns give distinct trees. With sampled ancestors, $j$ of the $i$ ancestral lineages may coincide with individuals sampled at epoch $m-1$ (chosen and matched in $\binom ij\binom{n_{m-1}}j\,j!$ ways), leaving $n_{m-1} + i - j$ lineages. The ratio $R(n+1)/R(n) = \binom{n+1}{2}$ is what makes the incremental update of $A^j$ cheap. Such counts normalize uniform priors on ranked tree space for serially sampled Bayesian phylogenetics.
 
 ## Sources
 
