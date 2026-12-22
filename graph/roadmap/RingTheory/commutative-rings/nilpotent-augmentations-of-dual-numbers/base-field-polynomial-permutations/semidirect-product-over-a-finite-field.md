@@ -31,10 +31,10 @@ In the second product the action is transported by identifying $U$ with the stab
 ## Depends on
 
 - [The Galois field with pⁿ elements](../../../../FieldTheory/finite-fields/finite-field-existence.md) supplies the coefficient fields, where $q=p^n$ for a prime $p$ and $n\ge1$.
-- [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md) gives the construction of $D$; reduction modulo $(T^2)$ retains the constant and linear coefficients.
+- [Quotient ring of a commutative ring by an ideal](../../ideals-and-ideal-operations/quotient-ring.md) gives the construction of $D$; reduction modulo $(T^2)$ retains the constant and linear coefficients.
 - In a [Semidirect product of groups](../../../../GroupTheory/extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md) the action determines multiplication; here the permutation coordinate is written first and the right action is precomposition, as in the displayed formula.
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) gives the polynomials over $k$ and over $D$ whose evaluations define $P(k)$, $P_k(D)$ and $P(D)$.
-- [Permutation polynomial over a finite field](../../../../FieldTheory/finite-fields/permutation-polynomials/is-permutation-polynomial.md) describes the polynomials over $k$ whose evaluation maps make up $P(k)$.
+- [Permutation polynomial over a finite field](../../../../FieldTheory/finite-fields/polynomials-over-finite-fields/permutation-polynomials/is-permutation-polynomial.md) describes the polynomials over $k$ whose evaluation maps make up $P(k)$.
 - [Symmetric group: the group of permutations of a set](../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md) supplies permutations with composition as the group operation, for $P(k)$, $P_k(D)$ and $P(D)$.
 - [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md) gives the units $k^\times$ and the unit group $\mathcal F(k)^\times$.
 - [Stabilizer of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md), intersected over all $a\in k$, gives $\operatorname{Stab}_\alpha(k)$.
