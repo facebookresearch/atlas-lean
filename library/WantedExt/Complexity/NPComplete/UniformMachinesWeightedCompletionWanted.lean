@@ -31,6 +31,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.UniformMachinesWeightedCompletionDefs
+public import CSLibExt.Complexity.NPComplete.UniformMachinesWeightedCompletionSatDecPolyManyOneRedUniformMachinesWeightedCompletion
 
 @[expose] public section
 
@@ -78,16 +79,5 @@ to NP for every fixed number `m ≥ 2` of machines.** A yes-instance has a polyn
 certificate checkable in polynomial time. -/
 public theorem_wanted uniformMachinesWeightedCompletion_mem_NP (m : ℕ) (hm : 2 ≤ m) :
     uniformMachinesWeightedCompletionDec m ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to UNIFORM PARALLEL MACHINE SCHEDULING, total weighted completion time
-(`Qm||Σw_iC_i`), for every fixed number `m ≥ 2` of machines.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Brucker and Knust, class "Parallel machine problems without
-preemption"; Lenstra, Rinnooy Kan and Brucker (1977), Theorem 3(b); Bruno, Coffman and Sethi
-(1974); Garey and Johnson (1979), [SS13]. -/
-public theorem_wanted satDec_polyManyOneRed_uniformMachinesWeightedCompletion (m : ℕ) (hm : 2 ≤ m) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (uniformMachinesWeightedCompletionDec m)
 
 end MetaMathlibExt.Complexity.NPComplete.UniformMachinesWeightedCompletion
