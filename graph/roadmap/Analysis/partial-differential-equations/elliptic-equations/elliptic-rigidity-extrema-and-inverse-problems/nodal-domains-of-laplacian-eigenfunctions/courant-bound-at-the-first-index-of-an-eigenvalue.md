@@ -6,15 +6,15 @@ Let $\Omega\subset\mathbb R^d$ be connected, bounded and smooth, with $d\ge2$. F
 
 - [One sign and simplicity at the lowest mixed eigenvalue](one-sign-and-simplicity-at-the-lowest-mixed-eigenvalue.md): the homogeneous Robin coefficient is constant and the normal points inward.
 - [Nodal domains of a real Laplacian eigenfunction](nodal-domains-of-a-real-laplacian-eigenfunction.md)
-- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md)
-- [Domain with `Cᵏ` boundary](../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/has-boundary-of-class.md)
-- [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
-- [Normal Derivative](../../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md)
+- [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
+- [Domain with `Cᵏ` boundary](../../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/has-boundary-of-class.md)
+- [Laplacian on a vector space as a sum of second directional derivatives](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
+- [Normal Derivative](../../../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md)
 
 ## Proof depends on
 
 - [Energy and mass of nodal pieces](energy-and-mass-of-nodal-pieces.md)
-- [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md): if there were $k+1$ nodal domains, combine pieces from just $k$ of them to get a nonzero vector orthogonal to the first $k-1$ modes.
+- [Rank–nullity theorem](../../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md): if there were $k+1$ nodal domains, combine pieces from just $k$ of them to get a nonzero vector orthogonal to the first $k-1$ modes.
 - [Analytic elliptic regularity](../../analytic-elliptic-regularity.md): an eigenfunction supported away from the omitted open nodal domain must vanish everywhere by analytic continuation on the connected interior.
 
 ## Expansion

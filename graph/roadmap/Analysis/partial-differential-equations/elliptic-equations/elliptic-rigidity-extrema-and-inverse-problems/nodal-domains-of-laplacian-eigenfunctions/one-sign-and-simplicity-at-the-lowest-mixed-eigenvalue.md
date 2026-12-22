@@ -4,17 +4,17 @@ Let $\Omega$ be a connected bounded smooth domain. Consider the scalar Laplacian
 
 ## Depends on
 
-- [Sobolev trace theorem on bounded C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md)
-- [Domain with `Cᵏ` boundary](../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/has-boundary-of-class.md)
-- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md)
-- [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
-- [Normal Derivative](../../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md): negate the outward normal derivative for the inward convention.
+- [Sobolev trace theorem on bounded C¹ domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md)
+- [Domain with `Cᵏ` boundary](../../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/has-boundary-of-class.md)
+- [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
+- [Laplacian on a vector space as a sum of second directional derivatives](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
+- [Normal Derivative](../../../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md): negate the outward normal derivative for the inward convention.
 - [Sobolev space $H^1(U)$](../../weak-solutions-of-elliptic-equations/mem-h1-on.md)
 
 ## Proof depends on
 
 - [Analytic elliptic regularity](../../analytic-elliptic-regularity.md): the positive and negative parts are eigenfunctions once they are written as linear combinations of $u$ and $|u|$. A part vanishing on a nonempty open subset then vanishes identically by interior analyticity on the connected domain.
-- [A nonnegative function with integral zero vanishes almost everywhere](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md): two nonzero one-sign eigenfunctions cannot be orthogonal: after choosing their signs their product is positive on a nonempty open set, since neither vanishes on any such set.
+- [A nonnegative function with integral zero vanishes almost everywhere](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md): two nonzero one-sign eigenfunctions cannot be orthogonal: after choosing their signs their product is positive on a nonempty open set, since neither vanishes on any such set.
 
 ## Expansion
 

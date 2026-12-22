@@ -5,12 +5,12 @@ For a nonzero real eigenfunction $u$ of $-\Delta$ on a domain $\Omega$, use its 
 ## Depends on
 
 - [Analytic elliptic regularity](../../analytic-elliptic-regularity.md)
-- [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
-- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md)
+- [Laplacian on a vector space as a sum of second directional derivatives](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
+- [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
 
 ## Related topics
 
-- [Nodal-length upper bound on a fixed smooth closed surface](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/nodal-measure/sharp-nodal-length-upper-bound-for-surfaces.md): this bounds the length of the zero set on a closed surface, not the number of components of its complement.
+- [Nodal-length upper bound on a fixed smooth closed surface](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/nodal-measure/sharp-nodal-length-upper-bound-for-surfaces.md): this bounds the length of the zero set on a closed surface, not the number of components of its complement.
 
 ## Sources
 
