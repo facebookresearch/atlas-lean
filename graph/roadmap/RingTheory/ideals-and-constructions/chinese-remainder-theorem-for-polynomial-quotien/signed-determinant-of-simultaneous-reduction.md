@@ -14,13 +14,13 @@ This is the signed determinant in $R$. Each resultant takes the later factor as 
 
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../Algebra/rings-and-fields/domain.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 - [Resultant as a Sylvester determinant](../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md), for the definition and argument order of the resultant.
 
 ## Proof depends on
 
-- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/splitting-field-existence.md), for evaluating at the roots after passing to a splitting field.
+- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md), for evaluating at the roots after passing to a splitting field.
 - [Generalized factorial matrices: decomposition, determinant and inverse](../../../LinearAlgebra/determinants-and-matrix-identities/generalized-factorial-matrices/pan-vandermonde-general.md), specifically the ordinary Vandermonde determinant on distinct complex roots in the integer specializations.
 - [Determinant of a linear map](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det.md), for multiplicativity: in the chosen coordinates, full evaluation is blockwise evaluation composed with simultaneous reduction.
 - [A polynomial over an integral domain has at most as many roots as its degree](../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md), for the polynomial identity argument on the integer grid.
