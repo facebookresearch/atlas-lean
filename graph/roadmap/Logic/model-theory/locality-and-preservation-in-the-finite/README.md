@@ -4,3 +4,4 @@ First-order sentences over finite structures: preservation under homomorphisms, 
 
 - [Having an existential local equivalent over finite structures is undecidable](existential-local-equivalence-undecidable.md)
 - [Homomorphism preservation theorem on finite structures](homomorphism-preservation-theorem-on-finite-structures.md)
+- [Hanf's locality theorem for first-order logic](hanf-locality-theorem.md)
