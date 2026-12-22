@@ -10,6 +10,7 @@ Thus every eigenvalue is negative when $0<\alpha<2$, and only zero can be an eig
 
 ## Depends on
 
+- [Normalized spatial dilation](../../../Physics/atomic-and-quantum-physics/dilations-and-the-hydrogen-virial-identity/normalized-spatial-dilation.md)
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Symmetric operator](../symmetric-and-closed-unbounded-operators/symmetric-operator.md)
 - [Fourier realization of the negative Laplacian](../integral-and-multiplication/free-laplacian/fourier-realization-of-the-negative-laplacian.md)
