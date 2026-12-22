@@ -10,13 +10,15 @@ module
 
 public import Mathlib.Algebra.Polynomial.FieldDivision
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Mathlib.RingTheory.Polynomial.UniqueFactorization
 import Mathlib.RingTheory.Polynomial.Basic
 
 /-!
 # Prime multiplicities in monic polynomials
 
-Degree slices, the power-free condition, and the moments and prime sums for fixed multiplicity.
+Degree slices, the power-free condition, the moments and prime sums for fixed multiplicity, and the
+function field Mertens constant.
 -/
 
 open Polynomial UniqueFactorizationMonoid
@@ -256,6 +258,95 @@ Theorem 3. -/
 public theorem hFreeOmegaMultSum_eq (F : Type*) [Field F] [Fintype F] (h k : ℕ) :
     hFreeOmegaMultSum F h k = ∑' P : monicIrreducible F,
       polyNorm F P ^ (h - k - 1) * (polyNorm F P - 1) / (polyNorm F P ^ h - 1) := rfl
+
+/-- **Function field Mertens constant.** For a finite field $F$ with $q$ elements, the analogue
+of the first Mertens constant is
+$$B_1 = \gamma + \sum_P \left(\log\left(1 - \frac{1}{|P|}\right) + \frac{1}{|P|}\right),$$
+where $\gamma$ is the Euler–Mascheroni constant, the sum runs over the monic irreducible
+polynomials $P$ over $F$, and $|P| = q^{\deg P}$.
+
+Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
+h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
+Introduction. -/
+public noncomputable def functionFieldMertensConstant (F : Type*) [Field F] [Fintype F] : ℝ :=
+  Real.eulerMascheroniConstant +
+    ∑' P : monicIrreducible F, (Real.log (1 - 1 / polyNorm F P) + 1 / polyNorm F P)
+
+/-- **Series for the function field Mertens constant.** For a finite field $F$ with $q$ elements,
+the function field Mertens constant $B_1$ of $F$ equals
+$$\gamma + \sum_P \left(\log\left(1 - \frac{1}{|P|}\right) + \frac{1}{|P|}\right),$$
+where $\gamma$ is the Euler–Mascheroni constant, the sum runs over the monic irreducible
+polynomials $P$ over $F$, and $|P| = q^{\deg P}$.
+
+Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
+h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
+Introduction. -/
+public theorem functionFieldMertensConstant_eq (F : Type*) [Field F] [Fintype F] :
+    functionFieldMertensConstant F = Real.eulerMascheroniConstant +
+      ∑' P : monicIrreducible F, (Real.log (1 - 1 / polyNorm F P) + 1 / polyNorm F P) := rfl
+
+/-- **The prime sum $T_h$.** Let $F$ be a finite field with $q$ elements, let $h$ be a natural
+number, and write $|P| = q^{\deg P}$ for a monic irreducible polynomial $P$ over $F$. The prime
+sum $T_h$ is the real number
+$$T_h = \sum_P \frac{|P|^{h-1} - 1}{|P|\,(|P|^h - 1)},$$
+the sum running over all monic irreducible polynomials $P$ over $F$, where, when $h = 0$, the
+exponent $h - 1$ is read as $0$ and each summand, whose denominator then vanishes, is read as $0$;
+the sum is taken to be $0$ if it does not converge absolutely.
+For $h \ge 2$ it is the prime sum in the constant term of the mean number of monic irreducible
+factors of multiplicity exactly one of a monic $h$-free polynomial of degree $n$ (Theorem 1).
+
+Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
+h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
+Theorem 1. -/
+public noncomputable def hFreeOmegaOneSum (F : Type*) [Field F] [Fintype F] (h : ℕ) : ℝ :=
+  ∑' P : monicIrreducible F,
+    (polyNorm F P ^ (h - 1) - 1) / (polyNorm F P * (polyNorm F P ^ h - 1))
+
+/-- **Unfolding the prime sum $T_h$.** Let $F$ be a finite field with $q$ elements, let $h$ be a
+natural number, and write $|P| = q^{\deg P}$ for a monic irreducible polynomial $P$ over $F$. Then
+the prime sum $T_h$ equals the real sum over all monic irreducible polynomials $P$ over $F$
+$$\sum_P \frac{|P|^{h-1} - 1}{|P|\,(|P|^h - 1)},$$
+where, when $h = 0$, the exponent $h - 1$ is read as $0$ and each summand, whose denominator then
+vanishes, is read as $0$; the sum is taken to be $0$ if it does not converge absolutely.
+
+Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
+h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
+Theorem 1. -/
+public theorem hFreeOmegaOneSum_eq (F : Type*) [Field F] [Fintype F] (h : ℕ) :
+    hFreeOmegaOneSum F h = ∑' P : monicIrreducible F,
+      (polyNorm F P ^ (h - 1) - 1) / (polyNorm F P * (polyNorm F P ^ h - 1)) := rfl
+
+/-- **The squared prime sum $U_h$ for multiplicity $1$ on $h$-free polynomials.** Let $F$ be a
+finite field with $q$ elements, let $h$ be a natural number, and for a monic irreducible
+polynomial $P$ over $F$ write $|P| = q^{\deg P}$. Then $U_h$ is the real number
+$$U_h = \sum_P \left(\frac{|P|^{\max(h-2,\,0)} (|P| - 1)}{|P|^h - 1}\right)^2,$$
+the sum over all monic irreducible $P$, where a quotient with zero denominator (only when
+$h = 0$) is read as $0$ and the sum is $0$ when the series does not converge absolutely.
+
+$U_h$ enters the constants in the second moment and the variance of the number of distinct monic
+irreducible factors of multiplicity exactly $1$ over $h$-free polynomials.
+
+Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
+h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
+Theorem 1. -/
+public noncomputable def hFreeOmegaOneSqSum (F : Type*) [Field F] [Fintype F] (h : ℕ) : ℝ :=
+  ∑' P : monicIrreducible F,
+    (polyNorm F P ^ (h - 2) * (polyNorm F P - 1) / (polyNorm F P ^ h - 1)) ^ 2
+
+/-- **Series formula for the squared prime sum $U_h$.** Let $F$ be a finite field with $q$
+elements, let $h$ be a natural number, and for a monic irreducible polynomial $P$ over $F$ write
+$|P| = q^{\deg P}$. Then the squared prime sum $U_h$ for multiplicity $1$ on $h$-free polynomials
+equals
+$$\sum_P \left(\frac{|P|^{\max(h-2,\,0)} (|P| - 1)}{|P|^h - 1}\right)^2,$$
+the sum over all monic irreducible $P$, where a quotient with zero denominator (only when
+$h = 0$) is read as $0$ and the sum is $0$ when the series does not converge absolutely.
+
+Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
+h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
+Theorem 1. -/
+public theorem hFreeOmegaOneSqSum_eq (F : Type*) [Field F] [Fintype F] (h : ℕ) :
+    hFreeOmegaOneSqSum F h = ∑' P : monicIrreducible F,
+      (polyNorm F P ^ (h - 2) * (polyNorm F P - 1) / (polyNorm F P ^ h - 1)) ^ 2 := rfl
 
 end
 

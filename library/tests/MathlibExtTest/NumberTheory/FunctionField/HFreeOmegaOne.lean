@@ -1,0 +1,48 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Mathlib.Algebra.Field.ZMod
+import MathlibExt.NumberTheory.FunctionField.HFreeOmegaOne
+
+/-! # Tests of simple prime factors on power-free polynomials -/
+
+open MetaMathlibExt Polynomial Filter UniqueFactorizationMonoid
+
+-- In degree one every monic polynomial is prime, so the second moment is one.
+open scoped Classical in
+example (F : Type*) [Field F] [Fintype F] (h : ℕ) (hh : 2 ≤ h) : hFreeMoment F h 1 2 1 = 1 := by
+  have key (f : F[X]) (hf : f ∈ fixedDegreeMonic F 1) : f ∈ hFree F h ∧ omegaMult F 1 f = 1 := by
+    obtain ⟨hm, hd⟩ := mem_fixedDegreeMonic.mp hf
+    have hi : Irreducible f :=
+      irreducible_of_degree_eq_one ((degree_eq_iff_natDegree_eq_of_pos one_pos).mpr hd)
+    have hn : normalizedFactors f = {f} := by
+      rw [normalizedFactors_irreducible hi, hm.normalize_eq_self]
+    refine ⟨⟨hm, fun P hP hdvd => ?_⟩, by simp [omegaMult, hm.ne_zero, hn, Finset.filter_singleton]⟩
+    have := natDegree_le_of_dvd hdvd hm.ne_zero
+    rw [natDegree_pow, hd] at this
+    nlinarith [hP.2.natDegree_pos]
+  have hX : (X : F[X]) ∈ fixedDegreeMonic F 1 := mem_fixedDegreeMonic.mpr ⟨monic_X, natDegree_X⟩
+  have hne : ((fixedDegreeMonic F 1).filter (· ∈ hFree F h)).card ≠ 0 :=
+    (Finset.card_pos.mpr ⟨X, Finset.mem_filter.mpr ⟨hX, (key X hX).1⟩⟩).ne'
+  rw [hFreeMoment_eq, Finset.sum_congr rfl fun f hf => by
+    rw [(key f (Finset.mem_filter.mp hf).1).2]]
+  simp [hne]
+
+-- The smallest field and cut-off, with a decaying error.
+example : (fun n : ℕ => hFreeMoment (ZMod 2) 2 1 2 n -
+    (Real.log n ^ 2 +
+      (2 * (functionFieldMertensConstant (ZMod 2) - hFreeOmegaOneSum (ZMod 2) 2) + 1) * Real.log n +
+      (functionFieldMertensConstant (ZMod 2) ^ 2 + functionFieldMertensConstant (ZMod 2) -
+        Real.pi ^ 2 / 6 - hFreeOmegaOneSqSum (ZMod 2) 2 + hFreeOmegaOneSum (ZMod 2) 2 ^ 2 -
+        (2 * functionFieldMertensConstant (ZMod 2) + 1) * hFreeOmegaOneSum (ZMod 2) 2)))
+    =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-1 / 2 : ℝ)) := by
+  have he := omegaOne_hFree_secondMoment_asymptotic (ZMod 2) 2 le_rfl (1 / 2) (by norm_num)
+  norm_num at he ⊢
+  exact he
