@@ -1,6 +1,6 @@
 # Stored energy changes by the integrated net intake
 
-Let `ρ_F > 0` and `ρ_L > 0` be energy densities, `t ≥ 0` a time, and `F`, `L`, `q_F`, `q_L`, `I`
+Let `ρ_F` and `ρ_L` be real energy densities (physically positive; the integral identity for arbitrary real densities is derived here), `t ≥ 0` a time, and `F`, `L`, `q_F`, `q_L`, `I`
 and `X` real functions of time (two stores, two component fluxes, the intake and the
 expenditure) such that, at every `s ∈ [0, t]`:
 

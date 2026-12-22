@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/tumour-phylogenies-and-copy-number-evolution/edge-ends.md"}], "id": "af_3fbd3df300a91709cfda7036", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.AlternatingEulerianTours.IntervalAdjacencyGraph.edgeEnds"}}]}

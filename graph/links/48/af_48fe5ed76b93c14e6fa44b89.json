@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/nerve-homotopies/nerve-homotopy-map-app.md"}], "id": "af_48fe5ed76b93c14e6fa44b89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTrans.nerveHomotopyMap_app"}}]}

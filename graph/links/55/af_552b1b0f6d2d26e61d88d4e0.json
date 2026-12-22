@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/norm-sq-sub-smul-one-approx-vec.md"}], "id": "af_552b1b0f6d2d26e61d88d4e0", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftEssentialSpectrum.norm_sq_sub_smul_one_approxVec"}}]}

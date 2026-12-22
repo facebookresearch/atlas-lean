@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/coherent-algebra/is-coherent-configuration.md"}], "id": "af_25b7a1916cd3273f1191677d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Matrix.Coherent.IsCoherentConfiguration"}}]}

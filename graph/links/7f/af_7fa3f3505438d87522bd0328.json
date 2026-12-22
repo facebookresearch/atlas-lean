@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/low-dimensional-dynamics/planar-competitive-systems/exists-tendsto-of-competitive.md"}], "id": "af_7fa3f3505438d87522bd0328", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.PlanarCompetitive.exists_tendsto_of_competitive"}}]}

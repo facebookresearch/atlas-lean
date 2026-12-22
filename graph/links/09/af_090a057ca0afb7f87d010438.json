@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/dining-philosophers-problem/set-phase.md"}], "id": "af_090a057ca0afb7f87d010438", "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.DiningPhilosophers.setPhase"}}]}

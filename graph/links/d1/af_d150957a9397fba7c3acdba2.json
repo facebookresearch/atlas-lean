@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/quantified-propositional-formulas/lift-sub.md"}], "id": "af_d150957a9397fba7c3acdba2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.QuantifiedPL.Formula.liftSub"}}]}

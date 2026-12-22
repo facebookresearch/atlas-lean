@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/consensus-and-agreement/failure-pattern.md"}], "id": "af_4c3e34956cdd5cc0ed3eb5fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.FailureDetector.FailurePattern"}}]}

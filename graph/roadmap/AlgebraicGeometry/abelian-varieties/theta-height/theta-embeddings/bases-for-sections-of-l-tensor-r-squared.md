@@ -20,7 +20,7 @@ projectively (Mumford, *On the equations defining abelian varieties* I, Invent. 
 S. David and P. Philippon, *Minorations des hauteurs normalisées des sous-variétés de variétés
 abéliennes II*, Comment. Math. Helv. 77 (2002), 639–700, as cited by Pazuki, p. 8); the dimension of
 the spaces of sections, from the Riemann–Roch and vanishing theorems of
-[line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md); and the invariance
+[line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md); and the invariance
 of the image of $\varphi$ (Pazuki, proof of Proposition 2.5, p. 8).
 
 ## Depends on
@@ -29,8 +29,8 @@ of the image of $\varphi$ (Pazuki, proof of Proposition 2.5, p. 8).
 
 ## Proof depends on
 
-- [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md)
-- [Theorem of the cube, theorem of the square and the seesaw principle](../../theorem-of-the-cube.md)
+- [Line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md)
+- [Theorem of the cube, theorem of the square and the seesaw principle](../../rigidity-line-bundles-and-duality/theorem-of-the-cube.md)
 
 ## Sources
 

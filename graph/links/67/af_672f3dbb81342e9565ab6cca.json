@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/resolution-of-singularities/crossing-resolution-proper/open-cover.md"}], "id": "af_672f3dbb81342e9565ab6cca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.CrossingQuotient.Resolution.openCover"}}]}

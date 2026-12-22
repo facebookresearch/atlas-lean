@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/latent-factor-mixed-models/ridge-loss.md"}], "id": "af_bdbdbba293d0618dfcdd4b42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.LatentFactorMixedModel.ridgeLoss"}}]}

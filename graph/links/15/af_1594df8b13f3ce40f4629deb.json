@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/tree-percolation/tree-pc-eq.md"}], "id": "af_1594df8b13f3ce40f4629deb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.treePc_eq"}}]}

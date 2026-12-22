@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/invariant-laws-and-extensions/omega-limit-subset-of-forall-eventually.md"}], "id": "af_f9ac6ab1ed124b30d300797d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.omegaLimit_subset_of_forall_eventually_mem"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/terminals.md"}], "id": "af_09b213337df455fb8338ef2a", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.terminals"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/two-layer-neural-networks-and-barron-space/barron-norm.md"}], "id": "af_864ac799a8bc0dc83ea719b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.NeuralNetworks.barronNorm"}}]}

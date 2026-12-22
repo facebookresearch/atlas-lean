@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/linear-yoneda-cochain-pairing/linear-yoneda-cochain-pair.md"}], "id": "af_e6f883c62e2a3205cb7731fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.linearYonedaCochainPair"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/weak-convergence-of-orthonormal-sequences/tendsto-apply-at-top-zero.md"}], "id": "af_25badc58aa87cdd0ea175759", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.OrthonormalWeakConvergence.tendsto_apply_atTop_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/non-additivity-of-chain-linked-volume-measures/chained-example-growths.md"}], "id": "af_7648d54d581a31ab9709b019", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.ChainedIndex.chained_example_growths"}}]}

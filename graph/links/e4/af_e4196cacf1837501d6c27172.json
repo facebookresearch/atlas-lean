@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/block-cipher-constructions/correlation-matrix.md"}], "id": "af_e4196cacf1837501d6c27172", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.SymmetricKey.MaskCorrelation.correlationMatrix"}}]}

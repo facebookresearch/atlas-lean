@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/the-real-list-sort-impl-policy-trace-replays/replay-top-level-merge-plan.md"}], "id": "af_d6a3f15f56c3f438dc8173a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.replayTopLevelMergePlan?"}}]}

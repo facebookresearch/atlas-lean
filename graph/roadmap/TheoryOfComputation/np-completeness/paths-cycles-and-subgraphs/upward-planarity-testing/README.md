@@ -7,5 +7,5 @@
 
 ## Related topics
 
-- [Instances of HAMILTONIAN CYCLE (DIRECTED)](../directed-hamiltonian-cycle/hamiltonian-cycle-directed-instance.md): the same pairs of a vertex count and a list of arcs.
-- [Digraph of a KERNEL instance](../../graph-covering-and-domination/kernels-of-directed-graphs/graph.md): the same directed adjacency on the vertices.
+- [Instances of HAMILTONIAN CYCLE (DIRECTED)](../hamiltonian-longest-and-induced-cycles-and-tours/directed-hamiltonian-cycle/hamiltonian-cycle-directed-instance.md): the same pairs of a vertex count and a list of arcs.
+- [Digraph of a KERNEL instance](../../graph-covering-and-domination/domination-identifying-codes-and-metric-dimension/kernels-of-directed-graphs/graph.md): the same directed adjacency on the vertices.

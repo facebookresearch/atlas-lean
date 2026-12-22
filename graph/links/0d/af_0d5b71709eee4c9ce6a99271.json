@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-functions/sim-enc.md"}], "id": "af_0d5b71709eee4c9ce6a99271", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.simEnc"}}]}

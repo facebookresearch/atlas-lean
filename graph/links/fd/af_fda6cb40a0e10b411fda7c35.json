@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/artin-conductors/exists-prime-over.md"}], "id": "af_fda6cb40a0e10b411fda7c35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ArtinConductor.exists_prime_over"}}]}

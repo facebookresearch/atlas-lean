@@ -15,17 +15,17 @@ Artinian local ring $R/I$. Its graded pieces have lengths given by a numerical p
 ideals of definition $I, I'$ there is $a$ with $\chi_{I,M}(n) \le \chi_{I',M}(an)$, which
 gives independence of the degree.
 
-## Expansion
-
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; local rings. It also links, under Proof depends on, the results its proof uses that have no page of their own: the comparison $\chi_{I,M}(n) \le \chi_{I',M}(an)$ for two ideals of definition (Stacks Lemma 10.59.4).
-
 ## Depends on
 
 - [Hilbert–Samuel function of a module over a Noetherian local ring](hilbert-samuel-function.md)
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Local ring](../../local-rings-and-residue-fields/local-ring.md)
 
 ## Proof depends on
 
 - [Hilbert polynomial of a finitely generated graded module](hilbert-polynomial-graded-module.md)
+- [Comparing Hilbert–Samuel functions for two ideals of definition](compare-ideals-of-definition.md)
+- [Recognizing a numerical polynomial by its first differences](numerical-polynomial-first-difference.md)
 
 ## Sources
 

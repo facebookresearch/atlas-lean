@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/lie-and-topological-representations/twisted-convolution-and-regular-representations/continuous-kernel.md"}], "id": "af_d1de2276f78c2831021e0df5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HaarTwistedCore.continuous_kernel"}}]}

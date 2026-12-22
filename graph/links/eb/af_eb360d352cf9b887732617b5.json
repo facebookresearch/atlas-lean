@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/backwards-analysis-entropy/backwards-efficient-iff.md"}], "id": "af_eb360d352cf9b887732617b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BackwardsAnalysis.backwardsEfficient_iff"}}]}

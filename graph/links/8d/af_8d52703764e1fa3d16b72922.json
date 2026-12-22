@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/system-f-embedding-agreement-with-the-single-ter/erase-model-embed.md"}], "id": "af_8d52703764e1fa3d16b72922", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Tm.eraseModel_embed"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/inventory-transport-and-spatial-models/bellman-costs-for-inventory-models/adjusted-action-cost-of-lt.md"}], "id": "af_72ff63a53fcc309eb622fb4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.OperationsResearch.Inventory.adjustedActionCost_of_lt"}}]}

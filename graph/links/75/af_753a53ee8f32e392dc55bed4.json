@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/hopf-ker/quotient-factor-bialg-hom.md"}], "id": "af_753a53ee8f32e392dc55bed4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HopfAlgebra.quotientFactorBialgHom"}}]}

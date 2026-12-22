@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/independent-branch-choices-at-finite-binary-addr/law.md"}], "id": "af_748c8fc944aa5b36a5f4f141", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.BinaryTreeAddressLaw.law"}}]}

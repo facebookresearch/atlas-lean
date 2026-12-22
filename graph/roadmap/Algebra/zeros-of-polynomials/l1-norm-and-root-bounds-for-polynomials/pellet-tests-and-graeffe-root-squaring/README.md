@@ -1,0 +1,32 @@
+# Counting complex polynomial roots with Pellet’s test and Graeffe iteration
+
+Let $F\in\mathbb C[X]$ have degree $n\ge2$ and leading coefficient $a_n$ with $1/4<|a_n|\le1$. How many of its roots lie in a given open disk? Translate the center to zero and scale the radius to one. If one coefficient dominates all the others combined, its index gives the count, including multiplicities. Graeffe iteration can separate the roots inside the unit circle from those outside it before the comparison is made.
+
+## The disk and the coefficient comparison
+
+- [Two concentric disks isolating a root cluster](isolating-disks.md)
+- [The strict coefficient test on a disk](coefficient-test.md)
+- [Moving the coefficient test to the unit disk](unit-disk-test.md)
+- [A successful Pellet test counts roots with multiplicity](pellet-count.md)
+- [A separated root cluster passes the unaccelerated test](unaccelerated-separation.md)
+
+## Squaring the roots
+
+- [The Graeffe transform from even and odd coefficients](graeffe-transform.md)
+- [The roots and leading coefficient after Graeffe iteration](roots-after-squaring.md)
+
+## Counting after iteration
+
+- [Pellet’s test after shifting and squaring the roots](graeffe-test.md)
+- [A successful Graeffe test counts roots in the original disk](graeffe-count.md)
+- [Fixed separation factors guarantee success after Graeffe iteration](constant-separation.md)
+
+## Related results
+
+- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md)
+- [Root bound by the L1 norm](../aeval-lt-l1-norm-of-monic-of-aeval-eq-ze.md)
+
+## Sources
+
+- R. Becker, M. Sagraloff, V. Sharma and C. Yap, [*A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*](https://arxiv.org/pdf/1509.06231v4), arXiv:1509.06231v4 (8 November 2016), equation (1) and the following normalization remark, p. 4; §2 for disk notation; Definitions 1–2, Theorems 1 and 3, Corollary 1, Lemma 1 and Algorithms 1–2, pp. 12–15.
+- R. Becker, M. Sagraloff, V. Sharma and C. Yap, *A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*, Journal of Symbolic Computation 86 (2018), 51–96 (not read; unverified)

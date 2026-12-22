@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/matrix-concentration-inequalities/measure-real-le-lambda-max-le.md"}], "id": "af_b74d5bc236e34f28a25565af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MatrixLaplaceTransform.measureReal_le_lambdaMax_le"}}]}
