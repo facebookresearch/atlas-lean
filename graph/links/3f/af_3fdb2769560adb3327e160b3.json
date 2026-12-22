@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/dimension/mem-support-iff-not-is-zero.md"}], "id": "af_3fdb2769560adb3327e160b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FunctorFamily.mem_support_iff_not_isZero"}}]}

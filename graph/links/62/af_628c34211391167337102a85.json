@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/resolution-size-and-width/resolution-proof-size-and-width/ex-two-var.md"}], "id": "af_628c34211391167337102a85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.exTwoVar"}}]}

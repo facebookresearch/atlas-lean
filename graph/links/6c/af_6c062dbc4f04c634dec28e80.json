@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/span-norm-le-eq-top-mono.md"}], "id": "af_6c062dbc4f04c634dec28e80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZLattice.span_norm_le_eq_top_mono"}}]}

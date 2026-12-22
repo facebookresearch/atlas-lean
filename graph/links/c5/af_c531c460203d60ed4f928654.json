@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/projector.md"}], "id": "af_c531c460203d60ed4f928654", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.SpectralProjectors.projector"}}]}

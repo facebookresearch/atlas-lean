@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/van-emde-boas-tree/max-eq-some-iff-of-valid.md"}], "id": "af_c5bfb44ebf2505b1765a4b14", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.VanEmdeBoas.max?_eq_some_iff_of_valid"}}]}

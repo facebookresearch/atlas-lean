@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/concurrency-logics/mul-frame.md"}], "id": "af_dee896d15f5d73e69ba60e35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ResourceAlgebra.mulFrame"}}]}

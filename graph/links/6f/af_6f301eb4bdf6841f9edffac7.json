@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-09/ventilation-balance/ventilation-concentration-has-deriv-at.md"}], "id": "af_6f301eb4bdf6841f9edffac7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.VentilationBalance.ventilationConcentration_hasDerivAt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/function-space-mcmc/mh-accept-potential.md"}], "id": "af_8b079acc35a380d7317dbd05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BayesianInverse.mhAcceptPotential"}}]}

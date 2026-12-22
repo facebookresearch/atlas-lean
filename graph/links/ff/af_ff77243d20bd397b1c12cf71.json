@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/simulation-verification-and-validation/observed-order-eq-some-iff.md"}], "id": "af_ff77243d20bd397b1c12cf71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.observedOrder_eq_some_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/lift-stack.md"}], "id": "af_6ba5a4709dec7d3c46702672", "object": [{"location": {"declaration": "Cslib.Automata.PDA.liftStack"}}]}

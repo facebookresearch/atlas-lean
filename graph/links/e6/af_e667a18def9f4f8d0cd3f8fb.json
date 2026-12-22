@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/consensus-and-agreement/k-set-agreement.md"}], "id": "af_e667a18def9f4f8d0cd3f8fb", "object": [{"location": {"declaration": "Cslib.Distributed.KSetAgreement.Outcome.IsKSetAgreement"}}]}

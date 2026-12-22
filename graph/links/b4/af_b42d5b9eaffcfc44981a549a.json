@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/typed-trace-support-for-merge-movement/temp-index-in-bounds.md"}], "id": "af_b42d5b9eaffcfc44981a549a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.TempIndexInBounds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/hardening-duffing-oscillator/has-fderiv-at-duffing-energy.md"}], "id": "af_1429ca5cd1338b1c29434d1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.DuffingOscillator.hasFDerivAt_duffingEnergy"}}]}

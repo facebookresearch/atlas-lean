@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/derives-single-cell.md"}], "id": "af_207a3025ebe699527b97b04b", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.derives_single_cell"}}]}

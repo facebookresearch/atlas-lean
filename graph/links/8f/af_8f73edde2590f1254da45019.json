@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/entropy-bound-for-a-source-faithful-powersort-me/root-power.md"}], "id": "af_8f73edde2590f1254da45019", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.MergeTree.rootPower"}}]}

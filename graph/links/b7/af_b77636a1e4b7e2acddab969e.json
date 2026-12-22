@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/primal-dual-gvdistance/failure-bound.md"}], "id": "af_b77636a1e4b7e2acddab969e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PrimalDualGVDistance.failure_bound"}}]}

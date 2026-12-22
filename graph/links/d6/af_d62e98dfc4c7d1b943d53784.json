@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/the-key-renewal-theorem-for-an-exp-1-tilted-law/integral-exp-family.md"}], "id": "af_d62e98dfc4c7d1b943d53784", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Renewal.ExpKeyRenewal.integral_expFamily"}}]}

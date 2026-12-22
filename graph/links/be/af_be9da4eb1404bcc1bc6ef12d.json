@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cohomology/first-coordinate-2.md"}], "id": "af_be9da4eb1404bcc1bc6ef12d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.SurfacePolygon.firstCoordinate"}}]}
