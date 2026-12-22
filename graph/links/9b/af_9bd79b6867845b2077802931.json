@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/special-primes/fermat-numbers/cast-fermat-number-succ.md"}], "id": "af_9bd79b6867845b2077802931", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Nat.cast_fermatNumber_succ"}}]}

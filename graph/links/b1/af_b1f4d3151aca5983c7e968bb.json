@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/finite-transport/tv-dist-nonneg.md"}], "id": "af_b1f4d3151aca5983c7e968bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteTransport.tvDist_nonneg"}}]}

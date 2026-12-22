@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/c0-sum/c0-sum-map-apply.md"}], "id": "af_67f41f781c0e837c30e140da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalCStarAlgCat.c0SumMap_apply"}}]}

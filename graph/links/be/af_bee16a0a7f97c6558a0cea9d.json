@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/normalization-equiv-unique.md"}], "id": "af_bee16a0a7f97c6558a0cea9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarExtension.normalizationEquiv_unique"}}]}

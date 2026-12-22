@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/restricted-boltzmann-machine-conditionals/score.md"}], "id": "af_899a0b000dc49672e1d5b6fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.RBM.score"}}]}

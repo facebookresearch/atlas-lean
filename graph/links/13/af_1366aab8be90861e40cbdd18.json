@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/kramers-wannier/kramers-wannier-duality-for-finite-planar-subgra/kwg-ising-z.md"}], "id": "af_1366aab8be90861e40cbdd18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Ising.kwg_isingZ"}}]}

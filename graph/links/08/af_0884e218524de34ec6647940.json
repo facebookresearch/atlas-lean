@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/dynamic-table/table-insert-slots.md"}], "id": "af_0884e218524de34ec6647940", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DynamicTable.tableInsert_slots"}}]}

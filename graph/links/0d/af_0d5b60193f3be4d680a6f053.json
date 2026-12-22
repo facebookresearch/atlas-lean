@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/reedy-boundaries-of-replacement-frame-endpoints/left-free-map.md"}], "id": "af_0d5b60193f3be4d680a6f053", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FramingEndpoints.leftFree_map_ι"}}]}

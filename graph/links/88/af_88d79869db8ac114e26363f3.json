@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/multivariate-bernstein-conversion/bernstein-coeff-smul.md"}], "id": "af_88d79869db8ac114e26363f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.bernsteinCoeff_smul"}}]}

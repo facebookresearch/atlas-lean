@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/completeness-ancillarity-and-the-lehmann-scheff/is-complete-statistic.md"}], "id": "af_5c0a2f7f72387be5f5c46f12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Sufficiency.IsCompleteStatistic"}}]}

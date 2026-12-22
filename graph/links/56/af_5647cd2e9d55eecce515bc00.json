@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/zuker-s-minimum-free-energy-algorithm/zuker-mfe-le-zero.md"}], "id": "af_5647cd2e9d55eecce515bc00", "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.Zuker.zukerMFE_le_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/post-quantum-signatures/eval-eq-zero-of-mem-oil-subspace.md"}], "id": "af_61df460f63af2bcbd4af4766", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.UOV.eval_eq_zero_of_mem_oilSubspace"}}]}

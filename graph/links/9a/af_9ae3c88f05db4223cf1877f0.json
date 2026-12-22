@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/safety-verification/finite-run.md"}], "id": "af_9ae3c88f05db4223cf1877f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.LoopFreePath.finiteRun"}}]}

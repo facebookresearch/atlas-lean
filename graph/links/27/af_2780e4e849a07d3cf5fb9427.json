@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/additive-and-linear-functors/objects-killed-by-an-integer/nsmul-hom-source.md"}], "id": "af_2780e4e849a07d3cf5fb9427", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Preadditive.IsKilledBy.nsmul_hom_source"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/framing-coefficient-factory/normalize-target-p-heq.md"}], "id": "af_03b0e8493006db85aa0bb248", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MorphismProperty.FactorizationData.normalizeTarget_p_heq"}}]}

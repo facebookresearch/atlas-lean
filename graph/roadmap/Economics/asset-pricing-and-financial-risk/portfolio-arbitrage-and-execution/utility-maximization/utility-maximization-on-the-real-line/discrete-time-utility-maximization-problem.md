@@ -22,7 +22,7 @@ The following conditions are used.
 
 ## Depends on
 
-- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 - [Predictable sequence](../../../../../Probability/martingales/martingales-submartingales-and-supermartingales/predictable-sequence.md)
 - [Filtrations and stopping times](../../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/coherent-and-compact-retracts/cell-tree-weak-saturation/prefix-functor.md"}], "id": "af_b0f33b4fea30c072475b3b4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CellTreeWeakSaturation.prefixFunctor"}}]}

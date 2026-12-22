@@ -11,8 +11,8 @@ is a mean-one martingale: it is adapted and integrable, $\mathbb E Z_t=1$, and $
 ## Depends on
 
 - [Poisson process](../is-poisson-process.md)
-- [Natural filtration of a process](../../../stochastic-calculus/blumenthal-zero-one-law/natural-filtration.md)
-- [Conditional expectation given a σ-field](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Natural filtration of a process](../../../stochastic-calculus/markov-properties-and-paths-of-brownian-motion/blumenthal-zero-one-law/natural-filtration.md)
+- [Conditional expectation given a σ-field](../../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 

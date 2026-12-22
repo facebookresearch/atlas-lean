@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/scalar-gaussian-channel/antipodal-law-mem-input-feasible.md"}], "id": "af_5bb7d5e92186354fcc760ebb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.AWGNCapacityValue.antipodalLaw_mem_inputFeasible"}}]}

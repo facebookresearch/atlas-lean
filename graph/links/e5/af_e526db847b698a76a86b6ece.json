@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/lefschetz-decomposition/has-hard-lefschetz.md"}], "id": "af_e526db847b698a76a86b6ece", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.LefschetzDecomposition.HasHardLefschetz"}}]}

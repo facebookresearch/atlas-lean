@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/monoidal-preadditive/neg-whisker-right.md"}], "id": "af_d29baf104c6b1cd5b9dd4912", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.neg_whiskerRight"}}]}

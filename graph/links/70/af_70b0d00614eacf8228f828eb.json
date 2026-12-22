@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/basic/frobenius-eq-neg-one-iff.md"}], "id": "af_70b0d00614eacf8228f828eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddSubmonoid.IsNumericalSemigroup.frobenius_eq_neg_one_iff"}}]}

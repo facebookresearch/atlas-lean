@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/centered-valuation-sections/expected-vanishing.md"}], "id": "af_0161ab18ee2a996c9c62d0b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CenteredValuationSections.expectedVanishing"}}]}

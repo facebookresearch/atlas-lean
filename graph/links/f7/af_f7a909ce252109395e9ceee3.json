@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homotopy-cofiber/homotopy-cofiber-functor.md"}], "id": "af_f7a909ce252109395e9ceee3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.homotopyCofiberFunctor"}}]}

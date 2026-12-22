@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-01/unit-hydrograph/discrete-convolution-sum-eq.md"}], "id": "af_3f93ceee850f1b3e984e45c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.discreteConvolution_sum_eq"}}]}

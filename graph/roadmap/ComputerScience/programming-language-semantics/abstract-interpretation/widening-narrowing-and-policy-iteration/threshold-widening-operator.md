@@ -31,7 +31,7 @@ When $T = \emptyset$, $\nabla_\emptyset$ coincides with the standard interval wi
 ## Depends on
 
 - [Interval abstract domain and Galois insertion](../numerical-abstract-domains/interval-abstract-domain-and-galois-connection.md)
-- [Widening and narrowing operators on a partial order](../../static-analysis/widening-and-narrowing/operators.md)
+- [Widening operator on a partial order](../../static-analysis/widening-and-narrowing/operators.md)
 
 ## Proof depends on
 
