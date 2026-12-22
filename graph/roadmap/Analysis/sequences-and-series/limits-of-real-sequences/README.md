@@ -9,8 +9,10 @@ The starting index may depend on the requested accuracy, but it must work for th
 ## Statements
 
 - [Convergence to a real limit](limit.md)
+- [Convergence along tails in a pseudometric space](pseudometric-limit.md) — for positive integer indices and real values, the distance to $a$ is $|x_n-a|$.
 - [Real sequences](real-sequence.md)
 - [Bounded real sequences](bounded.md)
+- [Boundedness in a seminormed additive group](uniform-norm-bound.md) — for the range of a real sequence, the norm bound is $|x_n|\le B$ for every $n$.
 - [Tails of a real sequence](tail.md)
 - [Subsequences of a real sequence](subsequence.md)
 - [The Cauchy condition for real sequences](cauchy.md)
