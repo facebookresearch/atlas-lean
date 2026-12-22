@@ -11,6 +11,7 @@ Who matches with whom, how large firms are, and whether the market allocation is
 - [Equilibrium wage stickiness](equilibrium-wage-stickiness/README.md)
 - [Efficient simultaneous search](efficient-simultaneous-search/README.md)
 - [Decentralizing the assignment optimum](decentralizing-the-assignment-optimum/README.md)
+- [Hosios efficiency condition](hosios-efficiency-condition/README.md)
 - [Intra-firm bargaining and Shapley values](intra-firm-bargaining-and-shapley-values/README.md)
 - [Job rationing with rigid wages](job-rationing-with-rigid-wages/README.md)
 - [Matching with noisy signals](matching-with-noisy-signals/README.md)
