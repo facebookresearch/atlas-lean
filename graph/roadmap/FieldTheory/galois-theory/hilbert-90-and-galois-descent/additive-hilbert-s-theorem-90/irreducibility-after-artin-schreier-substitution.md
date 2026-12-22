@@ -8,11 +8,11 @@ Here $nb$ is the sum of $n$ copies of $b$ in $\mathbb F_q$, and the trace takes 
 
 ## Depends on
 
-- [The Galois field with pⁿ elements](../../finite-fields/finite-field-existence.md)
-- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Irreducible elements in a monoid](../../../Algebra/divisibility-and-gcd/irreducible-elements.md)
+- [The Galois field with pⁿ elements](../../../finite-fields/finite-field-existence.md)
+- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Irreducible elements in a monoid](../../../../Algebra/divisibility-and-gcd/irreducible-elements.md)
 - [The Artin–Schreier map](artin-schreier-map.md)
-- [Trace of an element of a commutative algebra](../../../RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/algebra-trace.md)
+- [Trace of an element of a commutative algebra](../../../../RingTheory/algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/algebra-trace.md)
 
 ## Proof depends on
 
