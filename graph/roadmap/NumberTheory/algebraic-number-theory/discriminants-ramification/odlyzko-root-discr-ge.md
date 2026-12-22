@@ -9,4 +9,4 @@ of the Dedekind zeta function of $K$.
 
 ## Sources
 
-- A. M. Odlyzko, *Bounds for discriminants and related estimates for class numbers, regulators and zeros of zeta functions: a survey of recent results*, Sém. Delange-Pisot-Poitou 18(1) (1976–1977), exp. 6, <https://www.numdam.org/item/SDPP_1976-1977__18_1_A6_0/>.
+- [G. Poitou, *Sur les petits discriminants* (§4, formulas (24)–(26) on p. 6-15 and the row for degree 18 in the table on p. 6-17)](<https://www.numdam.org/item/SDPP_1976-1977__18_1_A6_0/>).
