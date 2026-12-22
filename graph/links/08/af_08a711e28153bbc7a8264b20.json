@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/gumbel-limit-of-the-maximal-segment-score/past-measurable-space.md"}], "id": "af_08a711e28153bbc7a8264b20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.LadderDerivation.pastMeasurableSpace"}}]}

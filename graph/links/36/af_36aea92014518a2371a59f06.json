@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/lambert-w-function/lambert-w-lambert-map.md"}], "id": "af_36aea92014518a2371a59f06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lambertW_lambertMap"}}]}

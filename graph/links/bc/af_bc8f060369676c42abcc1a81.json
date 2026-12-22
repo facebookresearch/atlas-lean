@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/differential-maps/shuffle-boundary-term-positive-left-boun.md"}], "id": "af_bc8f060369676c42abcc1a81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.BisimplicialEilenbergZilber.shuffleBoundaryTermPositive_leftBoundary"}}]}

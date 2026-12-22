@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/density-and-counting-of-counter-languages/language.md"}], "id": "af_7f10ec2294670c916aa889c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CountingRegularWanted.Machine.language"}}]}

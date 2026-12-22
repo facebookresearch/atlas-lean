@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/spectral-walk-sampler/walk-fraction.md"}], "id": "af_2f0d328bf30279447b8fb37e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.SpectralWalkSampler.walk_fraction"}}]}

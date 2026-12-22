@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/interval-temporal-logics/satisfies-and.md"}], "id": "af_5a4cbf9757e68bace33cbc24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.SubintervalLogic.Model.satisfies_and"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/dpll-algorithm/a-deterministic-dpll-solver/dpll.md"}], "id": "af_6d60ffcb459f4e24cfab2701", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.DPLL.dpll"}}]}

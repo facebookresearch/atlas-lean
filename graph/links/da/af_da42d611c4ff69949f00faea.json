@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/alignment-score-le-sw-traceback.md"}], "id": "af_da42d611c4ff69949f00faea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.Traceback.alignmentScore_le_swTraceback"}}]}

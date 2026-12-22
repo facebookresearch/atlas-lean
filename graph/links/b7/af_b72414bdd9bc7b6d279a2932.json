@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/poisson-integral-formula-on-a-disc/circle-integrable-poisson-kernel-smul.md"}], "id": "af_b72414bdd9bc7b6d279a2932", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "circleIntegrable_poissonKernel_smul"}}]}

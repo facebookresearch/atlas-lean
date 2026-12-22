@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/computational-indistinguishability-of-ensembles/repeated-attempts-with-independent-success-coins.md"}], "id": "af_ada5f1714ad30df60883ac5b", "object": [{"location": {"declaration": "MathlibExt.Probability.TotalVariationDistance.totalVariationDist_firstSuccessLaw_le"}}]}

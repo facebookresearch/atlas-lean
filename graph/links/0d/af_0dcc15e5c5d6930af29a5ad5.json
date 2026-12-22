@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/signed-riesz-measure-to-jordan-decomposi.md"}], "id": "af_0dcc15e5c5d6930af29a5ad5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.signedRieszMeasure_toJordanDecomposition"}}]}

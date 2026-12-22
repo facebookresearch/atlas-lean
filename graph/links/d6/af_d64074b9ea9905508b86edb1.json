@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/free-spanning-forests/measurable-set-preimage-edge-cylinder.md"}], "id": "af_d64074b9ea9905508b86edb1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.FreeSpanningForest.measurableSet_preimage_edgeCylinder"}}]}

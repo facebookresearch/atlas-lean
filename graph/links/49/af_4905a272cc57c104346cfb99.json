@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lattice-based-folding-schemes/is-ajtai-relaxed-opening.md"}], "id": "af_4905a272cc57c104346cfb99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.LatticeFolding.IsAjtaiRelaxedOpening"}}]}

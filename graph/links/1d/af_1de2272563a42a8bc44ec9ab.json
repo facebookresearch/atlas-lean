@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/eulerian-circuits/edges-to-walk.md"}], "id": "af_1de2272563a42a8bc44ec9ab", "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.IndexedWalk.edges_toWalk"}}]}

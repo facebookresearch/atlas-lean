@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/encode-lin.md"}], "id": "af_e4e0bc9a67821943743b0e55", "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.encodeLin"}}]}

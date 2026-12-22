@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/deck-transformation-groups/is-quotient-covering-map-deck-of-normal.md"}], "id": "af_7c0a3bb507d2c156423006bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCoveringMap.isQuotientCoveringMap_deck_of_normal"}}]}

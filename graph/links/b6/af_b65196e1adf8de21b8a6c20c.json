@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/irwin-series/leading-reciprocal-term-eq-zero-of-lt-di.md"}], "id": "af_b65196e1adf8de21b8a6c20c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.leadingReciprocalTerm_eq_zero_of_lt_digitCount"}}]}

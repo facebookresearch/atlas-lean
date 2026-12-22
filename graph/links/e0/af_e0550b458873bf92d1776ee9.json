@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/enriched-tensor-product/e-hom-tensor-eq.md"}], "id": "af_e0550b458873bf92d1776ee9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.eHom_tensor_eq"}}]}

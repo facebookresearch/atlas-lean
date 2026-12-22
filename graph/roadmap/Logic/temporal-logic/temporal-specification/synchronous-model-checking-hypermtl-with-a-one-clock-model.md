@@ -12,7 +12,7 @@ This is the restriction exhibited in the **proof of TIME Theorem 14**, not its n
 - The model uses a single clock with the guards $x\ge1$, $x\le1$, $x>1$ and $x<1$, each on a transition that resets the clock, and silent self-loops.
 - The specification is an untimed LTL formula over three trace variables with prefix $\exists\forall\forall$.
 
-The source's own summary (Table 1) classifies this model as non-singular and reset-on-testing. The prefix $\exists\forall$ is not covered: the source states that the asynchronous reduction can be made to work in the synchronous semantics "if the model has one clock and an extra trace quantifier is allowed".
+The source's own summary (Table 1) classifies this model as non-singular and reset-on-testing. The prefix $\exists\forall$ is not covered: the source says that the asynchronous reduction carries over to the synchronous semantics provided the model has a single clock and one more trace quantifier may be used.
 
 An [untimed model with a timed specification](synchronous-model-checking-hypermtl-with-an-untimed-model.md) is a different restriction.
 

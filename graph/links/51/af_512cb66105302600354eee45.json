@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/composition-of-induction-functors/composed-hom-equiv-apply.md"}], "id": "af_512cb66105302600354eee45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.composedHomEquiv_apply"}}]}

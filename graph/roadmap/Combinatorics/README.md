@@ -19,7 +19,7 @@ Thue–Morse words, [automatic sequences](combinatorics-on-words/automatic-seque
 Cobham and Christol, and [finite words](combinatorics-on-words/finite-words/README.md), where Witt's formula counts
 Lyndon words of given content. [Permutations](permutations/README.md) are studied through pattern avoidance and
 statistics, and [Boolean functions](boolean-functions/README.md) include the
-[Kahn–Kalai–Linial inequality](boolean-functions/kahn-kalai-linial-inequality/README.md): some variable of a Boolean
+[Kahn–Kalai–Linial inequality](boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/README.md): some variable of a Boolean
 function on $n$ bits has influence at least of order $\operatorname{Var}(f) \log n / n$.
 
 Eight enumerative fields hold over a third of the articles between them:
@@ -52,4 +52,4 @@ sums, [Catalan numbers and lattice paths](catalan-numbers-lattice-paths/README.m
 - [Probabilistic combinatorics](probabilistic-combinatorics/README.md)
 - [Boolean functions](boolean-functions/README.md)
 - [Elementary enumeration](elementary-enumeration/README.md)
-- [Not yet classified](not-yet-classified/README.md)
+- [Unsorted yet](not-yet-classified/README.md)

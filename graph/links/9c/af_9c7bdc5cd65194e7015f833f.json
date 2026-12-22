@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/directed-rural-postman/well-formed.md"}], "id": "af_9c7bdc5cd65194e7015f833f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DirectedRuralPostman.WellFormed"}}]}
