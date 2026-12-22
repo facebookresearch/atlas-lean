@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/proof-certificates/storage-size-extract-le.md"}], "id": "af_45f3a37ba50e45185baf6b15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.ResolutionInterpolation.storageSize_extract_le"}}]}

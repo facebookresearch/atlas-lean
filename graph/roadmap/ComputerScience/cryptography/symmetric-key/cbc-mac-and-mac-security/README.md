@@ -2,7 +2,6 @@
 
 - [CBCMACBlock](cbcmacblock.md)
 - [CBC-MAC and its length-prepended variant](length-prepended-cbc-mac-scheme.md)
-- [CBC-MAC](cbc-mac.md)
 - [Counter Queries](counter-queries.md)
 - [Counter Reduction](counter-reduction.md)
 - [Counter Game](counter-game.md)

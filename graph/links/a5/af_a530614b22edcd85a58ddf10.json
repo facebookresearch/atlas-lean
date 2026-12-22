@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/adversary-output-condition/norm-hadamard-gram-matrix-le.md"}], "id": "af_a530614b22edcd85a58ddf10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AdversaryOutputCondition.norm_hadamard_gramMatrix_le"}}]}

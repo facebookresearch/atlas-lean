@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/zhang-lower-bound/kzh-perc-prob-eq-zero-of-theta-real-zero.md"}], "id": "af_3f205a79321811f1117f4871", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.kzh_percProb_eq_zero_of_thetaReal_zero"}}]}

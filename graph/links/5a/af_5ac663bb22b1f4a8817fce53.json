@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/cascade-step-card-tried.md"}], "id": "af_5ac663bb22b1f4a8817fce53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GraphInfluenceModels.cascadeStep_card_tried"}}]}

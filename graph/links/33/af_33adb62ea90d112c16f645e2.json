@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/dynamic-table/table-insert-many.md"}], "id": "af_33adb62ea90d112c16f645e2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DynamicTable.tableInsertMany"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md"}], "id": "af_ad861b404c4b885c739d8380", "object": [{"location": {"declaration": "Cslib.CodingTheory.Clifford.cliffordGroup"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/complex-oriented-cohomology/universal-formal-group-laws/coeff-series-mixed.md"}], "id": "af_5738d90ec305e1b438c4e87c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LazardRing.coeff_series_mixed"}}]}

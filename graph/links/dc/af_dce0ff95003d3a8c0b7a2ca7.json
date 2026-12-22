@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/synthetic-differential-geometry/kock-lawvere-axiom/synthetic-differentiation/transpose-translate.md"}], "id": "af_dce0ff95003d3a8c0b7a2ca7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.KockLawvere.transposeTranslate"}}]}

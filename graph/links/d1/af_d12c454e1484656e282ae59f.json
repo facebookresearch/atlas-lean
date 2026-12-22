@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/rural-postman-problem/rural-postman-instance.md"}], "id": "af_d12c454e1484656e282ae59f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.RuralPostman.RuralPostmanInstance"}}]}

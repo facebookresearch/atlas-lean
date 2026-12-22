@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/three-state-tree-broadcast/observation-law-succ.md"}], "id": "af_bc68ad0df74b2173b0f25d46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.ThreeStateBroadcast.observationLaw_succ"}}]}

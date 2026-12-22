@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/idempotent-range/mul-self-add-one-sub-mul-one-sub.md"}], "id": "af_46d842c57b16b434521faaf4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.IsIdempotentElem.mul_self_add_one_sub_mul_one_sub"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-multi-tape-turing-machines/is-relabelling-of-tm.md"}], "id": "af_96cdcf2587c0d6320d6d1f3e", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.Code.isRelabelling_ofTM"}}]}

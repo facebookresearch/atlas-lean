@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/factorization-domains/dedekind-hasse-criterion.md"}], "id": "af_99a542c779386f1a424b3fb5", "object": [{"location": {"declaration": "MathlibExt.RingTheory.isPrincipalIdealRing_iff_exists_dedekindHasseNorm"}}]}

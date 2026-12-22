@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/vickrey-price-eq-order-statistic.md"}], "id": "af_ed68dd5cb1d20f49a2abaa52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.vickreyPrice_eq_orderStatistic"}}]}

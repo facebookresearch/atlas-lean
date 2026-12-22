@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/reindex/extend-apply-of-not-mem-column-range.md"}], "id": "af_f8852e817b3b6762d22aca11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.LocallyFinite.extend_apply_of_notMem_column_range"}}]}

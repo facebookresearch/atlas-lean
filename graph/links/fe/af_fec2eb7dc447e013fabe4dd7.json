@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/grothendieck-group/relation-generators.md"}], "id": "af_fec2eb7dc447e013fabe4dd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.TriangulatedGrothendieck.relationGenerators"}}]}

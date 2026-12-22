@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/kraus-equivalence/exists-unitary-group-of-kraus-eq.md"}], "id": "af_a221bbb68c5ae2e2e65cbec3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.exists_unitaryGroup_of_kraus_eq"}}]}

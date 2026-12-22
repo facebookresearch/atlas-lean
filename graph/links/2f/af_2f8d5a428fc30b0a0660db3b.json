@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/valuation-subrings-of-field-extensions/extension-index/to-has-extension.md"}], "id": "af_2f8d5a428fc30b0a0660db3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Valuation.HasExtensionWithIndex.toHasExtension"}}]}

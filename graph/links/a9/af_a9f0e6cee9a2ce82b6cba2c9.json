@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/base-change/base-change-hom.md"}], "id": "af_a9f0e6cee9a2ce82b6cba2c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionAlgebra.baseChangeHom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/balanced-prop-insert-key-with-cost.md"}], "id": "af_ee209b4540e01391ed6b2fa6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.balancedProp_insertKeyWithCost"}}]}

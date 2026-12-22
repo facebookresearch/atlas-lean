@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-mapping-spaces/mapping-to-point.md"}], "id": "af_6c6ab6ecc66af0ada053cdd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityMappingSpaces.mappingToPoint"}}]}

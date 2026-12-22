@@ -16,4 +16,4 @@
 ## Related topics
 
 - [Matrix concentration inequalities](../../../../Probability/concentration-inequalities/matrix-concentration-inequalities/README.md)
-- [Lieb's concavity theorem](../../../../LinearAlgebra/positive-definite-matrices/lieb-s-concavity-theorem/README.md)
+- [Lieb's concavity theorem](../../../../LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/lieb-s-concavity-theorem/README.md)

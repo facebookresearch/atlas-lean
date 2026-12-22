@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-cone/cone-map-cone-point-apply.md"}], "id": "af_69bfcc650e4e36a5f4afb4b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.coneMap_conePoint_apply"}}]}

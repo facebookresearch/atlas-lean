@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/finite-variable-state-iff-finite-state.md"}], "id": "af_afaec5a107322859a2a8931b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Spatiotemporal.Model.finiteVariableState_iff_finiteState"}}]}

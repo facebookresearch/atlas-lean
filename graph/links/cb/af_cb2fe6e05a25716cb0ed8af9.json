@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/alarm-run-length/bernoulli-alarm-all-defects.md"}], "id": "af_cb2fe6e05a25716cb0ed8af9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.bernoulliAlarm_all_defects"}}]}

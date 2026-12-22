@@ -1,25 +1,17 @@
 # Barnyard estimator of the multiplet rate
 
-**Poisson loading.** Suppose the number $N$ of cells captured in a droplet partition is Poisson with mean $\lambda > 0$, independently across partitions. Among partitions containing at least one cell, the multiplet fraction is
+In a two-species mixing experiment, let $p$ be the probability that a cell is of species A rather than species B, and let $x$ be the observed fraction of cell barcodes containing cells of both species. A cell barcode corresponds to a nonempty partition, and the multiplet rate is the fraction of such partitions that contain at least two cells. The **barnyard estimate** of that rate is
 
-$$m(\lambda) = \Pr(N \ge 2 \mid N \ge 1) = 1 - \frac{\lambda}{e^{\lambda} - 1}.$$
+$$\widehat m(p,x) = \frac{x}{2p(1-p)}.$$
 
-It is strictly increasing in $\lambda$, with $m(\lambda) = \lambda/2 - \lambda^2/12 + O(\lambda^3)$ as $\lambda \to 0$, so lowering the loading concentration trades throughput for purity.
-
-**Barnyard estimator.** In a two-species mixing experiment, each cell is independently of species A with probability $p \in (0, 1)$ and of species B otherwise. A partition with $j \ge 2$ cells is called mixed when it contains both species, which happens with probability
-
-$$h_j(p) = 1 - p^j - (1-p)^j,$$
-
-and $h_2(p) = 2p(1-p) \le h_j(p)$ for every $j \ge 2$. Let $x$ be the observed fraction of cell barcodes that are mixed. Then
-
-$$\mathbb{E}[x] = \sum_{j \ge 2} \Pr(N = j \mid N \ge 1)\, h_j(p) \;\ge\; 2p(1-p)\, m,$$
-
-with equality exactly when no partition holds three or more cells. Hence $\hat m = x / (2p(1-p))$ is unbiased for the multiplet rate when multiplets are doublets and biased upward otherwise. For an equal mixture, $p = 1/2$, the estimator is $\hat m = 2x$: the multiplet rate is twice the rate of mixed-species barcodes.
+The formula is defined for all real $p$ and $x$, using $u/0=0$, so the estimate is $0$ at $p=0$ and $p=1$.
 
 ## Remarks
 
-$\Pr(N \ge 1) = 1 - e^{-\lambda}$ and $\Pr(N = 1) = \lambda e^{-\lambda}$ give $m(\lambda)$ directly. The function $\lambda/(e^\lambda - 1)$ is strictly decreasing on $(0, \infty)$ with Taylor series $1 - \lambda/2 + \lambda^2/12 - \cdots$, which gives the monotonicity and the small-$\lambda$ expansion. A doublet is homotypic with probability $p^2 + (1-p)^2$, so only the fraction $2p(1-p)$ of doublets is visible as mixed; since $p^j$ and $(1-p)^j$ decrease in $j$, larger multiplets are at least as visible, which is why the estimator can only overcount. In the 10x Genomics GemCode system, gel beads fill about 80% of partitions and Poisson loading of cells then gives a cell capture rate of about 50%; the multiplet rate in human–mouse mixtures was defined as twice the rate of barcodes with significant UMI counts from both species.
+Let $N$ have any law on the nonnegative integers with $\Pr(N\ge 1)>0$. For a fixed number $K\ge1$ of cell barcodes, assume that each barcode's cell count has the law of $N$ conditional on $N\ge1$. Conditional on each count, the cells in that barcode are of species A independently with probability $0<p<1$. Independence between barcodes is not required. The [expected mixed-barcode fraction](integral-mixed-fraction.md) is at least $2p(1-p)m$ for $m=\Pr(N\ge2\mid N\ge1)$. The [bound and its equality case](le-integral-mixed-fraction.md) give equality exactly when $\Pr(N\ge3)=0$. Thus the estimator is [unbiased in that case and otherwise biased upward](integral-barnyard-estimator.md). For [Poisson loading](../../../../../../Probability/distributions/discrete/poisson-laws-and-binomial-thinning/zero-truncated-poisson-distribution/poisson-measure-cond-real-ici-two.md) with mean $\lambda>0$, the bound is [strict and the estimator is biased upward](lt-integral-barnyard-estimator-of-poisso.md). The Poisson multiplet rate $m(\lambda)$ is [increasing in the mean](../../../../../../Probability/distributions/discrete/poisson-laws-and-binomial-thinning/zero-truncated-poisson-distribution/strict-mono-on-poisson-measure-cond-real.md) and has a [small-mean expansion](../../../../../../Probability/distributions/discrete/poisson-laws-and-binomial-thinning/zero-truncated-poisson-distribution/poisson-measure-cond-real-ici-two-sub-is.md).
+
+The source's claims beyond the statement above. Zheng et al. report that the observed multiplet rates were consistent with Poisson loading (Results, “Technical demonstration with cell lines and synthetic RNAs”). In the human–mouse mixtures, they estimated the multiplet rate by doubling the fraction of barcodes with substantial UMI counts for both species (Methods, “Alignment, barcode assignment and UMI counting”). This is the [estimate for $p=1/2$](barnyard-estimator-one-half.md), not an identity for the true rate.
 
 ## Sources
 
-- G. X. Y. Zheng et al., "Massively parallel digital transcriptional profiling of single cells", Nature Communications 8 (2017), 14049, Discussion and Methods (section "Alignment, barcode assignment and UMI counting"), <https://doi.org/10.1038/ncomms14049>, PMCID: PMC5241818.
+- G. X. Y. Zheng et al., “Massively parallel digital transcriptional profiling of single cells”, *Nature Communications* 8 (2017), 14049, Results (“Technical demonstration with cell lines and synthetic RNAs”) and Methods (“Alignment, barcode assignment and UMI counting”), <https://doi.org/10.1038/ncomms14049>.
