@@ -23,6 +23,7 @@ The proof gives more: for a fixed $d$ and fixed elements $g_1, \dots, g_\lambda 
 - [Encoding integer multiplication by Heisenberg powers](heisenberg-integer-multiplication.md)
 - [Solutions of exponential expressions in a direct product](exponential-solutions-in-direct-products.md)
 - [Reduction from integer exponential equations to cyclic-product membership](exponential-to-cyclic-product-membership.md)
+- [Commuting generators give an abelian subgroup](../../../group-basics/commuting-generators-give-an-abelian-subgroup.md), for the subgroup generated at each of the four positions in Theorem 6.6.
 
 ## Expansion
 
