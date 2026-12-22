@@ -65,12 +65,26 @@ Rham homology for abelian schemes, and the bijection and lifting criterion of (4
 
 ## Proof depends on
 
+- [The Hodge sequence in a Dieudonné crystal value](dieudonne-crystal-hodge-sequence.md),
+  for (1)–(2) at constant positive height
+- [Lifting the Hodge quotient of a formal p-divisible group](formal-hodge-quotient-lifts.md),
+  for the object classification in (4) in the formal case with a bound on products of divided powers
+- [Rigidity of homomorphisms from a formal p-divisible group](formal-p-divisible-rigidity.md),
+  for uniqueness in (4) in the formal case with strictly pro-representable target
 - [De Rham cohomology of abelian schemes](de-rham-cohomology-of-abelian-schemes.md), for the
   classical Hodge sequence of de Rham homology, through universal vector extensions (its items 1–2),
   with which (3) compares the crystal
 
 ## Sources
 
+- C.-L. Chai and F. Oort, [*Moduli of abelian varieties and p-divisible groups: Density of Hecke
+  orbits, and a conjecture by Grothendieck*](https://arxiv.org/pdf/math/0701479v1), Göttingen
+  lecture notes, arXiv:math/0701479v1 (2007), (1.18), p. 7, (2.2), p. 13, and Theorem
+  (2.4)(i)–(ii), p. 14 (height, divided-power extensions and Hodge sequence).
+- T. Zink, [*Lectures on p-Divisible Group*](https://www.math.uni-bielefeld.de/~zink/pDivGr1.pdf),
+  Bielefeld lecture notes, PDF of 22 September 2011, Definition 1.41, p. 19 (product bound),
+  Lemma 1.55, p. 25 (rigidity), Definitions 2.45–2.46, p. 51 (crystals), and Definition 2.52
+  and Theorems 2.53–2.54, pp. 54–55 (Hodge quotients and the formal case).
 - C.-L. Chai and F. Oort, "Moduli of abelian varieties and p-divisible groups: density of Hecke
   orbits, and a conjecture of Grothendieck", lecture notes, arXiv:math/0701479 (version 1): (2.2)
   (divided powers and nilpotent divided power extensions; the formulas there for $\gamma_i(ax)$ and
