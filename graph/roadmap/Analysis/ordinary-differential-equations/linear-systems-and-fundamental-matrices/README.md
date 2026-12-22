@@ -10,6 +10,11 @@
 - [Carathéodory solutions of linear systems with locally integrable inputs](caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md)
 - [Index-one linear differential-algebraic systems](index-one-linear-differential-algebraic-systems/README.md)
 
+## Homogeneous second-order equations
+
+- [Superposition for a homogeneous second-order equation](superposition-for-a-homogeneous-second-order-equation.md)
+- [Two independent solutions span a homogeneous second-order equation](two-independent-solutions-span-a-homogeneous-second-order-equation.md)
+
 ## Scalar linear relaxation
 
 - [Variation-of-constants solution of a linear relaxation equation](relaxation.md)
