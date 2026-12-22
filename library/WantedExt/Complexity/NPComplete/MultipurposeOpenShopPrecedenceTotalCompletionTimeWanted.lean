@@ -70,11 +70,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **`OMPM|prec; p_ij = 1|ΣC_i` belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted multipurposeOpenShopPrecedenceTotalCompletionTime_mem_NP :
-    multipurposeOpenShopPrecedenceTotalCompletionTimeDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to `OMPM|prec; p_ij = 1|ΣC_i`.** The reduction is polynomial-time and preserves
 the decision on every bit string.
 
