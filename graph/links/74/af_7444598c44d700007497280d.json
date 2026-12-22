@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-opposite/is-split-op-iff.md"}], "id": "af_7444598c44d700007497280d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.isSplit_op_iff"}}]}

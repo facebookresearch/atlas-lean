@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/sort-slice/admissible.md"}], "id": "af_08b1ad4d4241a872948e0dd8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.SortSlice.MemcpySource.Admissible"}}]}

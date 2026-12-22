@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/calkin/eq-compact-endomorphism-closed-star-idea.md"}], "id": "af_13f49166ce4012aa0ca13a73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CalkinAlgebra.eq_compactEndomorphismClosedStarIdeal_quotient"}}]}

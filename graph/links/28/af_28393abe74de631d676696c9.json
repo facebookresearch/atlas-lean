@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plastic-work/load-factor-eq-of-complementary.md"}], "id": "af_28393abe74de631d676696c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PlasticWork.loadFactor_eq_of_complementary"}}]}

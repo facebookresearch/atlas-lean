@@ -22,12 +22,12 @@ the choice $\lambda^* = \gamma / \alpha^2$ minimizes $R_\lambda$, and $R_{\lambd
 
 - [Proportional-asymptotic double descent for isotropic ridgeless regression](../double-descent-and-overparameterized-regression/asymptotic-double-descent-isotropic-linear.md)
 - [Optimal ridge regularization eliminates the isotropic double-descent peak](../double-descent-and-overparameterized-regression/optimal-ridge-beats-ridgeless-isotropically.md)
-- [Stieltjes transform of a probability measure](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md)
+- [Stieltjes transform of a probability measure](../../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md)
 
 ## Proof depends on
 
-- [Marchenko–Pastur theorem for sample covariance matrices](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/marchenko-pastur-law-for-sample-covariance.md)
-- [Stieltjes transforms and weak convergence](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-weak-convergence-criterion.md)
+- [Marchenko–Pastur theorem for sample covariance matrices](../../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/marchenko-pastur-law-for-sample-covariance.md)
+- [Stieltjes transforms and weak convergence](../../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-weak-convergence-criterion.md)
 - [Finite-sample bias–variance decomposition of ridgeless regression](../double-descent-and-overparameterized-regression/finite-sample-bias-variance-of-ridgeless-regression.md)
 
 ## Expansion

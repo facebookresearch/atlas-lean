@@ -5,7 +5,7 @@ A finitely generated virtually nilpotent group has decidable domino problem if a
 1. For every finitely generated virtually nilpotent group $G$, the domino problem of $G$ is decidable if and only if $G$ is virtually free (Theorem 1.1 of the source).
 2. For every finitely generated group $G$ whose center has a non-trivial, finitely generated, torsion-free subgroup, the domino problem of $G$ is decidable if and only if $G$ is virtually free (Theorem 1.2).
 
-Clause 2 applies, for instance, to $\mathbb{Z} \times H$ for every finitely generated $H$. The source conjectures that a finitely generated group has decidable domino problem exactly when it is virtually free. By [Gromov's polynomial growth theorem](../growth-of-groups/virtually-nilpotent-of-has-polynomial-gr.md) and [its converse](../growth-of-groups/has-polynomial-growth-of-virtually-nilpo.md), the finitely generated virtually nilpotent groups are exactly the finitely generated groups of polynomial growth, which is the form of the source's title.
+Clause 2 applies, for instance, to $\mathbb{Z} \times H$ for every finitely generated $H$. The source conjectures that a finitely generated group has decidable domino problem exactly when it is virtually free. By [Gromov's polynomial growth theorem](../growth-types-and-exponential-growth/polynomial-and-intermediate-growth/virtually-nilpotent-of-has-polynomial-gr.md) and [its converse](../growth-types-and-exponential-growth/polynomial-and-intermediate-growth/has-polynomial-growth-of-virtually-nilpo.md), the finitely generated virtually nilpotent groups are exactly the finitely generated groups of polynomial growth, which is the form of the source's title.
 
 ## Depends on
 

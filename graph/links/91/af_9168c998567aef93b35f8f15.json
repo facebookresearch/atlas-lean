@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/two-sequence-karlin-altschul-statistics/drop-diag-from.md"}], "id": "af_9168c998567aef93b35f8f15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.TwoSequence.drop_diagFrom"}}]}

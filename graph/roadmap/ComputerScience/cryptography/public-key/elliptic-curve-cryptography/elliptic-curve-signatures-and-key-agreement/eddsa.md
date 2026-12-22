@@ -23,13 +23,13 @@ Rejecting $S\ge L$ prevents producing a second valid signature by adding a multi
 ## Depends on
 
 - [Signature scheme](../../../security-games/generic-security-games/sig-scheme.md)
-- [Twisted Edwards curve](../../../../../AlgebraicGeometry/elliptic-curves/edwards-curves-and-complete-addition-laws/twisted-edwards-curve.md)
-- [Twisted Edwards addition law](../../../../../AlgebraicGeometry/elliptic-curves/edwards-curves-and-complete-addition-laws/twisted-edwards-addition-law.md)
+- [Twisted Edwards curve](../../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/edwards-curves-and-complete-addition-laws/twisted-edwards-curve.md)
+- [Twisted Edwards addition law](../../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/edwards-curves-and-complete-addition-laws/twisted-edwards-addition-law.md)
 
 ## Proof depends on
 
-- [The twisted Edwards addition law is complete when $a$ is a square and $d$ is not](../../../../../AlgebraicGeometry/elliptic-curves/edwards-curves-and-complete-addition-laws/twisted-edwards-addition-law-is-complete.md)
-- [The Edwards addition law is the group law of an elliptic curve](../../../../../AlgebraicGeometry/elliptic-curves/edwards-curves-and-complete-addition-laws/edwards-addition-agrees-with-the-weierstrass-group-law.md)
+- [The twisted Edwards addition law is complete when $a$ is a square and $d$ is not](../../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/edwards-curves-and-complete-addition-laws/twisted-edwards-addition-law-is-complete.md)
+- [The Edwards addition law is the group law of an elliptic curve](../../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/edwards-curves-and-complete-addition-laws/edwards-addition-agrees-with-the-weierstrass-group-law.md)
 
 ## Expansion
 

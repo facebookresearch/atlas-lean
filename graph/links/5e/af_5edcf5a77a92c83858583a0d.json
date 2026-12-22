@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/is-admissible-epi-g.md"}], "id": "af_5edcf5a77a92c83858583a0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ExactCategory.isAdmissibleEpi_g"}}]}

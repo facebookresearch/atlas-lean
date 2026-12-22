@@ -12,10 +12,6 @@ For these fixed contours there are a neighbourhood $U$ of $\rho$ in the unit dir
 
 
 
-## Expansion
-
-Justify the off-patch annular deformation with a uniform exterior radius as in the proof of Lemma 10.57 (pp. 345–346).
-
 ## Depends on
 
 - [Inverse roots in a common projection](inverse-roots-in-a-common-projection.md)
@@ -25,7 +21,9 @@ Justify the off-patch annular deformation with a uniform exterior radius as in t
 ## Proof depends on
 
 - [Laurent coefficients from a log-modulus fibre](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-coefficients-on-a-fibre.md)
-- [Residue theorem for a curve winding once around its inside](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu.md)
+- [Residue theorem for a curve winding once around its inside](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu.md)
+- [Exterior circle estimate for a torus integral](exterior-circle-estimate-for-a-torus-integral.md)
+- [Contour shift on the off-patch set](contour-shift-on-the-off-patch-set.md)
 
 ## Sources
 

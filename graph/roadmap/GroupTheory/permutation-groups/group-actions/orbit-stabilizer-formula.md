@@ -9,5 +9,5 @@ For the bijection, including for infinite orbits, see [An orbit is in bijection 
 ## Sources
 
 - J. S. Milne, *Group Theory*, version 4.01 (2025), https://www.jmilne.org/math/CourseNotes/GT.pdf, Chapter 4, Corollary 4.8, equation (19), p. 61.
-- K. Conrad, *Group actions*, expository notes, https://kconrad.math.uconn.edu/blurbs/grouptheory/gpaction.pdf (PDF dated 8 December 2025), Theorem 3.16(c), equation (3.1), p. 12, which names it the orbit-stabilizer formula.
+- K. Conrad, *Group actions*, expository notes, https://kconrad.math.uconn.edu/blurbs/grouptheory/gpaction.pdf, Theorem 3.16(c), equation (3.1), p. 12, which names it the orbit-stabilizer formula.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [`MulAction.index_stabilizer`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Index.lean#L949 "MulAction.index_stabilizer"), in `Mathlib.GroupTheory.Index`.

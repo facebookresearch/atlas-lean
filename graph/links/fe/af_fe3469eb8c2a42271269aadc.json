@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/frobenius-monads/algebra-projector-idempotent.md"}], "id": "af_fe3469eb8c2a42271269aadc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.Separable.algebraProjector_idempotent"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/multivariate-bernstein-conversion/eval-eq-sum-bernstein.md"}], "id": "af_cd262c621825adb0df2e401a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.eval_eq_sum_bernstein"}}]}

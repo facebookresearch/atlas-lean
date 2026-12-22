@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/outermost-contour/out-c-cluster-box-ge-left-exit-index.md"}], "id": "af_a191c9661fe8684d8269f96e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.outC_clusterBox_ge_leftExitIndex"}}]}

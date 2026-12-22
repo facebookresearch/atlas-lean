@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-spectra-infinity-source/stable-generator.md"}], "id": "af_b6bf76940bdda8ec83351e63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableSpectraInfinitySource.StableGenerator"}}]}

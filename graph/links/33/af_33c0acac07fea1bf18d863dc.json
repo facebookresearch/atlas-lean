@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/accelerated-gradient-methods/time-dilation.md"}], "id": "af_33c0acac07fea1bf18d863dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.AcceleratedGradientFlow.timeDilation"}}]}

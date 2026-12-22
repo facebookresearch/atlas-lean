@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/poisson-reporting-of-epidemic-incidence/intensity-at.md"}], "id": "af_c90ff91a84ab219923924c8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.IncidenceObservation.Law.intensityAt"}}]}

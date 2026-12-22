@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/cellular-automata/exists-right-translation-subshift.md"}], "id": "af_20835f7f30f3b6c5d752f19a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.SymbolicDynamics.exists_rightTranslation_subshift"}}]}

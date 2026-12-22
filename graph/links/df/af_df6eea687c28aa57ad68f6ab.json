@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/g-del-s-completeness-theorem/mem-of-provable.md"}], "id": "af_df6eea687c28aa57ad68f6ab", "object": [{"location": {"declaration": "Cslib.Logic.FOL.MaximalConsistent.mem_of_provable"}}]}

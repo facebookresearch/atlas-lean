@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/the-run-semantics-of-ltl-agrees-with-the-word-se/satisfies-iff-word-satisfies.md"}], "id": "af_64d2928ecbf8ebab7ac29528", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.satisfies_iff_word_satisfies"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/family-based-and-pedigree-methods/relationship-inference-from-ibd-sharing/mismatch-fraction.md"}], "id": "af_a4c16c6e69f94cc7d6c3bdd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PhaseFreeIBDWanted.mismatchFraction"}}]}

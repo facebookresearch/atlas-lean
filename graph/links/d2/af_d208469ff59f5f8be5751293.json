@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/sum-mul-log-div-boltzmann-prob-eq-zero-i.md"}], "id": "af_d208469ff59f5f8be5751293", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.FiniteEnsembles.sum_mul_log_div_boltzmannProb_eq_zero_iff"}}]}

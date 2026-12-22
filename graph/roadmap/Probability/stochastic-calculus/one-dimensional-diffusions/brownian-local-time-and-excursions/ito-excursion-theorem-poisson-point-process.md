@@ -11,7 +11,7 @@ Let $(B_t)_{t \ge 0}$ be a standard real Brownian motion with $B_0 = 0$ and excu
 
 ## Proof depends on
 
-- [Strong Markov property of Brownian motion](../../strong-markov-property-and-reflection-principle/strong-markov.md)
+- [Strong Markov property of Brownian motion](../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/strong-markov.md)
 - [Inverse Brownian local time as a $1/2$-stable subordinator](inverse-local-time-as-half-stable-subordinator.md)
 - [Brownian excursion space and excursion point process](ito-excursion-point-process.md)
 - [Poisson random measure with σ-finite intensity](../../../infinite-divisibility-regular-variation/levy-processes-and-functional-limits/poisson-random-measure-with-sigma-finite-intensity.md)
