@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/constraint-satisfaction-consistency-and-width/order-parent.md"}], "id": "af_9fdc142c64c0dec71c462466", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ArcConsistency.BinaryCSP.orderParent"}}]}

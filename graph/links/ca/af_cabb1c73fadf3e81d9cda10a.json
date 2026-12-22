@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cooper-s-reduction-sat-to-positive-probability-i/out-prob-cooper-net-nil.md"}], "id": "af_cabb1c73fadf3e81d9cda10a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Cooper.outProb_cooperNet_nil"}}]}

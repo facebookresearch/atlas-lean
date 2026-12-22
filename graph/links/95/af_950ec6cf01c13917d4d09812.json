@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/splay-tree/delete-eq-of-eq-node.md"}], "id": "af_950ec6cf01c13917d4d09812", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SplayTree.delete_eq_of_eq_node"}}]}

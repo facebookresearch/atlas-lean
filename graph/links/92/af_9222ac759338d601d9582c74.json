@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/elliptic-billiards-and-poncelet-orbits/perimeter.md"}], "id": "af_9222ac759338d601d9582c74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.EllipticBilliardPonceletShared.PonceletOrbit.perimeter"}}]}

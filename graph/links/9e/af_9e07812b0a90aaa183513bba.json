@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/mechanical-integrators-symplectic-versus-explici/oscillator-energy.md"}], "id": "af_9e07812b0a90aaa183513bba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MechanicalIntegrators.oscillatorEnergy"}}]}

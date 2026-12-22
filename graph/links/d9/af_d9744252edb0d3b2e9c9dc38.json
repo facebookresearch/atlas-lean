@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/dynamic-matching-markets/dynamically-stable-matching/payoff-u.md"}], "id": "af_d9744252edb0d3b2e9c9dc38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DynamicStabilityWanted.payoffU"}}]}

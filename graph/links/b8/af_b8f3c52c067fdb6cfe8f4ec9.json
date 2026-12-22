@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/universal-inference/e-values-and-e-processes/e-bonferroni-rejections.md"}], "id": "af_b8f3c52c067fdb6cfe8f4ec9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.eBonferroniRejections"}}]}

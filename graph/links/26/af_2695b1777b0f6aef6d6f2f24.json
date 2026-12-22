@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/get-elem-encode-cells-aux.md"}], "id": "af_2695b1777b0f6aef6d6f2f24", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.getElem_encodeCellsAux"}}]}

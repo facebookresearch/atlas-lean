@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/monte-carlo-permutation-pvalue.md"}], "id": "af_2eabbcd709f4423c74dc4f96", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.monteCarloPermutationPValue"}}]}

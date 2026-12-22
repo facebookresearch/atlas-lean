@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/verifying-running-time-bounds/not-halts-within-time-zero.md"}], "id": "af_72dd5df0f9f70cc62d8784d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.not_haltsWithinTime_zero"}}]}

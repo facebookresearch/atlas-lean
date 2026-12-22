@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/sampled-energy.md"}], "id": "af_3313b5a040349269f0504484", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quantum.VariationalQuantumEigensolver.sampledEnergy"}}]}

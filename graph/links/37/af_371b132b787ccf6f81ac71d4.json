@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/centring-and-covariance-before-pca/sample-cov-mul-vec-eq-zero-iff.md"}], "id": "af_371b132b787ccf6f81ac71d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.CovarianceBridge.sampleCov_mulVec_eq_zero_iff"}}]}

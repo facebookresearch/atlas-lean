@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/regret-of-the-uniform-policy-with-two-arms.md"}], "id": "af_e0b838fc466c39d8db822d77", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bandit.Adversarial.regret_uniform_two_arms"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/run-state-fresh-state-bits.md"}], "id": "af_e209947104ea4f0d0164a1e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Coding.FrameLengthDiscipline.runState_freshState_bits"}}]}

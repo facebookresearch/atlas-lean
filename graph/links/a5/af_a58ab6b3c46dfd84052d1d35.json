@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/hilbert-s-inequality/schur-test-finite.md"}], "id": "af_a58ab6b3c46dfd84052d1d35", "object": [{"location": {"declaration": "MathlibExt.Analysis.Series.HilbertInequality.schurTest_finite"}}]}

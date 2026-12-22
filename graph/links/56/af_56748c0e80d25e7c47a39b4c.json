@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/hierarchy-strict.md"}], "id": "af_56748c0e80d25e7c47a39b4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.HierarchyStrictnessWanted.hierarchy_strict"}}]}

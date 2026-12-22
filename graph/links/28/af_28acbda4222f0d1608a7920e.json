@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/coordinate-norms-and-isometries/l1-normed-add-comm-group-metric-eq.md"}], "id": "af_28acbda4222f0d1608a7920e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finsupp.l1NormedAddCommGroup_metric_eq"}}]}

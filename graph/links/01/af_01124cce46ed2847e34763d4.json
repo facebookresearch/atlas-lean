@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/two-state-intron-gain-and-loss-model/pattern-likelihood.md"}], "id": "af_01124cce46ed2847e34763d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.IntronGainLoss.patternLikelihood"}}]}

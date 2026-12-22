@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/vector-identities-and-inequalities/mul-norm-add-sq-add-mul-norm-sq-ge.md"}], "id": "af_f7a0fd6d62a5d7d798de5df7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductSpace.mul_norm_add_sq_add_mul_norm_sq_ge"}}]}

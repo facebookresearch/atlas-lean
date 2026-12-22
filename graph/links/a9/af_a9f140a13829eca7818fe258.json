@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/sq-eq-mul-iff-of-eq-max-sqrt.md"}], "id": "af_a9f140a13829eca7818fe258", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SpecialFunctions.OneStepPayoffMax.sq_eq_mul_iff_of_eq_max_sqrt"}}]}

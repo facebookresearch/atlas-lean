@@ -18,7 +18,7 @@ $$\bar f = e^{\gamma S(\bar{\mathbf{u}})} = \frac{\sum_i m_i \bar u_i}{\sum_i d_
 
 ## Depends on
 
-- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md)
+- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius.md)
 
 ## Expansion
 

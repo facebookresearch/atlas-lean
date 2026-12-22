@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/fake-elliptic-curves/qmformal-module/nil-mul.md"}], "id": "af_0aa651b35479cfdda63ab80b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvFormalGroup.nilMul"}}]}
