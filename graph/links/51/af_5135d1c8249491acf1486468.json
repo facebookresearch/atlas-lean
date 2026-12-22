@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/minimum-uncovering-branching/weight.md"}], "id": "af_5135d1c8249491acf1486468", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeightedDilworth.Fence.weight"}}]}

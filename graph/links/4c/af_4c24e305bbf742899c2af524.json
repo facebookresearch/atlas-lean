@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/div-pow2-round-even/div-pow2-round-even-eq-iff.md"}], "id": "af_4c24e305bbf742899c2af524", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.divPow2RoundEven_eq_iff"}}]}

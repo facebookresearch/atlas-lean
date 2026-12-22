@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/online-bipartite-matching/pick-eq-some-iff.md"}], "id": "af_c7ff888e0ec30ec7f7fa6237", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.Ranking.pick_eq_some_iff"}}]}

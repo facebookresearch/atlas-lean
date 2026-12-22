@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-glasses/sherrington-kirkpatrick-model/parisi-functional.md"}], "id": "af_adaba8f65cdb186ccdf34676", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SherringtonKirkpatrick.parisiFunctional"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/jacobians-and-compactified-jacobians/jacobians-of-compact-riemann-surfaces/fiber-degree-eq-of-ne.md"}], "id": "af_5aadc2c711311d55b8e81c51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RiemannSurface.fiberDegree_eq_of_ne"}}]}

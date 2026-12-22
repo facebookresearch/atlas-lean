@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dold-kan-normalized-coefficients/simplicial-module.md"}], "id": "af_05a68d54a9a90f808ea3669b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DoldKanNormalizedCoefficients.simplicialModule"}}]}

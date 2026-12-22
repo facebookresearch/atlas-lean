@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/renewal-limits-nonlattice-constants-versus-latti/tilted-renewal-eq.md"}], "id": "af_450396e7093766c629dc7420", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Renewal.LatticeConstants.tilted_renewal_eq"}}]}

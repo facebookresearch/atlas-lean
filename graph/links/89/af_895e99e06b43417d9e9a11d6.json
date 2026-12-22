@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/subharmonic-functions/is-continuous-subharmonic-on-const.md"}], "id": "af_895e99e06b43417d9e9a11d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.isContinuousSubharmonicOn_const"}}]}

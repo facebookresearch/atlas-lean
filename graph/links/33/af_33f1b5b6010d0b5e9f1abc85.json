@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/mul-conj-transpose-le-one-of-unitary-ima.md"}], "id": "af_33f1b5b6010d0b5e9f1abc85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.mul_conjTranspose_le_one_of_unitary_imaginary_axis"}}]}

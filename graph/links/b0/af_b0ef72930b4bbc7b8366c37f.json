@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/splitting-step-eq-iff-mul-vec-eq.md"}], "id": "af_b0ef72930b4bbc7b8366c37f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.splittingStep_eq_iff_mulVec_eq"}}]}

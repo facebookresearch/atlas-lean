@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/online-classification-mistake-bounds-littlestone-dimension/mistake-bounds-and-littlestone-dimension/winnow1-algorithm.md"}], "id": "af_1bd06e1c710f058e2f350e15", "object": [{"location": {"declaration": "Cslib.MachineLearning.Winnow1.winnow1"}}]}

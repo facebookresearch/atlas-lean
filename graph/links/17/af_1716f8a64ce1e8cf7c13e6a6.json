@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/profinite-and-topological-groups/simple-modules-pro-pgroup/discrete-eq-zero-of-forall-smul-eq-self.md"}], "id": "af_1716f8a64ce1e8cf7c13e6a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProPGroup.discrete_eq_zero_of_forall_smul_eq_self_imp_eq_zero"}}]}

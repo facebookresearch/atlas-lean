@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/statics-of-force-systems/force-dim-ne-stress-dim.md"}], "id": "af_56adef78f5a7446f95c84601", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.EngineeringLoads.forceDim_ne_stressDim"}}]}

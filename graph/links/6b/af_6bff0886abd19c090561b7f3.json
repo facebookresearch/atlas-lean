@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/interval-circle-and-periodic-integrals/integrals-of-periodic-functions/integral-pi-ico-comp-coe.md"}], "id": "af_6bff0886abd19c090561b7f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UnitAddTorus.integral_pi_Ico_comp_coe"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/mem-starts-of-yields.md"}], "id": "af_1e6b7b5b89585dea023c4175", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.mem_starts_of_yields"}}]}

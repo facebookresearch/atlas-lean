@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/inverse-homomorphic-images-of-context-free-langu/erase-right.md"}], "id": "af_a4bda4bc788fcaee1e738627", "object": [{"location": {"declaration": "Cslib.Language.eraseRight"}}]}

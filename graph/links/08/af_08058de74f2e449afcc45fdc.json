@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/runge-kutta-methods/explicit-rk.md"}], "id": "af_08058de74f2e449afcc45fdc", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.RungeKutta.ExplicitRK"}}]}
