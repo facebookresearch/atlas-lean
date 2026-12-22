@@ -17,10 +17,7 @@ The Hilbert product is linear in its second argument; the test integrals shown h
 
 - [Entire spectral dependence for prescribed interior data](entire-spectral-dependence-for-prescribed-interior-data.md): the regular-end solutions use the same integral system starting at $b$, since the coefficient norms are integrable there. The right trace pairs give $W(u_b,v_b)=1$. A left solution cannot be proportional to $u_b$ at a resolvent point: it would give an eigenfunction satisfying both conditions.
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): the compactly supported integrations are finite. On the ordered test supports the kernel reduces to $u_a(z,x)u_b(z,y)$ because $W(u_b,u_a)=1$; insert $u_a=v_b+mu_b$ and solve the scalar identity.
-
-## Expansion
-
-Attach Lemma 9.7, (9.27)–(9.28), pp. 224–225: the resolvent kernel for this weighted separated problem is the product of its endpoint solutions divided by their ordered modified Wronskian. The real whole-line algebraic kernel is not that resolvent theorem.
+- [Canonical Green kernel from endpoint solutions](../../../../operator-theory/integral-and-multiplication/square-integrable-kernels/diagonal-green-kernel-tests/canonical-green-kernel-from-endpoint-solutions.md)
 
 ## Sources
 

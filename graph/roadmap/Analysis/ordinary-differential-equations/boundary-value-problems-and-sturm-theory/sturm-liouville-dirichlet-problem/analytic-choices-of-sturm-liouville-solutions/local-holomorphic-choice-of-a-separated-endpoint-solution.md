@@ -17,10 +17,11 @@ The same holds separately for $u_b$ at the right endpoint. For nonreal $z_0$ the
 
 - [A resolvent pairing for the left endpoint coefficient](a-resolvent-pairing-for-the-left-endpoint-coefficient.md): choose real tests with nonzero denominator at the base parameter: on each side some real or imaginary component of the nonzero solution has fixed nonzero sign on a small interior interval. The denominator then remains nonzero nearby. The normalized coefficient is a quotient of holomorphic functions. The equation, boundary pair and tests are real, and conjugation intertwines the resolvents at $z$ and $\overline z$.
 - [Entire spectral dependence for prescribed interior data](entire-spectral-dependence-for-prescribed-interior-data.md): on each compact test support the real-initial-data Volterra series converges uniformly also for the spectral parameter in compact sets, so integration against the fixed test preserves holomorphy. It supplies pointwise holomorphic continuation of the solution to every interior position.
+- [A local power series and a spectral-distance bound for the resolvent of a closed operator](../../../../operator-theory/spectral-theory/partial-hilbert-operators/local-resolvent-series-and-distance-to-the-spectrum.md)
 
 ## Expansion
 
-Attach the local reduction to a regular opposite endpoint used at the beginning of Lemma 9.8, p. 226, keeping the chosen parameter in the comparison resolvent set, and analyticity of the operator resolvent from Theorem 2.16, p. 85.
+Attach the local reduction to a regular opposite endpoint used at the beginning of Lemma 9.8, p. 226, keeping the chosen parameter in the comparison resolvent set.
 
 ## Sources
 
