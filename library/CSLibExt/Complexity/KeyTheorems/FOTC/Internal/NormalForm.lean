@@ -99,7 +99,7 @@ private theorem fin_add_one_eq_iff {n : ℕ} (hn : 0 < n) (x : Fin n) :
 
 theorem hasSingleTC_fo {φ : TCFO} (hfo : IsFO φ) : HasSingleTC φ := by
   let ψ : TCFO := .and (isMinF 0) (.and (isMaxF 1) (shift 2 φ))
-  refine ⟨1, ψ, by omega, ⟨isFO_isMinF 0, isFO_isMaxF 1, isFO_shift hfo⟩, fun G h2 ρ => ?_⟩
+  refine ⟨1, ψ, by omega, ⟨isFO_isMinF 0, isFO_isMaxF 1, isFO_rename hfo⟩, fun G h2 ρ => ?_⟩
   have hstep : ∀ s t : Fin 1 → Fin G.1,
       tcEval G (tcBodyEnv s t ρ) (tcBase G) ψ ↔
         s = minTuple G.1 1 (by omega) ∧ t = maxTuple G.1 1 (by omega) ∧
