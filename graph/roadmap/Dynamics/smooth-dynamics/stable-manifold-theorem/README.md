@@ -9,3 +9,4 @@
 - [Global leaves and homoclinic points of the cat map](global-leaves-and-homoclinic-points-of-the-cat-map.md)
 - [A smooth stable graph from forward orbits alone](a-smooth-stable-graph-from-forward-orbits.md)
 - [Stable projection formula for toral homoclinic points](stable-projection-formula-for-toral-homoclinic-points.md)
+- [Homoclinic points and the two-shift](homoclinic-points-and-the-two-shift/README.md)
