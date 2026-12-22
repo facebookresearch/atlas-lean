@@ -20,26 +20,30 @@ For $\Lambda = \delta_0$ only pairwise mergers occur, at rate $1$, and $Q^\Lambd
 
 ## Depends on
 
+- [Set partitions of a labeled sample](../partition-valued-kingman-coalescent/sample-partition.md)
+- [Number of blocks of a sample partition](../partition-valued-kingman-coalescent/num-blocks.md)
+- [Merger of one set of blocks](is-multi-merge.md)
 - [Pitman's merger rates](merger-rate.md)
+- [Λ-coalescent rate matrix on sample partitions](rate-matrix.md)
+- [Rate matrix](../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
 - [Block-counting generator of a Λ-coalescent](block-counting-generator.md)
+- [Pull-back of a finite partition along a map](../../../Combinatorics/set-partitions/block-sizes-and-pullbacks-of-set-partitions/comap.md)
 - [Restriction matrix](../partition-valued-kingman-coalescent/restrict-matrix.md)
+- [Kingman's partition rate matrix](../partition-valued-kingman-coalescent/partition-rate.md)
 
 ## Proof depends on
 
+- [Nonnegativity of Λ-coalescent merger rates](merger-rate-nonneg.md)
+- [Merger rates are bounded by the total mass of Λ](merger-rate-le-measure-univ.md)
+- [Merging a set of blocks into one](../../../Combinatorics/set-partitions/block-sizes-and-pullbacks-of-set-partitions/merge-parts.md)
+- [Number of fixed-cardinality subsets](../../../SetTheory/finite-sets/card-powerset-card.md)
+- [Total merger rate of a Λ-coalescent](total-merger-rate.md)
+- [Blocks of a partition pulled back along an equivalence](../../../Combinatorics/set-partitions/block-sizes-and-pullbacks-of-set-partitions/parts-comap-equiv.md)
+- [Pull-back along an equivalence preserves the number of blocks](../../../Combinatorics/set-partitions/block-sizes-and-pullbacks-of-set-partitions/card-parts-comap-equiv.md)
+- [Blocks of a pulled-back partition](../../../Combinatorics/set-partitions/block-sizes-and-pullbacks-of-set-partitions/mem-comap-parts.md)
 - [Consistency of Pitman's merger rates](merger-rate-consistent.md)
-
-## Expansion
-
-A sound expansion proves (4) entrywise, in two cases for $\pi \in \mathcal P_{n+1}$. If $n + 1$ lies in a
-block that meets $\{1, \dots, n\}$, then $\pi$ and its restriction have the same number $b$ of blocks, in
-bijection, and each merger of $\pi$ restricts to the merger of the same blocks at the same rate
-$\lambda_{b,k}$. If $\{n + 1\}$ is a block of $\pi$, then $\pi$ has $b + 1$ blocks when its restriction has $b$;
-a given $k$-merger of the restriction arises from a $k$-merger of $\pi$ not involving $\{n + 1\}$, at rate
-$\lambda_{b+1,k}$, or from the $(k+1)$-merger that also involves it, at rate $\lambda_{b+1,k+1}$, and these add
-up to $\lambda_{b,k}$ by Pitman's consistency relation $\lambda_{b,k} = \lambda_{b+1,k} + \lambda_{b+1,k+1}$;
-mergers of $\{n + 1\}$ with a single other block are invisible in the restriction.
-For $\Lambda = \delta_0$ the identity (4) is
-[the Kingman case](../partition-valued-kingman-coalescent/partition-rate-mul-restrict-matrix.md).
+- [Merger rates of the Dirac measure at zero](merger-rate-dirac-zero.md)
+- [Lumpability of restriction for Kingman's coalescent](../partition-valued-kingman-coalescent/partition-rate-mul-restrict-matrix.md)
 
 ## Sources
 
