@@ -4,6 +4,7 @@ Let $A$ on complex $L^2(\mathbb R,dx)$ multiply by $a(x)=1/(1+x^2)$. Its spectru
 
 ## Depends on
 
+- [Spectral multiplicity of a projection-valued measure](spectral-basis-size-in-two-dimensions/spectral-multiplicity.md)
 - [Multiplication operator on $L^2$](../../integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm.md)
 - [Projection-valued measures on a Hilbert space](../spectral-measures-and-integrals/projection-valued-measures.md)
 - [Absolutely continuous, singular continuous and pure point spectral subspaces](../spectrum-of-self-adjoint-operators/spectral-subspaces-of-the-three-measure-types.md)
