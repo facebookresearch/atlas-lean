@@ -5,6 +5,7 @@ Filtration-consistent nonlinear expectations, after Coquet, Hu, Mémin and Peng:
 - [g-expectation](g-expectation.md)
 - [Filtration-consistent nonlinear expectations](filtration-consistent-nonlinear-expectations.md)
 - [Conditional F-expectations are time-consistent and monotone](conditional-f-expectations-are-time-consistent-and-monotone.md)
+- [Translation invariance of g-expectations](translation-invariance-of-g-expectations.md)
 - [Basic properties of g-expectations](basic-properties-of-g-expectations.md)
 - [Conditional domination of F-expectations](conditional-domination-of-f-expectations.md)
 - [Existence and uniqueness for backward equations under F-expectations](existence-and-uniqueness-for-backward-equations-under-f-expectations.md)
