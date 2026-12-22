@@ -8,12 +8,12 @@ Only this real scalar is observed; neither a boundary trace nor an angular Fouri
 
 ## Depends on
 
-- [Analyticity of the complex gradient of a harmonic function](../../../potential-theory/harmonic-functions-in-the-plane/analyticity-of-the-complex-gradient.md): the complex gradient $P=u_x-iu_y$.
+- [Analyticity of the complex gradient of a harmonic function](analyticity-of-the-complex-gradient.md): the complex gradient $P=u_x-iu_y$.
 
 ## Proof depends on
 
-- [Continuous partial derivatives satisfying the Cauchy–Riemann equations give complex differentiability](../../cauchy-theory/cauchy-riemann-equations/cauchy-riemann-sufficient-condition.md): $P$ is a polynomial in $z$ alone.
-- [Mean-value property of harmonic functions, and its converse](../../../potential-theory/maximum-principle-for-harmonic-functions/harmonic-on-nhd-iff-forall-average-close.md): a harmonic polynomial has disk mean equal to its value at the center.
+- [Continuous partial derivatives satisfying the Cauchy–Riemann equations give complex differentiability](../../complex-analysis/cauchy-theory/cauchy-riemann-equations/cauchy-riemann-sufficient-condition.md): $P$ is a polynomial in $z$ alone.
+- [Mean-value property of harmonic functions, and its converse](../maximum-principle-for-harmonic-functions/harmonic-on-nhd-iff-forall-average-close.md): a harmonic polynomial has disk mean equal to its value at the center.
 
 ## Expansion
 
