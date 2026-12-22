@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/tree-distances-consensus-and-supertrees/mem-of-binary-restriction.md"}], "id": "af_7886890a1dad1d7bbd8e7935", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Phylogenetics.ParsimonySplits.mem_ofBinaryRestriction"}}]}
