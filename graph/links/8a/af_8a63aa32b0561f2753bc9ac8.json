@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/weak-hausdorff-space/to-t1-space.md"}], "id": "af_8a63aa32b0561f2753bc9ac8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UWeakHausdorffSpace.toT1Space"}}]}

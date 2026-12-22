@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/bisimulation/weak-hennessy-milner-logic/tr-diamond-eq-dyn-diamond.md"}], "id": "af_3356bbe65d641a82c5aebd45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.LTS.ObservationFormula.tr_diamond_eq_dynDiamond"}}]}

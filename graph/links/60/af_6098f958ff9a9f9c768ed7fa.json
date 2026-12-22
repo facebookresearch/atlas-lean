@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/hypergeometric-functions/parabolic-cylinder-function-u-a-z/differentiable-parabolic-cylinder-u.md"}], "id": "af_6098f958ff9a9f9c768ed7fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.differentiable_parabolicCylinderU"}}]}

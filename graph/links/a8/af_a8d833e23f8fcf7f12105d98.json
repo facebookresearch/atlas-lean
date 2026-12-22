@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/shock-entropy-jump-pos-iff.md"}], "id": "af_a8d833e23f8fcf7f12105d98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.shockEntropyJump_pos_iff"}}]}

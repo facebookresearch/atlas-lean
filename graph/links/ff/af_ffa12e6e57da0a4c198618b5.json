@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/universal-inference/e-values-and-e-processes/e-bhrejections.md"}], "id": "af_ffa12e6e57da0a4c198618b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.eBHRejections"}}]}

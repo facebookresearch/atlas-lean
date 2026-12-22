@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/bilinear-maps/cube-identity.md"}], "id": "af_9f4ae30597aee49e912abd22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddMonoidHom.cube_identity"}}]}

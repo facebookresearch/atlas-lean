@@ -5,7 +5,7 @@ For linearly independent vectors $b_1, \dots, b_n$ in a real inner product space
 ## Depends on
 
 - [The Lenstra–Lenstra–Lovász algorithm](../lattice-basis-reduction/the-lenstralenstralovasz-algorithm.md)
-- [The Q factor of the Gram–Schmidt QR factorization](../../../LinearAlgebra/matrix-decompositions/qr-factorization/qr-q.md)
+- [The Q factor of the Gram–Schmidt QR factorization](../../../LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/qr-factorization/qr-q.md)
 
 ## Sources
 

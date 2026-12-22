@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/obfuscation-and-witness-encryption/witness-encryption-and-evasive-lwe/circuit-game.md"}], "id": "af_477589730b2615c9dc13633f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.WitnessEncryption.circuitGame"}}]}

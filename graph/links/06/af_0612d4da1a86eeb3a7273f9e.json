@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/2-satisfiability/lit.md"}], "id": "af_0612d4da1a86eeb3a7273f9e", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.TwoSAT.Lit"}}]}

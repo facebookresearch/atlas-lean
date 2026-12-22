@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/dependence-on-initial-data/has-fderiv-at-solutions.md"}], "id": "af_021d7ace5d0b3a532611e02f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ODE.hasFDerivAt_solutions"}}]}

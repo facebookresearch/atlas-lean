@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/multi-tape-turing-machines/exists-halts-at.md"}], "id": "af_ea7f98f3b044c867d2aebd2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Turing.MultiTapeTM.exists_haltsAt"}}]}

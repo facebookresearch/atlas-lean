@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/diagonal-operators/norm-diagonal-lin-map-le.md"}], "id": "af_43e1a2d6b544f2907eb5bd77", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpDiagonalOperator.norm_diagonalLinMap_le"}}]}

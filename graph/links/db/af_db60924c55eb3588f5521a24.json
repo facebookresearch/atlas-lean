@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/algebraic-identities/vector-addition-notation/statement.md"}], "id": "af_db60924c55eb3588f5521a24", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "VAdd", "module": "Mathlib.Algebra.Notation.Defs"}}]}

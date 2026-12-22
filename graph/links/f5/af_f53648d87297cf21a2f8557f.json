@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/linear-extensions-of-posets/linear-extension-lists-equiv-hasse-paths.md"}], "id": "af_f53648d87297cf21a2f8557f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LowerSet.linearExtensionListsEquivHassePaths"}}]}

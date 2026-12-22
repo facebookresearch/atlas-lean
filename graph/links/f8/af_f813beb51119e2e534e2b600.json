@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-plancherel.md"}], "id": "af_f813beb51119e2e534e2b600", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.FiniteAbelianDFTWanted.dft_plancherel"}}]}

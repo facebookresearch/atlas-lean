@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/alternating-bit-protocol/abp-data-weakly-bisimilar-buffer.md"}], "id": "af_9d292bc1e713c1b3a068a3ce", "object": [{"location": {"declaration": "Cslib.Algorithms.CCS.AlternatingBitData.abpData_weaklyBisimilar_buffer"}}]}

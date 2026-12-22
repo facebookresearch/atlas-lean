@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/derived-stacks/derived-tensor-affine-families/pair-prestack.md"}], "id": "af_25f75941c977bd2f64a95b69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedTensorAffineFamilies.pairPrestack"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/universal-gate-sets/inv-mem.md"}], "id": "af_0ad44639aeebf2a46d1c374b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.Finite.IsInstructionSet.inv_mem"}}]}

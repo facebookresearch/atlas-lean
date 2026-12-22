@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/simplex-coordinates/simplex-map-of-surjective-tprod.md"}], "id": "af_92553a0f8861651c3ad18cc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.simplexMap_of_surjective_tprod"}}]}

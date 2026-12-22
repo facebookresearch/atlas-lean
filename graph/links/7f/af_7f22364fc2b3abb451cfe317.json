@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/lintegral-anonymous-reserve-pay-eq.md"}], "id": "af_7f22364fc2b3abb451cfe317", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve.lintegral_anonymousReserve_pay_eq"}}]}

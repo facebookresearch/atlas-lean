@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/exists-ne-not-dvd-degree.md"}], "id": "af_132e355606c6e204af3487f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsBipartite.exists_ne_not_dvd_degree"}}]}
