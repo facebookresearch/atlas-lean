@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/compositional-access-and-pending-push-traces/sort-slice-keys-write.md"}], "id": "af_f5b9de87abfdec403dc9dfa5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.TraceResult.sortSliceKeysWrite?"}}]}

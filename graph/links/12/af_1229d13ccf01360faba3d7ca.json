@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/mg1-queue/busy-set-eq-of-same-inputs.md"}], "id": "af_1229d13ccf01360faba3d7ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Queueing.WorkConservingSchedule.busySet_eq_of_same_inputs"}}]}

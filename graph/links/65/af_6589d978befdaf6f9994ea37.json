@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-machines-and-equivalence/fresh.md"}], "id": "af_6589d978befdaf6f9994ea37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.CallByNeed.Launchbury.Derivation.fresh"}}]}

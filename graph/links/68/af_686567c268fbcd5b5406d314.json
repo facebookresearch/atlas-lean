@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-ring-inverse-images/tensor-map.md"}], "id": "af_686567c268fbcd5b5406d314", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeRingInverseImages.tensorMap"}}]}

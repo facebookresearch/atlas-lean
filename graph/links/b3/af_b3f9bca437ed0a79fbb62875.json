@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/transport/is-graded-unitary-equiv-transport.md"}], "id": "af_b3f9bca437ed0a79fbb62875", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModuleGrading.isGradedUnitaryEquiv_transport"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coherent-cone-upper-hom/path-upper-cone-functor.md"}], "id": "af_678cc4378c8f2e464bd3df8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.CoherentWeight.pathUpperConeFunctor"}}]}

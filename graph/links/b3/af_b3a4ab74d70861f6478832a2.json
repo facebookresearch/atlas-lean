@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lp-spaces/dense-subspaces-of-lp-spaces/cutoff-approx-continuous.md"}], "id": "af_b3a4ab74d70861f6478832a2", "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.Function.VanishingEndpointsDenseLp.cutoffApprox_continuous"}}]}

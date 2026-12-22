@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/dense-cnf-encoding-of-sat/conv-slots.md"}], "id": "af_6e27fa7a4782e79727cfa887", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.ToBinary.conv_slots"}}]}

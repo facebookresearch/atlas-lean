@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/rationally-represented-point-maps/is-rationally-represented.md"}], "id": "af_599fd08dc2d9ac15b3ba87d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.IsRationallyRepresented"}}]}

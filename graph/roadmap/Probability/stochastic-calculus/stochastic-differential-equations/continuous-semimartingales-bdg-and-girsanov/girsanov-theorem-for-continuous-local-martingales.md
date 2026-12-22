@@ -27,7 +27,7 @@ Let $(\Omega, \mathcal{F}, (\mathcal{F}_t)_{t \ge 0}, \mathbb{P})$ satisfy the u
 - [Local martingales and localization](../../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)
 - [Quadratic variation of continuous local martingales](../../../martingales/quadratic-variation-of-continuous-local-martingales/quadratic-variation-process-m-for-continuous-loc.md)
 - [Itô's formula for continuous semimartingales with bounded derivatives](../../it-s-formula/ito-formula-for-continuous-semimartingales-bound.md)
-- [Lévy's characterization of multidimensional Brownian motion](../../construction-and-sample-paths-of-brownian-motion/levy-characterization-of-brownian-motion.md)
+- [Lévy's characterization of multidimensional Brownian motion](../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/levy-characterization-of-brownian-motion.md)
 - [Optional stopping theorem in continuous time](../../../martingales/optional-stopping-theorem/stopped-value-ae-eq-cond-exp-of-le-of-co.md)
 - [Doléans–Dade stochastic exponential of a continuous local martingale](doleans-dade-stochastic-exponential.md)
 - [Kunita–Watanabe inequality for continuous local martingales](kunita-watanabe-inequality.md)

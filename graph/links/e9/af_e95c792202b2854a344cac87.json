@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/lintegral-lintegral-mul-sq-le-of-kernel.md"}], "id": "af_e95c792202b2854a344cac87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.lintegral_lintegral_mul_sq_le_of_kernel_bound"}}]}
