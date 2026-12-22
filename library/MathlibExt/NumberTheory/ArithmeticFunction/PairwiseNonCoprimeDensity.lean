@@ -40,13 +40,14 @@ coprimality density of the graph on $\{1, \dots, k\}$ with edge set $E$.
 
 In the source the common value is the density $C_k$ of pairwise non-coprime $k$-tuples. The
 asymptotic count of such tuples is the case $r = 0$ of the count of $k$-tuples with exactly $r$
-coprime pairs.
+coprime pairs. The source hypothesis `_hk : 2 ≤ k` is retained in the signature, though the proof
+no longer needs it now that `exactly_coprime_pairs_inclusion_exclusion` holds for all `k`.
 
 Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
 Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
 (2024), Article 24.8.5, Corollary 12 (`jis-2024-24.8.5-cor-12`). -/
 public theorem pairwise_non_coprime_density_eq_tsum_moebius_conv {k : ℕ}
-    (hk : 2 ≤ k) :
+    (_hk : 2 ≤ k) :
     ∑' n : Fin k → ℕ,
         (∑ d ∈ Fintype.piFinset (fun i => Nat.divisors (n i + 1)),
             (∏ i, (ArithmeticFunction.moebius (d i) : ℝ)) *
@@ -59,7 +60,7 @@ public theorem pairwise_non_coprime_density_eq_tsum_moebius_conv {k : ℕ}
   have hβ (m : Fin k → ℕ) : (if coprimePairCount m = 0 then (1 : ℝ) else 0) =
       ∑ j ∈ range (k * (k - 1) / 2 + 1), (-1 : ℝ) ^ j *
         ∑ E ∈ edges.powersetCard j, (coprimalityIndicator E m : ℝ) := by
-    have h := congrArg (Int.cast : ℤ → ℝ) (exactly_coprime_pairs_inclusion_exclusion hk 0 m)
+    have h := congrArg (Int.cast : ℤ → ℝ) (exactly_coprime_pairs_inclusion_exclusion 0 m)
     push_cast at h
     simpa [edges, Nat.range_succ_eq_Icc_zero] using h
   have hsum := hasSum_sum (s := range (k * (k - 1) / 2 + 1)) fun j _ =>

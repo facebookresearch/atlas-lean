@@ -21,8 +21,9 @@ For the linear diffusive hillslope model `z_t = U + D * z_xx` on `[-L, L]`
 with fixed base level `z(±L) = 0`, the profile
 `z(x) = U * (L ^ 2 - x ^ 2) / (2 * D)` is steady: its first derivative is
 `-U * x / D`, its second derivative is `-U / D`, and so
-`U + D * z''(x) = 0`. Here `D > 0` is the diffusivity, `L > 0` the
-half-width, and `U ≥ 0` the uplift rate. The source law is empirical;
+`U + D * z''(x) = 0`. Here `D > 0` is the diffusivity, `L` the real
+half-width parameter, and `U` the real uplift-rate parameter (physically
+`L > 0` and `U ≥ 0`). The source law is empirical;
 no claim about real landscapes is made.
 
 ## ii. Key results
@@ -56,10 +57,10 @@ no claim about real landscapes is made.
 
 namespace EarthScience
 
-set_option linter.unusedVariables false in
-/-- Steady diffusive hillslope profile: for `D > 0`, `L > 0`, `U ≥ 0`, the
-profile `z(x) = U*(L^2 - x^2)/(2*D)` vanishes at `x = L` and `x = -L`. -/
-theorem hillslope_profile_boundary {D L U : ℝ} (hD : 0 < D) (hL : 0 < L) (hU : 0 ≤ U) :
+/-- Steady diffusive hillslope profile: for `D > 0` and any real `L, U`, the
+profile `z(x) = U*(L^2 - x^2)/(2*D)` vanishes at `x = L` and `x = -L`
+(`_hD` is retained to guard division by `2 * D`). -/
+theorem hillslope_profile_boundary {D L U : ℝ} (_hD : 0 < D) :
     (U * (L ^ 2 - L ^ 2) / (2 * D) = 0) ∧
     (U * (L ^ 2 - (-L) ^ 2) / (2 * D) = 0) := by
   constructor
@@ -70,10 +71,9 @@ theorem hillslope_profile_boundary {D L U : ℝ} (hD : 0 < D) (hL : 0 < L) (hU :
     rw [h]
     simp
 
-set_option linter.unusedVariables false in
-/-- For `D > 0`, `L > 0`, `U ≥ 0`, the profile `z(x) = U*(L^2 - x^2)/(2*D)`
+/-- For `D > 0` and any real `L, U`, the profile `z(x) = U*(L^2 - x^2)/(2*D)`
 has derivative `-U*x/D` at every `x`. -/
-theorem hillslope_profile_hasDerivAt {D L U : ℝ} (hD : 0 < D) (hL : 0 < L) (hU : 0 ≤ U) (x : ℝ) :
+theorem hillslope_profile_hasDerivAt {D L U : ℝ} (hD : 0 < D) (x : ℝ) :
     HasDerivAt (fun x => U * (L ^ 2 - x ^ 2) / (2 * D)) (-U * x / D) x := by
   have hD' : D ≠ 0 := ne_of_gt hD
   have hpow : HasDerivAt (fun x : ℝ => x ^ 2) (2 * x) x := by
@@ -91,16 +91,15 @@ theorem hillslope_profile_hasDerivAt {D L U : ℝ} (hD : 0 < D) (hL : 0 < L) (hU
   rw [hder] at hdiv
   exact hdiv
 
-set_option linter.unusedVariables false in
-/-- For `D > 0`, `L > 0`, `U ≥ 0`, the actual profile has second derivative
+/-- For `D > 0` and any real `L, U`, the actual profile has second derivative
 `-U/D` at every `x`, so `U + D * z''(x) = 0`: the profile is steady for
 `z_t = U + D*z_xx`. -/
-theorem hillslope_profile_steady {D L U : ℝ} (hD : 0 < D) (hL : 0 < L) (hU : 0 ≤ U) (x : ℝ) :
+theorem hillslope_profile_steady {D L U : ℝ} (hD : 0 < D) (x : ℝ) :
     iteratedDeriv 2 (fun x => U * (L ^ 2 - x ^ 2) / (2 * D)) x = -U / D ∧
       U + D * iteratedDeriv 2 (fun x => U * (L ^ 2 - x ^ 2) / (2 * D)) x = 0 := by
   have hD' : D ≠ 0 := ne_of_gt hD
   have hderiv : deriv (fun x => U * (L ^ 2 - x ^ 2) / (2 * D)) = fun x => -U * x / D :=
-    funext (fun y => (hillslope_profile_hasDerivAt hD hL hU y).deriv)
+    funext (fun y => (hillslope_profile_hasDerivAt hD y).deriv)
   have h1 : HasDerivAt (fun x : ℝ => x) 1 x := hasDerivAt_id x
   have h2 : HasDerivAt (fun y : ℝ => -U * y) (-U * 1) x :=
     HasDerivAt.const_mul (-U) h1

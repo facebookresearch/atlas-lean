@@ -14,8 +14,8 @@ public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 /-!
 # GRAPH K-COLORABILITY: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.FixedKColorabilityWanted`
-use, moved here so that their proofs can import them.
+The definitions that the theorems of `CSLibExt.Complexity.NPComplete.FixedKColorability` and
+`CSLibExt.Complexity.NPComplete.FixedKColorabilityHardness` use.
 
 Fix an integer `K ≥ 4`.
 INSTANCE: a finite simple undirected graph `G = (V, E)`.
@@ -26,20 +26,21 @@ partitioned into `K` independent sets?
 Garey and Johnson [GT4] state GRAPH K-COLORABILITY with `K` in the instance (Karp 1972) and
 comment: "Solvable in polynomial time for K = 2, but remains NP-complete for all fixed K ≥ 3 and,
 for K = 3, for planar graphs having no vertex degree exceeding 4 [Garey, Johnson, and
-Stockmeyer, 1976]." The case `K = 3` (3-COLORING) is already proved NP-complete in
-`CSLibExt.Computability.Complexity.Karp.Color`; this module states the remaining fixed values
-`K ≥ 4`. (A graph `G` is 3-colorable exactly when `G` plus `K - 3` new vertices adjacent to
+Stockmeyer, 1976]." The case `K = 3` (3-COLORING) is proved NP-complete in
+`CSLibExt.Computability.Complexity.Karp.ColorComplete`; this module defines the decision problem
+for a fixed `K`. (A graph `G` is 3-colorable exactly when `G` plus `K - 3` new vertices adjacent to
 everything, and to each other, is `K`-colorable, which carries hardness from `K = 3` to every
 larger fixed `K`.) The ISGCI database lists recognition of the classes "4-colorable" (gc_1071),
 "5-colorable" (gc_1182) and "6-colorable" (gc_1342) as NP-complete, citing Garey and Johnson.
 
-`K` is fixed, not part of the input: the decision problem is `fixedKColorabilityDec k`, and the
-statements of `FixedKColorabilityWanted` hold for every `k ≥ 4`. The instance, the graph and the
-question are those of `GraphColoringDefs` ([GT4]), reused unchanged: vertex count, edge list on
-`Fin n` and number of colors, with `GraphColoring.WellFormed` (a simple edge list),
-`GraphColoring.Graph` and `GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable i.2.2`,
-Mathlib's `SimpleGraph.Colorable`). The restriction adds to well-formedness that the number of
-colors in the instance is the fixed `k`, as in `TriangleFreeKColorabilityWanted`.
+`K` is fixed, not part of the input: the decision problem is `fixedKColorabilityDec k`, and
+`fixedKColorability_mem_NP` and `col3Dec_polyManyOneRed_fixedKColorability` are stated for every
+`k ≥ 4`. The instance, the graph and the question are those of `GraphColoringDefs` ([GT4]),
+reused unchanged: vertex count, edge list on `Fin n` and number of colors, with
+`GraphColoring.WellFormed` (a simple edge list), `GraphColoring.Graph` and
+`GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable i.2.2`, Mathlib's
+`SimpleGraph.Colorable`). The restriction adds to well-formedness that the number of colors in the
+instance is the fixed `k`, as in `TriangleFreeKColorabilityWanted`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

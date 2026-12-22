@@ -27,6 +27,7 @@
 - [Is Regular log Rule](is-regular-log-rule.md)
 - [Expected Score log Rule eq bot iff](expected-score-log-rule-eq-bot-iff.md)
 - [Is Strictly Proper log Rule](is-strictly-proper-log-rule.md)
+- [Balanced Score Prize](balanced-score-prize/README.md)
 
 ## Weeks 4 and 5 of the course
 

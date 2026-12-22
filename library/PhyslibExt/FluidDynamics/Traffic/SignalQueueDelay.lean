@@ -119,14 +119,13 @@ noncomputable def departures (lam mu R : ℝ) (s : ℝ≥0) : ℝ≥0 :=
 
 /-! ## B. Arrival volume, normalized area and the flow-pair bridge -/
 
-/-- **Positive arrival volume.** For one clearing cycle (`0 < lam < mu`, `0 ≤ R`, `0 ≤ G` and
-strict capacity `lam * (R + G) < mu * G`), the number of vehicles arriving in the cycle,
-`lam * (R + G)`, is positive, because strict capacity forces a positive green time. The
+/-- **Positive arrival volume.** For `0 < lam`, `0 ≤ R`, `0 ≤ G`, and strict capacity
+`lam * (R + G) < mu * G` (no separate `lam < mu` premise is needed), the number of vehicles
+arriving in the cycle, `lam * (R + G)`, is positive, because strict capacity forces `0 < G`. The
 cycle-average delay therefore never divides by zero. -/
-lemma arrivalVolume_pos {lam mu R G : ℝ} (hlam : 0 < lam) (hmu : lam < mu) (hR : 0 ≤ R)
+lemma arrivalVolume_pos {lam mu R G : ℝ} (hlam : 0 < lam) (hR : 0 ≤ R)
     (hG : 0 ≤ G) (hcap : lam * (R + G) < mu * G) :
     0 < lam * (R + G) := by
-  have _ := hmu
   have hGpos : 0 < G := by
     rcases eq_or_lt_of_le hG with rfl | h
     · exfalso
@@ -145,7 +144,7 @@ lemma queueArea_div_arrivalVolume
     (hcap : lam * (R + G) < mu * G) :
     (∫ t in (0)..(R + G), queueLen lam mu R t) / (lam * (R + G))
       = R ^ 2 * mu / (2 * (mu - lam) * (R + G)) := by
-  have hvol : 0 < lam * (R + G) := arrivalVolume_pos hlam hmu hR hG hcap
+  have hvol : 0 < lam * (R + G) := arrivalVolume_pos hlam hR hG hcap
   have hRG : 0 < R + G := pos_of_mul_pos_right hvol hlam.le
   rw [queueLen_integral_cycle hlam hmu hR hG hcap.le]
   have h1 : lam * (R + G) ≠ 0 := ne_of_gt hvol
@@ -621,7 +620,7 @@ theorem arrivalAverage_delay
         ∂(ENNReal.ofReal lam • volume)) / ENNReal.ofReal (lam * (R + G))
       = ENNReal.ofReal (R ^ 2 * mu / (2 * (mu - lam) * (R + G))) := by
   rw [arrivalWeighted_delay_eq_queueArea hlam hmu hR hG hcap]
-  have hvol : 0 < lam * (R + G) := arrivalVolume_pos hlam hmu hR hG hcap
+  have hvol : 0 < lam * (R + G) := arrivalVolume_pos hlam hR hG hcap
   rw [← ENNReal.ofReal_div_of_pos hvol]
   congr 1
   exact queueArea_div_arrivalVolume hlam hmu hR hG hcap

@@ -1268,7 +1268,7 @@ theorem tendstoInDistribution_scoreStatistic {ν : Measure 𝓧} {p : E → 𝓧
 -- hypotheses of Wilks' theorem without joint measurability and `dim E ≥ 1`, and with
 -- `IsUnit (fisherInformation ν p θ₀)` in place of positive definiteness.
 -- `EstimatedInformation.tendstoInMeasure_two_mul_logLikelihood_sub_sub` states it publicly.
-private theorem tendstoInMeasure_two_mul_logLikelihood_sub_sub
+theorem tendstoInMeasure_two_mul_logLikelihood_sub_sub
     {ν : Measure 𝓧} {p : E → 𝓧 → ℝ} {θ₀ : E} {δ : ℝ} (hδ : 0 < δ)
     {X : ℕ → Ω → 𝓧} (hX_law : ∀ i, HasLaw (X i) (lawOf ν p θ₀) P) (hX_indep : iIndepFun X P)
     (hℓ_diff : ∀ x, ∀ θ ∈ Metric.ball θ₀ δ, DifferentiableAt ℝ (fun t => Real.log (p t x)) θ)
