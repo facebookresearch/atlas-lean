@@ -13,14 +13,14 @@ import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsTypeADoublePe
 /-!
 # Tests for the number of Type-A double-perfect partitions
 
-The count gives $d_r(17)$ for $r = 1, \dots, 7$, Munagi's Example 3: $6, 3, 3, 1, 5, 1, 3$,
+The count gives $d_r(17)$ for $r = 1, \dots, 7$ as $6, 3, 3, 1, 5, 1, 3$,
 covering the three cases of the formula. For $r = 2$ the factorizations $3 \cdot 2$ and $6$ of
 $6$ give the same Type-A partition of $8$; for $r = 3$ the factorization $2 \cdot 2 \cdot 2$ of $8$
 gives none, as its perfect partition $(1, 2, 4)$ already has the part $4$; and $3$ and $4$ are parts
 of MacMahon's partitions exactly as the lemma on prefixes says.
 
-Source: Augustine O. Munagi, *Double Perfect Partitions of Higher Order*, INTEGERS 25 (2025),
-Article A109, Theorem 3, display (18), its proof, and Example 3.
+Source: Augustine O. Munagi, *Double Perfect Partitions of Higher Order*, *INTEGERS* 25 (2025),
+Article A109, Theorem 3, display (18) (not read; unverified).
 -/
 
 namespace MathlibExtTest.Combinatorics.Enumerative.DoublePerfectPartitionsTypeADoublePerfectNcard

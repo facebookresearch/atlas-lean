@@ -26,9 +26,9 @@ partitions of $N$ of order $r$ is $f(N-r) - f((N-r)/M) - (f(r+1) - 1) f((N-r)/(r
 $N \equiv r \pmod M$, $f(N-r) - (f(r+1) - 1) f((N-r)/(r+1))$ if $N \equiv -1 \pmod M$, and
 $f(N-r)$ otherwise (`MetaMathlibExt.typeADoublePerfect_ncard`).
 
-The proof follows Munagi's. MacMahon's map `perfectPartitionOfFactorization` sends the ordered
-factorizations of $N - r$ into factors at least $2$ bijectively onto the perfect partitions of
-$N - r - 1$. By Theorem 2 (`isTypeADoublePerfect_iff`), the Type-A double-perfect partitions of
+MacMahon's map `perfectPartitionOfFactorization` sends the ordered factorizations of $N - r$ into
+factors at least $2$ bijectively onto the perfect partitions of $N - r - 1$. By
+`isTypeADoublePerfect_iff`, the Type-A double-perfect partitions of
 $N$ of order $r$ are the perfect partitions $\beta$ of $N - r - 1$ with $r$ parts $1$, with $r + 1$
 parts $1$ added, and those with a number of parts $1$ other than $r$ and no part $r + 1$, with a
 part $r + 1$ added. A factorization $a_1 \cdots a_k$ gives the first kind when $a_1 = r + 1$; it
@@ -67,9 +67,9 @@ The module builds on MacMahon's bijection as proved for Lee's count:
 
 ## References
 
-* Augustine O. Munagi, *Double Perfect Partitions of Higher Order*, INTEGERS 25 (2025),
+* Augustine O. Munagi, *Double Perfect Partitions of Higher Order*, *INTEGERS* 25 (2025),
   Article A109: display (1) (MacMahon's bijection, p. 2), Theorem 2 (p. 7), and Theorem 3,
-  display (18), with its proof (pp. 8–9). https://math.colgate.edu/~integers/z109/z109.pdf
+  display (18), with its proof (pp. 8–9) (not read; unverified)
 -/
 
 namespace MetaMathlibExt
@@ -127,7 +127,7 @@ private theorem one_mem_perfectPartitionOfFactorization_cons {b : ℕ} (hb : 2 �
 
 -- A number `c ≥ 2` is a part of MacMahon's partition of a factorization into factors at least `2`
 -- exactly when it is the product of a proper prefix of the factorization (the parts are `1` and the
--- products `a₁ ⋯ aⱼ` with `j < k`; display (1) of Munagi's paper).
+-- products `a₁ ⋯ aⱼ` with `j < k`).
 theorem mem_perfectPartitionOfFactorization_iff {as : List ℕ} (has : ∀ a ∈ as, 2 ≤ a) {c : ℕ}
     (hc : 2 ≤ c) :
     c ∈ perfectPartitionOfFactorization as ↔ ∃ u v, as = u ++ v ∧ v ≠ [] ∧ u.prod = c := by
@@ -209,8 +209,7 @@ theorem ncard_factorizations_prefix (p : List ℕ) (hp : ∀ a ∈ p, 2 ≤ a) (
 -- For `2 ≤ c < m`, the ordered factorizations of `m` into factors at least `2` that do not begin
 -- with `c` and have `c` as a part of MacMahon's partition are the factorizations `u ++ v` with `u`
 -- a factorization of `c` other than `[c]` and `v` a factorization of `m / c`: there are
--- `(f(c) - 1) f(m / c)` of them when `c` divides `m`, and none otherwise (part (ia) of the proof of
--- Munagi's Theorem 3).
+-- `(f(c) - 1) f(m / c)` of them when `c` divides `m`, and none otherwise.
 theorem ncard_factorizations_inter_mem (c m : ℕ) (hc : 2 ≤ c) (hcm : c < m) :
     ({as : List ℕ | (∀ a ∈ as, 2 ≤ a) ∧ as.prod = m} ∩
         {as | as.head? ≠ some c ∧ c ∈ perfectPartitionOfFactorization as}).ncard =
@@ -306,8 +305,7 @@ private theorem succ_notMem_perfectPartitionOfFactorization_two_mul {r : ℕ} (h
       omega
 
 -- The factorizations `(r + 1) · 2 · t` and `2(r + 1) · t` give the same Type-A partition: `r + 1`
--- parts `1` added to the first, a part `r + 1` added to the second (part (i) of the proof of
--- Munagi's Theorem 3).
+-- parts `1` added to the first, a part `r + 1` added to the second.
 private theorem perfectPartitionOfFactorization_succ_two_add (r : ℕ) (t : List ℕ) :
     perfectPartitionOfFactorization ((r + 1) :: 2 :: t) + Multiset.replicate (r + 1) 1 =
       perfectPartitionOfFactorization (2 * (r + 1) :: t) + {r + 1} := by
@@ -328,8 +326,7 @@ private theorem perfectPartitionOfFactorization_succ_two_add (r : ℕ) (t : List
 
 -- If adding `r + 1` parts `1` to MacMahon's partition of a factorization that begins with `r + 1`,
 -- and adding a part `r + 1` to that of a nonempty factorization, give the same partition, then
--- the first factorization begins with `r + 1, 2`: these are the only duplicates (part (i) of the
--- proof of Munagi's Theorem 3).
+-- the first factorization begins with `r + 1, 2`: these are the only duplicates.
 private theorem exists_eq_succ_two_of_add_eq {r : ℕ} (hr : 1 ≤ r) {t bs : List ℕ}
     (ht : ∀ a ∈ t, 2 ≤ a) (hbs : ∀ b ∈ bs, 2 ≤ b) (hbne : bs ≠ [])
     (h : perfectPartitionOfFactorization ((r + 1) :: t) + Multiset.replicate (r + 1) 1 =
