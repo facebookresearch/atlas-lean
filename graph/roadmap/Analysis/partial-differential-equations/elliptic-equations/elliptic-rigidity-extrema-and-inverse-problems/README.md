@@ -12,3 +12,4 @@
 - [Inverse conductivity problem](inverse-conductivity-problem/README.md)
 - [Robin penalties and the Dirichlet limit](robin-penalties-and-the-dirichlet-limit/README.md)
 - [Separation in planar parabolic coordinates](separation-in-planar-parabolic-coordinates/README.md)
+- [Nodal domains of Laplacian eigenfunctions](nodal-domains-of-laplacian-eigenfunctions/README.md)
