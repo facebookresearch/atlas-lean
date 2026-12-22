@@ -8,9 +8,9 @@ $$
 \mathcal{Q}_{n,q} = \{Q \subseteq U : |Q| = q\}.
 $$
 
-**Crash-only safety intersection.** Every pair of quorums $Q_1, Q_2 \in \mathcal{Q}_{n,q}$ has nonempty intersection ($Q_1 \cap Q_2 \ne \emptyset$).
+**Crash-only safety intersection.** The family satisfies this axiom when every pair of quorums $Q_1, Q_2 \in \mathcal{Q}_{n,q}$ has nonempty intersection ($Q_1 \cap Q_2 \ne \emptyset$).
 
-**Asynchronous availability ($f$-fault liveness).** For every subset $F \subseteq U$ of at most $f$ silent or faulty replicas, there exists a quorum $Q \in \mathcal{Q}_{n,q}$ disjoint from $F$ ($Q \cap F = \emptyset$).
+**Asynchronous availability ($f$-fault liveness).** The family satisfies this axiom when for every subset $F \subseteq U$ of at most $f$ silent or faulty replicas, there exists a quorum $Q \in \mathcal{Q}_{n,q}$ disjoint from $F$ ($Q \cap F = \emptyset$).
 
 ## Depends on
 
