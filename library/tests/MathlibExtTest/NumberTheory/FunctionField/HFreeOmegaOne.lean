@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Algebra.Field.ZMod
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import MathlibExt.NumberTheory.FunctionField.HFreeOmegaOne
 
 /-! # Tests of simple prime factors on power-free polynomials -/
@@ -56,3 +57,17 @@ example : (fun n : ℕ => hFreeMoment (ZMod 2) 2 1 2 n -
   have he := omegaOne_hFree_secondMoment_asymptotic (ZMod 2) 2 le_rfl (1 / 2) (by norm_num)
   norm_num at he ⊢
   exact he
+
+-- The variance grows without bound.
+example (F : Type*) [Field F] [Fintype F] [DecidableEq F] (h : ℕ) (hh : 2 ≤ h) :
+    Tendsto (fun n : ℕ => hFreeMoment F h 1 2 n - hFreeMoment F h 1 1 n ^ 2) atTop atTop := by
+  have hr : Tendsto (fun n : ℕ => (n : ℝ) ^ ((1 / 2 : ℝ) - 1)) atTop (nhds 0) := by
+    have e := (tendsto_rpow_neg_atTop (y := 1 / 2) (by norm_num)).comp
+      (tendsto_natCast_atTop_atTop (R := ℝ))
+    norm_num at e ⊢
+    exact e
+  have h0 := (omegaOne_hFree_variance_asymptotic F h hh (1 / 2) (by norm_num)).trans_tendsto hr
+  have h1 := tendsto_atTop_add_const_right atTop
+    (functionFieldMertensConstant F - Real.pi ^ 2 / 6 - hFreeOmegaOneSqSum F h -
+      hFreeOmegaOneSum F h) (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+  simpa using h0.add_atTop h1

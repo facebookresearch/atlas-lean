@@ -16,7 +16,7 @@ import Mathlib.NumberTheory.ZetaValues
 import Mathlib.RingTheory.PowerSeries.Expand
 
 /-!
-# The first two moments of the number of simple prime factors of power-free polynomials
+# The moments and variance of the number of simple prime factors of power-free polynomials
 
 For a monic polynomial `f` over a finite field with `q` elements, `ω₁ f` counts the monic
 irreducible `P` that divide `f` exactly once. The proof works with real power series in the degree.
@@ -69,8 +69,8 @@ private theorem mem_monic (hP : P ∈ normalizedFactors f) : P ∈ monicIrreduci
   have e := prime_of_normalized_factor P hP
   exact ⟨normalize_normalized_factor P hP ▸ monic_normalize e.ne_zero, e.irreducible⟩
 
-/-- Every monic irreducible polynomial whose degree divides `n` divides `X ^ q ^ n - X` exactly
-once, and there are no other monic irreducible factors. -/
+/-- **Gauss's formula** `∑ d ∣ n, d * π d = q ^ n`: the polynomial `X ^ q ^ n - X` is the product
+of the monic irreducible polynomials whose degree divides `n`. -/
 private theorem sum_degree_primes (hn : n ≠ 0) :
     ∑ d ∈ n.divisors, d * (primes F d).card = Fintype.card F ^ n := by
   have hq : 1 < Fintype.card F ^ n := Nat.one_lt_pow hn Fintype.one_lt_card
@@ -577,7 +577,7 @@ private theorem average (hh : 2 ≤ h) (hn : h ≤ n) (c : PowerSeries ℝ) :
   field_simp
   ring
 
-/-- A bounded sequence of coefficients that starts at index two gives a double series over the
+/-- Coefficients of at most linear growth that start at index two give a double series over the
 prime degrees and the exponents that converges absolutely, even with a square weight. -/
 private theorem summable_weighted (F : Type*) [Field F] [Fintype F] {c : ℕ → ℝ} (h0 : c 0 = 0)
     (h1 : c 1 = 0) (hc : ∀ j, |c j| ≤ j + 1) : Summable fun p : ℕ × ℕ =>
@@ -1326,6 +1326,45 @@ private theorem secondMoment_bound (F : Type*) [Field F] [Fintype F] (hh : 2 ≤
       _ ≤ (1 + Real.log n) * (2 / n) := by gcongr
       _ = _ := by ring
 
+/-- The variance, with the error `O(log n / n)`. -/
+private theorem variance_bound (F : Type*) [Field F] [Fintype F] (hh : 2 ≤ h) :
+    ∃ C : ℝ, ∀ n, 2 * h ≤ n → |hFreeMoment F h 1 2 n - hFreeMoment F h 1 1 n ^ 2 -
+      (Real.log n + (functionFieldMertensConstant F - Real.pi ^ 2 / 6 - hFreeOmegaOneSqSum F h -
+        hFreeOmegaOneSum F h))| ≤ C * ((1 + Real.log n) / n) := by
+  obtain ⟨C₁, h1⟩ := mean_bound F hh
+  obtain ⟨C₂, h2⟩ := secondMoment_bound F hh
+  generalize functionFieldMertensConstant F = B at *
+  generalize hFreeOmegaOneSum F h = T at *
+  generalize hFreeOmegaOneSqSum F h = U at *
+  refine ⟨C₂ + |C₁| * (|C₁| + 2 * |B - T| + 2), fun n hn => ?_⟩
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
+  have hl := Real.log_natCast_nonneg n
+  have e1 := h1 n hn
+  have e2 := h2 n hn
+  set m := hFreeMoment F h 1 1 n
+  set t := Real.log n + (B - T)
+  have e3 : |m - t| ≤ |C₁| / n := e1.trans (by rw [mul_one_div]; gcongr; exact le_abs_self _)
+  have e4 : |m + t| ≤ |C₁| + 2 * Real.log n + 2 * |B - T| := by
+    have := e3.trans (div_le_self (abs_nonneg _) hn')
+    rw [abs_le] at this ⊢
+    constructor <;> linarith [neg_abs_le (B - T), le_abs_self (B - T)]
+  calc
+    _ = |(hFreeMoment F h 1 2 n - (t ^ 2 + t - Real.pi ^ 2 / 6 - U)) - (m - t) * (m + t)| := by
+      congr 1
+      simp only [t]
+      ring
+    _ ≤ C₂ * ((1 + Real.log n) / n) + |C₁| / n * (|C₁| + 2 * Real.log n + 2 * |B - T|) := by
+      refine (abs_sub _ _).trans (add_le_add e2 ?_)
+      rw [abs_mul]
+      exact mul_le_mul e3 e4 (abs_nonneg _) (by positivity)
+    _ = (C₂ * (1 + Real.log n) + |C₁| * (|C₁| + 2 * Real.log n + 2 * |B - T|)) / n := by ring
+    _ ≤ (C₂ + |C₁| * (|C₁| + 2 * |B - T| + 2)) * (1 + Real.log n) / n := by
+      gcongr
+      nlinarith [mul_nonneg (abs_nonneg C₁) hl, mul_nonneg (mul_nonneg (abs_nonneg C₁)
+        (abs_nonneg C₁)) hl, mul_nonneg (mul_nonneg (abs_nonneg C₁) (abs_nonneg (B - T))) hl,
+        abs_nonneg C₁]
+    _ = _ := by ring
+
 /-- An error `O(log n / n)` is `O(n ^ (ε - 1))`. -/
 private theorem isBigO_rpow {g : ℕ → ℝ} {C ε : ℝ} (hε : 0 < ε)
     (hC : ∀ n, 2 * h ≤ n → |g n| ≤ C * ((1 + Real.log n) / n)) :
@@ -1408,5 +1447,29 @@ public theorem omegaOne_hFree_secondMoment_asymptotic
   refine isBigO_rpow (h := h) (C := C) hε fun n hn => ?_
   convert hC n hn using 2
   ring
+
+/-- **Variance of $\omega_1$ over $h$-free polynomials.** Let $F$ be a finite field with $q$
+elements, let $h \ge 2$ and let $\varepsilon > 0$. Let $\omega_1(f)$ be the number of monic
+irreducible $P$ dividing $f$ exactly once, write $|P| = q^{\deg P}$, and let
+$B_1 = \gamma + \sum_P (\log(1 - 1/|P|) + 1/|P|)$ be the function field Mertens constant, with
+$\gamma$ the Euler–Mascheroni constant, $T_h = \sum_P (|P|^{h-1} - 1)/(|P|(|P|^h - 1))$ and
+$U_h = \sum_P (|P|^{h-2}(|P| - 1)/(|P|^h - 1))^2$, all sums over monic irreducible $P$. Then the
+variance of $\omega_1$ over the $h$-free monic polynomials of degree $n$ over $F$, that is, the
+mean of $\omega_1^2$ minus the square of the mean of $\omega_1$, is
+$\log n + B_1 - \pi^2/6 - U_h - T_h + O(n^{\varepsilon - 1})$ as $n \to \infty$.
+
+Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
+h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
+Theorem 1 (`integers-2025-A9-thm-1`). -/
+public theorem omegaOne_hFree_variance_asymptotic
+    (F : Type*) [Field F] [Fintype F] [DecidableEq F] (h : ℕ) (hh : 2 ≤ h) (ε : ℝ)
+    (hε : 0 < ε) :
+    (fun n : ℕ => hFreeMoment F h 1 2 n - hFreeMoment F h 1 1 n ^ 2 -
+        (Real.log n + (functionFieldMertensConstant F - Real.pi ^ 2 / 6 -
+          hFreeOmegaOneSqSum F h - hFreeOmegaOneSum F h)))
+      =O[atTop] (fun n : ℕ => (n : ℝ) ^ (ε - 1)) := by
+  obtain rfl : ‹DecidableEq F› = fun a b => Classical.propDecidable (a = b) := Subsingleton.elim _ _
+  obtain ⟨C, hC⟩ := variance_bound F hh
+  exact isBigO_rpow hε hC
 
 end MetaMathlibExt
