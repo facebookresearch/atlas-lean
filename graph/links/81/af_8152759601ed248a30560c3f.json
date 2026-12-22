@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/list-update-competitive/list-update-problem.md"}], "id": "af_8152759601ed248a30560c3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.CompetitiveFramework.listUpdateProblem"}}]}

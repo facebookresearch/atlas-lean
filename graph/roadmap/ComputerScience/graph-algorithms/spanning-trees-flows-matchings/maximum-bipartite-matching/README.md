@@ -115,5 +115,5 @@
 
 ## Related topics
 
-- [Berge's lemma](../../../../GraphTheory/matchings-and-flows/berge-s-lemma/README.md): augmenting paths in general graphs, with Hopcroft and Karp's Lemma 1 and the statements of their Theorems 1 and 2.
+- [Berge's lemma](../../../../GraphTheory/matchings-and-flows/maximum-matchings-blossoms-and-gallai-edmonds/berge-s-lemma/README.md): augmenting paths in general graphs, with Hopcroft and Karp's Lemma 1 and the statements of their Theorems 1 and 2.
 - [Edmonds–Karp algorithm](../edmonds-karp-algorithm/README.md): shortest augmenting paths for flows, whose distance monotonicity is the flow analogue of the monotonicity across phases used here.

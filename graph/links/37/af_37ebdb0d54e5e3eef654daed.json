@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/rough-paths-and-path-signatures/signature-of-a-path/signature.md"}], "id": "af_37ebdb0d54e5e3eef654daed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PathSignature.signature"}}]}

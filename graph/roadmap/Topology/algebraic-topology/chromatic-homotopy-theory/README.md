@@ -17,6 +17,7 @@ The [Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-sp
 - [Chromatic type](chromatic-type.md)
 - [Morava K-theory detection of finite spectra is monotone in height](morava-k-detection-monotone.md)
 - [Periodic self-map at a chromatic height](vn-self-map.md)
+- [Strongly type n spectra and the Smith construction](strongly-type-n-and-the-smith-construction/README.md)
 - [A finite type representative with a periodic self-map](vn-self-map-existence-witness.md)
 - [Finite spectra of every chromatic type](finite-spectrum-of-each-chromatic-type.md)
 - [The nilpotence theorem](nilpotence-theorem.md)

@@ -4,7 +4,7 @@ If $W/\mathbb Z$ is semistable with $\Delta\ne0$, then at least one of its mod-3
 
 ## Depends on
 
-- [Galois action on elliptic-curve torsion](../../galois-action-on-torsion-points/gal-rep.md)
+- [Galois action on elliptic-curve torsion](../../torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
 
 ## Proof depends on
 

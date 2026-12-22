@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/planted-clique/planted-clique-model-null-law-apply.md"}], "id": "af_c296e4cf878fe0c6d59580e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.plantedCliqueModel_nullLaw_apply"}}]}

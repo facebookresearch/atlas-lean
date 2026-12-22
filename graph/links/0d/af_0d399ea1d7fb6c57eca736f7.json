@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/entire-functions/interval-integral-mul-exp-eq-zero-of-per.md"}], "id": "af_0d399ea1d7fb6c57eca736f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.intervalIntegral_mul_exp_eq_zero_of_periodic_of_norm_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/multiplier/multiplier-strict-continuous.md"}], "id": "af_c62253290fb2f61ab79b7c8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.multiplier_strictContinuous"}}]}

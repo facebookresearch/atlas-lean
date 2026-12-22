@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/polya-urn-real-one-left-mul-choose.md"}], "id": "af_339bc04c17563aa7d4eea467", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.polyaUrnReal_one_left_mul_choose"}}]}

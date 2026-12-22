@@ -9,7 +9,7 @@ A sequence of game hops: make the private seeds of the signer independent of the
 ## Depends on
 
 - [The ML-DSA signature scheme](../ml-dsa-signatures/ml-dsa-scheme.md)
-- [Signature schemes and (strong) unforgeability in the random oracle model](../../sigma-protocols-and-fiat-shamir/random-oracle-signatures/rom-signature-unforgeability.md)
+- [Signature schemes and (strong) unforgeability in the random oracle model](../../zero-knowledge-and-sigma-protocols/sigma-protocols-and-fiat-shamir/random-oracle-signatures/rom-signature-unforgeability.md)
 - [Decision Module-LWE](../../../public-key/lattice-and-code-based-cryptography/lattice-problems/decision-module-lwe.md)
 - [Module-SIS and Ring-SIS](../../../public-key/lattice-and-code-based-cryptography/lattice-problems/module-sis.md)
 

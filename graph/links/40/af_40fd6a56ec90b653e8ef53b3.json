@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/cast-extend-to-canonical-q.md"}], "id": "af_40fd6a56ec90b653e8ef53b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerDuals.cast_extendToCanonicalQ"}}]}

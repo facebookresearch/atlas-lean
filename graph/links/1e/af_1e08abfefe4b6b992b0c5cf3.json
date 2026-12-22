@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/deterministic-public-key-encryption/eav-advantage-re-encrypt-of-injective.md"}], "id": "af_1e08abfefe4b6b992b0c5cf3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.eavAdvantage_reEncrypt_of_injective"}}]}

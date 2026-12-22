@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/non-identifiability-of-causal-effects-under-late/observed-law.md"}], "id": "af_bc93008eef8ca6b1473e0f3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.LatentConfounding.observedLaw"}}]}

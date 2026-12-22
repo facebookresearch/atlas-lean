@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/parvaresh-vardy-power-list/encode.md"}], "id": "af_29c4fd4bd06f9dfe16fc75e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ParvareshVardy.encode"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/mem-bp-iff-accept-count.md"}], "id": "af_eee7b33d0353e61b9ce70696", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ClassOperators.mem_bp_iff_acceptCount"}}]}

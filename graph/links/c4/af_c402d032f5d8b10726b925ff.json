@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/is-immigration-death-forward-immigration.md"}], "id": "af_c402d032f5d8b10726b925ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.isImmigrationDeathForward_immigrationDeathLaw"}}]}

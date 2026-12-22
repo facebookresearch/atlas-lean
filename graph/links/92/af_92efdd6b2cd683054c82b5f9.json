@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/singularities-of-pairs/conductor-log-gluing/log-adjoint-branch.md"}], "id": "af_92efdd6b2cd683054c82b5f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ConductorLogGluing.LogAdjointBranch"}}]}

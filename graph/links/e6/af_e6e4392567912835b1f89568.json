@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/error-region-length-signatures/is-tail.md"}], "id": "af_e6e4392567912835b1f89568", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.ErrorRegionSignatures.IsTail"}}]}

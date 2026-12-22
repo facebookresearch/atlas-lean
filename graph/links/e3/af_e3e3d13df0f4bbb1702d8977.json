@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/stability-of-evolutionarily-stable-states/has-deriv-at-rel-entropy.md"}], "id": "af_e3e3d13df0f4bbb1702d8977", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.Replicator.IsSolution.hasDerivAt_relEntropy"}}]}
