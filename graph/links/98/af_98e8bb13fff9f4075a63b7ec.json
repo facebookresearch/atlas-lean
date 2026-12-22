@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/arithmetic-coding/binary-fraction-as-big-endian-value.md"}], "id": "af_98e8bb13fff9f4075a63b7ec", "object": [{"location": {"declaration": "MathlibExt.InformationTheory.ArithmeticCoding.fracVal_eq_ofBitsBE"}}]}
