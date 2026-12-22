@@ -12,3 +12,4 @@
 ## Big Witt vectors and binomial rings
 
 - [Binomial rings, integer-valued polynomials and big Witt vectors](binomial-rings-and-integer-valued-polynomials/README.md)
+- [The Witt ring over a domain of prime characteristic](first-nonzero-coordinate-of-a-witt-vector/README.md)
