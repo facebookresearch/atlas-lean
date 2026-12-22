@@ -10,16 +10,16 @@ On that intersection $P(f)P(g)x=P(fg)x$. Thus the composition is a restriction o
 
 ## Depends on
 
-- [Spectral integration against a projection-valued measure](../spectral-theory/spectral-integration-against-a-pvm.md): the bounded spectral integral $P(h)$ of a bounded Borel function, its multiplicativity and adjoint rule, and the cutoff construction of the unbounded integral.
-- [Projection-valued measures on a Hilbert space](../spectral-theory/projection-valued-measures.md): the scalar measure associated with each vector is the diagonal coefficient of the spectral projections.
+- [Spectral integration against a projection-valued measure](../spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md): the bounded spectral integral $P(h)$ of a bounded Borel function, its multiplicativity and adjoint rule, and the cutoff construction of the unbounded integral.
+- [Projection-valued measures on a Hilbert space](../spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md): the scalar measure associated with each vector is the diagonal coefficient of the spectral projections.
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the composition is defined only when both successive operations are defined.
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the domain test uses square integrability with respect to the scalar measure of the input vector.
 
 ## Proof depends on
 
-- [Spectral integral of a characteristic function](../../not-yet-classified/integral/spectral-integral-indicator.md): with bounded cutoffs of $g$, multiplying by a Borel indicator applies the corresponding spectral projection. Taking squared norms and then limits gives $\mu_{P(g)x}(E)=\int_E |g|^2\,d\mu_x$ for $x\in D_g$.
+- [Spectral integral of a characteristic function](../spectral-theory/spectral-measures-and-integrals/integral/spectral-integral-indicator.md): with bounded cutoffs of $g$, multiplying by a Borel indicator applies the corresponding spectral projection. Taking squared norms and then limits gives $\mu_{P(g)x}(E)=\int_E |g|^2\,d\mu_x$ for $x\in D_g$.
 - [Monotone convergence theorem](../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): pass from indicator tests to the nonnegative weight $|f|^2$. Thus $P(g)x\in D_f$ exactly when $\int |fg|^2\,d\mu_x$ is finite.
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): on the intersection of domains the squared errors in truncating $g$ and $fg$ tend to zero. This passes the bounded multiplication identity to the claimed vector equality.
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): on the intersection of domains the squared errors in truncating $g$ and $fg$ tend to zero. This passes the bounded multiplication identity to the claimed vector equality.
 
 ## Sources
 
