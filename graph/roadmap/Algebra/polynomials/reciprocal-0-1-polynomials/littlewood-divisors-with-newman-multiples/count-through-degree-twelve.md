@@ -15,14 +15,16 @@ Monicity means that the leading coefficient of $P$ is $1$. The bound concerns $P
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md), specialized to integer coefficients, gives the coefficients of $P$ and the multiplication used in $N=PH$.
 - [0,1-polynomial](../is-zero-one-poly.md) specifies the coefficient condition on $N$; a Newman polynomial also has constant coefficient one.
 - [Non-cyclotomic polynomial](../is-noncyclotomic.md) uses $\Phi_m$ for the $m$-th cyclotomic polynomial and excludes equality with any single $\Phi_m$; the condition here excludes equality with a whole product, allowing repeated indices and the empty product $1$.
+- [Monicity over a semiring](monic-over-a-semiring.md)
+- [Littlewood polynomials](../../../../Analysis/complex-analysis/zeros-of-polynomials/flat-littlewood-polynomials/is-littlewood-polynomial.md)
+- [Newman polynomials](newman-polynomial.md)
+- [Having a Newman multiple](having-a-newman-multiple.md)
+- [Cyclotomic polynomials by change of coefficients](cyclotomic-polynomial-by-change-of-coefficients.md)
 
 ## Proof depends on
 
 - The authors establish the count by the computation described in §§5–6, with the resulting polynomials listed in Table 2 (v2, p. 5).
-
-## Expansion
-
-Formalize Theorem 4 as the cardinality of the set of integer polynomials satisfying the coefficient, degree, divisibility and cyclotomic-product conditions above.
+- [Classification by positions of the negative coefficients](classification-by-negative-positions.md)
 
 ## Sources
 
