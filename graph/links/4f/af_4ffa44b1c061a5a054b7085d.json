@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/ideal-quotient/quotient-mk-one.md"}], "id": "af_4ffa44b1c061a5a054b7085d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ClosedStarIdeal.quotient_mk_one"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/chebyshev-series-and-interpolation/cheb-proj-zero.md"}], "id": "af_f09970c70137e80a6872d011", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted.chebProj_zero"}}]}

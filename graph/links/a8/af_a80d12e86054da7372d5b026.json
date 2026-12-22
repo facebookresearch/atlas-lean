@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/error-locator-pairs-correct.md"}], "id": "af_a80d12e86054da7372d5b026", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.errorLocatorPairs_correct"}}]}

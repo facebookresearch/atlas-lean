@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/integral-comp-nat-floor-eq-sum.md"}], "id": "af_e73423f8441cacac036b4bef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "intervalIntegral.integral_comp_natFloor_eq_sum"}}]}

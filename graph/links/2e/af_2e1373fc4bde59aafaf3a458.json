@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/calculus-of-communicating-systems/choice-self-2.md"}], "id": "af_2e1373fc4bde59aafaf3a458", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.choice_self"}}]}

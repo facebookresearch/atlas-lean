@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/conduction-ports/length-constant-fin.md"}], "id": "af_7741831fbe12163c98be3553", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConductionPorts.lengthConstant_fin"}}]}

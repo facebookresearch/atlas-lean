@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/measurable-spaces/bounded-measurable-reciprocal-cuts/norm-reciprocal-re-cut-le.md"}], "id": "af_0b4e2f82e0cf2a3bd59ebbc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.Function.BoundedMeasurableFunction.norm_reciprocalReCut_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/tendsto-prod-one-sub-of-tendsto-i-sup-of.md"}], "id": "af_38505ad85f8a15e0548b9630", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.tendsto_prod_one_sub_of_tendsto_iSup_of_tendsto_sum"}}]}

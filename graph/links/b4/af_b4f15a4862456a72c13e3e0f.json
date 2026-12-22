@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/sorting-fibers-for-shuffle-composition/sorted-label-graph.md"}], "id": "af_b4f15a4862456a72c13e3e0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.sortedLabelGraph"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-03/energy-of-distance-multiplicities/distance-energy-bound.md"}], "id": "af_c7c4b5bb37ad288d6150b1b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.DistanceMultiplicityEnergyErdosProblem95Wanted.distanceEnergyBound"}}]}

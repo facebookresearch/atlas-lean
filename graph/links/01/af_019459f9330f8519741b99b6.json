@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/karush-kuhn-tucker-inequality.md"}], "id": "af_019459f9330f8519741b99b6", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.KarushKuhnTucker.karush_kuhn_tucker_inequality"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/binary-mean-eq-sum-integral.md"}], "id": "af_8e050955c4f3a40f9a9c727c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MultitypeGaltonWatson.binaryMean_eq_sum_integral"}}]}

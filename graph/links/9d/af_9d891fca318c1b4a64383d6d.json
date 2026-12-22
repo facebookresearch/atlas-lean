@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/ackermann-s-reduction-from-uninterpreted.md"}], "id": "af_9d891fca318c1b4a64383d6d", "object": [{"location": {"declaration": "Cslib.Logic.AckermannWanted.ackermann_reduction"}}]}

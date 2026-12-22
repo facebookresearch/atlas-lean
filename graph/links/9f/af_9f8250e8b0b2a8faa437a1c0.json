@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/triangular-normalization-scalars/normalization-cross-sign-succ.md"}], "id": "af_9f8250e8b0b2a8faa437a1c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ProjectiveResolution.normalizationCrossSign_succ"}}]}

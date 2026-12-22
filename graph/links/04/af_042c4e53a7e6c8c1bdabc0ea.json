@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/markov-and-strong-markov-properties/stopped-path-shift.md"}], "id": "af_042c4e53a7e6c8c1bdabc0ea", "object": [{"location": {"declaration": "MathlibExt.Probability.StrongMarkovChain.stoppedPathShift"}}]}

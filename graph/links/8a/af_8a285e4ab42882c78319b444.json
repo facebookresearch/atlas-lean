@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependencies-and-the-chase/not-holds-in-fd-ba-descending-with-loop.md"}], "id": "af_8a285e4ab42882c78319b444", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.FiniteImplication.not_holdsIn_fdBA_descendingWithLoop"}}]}

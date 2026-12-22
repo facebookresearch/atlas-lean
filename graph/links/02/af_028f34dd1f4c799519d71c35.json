@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/decides.md"}], "id": "af_028f34dd1f4c799519d71c35", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.Decides"}}]}

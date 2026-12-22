@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/relational-calculus/natural-answer-eq-some.md"}], "id": "af_e0666eb6b796893dfd7a3d56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.RelationalCalculus.Query.DomainIndependent.naturalAnswer_eq_some"}}]}

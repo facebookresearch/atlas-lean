@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/normalization-of-gene-expression-covariances/shifted-cov.md"}], "id": "af_ec248db719aa6e1d7adaaa31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.CovarianceShift.shiftedCov"}}]}

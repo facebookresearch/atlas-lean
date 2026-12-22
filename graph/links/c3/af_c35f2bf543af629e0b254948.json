@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/polynomial-approximation-and-interpolation/bspline/b-partition-of-unity.md"}], "id": "af_c35f2bf543af629e0b254948", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Interpolation.BSpline.B_partition_of_unity"}}]}

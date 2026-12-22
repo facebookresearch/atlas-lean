@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/hirschberg-s-linear-space-alignment/hirschberg-align-small.md"}], "id": "af_8405b17a55c583f45fb0ce3b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.hirschbergAlign_small"}}]}

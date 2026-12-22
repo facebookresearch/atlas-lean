@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/sign-constrained-change-point-estimation/end-gain.md"}], "id": "af_79a0735b456dd6c2a0cfe325", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.SignConstrainedSegmentation.endGain"}}]}

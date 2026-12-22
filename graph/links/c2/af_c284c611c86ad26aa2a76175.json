@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/units-of-a-lattice-in-square-and-hexagonal-latti/not-is-homothetic-square-hexagonal.md"}], "id": "af_c284c611c86ad26aa2a76175", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.not_isHomothetic_square_hexagonal"}}]}

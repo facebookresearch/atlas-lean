@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/numerical-range-and-numerical-radius/conj-mem-closure-numerical-range-of-mem.md"}], "id": "af_cb8a4e39d7a03c3b30db0fe2", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.NumericalRangeSpectrum.conj_mem_closure_numericalRange_of_mem_spectrum"}}]}

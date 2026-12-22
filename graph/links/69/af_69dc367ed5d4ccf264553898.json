@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-natural-deduction/relabel.md"}], "id": "af_69dc367ed5d4ccf264553898", "object": [{"location": {"declaration": "Cslib.Logic.FOL.Derivable.relabel"}}]}

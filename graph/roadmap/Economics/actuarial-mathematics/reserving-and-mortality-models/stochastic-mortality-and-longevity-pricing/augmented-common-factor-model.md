@@ -16,7 +16,7 @@ Li and Lee designed the model so that only the common factor carries a long-run 
 
 ## Depends on
 
-- [Real singular value decomposition with nonincreasing singular values](../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/exists-orthogonal-group-rectangular-diag.md): the specific factor and the initial common factor are first singular components of log death-rate matrices.
+- [Real singular value decomposition with nonincreasing singular values](../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/exists-orthogonal-group-rectangular-diag.md): the specific factor and the initial common factor are first singular components of log death-rate matrices.
 
 ## Proof depends on
 
