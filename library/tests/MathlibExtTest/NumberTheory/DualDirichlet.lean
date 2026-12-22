@@ -17,3 +17,9 @@ example (α : Fin 2 → ℝ) : ∃ b : Fin 2 → ℤ, b ≠ 0 ∧ (∀ i, |b i| 
     (by decide) (by decide) α
   norm_num at h ⊢
   exact h
+
+-- The newly admitted case `Q = 1`: coefficients in `{-1, 0, 1}` and error below `1`.
+example (α : Fin 1 → ℝ) : ∃ b : Fin 1 → ℤ, b ≠ 0 ∧ (∀ i, |b i| ≤ 1) ∧
+    ∃ p : ℤ, |(∑ i, b i * α i) - p| < 1 := by
+  simpa using Real.exists_int_vector_abs_linearForm_sub_lt (d := 1) (Q := 1)
+    (by decide) (by decide) α
