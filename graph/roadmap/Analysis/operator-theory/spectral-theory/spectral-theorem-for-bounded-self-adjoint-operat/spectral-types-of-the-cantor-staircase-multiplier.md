@@ -9,6 +9,7 @@ Let $C:[0,1]\to[0,1]$ be the standard middle-thirds Cantor staircase: starting f
 - [Absolutely continuous, singular continuous and pure point spectral subspaces](../spectrum-of-self-adjoint-operators/spectral-subspaces-of-the-three-measure-types.md)
 - [Eigenvalues of a multiplication operator on $L^2$, measurable multiplier](../../integral-and-multiplication/multiplication-operators-on-l/has-eigenvalue-lp-mul-clm-iff-of-measura.md)
 - [Spectrum of an L² multiplication operator with measurable multiplier](../../integral-and-multiplication/multiplication-operators-on-l/spectrum-lp-mul-clm-of-measurable.md)
+- [The ternary Cantor set as an intersection](../../../../Topology/descriptive-set-theory/cantor-s-ternary-set/the-ternary-cantor-set-as-an-intersection.md)
 
 ## Proof depends on
 
@@ -18,7 +19,7 @@ Let $C:[0,1]\to[0,1]$ be the standard middle-thirds Cantor staircase: starting f
 
 A good expansion links:
 
-- A page defining the middle-thirds Cantor set and the Cantor staircase, following Teschl's example after Lemma A.47, pp. 338–339 (no page yet).
+- A page defining the Cantor staircase, following Teschl's example after Lemma A.47, pp. 338–339 (no page yet); the middle-thirds Cantor set itself is linked under Depends on.
 - A page stating that the middle-thirds Cantor set has Lebesgue measure zero (no page yet).
 - A page stating that the values of the Cantor staircase on the removed intervals are exactly the dyadic rationals in $(0,1)$ (no page yet).
 - [Scalar spectral measure of a vector](exists-spectral-measure.md), for the measures $\mu_u$.
