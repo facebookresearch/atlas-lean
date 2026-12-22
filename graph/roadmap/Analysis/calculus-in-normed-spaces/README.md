@@ -15,5 +15,6 @@ Differentiation on normed spaces, from Fréchet derivatives and tangent cones to
 
 - [Constant rank theorem](constant-rank-theorem.md)
 - [Inverse function theorem](inverse-function-theorem.md)
+- [Gale–Nikaido global univalence theorem for P-matrices](gale-nikaido-global-univalence-theorem.md)
 - [Fermat's theorem](fermat-rule/README.md)
 - [Analytic maps and power series](analytic-maps/README.md)

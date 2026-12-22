@@ -21,6 +21,7 @@ Smooth manifolds and smooth maps between them: immersions, submersions, transver
 - [Collar neighborhood theorem (topological form)](topological-collar-neighborhood-of-smoot.md)
 - [Hadamard–Caccioppoli global inverse theorem](hadamard-caccioppoli-global-inverse.md)
 - [Hairy ball theorem](hairy-ball-even-sphere-ambient.md)
+- [Index sum of a vector field pointing outward on a compact convex set](index-sum-of-outward-vector-field-on-convex-set.md)
 - [Smooth retraction onto a closed embedded manifold in $\mathbb{R}^n$](tubular-smooth-retraction.md)
 - [Higher Chern–Weil forms and classes of connections and their vanishing for flat connections](harmonic-chern-weil-formulas/README.md)
 - [Comparisons of Chern–Weil, de Rham and rational singular classes on smooth manifolds](manifold-chern-comparisons/README.md)

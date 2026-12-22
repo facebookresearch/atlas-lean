@@ -33,3 +33,7 @@
 ## Exchange Economy
 
 - [Bracketed price search under gross substitutes](bisection-unique-of-is-gross-substitutes.md)
+
+## Price adjustment and uniqueness
+
+- [Price adjustment and uniqueness](price-adjustment-and-uniqueness/README.md)

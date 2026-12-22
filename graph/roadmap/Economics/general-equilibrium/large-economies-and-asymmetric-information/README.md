@@ -8,3 +8,5 @@ Economies with a continuum of agents or with private information: Walrasian equi
 - [Perfect competition with asymmetric information](perfect-competition-with-asymmetric-information/README.md)
 - [Competitive markets with externalities](competitive-markets-with-externalities/README.md)
 - [Differential information economies with infinitely many commodities](differential-information-economies-with-infinitely-many-commodities/README.md)
+- [Continuum economies and core equivalence](continuum-economies-and-core-equivalence/README.md)
+- [Rational expectations and no-trade](rational-expectations-and-no-trade/README.md)
