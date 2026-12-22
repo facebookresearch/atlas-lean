@@ -14,7 +14,7 @@ No extension of $f$ to a neighborhood of $K$ is assumed. When $K$ has empty inte
 - [Interior of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md): take the interior in the plane.
 - [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md): complex differentiability is required only on this open interior.
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): the approximant is a polynomial in $z$ alone, with complex coefficients.
-- [Extended supremum norm on a set](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): one polynomial must control the error uniformly throughout $K$.
+- [Extended supremum norm on a set](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): one polynomial must control the error uniformly throughout $K$.
 
 ## Expansion
 
