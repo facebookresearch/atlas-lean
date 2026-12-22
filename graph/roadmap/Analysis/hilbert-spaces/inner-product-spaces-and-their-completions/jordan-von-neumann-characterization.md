@@ -18,7 +18,12 @@ $$
 
 ## Expansion
 
-Attach the midpoint identity for the polarized expression and the continuity argument extending its scalar homogeneity from the rationals in the proof of Theorem 0.23, §0.3, p. 23.
+- Prove that, for a norm $N$ satisfying the parallelogram law, the function $s(x,y)=\tfrac14\bigl(N(x+y)^2-N(x-y)^2+i\,N(x-iy)^2-i\,N(x+iy)^2\bigr)$ on $V\times V$ satisfies $s(x,x)=N(x)^2$ and $s(x,y)=\overline{s(y,x)}$ for all $x,y\in V$ (stated without proof in Teschl, 2014, §0.3, proof of Theorem 0.23).
+- Prove that $s(x,y)+s(x,z)=2\,s\bigl(x,\tfrac{y+z}{2}\bigr)$ for all $x,y,z\in V$ (stated without proof in Teschl, 2014, §0.3, proof of Theorem 0.23).
+- Prove that $s(x,y)+s(x,z)=s(x,y+z)$ for all $x,y,z\in V$ (Teschl, 2014, §0.3, proof of Theorem 0.23).
+- Prove that $s(x,\alpha y)=\alpha\,s(x,y)$ for all $x,y\in V$ and every positive dyadic rational $\alpha=m/2^n$ (Teschl, 2014, §0.3, proof of Theorem 0.23).
+- Prove that $\alpha\mapsto s(x,\alpha y)$ is continuous on $(0,\infty)$ for all $x,y\in V$ (stated without proof in Teschl, 2014, §0.3, proof of Theorem 0.23).
+- Prove that $s(x,-y)=-s(x,y)$ and $s(x,iy)=i\,s(x,y)$ for all $x,y\in V$ (stated without proof in Teschl, 2014, §0.3, proof of Theorem 0.23).
 
 ## Sources
 
