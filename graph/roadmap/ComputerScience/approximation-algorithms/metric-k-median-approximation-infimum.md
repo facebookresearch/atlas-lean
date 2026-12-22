@@ -23,7 +23,7 @@ State the hardness implication to equality of the specified P and NP classes, pr
 
 ## Sources
 
-- [Comparator statement: `OAI.MetricKMedian.threshold`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KMedianThreshold.lean#L101-L104)
+- [Claimed statement: `OAI.MetricKMedian.threshold`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KMedianThreshold.lean#L101-L104)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/125.md)
 - [Exact correction, bit and pair encoders, and complexity classes](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KMedianThreshold.lean#L51-L105)
 - [Proof of the reduction and the prerequisite interfaces](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/KMedian/Threshold.lean)

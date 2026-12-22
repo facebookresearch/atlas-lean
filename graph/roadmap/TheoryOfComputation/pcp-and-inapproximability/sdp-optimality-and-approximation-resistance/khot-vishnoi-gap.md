@@ -13,7 +13,7 @@ The instance lives on the Boolean cube modulo the Hadamard code: vertices are co
 
 ## Proof depends on
 
-- [KKL inequality for $p$-biased measures](../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/kkl-pbiased.md)
+- [KKL inequality for $p$-biased measures](../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/kkl-pbiased.md)
 
 ## Sources
 

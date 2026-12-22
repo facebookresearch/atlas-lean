@@ -12,8 +12,8 @@ An algorithm *uses $k$ max-flow calls* if it makes oracle calls on graphs $H_1, 
 
 ## Depends on
 
-- [Source–sink cut](../../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/is-stcut.md)
-- [Cut capacity](../../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/cut-capacity.md)
+- [Source–sink cut](../../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/is-stcut.md)
+- [Cut capacity](../../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/cut-capacity.md)
 
 ## Sources
 

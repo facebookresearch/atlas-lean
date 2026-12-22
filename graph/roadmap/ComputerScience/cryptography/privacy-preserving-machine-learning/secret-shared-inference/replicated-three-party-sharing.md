@@ -6,7 +6,7 @@ Indices are modulo $3$. A sharing of $x$ consists of $x_1,x_2,x_3$ uniform subje
 
 ## Remarks
 
-The source's claims beyond the statement above. Wagh and coauthors write, after the local products $z_1, z_2, z_3$: "At the end of this, $z_1$, $z_2$ and $z_3$ form a 3-out-of-3 secret sharing of $[\![z = x \cdot y]\!]_m$. Parties then perform resharing where 3-out-of-3 randomness is used to generate 2-out-of-3 sharing by sending $\alpha_i + z_i$ to party $i - 1$ where $\{\alpha_i\}$ form a 3-out-of-3 secret sharing of 0." (Section 3.2, "Multiplications", p. 193). This is [Multiplication of replicated sharings: the product and its fresh sharing](../reshare-spec.md).
+The source's claims beyond the statement above. Wagh and coauthors note that after the local products, $z_1$, $z_2$ and $z_3$ are a 3-out-of-3 sharing of $[\![z = x \cdot y]\!]_m$. The parties then reshare: each sends $\alpha_i + z_i$ to party $i - 1$, where $\{\alpha_i\}$ is a 3-out-of-3 sharing of 0, which turns the 3-out-of-3 randomness into a 2-out-of-3 sharing (Section 3.2, "Multiplications", p. 193). This is [Multiplication of replicated sharings: the product and its fresh sharing](../reshare-spec.md).
 
 ## Depends on
 

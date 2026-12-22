@@ -3,7 +3,7 @@
 If return distributions spill outside the grid by at most $\delta$ on each side, with at most mass $q$ in the two end strips, the squared categorical approximation error gains an extra $2q^2\delta$ before division by $1 - \gamma$.
 
 Fix a grid $z_1 < z_2 < \dots < z_K$ with $K \ge 2$.
-Let $\mathsf{p}$ be a reward–transition kernel with $M_1 < \infty$, $\gamma \in [0,1)$ and $\pi$ a stochastic policy. Let $\eta_\pi$ be its [return distribution](../return-distributions-and-policy-evaluation/return-distribution-of-a-policy.md) and $\eta_{\mathcal{C}}$ the [fixed point of the projected categorical operator](../categorical-distributional-reinforcement-learning/projected-categorical-operator-fixed-point.md), with $\bar \ell_2$ the [supremum Cramér metric](../categorical-distributional-reinforcement-learning/cramer-distance.md). Let $\delta \ge 0$ and $q \ge 0$. If for every $(x,a)$ the law $\eta_\pi^{(x,a)}$ is supported in $[z_1 - \delta, z_K + \delta]$ and $\eta_\pi^{(x,a)}([z_1 - \delta, z_1] \cup [z_K, z_K + \delta]) \le q$, then
+Let $\mathsf{p}$ be a [reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md) with a finite nonempty set of states $\mathcal{X}$, carrying the $\sigma$-algebra of all its subsets, and a finite nonempty set of actions $\mathcal{A}$, and whose [reward moment](../reward-moment.md) of order $1$ satisfies $M_1 < \infty$, $\gamma \in [0,1)$ and $\pi$ a stochastic policy. Let $\eta_\pi$ be its [return distribution](../return-distributions-and-policy-evaluation/return-distribution-of-a-policy.md) and $\eta_{\mathcal{C}}$ the [fixed point of the projected categorical operator](../categorical-distributional-reinforcement-learning/projected-categorical-operator-fixed-point.md), with $\bar \ell_2$ the [supremum Cramér metric](../categorical-distributional-reinforcement-learning/cramer-distance.md). Let $\delta \ge 0$ and $q \ge 0$. If for every $(x,a)$ the law $\eta_\pi^{(x,a)}$ is supported in $[z_1 - \delta, z_K + \delta]$ and $\eta_\pi^{(x,a)}([z_1 - \delta, z_1] \cup [z_K, z_K + \delta]) \le q$, then
 
 $$\bar \ell_2^2(\eta_{\mathcal{C}}, \eta_\pi) \le \frac{1}{1 - \gamma} \Bigl( \max_{1 \le i < K} (z_{i+1} - z_i) + 2 q^2 \delta \Bigr).$$
 
@@ -12,7 +12,9 @@ $$\bar \ell_2^2(\eta_{\mathcal{C}}, \eta_\pi) \le \frac{1}{1 - \gamma} \Bigl( \m
 - [Return distribution of a policy](../return-distributions-and-policy-evaluation/return-distribution-of-a-policy.md)
 - [The projected categorical operator is a √γ-contraction with a unique fixed point](../categorical-distributional-reinforcement-learning/projected-categorical-operator-fixed-point.md)
 - [Cramér distance](../categorical-distributional-reinforcement-learning/cramer-distance.md)
-- [Finite MDP with a joint reward and next-state kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Reward moment of a reward–transition kernel](../reward-moment.md)
+- [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 
 ## Proof depends on
 
