@@ -6,6 +6,7 @@ Here plurisubharmonicity means upper semicontinuity together with subharmonicity
 
 ## Depends on
 
+- [Plurisubharmonicity on an open set by restriction to complex lines](line-tests-for-plurisubharmonicity/plurisubharmonic-on-an-open-set.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the map between the two open sets is complex differentiable at each point.
 
 ## Proof depends on
@@ -16,7 +17,7 @@ Here plurisubharmonicity means upper semicontinuity together with subharmonicity
 
 ## Expansion
 
-Attach the smooth Hessian criterion and the local decreasing smooth plurisubharmonic approximations used by the hint to Exercise 2.4.27 (Proposition 2.4.9, Theorem 2.4.10 and Exercise 2.4.26(b), pp. 85–88). Also add a definition page for plurisubharmonic functions in the sense used here: upper semicontinuous functions with values in $\mathbb R\cup\{-\infty\}$ on an open subset of $\mathbb C^n$ that are subharmonic on complex lines, the function identically $-\infty$ included (Definition 2.4.8, pp. 83–84, with Definition 2.4.1, printed p. 78 (not read; unverified), for subharmonic).
+Attach the smooth Hessian criterion and the local decreasing smooth plurisubharmonic approximations used by the hint to Exercise 2.4.27 (Proposition 2.4.9, Theorem 2.4.10 and Exercise 2.4.26(b), pp. 85–88).
 
 ## Sources
 
