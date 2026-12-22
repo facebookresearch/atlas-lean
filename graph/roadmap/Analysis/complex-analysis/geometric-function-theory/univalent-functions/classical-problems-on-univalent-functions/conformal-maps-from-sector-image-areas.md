@@ -17,16 +17,16 @@ This measures error in the radial Taylor coefficients, **not** in the raw area s
 ## Depends on
 
 - [Normalized univalent functions (the class $S$)](../successive-coefficients-of-starlike-functions/is-in-class-s.md)
-- [Planar area](../../../../Geometry/discrete-geometry/packings-and-coverings/universal-planar-covers/lebesgue-s-universal-covering-problem/planar-area.md)
-- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
-- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Planar area](../../../../../Geometry/discrete-geometry/packings-and-coverings/universal-planar-covers/lebesgue-s-universal-covering-problem/planar-area.md)
+- [Borel σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
-- [Complex differentiability implies the Cauchy–Riemann equations](../../cauchy-theory/cauchy-riemann-equations/cauchy-riemann-equations-at-a-point.md)
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
-- [Lagrange interpolant](../../../approximation-theory/lagrange-interpolation/eval-interpolant.md)
-- [Smallest singular value of a matrix](../../../../Probability/high-dimensional-probability/singularity-of-random-bernoulli-matrices/min.md)
+- [Complex differentiability implies the Cauchy–Riemann equations](../../../cauchy-theory/cauchy-riemann-equations/cauchy-riemann-equations-at-a-point.md)
+- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+- [Lagrange interpolant](../../../../approximation-theory/polynomial-approximation-and-interpolation/lagrange-interpolation/eval-interpolant.md)
+- [Smallest singular value of a matrix](../../../../../Probability/high-dimensional-probability/random-matrices/singularity-of-random-bernoulli-matrices/min.md)
 
 ## Related topics
 
@@ -43,10 +43,10 @@ A good expansion links:
 - Sufficiency of the spanning test, and the polynomial witnesses of degree $k+1$ when it fails at $k$.
 - The $2d-2$ radii statement for normalized univalent polynomials of degree at most $d$.
 - The two-arc criterion, the exact amplification constant and its growth along subsequences.
-- [Complex differentiability implies the Cauchy–Riemann equations](../../cauchy-theory/cauchy-riemann-equations/cauchy-riemann-equations-at-a-point.md)
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
-- [Lagrange interpolant](../../../approximation-theory/lagrange-interpolation/eval-interpolant.md)
-- [Smallest singular value of a matrix](../../../../Probability/high-dimensional-probability/singularity-of-random-bernoulli-matrices/min.md)
+- [Complex differentiability implies the Cauchy–Riemann equations](../../../cauchy-theory/cauchy-riemann-equations/cauchy-riemann-equations-at-a-point.md)
+- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+- [Lagrange interpolant](../../../../approximation-theory/polynomial-approximation-and-interpolation/lagrange-interpolation/eval-interpolant.md)
+- [Smallest singular value of a matrix](../../../../../Probability/high-dimensional-probability/random-matrices/singularity-of-random-bernoulli-matrices/min.md)
 
 ## Sources
 
