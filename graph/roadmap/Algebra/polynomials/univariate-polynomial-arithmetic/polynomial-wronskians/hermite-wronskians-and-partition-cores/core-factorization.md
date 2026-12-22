@@ -21,6 +21,7 @@ Thus the order at the origin is exactly $|\kappa|$; in particular, an empty core
 
 ## Depends on
 
+- [The probabilists’ Hermite polynomials](../../../../orthogonal-polynomials/hermite-polynomials-and-gaussian-derivatives/probabilists-hermite.md), the family $\mathrm{He}_n$ (its raising recurrence agrees with the three-term recurrence used here).
 - [Polynomials in one variable over a semiring](../../polynomial-ring.md) and [Wronskian of a finite family of polynomials](../polynomial-wronskian.md), with the Hermite recurrence and signed normalization in Bonneux–Dunning–Stevens, (1.1)–(1.2) (v1, p. 1).
 - [Young's lattice](../../../../../Order/lattices-boolean-algebras/young-s-lattice/young-s-lattice.md), [Skew shape](../../../../../Combinatorics/symmetric-functions-q-analogues/symmetric-functions-and-skew-young-tableaux/skew-shape.md) and [Hook length of a cell](../../../../../Combinatorics/symmetric-functions-q-analogues/standard-young-tableaux-and-the-hook-length-form/hook-length.md), for sizes of diagrams, the cells removed outside the core and the hook products.
 - Bonneux–Dunning–Stevens, Definition 2.2 and (2.7) (v1, pp. 6–7), for the $2$-quotient, its total size and the parity convention for the number of vertical dominoes.
