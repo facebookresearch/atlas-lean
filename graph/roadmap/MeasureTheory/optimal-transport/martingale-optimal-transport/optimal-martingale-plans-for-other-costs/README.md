@@ -9,7 +9,7 @@ The variational lemma turns optimality into a local condition on triples of poin
 ## Statements
 
 - [Optimal martingale plans split mass in at most k points](optimal-martingale-plans-split-in-at-most-k-points.md)
-- [Classical optimal plans split mass in at most k points](classical-optimal-plans-split-in-at-most-k-points.md)
+- [Cyclical monotonicity of finite-cost optimal couplings](cyclical-monotonicity-of-finite-cost-optimizers.md): the classical exchange condition, with the splitting claim in the remarks.
 - [Non-uniqueness of optimal martingale plans from an atomic law](non-uniqueness-of-optimal-martingale-plans-from-an-atomic-law.md)
 - [An optimal martingale plan from a continuous law splitting in three points](optimal-martingale-plan-splitting-in-three-points.md)
 - [Comparison of rerouted absolute-value costs](comparison-of-rerouted-absolute-value-costs.md)
@@ -18,4 +18,4 @@ The variational lemma turns optimality into a local condition on triples of poin
 
 ## Sources
 
-- M. Beiglböck and N. Juillet, "On a problem of optimal transport under marginal martingale constraints", *The Annals of Probability* 44(1):42–106, 2016, <https://doi.org/10.1214/14-AOP966>.
+- M. Beiglböck and N. Juillet, "On a problem of optimal transport under marginal martingale constraints", *The Annals of Probability* 44(1):42–106, 2016, <https://doi.org/10.1214/14-AOP966> (not read; unverified).
