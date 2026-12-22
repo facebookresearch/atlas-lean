@@ -14,3 +14,4 @@
 - [Exact gate bound for the permanent over the reals](permanent-over-the-reals-exact-gate-bound.md)
 - [Proper inclusion for polynomial gate-list families](proper-inclusion-of-polynomial-gate-families-in-boolean-sum-families.md)
 - [Exact determinant bounds from smooth initial forms](smooth-initial-form-exact-determinant-bound.md)
+- [Nisan's theorem: exact rank characterization and exponential lower bounds for non-commutative ABPs](nisan-noncommutative-abp-lower-bound.md)
