@@ -20,6 +20,9 @@ Discrete-time martingales, sub- and supermartingales: convergence theorems (almo
 - [Second fundamental theorem of asset pricing (finite one-period, gains form)](one-period-second-fundamental-theorem-as.md)
 - [Stopping times and martingale problems](stopping-times-and-martingale-problems/README.md)
 - [Quadratic variation of continuous local martingales](quadratic-variation-of-continuous-local-martingales/README.md)
+- [Conditional Borel–Cantelli for an adapted sequence](conditional-borel-cantelli-for-an-adapted-sequen/README.md)
+- [Doob decomposition of a discrete-time process](doob-decomposition-of-a-discrete-time-process/README.md)
+- [Doob's upcrossing bound](doob-s-upcrossing-bound/README.md)
 
 ## Related topics
 
