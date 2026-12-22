@@ -20,7 +20,7 @@ $$
 \hat{\xi}_N^\top(P \otimes I_d)\hat{\xi}_N + \sum_{k=0}^{N-1} \rho^{2(N - 1 - k)}\|z^{\text{perf}}_k\|^2 \le \rho^{2N}\hat{\xi}_0^\top(P \otimes I_d)\hat{\xi}_0 + \gamma^2 \sum_{k=0}^{N-1} \rho^{2(N - 1 - k)}\|w_k\|^2.
 $$
 
-Consequently, for bounded perturbations $\|w_k\| \le \delta$ (or zero-mean i.i.d. noise with $\mathbb{E}[\|w_k\|^2] \le \sigma^2$), the steady-state error satisfies $\limsup_{N \to \infty} \|z^{\text{perf}}_N\|^2 \le \frac{\gamma^2 \delta^2}{1 - \rho^2}$ (respectively $\frac{\gamma^2 \sigma^2}{1 - \rho^2}$), and at $\rho = 1$ with $\xi_0 = \xi_\star$ the $\ell_2$ gain from $w$ to $z^{\text{perf}}$ is at most $\gamma$.
+Consequently, for bounded perturbations $\|w_k\| \le \delta$, the steady-state error satisfies $\limsup_{N \to \infty} \|z^{\text{perf}}_N\|^2 \le \frac{\gamma^2 \delta^2}{1 - \rho^2}$, and at $\rho = 1$ with $\xi_0 = \xi_\star$ the $\ell_2$ gain from $w$ to $z^{\text{perf}}$ is at most $\gamma$.
 
 This LMI reveals the fundamental rate-robustness trade-off of momentum methods: unregularized accelerated methods exhibit higher $\gamma$ than gradient descent, while Cyrus–Hu–Van Scoy–Lessard's Robust Momentum Method parametrizes the Pareto frontier between $\rho$ and $\gamma$.
 

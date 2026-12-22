@@ -1,8 +1,8 @@
 # Equivalence of automated Lyapunov SDP verification and one-step PEP
 
-For a stationary first-order method on $\mathcal{F}_{\mu, L}(H)$ ($0 \le \mu < L < \infty$) and a fixed contraction factor $\rho \in (0, 1]$, existence of a quadratic-plus-objective Lyapunov function $V_k$ satisfying $V_{k+1} \le \rho^2 V_k$ over all $f \in \mathcal{F}_{\mu, L}(H)$ is equivalent to feasibility of a single-step dual PEP / IQC linear matrix inequality.
+For a stationary first-order method on $\mathcal{F}_{\mu, L}(H)$ ($0 < \mu < L < \infty$) and a fixed contraction factor $\rho \in (0, 1]$, existence of a quadratic-plus-objective Lyapunov function $V_k$ satisfying $V_{k+1} \le \rho^2 V_k$ over all $f \in \mathcal{F}_{\mu, L}(H)$ is equivalent to feasibility of a single-step dual PEP / IQC linear matrix inequality.
 
-Let $0 \le \mu < L < \infty$, let $\rho \in (0, 1]$, and consider a stationary $p$-state Lur'e first-order method $G = (A, B, C, D)$ acting on $f \in \mathcal{F}_{\mu, L}(H)$ (with $\dim H \ge p + 2$). Consider the Taylor–Van Scoy–Lessard family of quadratic-plus-objective candidate Lyapunov functions
+Let $0 < \mu < L < \infty$, let $\rho \in (0, 1]$, and consider a stationary $p$-state Lur'e first-order method $G = (A, B, C, D)$ acting on $f \in \mathcal{F}_{\mu, L}(H)$ (with $\dim H \ge p + 2$). Consider the Taylor–Van Scoy–Lessard family of quadratic-plus-objective candidate Lyapunov functions
 
 $$
 V(\xi_k, f) := c\bigl(f(x_k) - f(x_\star)\bigr) + \left\langle \begin{pmatrix} \xi_k - \xi_\star \\ \nabla f(x_k) \end{pmatrix},\; (P \otimes I_H)\begin{pmatrix} \xi_k - \xi_\star \\ \nabla f(x_k) \end{pmatrix} \right\rangle,
@@ -28,4 +28,4 @@ In particular, holding $\rho$ fixed makes the joint search for *both* the Lyapun
 
 ## Sources
 
-- A. Taylor, B. Van Scoy, and L. Lessard, "Lyapunov functions for first-order methods: tight automated convergence guarantees," *Proceedings of the 35th International Conference on Machine Learning (ICML 2018)*, PMLR 80:4897–4906, 2018, Theorem 1 and Section 3, [PMLR v80](https://proceedings.mlr.press/v80/taylor18a.html).
+- A. Taylor, B. Van Scoy, and L. Lessard, "Lyapunov functions for first-order methods: tight automated convergence guarantees," *Proceedings of the 35th International Conference on Machine Learning (ICML 2018)*, PMLR 80:4897–4906, 2018, Section 3, Lemma 2 (Section 4.1) and Theorem 5 (Section 4.2, proved in Section 5), the lemma and the theorem stated there for $0 < \mu \le L$; this page takes $\mu < L$, [PMLR v80](https://proceedings.mlr.press/v80/taylor18a.html).
