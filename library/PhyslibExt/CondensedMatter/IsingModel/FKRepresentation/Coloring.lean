@@ -76,11 +76,6 @@ lemma compatible_iff_constOnOpen {q : ℕ} (σ : V → Fin q) (ω : ConfigSpace 
     Compatible G σ ω ↔ ConstOnOpen G ω σ :=
   ⟨fun h x y hadj => h x y hadj.1 hadj.2, fun h x y h1 h2 => h x y ⟨h1, h2⟩⟩
 
-omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
-lemma compatible_constant_on_cluster {q : ℕ} (σ : V → Fin q) (ω : ConfigSpace (Sym2 V))
-    (h : Compatible G σ ω) {x y : V} (r : (openSub G ω).Reachable x y) : σ x = σ y :=
-  constOnOpen_reachable G ω σ ((compatible_iff_constOnOpen G σ ω).1 h) r
-
 /-- Whether an edge is monochromatic under the coloring `σ`. -/
 def monoBool {q : ℕ} (σ : V → Fin q) : Sym2 V → Bool :=
   Sym2.lift ⟨fun x y => decide (σ x = σ y), by
