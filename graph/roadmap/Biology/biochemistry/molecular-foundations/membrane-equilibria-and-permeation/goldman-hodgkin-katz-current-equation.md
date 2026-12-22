@@ -18,7 +18,7 @@ Under the constant-field membrane ion-transport model, the steady outward electr
     I(0) = P z F\big(C_{\mathrm{in}} - C_{\mathrm{out}}\big).
     $$
 
-2. *Zero-current characterization.* If $C_{\mathrm{in}} = C_{\mathrm{out}} = 0$, then $I(V) = 0$ for every $V \in \mathbb{R}$; if exactly one of $C_{\mathrm{in}}, C_{\mathrm{out}}$ is positive and the other is $0$, then $I(V) \neq 0$ for every $V \in \mathbb{R}$. If $C_{\mathrm{in}} > 0$ and $C_{\mathrm{out}} > 0$, then $I(V) = 0$ if and only if $V$ equals the [Nernst potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md):
+2. *Zero-current characterization.* If $C_{\mathrm{in}} = C_{\mathrm{out}} = 0$, then $I(V) = 0$ for every $V \in \mathbb{R}$; if exactly one of $C_{\mathrm{in}}, C_{\mathrm{out}}$ is positive and the other is $0$, then $I(V) \neq 0$ for every $V \in \mathbb{R}$. If $C_{\mathrm{in}} > 0$ and $C_{\mathrm{out}} > 0$, then $I(V) = 0$ if and only if $V$ equals the [Nernst potential of an ion species](../../../mathematical-neuroscience/membranes-excitability-and-single-neurons/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md):
 
     $$
     V = \frac{R T}{z F}\ln\frac{C_{\mathrm{out}}}{C_{\mathrm{in}}}.
@@ -28,13 +28,13 @@ Under the constant-field membrane ion-transport model, the steady outward electr
 
 - [Constant-field membrane ion-transport model](constant-field-membrane-transport-model.md)
 - [Constant-field boundary-value and Bernoulli-factor lemma](constant-field-boundary-value-and-bernoulli-factor-lemma.md)
-- [Nernst potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md)
+- [Nernst potential of an ion species](../../../mathematical-neuroscience/membranes-excitability-and-single-neurons/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md)
 
 ## Proof depends on
 
 - [Constant-field membrane ion-transport model](constant-field-membrane-transport-model.md)
 - [Constant-field boundary-value and Bernoulli-factor lemma](constant-field-boundary-value-and-bernoulli-factor-lemma.md)
-- [Nernst potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md)
+- [Nernst potential of an ion species](../../../mathematical-neuroscience/membranes-excitability-and-single-neurons/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md)
 
 ## Expansion
 

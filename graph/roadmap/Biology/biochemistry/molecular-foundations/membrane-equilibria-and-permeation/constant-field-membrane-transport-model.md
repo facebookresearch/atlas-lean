@@ -17,7 +17,7 @@ A pair $(c, J)$ consisting of a continuously differentiable intramembrane concen
     c(0) = \beta C_{\mathrm{in}}, \qquad c(a) = \beta C_{\mathrm{out}}.
     $$
 
-3. *Steady one-dimensional electrodiffusion.* At every $x \in [0, a]$, the [one-dimensional Nernst–Planck flux](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-planck-flux.md) equals the constant $J$:
+3. *Steady one-dimensional electrodiffusion.* At every $x \in [0, a]$, the [one-dimensional Nernst–Planck flux](../../../mathematical-neuroscience/membranes-excitability-and-single-neurons/nernst-potential-and-the-steady-state-cable-equa/nernst-planck-flux.md) equals the constant $J$:
 
     $$
     J = -D\left(c'(x) + \frac{z F}{R T}\,c(x)\,\phi'(x)\right) = -D\left(c'(x) - \frac{w}{a}\,c(x)\right).
@@ -29,7 +29,7 @@ The **outward electric current density** carried by the species is $I = z F J$.
 
 Statement prerequisites:
 
-- [One-dimensional Nernst–Planck flux](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-planck-flux.md)
+- [One-dimensional Nernst–Planck flux](../../../mathematical-neuroscience/membranes-excitability-and-single-neurons/nernst-potential-and-the-steady-state-cable-equa/nernst-planck-flux.md)
 
 ## Sources
 

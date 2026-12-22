@@ -4,8 +4,8 @@ Let $w : \mathbb{R} \to \mathbb{R}$ be continuous, even and integrable, and let 
 
 ## Depends on
 
-- [Is Kernel](../../amari-neural-field-bump-solutions/is-kernel.md)
-- [Kernel Primitive](../../amari-neural-field-bump-solutions/kernel-primitive.md)
+- [Is Kernel](../../oscillators-populations-and-mean-field-models/amari-neural-field-bump-solutions/is-kernel.md)
+- [Kernel Primitive](../../oscillators-populations-and-mean-field-models/amari-neural-field-bump-solutions/kernel-primitive.md)
 
 ## Proof depends on
 

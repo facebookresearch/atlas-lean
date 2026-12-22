@@ -16,7 +16,7 @@ In general $\hat M\ne M$; the two agree on the critical manifold as $\varepsilon
 
 ## Depends on
 
-- [The Hodgkin–Huxley vector field](../../hodgkin-huxley-model/field.md)
+- [The Hodgkin–Huxley vector field](../../membranes-excitability-and-single-neurons/hodgkin-huxley-model/field.md)
 
 ## Expansion
 

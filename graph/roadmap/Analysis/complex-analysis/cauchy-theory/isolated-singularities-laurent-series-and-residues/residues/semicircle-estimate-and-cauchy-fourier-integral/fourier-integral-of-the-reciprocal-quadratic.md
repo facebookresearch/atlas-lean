@@ -27,7 +27,7 @@ The integral is the ordinary improper integral (the sum of the two half-line int
 
 ## Related topics
 
-- [Lorentzian evaluation](../../../../../../Biology/mathematical-neuroscience/ott-antonsen-ansatz-for-the-continuum-kuramoto-m/integral-mul-lorentzian.md): the general lower-half-plane evaluation specializes to the normalized Fourier integral; the proof here uses Wilkins’s upper semicircle.
+- [Lorentzian evaluation](../../../../../../Biology/mathematical-neuroscience/oscillators-populations-and-mean-field-models/ott-antonsen-ansatz-for-the-continuum-kuramoto-m/integral-mul-lorentzian.md): the general lower-half-plane evaluation specializes to the normalized Fourier integral; the proof here uses Wilkins’s upper semicircle.
 - [Cauchy sample-mean invariance and absence of finite moments](../../../../../../ComputerScience/machine-learning/distribution-shift-and-robustness/heavy-tailed-robust-estimation/cauchy-block-mean-invariance-and-mom-failure.md): that page uses the standard Cauchy characteristic function $e^{-|s|}$ as input to sample-mean invariance. Scaling $x=ay$ gives the same transform as this contour calculation.
 - [Fourier integral at an inverse continuous character](../../../../../harmonic-analysis/continuous-character-fourier-integrals/fourier-integral.md): the positive-sign convention here corresponds to the conjugate character for $x\mapsto e^{-isx}$.
 - [Sokhotski–Plemelj identity and Fourier transforms of $(x \pm i0)^{-1}$](../../../../../distributions/wavefront-sets-worked-capstone/sokhotski-plemelj-identity-and-fourier-transform.md): the shifted linear Cauchy kernels have one-sided distributional Fourier transforms, a different result.

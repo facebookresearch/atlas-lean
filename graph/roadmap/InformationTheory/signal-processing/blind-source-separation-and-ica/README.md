@@ -24,7 +24,7 @@ Linear instantaneous blind source separation and independent component analysis 
 
 ## Related topics
 
-- [Equivalence of Bell–Sejnowski Infomax, independent component analysis, and redundancy reduction](../../../Biology/mathematical-neuroscience/neural-coding/efficient-coding-and-redundancy-reduction/infomax-ica-and-sparse-coding-redundancy-frontier.md)
+- [Equivalence of Bell–Sejnowski Infomax, independent component analysis, and redundancy reduction](../../../Biology/mathematical-neuroscience/neural-coding-information-and-decisions/neural-coding/efficient-coding-and-redundancy-reduction/infomax-ica-and-sparse-coding-redundancy-frontier.md)
 - [Differential entropy and Gaussian maximum entropy](../../channel-coding/differential-entropy-and-gaussian-maximum-entropy.md)
-- [Source ambiguity in an EEG or MEG lead field](../../../Biology/mathematical-neuroscience/part-02/part-04/brain-and-cognitive-science/neural-measurement/eeg-meg-lead-field.md)
+- [Source ambiguity in an EEG or MEG lead field](../../../Biology/mathematical-neuroscience/neural-coding-information-and-decisions/brain-and-cognitive-science/neural-measurement/eeg-meg-lead-field.md)
 - [EM iterates have monotone likelihood](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/expectation-maximization-algorithm/log-lik-iterate-monotone.md)

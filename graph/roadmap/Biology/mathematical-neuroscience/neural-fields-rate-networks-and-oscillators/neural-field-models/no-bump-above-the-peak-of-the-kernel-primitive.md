@@ -1,24 +1,24 @@
 # No bump above the peak of the kernel primitive
 
-Let $w : \mathbb{R} \to \mathbb{R}$ satisfy the hypotheses of [Is Kernel](../../amari-neural-field-bump-solutions/is-kernel.md) (continuous, even and integrable), and let $0 < x_0 < x_1$ be such that
+Let $w : \mathbb{R} \to \mathbb{R}$ satisfy the hypotheses of [Is Kernel](../../oscillators-populations-and-mean-field-models/amari-neural-field-bump-solutions/is-kernel.md) (continuous, even and integrable), and let $0 < x_0 < x_1$ be such that
 
 1. $w(x) > 0$ for $0 \le x < x_0$ and $w(x_0) = 0$;
 2. $w(x) < 0$ for $x > x_0$;
 3. $w$ is nonincreasing on $[0, x_0]$;
 4. $x_1$ is the unique point of $[0, \infty)$ at which $w$ attains its minimum over $[0, \infty)$, and $w$ is strictly increasing on $(x_1, \infty)$.
 
-Let $\theta \in \mathbb{R}$ be a threshold and $H$ the [Heaviside](../../amari-neural-field-bump-solutions/heaviside.md) firing function, $H(z) = 1$ for $z > 0$ and $H(z) = 0$ for $z \le 0$. A bump is a function $U : \mathbb{R} \to \mathbb{R}$ with $U(x) = \int_{\mathbb{R}} w(x - y)\, H(U(y) - \theta)\, dy$ for every $x$, that is, a stationary solution of $\partial_t u(x, t) = -u(x, t) + \int_{\mathbb{R}} w(x - y)\, H(u(y, t) - \theta)\, dy$ (the [Field Input](../../amari-neural-field-bump-solutions/field-input.md) with threshold $\theta$ and no external input), for which there are $b_1 < b_2$ with $U(x) > \theta$ for $b_1 < x < b_2$, $U(x) < \theta$ for $x \notin [b_1, b_2]$, and $U(b_1) = U(b_2) = \theta$. Let $W(x) = \int_0^x w(y)\, dy$ be the [Kernel Primitive](../../amari-neural-field-bump-solutions/kernel-primitive.md). If $\theta > W(x_0)$, there is no bump. Since $w > 0$ on $[0, x_0)$, $W(x_0) > 0$, so the hypothesis forces $\theta > 0$.
+Let $\theta \in \mathbb{R}$ be a threshold and $H$ the [Heaviside](../../oscillators-populations-and-mean-field-models/amari-neural-field-bump-solutions/heaviside.md) firing function, $H(z) = 1$ for $z > 0$ and $H(z) = 0$ for $z \le 0$. A bump is a function $U : \mathbb{R} \to \mathbb{R}$ with $U(x) = \int_{\mathbb{R}} w(x - y)\, H(U(y) - \theta)\, dy$ for every $x$, that is, a stationary solution of $\partial_t u(x, t) = -u(x, t) + \int_{\mathbb{R}} w(x - y)\, H(u(y, t) - \theta)\, dy$ (the [Field Input](../../oscillators-populations-and-mean-field-models/amari-neural-field-bump-solutions/field-input.md) with threshold $\theta$ and no external input), for which there are $b_1 < b_2$ with $U(x) > \theta$ for $b_1 < x < b_2$, $U(x) < \theta$ for $x \notin [b_1, b_2]$, and $U(b_1) = U(b_2) = \theta$. Let $W(x) = \int_0^x w(y)\, dy$ be the [Kernel Primitive](../../oscillators-populations-and-mean-field-models/amari-neural-field-bump-solutions/kernel-primitive.md). If $\theta > W(x_0)$, there is no bump. Since $w > 0$ on $[0, x_0)$, $W(x_0) > 0$, so the hypothesis forces $\theta > 0$.
 
 ## Depends on
 
-- [Is Kernel](../../amari-neural-field-bump-solutions/is-kernel.md)
-- [Kernel Primitive](../../amari-neural-field-bump-solutions/kernel-primitive.md)
-- [Heaviside](../../amari-neural-field-bump-solutions/heaviside.md)
-- [Field Input](../../amari-neural-field-bump-solutions/field-input.md)
+- [Is Kernel](../../oscillators-populations-and-mean-field-models/amari-neural-field-bump-solutions/is-kernel.md)
+- [Kernel Primitive](../../oscillators-populations-and-mean-field-models/amari-neural-field-bump-solutions/kernel-primitive.md)
+- [Heaviside](../../oscillators-populations-and-mean-field-models/amari-neural-field-bump-solutions/heaviside.md)
+- [Field Input](../../oscillators-populations-and-mean-field-models/amari-neural-field-bump-solutions/field-input.md)
 
 ## Proof depends on
 
-- [Necessary condition and bump profile](../../amari-neural-field-bump-solutions/bump-condition-and-profile.md)
+- [Necessary condition and bump profile](../../oscillators-populations-and-mean-field-models/amari-neural-field-bump-solutions/bump-condition-and-profile.md)
 - [Peak of the primitive of a lateral-inhibition kernel](peak-of-the-primitive-of-a-lateral-inhibition-kernel.md)
 
 ## Sources
