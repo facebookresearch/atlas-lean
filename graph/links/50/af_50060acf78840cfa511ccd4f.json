@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/right-slope-revenue-curve-tri-law-gt.md"}], "id": "af_50060acf78840cfa511ccd4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.rightSlope_revenueCurve_triLaw_gt"}}]}

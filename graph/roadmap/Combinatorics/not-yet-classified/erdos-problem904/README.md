@@ -1,6 +1,0 @@
-# Erdos Problem904
-
-- [N](n.md)
-- [Turan Number](turan-number.md)
-- [Conjecture](conjecture.md)
-- [Conjecture holds](conjecture-holds.md)

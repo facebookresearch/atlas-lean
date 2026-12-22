@@ -33,17 +33,6 @@ which the substitution conditions above are met, such as $\lvert x \rvert < p^{-
 $\lvert x - 1 \rvert < p^{-1/(p-1)}$ for $\log$, for the absolute value extending the normalized one of $\mathbb{Q}_p$ (Conrad,
 Theorem 8.13 and Example 8.14).
 
-## Expansion
-
-A good expansion has pages for the convergence criterion and rearrangements, for Cauchy products and the
-evaluation of products of power series, for substitution, and for the two formal identities, each citing a
-pinned source with locators besides those below.
-
-It also writes out these steps of its own proof:
-
-- the formal logarithmic derivative and the chain rule in $\mathbb{Q}[[X]]$, the coefficient recursion and the uniqueness of solutions of $F' = F$, $F(0) = 1$, for the formal identities.
-- completeness and the summation of families tending to $0$ in any order (Conrad, §2, Theorems 2.5 and 2.9, Corollaries 2.10 and 2.11), for the convergence criterion, Cauchy products and substitution.
-
 ## Depends on
 
 - [Exponential of a power series with zero constant coefficient](../../RingTheory/formal-power-series/exponential-of-multivariate-formal-power-series/exp-of-constant-coeff-zero.md), for the formal exponential
@@ -55,6 +44,24 @@ It also writes out these steps of its own proof:
 ## Proof depends on
 
 - [Partial derivative of the formal exponential](../../RingTheory/formal-power-series/exponential-of-multivariate-formal-power-series/pderiv-exp-of-constant-coeff-zero.md), for $(\exp w)' = w' \exp w$ in the formal identities
+- [Rearrangement invariance of convergent non-archimedean series](absolute-values-on-fields/nonarchimedean-series-rearrangement.md)
+- [Interchange of summation in non-archimedean double series](absolute-values-on-fields/nonarchimedean-double-series-interchange.md)
+- [Diagonal summation of non-archimedean double series](absolute-values-on-fields/nonarchimedean-double-series-diagonal.md)
+- [Cauchy product of convergent non-archimedean series](absolute-values-on-fields/nonarchimedean-cauchy-product.md)
+- [Sums and products of convergent non-archimedean power series at a point](absolute-values-on-fields/nonarchimedean-power-series-sum-product.md)
+
+## Expansion
+
+A good expansion has pages for the convergence criterion and rearrangements, for Cauchy products and the
+evaluation of products of power series, for substitution, and for the two formal identities, each citing a
+pinned source with locators besides those below.
+
+It also writes out these steps of its own proof:
+
+- the formal logarithmic derivative and the chain rule in $\mathbb{Q}[[X]]$, the coefficient recursion and the uniqueness of solutions of $F' = F$, $F(0) = 1$, for the formal identities.
+
+- Find a source for the substitution clause above: for $f = \sum_n a_n X^n$ and $g = \sum_{m \ge 1} b_m X^m$ in $K[[X]]$ and $x \in K$ with $b_m x^m \to 0$ and $\lvert a_n \rvert \rho^n \to 0$ for $\rho = \sup_m \lvert b_m x^m \rvert$, the series $f \circ g$ converges at $x$ and $(f \circ g)(x) = f(g(x))$ (Conrad, 2025, Section 8, p. 31, refers to F. Q. Gouvêa, *p-adic Numbers*, 2nd ed., pp. 99–101, without proving a general theorem).
+- Find a source for the formal power series identities $\exp(\log(1 + X)) = 1 + X$ and $\log(\exp(X)) = X$ in $\mathbb{Q}[[X]]$.
 
 ## Sources
 

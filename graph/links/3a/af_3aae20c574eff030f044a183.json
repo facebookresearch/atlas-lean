@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/mem-terminals-of-mem-language.md"}], "id": "af_3aae20c574eff030f044a183", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.mem_terminals_of_mem_language"}}]}

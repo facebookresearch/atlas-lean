@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/higher-degree-equations/sums-of-powerful-numbers/conjecture-holds.md"}], "id": "af_e362469165f425a4e65abbde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem939Question3Wanted.conjecture_holds"}}]}

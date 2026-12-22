@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/differential-forms/derived-global-closed-forms/closed-diagram.md"}], "id": "af_94271346451bc82a33d51a7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedGlobalClosedForms.closedDiagram"}}]}

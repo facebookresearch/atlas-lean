@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/hilbert-direct-sum/hilbert-sum-operator-apply.md"}], "id": "af_632b3e099cc4a21d6e49d3ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarAlgHom.hilbertSumOperator_apply"}}]}

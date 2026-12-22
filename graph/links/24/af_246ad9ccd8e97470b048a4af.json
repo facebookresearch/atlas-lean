@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pasting-and-interchange/two-factor-naturality-pasting/two-factor-naturality-iso-assoc.md"}], "id": "af_246ad9ccd8e97470b048a4af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.twoFactorNaturalityIso_assoc"}}]}

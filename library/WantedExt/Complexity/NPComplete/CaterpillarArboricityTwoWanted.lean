@@ -22,10 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.CaterpillarArboricityTwoDefs
 
 @[expose] public section
 
@@ -48,60 +45,9 @@ from LINEAR ARBORICITY 2). Whether a graph is a caterpillar forest (caterpillar 
 most `1`) is decidable in polynomial time, so "exactly 2" and "at most 2" (ISGCI's class, stated
 here) are polynomially equivalent questions.
 
-`IsCaterpillarForest H`: `H` is acyclic (Mathlib's `SimpleGraph.IsAcyclic`, a forest), and every
-connected component `c` (Mathlib's `SimpleGraph.ConnectedComponent`, whose induced subgraph is a
-tree of the forest) contains a path `p` (a walk with `SimpleGraph.Walk.IsPath`) such that every
-vertex of `c` is on `p` or adjacent to a vertex of `p`. The path lies in `c`, since `c` is
-nonempty and its vertices are on or next to `p`. The decomposition is two spanning subgraphs
-`H₁, H₂` of `G` with disjoint edge sets (`Disjoint H₁ H₂`) whose union is `G` (`H₁ ⊔ H₂ = G`);
-"at most 2" allows `H₂ = ⊥`, the edgeless graph, which is a caterpillar forest. The graph is
-given by an edge list on `Fin n` (`Cslib.Complexity.Karp.edgeGraph`).
-
-Encoding: the instance is decoded from a bitstring with the repository's
-canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
-bitstrings decoding to malformed instances, are no-instances.
-
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+This module states the hardness direction: a polynomial-time many-one reduction
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: vertex count `n` (vertices `Fin n`) and edge list. -/
-abbrev CaterpillarArboricityTwoInstance := ℕ × List (ℕ × ℕ)
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : CaterpillarArboricityTwoInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range). -/
-def WellFormed (i : CaterpillarArboricityTwoInstance) : Prop :=
-  i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2
-
-/-- `H` is a caterpillar forest: a forest in which every connected component has a path such
-that every vertex of the component is on the path or adjacent to a vertex of the path. -/
-def IsCaterpillarForest {V : Type*} (H : SimpleGraph V) : Prop :=
-  H.IsAcyclic ∧ ∀ c : H.ConnectedComponent, ∃ (a b : V) (p : H.Walk a b), p.IsPath ∧
-    ∀ v ∈ c.supp, v ∈ p.support ∨ ∃ w ∈ p.support, H.Adj v w
-
-/-- The graph decomposes into two edge-disjoint caterpillar forests. -/
-def CaterpillarArboricityTwoFeasible (i : CaterpillarArboricityTwoInstance) : Prop :=
-  ∃ H₁ H₂ : SimpleGraph (Fin i.1), H₁ ⊔ H₂ = Graph i ∧ Disjoint H₁ H₂ ∧
-    IsCaterpillarForest H₁ ∧ IsCaterpillarForest H₂
-
-open Classical in
-/-- CATERPILLAR ARBORICITY AT MOST 2 as a decision problem over bitstrings. -/
-noncomputable def caterpillarArboricityTwoDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CaterpillarArboricityTwoInstance) x with
-  | some i => decide (WellFormed i ∧ CaterpillarArboricityTwoFeasible i)
-  | none => false
-
-/-- **CATERPILLAR ARBORICITY AT MOST 2 belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted caterpillarArboricityTwo_mem_NP :
-    caterpillarArboricityTwoDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to CATERPILLAR ARBORICITY AT MOST 2.** The reduction is polynomial-time and
 preserves the decision on every bit string.

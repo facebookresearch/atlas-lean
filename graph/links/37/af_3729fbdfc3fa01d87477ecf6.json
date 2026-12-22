@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/microcrypt-and-quantum-one-wayness/nonuniform-adversary.md"}], "id": "af_3729fbdfc3fa01d87477ecf6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.OneWayPuzzleWanted.NonuniformAdversary"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/initial-functor-family-glue/stage-map-heq.md"}], "id": "af_44c284093600aca3f2449257", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.InitialFunctorFamilyGlue.stageMap_heq"}}]}

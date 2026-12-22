@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/mem-octagon-domain-iff.md"}], "id": "af_898dfaf8edab13b92ccb1928", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.StaticAnalysis.mem_octagonDomain_iff"}}]}

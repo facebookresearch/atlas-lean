@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/lintegral-comp-mul-left-of-pos.md"}], "id": "af_c62174368e3a9c579e854dee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.lintegral_comp_mul_left_of_pos"}}]}

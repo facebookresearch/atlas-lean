@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/robust-feasibility/path-length-eq-i-sup-partition.md"}], "id": "af_6411c3dbbb11e42d4da7f2d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.pathLength_eq_iSup_partition"}}]}

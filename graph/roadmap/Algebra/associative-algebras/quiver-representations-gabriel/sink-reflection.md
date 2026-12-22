@@ -12,7 +12,7 @@ For a morphism $f:V\to W$, the components away from $i$ are unchanged. At $i$, t
 
 ## Depends on
 
-- [Finite Quiver](../../../AlgebraicGeometry/group-schemes/quiver-git/finite-quiver.md)
+- [Finite Quiver](../../../AlgebraicGeometry/group-schemes/torsors-and-quotients/quiver-git/finite-quiver.md)
 - [Representations of a finite quiver](representation.md)
 - [Linear map](../../modules/linear-map.md)
 

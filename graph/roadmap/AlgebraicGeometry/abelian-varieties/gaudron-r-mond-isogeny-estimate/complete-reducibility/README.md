@@ -5,7 +5,7 @@ of its proof after Milne's course notes, §I.10, and §12 of his article *Abelia
 abelian subvariety $B$ of $A$ has a complement $B'$ up to isogeny, cut out by an ample invertible
 sheaf $L$ as the reduced identity component of the kernel of $A \to A^\vee \to B^\vee$, much as the
 orthogonal complement of a subspace is cut out by a positive definite form, whose part a
-[polarization](../../polarization.md) plays here. Induction on the dimension then decomposes $A$ up to
+[polarization](../../rigidity-line-bundles-and-duality/polarization.md) plays here. Induction on the dimension then decomposes $A$ up to
 isogeny into simple abelian varieties, and grouping isogenous factors into powers of pairwise
 non-isogenous ones.
 

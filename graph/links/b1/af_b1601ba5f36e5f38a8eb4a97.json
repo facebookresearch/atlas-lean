@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/is-superadditive-sum-smul-unanimity.md"}], "id": "af_b1601ba5f36e5f38a8eb4a97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.isSuperadditive_sum_smul_unanimity"}}]}

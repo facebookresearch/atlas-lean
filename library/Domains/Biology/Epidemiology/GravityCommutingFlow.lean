@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 
 The gravity commuting flow `Tᵢⱼ = θ Nᵢ^τf Nⱼ^τt / dᵢⱼ^ρ` and the destination-choice
 probability `Tᵢⱼ / ∑_{l ≠ i} Tᵢₗ`, with the proof that for resident populations `Nᵢ > 0`
-and pairwise distances `dᵢⱼ > 0` for `j ≠ i`, with `θ > 0`, `τf, τt ≥ 0` and `ρ > 0`,
+and pairwise distances `dᵢⱼ > 0` for `j ≠ i`, with `θ > 0`, `τt ≥ 0`, and real `τf, ρ`,
 the flows satisfy, for `j ≠ i`, the log-linear form and the `θ`- and `τf`-free
 destination-choice ratio, as well as the factored total outflow from `i`, and the symmetry
 criterion (`Tᵢⱼ = Tⱼᵢ` for all pairs `i ≠ j` if and only if `τf = τt`, when distances are
@@ -108,7 +108,8 @@ private theorem totalOutflow_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [Finset.sum_congr rfl hfactor, ← Finset.mul_sum]
 
 /-- **Gravity model of commuting flows.** Let spatial units have resident populations `Nᵢ > 0`
-and pairwise distances `dᵢⱼ > 0` for `j ≠ i`, with `θ > 0`, `τf, τt ≥ 0` and `ρ > 0`. Then the
+and pairwise distances `dᵢⱼ > 0` for `j ≠ i`, with `θ > 0`, `τt ≥ 0`, and real `τf, ρ`. Then
+the
 gravity flows `Tᵢⱼ = θ Nᵢ^τf Nⱼ^τt / dᵢⱼ^ρ` satisfy: (1) the log-linear form
 `log Tᵢⱼ = log θ + τf log Nᵢ + τt log Nⱼ - ρ log dᵢⱼ` for `j ≠ i` (as background, not part of
 the statement: this lets the parameters be estimated by regression of log flows on log
@@ -119,11 +120,13 @@ populations and log distances); (2) for `j ≠ i`, the destination-choice probab
 `i ≠ j`) if and only if `τf = τt`, under the additional premises, scoped to this conclusion
 only, that distances are symmetric and at least two populations differ.
 
-Sources: Ajelli et al. (2010), Eq. (1); Balcan et al. (2009). -/
+Sources: Ajelli et al. (2010), Eq. (1); Balcan et al. (2009).
+Ajelli et al. (2010), Eq. (1), fit the power-law commuting model with `τf ≥ 0` and `ρ > 0`; the
+algebraic conclusions for arbitrary real exponents `τf, ρ` are derived here. -/
 public theorem gravityCommutingFlow {ι : Type*} [Fintype ι] [DecidableEq ι]
     (N : ι → ℝ) (d : ι → ι → ℝ) (θ τf τt ρ : ℝ)
     (hN : ∀ i, 0 < N i) (hd : ∀ i j, i ≠ j → 0 < d i j)
-    (hθ : 0 < θ) (hτf : 0 ≤ τf) (hτt : 0 ≤ τt) (hρ : 0 < ρ) :
+    (hθ : 0 < θ) (hτt : 0 ≤ τt) :
     (∀ i j, i ≠ j → Real.log (gravityFlow N d θ τf τt ρ i j)
       = Real.log θ + τf * Real.log (N i) + τt * Real.log (N j) - ρ * Real.log (d i j))
     ∧ (∀ i j, i ≠ j → destChoiceProb N d θ τf τt ρ i j
@@ -135,9 +138,7 @@ public theorem gravityCommutingFlow {ι : Type*} [Fintype ι] [DecidableEq ι]
     ∧ ((∀ i j, d i j = d j i) → (∃ a b, N a ≠ N b) →
         ((∀ i j, i ≠ j → gravityFlow N d θ τf τt ρ i j = gravityFlow N d θ τf τt ρ j i)
           ↔ τf = τt)) := by
-  have _ : 0 ≤ τf := hτf
   have _ : 0 ≤ τt := hτt
-  have _ : 0 < ρ := hρ
   have hlog : ∀ i j, i ≠ j → Real.log (gravityFlow N d θ τf τt ρ i j)
       = Real.log θ + τf * Real.log (N i) + τt * Real.log (N j)
         - ρ * Real.log (d i j) := by

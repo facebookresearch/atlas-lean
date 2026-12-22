@@ -18,7 +18,7 @@ For the flat envelope, $\kappa(\lambda)=1/\lambda+\lambda/3$. For the Montgomery
 
 ## Depends on
 
-- [Montgomery–Taylor window constant](../../../riemann-zeta/zeros-of-the-riemann-zeta-function/montgomery-taylor-window-constant.md)
+- [Montgomery–Taylor window constant](../../../riemann-zeta/zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/montgomery-taylor-window-constant.md)
 
 ## Proof depends on
 

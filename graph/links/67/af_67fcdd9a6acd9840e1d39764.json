@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/properties-of-morphisms/is-regular-local-ring-stalk-iff.md"}], "id": "af_67fcdd9a6acd9840e1d39764", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.IsOpenImmersion.isRegularLocalRing_stalk_iff"}}]}

@@ -23,10 +23,10 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Mean of the gamma law](../../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/integral-id-gamma-measure.md)
-- [Variance of the gamma law](../../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/variance-id-gamma-measure.md)
+- [Mean of the gamma law](../../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/integral-id-gamma-measure.md)
+- [Variance of the gamma law](../../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/variance-id-gamma-measure.md)
 - [Mean of the Poisson distribution](../../../../population-genetics/haldane-s-survival-probability-of-a-beneficial-m/mean-poisson-measure.md)
-- [Total variance splits into true-score and error variance](../../../../../Probability/statistical-estimation/item-response-models/reliability-and-generalizability/variance-eq-variance-cond-exp-add-varian.md): the law of total variance
+- [Total variance splits into true-score and error variance](../../../../../Probability/statistical-estimation/item-response-and-measurement-models/item-response-models/reliability-and-generalizability/variance-eq-variance-cond-exp-add-varian.md): the law of total variance
 
 ## Sources
 

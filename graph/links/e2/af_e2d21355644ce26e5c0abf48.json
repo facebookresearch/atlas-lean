@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/bifurcations-and-chaotic-attractors/is-subinterval.md"}], "id": "af_e2d21355644ce26e5c0abf48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Dynamics.SmaleHorseshoeMapWanted.IsSubinterval"}}]}

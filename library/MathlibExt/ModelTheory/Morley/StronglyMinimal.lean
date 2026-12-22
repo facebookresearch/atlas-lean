@@ -286,9 +286,6 @@ theorem aclIn_mono {B B' : Set M} (h : B ⊆ B') : aclIn φ a B ⊆ aclIn φ a B
 theorem inter_defSet_subset_aclIn (B : Set M) : B ∩ defSet φ a ⊆ aclIn φ a B :=
   Set.inter_subset_inter_left _ ((Set.subset_union_left).trans subset_acl)
 
-theorem aclIn_subset_defSet (B : Set M) : aclIn φ a B ⊆ defSet φ a :=
-  Set.inter_subset_right
-
 theorem IndependentIn.mono {B B' : Set M} (hB : IndependentIn φ a B) (h : B' ⊆ B) :
     IndependentIn φ a B' :=
   fun x hx hx' => hB x (h hx) (aclIn_mono (Set.sdiff_subset_sdiff_left h) hx')

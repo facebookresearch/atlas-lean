@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/eq-scalar-augmentation-of-nilpotent-ker.md"}], "id": "af_c1e774272934ed5ff0473cdd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgHom.eq_scalarAugmentation_of_nilpotent_ker"}}]}

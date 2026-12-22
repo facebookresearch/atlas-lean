@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/multiplicative-functions/completely-additive-height-functions/count-nth-prime-one.md"}], "id": "af_b4a1f81269203e9e1887e693", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.count_nthPrimeOne"}}]}

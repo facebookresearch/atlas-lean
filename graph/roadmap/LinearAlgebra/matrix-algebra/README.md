@@ -22,3 +22,8 @@ Matrices over rings and their algebra: matrix multiplication, transposes and con
 - [Rectangular isometries, coisometries and unitary matrices](unitary-between/README.md)
 - [Trace](zero-extend-trace.md)
 - [Zero extension of square matrices](zero-extension/README.md)
+
+- [Assembling a matrix from four blocks](assembling-a-matrix-from-four-blocks/README.md)
+- [The matrix action on module-valued columns](the-matrix-action-on-module-valued-columns/README.md)
+- [Matrix units as a basis](matrix-units-as-a-basis/README.md)
+- [The coordinate matrix of a vector family](the-coordinate-matrix-of-a-vector-family/README.md)

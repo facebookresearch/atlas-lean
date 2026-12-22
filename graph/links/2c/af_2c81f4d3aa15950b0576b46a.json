@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/allele-age-and-the-maruyama-effect/mutation-potential.md"}], "id": "af_2c81f4d3aa15950b0576b46a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MeanAgeIncludingFixationWanted.mutationPotential"}}]}

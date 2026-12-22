@@ -359,9 +359,6 @@ lemma measurable_hypoexpPDFReal (u : ℕ → ℝ) (n : ℕ) : Measurable (hypoex
   unfold hypoexpPDFReal
   exact Measurable.ite measurableSet_Ici (by fun_prop) measurable_const
 
-lemma measurable_hypoexpPDF (u : ℕ → ℝ) (n : ℕ) : Measurable (hypoexpPDF u n) :=
-  ENNReal.measurable_ofReal.comp (measurable_hypoexpPDFReal u n)
-
 /-- **The occupancy probability is nonnegative.** For nonnegative pairwise distinct rates
 `u 0, …, u l` and `t ≥ 0`, `0 ≤ p_l(t)`. -/
 lemma hypoexpOccupancy_nonneg (u : ℕ → ℝ) (l : ℕ) (hinj : Set.InjOn u (range (l + 1) : Set ℕ))
@@ -498,7 +495,8 @@ theorem integral_hypoexpMeasure_eq (u : ℕ → ℝ) {n : ℕ} (hu : ∀ i < n, 
     (hinj : Set.InjOn u (range n : Set ℕ)) (g : ℝ → ℝ) :
     ∫ x, g x ∂hypoexpMeasure u n =
       ∫ x in Set.Ioi 0, (∑ i ∈ range n, hypoexpCoeff u n i * u i * exp (-(u i * x))) * g x := by
-  rw [hypoexpMeasure, integral_withDensity_eq_integral_toReal_smul (measurable_hypoexpPDF u n)
+  rw [hypoexpMeasure, integral_withDensity_eq_integral_toReal_smul (f := hypoexpPDF u n)
+    (ENNReal.measurable_ofReal.comp (measurable_hypoexpPDFReal u n))
     (Filter.Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
   simp_rw [hypoexpPDF, ENNReal.toReal_ofReal (hypoexpPDFReal_nonneg u hu hinj _), smul_eq_mul]
   rw [← integral_Ici_eq_integral_Ioi, ← integral_indicator measurableSet_Ici]
@@ -650,7 +648,8 @@ theorem hasLaw_sum_hypoexpMeasure [IsProbabilityMeasure P] {W : ℕ → Ω → �
     have : IsProbabilityMeasure (hypoexpMeasure u (l + 1)) := ih'.isProbabilityMeasure_iff.1 ‹_›
     have h := hi.hasLaw_add ih' (hW (l + 1) (by omega))
     rw [hypoexpMeasure, expMeasure_eq_withDensity,
-      conv_withDensity_eq_lconvolution (measurable_hypoexpPDF u _)
+      conv_withDensity_eq_lconvolution (f := hypoexpPDF u _)
+        (ENNReal.measurable_ofReal.comp (measurable_hypoexpPDFReal u _))
         (show Measurable (exponentialPDF (u (l + 1))) from
           ENNReal.measurable_ofReal.comp (measurable_exponentialPDFReal _))] at h
     convert h using 1
@@ -718,7 +717,8 @@ theorem measure_sum_le_lt_sum_eq_hypoexpOccupancy [IsProbabilityMeasure P] {W : 
           simp [hx]
         rw [this, measure_empty, Set.indicator_of_notMem (by simpa using hx)]
     simp_rw [hpt]
-    rw [hypoexpMeasure, lintegral_withDensity_eq_lintegral_mul _ (measurable_hypoexpPDF u _)
+    rw [hypoexpMeasure, lintegral_withDensity_eq_lintegral_mul (f := hypoexpPDF u _) _
+      (ENNReal.measurable_ofReal.comp (measurable_hypoexpPDFReal u _))
       ((Measurable.ennreal_ofReal (by fun_prop)).indicator measurableSet_Iic)]
     simp only [Pi.mul_apply]
     rw [lintegral_hypoexpPDF_mul_exp u m (fun i hi ↦ (hu i hi).le) hinj ht,
