@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/timetabling-and-staff-scheduling/timetable-design-dec.md"}], "id": "af_6f11da901edc8631a50f3ba8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TimetableDesign.timetableDesignDec"}}]}

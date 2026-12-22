@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/fl-sub-eq-sub.md"}], "id": "af_69db46b7e394474b9f3c571d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloatingPoint.fl_sub_eq_sub"}}]}

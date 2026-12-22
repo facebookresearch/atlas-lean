@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/scholz-brauer-conjecture/is-addition-chain.md"}], "id": "af_d3e246d7780ee0e196ee563c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ScholzBrauerConjectureWanted.IsAdditionChain"}}]}

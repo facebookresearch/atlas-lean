@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/automated-deduction/term-rewriting-semantics.md"}], "id": "af_65902e8f83207ed98f3e4e67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.TermRewritingWanted.TermRewritingSemantics"}}]}

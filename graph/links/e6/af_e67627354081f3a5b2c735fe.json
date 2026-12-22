@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-interleaving/colimit-iso.md"}], "id": "af_e67627354081f3a5b2c735fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredInterleaving.colimitIso"}}]}

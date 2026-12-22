@@ -16,7 +16,7 @@ Starting from one cell with one copy, $M_1 \equiv 1$ and $M_2(t) = 1 + t \approx
 
 ## Proof depends on
 
-- [Second moment of the binomial law](../../../Probability/distributions/discrete/binomial-distribution/integral-sq-map-cast-binomial.md): with $n = 2i$ and $p = 1/2$, the second moment $i^2 + i/2$.
+- [Second moment of the binomial law](../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/binomial-distribution/integral-sq-map-cast-binomial.md): with $n = 2i$ and $p = 1/2$, the second moment $i^2 + i/2$.
 
 ## Expansion
 

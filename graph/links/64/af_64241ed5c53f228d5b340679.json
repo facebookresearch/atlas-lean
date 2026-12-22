@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/rank-grows-along-union-find-parent-chains/find-depth-le-rank.md"}], "id": "af_64241ed5c53f228d5b340679", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Batteries.UnionFind.find_depth_le_rank"}}]}

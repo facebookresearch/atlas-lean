@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/pow-eq-zero.md"}], "id": "af_65342bb7bde20c59cc73a54f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SuperWeilAlgebra.pow_eq_zero"}}]}

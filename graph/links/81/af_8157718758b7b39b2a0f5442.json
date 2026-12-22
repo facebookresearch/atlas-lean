@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/neg-path-integral-rectangle-path.md"}], "id": "af_8157718758b7b39b2a0f5442", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.neg_pathIntegral_rectanglePath"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/weighted-graph-games/to-game-marginal.md"}], "id": "af_14e07b39330a173174bb1630", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GraphGame.WeightedGraph.toGame_marginal"}}]}

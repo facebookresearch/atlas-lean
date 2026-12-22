@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/gamma-function/series-and-integrals-for-the-digamma-function/integrable-on-log-pow-mul-exp-neg.md"}], "id": "af_7e6a5c2a7515ea5b64f83677", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.integrableOn_log_pow_mul_exp_neg"}}]}

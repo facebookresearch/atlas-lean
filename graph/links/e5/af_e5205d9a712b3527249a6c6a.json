@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/lp-brunn-minkowski/statement.md"}], "id": "af_e5205d9a712b3527249a6c6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.LPBrunnMinkowskiConjectureWanted.statement"}}]}

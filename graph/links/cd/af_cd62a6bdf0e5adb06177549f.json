@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/producer-theory/profit-function/convex-profit-domain.md"}], "id": "af_cd62a6bdf0e5adb06177549f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Producer.convex_profitDomain"}}]}

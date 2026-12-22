@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/dynamic-table/table-insert-size.md"}], "id": "af_1062d1ada57e508938020de9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DynamicTable.tableInsert_size"}}]}

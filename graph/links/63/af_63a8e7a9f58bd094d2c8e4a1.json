@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/splay-tree/access-lemma-weighted.md"}], "id": "af_63a8e7a9f58bd094d2c8e4a1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SplayTree.access_lemma_weighted"}}]}

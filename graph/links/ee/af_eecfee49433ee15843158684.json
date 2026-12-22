@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection-variational.md"}], "id": "af_eecfee49433ee15843158684", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ConvexProjection.convexProjection_variational"}}]}

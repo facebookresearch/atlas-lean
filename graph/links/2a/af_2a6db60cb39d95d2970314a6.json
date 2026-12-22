@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/self-concordant-functions-and-barriers/is-self-concordant.md"}], "id": "af_2a6db60cb39d95d2970314a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.SelfConcordant.IsSelfConcordant"}}]}

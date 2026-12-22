@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/group-basics/subgroup.md"}], "id": "af_48c17e798bebd74acdda2d46", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Subgroup", "module": "Mathlib.Algebra.Group.Subgroup.Defs"}}]}
