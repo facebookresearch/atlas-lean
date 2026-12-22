@@ -3416,8 +3416,186 @@ class Repository(unittest.TestCase):
                 self.assertEqual(gate.main(args + ["--public", self.head()]), 0)
         self.assertNotIn(tree, err.getvalue())
 
+    def test_remote_scan_keeps_second_parent_history(self):
+        self.run_git("checkout", "-b", "side", self.base)
+        self.write("side.md", private_ref() + "\n")
+        self.commit("Add intermediate side content")
+        self.write("side.md", "Public final side content\n")
+        self.commit("Remove intermediate reference")
+        self.run_git("checkout", "-b", "topic", self.base)
+        for index in range(5):
+            self.write("topic.md", f"Public topic revision {index}\n")
+            self.commit("Update topic")
+        self.run_git("merge", "--no-ff", "-m", "Merge side", "side")
+        head = self.head()
+        commits = set(self.run_git("rev-list", head, "^" + self.base).splitlines())
+        first_parent = self.run_git("rev-list", "--first-parent", head, "^" + self.base)
+        self.assertEqual((len(commits), len(first_parent.splitlines())), (8, 6))
+        # Reproduce a smaller PR summary without assuming how GitHub computes it.
+        snapshot = {
+            "base": {"sha": self.base},
+            "head": {"sha": head, "ref": "topic"},
+            "title": "Complete merged history",
+            "body": "",
+            "commits": 6,
+        }
+        original_git = gate.git
+
+        def fetched_git(root, *args, **kwargs):
+            if args[0] == "fetch":
+                return b""
+            if args == ("rev-parse", "FETCH_HEAD"):
+                return (head + "\n").encode()
+            return original_git(root, *args, **kwargs)
+
+        with (
+            patch.object(gate, "get_pr", return_value=snapshot),
+            patch.object(gate, "get_compare_commits", return_value=commits),
+            patch.object(gate, "git", side_effect=fetched_git),
+        ):
+            result = gate.check_pr(self.root, "example/repository", 1, "unused")
+        self.assertEqual(result["commits"], 8)
+        self.assertEqual(len(result["findings"]), 1)
+        self.assertEqual(result["findings"][0]["rule"], "internal-reference")
+
+
+class CompareCommits(unittest.TestCase):
+    base, head = "a" * 40, "b" * 40
+
+    def read(self, count, pages):
+        responses = [io.BytesIO(json.dumps(page).encode()) for page in pages]
+        with patch.object(gate.urllib.request, "urlopen", side_effect=responses) as reader:
+            result = gate.get_compare_commits(
+                "example/repository", self.base, self.head, "unused", count
+            )
+        return result, reader
+
+    def page(self, total, commits):
+        return {
+            "total_commits": total,
+            "base_commit": {"sha": self.base},
+            "commits": [{"sha": commit} for commit in commits],
+        }
+
+    def test_paginated_comparison_exceeds_pr_commits_endpoint_limit(self):
+        commits = [f"{index:040x}" for index in range(301)]
+        pages = [self.page(301, commits[start:start + 100]) for start in range(0, 301, 100)]
+        result, reader = self.read(301, pages)
+        self.assertEqual(result, set(commits))
+        self.assertEqual(reader.call_count, 4)
+        for page, call in enumerate(reader.call_args_list, 1):
+            self.assertEqual(
+                call.args[0].full_url,
+                f"https://api.github.com/repos/example/repository/compare/{self.base}...{self.head}"
+                f"?per_page=100&page={page}",
+            )
+
+    def test_empty_comparison(self):
+        self.assertEqual(self.read(0, [self.page(0, [])])[0], set())
+
+    def test_incomplete_page_fails_closed(self):
+        commits = [f"{index:040x}" for index in range(100)]
+        with self.assertRaises(gate.IncompleteScan):
+            self.read(101, [self.page(101, commits), self.page(101, [])])
+
+    def test_duplicate_across_pages_fails_closed(self):
+        commits = [f"{index:040x}" for index in range(100)]
+        with self.assertRaises(gate.IncompleteScan):
+            self.read(101, [self.page(101, commits), self.page(101, commits[:1])])
+
+    def test_malformed_or_changed_comparison_fails_closed(self):
+        valid = self.page(1, [self.head])
+        invalid = [
+            [], {},
+            {**valid, "total_commits": 2},
+            {**valid, "total_commits": True},
+            {**valid, "base_commit": {"sha": "c" * 40}},
+            {**valid, "commits": {}},
+            {**valid, "commits": [{}]},
+            {**valid, "commits": [{"sha": "not-a-commit"}]},
+            self.page(1, [self.head] * 101),
+        ]
+        for page in invalid:
+            with self.subTest(page=page), self.assertRaises(gate.IncompleteScan):
+                self.read(1, [page])
+
+    def test_unreadable_comparison_fails_closed(self):
+        with patch.object(
+            gate.urllib.request, "urlopen", side_effect=gate.urllib.error.URLError("unavailable")
+        ), self.assertRaises(gate.IncompleteScan):
+            gate.get_compare_commits("example/repository", self.base, self.head, "unused", 1)
+
 
 class RemoteSnapshot(unittest.TestCase):
+    def scan(self, summary, scanned, api_commits, *, reject_before_scan=False):
+        commits = {"b" * 40, *(f"{index:040x}" for index in range(7))}
+        snapshot = {
+            "base": {"sha": "a" * 40},
+            "head": {"sha": "b" * 40, "ref": "topic"},
+            "title": "Complete history",
+            "body": "",
+            "commits": summary,
+        }
+
+        def git_reader(root, *args):
+            if args[0] == "fetch":
+                return b""
+            if args == ("rev-parse", "FETCH_HEAD"):
+                return ("b" * 40 + "\n").encode()
+            self.assertEqual(args, ("rev-list", "b" * 40, "^" + "a" * 40))
+            return ("\n".join(sorted(commits)) + "\n").encode()
+
+        with (
+            patch.object(gate, "get_pr", return_value=snapshot),
+            patch.object(gate, "git", side_effect=git_reader),
+            patch.object(gate, "check_range", return_value={"commits": scanned}) as content,
+            patch.object(gate, "get_compare_commits", return_value=api_commits) as comparison,
+        ):
+            try:
+                result = gate.check_pr(Path.cwd(), "example/repository", 1, "unused")
+            finally:
+                if reject_before_scan:
+                    content.assert_not_called()
+        comparison.assert_called_once_with(
+            "example/repository", "a" * 40, "b" * 40, "unused", 8
+        )
+        return result
+
+    def test_complete_dag_may_exceed_pr_summary(self):
+        commits = {"b" * 40, *(f"{index:040x}" for index in range(7))}
+        self.assertEqual(self.scan(6, 8, commits), {"commits": 8})
+
+    def test_same_count_with_different_commits_fails_closed(self):
+        commits = {"c" * 40, *(f"{index:040x}" for index in range(7))}
+        with self.assertRaisesRegex(gate.IncompleteScan, "Git commits differ"):
+            self.scan(8, 8, commits, reject_before_scan=True)
+
+    def test_incomplete_scan_is_not_a_complete_comparison(self):
+        commits = {"b" * 40, *(f"{index:040x}" for index in range(7))}
+        with self.assertRaises(gate.IncompleteScan):
+            self.scan(6, 6, commits)
+
+    def test_summary_larger_than_consistent_range_fails_closed(self):
+        commits = {"b" * 40, *(f"{index:040x}" for index in range(7))}
+        with self.assertRaisesRegex(gate.IncompleteScan, "smaller than the PR summary"):
+            self.scan(9, 8, commits)
+
+    def test_invalid_summary_count_fails_before_git(self):
+        for count in (True, -1, "8", None):
+            snapshot = {
+                "base": {"sha": "a" * 40},
+                "head": {"sha": "b" * 40, "ref": "topic"},
+                "title": "Title",
+                "body": "",
+                "commits": count,
+            }
+            with self.subTest(count=count), patch.object(
+                gate, "get_pr", return_value=snapshot
+            ), patch.object(gate, "git") as reader:
+                with self.assertRaises(gate.IncompleteScan):
+                    gate.check_pr(Path.cwd(), "example/repository", 1, "unused")
+                reader.assert_not_called()
+
     def test_old_event_head_is_rejected(self):
         snapshot = {
             "base": {"sha": "a" * 40},
@@ -3450,8 +3628,10 @@ class RemoteSnapshot(unittest.TestCase):
             gate, "git", return_value=("b" * 40 + "\n").encode()
         ), patch.object(
             gate, "check_range", return_value={"commits": 1}
+        ), patch.object(
+            gate, "get_compare_commits", return_value={"b" * 40}
         ):
-            with self.assertRaises(gate.IncompleteScan):
+            with self.assertRaisesRegex(gate.IncompleteScan, "content moved during"):
                 gate.check_pr(Path.cwd(), "example/repository", 1, "unused")
 
     def test_commit_count_mismatch_is_not_success(self):
