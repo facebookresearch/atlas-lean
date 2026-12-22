@@ -20,7 +20,7 @@ $$\operatorname{Res}(L_n,F_m)=\begin{cases}0&\nu_2(n)<\nu_2(m),\\2^{d-1}&\nu_2(n
 - [Resultant as a Sylvester determinant](../polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md), the definition used in all three statements.
 - [Leibniz formula for the determinant](../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for the signed determinant of the Sylvester matrix.
 - [Generalized Fibonacci polynomials](../../NumberTheory/linear-recurrences/fibonacci-polynomials/generalized-fibonacci-polynomials/generalized-fibonacci-polynomial.md), specialized to recurrence coefficients $x,1$ and to the two initial pairs above.
-- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../NumberTheory/p-adic-numbers/p-adic-order-integer-additive.md), for the definition of $\nu_2$ at a positive index.
+- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-order-integer-additive.md), for the definition of $\nu_2$ at a positive index.
 
 The resultant convention is the Sylvester determinant definition linked under Depends on; no absolute value is taken.
 
