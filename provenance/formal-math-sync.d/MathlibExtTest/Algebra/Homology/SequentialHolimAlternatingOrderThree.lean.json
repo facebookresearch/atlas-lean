@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/SequentialHolimAlternatingOrderThree.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "f14585561b490f16e4ec4684886ed219281443e48d19e231db7c618a4d33ba90",
+      "rationale": "Authored integer cohomology coefficient controls. The original periodic boundary witness, nonzero double, zero triple and actual multiplication-by-three strict tower map are retained."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHomotopyLimitNaturality.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "763b287397c38b9ec8873d81630f115be7e913e9901798397e1ed1b3c8746d11",
+      "rationale": "Authored native chain-complex mathematics. Actual native cone projection laws and coefficient naturality on strict tower maps, without a product-preservation premise. Existing sequential engine definitions are reused; no copied upstream-file claim is made."
+    }
+  ]
+}
