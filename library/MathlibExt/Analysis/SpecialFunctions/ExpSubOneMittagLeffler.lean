@@ -413,7 +413,9 @@ private lemma expSubOneKernelCoeff_summable (n : ℕ) :
   simpa only [div_eq_mul_inv] using
     (expSubOnePole_inv_pow_summable (2 * n + 2) (by omega)).mul_left (2 * (-1 : ℝ) ^ n)
 
-private lemma expSubOne_tsum_one_div_succ_pow (k : ℕ) (hk : 1 ≤ k) :
+/-- **Euler's formula for `ζ(2k)`**, summed from `1`: for `1 ≤ k`,
+`∑ m, 1 / (m + 1) ^ (2 * k) = (-1) ^ (k + 1) * 2 ^ (2 * k - 1) * π ^ (2 * k) * B_{2k} / (2k)!`. -/
+theorem tsum_one_div_succ_pow_two_mul (k : ℕ) (hk : 1 ≤ k) :
     (∑' m : ℕ, 1 / (((m + 1 : ℕ) : ℝ) ^ (2 * k))) =
       (-1 : ℝ) ^ (k + 1) * 2 ^ (2 * k - 1) * Real.pi ^ (2 * k) *
         (bernoulli (2 * k) : ℝ) / ((2 * k).factorial : ℝ) := by
@@ -438,7 +440,7 @@ private lemma expSubOneKernelCoeff_tsum (n : ℕ) :
     rw [show 2 * (n + 1) = 2 * n + 2 by omega]
     rw [mul_pow]
     field_simp
-  rw [tsum_congr hterm, tsum_mul_left, expSubOne_tsum_one_div_succ_pow k (by omega)]
+  rw [tsum_congr hterm, tsum_mul_left, tsum_one_div_succ_pow_two_mul k (by omega)]
   have heven : n + (n + 1 + 1) = 2 * (n + 1) := by omega
   have hsign : (-1 : ℝ) ^ n * (-1 : ℝ) ^ (n + 1 + 1) = 1 := by
     rw [← pow_add, heven, pow_mul]
