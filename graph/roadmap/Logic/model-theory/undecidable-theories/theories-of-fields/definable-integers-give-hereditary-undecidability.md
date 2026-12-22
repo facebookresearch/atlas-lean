@@ -13,13 +13,13 @@ Let $\mathcal L$ be a finite expansion of the language of rings. An $\mathcal L$
 
 - [Lagrange's four-square theorem](../../../../NumberTheory/quadratic-forms-sums-of-squares/sums-of-squares/lagrange-four-square-theorem.md)
 - [Robinson arithmetic Q is essentially undecidable](../essentially-undecidable-theories/robinson-arithmetic-q-is-essentially-undecidable.md)
+- [Interpretation of one first-order structure in another](../../undecidable-theories-of-geometries/finite-subtheories-of-the-real-field/interpretation-of-structures.md)
+- [Tarski's hereditary undecidability theorem via interpretation](../../undecidable-theories-of-geometries/finite-subtheories-of-the-real-field/tarski-hereditary-undecidability-by-interpretation.md)
+- [Hereditary undecidability passes to reducts dropping finitely many constants](../../undecidable-theories-of-geometries/finite-subtheories-of-the-real-field/hereditary-undecidability-reduct-constants.md)
 
 ## Expansion
 
-- Define a structure $M_1$ in a finite language $\mathcal L_1$ to be interpretable, possibly with parameters, in a structure $M_2$ if for some $n$ there are a set $D \subseteq M_2^n$, an equivalence relation $E$ on $D$ and, for each symbol of $\mathcal L_1$, a relation on $D$ compatible with $E$, all definable in $M_2$ with parameters, such that $D / E$ with the induced relations is isomorphic to $M_1$ (used without proof in Tyrrell, 2025, Theorem 1.6, citing Yu. L. Ershov, I. A. Lavrov, A. D. Taimanov and M. A. Taitslin, *Elementary theories*, 1965).
 - Define a consistent theory $T$ to be essentially undecidable if every consistent theory in the language of $T$ that contains $T$ is not [decidable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md) (used without proof in Tyrrell, 2025, Theorem 1.6, citing Yu. L. Ershov, I. A. Lavrov, A. D. Taimanov and M. A. Taitslin, *Elementary theories*, 1965).
-- Prove that for finite languages $\mathcal L_1$ and $\mathcal L_2$, an $\mathcal L_2$-theory $T_2$ is hereditarily undecidable if some finitely axiomatized essentially undecidable $\mathcal L_1$-theory $T_1$ has a model interpretable in a model of $T_2$ (used without proof in Tyrrell, 2025, Theorem 1.6, citing Yu. L. Ershov, I. A. Lavrov, A. D. Taimanov and M. A. Taitslin, *Elementary theories*, 1965, pp. 87–89).
-- Prove that if a structure $M$ in a finite language expanded by finitely many new constants has a hereditarily undecidable theory, then so does its reduct to the original language (used without proof in Tyrrell, 2025, Lemma 1.7, citing J. R. Shoenfield, *Recursion theory*, 1993, Proposition 11.2).
 - Prove that the natural numbers are interpretable in the ring $\mathbb F_p[t]$ in the language of rings with a constant for $t$ (used without proof in Tyrrell, 2025, proof of Corollary 1.8, citing R. Robinson, "Undecidable rings", 1951, §4a–4b).
 
 ## Sources

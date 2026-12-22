@@ -17,7 +17,7 @@ In each case the real plane is a model, while the complete first-order theory of
 
 ## Proof depends on
 
-- [Finite subtheories of the theory of the real field are undecidable](finite-subtheories-of-the-real-field-are.md)
+- [Finite subtheories of the theory of the real field are undecidable](finite-subtheories-of-the-real-field/finite-subtheories-of-the-real-field-are-undecidable.md)
 - [Robinson's definition of the integers in the rationals](../defining-the-integers-in-the-rationals/mem-range-int-cast-iff-robinson.md)
 
 ## Expansion
