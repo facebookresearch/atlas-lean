@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/approximate-cores/is-balanced-weights-indicator.md"}], "id": "af_c147b3350ff949378f1db537", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ApproximateCore.isBalancedWeights_indicator"}}]}

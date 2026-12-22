@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/primality-and-modular-arithmetic/modular-exponentiation/modular-exponentiation-ret-even.md"}], "id": "af_2312ec2368bec08ffee78e0d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ModularExponentiation.modularExponentiation_ret_even"}}]}

@@ -1,6 +1,9 @@
 # Weisfeiler–Leman complexity
 
-- [Is variable-dimension WL equivalence on connected subcubic graphs EXPTIME-complete?](subcubic-wl-equivalence-exptime-complete.md)
+- [Connected subcubic WL equivalence is EXPTIME-complete](connected-subcubic-wl-equivalence-exptime-complete.md)
+- [Connected subcubic WL equivalence is in EXPTIME](connected-subcubic-wl-equivalence-in-exptime.md)
+- [Connected subcubic WL equivalence is EXPTIME-hard](connected-subcubic-wl-equivalence-exptime-hard.md)
+- [Weisfeiler–Leman equivalence with the dimension in the input is coNP-hard](wl-equivalence-with-dimension-in-input-conp-hard.md)
 - [Is unrestricted variable-dimension WL equivalence EXPTIME-complete?](variable-dimension-wl-equivalence-exptime-complete.md)
 - [Is the Weisfeiler–Leman identification dimension EXPTIME-complete?](wl-graph-identification-exptime-complete.md)
 - [Finite simple graphs on `Fin n`](graph.md)
@@ -17,3 +20,7 @@
 - [Length of the adjacency word](length-matrix-word.md)
 - [Decoding an input word](order-eq-and-bits-eq-of-input-word-eq.md)
 - [A dimension suffix beginning with `0` is rejected](input-word-not-mem-dimension-language-of.md)
+- [Subcubic graphs](subcubic-graphs.md)
+- [Self-delimiting binary code of a natural number](self-delimiting-binary-code.md)
+- [Input word of two graphs and a dimension](input-word-of-two-graphs-and-a-dimension.md)
+- [The connected subcubic WL equivalence language](connected-subcubic-wl-equivalence-language.md)

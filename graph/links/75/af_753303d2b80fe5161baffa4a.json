@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/structured-population-models-and-demography/leslie-matrix-model/leslie-matrix-nonneg.md"}], "id": "af_753303d2b80fe5161baffa4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.Leslie.leslieMatrix_nonneg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/semantic-security-and-indistinguishability/win-prob-ss-real-le.md"}], "id": "af_14b43aa5168a81de50559e1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.SemanticSecurity.winProb_ssReal_le"}}]}

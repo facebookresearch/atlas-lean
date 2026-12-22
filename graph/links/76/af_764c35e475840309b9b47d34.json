@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/k-hler-differentials/kaehler-coordinates-eq-comp.md"}], "id": "af_764c35e475840309b9b47d34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.kaehlerCoordinates_eq_comp"}}]}

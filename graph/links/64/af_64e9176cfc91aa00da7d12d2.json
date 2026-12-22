@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/approximation-by-simple-functions/exists-monotone-tendsto.md"}], "id": "af_64e9176cfc91aa00da7d12d2", "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.Function.SimpleFuncUniformApprox.exists_monotone_tendsto"}}]}

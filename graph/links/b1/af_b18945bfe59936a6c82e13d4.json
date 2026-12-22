@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/sum-of-squares-average-case-lower-bounds/monomial.md"}], "id": "af_b18945bfe59936a6c82e13d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.PseudoCalibration.Monomial"}}]}

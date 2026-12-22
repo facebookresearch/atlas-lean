@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/multi-tape-turing-machines/halted-run-from-of-runs-in-time.md"}], "id": "af_60edeab02be99a52b1b4ed6c", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.halted_runFrom_of_runsInTime"}}]}

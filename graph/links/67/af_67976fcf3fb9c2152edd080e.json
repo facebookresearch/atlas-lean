@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/thin-shell-conjecture/normalized-radius-variance-le-constant.md"}], "id": "af_67976fcf3fb9c2152edd080e", "object": [{"location": {"declaration": "MathlibExt.Probability.ThinShell.normalizedRadiusVariance_le_constant"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/shift-homology-pointwise/shift-cycles-iso-hom-i-cycles.md"}], "id": "af_2655398ad61f70b937f9bd37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.shiftCyclesIso_hom_iCycles"}}]}

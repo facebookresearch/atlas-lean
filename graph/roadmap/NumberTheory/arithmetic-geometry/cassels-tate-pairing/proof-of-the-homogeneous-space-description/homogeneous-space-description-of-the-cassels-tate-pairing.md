@@ -6,7 +6,7 @@ homogeneous spaces, which goes back to Cassels for elliptic curves and to Tate i
 the [alternating property](../alternating-property-of-the-cassels-tate-pairing.md) uses.
 
 Let $K$ be a number field, $A$ an [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md)
-over $K$ with [dual](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md) $A^\vee$, and let
+over $K$ with [dual](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md) $A^\vee$, and let
 $a \in \text{Ш}(K, A)$ and $a' \in \text{Ш}(K, A^\vee)$. Let $X$ be a principal homogeneous space of $A$ over $K$
 whose class in $H^1(K, A)$ is $a$; it has a $K_v$-point for every place $v$. Write $K_s = \bar K$ and $K_s(X)$ for
 the function field of $X_{K_s}$.
@@ -52,10 +52,10 @@ definitions, and of the Albanese–Picard and homogeneous space definitions; see
 ## Depends on
 
 - [The Cassels–Tate pairing of an abelian variety](../construction-of-the-cassels-tate-pairing/cassels-tate-pairing-of-an-abelian-variety.md)
-- [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for $A^\vee(K_s) = \operatorname{Pic}^0(A_{K_s})$ (its item 1)
+- [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $A^\vee(K_s) = \operatorname{Pic}^0(A_{K_s})$ (its item 1)
 - [Vanishing of the third cohomology of the multiplicative group of a number field](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/vanishing-of-h3-of-the-multiplicative-group.md), for the lift $f'$
 - [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the local invariant maps (its item 2)
-- [The long exact cohomology sequence](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/long-exact-cohomology-sequence.md), for the long exact sequences
+- [The long exact cohomology sequence](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/long-exact-cohomology-sequence.md), for the long exact sequences
 - [The Albanese–Picard definition of the Cassels–Tate pairing](albanese-picard-definition-of-the-cassels-tate-pairing.md), for the pairing $\langle\,,\rangle_A$ in the displayed equality
 - [The Albanese–Albanese definition of the Cassels–Tate pairing](albanese-albanese-definition-of-the-cassels-tate-pairing.md), for the pairing $\langle\,,\rangle_{\mathcal{P}}$ in the displayed equality
 
@@ -65,7 +65,7 @@ definitions, and of the Albanese–Picard and homogeneous space definitions; see
 - [The Albanese–Albanese and Albanese–Picard definitions agree](albanese-albanese-and-albanese-picard-definitions-agree.md)
 - [The Albanese–Picard and homogeneous space definitions agree](albanese-picard-and-homogeneous-space-definitions-agree.md)
 - [The Brauer group of a local field embeds in the second cohomology of the functions on a torsor with a point](brauer-group-into-functions-on-a-torsor-with-a-point.md), for the uniqueness in 3
-- [Theorem of the cube, theorem of the square and the seesaw principle](../../../../AlgebraicGeometry/abelian-varieties/theorem-of-the-cube.md), for the trivial action of translations on $\operatorname{Pic}^0(A_{K_s})$ in 1
+- [Theorem of the cube, theorem of the square and the seesaw principle](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/theorem-of-the-cube.md), for the trivial action of translations on $\operatorname{Pic}^0(A_{K_s})$ in 1
 
 ## Sources
 

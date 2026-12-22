@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/nearby-and-vanishing-cycles/cotangent-transversal-tests/pull-image-at.md"}], "id": "af_170dc4ad40a91ba900098366", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CotangentTransversalTests.PullImageAt"}}]}

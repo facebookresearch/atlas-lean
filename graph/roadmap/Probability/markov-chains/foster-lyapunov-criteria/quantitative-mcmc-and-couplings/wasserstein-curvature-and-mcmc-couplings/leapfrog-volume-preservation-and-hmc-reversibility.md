@@ -22,14 +22,14 @@ Each of the three shear substeps of $\Phi_h$ is upper- or lower-triangular with 
 
 - [Hamiltonian Monte Carlo and the leapfrog transition kernel](hamiltonian-monte-carlo-and-leapfrog-kernel.md)
 - [Metropolis–Hastings with densities is reversible](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/general-state-metropolis-hastings-reversibility.md)
-- [Staggered form of consecutive Verlet steps](../../../../../Analysis/numerical-analysis/geometric-numerical-integration/staggered-leapfrog-eq-stormer-verlet.md)
+- [Staggered form of consecutive Verlet steps](../../../../../Analysis/numerical-analysis/discretization-of-differential-equations/geometric-numerical-integration/staggered-leapfrog-eq-stormer-verlet.md)
 
 ## Proof depends on
 
 - [Hamiltonian Monte Carlo and the leapfrog transition kernel](hamiltonian-monte-carlo-and-leapfrog-kernel.md)
 - [Metropolis–Hastings with densities is reversible](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/general-state-metropolis-hastings-reversibility.md)
 - [Detailed balance for Metropolis–Hastings](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/mh-detailed-balance.md)
-- [Staggered form of consecutive Verlet steps](../../../../../Analysis/numerical-analysis/geometric-numerical-integration/staggered-leapfrog-eq-stormer-verlet.md)
+- [Staggered form of consecutive Verlet steps](../../../../../Analysis/numerical-analysis/discretization-of-differential-equations/geometric-numerical-integration/staggered-leapfrog-eq-stormer-verlet.md)
 
 ## Sources
 

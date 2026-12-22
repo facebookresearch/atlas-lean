@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/roots-of-p-adic-polynomials/newton-polygon-root-counts.md"}], "id": "af_b9688ef842c9f9eff38691df", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Polynomial.newtonPolygon_root_counts"}}]}

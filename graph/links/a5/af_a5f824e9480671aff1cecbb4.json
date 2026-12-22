@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/signals-and-linear-systems/signal-system-counterexamples/sq-not-additive-int.md"}], "id": "af_a5f824e9480671aff1cecbb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.sq_not_additive_int"}}]}

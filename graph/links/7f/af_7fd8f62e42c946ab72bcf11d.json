@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/document-spanners/parses-plain-whole.md"}], "id": "af_7fd8f62e42c946ab72bcf11d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.DocumentSpanner.Formula.parses_plain_whole"}}]}

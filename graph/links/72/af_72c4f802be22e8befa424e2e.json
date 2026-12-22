@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-contagious-iff-eventually-adopts.md"}], "id": "af_72c4f802be22e8befa424e2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NetworkCoordination.isContagious_iff_eventually_adopts"}}]}

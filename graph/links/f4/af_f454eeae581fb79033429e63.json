@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/mcleish-s-martingale-central-limit-theorem/martingale-increment.md"}], "id": "af_f454eeae581fb79033429e63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.martingale_increment"}}]}

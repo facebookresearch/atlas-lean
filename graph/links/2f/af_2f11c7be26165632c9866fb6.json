@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/integral-flows-in-arc-networks/exists-nat-split.md"}], "id": "af_2f11c7be26165632c9866fb6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Graph.ArcNetworkIntegral.exists_nat_split"}}]}

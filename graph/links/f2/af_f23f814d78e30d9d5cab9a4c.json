@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/square-complement/star-mul-self-add-norm-square-complement.md"}], "id": "af_f23f814d78e30d9d5cab9a4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.star_mul_self_add_normSquareComplement"}}]}

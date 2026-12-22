@@ -1,7 +1,0 @@
-# Real Line Differentiation
-
-- [Vanishing mean oscillation on centered intervals](ae-tendsto-interval-mean-abs-sub.md)
-- [Centered averages recover an integrable function](ae-tendsto-interval-mean.md)
-- [Differentiating an indefinite integral at a point of continuity](has-deriv-at-integral-iic-of-continuous.md)
-- [Almost-everywhere differentiation of an indefinite integral](ae-has-deriv-at-integral-iic.md)
-- [A measurable subset cannot halve every initial interval](not-exists-measure-inter-icc-eq-half.md)

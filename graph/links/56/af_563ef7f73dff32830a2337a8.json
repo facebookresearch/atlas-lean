@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/divisibility-factorization/rising-factorial-lcm/shifted-rising-lcm-eq-icc.md"}], "id": "af_563ef7f73dff32830a2337a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.RisingFactorialLCM.shiftedRisingLCM_eq_Icc"}}]}

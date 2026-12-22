@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/coalescing-brownian-paths/scaled-mark-mean-of-weak-law.md"}], "id": "af_f57f2fe64854602e715ec750", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.CoalescingBrownian.scaled_mark_mean_of_weakLaw"}}]}

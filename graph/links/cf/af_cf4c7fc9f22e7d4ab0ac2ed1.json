@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/pullback-monoidal/ring-cat-hom.md"}], "id": "af_cf4c7fc9f22e7d4ab0ac2ed1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.ringCatHom"}}]}

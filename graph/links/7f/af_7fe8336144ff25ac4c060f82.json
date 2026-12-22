@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/turing-instability-with-cross-diffusion/not-is-cross-unstable-mode-zero.md"}], "id": "af_7fe8336144ff25ac4c060f82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringCrossDiffusion.not_isCrossUnstableMode_zero"}}]}
