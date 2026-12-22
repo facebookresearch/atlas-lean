@@ -16,7 +16,7 @@ The periodic spectrum consists of $E_0$ and the pairs $(E_{4j-1},E_{4j})$ for $j
 ## Proof depends on
 
 - [The one-period spectra are discrete and selected by the two half-trace levels](periodic-and-antiperiodic-spectra-by-the-half-trace.md): the two horizontal levels +1 and −1 label the boundary problems; eigenvalues of multiplicity two are recorded twice.
-- [Intermediate value theorem](../../../../real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): the half-trace starts above +1 below the spectrum. Between the two levels it cannot reverse direction, and at a stationary edge it turns back into the band. Crossing versus touching accounts for strict separation of bands’ endpoints versus a repeated gap endpoint.
+- [Intermediate value theorem](../../../../real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): the half-trace starts above +1 below the spectrum. Between the two levels it cannot reverse direction, and at a stationary edge it turns back into the band. Crossing versus touching accounts for strict separation of bands’ endpoints versus a repeated gap endpoint.
 
 ## Expansion
 

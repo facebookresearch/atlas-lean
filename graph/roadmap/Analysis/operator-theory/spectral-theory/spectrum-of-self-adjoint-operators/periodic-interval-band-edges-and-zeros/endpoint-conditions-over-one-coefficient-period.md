@@ -6,8 +6,8 @@ A different realization, denoted here by $L_{\mathrm{sep},\alpha}$, imposes $\co
 
 ## Depends on
 
-- [Regular Sturm–Liouville operator with separated boundary conditions](../../../../ordinary-differential-equations/sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/separated-boundary-operator.md)
-- [Regular Sturm–Liouville equation](../../../../ordinary-differential-equations/sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/regular-equation.md)
+- [Regular Sturm–Liouville operator with separated boundary conditions](../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/separated-boundary-operator.md)
+- [Regular Sturm–Liouville equation](../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/regular-equation.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
