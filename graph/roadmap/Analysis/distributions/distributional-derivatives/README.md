@@ -12,3 +12,4 @@
 - [Higher-order weak derivatives of Sobolev functions](higher-order-sobolev-differentiation/README.md)
 - [Densities from lower-orthant masses](densities-from-lower-orthant-masses/README.md)
 - [Weak differentiation on the real line](weak-differentiation-on-the-real-line/README.md)
+- [Boundary atom in the derivative of a zero extension](boundary-atom-in-the-derivative-of-a-zero-extension.md)
