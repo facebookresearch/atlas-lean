@@ -7,6 +7,7 @@ The spaces Lp of p-th power integrable functions: membership criteria, inclusion
 - [Minkowski's inequality](triangle-inequality-for-lp-seminorms/README.md)
 - [Riesz–Fischer theorem: completeness of L^p](completeness-of-lp-spaces/README.md)
 - [Density of simple functions in L^p](density-of-simple-functions-in-lp/README.md)
+- [Nonseparability of $L^\infty$ on a Euclidean open set](nonseparability-of-l-infinity-on-euclidean-open-sets.md)
 - [Density of smooth compactly supported functions in L^p](density-of-smooth-functions-in-l/README.md)
 - [Duality of Lp spaces](duality-of-lp-spaces/README.md)
 - [A Borel set of L^p functions with vanishing integrals](borel-sets-in-lp-spaces/README.md)
