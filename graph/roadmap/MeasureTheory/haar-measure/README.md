@@ -8,6 +8,7 @@ Invariant measures on locally compact groups, unimodularity, and fundamental dom
 - [Integration against invariant measures](integration-against-invariant-measures/README.md)
 - [Unfolding integrals with normalized cutoffs](unfolding-integrals-with-normalized-cutoffs/README.md)
 - [Unimodularity of GL(2, F)](unimodular-groups/README.md)
+- [Value of a measure reflected by inversion](value-of-a-measure-reflected-by-inversion.md)
 - [Integrals of functions on a finite coset space](integral-quotient-group-mk.md)
 - [Measurability of integrals over a closed subgroup on the quotient](measurable-lintegral-mul-out.md)
 - [Translation-invariant measures on a product are Haar times a σ-finite measure](exists-eq-prod-of-forall-map-add-left.md)
