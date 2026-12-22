@@ -1,5 +1,6 @@
 # Isolated singularities
 
+- [If an exponential is meromorphic at a puncture, its exponent extends holomorphically](a-meromorphic-exponential-at-a-puncture-has-a-removable-exponent.md)
 - [Singularities of elementary quotients at zero](singularities-of-elementary-quotients-at-zero/README.md)
 - [The divided differences of a holomorphic function are holomorphic](differentiable-on-iterate-dslope.md)
 - [The divided differences at the base point are the Taylor coefficients](iterate-dslope-self.md)
