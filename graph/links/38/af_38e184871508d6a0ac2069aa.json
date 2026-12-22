@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-01/color-critical-graphs/is-critical-2.md"}], "id": "af_38e184871508d6a0ac2069aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.CriticalGraphBipartiteDistanceErdosProblem744Wanted.IsCritical"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/structured-coalescent/total-length-weak-law.md"}], "id": "af_899dd8875dac91c1816271fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.CoalescingBrownian.totalLength_weakLaw"}}]}

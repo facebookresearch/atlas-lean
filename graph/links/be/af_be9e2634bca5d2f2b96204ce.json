@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/admixture-graph-models/admixture-graphs/inherit-eq-one-sub.md"}], "id": "af_be9e2634bca5d2f2b96204ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.PhyloNetwork.inherit_eq_one_sub"}}]}

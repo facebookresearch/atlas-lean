@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-biochemical-dynamics/stochastic-simulation-algorithms/select-spec.md"}], "id": "af_4701ac87434900471c624681", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.CRNGridChoice.select_spec"}}]}

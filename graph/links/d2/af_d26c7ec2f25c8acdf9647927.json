@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/leibniz-constructions-and-fibres/leibniz-pushout-maps/inr-map-arrow-left.md"}], "id": "af_d26c7ec2f25c8acdf9647927", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.PushoutObjObj.inr_mapArrowLeft"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/proposer-optimal-stable-matching/is-stable-single-proposal-matching.md"}], "id": "af_92e6092410b4958d9b270442", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RuralHospitals.isStableSingle_proposalMatching"}}]}

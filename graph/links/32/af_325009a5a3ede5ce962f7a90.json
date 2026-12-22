@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/answer-set-programming/answer-set-programs-with-function-symbols/disjunctive-normal-ground.md"}], "id": "af_325009a5a3ede5ce962f7a90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.disjunctiveNormalGround"}}]}

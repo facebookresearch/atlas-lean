@@ -23,7 +23,7 @@ relativized to $M[G]$, give a contradiction in that consistent theory. This is t
 ## Proof depends on
 
 - [Consistency of a theory with a countable transitive model constant](../../axiomatic-set-theory/transitive-models-and-absoluteness/consistency-with-countable-transitive-model-constant.md)
-- [Rasiowa–Sikorski lemma](../../../Order/lattices-boolean-algebras/rasiowa-sikorski-lemma.md)
+- [Rasiowa–Sikorski lemma](../../../Order/lattices-boolean-algebras/ideals-galois-connections-and-modular-lattices/rasiowa-sikorski-lemma.md)
 - [Relativizing derivations to a nonempty class](../../axiomatic-set-theory/transitive-models-and-absoluteness/relativizing-derivations.md)
 - [The generic model theorem](generic-model-theorem.md)
 - [Adding at least ℵ₂ Cohen reals violates CH in the extension](cohen-reals-violate-ch.md)

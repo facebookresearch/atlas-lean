@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/words-morphisms-and-patterns/word-one-eq-some-iff.md"}], "id": "af_ed621dfcf8b95e5da786937a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.PD0L.word_one_eq_some_iff"}}]}

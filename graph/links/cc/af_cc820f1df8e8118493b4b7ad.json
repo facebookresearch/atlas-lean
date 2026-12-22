@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/producer-theory/profit-function/mem-profit-domain.md"}], "id": "af_cc820f1df8e8118493b4b7ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Producer.IsProfitMax.mem_profitDomain"}}]}

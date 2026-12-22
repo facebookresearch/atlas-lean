@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/walks-and-distances/weighted-distance/exists-walk-weight-eq-weighted-dist.md"}], "id": "af_c0dff86e090831bfa152e4a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.Reachable.exists_walk_weight_eq_weightedDist"}}]}

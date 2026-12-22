@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/raw-optimal-revenue-div-ar-iid.md"}], "id": "af_46f74b92e8ddbf0f8a41f030", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.rawOptimalRevenue_div_ar_iid"}}]}

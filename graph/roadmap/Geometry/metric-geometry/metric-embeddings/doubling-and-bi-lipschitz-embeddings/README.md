@@ -6,3 +6,4 @@ The articles cover closed isometric embeddings of general metric spaces into rea
 - [L1 distortion of a metric space](c1.md): the infimum of admissible distortions into L¹(ℝ), or ∞ if none exists.
 - [A doubling subset of real ℓ² with no finite-dimensional bi-Lipschitz embedding](hilbert-subset-no-finite-dimensional-embedding.md)
 - [Compact doubling subsets of infinite-dimensional real Banach spaces](compact-banach-subsets-no-finite-dimensional-embedding.md)
+- [Synthetic Ricci curvature bounds CD(K, N) and Lott–Sturm–Villani theory](synthetic-ricci-curvature-cd-k-n/README.md)

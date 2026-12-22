@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/spectral-walk-sampler/deviation.md"}], "id": "af_63c5bd7a185c4a9b5117406d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.SpectralWalkSampler.deviation"}}]}

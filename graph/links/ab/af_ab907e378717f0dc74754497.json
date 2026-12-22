@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/gibbs-sampling-for-bayesian-network-posteriors/joint-pos.md"}], "id": "af_ab907e378717f0dc74754497", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.joint_pos"}}]}

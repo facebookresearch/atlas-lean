@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/lists-and-multisets/multiplicities-and-repetitions-in-multisets/count-eq.md"}], "id": "af_bc5ac40e3a6002c67d0dbcc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Multiset.IsMode.count_eq"}}]}

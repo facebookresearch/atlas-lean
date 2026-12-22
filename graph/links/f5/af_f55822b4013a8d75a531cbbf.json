@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/ripple-carry-adder/arith-signature.md"}], "id": "af_f55822b4013a8d75a531cbbf", "object": [{"location": {"declaration": "Cslib.Circuits.arithSignature"}}]}

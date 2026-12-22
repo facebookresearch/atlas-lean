@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/shifted-partial-derivative-lower-bounds/shifted-partial.md"}], "id": "af_910a2b88323097fa34bacdb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.shiftedPartial"}}]}

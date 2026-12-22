@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/complex-lattice-mono.md"}], "id": "af_d9dfcfe7d9cfe9e553beae72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.FractionalIdeal.complexLattice_mono"}}]}

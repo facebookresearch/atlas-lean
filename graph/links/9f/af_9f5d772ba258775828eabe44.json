@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/step-tape-length.md"}], "id": "af_9f5d772ba258775828eabe44", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.step_tape_length"}}]}

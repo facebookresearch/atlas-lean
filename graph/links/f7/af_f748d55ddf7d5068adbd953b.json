@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/column-buckling/column-buckling-explicit-eigenpairs-and-the-pinn/quadratic-energy-pos-of-lt.md"}], "id": "af_f748d55ddf7d5068adbd953b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.quadratic_energy_pos_of_lt"}}]}

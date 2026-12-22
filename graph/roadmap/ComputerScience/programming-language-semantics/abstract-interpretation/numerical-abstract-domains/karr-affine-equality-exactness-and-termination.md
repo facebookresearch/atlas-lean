@@ -9,7 +9,7 @@ Let $\mathbb{K}$ be a field, $n \in \mathbb{N}$, and $\mathrm{Aff}(\mathbb{K}^n)
 
 ## Remarks
 
-Müller-Olm and Seidl apply the analysis to arbitrary programs "by ignoring the conditions at branchings and simulating input operations and non-affine right-hand sides in assignments through assignments of unknown values" (ICALP 2004, Section 1), and show that "a complete algorithmic treatment of positive affine guards is impossible" (Section 7).
+Müller-Olm and Seidl apply the analysis to arbitrary programs by disregarding the conditions at branches and modelling input operations, and right-hand sides of assignments that are not affine, as assignments of unknown values (ICALP 2004, Section 1); they show that no algorithm can treat positive affine guards completely (Section 7).
 
 ## Depends on
 

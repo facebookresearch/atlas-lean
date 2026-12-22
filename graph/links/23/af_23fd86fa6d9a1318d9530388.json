@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/filtered-vector-spaces/fil-eq-bot-of-le.md"}], "id": "af_23fd86fa6d9a1318d9530388", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DecreasingFiltration.fil_eq_bot_of_le"}}]}

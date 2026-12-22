@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/crossing-column-arc/jcb-col-shift-of-shift.md"}], "id": "af_e3cb348c6d8044ba05202200", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.jcb_colShift_of_shift"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-computation-tree-logic/not-exists-next-top-iff.md"}], "id": "af_3b52fce857487f68f52d3e34", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.not_existsNext_top_iff"}}]}

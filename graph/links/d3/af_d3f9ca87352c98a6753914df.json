@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/local-fields-units-and-extensions/hilbert-symbol/the-hilbert-symbol-and-norms-from-a-quadratic-ex/mul-left-of-eq-one.md"}], "id": "af_d3f9ca87352c98a6753914df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "hilbertSymbol.mul_left_of_eq_one"}}]}

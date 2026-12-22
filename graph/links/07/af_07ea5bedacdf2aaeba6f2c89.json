@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/rotor-ports/torque-on-fluid-eq.md"}], "id": "af_07ea5bedacdf2aaeba6f2c89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.RotorPorts.torqueOnFluid_eq"}}]}

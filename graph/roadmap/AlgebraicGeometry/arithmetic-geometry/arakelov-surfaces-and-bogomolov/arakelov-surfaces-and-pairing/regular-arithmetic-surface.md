@@ -17,12 +17,12 @@ When $g \ge 1$, every smooth projective curve $X_K/K$ admits a unique minimal re
 
 ## Depends on
 
-- [Arithmetic varieties and hermitian vector bundles](../../../arakelov-geometry/arithmetic-variety.md)
+- [Arithmetic varieties and hermitian vector bundles](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-variety.md)
 - [The ring of integers of a number field is a Dedekind domain](../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers-dedekind.md)
 
 ## Proof depends on
 
-- [Arithmetic varieties and hermitian vector bundles](../../../arakelov-geometry/arithmetic-variety.md)
+- [Arithmetic varieties and hermitian vector bundles](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-variety.md)
 
 ## Sources
 

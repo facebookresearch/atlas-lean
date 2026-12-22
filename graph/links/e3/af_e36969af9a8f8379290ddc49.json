@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/ambiguity-problem-for-context-free-grammars/is-ambiguous-iff-pcp.md"}], "id": "af_e36969af9a8f8379290ddc49", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.isAmbiguous_iff_pcp"}}]}

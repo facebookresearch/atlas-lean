@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/deterministic-finite-horizon-dynamic-programming.md"}], "id": "af_98ecc8194e03791edb050305", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DeterministicFiniteHorizon.ControlProblem.backward_induction"}}]}

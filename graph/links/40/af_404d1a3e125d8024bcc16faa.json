@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/geometry-of-banach-spaces/kadec-klee-property/tendsto-iff-tendsto-weak-space-and-tends.md"}], "id": "af_404d1a3e125d8024bcc16faa", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Module.KadecKlee.tendsto_iff_tendsto_weakSpace_and_tendsto_norm"}}]}

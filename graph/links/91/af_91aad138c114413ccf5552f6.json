@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/cyclic-tuple-coordinates/update-remove-nth-succ-eq-remove-nth-cas.md"}], "id": "af_91aad138c114413ccf5552f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Fin.update_removeNth_succ_eq_removeNth_castSucc"}}]}
