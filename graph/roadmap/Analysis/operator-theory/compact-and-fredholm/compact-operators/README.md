@@ -19,3 +19,4 @@
 ## Spectra under compact perturbations
 
 - [The essential spectrum as the intersection of compactly perturbed spectra](essential-spectrum-as-the-intersection-of-compactly-perturbed-spectra.md)
+- [Resolvent differences under compact form perturbations](resolvent-differences-under-compact-form-perturbations.md)
