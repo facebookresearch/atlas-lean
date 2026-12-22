@@ -10,17 +10,17 @@
 
 Statement prerequisites:
 
-- [Benjamini–Hochberg rejection set](../../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md)
+- [Benjamini–Hochberg rejection set](../../../../../../Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/bh-rejections.md)
 
 Proof prerequisites:
 
-- [Benjamini–Hochberg FDR control for super-uniform nulls](../../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/integral-false-discovery-proportion-bh-r-2.md)
+- [Benjamini–Hochberg FDR control for super-uniform nulls](../../../../../../Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/integral-false-discovery-proportion-bh-r-2.md)
 
 ## Remarks
 
-The source's claims beyond the statement above. Zhang, Zou and Tse (2019), Theorem 1: "Moreover, AMT controls FDR at level $\pi_0\alpha+\delta$, where $\pi_0$ is the null proportion."
+The source's claims beyond the statement above. Zhang, Zou and Tse (2019), Theorem 1: in addition, AMT keeps the FDR at or below $\pi_0\alpha+\delta$, with $\pi_0$ the proportion of nulls.
 
-M. J. Zhang, J. Zou and D. Tse, arXiv:1902.00197v3, Section 4.1, Remark 1: "For the FDR control argument, $\delta$ is negligible as compared to $\alpha$; $\delta$ is set to be a $o(1)$ term, e.g., $\delta=\frac{1}{m}$. Hence, $\pi_{0}\alpha+\delta\leq\alpha$ in most cases."
+M. J. Zhang, J. Zou and D. Tse, arXiv:1902.00197v3, Section 4.1, Remark 1: in the argument for FDR control, $\delta$ can be neglected beside $\alpha$, as it is chosen to be an $o(1)$ term, for instance $\delta=\frac{1}{m}$; so $\pi_{0}\alpha+\delta\leq\alpha$ in most cases.
 
 ## Sources
 

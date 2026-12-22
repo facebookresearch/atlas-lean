@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/reading-a-framed-bit-block/run-none.md"}], "id": "af_379e5d80142ae872d131434a", "object": [{"location": {"declaration": "Cslib.Complexity.FramedCNF.Block.run_none"}}]}

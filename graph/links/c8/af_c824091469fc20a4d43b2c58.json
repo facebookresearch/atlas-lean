@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/dijkstra-s-algorithm/dijkstra-distance-eq-none-iff.md"}], "id": "af_c824091469fc20a4d43b2c58", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.dijkstra_distance_eq_none_iff"}}]}

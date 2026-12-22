@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/group-objects/split-kernel-coordinate-natural.md"}], "id": "af_e1e6c4d687b40103107af5fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Grp.splitKernelCoordinate_natural"}}]}

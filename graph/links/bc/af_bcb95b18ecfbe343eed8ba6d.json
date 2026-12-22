@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/biproducts-and-split-decompositions/split-kernel/split-complement-is-kernel.md"}], "id": "af_bcb95b18ecfbe343eed8ba6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.splitComplementIsKernel"}}]}

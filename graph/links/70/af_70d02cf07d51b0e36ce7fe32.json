@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/compact-multiplier/compact-multiplier-equiv-apply.md"}], "id": "af_70d02cf07d51b0e36ce7fe32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DoubleCentralizer.compactMultiplierEquiv_apply"}}]}

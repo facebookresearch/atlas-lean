@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/is-weakly-monotone-2.md"}], "id": "af_dd1ddf401a0e612ac5a16d9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SocialChoiceMonotonicity.IsCyclicallyMonotone.isWeaklyMonotone"}}]}

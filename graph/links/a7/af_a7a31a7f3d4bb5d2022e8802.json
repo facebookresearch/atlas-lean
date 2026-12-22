@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/greedy-run-approximation.md"}], "id": "af_a7a31a7f3d4bb5d2022e8802", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Genomics.TargetAssociatedKSet.greedyRun_approximation"}}]}

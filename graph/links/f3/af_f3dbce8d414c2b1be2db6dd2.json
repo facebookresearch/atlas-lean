@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/spanning-tree/exists-spanning-tree-subcomplex.md"}], "id": "af_f3dbce8d414c2b1be2db6dd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Topology.CWComplex.exists_spanningTree_subcomplex"}}]}

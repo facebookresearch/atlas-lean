@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/the-dilogarithm-power-series/has-deriv-at-li2-power-series-tsum.md"}], "id": "af_1f9e8e4b150810dfe29d787c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.hasDerivAt_li2PowerSeries_tsum"}}]}

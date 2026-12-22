@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/generation-of-the-special-linear-group-by-elemen/transvection-mem-closure.md"}], "id": "af_9e0be23807a81de93991b8a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.transvection_mem_closure"}}]}

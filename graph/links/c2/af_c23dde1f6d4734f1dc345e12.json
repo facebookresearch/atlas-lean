@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/calibration-of-karlin-altschul-p-values/gumbel-pvalue-le-iff.md"}], "id": "af_c23dde1f6d4734f1dc345e12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.gumbelPValue_le_iff"}}]}

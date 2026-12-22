@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/prismatic-members/resultant-force-cell-wall-force.md"}], "id": "af_f52f5c5a1b08a02d52c4d2f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.PrismaticMembers.resultantForce_cellWallForce"}}]}

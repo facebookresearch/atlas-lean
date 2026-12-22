@@ -29,7 +29,7 @@ $h(\mathbb{I}_{L,T}) = \prod_{v \in S} h(L_w^\times)$.
 
 ## Proof depends on
 
-- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the Herbrand quotients $h(L_w^\times) = n_v$ and $h(\mathcal{O}_w^\times) = 1$ of a cyclic extension of local fields (its item 2) and the vanishing of the cohomology of the units of an unramified one (its item 1)
+- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the Herbrand quotients $h(L_w^\times) = n_v$ and $h(\mathcal{O}_w^\times) = 1$ of a cyclic extension of local fields (its item 2) and the vanishing of the cohomology of the units of an unramified one (its item 1)
 - [Restriction, corestriction, inflation and Tate's theorem in group cohomology](../../../../RepresentationTheory/group-cohomology/restriction-corestriction-inflation-and-tate-s-theorem.md), for Shapiro's lemma for Tate cohomology (its item 1) and the Tate cohomology of products (its item 5)
 
 ## Sources
