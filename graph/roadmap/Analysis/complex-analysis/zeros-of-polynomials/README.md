@@ -31,3 +31,4 @@ Analytic behaviour of complex polynomials: location of zeros (Eneström–Kakeya
 - [Angular distribution of polynomial roots by sparsity (Erdős Problem 990)](erdos-problem990/README.md)
 - [The zero set of a component factor is the closure of its sheets](the-zero-set-of-a-component-factor-is-the-closure-of-its-sheets.md)
 - [A holomorphic quadratic for the two inverse values of a plane map](a-holomorphic-quadratic-for-the-two-inverse-values-of-a-plane-map.md)
+- [The symmetric coefficients of a sheet component extend across the discriminant](the-symmetric-coefficients-of-a-sheet-component-extend-across-the-discriminant.md)
