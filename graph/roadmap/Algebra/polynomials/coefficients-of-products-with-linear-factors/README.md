@@ -11,4 +11,5 @@
 - [Coefficients of a product of affine linear polynomials](prod-c-add-x-mul-c-coeff.md)
 - [Ternary cyclotomic coefficients](ternary-cyclotomic-coefficients/README.md)
 - [Degree bound for a product of affine linear polynomials](prod-c-add-x-mul-c-nat-degree-le.md)
+- [Extremal inverse cyclotomic coefficients](extremal-inverse-cyclotomic-coefficients/README.md)
 - [Binomial bound on coefficients of a product of affine polynomials](abs-prod-c-add-x-mul-c-coeff-le-choose.md)
