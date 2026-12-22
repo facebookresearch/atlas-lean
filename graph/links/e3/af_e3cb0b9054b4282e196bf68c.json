@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/oracle-algorithms/eval-pmf-pure-comp.md"}], "id": "af_e3cb0b9054b4282e196bf68c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.OracleComp.evalPMF_pure_comp"}}]}

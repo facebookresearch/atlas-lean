@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/commutative-rings/scalar-extension-of-finite-trivial-square-zero-a/base-change-eps.md"}], "id": "af_c2e3f4214e437e684aa4c63b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DualNumber.baseChange_eps"}}]}

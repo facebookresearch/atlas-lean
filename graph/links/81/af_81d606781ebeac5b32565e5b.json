@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/internal-hom/ihom-hom-equiv-apply-comp-ihom.md"}], "id": "af_81d606781ebeac5b32565e5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.ihomHomEquiv_apply_comp_ihomι"}}]}

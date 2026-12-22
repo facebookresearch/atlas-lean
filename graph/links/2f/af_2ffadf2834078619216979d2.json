@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/sum-mul-comp-eq-of-skip-free.md"}], "id": "af_2ffadf2834078619216979d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.sum_mul_comp_eq_of_skipFree"}}]}

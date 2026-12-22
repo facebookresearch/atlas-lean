@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/network-calculus/le-conv-iff.md"}], "id": "af_d6426d85773dbc0546421bb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.NetworkCalculus.ExtendedCurve.le_conv_iff"}}]}

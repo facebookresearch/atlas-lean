@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist-dirac.md"}], "id": "af_d1e1f01b427bfb447f27880e", "object": [{"location": {"declaration": "MathlibExt.Probability.TotalVariationDistance.totalVariationDist_dirac"}}]}

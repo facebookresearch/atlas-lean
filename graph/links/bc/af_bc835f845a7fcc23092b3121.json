@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/pharmacodynamic-response-models/effect-conc-zero-input.md"}], "id": "af_bc835f845a7fcc23092b3121", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.Pharmacodynamics.EffectCompartment.effectConc_zero_input"}}]}

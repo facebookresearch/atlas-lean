@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/provenance-and-incremental-maintenance/join-apply.md"}], "id": "af_5f5efb550786f74014fb4b71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.KRelation.join_apply"}}]}

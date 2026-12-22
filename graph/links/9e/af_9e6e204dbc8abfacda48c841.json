@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-proof-complexity/mem-iff-exists-proof.md"}], "id": "af_9e6e204dbc8abfacda48c841", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.CookReckhowSystem.mem_iff_exists_proof"}}]}

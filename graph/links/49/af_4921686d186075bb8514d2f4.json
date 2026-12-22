@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/monte-carlo-error-for-exact-posterior-draws/variance-mc-estimate.md"}], "id": "af_4921686d186075bb8514d2f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Sampling.variance_mcEstimate"}}]}

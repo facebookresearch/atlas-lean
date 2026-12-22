@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/hierarchy-theorems-and-barriers/time-hierarchy-theorem/is-some-decode-code-cells-iff.md"}], "id": "af_e70019b266190cba5e9a8123", "object": [{"location": {"declaration": "Cslib.Turing.Universal.isSome_decodeCodeCells_iff"}}]}

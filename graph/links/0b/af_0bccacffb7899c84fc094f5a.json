@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/fibered-comma/structured-fiber-comma-hom-is-hom-lift.md"}], "id": "af_0bccacffb7899c84fc094f5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.IsPreFibered.structuredFiberCommaHom_isHomLift"}}]}

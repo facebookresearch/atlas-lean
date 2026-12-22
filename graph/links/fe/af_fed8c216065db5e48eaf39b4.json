@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-coherent-squares/coherent-zero-square.md"}], "id": "af_fed8c216065db5e48eaf39b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumCoherentSquares.CoherentZeroSquare"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/linear-mixed-models-and-blup/pos-semidef-phen-cov-of-pos-semidef.md"}], "id": "af_991f6e64c4592f51e7960134", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.MixedModel.posSemidef_phenCov_of_posSemidef"}}]}

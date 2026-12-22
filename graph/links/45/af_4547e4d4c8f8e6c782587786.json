@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/is-connected-set-of-ne-zero.md"}], "id": "af_4547e4d4c8f8e6c782587786", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.isConnected_setOf_ne_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/finiteness-problem-for-programs/not-tm2-decidable-finite.md"}], "id": "af_874d3e12f30c3de40d817cfa", "object": [{"location": {"declaration": "Cslib.Decidability.not_tm2Decidable_finite"}}]}

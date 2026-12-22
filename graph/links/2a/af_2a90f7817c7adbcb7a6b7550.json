@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/accelerated-zeckendorf-game/accel-zeck-count-le-one-of-terminal.md"}], "id": "af_2a90f7817c7adbcb7a6b7550", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.accelZeck_count_le_one_of_terminal"}}]}

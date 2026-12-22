@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/adic-and-derived-completion/adic-completion/evaluating-a-power-series-in-an-adic-completion/eval-power-series-coe.md"}], "id": "af_325efe9440ca6656f883f525", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AdicCompletion.evalPowerSeries_coe"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/boundary-cycles/boundary-cycles-homology-short-complex.md"}], "id": "af_14e2ccd9a3fe276c0cf8fc67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.boundaryCyclesHomologyShortComplex"}}]}

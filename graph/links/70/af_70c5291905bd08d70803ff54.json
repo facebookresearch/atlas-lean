@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/steady-state-unemployment/steady-unemployment.md"}], "id": "af_70c5291905bd08d70803ff54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.EmploymentFlows.steady_unemployment"}}]}

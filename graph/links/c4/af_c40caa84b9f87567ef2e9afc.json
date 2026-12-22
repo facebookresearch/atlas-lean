@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/avl-tree/cache-correct-balance.md"}], "id": "af_c40caa84b9f87567ef2e9afc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AvlTree.cacheCorrect_balance"}}]}
