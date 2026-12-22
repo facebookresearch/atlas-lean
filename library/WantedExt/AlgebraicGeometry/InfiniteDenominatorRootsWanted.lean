@@ -34,13 +34,6 @@ open MathlibExt.AlgebraicGeometry.EtaleMonoidInverseImage
 
 universe u
 
-/-- Restrict actual m-th roots to n-th roots by the literal exponent m/n. -/
-def_wanted finiteRootRestriction
-    [∀ (T Z : Scheme.{u}) (f : T ⟶ Z), HasInverseImage f]
-    (I : NativeDFImages.{u}) (X : Scheme.{u})
-    (A : DeligneFaltingsSheaves.MonoidSheaf X) (D : Structure A)
-    (T : Over X) (n m : Exponent) (h : n.val ∣ m.val) : RootRestriction I D T n m h
-
 /-- Construct the actual coherent stack transition maps from normalized finite root models. -/
 def_wanted finiteRootTower
     [∀ (T Z : Scheme.{u}) (f : T ⟶ Z), HasInverseImage f]
