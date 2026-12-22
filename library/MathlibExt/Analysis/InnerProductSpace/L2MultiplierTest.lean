@@ -56,13 +56,14 @@ private theorem norm_trunc_sq (a : ℕ → ℝ) (N : ℕ) :
   rw [trunc_apply]
   simp [mem_range.mp hn, sq]
 
-/-- **A square-summability test for positive real sequences.** Let $a:\mathbb N\to(0,\infty)$.
+/-- **A square-summability test for real sequences.** Let $a:\mathbb N\to\mathbb R$.
 Suppose that for every square-summable $b:\mathbb N\to\mathbb R$, the sequence
-$(a(n)|b(n)|)_{n\in\mathbb N}$ is summable. Then $a$ is square-summable.
+$(a(n)|b(n)|)_{n\in\mathbb N}$ is summable. Then $a$ is square-summable. No sign condition on
+$a$ is needed: summability of $(a(n)|b(n)|)$ gives summability of $(|a(n)||b(n)|)$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
 19.6, p. 215, hint p. 452 (not read; unverified). -/
-theorem summable_sq_of_forall_summable_mul_abs {a : ℕ → ℝ} (ha : ∀ n, 0 < a n)
+theorem summable_sq_of_forall_summable_mul_abs {a : ℕ → ℝ}
     (h : ∀ b : ℕ → ℝ, Summable (fun n ↦ b n ^ 2) → Summable fun n ↦ a n * |b n|) :
     Summable fun n ↦ a n ^ 2 := by
   -- pointwise bounds for the functionals `⟪trunc a N, ·⟫`
@@ -71,14 +72,15 @@ theorem summable_sq_of_forall_summable_mul_abs {a : ℕ → ℝ} (ha : ∀ n, 0 
     have hb : Summable fun n ↦ (b n) ^ 2 := by
       have := (memℓp_gen_iff (p := 2) (by norm_num)).mp (lp.memℓp b)
       simpa [Real.norm_eq_abs, sq_abs] using this
-    have hs := h (fun n ↦ b n) hb
-    refine ⟨∑' n, a n * |b n|, fun N ↦ ?_⟩
+    have hs : Summable fun n ↦ |a n| * |b n| := by
+      simpa only [abs_mul, abs_abs] using (h (fun n ↦ b n) hb).abs
+    refine ⟨∑' n, |a n| * |b n|, fun N ↦ ?_⟩
     rw [innerSL_apply_apply, inner_trunc, Real.norm_eq_abs]
     calc |∑ n ∈ range N, a n * b n| ≤ ∑ n ∈ range N, |a n * b n| := abs_sum_le_sum_abs _ _
-      _ = ∑ n ∈ range N, a n * |b n| := by
-          refine sum_congr rfl fun n _ ↦ ?_; rw [abs_mul, abs_of_pos (ha n)]
-      _ ≤ ∑' n, a n * |b n| :=
-          hs.sum_le_tsum _ fun n _ ↦ mul_nonneg (ha n).le (abs_nonneg _)
+      _ = ∑ n ∈ range N, |a n| * |b n| := by
+          refine sum_congr rfl fun n _ ↦ ?_; rw [abs_mul]
+      _ ≤ ∑' n, |a n| * |b n| :=
+          hs.sum_le_tsum _ fun n _ ↦ mul_nonneg (abs_nonneg _) (abs_nonneg _)
   obtain ⟨C, hC⟩ := banach_steinhaus hpt
   -- hence the partial sums of `a n ^ 2` are bounded by `C ^ 2`
   refine summable_of_sum_range_le (c := C ^ 2) (fun n ↦ sq_nonneg _) fun N ↦ ?_
