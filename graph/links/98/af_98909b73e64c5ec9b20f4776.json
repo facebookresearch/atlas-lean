@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multiple-merger-coalescents/site-frequency-spectrum-under-coalescents/merge-set.md"}], "id": "af_98909b73e64c5ec9b20f4776", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaSFS.mergeSet"}}]}

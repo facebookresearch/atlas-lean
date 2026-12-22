@@ -26,11 +26,11 @@ Decompose the Bourgain / Kindler–O'Donnell proof into four lemmas:
 
 ## Depends on
 
-- [Fourier–Walsh coefficient under the uniform measure](../../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-coeff.md)
+- [Fourier–Walsh coefficient under the uniform measure](../../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-coeff.md)
 
 ## Proof depends on
 
-- [Fourier–Walsh coefficient under the uniform measure](../../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-coeff.md)
+- [Fourier–Walsh coefficient under the uniform measure](../../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-coeff.md)
 - [Hypercontractivity Theorem (Bonami–Beckner)](../../../../Probability/concentration-inequalities/bonami-beckner-hypercontractivity/hypercontractivity-theorem.md)
 - [Majority Is Stablest](../../../../Combinatorics/boolean-functions/structure-theorems-for-boolean-functions/majority-is-stablest.md)
 - [Talagrand's variance inequality on the Boolean cube](talagrand-variance-inequality-boolean-cube.md)
@@ -38,7 +38,7 @@ Decompose the Bourgain / Kindler–O'Donnell proof into four lemmas:
 ## Background
 
 - [Friedgut's Junta Theorem](../../../../Combinatorics/boolean-functions/structure-theorems-for-boolean-functions/friedgut-junta-theorem.md): Friedgut's junta theorem characterizes functions with bounded total influence.
-- [KKL inequality with constant $2$ at $p = 1/2$](../../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/a-damped-kkl-inequality-under-p-biased-measures/fpe-kkl-gain-at-half.md): KKL guarantees a high-influence variable for balanced Boolean functions.
+- [KKL inequality with constant $2$ at $p = 1/2$](../../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/a-damped-kkl-inequality-under-p-biased-measures/fpe-kkl-gain-at-half.md): KKL guarantees a high-influence variable for balanced Boolean functions.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/outermost-contour/out-c-exit-head-mem-exterior-iff.md"}], "id": "af_42c82dc9b51abed3f887032a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.outC_exitHead_mem_exterior_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/continuation-passing-style-translation/cps-correct.md"}], "id": "af_82ed5b00bedcdf6ab3e72f32", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.CPS.cps_correct"}}]}

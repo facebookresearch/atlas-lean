@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/generic-attacks-on-hash-functions/hellman-and-rainbow-tables.md"}], "id": "af_dad56b42d3d2c55546b094aa", "object": [{"location": {"declaration": "Cslib.Crypto.RainbowTable.rainbowTableInversion"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/position-weight-matrices/partition-fn-pos.md"}], "id": "af_195ea5a328aec195d68263e7", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.partitionFn_pos"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-array-correct.md"}], "id": "af_9443c48b5cbeca3aad54ddd7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftArray_correct"}}]}

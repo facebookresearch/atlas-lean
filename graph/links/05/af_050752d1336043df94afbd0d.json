@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/bisimulation/has-out-label-saturate-iff.md"}], "id": "af_050752d1336043df94afbd0d", "object": [{"location": {"declaration": "Cslib.LTS.HomWeakBisimilarity.hasOutLabel_saturate_iff"}}]}

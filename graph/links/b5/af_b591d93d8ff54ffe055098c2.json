@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/predictive-values-of-diagnostic-tests/diagnostic-npv.md"}], "id": "af_b591d93d8ff54ffe055098c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.DiagnosticObservation.diagnostic_npv"}}]}

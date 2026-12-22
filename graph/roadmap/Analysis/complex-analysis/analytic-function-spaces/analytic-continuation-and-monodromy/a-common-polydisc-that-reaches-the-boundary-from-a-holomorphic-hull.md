@@ -12,7 +12,7 @@ Then one can choose $p\in\widehat K_U$ and an open polydisc $D$ centered at $0$ 
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the polydisc is the product of open complex coordinate discs; the distance between sets is the infimum of the Euclidean distances between their points.
 - [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md): since $U$ is open, its boundary points are outside $U$.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the hull is tested using complex differentiability throughout the open domain.
-- [Least upper bound of a subset](../../../../Order/ordered-sets/supremum.md): each test compares its value at the hull point with the supremum of its modulus on $K$.
+- [Least upper bound of a subset](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md): each test compares its value at the hull point with the supremum of its modulus on $K$.
 
 ## Proof depends on
 
@@ -22,4 +22,4 @@ Then one can choose $p\in\widehat K_U$ and an open polydisc $D$ centered at $0$ 
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=100), v4.5 (December 9, 2026), §2.6, Theorem 2.6.3, first paragraph of the proof of (i) ⇒ (ii) and Figure 2.17, printed p. 100. The relative hull is Definition 2.6.1, p. 98. Lebl allows a unitary choice of coordinates before taking the polydisc.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=100), v4.5 (December 9, 2026), §2.6, Theorem 2.6.3, first paragraph of the proof of (i) ⇒ (ii) and Figure 2.17, printed p. 100. The relative hull is Definition 2.6.1, p. 98. Lebl allows a unitary rotation before choosing the polydisc; the fixed-coordinate choice is justified by the argument on this page, not asserted in the cited passage.

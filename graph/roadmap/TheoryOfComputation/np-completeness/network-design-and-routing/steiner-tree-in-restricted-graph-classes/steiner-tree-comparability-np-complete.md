@@ -18,7 +18,7 @@ The proof has two independent parts: [STEINER TREE IN GRAPHS (unit weights) on c
 - [STEINER TREE IN GRAPHS (unit weights) on comparability graphs belongs to NP](steiner-tree-comparability-mem-np.md)
 - [SAT reduces to STEINER TREE IN GRAPHS (unit weights) on comparability graphs](sat-dec-poly-many-one-red-steiner-tree-c-4.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
