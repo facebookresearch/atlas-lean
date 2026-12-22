@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/nonlinear-turing-instability/norm-nemytskii-sub-le.md"}], "id": "af_63ff3ab9dbd133b62b28c308", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringInstability.norm_nemytskii_sub_le"}}]}

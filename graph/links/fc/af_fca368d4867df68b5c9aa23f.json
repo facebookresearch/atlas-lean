@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/recursion-for-divided-differences.md"}], "id": "af_fca368d4867df68b5c9aa23f", "object": [{"location": {"declaration": "Lagrange.dividedDifferences_recurrence"}}]}

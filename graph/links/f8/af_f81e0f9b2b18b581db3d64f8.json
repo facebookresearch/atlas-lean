@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-fills-winding/ofw-orbit-fills-winding-iff-via-coverage.md"}], "id": "af_f81e0f9b2b18b581db3d64f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.ofw_orbitFillsWinding_iff_via_coverage"}}]}

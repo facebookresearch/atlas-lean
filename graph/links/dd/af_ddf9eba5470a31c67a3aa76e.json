@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/church-encodings-of-records-and-existentials-for/ty-rename.md"}], "id": "af_ddf9eba5470a31c67a3aa76e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Record.ty_rename"}}]}

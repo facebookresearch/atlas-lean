@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/topological-codes/star-inter-plaquette-card.md"}], "id": "af_c8c5ecf3004b0032f449d64b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PlanarSurfaceCode.star_inter_plaquette_card"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-08/shear-reduction/shear-velocity-couette.md"}], "id": "af_088cfcb3cd773e71c37ed02c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ShearReduction.shearVelocity_couette"}}]}

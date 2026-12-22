@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/one-exchange-bit-protocols/emulates-within.md"}], "id": "af_4d46c35c1841fc9a7f2dee19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.OneExchange.EmulatesWithin"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-functions/run-enc.md"}], "id": "af_0ed9c2a118f62caaa2e17780", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.runEnc"}}]}

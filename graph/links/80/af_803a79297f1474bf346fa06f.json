@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/envy-cycle-elimination-yields-ef1-allocations-for-monotone-valuations.md"}], "id": "af_803a79297f1474bf346fa06f", "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.EnvyCycleElimination.envyCycleElimination_allRuns"}}]}

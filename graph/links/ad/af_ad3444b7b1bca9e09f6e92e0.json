@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/first-order-stochastic-dominance/expected-utility-threshold-utility.md"}], "id": "af_ad3444b7b1bca9e09f6e92e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Risk.expectedUtility_thresholdUtility"}}]}

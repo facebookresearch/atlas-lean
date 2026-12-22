@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/recursive-van-emde-boas-trees/legal.md"}], "id": "af_ecae533bc54e556e94da7bac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.VanEmdeBoas.ExcludedMinimum.Legal"}}]}

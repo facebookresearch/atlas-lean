@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/total-domination/is-well-totally-dominated.md"}], "id": "af_f9a5d8702fc464a1653ec499", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsWellTotallyDominated"}}]}

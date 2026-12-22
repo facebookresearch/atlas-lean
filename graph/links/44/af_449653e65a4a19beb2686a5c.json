@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/pc-far-contour/pc-far-cycle-has-left-face-of-no-pinch.md"}], "id": "af_449653e65a4a19beb2686a5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.pcFar_cycleHasLeftFace_of_noPinch"}}]}

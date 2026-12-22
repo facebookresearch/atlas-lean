@@ -7,10 +7,10 @@ the uniform-convergence argument. The following are equivalent: (1) $H$ has the 
 
 ## Expansion
 
-This node states a precise result. A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: VC dimension of a class of binary functions.
-- Statement prerequisite: empirical risk minimization rules.
+- Define the VC dimension of a class $H$ of functions from $X$ to $\{0,1\}$ as the maximal size of a set $C\subseteq X$ shattered by $H$, infinite if arbitrarily large sets are shattered (Shalev-Shwartz and Ben-David, 2014, §6.2, Definition 6.5, p. 70).
+- Define an ERM rule for $H$ as a learner that outputs a hypothesis in $H$ minimizing the empirical risk on the training sample (Shalev-Shwartz and Ben-David, 2014, §2.2–2.3, p. 35).
+- Prove that if $\operatorname{VCdim}(H)\le d<\infty$, then the growth function satisfies $\tau_H(m)\le\sum_{i=0}^d\binom mi$ for all $m$, and $\tau_H(m)\le(em/d)^d$ for $m>d+1$ (Shalev-Shwartz and Ben-David, 2014, §6.5.1, Lemma 6.10 (Sauer–Shelah–Perles) and its proof, pp. 74–75).
+- Prove that for every distribution $D$ and $\delta\in(0,1)$, with probability at least $1-\delta$ over $S\sim D^m$, every $h\in H$ has $|L_D(h)-L_S(h)|\le(4+\sqrt{\log\tau_H(2m)})/(\delta\sqrt{2m})$ (Shalev-Shwartz and Ben-David, 2014, §6.5.2, Theorem 6.11 and its proof, pp. 75–77).
 
 ## Depends on
 
@@ -25,7 +25,7 @@ This node states a precise result. A good expansion adds a page for each pending
 
 ## Related topics
 
-- [The fundamental theorem of PAC learning](../../pac-learning/is-paclearnable-realizable-family-iff-ha.md)
+- [The fundamental theorem of PAC learning](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/is-paclearnable-realizable-family-iff-ha.md)
 
 ## Sources
 

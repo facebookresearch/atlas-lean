@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fields-electromagnetism/electromagnetic-fields-and-waves/ohm-s-law-for-a-uniform-conductor/resistance.md"}], "id": "af_78b1818480e04f6b3ca630ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.UniformOhmicBar.resistance"}}]}

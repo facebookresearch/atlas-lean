@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/nonlinear-equations-and-optimisation-methods/newton-s-method/global-convergence-of-newton-s-method-for-increasing-convex-functions.md"}], "id": "af_df6bf6e11a56f443f1ee5ade", "object": [{"location": {"declaration": "MetaMathlibExt.newton_method_global_convergence"}}]}

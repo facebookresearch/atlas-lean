@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/geometry-of-banach-spaces/forest-segment-spaces/abs-apply-le-norm.md"}], "id": "af_7409613756ff537e91feffba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ForestSegmentSpace.SegmentVector.abs_apply_le_norm"}}]}

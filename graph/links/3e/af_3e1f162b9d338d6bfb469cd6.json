@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/missing-not-at-random-identification-with-a-shad/measure-real-eq-sum-fiber.md"}], "id": "af_3e1f162b9d338d6bfb469cd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.measureReal_eq_sum_fiber"}}]}

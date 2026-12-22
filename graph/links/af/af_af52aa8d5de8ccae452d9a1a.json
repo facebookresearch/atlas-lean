@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/choose-sub-one-le-count-queries.md"}], "id": "af_af52aa8d5de8ccae452d9a1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Query.BundleQuery.choose_sub_one_le_countQueries"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/cofibrant-tensor-products-and-finite-tensor-powe/whisker-left-mem-of-is-cofibrant.md"}], "id": "af_225d0a619c89951134815db0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.whiskerLeft_mem_of_isCofibrant"}}]}

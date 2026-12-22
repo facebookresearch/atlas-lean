@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/string-indexes-sketches-and-sequence-complexity/external-memory-bwt-and-lcp-construction/ups-coordinate.md"}], "id": "af_ff0bf80bfb4b0a958500aca8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Variants.upsCoordinate"}}]}

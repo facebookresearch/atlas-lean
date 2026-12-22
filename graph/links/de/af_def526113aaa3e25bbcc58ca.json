@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/projective-flat-target-tensor/projective-coefficient-homology-is-zero.md"}], "id": "af_def526113aaa3e25bbcc58ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.projectiveCoefficientHomology_isZero_succ"}}]}

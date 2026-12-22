@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/evolutionary-games-and-cooperation/payoff-2.md"}], "id": "af_e7f6c51c577f8acbce18df0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.TwoStateStochasticGame.payoff"}}]}
