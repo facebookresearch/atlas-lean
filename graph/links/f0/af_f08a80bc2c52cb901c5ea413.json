@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/angles-and-trigonometry/angle.md"}], "id": "af_f08a80bc2c52cb901c5ea413", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.Hyperboloid.angle"}}]}

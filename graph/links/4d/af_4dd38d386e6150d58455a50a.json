@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/feller-branching-diffusion/has-deriv-at-laplace-exponent-zero.md"}], "id": "af_4dd38d386e6150d58455a50a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FellerBranchingDiffusion.hasDerivAt_laplaceExponent_zero"}}]}

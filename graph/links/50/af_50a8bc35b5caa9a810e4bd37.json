@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/ordinary-de-rham-algebra-models/wedge.md"}], "id": "af_50a8bc35b5caa9a810e4bd37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.OrdinaryDeRhamAlgebraModels.wedge"}}]}

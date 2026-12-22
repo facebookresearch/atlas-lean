@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/is-coupling-prod.md"}], "id": "af_3b30a5a14bd68c518c4d6e07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.OptimalTransport.Wasserstein.isCoupling_prod"}}]}

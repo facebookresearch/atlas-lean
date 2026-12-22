@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/tax-incidence/has-deriv-at-seller-price.md"}], "id": "af_96aa54c9185db5e6848199e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Market.hasDerivAt_sellerPrice"}}]}

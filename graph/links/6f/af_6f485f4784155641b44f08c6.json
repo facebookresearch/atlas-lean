@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generative-classifiers/categorical-distributions-maximum-likelihood-and/dirichlet-kernel.md"}], "id": "af_6f485f4784155641b44f08c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Categorical.dirichletKernel"}}]}

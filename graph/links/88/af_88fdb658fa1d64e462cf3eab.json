@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/feedback-even-kernel/torus-has-kernel.md"}], "id": "af_88fdb658fa1d64e462cf3eab", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FeedbackEvenKernel.torus_has_kernel"}}]}

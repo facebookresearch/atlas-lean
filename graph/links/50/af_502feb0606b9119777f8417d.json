@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/arrhenius-coordinates-and-composition-percentage/wt-pct-at-pct.md"}], "id": "af_502feb0606b9119777f8417d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.CondensedMatter.Quantities.Composition.wtPct_atPct"}}]}

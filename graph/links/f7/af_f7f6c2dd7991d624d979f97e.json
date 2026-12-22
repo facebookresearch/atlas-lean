@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/integral-mutant-count-zero.md"}], "id": "af_f7f6c2dd7991d624d979f97e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SitewiseLuriaDelbruck.integral_mutantCount_zero"}}]}

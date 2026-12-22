@@ -17,7 +17,7 @@ Equivalently, $\operatorname{rank}(M(x)) \le r$ holds if and only if every $(r +
 
 ## Depends on
 
-- [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
+None.
 
 ## Proof depends on
 

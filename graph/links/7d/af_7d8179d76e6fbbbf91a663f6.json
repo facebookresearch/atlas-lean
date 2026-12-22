@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regret-and-empirical-equilibria/internal-regret-dirac-play-eq-sup.md"}], "id": "af_7d8179d76e6fbbbf91a663f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalDeviations.internalRegret_diracPlay_eq_sup'"}}]}

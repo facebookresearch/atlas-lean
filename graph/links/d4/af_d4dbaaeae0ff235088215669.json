@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/impartial-placement-games/tak-has-road-iff-five-bitboard.md"}], "id": "af_d4dbaaeae0ff235088215669", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.takHasRoad_iff_five_bitboard"}}]}

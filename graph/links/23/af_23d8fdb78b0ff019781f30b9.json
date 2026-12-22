@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/negative-triangle-reductions/min-plus-product-as-layered-shortest-paths.md"}], "id": "af_23d8fdb78b0ff019781f30b9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.layeredMinPlus_spec"}}]}

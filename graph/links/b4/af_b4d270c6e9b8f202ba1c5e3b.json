@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/min-le.md"}], "id": "af_b4d270c6e9b8f202ba1c5e3b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MinHeap.min?_le"}}]}

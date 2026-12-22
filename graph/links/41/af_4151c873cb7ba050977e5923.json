@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/alternating-bit-protocol/abp-observation-congruent-buffer.md"}], "id": "af_4151c873cb7ba050977e5923", "object": [{"location": {"declaration": "Cslib.Algorithms.CCS.AlternatingBit.abp_observationCongruent_buffer"}}]}

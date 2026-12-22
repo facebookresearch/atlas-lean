@@ -13,7 +13,7 @@ Some line through the affine space contains more than $n$ points of $T$ by avera
 ## Depends on
 
 - [Correlated agreement of a tuple of words with a code](correlated-agreement.md)
-- [Reed-Solomon code](../reed-solomon-codes/code.md)
+- [Reed-Solomon code](../polynomial-codes-and-finite-field-roots/reed-solomon-codes/code.md)
 
 ## Proof depends on
 

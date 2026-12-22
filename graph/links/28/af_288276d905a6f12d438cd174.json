@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-covariant-models/is-covariant-weak-equivalence.md"}], "id": "af_288276d905a6f12d438cd174", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.SimplicialCovariantModels.IsCovariantWeakEquivalence"}}]}
