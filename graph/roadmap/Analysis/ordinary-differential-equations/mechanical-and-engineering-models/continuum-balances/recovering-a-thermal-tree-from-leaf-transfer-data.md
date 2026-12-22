@@ -25,7 +25,7 @@ No bound on the degrees other than finiteness is needed. A common rescaling of a
 ## Proof depends on
 
 - [Oriented integral balance law](has-deriv-at-integral-of-local-conservat.md)
-- [Neumann series under a spectral radius below one](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md)
+- [Neumann series under a spectral radius below one](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md)
 - [Split decomposition of a tree metric and uniqueness of lengths](../../../../Biology/phylogenetics/distance-methods/neighbor-joining/split-decomposition-of-a-tree-metric-and-uniquen.md)
 
 ## Expansion
