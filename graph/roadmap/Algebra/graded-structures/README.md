@@ -19,3 +19,8 @@ Direct sums of groups and modules, internal direct sum decompositions, and grade
 - [Internal direct sum decompositions](internal-direct-sum-decompositions/README.md)
 - [Scalar multiplication with graded values](scalar-multiplication-with-graded-values/README.md)
 - [Associated graded algebra of a filtered algebra](associated-graded/README.md)
+- [Trace on an invariant direct sum](trace-on-an-invariant-direct-sum/README.md)
+- [Adding the components of a graded direct sum](adding-the-components-of-a-graded-direct-sum/README.md)
+- [The module structure on a graded direct sum](the-module-structure-on-a-graded-direct-sum/README.md)
+- [From additive monoid algebra coefficients to a direct sum](from-additive-monoid-algebra-coefficients-to-a-d/README.md)
+- [Graded monoids](graded-monoids/README.md)
