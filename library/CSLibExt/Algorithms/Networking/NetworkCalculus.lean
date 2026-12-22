@@ -120,7 +120,6 @@ def rateLatency (R T : ℝ≥0) : ℝ≥0 → ℝ≥0 :=
 offering service curve `β` has backlog at most `v α β` at every time.
 Causality is not consumed. -/
 theorem backlog_le_vdev {R R' α β : ℝ≥0 → ℝ≥0}
-    (hR : IsCumulativeFlow R) (hR' : IsCumulativeFlow R')
     (hα : IsArrivalCurve R α) (hβ : IsServiceCurve R R' β) (t : ℝ≥0) :
     backlog R R' t ≤ vdev α β := by
   unfold backlog
@@ -153,7 +152,7 @@ theorem backlog_le_vdev {R R' α β : ℝ≥0 → ℝ≥0}
 /-- Delay bound (Thm. 1.4.2): under the same hypotheses, virtual delay at
 every time is at most `h α β`. Causality is not consumed. -/
 theorem delay_le_hdev {R R' α β : ℝ≥0 → ℝ≥0}
-    (hR : IsCumulativeFlow R) (hR' : IsCumulativeFlow R')
+    (hR : IsCumulativeFlow R)
     (hα : IsArrivalCurve R α) (hβ : IsServiceCurve R R' β) (t : ℝ≥0) :
     delay R R' t ≤ hdev α β := by
   have key : ∀ τ : ℝ≥0, (∀ s, α s ≤ β (s + τ)) → delay R R' t ≤ (τ : ℝ≥0∞) := by
