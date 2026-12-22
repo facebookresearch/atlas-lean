@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/probing-data-soft-constraints-in-rna-folding/structure-prob-half.md"}], "id": "af_e62c236017e05308e8c2d96d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.Probing.structureProb_half"}}]}

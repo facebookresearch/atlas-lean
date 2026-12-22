@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/two-mul-allocation-ge-value.md"}], "id": "af_78d3cc1dc8a4e67cd4beaeaa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Approximation.KnapsackGreedyAuction.two_mul_allocation_ge_value"}}]}

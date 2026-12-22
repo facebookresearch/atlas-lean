@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/gauss-tderiv-value.md"}], "id": "af_ef0b3356e69f70014585d740", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CondensedMatter.Diffusion.gauss_tderiv_value"}}]}

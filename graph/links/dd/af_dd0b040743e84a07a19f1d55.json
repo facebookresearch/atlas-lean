@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/heat-capacity-two-level-energy.md"}], "id": "af_dd0b040743e84a07a19f1d55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.FiniteEnsembles.heatCapacity_twoLevelEnergy"}}]}

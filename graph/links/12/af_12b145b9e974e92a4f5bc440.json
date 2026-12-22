@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/zinb-wave-factor-model-for-single-cell-counts/count-law-shift.md"}], "id": "af_12b145b9e974e92a4f5bc440", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.ZINBWaVE.Parameters.countLaw_shift"}}]}

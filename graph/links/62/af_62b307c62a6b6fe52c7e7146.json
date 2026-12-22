@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/2-satisfiability/successors.md"}], "id": "af_62b307c62a6b6fe52c7e7146", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.TwoSAT.successors"}}]}

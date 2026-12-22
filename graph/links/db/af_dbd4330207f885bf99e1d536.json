@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/exists-is-efx-fin-two.md"}], "id": "af_dbd4330207f885bf99e1d536", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.exists_isEFX_fin_two"}}]}

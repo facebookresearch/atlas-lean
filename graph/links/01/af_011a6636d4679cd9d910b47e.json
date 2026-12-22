@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/all-but-nim/equiv-nim-heap-nim-value.md"}], "id": "af_011a6636d4679cd9d910b47e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SpragueGrundy.AllButNim.equiv_nimHeap_nimValue"}}]}

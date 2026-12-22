@@ -4,7 +4,7 @@ A keyed hash family $\{h_k:\{0,1\}^{n}\to\{0,1\}^{m}\}$ is *correlation intracta
 
 ## Depends on
 
-- [Security of the Fiat–Shamir transform](../zero-knowledge-and-arguments/security-of-the-fiatshamir-transform.md)
+- [Security of the Fiat–Shamir transform](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/security-of-the-fiatshamir-transform.md)
 
 ## Sources
 

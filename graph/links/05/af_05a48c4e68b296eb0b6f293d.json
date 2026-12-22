@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/higgs-bundles/hodge-moduli-schemes/quotient-pullback.md"}], "id": "af_05a48c4e68b296eb0b6f293d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HodgeModuliSchemes.quotientPullback"}}]}

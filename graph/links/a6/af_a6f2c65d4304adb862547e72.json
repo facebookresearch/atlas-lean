@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-of-equilibria/not-is-lyapunov-stable-on-of-escape.md"}], "id": "af_a6f2c65d4304adb862547e72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.FixedPointStability.not_isLyapunovStableOn_of_escape"}}]}

@@ -21,5 +21,5 @@ independent, identically distributed variables.
 
 - [Expected value](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/README.md): expected values
 - [Variance of the sample mean](../variance-of-the-sample-mean/README.md): the variance of the sample mean
-- [Variance of a finite sum](../../moments/variance-of-a-finite-sum/README.md): the variance of a sum
-- [Chebyshev's inequality](../../moments/chebyshev-s-inequality/README.md): deviations bounded by the variance
+- [Variance of a finite sum](../../moments/variances-and-covariances/variance-of-a-finite-sum/README.md): the variance of a sum
+- [Chebyshev's inequality](../../moments/variances-and-covariances/chebyshev-s-inequality/README.md): deviations bounded by the variance

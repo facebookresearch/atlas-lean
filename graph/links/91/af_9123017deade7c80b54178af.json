@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/recurrence-theory/linear-recurrences-as-observations-of-matrix-dyn/companion-matrix.md"}], "id": "af_9123017deade7c80b54178af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.LinearRecurrence.companionMatrix"}}]}

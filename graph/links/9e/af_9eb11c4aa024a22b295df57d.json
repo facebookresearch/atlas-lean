@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/combinatorics-in-groups/erdos-problem1098/clique-free-index-bound.md"}], "id": "af_9eb11c4aa024a22b295df57d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.ErdosProblem1098Wanted.cliqueFreeIndexBound"}}]}

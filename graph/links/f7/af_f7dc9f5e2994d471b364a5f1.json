@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/traversal-of-implicit-binary-trees/leaves-length-pos.md"}], "id": "af_f7dc9f5e2994d471b364a5f1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinaryBranching.leaves_length_pos"}}]}

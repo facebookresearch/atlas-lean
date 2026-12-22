@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/hash-table-with-separate-chaining/abstraction-empty.md"}], "id": "af_2f3e58fbf18a5eca5b7b9d05", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HashTable.abstraction_empty"}}]}

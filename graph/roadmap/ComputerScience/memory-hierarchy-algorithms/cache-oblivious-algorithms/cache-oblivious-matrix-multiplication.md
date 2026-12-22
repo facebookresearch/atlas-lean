@@ -11,7 +11,10 @@ cache misses. The source states this count with $\Theta$, but in this layout it 
 ## Depends on
 
 - [The ideal-cache model](the-ideal-cache-model.md)
-- [Cache complexity and cache-oblivious algorithms](cache-complexity-and-cache-oblivious-algorithms.md)
+- [Cache-aware and cache-oblivious algorithms](cache-algorithm.md)
+- [Completed RAM access trace](ram-trace.md)
+- [Work and cache complexity](execution-costs.md)
+- [The tall-cache assumption](tall-cache.md)
 
 ## Sources
 

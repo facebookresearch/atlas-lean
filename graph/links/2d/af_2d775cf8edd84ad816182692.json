@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/colimits-after-adjoining-the-fixed-source-to-car/root-adjoined-under-cokernel-cocone.md"}], "id": "af_2d775cf8edd84ad816182692", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.rootAdjoinedUnderCokernelCocone"}}]}

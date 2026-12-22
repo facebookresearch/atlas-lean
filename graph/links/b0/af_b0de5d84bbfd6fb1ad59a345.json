@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/bauer-fike-theorem/hausdorff-dist-spectrum-le-of-is-self-ad.md"}], "id": "af_b0de5d84bbfd6fb1ad59a345", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BauerFike.hausdorffDist_spectrum_le_of_isSelfAdjoint"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/covering-systems/erdos-graham-covering/card-prime-factors-div-min-fac-lt.md"}], "id": "af_13731833ea884b089979fafc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosGrahamCoveringWanted.card_primeFactors_div_minFac_lt"}}]}

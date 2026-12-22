@@ -20,3 +20,7 @@ Sub-Gaussian mean and covariance estimation under minimal moment assumptions: fa
 - [Polynomial-time sub-Gaussian multivariate mean estimation via sum-of-squares SDP](hopkins-polynomial-time-sub-gaussian-mean.md)
 - [SDP-guided descent for sub-Gaussian multivariate mean estimation](fast-spectral-descent-sub-gaussian-mean.md)
 - [Robust covariance estimation under L4–L2 norm equivalence](mendelson-zhivotovskiy-robust-covariance-estimation.md)
+- [Selector overlap under deterministic SDP centrality](sdp-centrality-selector-overlap.md)
+- [SDP distance estimation away from the mean](sdp-distance-away-from-mean.md)
+- [Alignment of the signed spectral SDP direction](sdp-spectral-direction-alignment.md)
+- [One-step contraction at step size 1/20](sdp-descent-one-step-contraction.md)

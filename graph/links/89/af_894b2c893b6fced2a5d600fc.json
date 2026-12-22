@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/nilpotent-yoneda/nilpotent-eval-eq-aeval-of-forall-coeff.md"}], "id": "af_894b2c893b6fced2a5d600fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.nilpotentEval_eq_aeval_of_forall_coeff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/bifurcations-and-chaotic-attractors/maximal-invariant-compact-invariant.md"}], "id": "af_98cfa328dfc6978991f82da8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Dynamics.SmaleHorseshoeMapWanted.maximal_invariant_compact_invariant"}}]}

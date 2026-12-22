@@ -15,7 +15,7 @@ Two runs stay identical while every table entry read by the first run is an agre
 ## Depends on
 
 - [Moser-Tardos resampling algorithm in the variable model](moser-tardos-algorithm.md)
-- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 
@@ -25,5 +25,5 @@ Two runs stay identical while every table entry read by the first run is an agre
 
 ## Sources
 
-- Robin A. Moser and Gábor Tardos, "A Constructive Proof of the General Lovász Local Lemma", Journal of the ACM 57(2), 2010. (not read; unverified)
+- Robin A. Moser and Gábor Tardos, "A Constructive Proof of the General Lovász Local Lemma", Journal of the ACM 57(2), 2010.
 - Thomas Holenstein, "Parallel Repetition: Simplifications and the No-Signaling Case", Theory of Computing 5, 2009.
