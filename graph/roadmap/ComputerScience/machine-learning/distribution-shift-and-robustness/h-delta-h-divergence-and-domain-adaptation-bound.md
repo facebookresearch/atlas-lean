@@ -11,6 +11,13 @@ $\varepsilon_T(h) \le \varepsilon_S(h) + \tfrac12 \hat d_{H\Delta H}(U_S, U_T) +
 
 ## Expansion
 
+- Define, for distributions $D_S$, $D_T$ on $X$ and functions $h,f\colon X\to\{0,1\}$, the disagreements $\varepsilon_S(h,f)=\mathbb E_{x\sim D_S}|h(x)-f(x)|$ and $\varepsilon_T(h,f)=\mathbb E_{x\sim D_T}|h(x)-f(x)|$ (Ben-David et al., 2010, Section 3).
+- Define, for a hypothesis class $H$ on $X$, the $H$-divergence $d_H(D,D')=2\sup_{h\in H}|\Pr_D[h=1]-\Pr_{D'}[h=1]|$ and the symmetric difference class $H\Delta H$ of the functions $x\mapsto h(x)\oplus h'(x)$ with $h,h'\in H$ (Ben-David et al., 2010, Definitions 1 and 3).
+- Prove that $|\varepsilon_S(h,h')-\varepsilon_T(h,h')|\le\frac12d_{H\Delta H}(D_S,D_T)$ for all $h,h'\in H$ (Ben-David et al., 2010, Lemma 3).
+- Prove that $\varepsilon(f_1,f_2)\le\varepsilon(f_1,f_3)+\varepsilon(f_2,f_3)$ for all labeling functions $f_1,f_2,f_3$, for the disagreement under either distribution (used without proof in Ben-David et al., 2010, proof of Theorem 2, citing Ben-David, Blitzer, Crammer and Pereira, 2006, and Crammer, Kearns and Wortman, 2008).
+- Prove that if $H$ has VC dimension $d$ and $U$, $U'$ are samples of size $m$ from $D$, $D'$, then for every $\delta\in(0,1)$, with probability at least $1-\delta$, $d_H(D,D')\le\hat d_H(U,U')+4\sqrt{(d\log(2m)+\log(2/\delta))/m}$ (stated without proof in Ben-David et al., 2010, Lemma 1).
+- Prove that if $H$ has VC dimension $d$, then $H\Delta H$ has VC dimension at most $2d$ (used without proof in Ben-David et al., 2010, proof of Theorem 2, citing Anthony and Bartlett, 1999).
+
 This node states a precise result. A good expansion adds a page for the pending prerequisite below and links it under the dependency sections.
 
 - Statement prerequisite: VC dimension of a class of binary functions.
