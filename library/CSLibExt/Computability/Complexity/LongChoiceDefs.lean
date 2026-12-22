@@ -8,10 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Complexity.NPComplete.CircuitSatDefs
 public import Mathlib.Logic.Function.DependsOn
 public import CSLibExt.Computability.Complexity.SearchProblems
+
+/-!
+# LONG CHOICE: definitions
+
+These are the definitions of LONG CHOICE: its instances, valid instances and solutions, the search
+problem, the class PLC of the problems that reduce to it, and its unary and binary variants.
+-/
 
 @[expose] public section
 
@@ -123,18 +129,5 @@ Pigeonhole Arguments and Generalizations of PPP", ITCS 2023, arXiv:2209.07625, S
 def BinaryLongChoice (p : Polynomial ℕ) (I : LongChoiceInstance)
     (a : List (List Bool)) : Prop :=
   ValidInstance p I ∧ IsBinary I ∧ IsSolution I a
-
-/-- **LONG CHOICE is in TFNP.** For every fixed polynomial circuit-size bound, LONG CHOICE
-is a total search problem: iterated majority choices in `{0,1}ⁿ` yield `n + 1` distinct
-objects with the suffix homogeneity specified by `IsSolution`.
-
-We use the positive dimension convention `n ≥ 1`, a standard Boolean gate basis,
-and unary storage of the dimension so solution length is polynomial in input length.
-Malformed inputs receive the empty answer to make the bitstring relation total.
-
-Source: Amol Pasarkar, Christos Papadimitriou and Mihalis Yannakakis,
-"Extremal Combinatorics, Iterated Pigeonhole Arguments and Generalizations of PPP",
-ITCS 2023, arXiv:2209.07625, Theorem 2. -/
-public theorem_wanted long_choice_tfnp_wanted (p : Polynomial ℕ) : longChoice p ∈ TFNP
 
 end Cslib.LongChoiceWanted
