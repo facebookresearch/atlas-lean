@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-and-observation-congruence-in/parallel-right-3.md"}], "id": "af_2e93932d8b35fbffb8b883bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.RootedWeakStep.parallelRight"}}]}

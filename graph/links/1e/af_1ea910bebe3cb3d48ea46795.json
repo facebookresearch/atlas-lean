@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-unification/subst-single-of-not-mem.md"}], "id": "af_1ea910bebe3cb3d48ea46795", "object": [{"location": {"declaration": "Cslib.Unification.Subst.subst_single_of_not_mem"}}]}

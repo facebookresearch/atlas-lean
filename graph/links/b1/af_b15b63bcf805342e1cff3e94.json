@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/lazy-sampling-and-the-prp-prf-switching-lemma/filter-consistent-set.md"}], "id": "af_b15b63bcf805342e1cff3e94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.LazySampling.filter_consistentSet"}}]}

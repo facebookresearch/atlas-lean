@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/tournaments/tournaments-and-score-sequences/sum-cast-le-le-sum-of-monotone.md"}], "id": "af_85c9bcdbd0b1a5b6a0f31b8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sum_castLE_le_sum_of_monotone"}}]}

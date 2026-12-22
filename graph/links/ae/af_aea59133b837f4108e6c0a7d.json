@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/descartes-rule-of-signs/degree-nine-pattern-admissible.md"}], "id": "af_aea59133b837f4108e6c0a7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.DescartesNonrealization.degreeNinePattern_admissible"}}]}

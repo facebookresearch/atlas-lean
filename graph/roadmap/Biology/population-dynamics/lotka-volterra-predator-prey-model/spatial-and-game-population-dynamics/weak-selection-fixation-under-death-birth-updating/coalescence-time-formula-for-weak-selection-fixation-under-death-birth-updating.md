@@ -22,12 +22,6 @@ If $N_{\mathrm{eff}} > N$, there are $a < 1 < b$ such that $\rho_G(r) < c_N(r)$ 
 
 The source's claims beyond the statement above.
 
-- Eq. (1): "For dB updating on the complete graph $K_N$, a mutant of fitness $r$ has fixation probability" $\rho_{K_N}(r) = \frac{N-1}{N}\,\frac{1-r^{-1}}{1-r^{-(N-1)}}$; Eq. (4): "For the complete graph, Taylor expansion of Eq (1) yields" $\rho_{K_N}(1+\delta) = \frac1N + \delta\,\frac{N-2}{2N} + O(\delta^2)$.
-- Eq. (5): "We let $\tau_{ij}$ denote the expected time to coalescence from initial vertices $i$ and $j$. These coalescence times can be determined from the following system of equations".
-- Eq. (7): "Remeeting times are related to coalescence times by [Eq. (6)] and obey the identity" $\sum_i \pi_i^2\tau_i = 1$, "which is an instance of Kac’s return time formula".
-- Definition after Eq. (9): "We say $G$ is" "An amplifier of weak selection if $N_{\mathrm{eff}} > N$," "A suppressor of weak selection if $N_{\mathrm{eff}} < N$."
-- Eq. (10): "solving Eq (5) for the star graph $S_n$, and applying Eqs (6) and (9), we obtain $\tau_H = \tau_L = N_{\mathrm{eff}} = 4n/(n + 1)$. Since the star graph has size $N = n + 1$, we find that the star is a suppressor of weak selection for all $n \ge 2$."
-
 ## Sources
 
-- B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela, J. Kolodny, D. Parke, G. Lippner, Y. A. Dementieva, "Transient amplifiers of selection and reducers of fixation for death-Birth updating on graphs", PLoS Computational Biology 16 (2020) e1007529, Eqs. (1), (4)–(10) and S1 Appendix, <https://doi.org/10.1371/journal.pcbi.1007529>, PMCID PMC6968840.
+- B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela, J. Kolodny, D. Parke, G. Lippner, Y. A. Dementieva, "Transient amplifiers of selection and reducers of fixation for death-Birth updating on graphs", PLoS Computational Biology 16 (2020) e1007529, Eqs. (1), (4)–(10) and S1 Appendix (not read; unverified), <https://doi.org/10.1371/journal.pcbi.1007529>, PMCID PMC6968840.

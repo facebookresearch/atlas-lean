@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/geometric-numerical-integration/stormer-verlet-method.md"}], "id": "af_f2fbc43a11d58a2192c69255", "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.stormerVerlet"}}]}

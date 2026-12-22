@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torsors-and-quotients/group-torsor-geometry/quotient-arrow-iso.md"}], "id": "af_9ca222f09b8da452a1b29ffa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GroupTorsorGeometry.quotientArrowIso"}}]}

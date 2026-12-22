@@ -13,9 +13,9 @@ The page assumes that the propositional variables are $p_0, p_1, \dots$, one for
 
 ## Remarks
 
-The source states: "**Theorem 9.** *No logic from the list below is recursively enumerable:* 1. $\mathsf{Log}_\omega\{\langle \mathfrak{T}, f \rangle \mid \langle \mathfrak{T}, f \rangle \text{ a DTS}\}$, 2. $\mathsf{Log}_\omega\{\langle \mathbb{R}^n, f \rangle \mid \langle \mathbb{R}^n, f \rangle \text{ a DTS}\}$, *for* $n \geq 1$, 3. $\mathsf{Log}_\omega\{\langle \mathfrak{T}, f \rangle \mid \langle \mathfrak{T}, f \rangle \text{ a DTS}, \mathfrak{T} \text{ an Aleksandrov space}\}$, 4. $\mathsf{Log}_\omega\{\mathfrak{B}^n \mid \mathfrak{B}^n \text{ a unit ball DTS}\}$, *for* $n \geq 2$." (p. 12). The source fixes no supply of variables and no coding of formulas; the page adds the variables $p_0, p_1, \dots$ and the numbering above.
+The source, Theorem 9 (p. 12). The source fixes no supply of variables and no coding of formulas; the page adds the variables $p_0, p_1, \dots$ and the numbering above.
 
-The source's proof maps a formula $\psi = \psi_1 \wedge \Box_F^+\psi_2 \wedge \Diamond_F(\neg\bigcirc\top \wedge \psi_3)$ in temporal normal form, with a fresh variable $r$, to "$\psi^r = \psi_1 \wedge \Box_F(r \to \Box_F\neg r) \wedge \Box_F^+(\Diamond_F r \to \psi_2) \wedge \Box_F^+(r \to \psi_2[\bigcirc/\bot]) \wedge \Diamond_F(r \wedge \psi_3)$, where $\psi_2[\bigcirc/\bot]$ is the result of replacing every subformula $\bigcirc\chi$ of $\psi_2$ with $\bot$." (p. 12).
+The source's proof (p. 12).
 
 ## Depends on
 
@@ -29,7 +29,7 @@ The source's proof maps a formula $\psi = \psi_1 \wedge \Box_F^+\psi_2 \wedge \D
 
 - [Finite iteration unsatisfiability of temporal normal forms over all structures with a homeomorphism is not recursively enumerable](temporal-normal-forms-unsatisfiable-not-re.md)
 - [The finite iteration dynamic topological logics of all spaces, ℝⁿ, Aleksandrov spaces and unit n-balls (n ≥ 2) with homeomorphisms coincide and are not recursively enumerable](finite-iteration-logics-are-not-recursively-enumerable.md)
-- [Recognizability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
+- [Recognizability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/division-ring-scalar-change/dvd-finrank-range-of-division-ring-actio.md"}], "id": "af_5273cddce8ada03f68843abc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.dvd_finrank_range_of_divisionRing_action"}}]}

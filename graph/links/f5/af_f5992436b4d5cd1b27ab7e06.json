@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/method-of-types/sanov-theorem-for-finite-alphabets.md"}], "id": "af_f5992436b4d5cd1b27ab7e06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.MethodOfTypes.tendsto_log_iidProb_empirical_mem_div"}}]}

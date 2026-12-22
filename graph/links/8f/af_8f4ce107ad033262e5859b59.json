@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/union.md"}], "id": "af_8f4ce107ad033262e5859b59", "object": [{"location": {"declaration": "Cslib.Language.IsSemilinear.union"}}]}

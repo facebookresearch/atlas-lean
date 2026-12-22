@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/odd-accept-count-zero-iff.md"}], "id": "af_167d8a54fe21f629e7306968", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ClassOperators.odd_acceptCount_zero_iff"}}]}

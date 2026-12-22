@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/combining-crcw-write-resolution-maximum-and-or/crcw-or.md"}], "id": "af_d99459dd0922842a3c4ab052", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Parallel.PRAM.crcwOr"}}]}

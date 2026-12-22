@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/orthogonal-and-unitary-groups/is-compact-special-unitary-group.md"}], "id": "af_8e6d8df14088be7dd2ec99f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.isCompact_specialUnitaryGroup"}}]}

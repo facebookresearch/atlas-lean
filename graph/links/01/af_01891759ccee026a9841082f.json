@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/chebyshev-function-bounds/theta-bounds-of-65536-le.md"}], "id": "af_01891759ccee026a9841082f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ExplicitPrimeEstimates.theta_bounds_of_65536_le"}}]}

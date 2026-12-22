@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/collatz-problem/collatz-step.md"}], "id": "af_b231c17f3adf4b8ad6fd60e8", "object": [{"location": {"declaration": "Nat.collatzStep"}}]}
