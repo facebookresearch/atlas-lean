@@ -17,6 +17,7 @@ non-isogenous ones.
 - [Identity and composites of isogenies](identity-and-composites-of-isogenies.md)
 - [A finite commutative group scheme over a field is killed by its order](finite-commutative-group-scheme-killed-by-its-order.md)
 - [The kernel of an isogeny is killed by its degree](kernel-of-an-isogeny-is-killed-by-its-degree.md)
+- [The fibre product of an isogeny with itself](self-fibre-product-of-an-isogeny.md)
 - [An isogeny is the quotient by its kernel](isogeny-is-the-quotient-by-its-kernel.md)
 - [Multiplication by n factors through an isogeny whose kernel it kills](multiplication-by-n-factors-through-an-isogeny.md)
 - [Isogeny is an equivalence relation on abelian varieties](isogeny-is-an-equivalence-relation-on-abelian-varieties.md)
