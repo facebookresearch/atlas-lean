@@ -27,7 +27,7 @@ Thus the same $E_n$ tests all polynomials with that degree bound. This is the $n
 ## Proof depends on
 
 - [DVR localizations in a Noetherian domain](../../characterizations-of-dedekind-domains/is-discrete-valuation-ring-localization.md): the local rings at height-one primes.
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md): the residue classes modulo powers of a prime.
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md): the residue classes modulo powers of a prime.
 - [Finitely many primes contain a nonzero element](../../prime-factorization-of-fractional-ideals/finite-set-of-is-prime-and-mem.md): finitely many primes divide the differences of distinct points.
 - The [Chinese remainder theorem as an algebra isomorphism](../../../ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md): congruences modulo powers of finitely many primes.
 
