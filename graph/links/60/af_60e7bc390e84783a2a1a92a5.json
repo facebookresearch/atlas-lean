@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/part-01/axioms-for-metric-wu-planes-and-origami-planes/coordinate-plane-sym-x-axis-iff.md"}], "id": "af_60e7bc390e84783a2a1a92a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WuPlane.coordinatePlane_sym_xAxis_iff"}}]}

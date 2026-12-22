@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/strategy-logic/play-shift.md"}], "id": "af_75dc5be793e7715fe298ecb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.StrategyLogic.ConcurrentGame.play_shift"}}]}

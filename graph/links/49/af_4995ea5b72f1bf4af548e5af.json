@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/vickrey-clarke-groves-mechanisms/reserve-payment.md"}], "id": "af_4995ea5b72f1bf4af548e5af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.MechanismDesign.TwoBidderReserve.reservePayment"}}]}

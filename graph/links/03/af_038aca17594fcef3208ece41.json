@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/threshold-functions-and-chow-parameters/threshold-support-mass.md"}], "id": "af_038aca17594fcef3208ece41", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.threshold_support_mass"}}]}

@@ -34,7 +34,7 @@ No tuning sample with both genotypes and phenotypes is needed: the inputs are as
 ## Proof depends on
 
 - [Partial first moment of the liability above the threshold](../integral-mul-case-ind.md): $\mathbb E[L \mid L > t] = z/K$
-- [Gaussian conditioning (Schur complement)](../../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): $L \mid S = s \sim \mathcal N(s, 1 - R^2)$ in the consistency check
+- [Gaussian conditioning (Schur complement)](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): $L \mid S = s \sim \mathcal N(s, 1 - R^2)$ in the consistency check
 
 ## Expansion
 

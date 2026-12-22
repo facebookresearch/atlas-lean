@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/pulley-principle-logdet-distances-and-felsenstei/likelihood-reroot.md"}], "id": "af_104ebb56553bfdd6b88ef5db", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.FelsensteinZone.likelihood_reroot"}}]}

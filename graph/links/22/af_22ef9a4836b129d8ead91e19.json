@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/expansion-law-and-head-normal-forms-in-ccs/head-normal-form.md"}], "id": "af_22ef9a4836b129d8ead91e19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.headNormalForm"}}]}

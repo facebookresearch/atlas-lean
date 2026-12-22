@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/centred-log-ratio-transform-of-compositional-dat/aitchison-dist-sq.md"}], "id": "af_a0edbcae48521031b99d097b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.CompositionalCoherence.aitchisonDistSq"}}]}

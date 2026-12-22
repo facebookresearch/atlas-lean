@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/data-extra-to-simplicial/to-simplicial.md"}], "id": "af_9b8361bf57906e0772540151", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Data.Augmented.ExtraDegeneracy.toSimplicial"}}]}

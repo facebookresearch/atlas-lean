@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/restriction-quantification-and-satisfying-paths/restrict.md"}], "id": "af_11a0c43b356e94448d737278", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.restrict"}}]}

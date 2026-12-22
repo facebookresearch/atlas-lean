@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/expected-shortfall/threshold-cost.md"}], "id": "af_58dd431025d7096aef7820bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.ExpectedShortfall.thresholdCost"}}]}

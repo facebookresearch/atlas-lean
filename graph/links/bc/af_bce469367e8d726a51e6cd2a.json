@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/sieve-methods/selberg-sieve/card-filter-coprime-le-sum-lambda-sq.md"}], "id": "af_bce469367e8d726a51e6cd2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SelbergSieve.card_filter_coprime_le_sum_lambda_sq"}}]}

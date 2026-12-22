@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/kan-extensions-and-dense-functors/evaluation-presentations/evaluation-product-map-2.md"}], "id": "af_f4f714d16e3fbd7530a156cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.evaluationProductMap_π"}}]}

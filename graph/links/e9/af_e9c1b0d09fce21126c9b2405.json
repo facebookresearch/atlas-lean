@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/real-trees-coded-by-functions/tree-dist-triangle.md"}], "id": "af_e9c1b0d09fce21126c9b2405", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.TreeCoding.treeDist_triangle"}}]}

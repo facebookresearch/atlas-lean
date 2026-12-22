@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/fibonacci-lucas-numbers/bernoulli-fibonacci-and-euler-lucas-double-sums/sum-gen-lucas-coeff-weighted.md"}], "id": "af_2ceab2f88caccb8d52da5cbe", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.FiniteSumsFibLucasWanted.sum_genLucasCoeff_weighted"}}]}

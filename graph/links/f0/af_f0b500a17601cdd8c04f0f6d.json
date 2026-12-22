@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/total-ramification-of-eisenstein-generat.md"}], "id": "af_f0b500a17601cdd8c04f0f6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.total_ramification_of_eisenstein_generator"}}]}

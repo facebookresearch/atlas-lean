@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/gaussian-rate-distortion/backward-channel-law.md"}], "id": "af_32b97c7beafcefe979ad266c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.GaussianDistortionAttainment.backwardChannelLaw"}}]}

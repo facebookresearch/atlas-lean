@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/nash-adjustment/adjusted-eq-iff-nash.md"}], "id": "af_f484547fde614c8064fec027", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NashAdjustment.adjusted_eq_iff_nash"}}]}

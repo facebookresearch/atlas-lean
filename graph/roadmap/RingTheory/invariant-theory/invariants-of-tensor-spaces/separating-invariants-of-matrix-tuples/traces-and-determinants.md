@@ -19,7 +19,7 @@ Precisely, whenever $u,v\in H$ have different values under some $f\in R^G$, they
 ## Proof depends on
 
 - Lemma 3.1 handles tuples of at most three matrices; placing its witnesses in the chosen slots and filling the others with zeros shows that deleting any one of the listed invariants can lose separation (pp. 3–4, 8).
-- In characteristic different from two the generating-set description recalled in §1.2 presents $R^G$ as the [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md) $F[S_d]$, so evaluations agreeing on $S_d$ agree on every polynomial expression in those generators (pp. 2, 8).
+- In characteristic different from two the generating-set description recalled in §1.2 presents $R^G$ as the [Finitely generated algebra](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md) $F[S_d]$, so evaluations agreeing on $S_d$ agree on every polynomial expression in those generators (pp. 2, 8).
 - In characteristic two Proposition 4.1 gives agreement of the four-factor trace from agreement on $S_4$; grouping adjacent matrices into a product and repeating this step in §5 gives agreement on the longer trace generators from §1.2 (pp. 4–9).
 
 ## Expansion

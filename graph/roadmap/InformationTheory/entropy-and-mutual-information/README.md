@@ -15,3 +15,7 @@ Shannon entropy, conditional entropy, mutual information and Kullback–Leibler 
 - [Measure-theoretic conditional mutual information](measure-theoretic-conditional-mutual-information/README.md)
 - [Mutual information on finite types, in nats](mutual-information-on-finite-types-in-nats/README.md)
 - [Continuity of Entropy and Guessing Bounds](entropy-continuity-and-guessing/README.md)
+- [Normalizing a nonnegative tilt identifies its entropy and separates conditional costs](finite-entropy-tilt-identity.md)
+
+- [Binary entropy](binary-entropy/README.md)
+- [Relative entropy under a common conditional law](relative-entropy-under-a-common-conditional-law/README.md)

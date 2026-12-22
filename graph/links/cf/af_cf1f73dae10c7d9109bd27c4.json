@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cylinder-ends/cylinder.md"}], "id": "af_cf1f73dae10c7d9109bd27c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.CylinderEnds.cylinder"}}]}

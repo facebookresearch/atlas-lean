@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plasticity/deviatoric-return-map-in-the-frobenius-metric/deviatoric-return.md"}], "id": "af_9a94592a78a73c6751d88c07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Plasticity.deviatoric_return"}}]}

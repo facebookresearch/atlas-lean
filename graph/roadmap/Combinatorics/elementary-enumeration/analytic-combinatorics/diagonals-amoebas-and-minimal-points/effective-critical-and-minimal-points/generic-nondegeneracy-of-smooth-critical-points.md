@@ -9,7 +9,7 @@ Fix $d \ge 1$, $\delta \ge 1$ and a direction $r \in (0, \infty)^d$, and identif
 
 ## Proof depends on
 
-- [A genericity criterion by homogenization](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/generic-properties-of-polynomials/genericity-criterion-by-homogenization.md)
+- [A genericity criterion by homogenization](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/affine-varieties-and-polynomial-maps/generic-properties-of-polynomials/genericity-criterion-by-homogenization.md)
 - [Explicit angular Hessian at a smooth critical point](explicit-hessian-at-a-smooth-critical-point.md)
 
 ## Proof outline

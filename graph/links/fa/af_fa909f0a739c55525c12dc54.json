@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/de-bruijn-graph-genome-assembly/qgram/vertex-at.md"}], "id": "af_fa909f0a739c55525c12dc54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Biology.ComputationalBiology.QGram.vertexAt"}}]}

@@ -12,14 +12,14 @@ An increasing filtration records which elements are available by each index. The
 
 ## Associated graded algebra
 
-- [Associated Graded](../../../RingTheory/not-yet-classified/associated-graded/README.md)
+- [Associated Graded](../associated-graded/README.md)
 
 ## Related ideal constructions
 
 The following articles concern decreasing ideal filtrations or algebras built from powers of an ideal, not the increasing filtration predicate above.
 
-- [Ideal filtrations and the adic filtration](../../../RingTheory/local-rings/adic-completion/artin-rees-and-krull-intersection/ideal-filtration.md)
-- [Stable ideal filtrations](../../../RingTheory/local-rings/adic-completion/artin-rees-and-krull-intersection/stable-filtration.md)
+- [Ideal filtrations and the adic filtration](../../../RingTheory/local-rings/adic-and-derived-completion/adic-completion/artin-rees-and-krull-intersection/ideal-filtration.md)
+- [Stable ideal filtrations](../../../RingTheory/local-rings/adic-and-derived-completion/adic-completion/artin-rees-and-krull-intersection/stable-filtration.md)
 
 ## Sources
 

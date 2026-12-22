@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/telegrapher-s-equations-and-line-energy/dissipation-density.md"}], "id": "af_19b0fa5cfbe32789042ffaa5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DistributedLineEnergy.dissipationDensity"}}]}

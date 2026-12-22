@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/is-galerkin-solution-nodal.md"}], "id": "af_13f62016f7eaf76f2fda75c5", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.FiniteElement1D.isGalerkinSolution_nodal"}}]}

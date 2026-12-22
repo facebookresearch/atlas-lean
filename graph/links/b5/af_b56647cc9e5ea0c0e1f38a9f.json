@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/median-of-medians/median-of-medians-set-rank.md"}], "id": "af_b56647cc9e5ea0c0e1f38a9f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.medianOfMedians_set_rank"}}]}

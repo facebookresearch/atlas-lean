@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/tangency-portfolio-and-the-sharpe-ratio/tangency-portfolio.md"}], "id": "af_a1ad31986b494d7908667805", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.TangencyPortfolio.tangencyPortfolio"}}]}

@@ -45,7 +45,7 @@
 - [No odd solutions of $(2^{k+1} - 1)(p^2 + p + 1) = 2^{k+1} p^2 + 2^b p + 1$ for $2 \le b \le k - 1$](not-two-near-perfect-eq-seven.md)
 - [Sum and parity of the omitted divisors of a $2$-near perfect $2^k p^2$](omitted-divisors-sum-two-pow-mul-prime-s.md)
 - [Odd solutions $p$ of $(2^{k+1} - 1)(p^2 + p + 1) = 2^{k+1} p^2 + 2^b p^2 + 1$ divide $2^k - 1$](dvd-of-two-near-perfect-eq-twelve.md)
-- [Odd solutions $p$ of $(2^{k+1} - 1)(p^2 + p + 1) = 2^{k+1} p^2 + 2^b p^2 + 1$ satisfy $p + 1 \mid 2^b + 2$](succ-dvd-of-two-near-perfect-eq-twelve.md)
+- [Solutions $p$ of $(2^{k+1} - 1)(p^2 + p + 1) = 2^{k+1} p^2 + 2^b p^2 + 1$ satisfy $p + 1 \mid 2^b + 2$](succ-dvd-of-two-near-perfect-eq-twelve.md)
 - [Strongly $2$-near perfect numbers of the form $2^k p$](strong-two-near-perfect-two-pow-mul-prim.md)
 - [Prime solutions of $p(1 + 2^{k-a}) = 2^{k+1} - 2^a - 1$ satisfy $k < 2a$](lt-two-mul-of-strong-two-near-perfect-fo.md)
 - [If $b \ge 1$ and $2^b + 1$ divides $3 \cdot 2^a + 1$, then $b = 2$](eq-two-of-two-pow-add-one-dvd.md)
