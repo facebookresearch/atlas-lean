@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coefficient-preservation/coefficient-relative-matching-unit-couni.md"}], "id": "af_d6dfd4029db229ba0ffc6f22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.coefficientRelativeMatching_unit_counit"}}]}

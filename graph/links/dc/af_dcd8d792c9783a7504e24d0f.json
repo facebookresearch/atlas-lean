@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/harmonic-numbers/real/harmonic-number-nat-cast.md"}], "id": "af_dcd8d792c9783a7504e24d0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.harmonicNumber_natCast"}}]}

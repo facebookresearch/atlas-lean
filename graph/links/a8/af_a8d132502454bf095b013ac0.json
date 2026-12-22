@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-critical-value-two-five-perce.md"}], "id": "af_a8d132502454bf095b013ac0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.chiSquareCriticalValue_two_five_percent"}}]}

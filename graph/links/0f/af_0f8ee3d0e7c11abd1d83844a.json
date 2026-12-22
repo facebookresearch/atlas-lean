@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/basis-approximation/norm-sandwich-le.md"}], "id": "af_0f8ee3d0e7c11abd1d83844a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HilbertBasis.norm_sandwich_le"}}]}

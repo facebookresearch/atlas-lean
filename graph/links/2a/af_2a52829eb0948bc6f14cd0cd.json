@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-coefficient-convergence-and-positivity/bernstein-coeff-pos-of-error-lt.md"}], "id": "af_2a52829eb0948bc6f14cd0cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.bernsteinCoeff_pos_of_error_lt"}}]}

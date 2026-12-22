@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/lotka-volterra-darboux/skew-symmetric-lotka-volterra-derivation.md"}], "id": "af_6e8153cebb11f486074cb03f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.skewSymmetricLotkaVolterraDerivation"}}]}

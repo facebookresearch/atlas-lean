@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemics-on-networks/epidemics-on-random-graphs/coreness-centrality-of-epidemic-spreaders/h-index.md"}], "id": "af_43cc870caa612ffa36c5fa2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.hIndex"}}]}

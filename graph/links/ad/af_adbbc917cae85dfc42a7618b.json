@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/sphere-extension/sphere-extension-apply-zero.md"}], "id": "af_adbbc917cae85dfc42a7618b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FiniteField.sphereExtension_apply_zero"}}]}

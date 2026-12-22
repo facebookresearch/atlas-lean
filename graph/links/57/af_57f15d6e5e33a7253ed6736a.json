@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectra-simplicial-source/spectrum-coherent-nerve.md"}], "id": "af_57f15d6e5e33a7253ed6736a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectraSimplicialSource.spectrumCoherentNerve"}}]}

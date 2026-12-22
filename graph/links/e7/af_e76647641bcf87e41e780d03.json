@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/ordinal-utility-representation/utility-choice-comp-strict-mono.md"}], "id": "af_e76647641bcf87e41e780d03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.utilityChoice_comp_strictMono"}}]}

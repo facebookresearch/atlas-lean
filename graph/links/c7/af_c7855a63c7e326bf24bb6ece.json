@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/y-fast-trie/valid-mk-reps.md"}], "id": "af_c7855a63c7e326bf24bb6ece", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GroupedYFastTrie.valid_mkReps"}}]}

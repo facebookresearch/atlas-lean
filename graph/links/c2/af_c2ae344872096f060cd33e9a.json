@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/trie/is-empty-node-eq-true-iff.md"}], "id": "af_c2ae344872096f060cd33e9a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Trie.isEmptyNode_eq_true_iff"}}]}

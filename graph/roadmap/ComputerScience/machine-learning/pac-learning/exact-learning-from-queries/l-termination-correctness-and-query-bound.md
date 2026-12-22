@@ -9,7 +9,13 @@ $m$ and $n$).
 
 ## Depends on
 
-- [Minimally adequate teacher and observation tables](minimally-adequate-teacher-and-observation-tables.md)
+- [Deterministic automata on words](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/dfa.md)
+- [Language of a deterministic automaton](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/dfa-accepts.md)
+- [Regular languages](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/regular-languages.md)
+- [The Nerode automaton](../../../../TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/myhill-nerode-theorem/nerode-dfa.md)
+- [Morphisms of DFAs](../../../../TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/minimal-deterministic-automaton/dfahom.md)
+- [Minimally adequate teacher for a regular language](minimally-adequate-teacher.md)
+- [Angluin's L* algorithm](l-star-algorithm.md)
 
 ## Proof depends on
 

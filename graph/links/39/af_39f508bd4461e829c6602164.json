@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/comm-monoid-colimits/desc-morphism.md"}], "id": "af_39f508bd4461e829c6602164", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.CommMonoidColimits.descMorphism"}}]}

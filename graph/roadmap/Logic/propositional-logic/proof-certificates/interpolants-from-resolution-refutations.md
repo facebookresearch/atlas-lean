@@ -9,6 +9,7 @@ For refutations supplied as checked arrays of ordered literal lists, see [semant
 ## Depends on
 
 - [McMillan labels of a resolution refutation](../craig-interpolation/mcmillan-labels-of-a-resolution-dag.md)
+- [Resolution refutations with set-valued clauses](../craig-interpolation/resolution-refutations-with-set-clauses.md)
 
 ## Proof depends on
 

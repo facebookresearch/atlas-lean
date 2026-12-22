@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/toeplitz-generator-ensemble/toeplitz-gv.md"}], "id": "af_c2cb6132e07dd3812c0746b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ToeplitzEnsemble.toeplitz_gv"}}]}

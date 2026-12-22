@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/matching-polytope/is-labelled-perfect-matching-iff-card-in.md"}], "id": "af_54993afeea27436414c6dba4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.isLabelledPerfectMatching_iff_card_incident"}}]}

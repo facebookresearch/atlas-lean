@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/le-rationalizable-set.md"}], "id": "af_54d4f6a51494e74eccb6e0ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.IsSelfJustifying.le_rationalizableSet"}}]}

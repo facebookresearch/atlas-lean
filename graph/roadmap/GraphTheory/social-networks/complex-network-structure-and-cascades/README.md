@@ -51,3 +51,13 @@ Random-graph ensembles for heterogeneous complex networks, small-world clusterin
 - [Pa Vert Embed](pa-vert-embed.md)
 
 - [Pa Weight](pa-weight.md)
+
+- [Expected multiplicity in the undirected configuration model](configuration-model-expected-entry.md)
+
+- [Uniform partner of a labelled stub](configuration-model-partner.md)
+
+- [Probability of exposing prescribed disjoint pairs of labelled stubs](configuration-model-prescribed-pairs.md)
+
+- [Every labelled simple realization has the same configuration-model mass](configuration-model-simple-mass.md)
+
+- [Exact support of the undirected configuration model](configuration-model-support.md)

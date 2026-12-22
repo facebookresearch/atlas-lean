@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/even-order-misere-quotients/even-card-quotient.md"}], "id": "af_fc0d2024d716cafd8af81985", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MisereQuotient.even_card_quotient"}}]}

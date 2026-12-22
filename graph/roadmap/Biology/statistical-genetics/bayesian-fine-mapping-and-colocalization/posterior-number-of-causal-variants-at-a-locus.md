@@ -28,7 +28,7 @@ Conditional on $\Lambda$, $S$ is Gaussian with mean $\Sigma\Lambda$ (each margin
 
 ## Depends on
 
-- [Multivariate Gaussian density function](../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-pdfreal.md)
+- [Multivariate Gaussian density function](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-pdfreal.md)
 
 ## Sources
 

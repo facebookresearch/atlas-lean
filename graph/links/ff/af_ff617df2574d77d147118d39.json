@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/multiclass-diagnostic-classification/estimate.md"}], "id": "af_ff617df2574d77d147118d39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Diagnostics.MulticlassPrevalence.estimate"}}]}

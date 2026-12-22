@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/maximum-subarray-problem/kadane-scan-ret.md"}], "id": "af_c8f917c8e195c3608fe60115", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.kadaneScan_ret"}}]}

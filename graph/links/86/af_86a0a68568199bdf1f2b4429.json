@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/brauer-local-invariant/frobenius-exponent.md"}], "id": "af_86a0a68568199bdf1f2b4429", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.BrauerLocalInvariant.frobeniusExponent"}}]}

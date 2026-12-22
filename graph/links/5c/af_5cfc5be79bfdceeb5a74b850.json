@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/oeis-a182510/exactly-eight-zeros.md"}], "id": "af_5cfc5be79bfdceeb5a74b850", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA182510Wanted.exactlyEightZeros"}}]}

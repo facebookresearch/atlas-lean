@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/even-rne-of-abs-sub-eq-half.md"}], "id": "af_c37fc423d03625b9dca390a5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloatingPoint.even_rne_of_abs_sub_eq_half"}}]}

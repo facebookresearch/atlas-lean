@@ -1,0 +1,85 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# Fixed points in permutations with a given number of cycles
+
+Statements from Moussa Benoumhani, *The Distribution of the Number of Fixed Points in
+k-Permutations*, INTEGERS 24 (2024), Article A54.
+
+A `k`-permutation of `[n]` is a permutation with exactly `k` cycles, fixed points counted as
+one-cycles (the convention of `MetaMathlibExt.card_perm_cycleCount_eq_stirlingFirst`).
+`kPermFixedPointCount n k j` is the paper's `a(n, k, j)`, the number of `k`-permutations of `[n]`
+with exactly `j` fixed points; the paper's `c(n, k)` is `Nat.stirlingFirst n k`, and its
+`d(n, k)` (derangements of `[n]` with `k` cycles) is `kPermFixedPointCount n k 0`, as forced by
+Proposition 3 (i) at `j = 0`. The number of cycles is `MetaMathlibExt.cycleQuotientCount`.
+"Has only real zeros" for `p : ℝ[X]` is `p.Splits` (equivalently
+`Multiset.card p.roots = p.natDegree`, `Polynomial.splits_iff_card_roots`).
+-/
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.Algebra.Polynomial.Splits
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Combinatorics.Enumerative.Stirling
+public import Mathlib.GroupTheory.Perm.Cycle.Type
+public import Mathlib.Probability.CDF
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsDerangementPolynomial
+public import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsDistribution
+public import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsRecurrence
+public import MathlibExt.Combinatorics.Enumerative.NewtonInequalitiesRealRoots
+public import MathlibExt.Combinatorics.Enumerative.SchurCompositionRealRoots
+public import MathlibExt.Combinatorics.Enumerative.Stirling
+public import MathlibExt.Combinatorics.Sequences.NewtonInequalities
+public import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsCoeffTendstoGaussianCdfOfNegRealRoots
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+open Filter Polynomial Topology
+
+/-- **Total number of fixed points of permutations with a given number of cycles.** For natural
+numbers $n$, $k$ and $j$, let $a(n, k, j)$ be the number of permutations of an $n$-element set
+with exactly $k$ cycles (fixed points counted as cycles of length one) and exactly $j$ fixed
+points, and let $c(n, k)$ be the unsigned Stirling number of the first kind. Then for every
+natural number $n$ and every $k \ge 1$,
+$$\sum_{j=0}^{k} j \, a(n, k, j) = n \, c(n - 1, k - 1),$$
+where the right-hand side is read as $0$ when $n = 0$.
+
+Dividing by $c(n, k)$, the number of permutations of an $n$-element set with $k$ cycles, gives the
+mean $\mu_{n,k} = n \, c(n - 1, k - 1) / c(n, k)$ of the number of fixed points of a uniformly
+random such permutation when $n \ge k$.
+
+Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
+INTEGERS 24 (2024), Article A54, Proposition 4 (`integers-2024-A54-prop-4`). -/
+public theorem_wanted sum_mul_kPermFixedPointCount {n k : ℕ} (hk : 1 ≤ k) :
+    ∑ j ∈ Finset.range (k + 1), j * kPermFixedPointCount n k j =
+      n * Nat.stirlingFirst (n - 1) (k - 1)
+
+/-- **Unimodality of fixed-point counts for permutations with a given number of cycles.** Write
+$a(n, k, j)$ for the number of permutations of an $n$-element set with exactly $k$ cycles (fixed
+points counted as cycles of length one) and exactly $j$ fixed points. If $k \le n$, then there is
+an $m \le k$ such that $j \mapsto a(n, k, j)$ is weakly increasing on $\{0, \dots, m\}$ and weakly
+decreasing on $\{m, \dots, k\}$, and every $i \le k$ with $a(n, k, i) = a(n, k, m)$ is $m$ or
+$m + 1$.
+
+The paper's "SLC" conclusion is not stated (the abbreviation is not defined in the extracted
+statement).
+
+Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
+INTEGERS 24 (2024), Article A54, Corollary 2 (`integers-2024-A54-cor-2`). -/
+public theorem_wanted kPermFixedPointCount_unimodal {n k : ℕ} (hkn : k ≤ n) :
+    ∃ m ≤ k, MonotoneOn (kPermFixedPointCount n k ·) (Set.Icc 0 m) ∧
+      AntitoneOn (kPermFixedPointCount n k ·) (Set.Icc m k) ∧
+      ∀ i ≤ k, kPermFixedPointCount n k i = kPermFixedPointCount n k m → i = m ∨ i = m + 1
+
+end
+
+end MetaMathlibExt
