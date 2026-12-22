@@ -20,6 +20,8 @@ This node states a precise result. A good expansion adds a page for the pending 
 
 - Statement prerequisite: longitudinal potential outcomes under static treatment regimes, with consistency, sequential exchangeability and positivity.
 
+- Define a treatment strategy as a rule that assigns a treatment value at each time; a static strategy is a fixed sequence $\bar a=(a_0,\dots,a_{K-1})$ under which every individual receives $a_t$ at time $t$, whatever the covariate history; and $Y^{\bar a}$ is the outcome that would have been observed had the individual followed $\bar a$ (Hernán and Robins, 2025, Section 19.2, pp. 250–251).
+
 ## Related topics
 
 - [The intervention $\mathrm{do}(X_k = a)$](causal-bayesian-networks/intervene.md)
