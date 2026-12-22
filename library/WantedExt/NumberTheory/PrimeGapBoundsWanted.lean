@@ -112,6 +112,29 @@ Source: Polymath8b v4, Theorem 1.4(xii); the 2015 erratum correction is unavaila
 theorem_wanted polymath8bGeneralizedElliottHalberstamUpperBound :
   Polymath8b.GeneralizedElliottHalberstam → primeGapLiminf ≤ (6 : WithTop ℕ)
 
+/-- **Twin prime conjecture (bounded prime gap constant equals two).** Let $p_0 < p_1 < p_2 <
+\cdots$
+be the primes in increasing order. Then $\liminf_{n \to \infty} (p_{n+1} - p_n) = 2$, where
+the liminf is taken in $\mathbb{N} \cup \{\infty\}$ (`primeGapLiminf = 2`).
+
+Since `two_le_primeGapLiminf` is proved in `MathlibExt.NumberTheory.PrimeGapLiminf`, this equality
+is equivalent to $p_{n+1} - p_n = 2$ for infinitely many $n$. As of 13 December 2026,
+*Optimization Constants in Mathematics* (constant 88a, commit
+`e43a740f04d2439fee8818e1def909ad3f679ae9`) records the refereed
+upper bound $246$ (Polymath8b, 2014), while the twin prime conjecture $H_1 = 2$ remains open;
+this `theorem_wanted` target neither proves nor assumes it.
+
+Source: Y. Zhang, *Bounded gaps between primes*, Annals of Mathematics **179**(3) (2014),
+1121–1174, https://doi.org/10.4007/annals.2014.179.3.7; D. H. J. Polymath, *Variants of the
+Selberg sieve, and bounded intervals containing many primes*, Research in the Mathematical
+Sciences **1** (2014), Art. 12, https://doi.org/10.1186/s40687-014-0012-7; J. Maynard, *Small
+gaps between primes*, Annals of Mathematics **181**(1) (2015), 383–413,
+https://doi.org/10.4007/annals.2015.181.1.7; D. Davis, P. Ivanisvili, T. Tao and contributors,
+*Optimization Constants in Mathematics* (2026), constant 88a at commit
+`e43a740f04d2439fee8818e1def909ad3f679ae9`,
+https://github.com/teorth/optimizationproblems/blob/e43a740f04d2439fee8818e1def909ad3f679ae9/constants/88a.md. -/
+public theorem_wanted twinPrimeConjecture : primeGapLiminf = (2 : WithTop ℕ)
+
 /-- **Two primes in infinitely many translates of an admissible 40-tuple.** Let
 $h_1, \dots, h_{40}$ be distinct integers forming an admissible tuple: for every prime $p$, some
 residue class modulo $p$ contains none of the $h_i$. Then there are infinitely many natural
