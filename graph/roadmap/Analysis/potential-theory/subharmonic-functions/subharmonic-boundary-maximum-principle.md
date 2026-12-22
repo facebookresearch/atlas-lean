@@ -1,6 +1,10 @@
 # Boundary maximum principle for subharmonic functions
 
-Let $\Omega$ be a nonempty bounded open subset of $\mathbb C$, and let $u:\Omega\to[-\infty,\infty)$ be upper semicontinuous and subharmonic. Use the submean convention: the value at the center of any closed disk contained in $\Omega$ is at most the normalized circular mean, allowing the value $-\infty$. If for each $\xi\in\partial\Omega$ we have $\limsup_{\Omega\ni z\to\xi}u(z)\le 0$, then $u(z)\le 0$ for every $z\in\Omega$.
+Let $\Omega$ be a nonempty bounded open subset of $\mathbb C$, and let $u:\mathbb C\to[-\infty,+\infty]$ satisfy $u(z)<+\infty$ for every $z\in\Omega$ and be upper semicontinuous and subharmonic on $\Omega$. Use the submean convention: for every $c\in\mathbb C$ and $r>0$ with $\overline{D(c,r)}\subseteq\Omega$,
+
+$$u(c)\le\inf_{n\in\mathbb N}\frac{1}{2\pi}\int_0^{2\pi}\max\{u(c+re^{i\theta}),-n\}\,d\theta.$$
+
+The infimum defines the normalized extended circular mean, allowing the value $-\infty$. If for each $\xi\in\partial\Omega$ we have $\limsup_{\Omega\ni z\to\xi}u(z)\le 0$, then $u(z)\le 0$ for every $z\in\Omega$.
 
 ## Sources
 
