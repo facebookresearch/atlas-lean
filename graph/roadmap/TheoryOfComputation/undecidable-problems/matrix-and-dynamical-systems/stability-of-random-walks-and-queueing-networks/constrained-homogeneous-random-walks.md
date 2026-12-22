@@ -1,22 +1,21 @@
-# Constrained homogeneous random walks in the orthant
+# Markov chain of a constrained walk
 
-Constrained homogeneous random walks are Markov chains on the lattice points of the nonnegative orthant that move by unit steps whose distribution depends only on which coordinates are currently zero, with transition probabilities fixed on each face.
+Constrained homogeneous random walks are Markov chains on the lattice points of the nonnegative orthant. Each coordinate changes by at most one, and the distribution of the step depends only on which coordinates are currently zero.
 
-For $d\ge0$ let $\mathbb Z_+^d$ be the set of $d$-dimensional vectors with nonnegative integer entries. For $\Lambda\subseteq\{1,\dots,d\}$ the *face* $\mathbb Z_+^d(\Lambda)$ is the set of $z$ with $z_i>0$ for $i\in\Lambda$ and $z_i=0$ for $i\notin\Lambda$. A *constrained homogeneous random walk* in $\mathbb Z_+^d$ is a Markov chain $Q(t)$, $t=0,1,2,\dots$, given by rational transition probabilities $p(\Lambda,\Delta)$ (each a fraction of integers) for $\Lambda\subseteq\{1,\dots,d\}$ and $\Delta\in\{-1,0,1\}^d$, with $\sum_\Delta p(\Lambda,\Delta)=1$ for each $\Lambda$ and $p(\Lambda,\Delta)=0$ whenever $\Delta_i=-1$ for some $i\notin\Lambda$; from a state on the face $\mathbb Z_+^d(\Lambda)$ it moves to $Q(t)+\Delta$ with probability $p(\Lambda,\Delta)$. The walk is *deterministic* if every $p(\Lambda,\Delta)$ is $0$ or $1$.
+For an integer $d\ge 0$, take a [constrained homogeneous random walk](constrained-homogeneous-random-walks-in-the-orthant.md) with rational probabilities $p(\Lambda,\Delta)$ and any initial state $a\in\mathbb Z_+^d$. Its discrete-time Markov chain $Q(t)$, $t=0,1,2,\dots$, starts at $Q(0)=a$. It has no atomic propositions and labels every state by the empty set.
 
-## Depends on
+From $Q(t)=z$, take $\Lambda=\{i:z_i>0\}$. Sample $\Delta\in\{-1,0,1\}^d$ with probability $p(\Lambda,\Delta)$ and add it to $z$. The coordinatewise convention is
 
-None.
+$$
+Q_i(t+1)=\max\{0,z_i+\Delta_i\}.
+$$
 
-## Proof depends on
-
-None.
+The boundary condition assigns probability zero to increments with any negative destination coordinate. In dimension zero the only state is the empty vector.
 
 ## Related topics
 
 - [Transition probabilities by signed addition](../transition-apply.md)
 - [Mass of a prescribed increment](../transition-apply-of-step.md)
-- [Point-mass rows](../deterministic-iff-point-mass.md)
 
 ## Sources
 
