@@ -91,7 +91,10 @@ private theorem gram_sub (A B : Matrix (Fin m) (Fin n) ℝ) :
   simp only [transpose_sub, Matrix.sub_mul, Matrix.mul_sub]
   abel
 
-private theorem frob_mul_left (A : Matrix (Fin m) (Fin n) ℝ) (B : Matrix (Fin n) (Fin k) ℝ)
+/-- **Isometric left multiplication preserves the Frobenius norm.** A real matrix with
+orthonormal columns preserves the Frobenius norm of every matrix it multiplies on the left. -/
+theorem frobenius_norm_mul_of_orthonormalCols (A : Matrix (Fin m) (Fin n) ℝ)
+    (B : Matrix (Fin n) (Fin k) ℝ)
     (hA : Aᵀ * A = 1) : ‖A * B‖ = ‖B‖ := by
   apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
   simp only [frob_sq_trace, gram_mul, hA, Matrix.mul_one]
@@ -99,7 +102,8 @@ private theorem frob_mul_left (A : Matrix (Fin m) (Fin n) ℝ) (B : Matrix (Fin 
 private theorem frob_mul_right (A : Matrix (Fin m) (Fin n) ℝ) (B : Matrix (Fin n) (Fin k) ℝ)
     (hB : B * Bᵀ = 1) : ‖A * B‖ = ‖A‖ := by
   have h : (Bᵀ)ᵀ * Bᵀ = 1 := by simpa only [transpose_transpose] using hB
-  simpa only [← transpose_mul, frobenius_norm_transpose] using frob_mul_left Bᵀ Aᵀ h
+  simpa only [← transpose_mul, frobenius_norm_transpose] using
+    frobenius_norm_mul_of_orthonormalCols Bᵀ Aᵀ h
 
 private theorem sum_sq_embedding_le (e : Fin d ↪ Fin n) (a : Fin n → ℝ) :
     (∑ j, a (e j) ^ 2) ≤ ∑ i, a i ^ 2 := calc
@@ -374,7 +378,8 @@ private theorem principalAngles_alignment (X Y : Matrix (Fin n) (Fin d) ℝ)
     exact sub_nonneg.mpr (by simpa only [one_pow] using h)
   have hW : ‖W‖ ^ 2 = ∑ i, σ i ^ 2 := calc
     _ = ‖W * q‖ ^ 2 := by rw [frob_mul_right W q (orthogonal_mul_transpose Q)]
-    _ = ‖D‖ ^ 2 := by rw [hS, frob_mul_left p D (orthogonal_transpose_mul P)]
+    _ = ‖D‖ ^ 2 := by
+      rw [hS, frobenius_norm_mul_of_orthonormalCols p D (orthogonal_transpose_mul P)]
     _ = _ := frob_sq_diagonal σ
   constructor
   · change sinPrincipalAnglesNorm X Y ^ 2 = (d : ℝ) - ‖W‖ ^ 2
@@ -410,6 +415,36 @@ private theorem principalAngles_alignment (X Y : Matrix (Fin n) (Fin d) ℝ)
     refine Finset.sum_le_sum fun i _ ↦ ?_
     have h := mul_nonneg (hσ₀ i) (sub_nonneg.mpr (hσ₁ i))
     nlinarith only [h]
+
+/-- **Squared principal sines in complementary coordinates.** For an orthonormal frame $Y$
+and selected columns of an orthogonal matrix $P$, the squared Frobenius sine norm equals
+the sum of squared coordinates of $P^{\mathsf T}Y$ in the unselected rows. -/
+theorem sinPrincipalAnglesNorm_sq_eq_sum_compl (P : orthogonalGroup (Fin n) ℝ)
+    (e : Fin d ↪ Fin n) (Y : Matrix (Fin n) (Fin d) ℝ) (hY : Yᵀ * Y = 1) :
+    let p : Matrix (Fin n) (Fin n) ℝ := P
+    sinPrincipalAnglesNorm (p.submatrix id e) Y ^ 2 =
+      ∑ i ∈ (Finset.univ.map e)ᶜ, ∑ j, ((pᵀ * Y) i j) ^ 2 := by
+  classical
+  intro p
+  let X := p.submatrix id e
+  let C := pᵀ * Y
+  let I := Finset.univ.map e
+  have hX := gram_submatrix_cols p e (orthogonal_transpose_mul P)
+  have hsinSq := (principalAngles_alignment X Y hX hY).1
+  have hinside : (∑ i ∈ I, ∑ j, C i j ^ 2) = ‖Yᵀ * X‖ ^ 2 := calc
+    _ = ∑ i : Fin d, ∑ j, C (e i) j ^ 2 := by rw [Finset.sum_map]
+    _ = ‖(Yᵀ * X)ᵀ‖ ^ 2 := by rw [frob_sq, transpose_mul, transpose_transpose]; rfl
+    _ = _ := by rw [frobenius_norm_transpose]
+  have hC : ‖C‖ ^ 2 = (d : ℝ) := by
+    change ‖pᵀ * Y‖ ^ 2 = _
+    have hpp : (pᵀ)ᵀ * pᵀ = 1 := by
+      simpa only [transpose_transpose] using orthogonal_mul_transpose P
+    rw [frobenius_norm_mul_of_orthonormalCols _ Y hpp, frob_sq_trace, hY, trace_one,
+      Fintype.card_fin]
+  rw [hsinSq]
+  have h := Finset.sum_compl_add_sum I (fun i ↦ ∑ j, C i j ^ 2)
+  rw [hinside, ← frob_sq, hC] at h
+  linarith
 
 /-- **Davis–Kahan with a population eigengap.** Let `A` and `B` be real symmetric `n × n`
 matrices. The orthogonal matrices `P` and `Q` are full eigenframes, with eigenvalues `λ` and
@@ -472,22 +507,10 @@ theorem davisKahan_sinTheta (A B : Matrix (Fin n) (Fin n) ℝ)
     rw [hrotate]
     simp only [L, Matrix.sub_apply, Matrix.mul_diagonal, Matrix.diagonal_mul]
     ring
-  obtain ⟨hsinSq, O, hAlign⟩ := principalAngles_alignment X Y hX hY
+  obtain ⟨O, hAlign⟩ := (principalAngles_alignment X Y hX hY).2
   let I := (Finset.univ : Finset (Fin d)).map e
-  have hinside : (∑ i ∈ I, ∑ j, C i j ^ 2) = ‖Yᵀ * X‖ ^ 2 := calc
-    _ = ∑ i : Fin d, ∑ j, C (e i) j ^ 2 := by rw [Finset.sum_map]
-    _ = ‖(Yᵀ * X)ᵀ‖ ^ 2 := by rw [frob_sq, transpose_mul, transpose_transpose]; rfl
-    _ = _ := by rw [frobenius_norm_transpose]
-  have hC : ‖C‖ ^ 2 = (d : ℝ) := by
-    change ‖pᵀ * Y‖ ^ 2 = _
-    have hpp : (pᵀ)ᵀ * pᵀ = 1 := by
-      simpa only [transpose_transpose] using orthogonal_mul_transpose P
-    rw [frob_mul_left _ Y hpp, frob_sq_trace, hY, trace_one, Fintype.card_fin]
-  have hsinComp : sinPrincipalAnglesNorm X Y ^ 2 = ∑ i ∈ Iᶜ, ∑ j, C i j ^ 2 := by
-    rw [hsinSq]
-    have h := Finset.sum_compl_add_sum I (fun i ↦ ∑ j, C i j ^ 2)
-    rw [hinside, ← frob_sq, hC] at h
-    linarith
+  have hsinComp : sinPrincipalAnglesNorm X Y ^ 2 = ∑ i ∈ Iᶜ, ∑ j, C i j ^ 2 :=
+    sinPrincipalAnglesNorm_sq_eq_sum_compl P e Y hY
   have hlow : δ ^ 2 * sinPrincipalAnglesNorm X Y ^ 2 ≤ ‖R‖ ^ 2 := calc
     _ = ∑ i ∈ Iᶜ, ∑ j, δ ^ 2 * C i j ^ 2 := by rw [hsinComp]; simp only [Finset.mul_sum]
     _ ≤ ∑ i ∈ Iᶜ, ∑ j, (pᵀ * R) i j ^ 2 := by
@@ -505,7 +528,7 @@ theorem davisKahan_sinTheta (A B : Matrix (Fin n) (Fin n) ℝ)
         (fun _ _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
     _ = _ := by
       apply congrArg (fun x : ℝ ↦ x ^ 2)
-      apply frob_mul_left
+      apply frobenius_norm_mul_of_orthonormalCols
       simpa only [transpose_transpose] using orthogonal_mul_transpose P
   have hres : sinPrincipalAnglesNorm X Y ≤ ‖R‖ / δ := by
     apply (le_div_iff₀ hδ).mpr
@@ -549,7 +572,7 @@ theorem davisKahan_sinTheta (A B : Matrix (Fin n) (Fin n) ℝ)
     ext i j
     by_cases hij : i = j <;> simp [M, L, hij]
   have hdiagSq : ‖Y * (M - L)‖ ^ 2 = ∑ j, (μ (e j) - lam (e j)) ^ 2 := by
-    rw [frob_mul_left Y _ hY, hdiag, frob_sq_diagonal]
+    rw [frobenius_norm_mul_of_orthonormalCols Y _ hY, hdiag, frob_sq_diagonal]
   have hYop : ‖Y * (M - L)‖ ≤ Real.sqrt (d : ℝ) * op := by
     apply le_of_sq_le_sq _ (by positivity)
     rw [hdiagSq, mul_pow, Real.sq_sqrt (Nat.cast_nonneg d)]
