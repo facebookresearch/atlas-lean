@@ -20,11 +20,6 @@ attribute [local instance] Ultrafilter.semigroup
 example : ∃ C : ℕ → Set ℕ, Antitone C ∧ (∀ n, C n ⊆ {1, 2}) ∧
     ∃ m, ∀ n ≥ m, C n = {1} := by
   let F := {E : Set ℕ | E.Nonempty}
-  have hF : IsRamseyFamily F :=
-    ⟨⟨{1}, Set.singleton_nonempty 1⟩, Set.not_nonempty_empty,
-      fun _ _ h hsub => h.mono hsub, fun _ _ => Set.union_nonempty.mp⟩
-  have hsub : ∀ p ∈ betaFamily F, ∀ q ∈ betaFamily F, p * q ∈ betaFamily F := by
-    simp [F, betaFamily_nonempty_sets]
   have hp : (pure 1 : Ultrafilter ℕ) ∈ betaFamily F := by simp [F, betaFamily_nonempty_sets]
   have hid : (pure 1 : Ultrafilter ℕ) * pure 1 = pure 1 := by
     apply Ultrafilter.ext
@@ -32,7 +27,7 @@ example : ∃ C : ℕ → Set ℕ, Antitone C ∧ (∀ n, C n ⊆ {1, 2}) ∧
     change 1 * 1 ∈ E ↔ 1 ∈ E
     rw [one_mul]
   obtain ⟨C, hanti, hCA, hshift, hCF⟩ :=
-    exists_decreasing_sequence_of_idempotent_mem hF hsub (A := {1, 2})
+    exists_decreasing_sequence_of_idempotent_mem (F := F) (A := {1, 2})
       ⟨pure 1, hp, hid, Ultrafilter.mem_pure.mpr (Set.mem_insert 1 _)⟩
   have hex : ∃ m, 2 ∉ C m := by
     by_cases h : 2 ∈ C 0
