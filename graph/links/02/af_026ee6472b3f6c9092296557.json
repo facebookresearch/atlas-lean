@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/an-imperative-language-with-arrays/stmt.md"}], "id": "af_026ee6472b3f6c9092296557", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Languages.MiniImp.Stmt"}}]}

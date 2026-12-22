@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/native-general-linear-scheme-coordinates/coordinate-ring.md"}], "id": "af_19f85eaa51b27ce70bdd4f60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NativeGeneralLinearSchemeCoordinates.CoordinateRing"}}]}

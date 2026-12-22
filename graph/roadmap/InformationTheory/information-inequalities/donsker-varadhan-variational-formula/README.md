@@ -18,7 +18,7 @@ Relative entropy is the Legendre transform of the logarithmic moment generating 
 - [Donsker–Varadhan inequality in extended nonnegative reals](of-real-integral-sub-log-integral-exp-le.md)
 - [Convergence of the Donsker–Varadhan gain](tendsto-clamp-log-gain.md)
 - [Relative entropy of a tilted measure](to-real-kl-div-tilted.md)
-- [Lower semicontinuity of the Kullback–Leibler divergence](lower-semicontinuity-of-the-kl-divergence.md)
+- [Lower semicontinuity of the Kullback–Leibler divergence under weak convergence](lower-semicontinuity-under-weak-convergence/README.md)
 
 ## Related topics
 
@@ -26,4 +26,4 @@ Relative entropy is the Legendre transform of the logarithmic moment generating 
 - [Data-processing inequality](../data-processing-inequality/README.md)
 - [Total variation and Pinsker's inequality](../total-variation-and-pinsker-s-inequality/README.md)
 - [PAC-Bayes bounds](../../../ComputerScience/machine-learning/generalization-bounds-and-concentration/pac-bayes-bounds/README.md)
-- [Exponential families](../../../Probability/statistical-estimation/exponential-families/README.md): on a finite set with a uniform base measure the Gibbs variational principle is the variational representation of the log-partition function of an exponential family.
+- [Exponential families](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/exponential-families/README.md): on a finite set with a uniform base measure the Gibbs variational principle is the variational representation of the log-partition function of an exponential family.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/equivalence/total-correctness-of-powerloop/power-bound.md"}], "id": "af_3b7404b18990f87cf0a54982", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.POWER_BOUND"}}]}

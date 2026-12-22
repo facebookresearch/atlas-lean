@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/signed-integer-regrading-and-homology-coordinate/native-short-complex-iso.md"}], "id": "af_03e3408baa6327d145ca4fc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.nativeShortComplexIso"}}]}

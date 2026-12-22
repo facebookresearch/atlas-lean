@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/y-fast-trie/member-of-sorted-list-iff.md"}], "id": "af_2469d3f033d7c6a1e1468f28", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GroupedYFastTrie.member_ofSortedList_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-cone/is-closed-embedding-cone-map.md"}], "id": "af_747ee5742231921c4f9b4139", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.isClosedEmbedding_coneMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/rational-hodge-structures/id.md"}], "id": "af_11882e1079b62559a46d6eb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.RationalHodgeStructures.MixedHodgeMap.id"}}]}

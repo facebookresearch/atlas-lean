@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optional-stopping-theorem/expected-stopped-value-anti-mono.md"}], "id": "af_94413461fca4034c75d84a5c", "object": [{"location": {"declaration": "MeasureTheory.Supermartingale.expected_stoppedValue_anti_mono"}}]}

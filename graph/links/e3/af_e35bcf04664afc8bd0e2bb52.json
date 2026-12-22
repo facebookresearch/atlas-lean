@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/reductive-group-scheme-models/is-unitriangular.md"}], "id": "af_e35bcf04664afc8bd0e2bb52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ReductiveGroupSchemeModels.IsUnitriangular"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-syntax/realize-instantiate-formula.md"}], "id": "af_3bc38e56727907644d683031", "object": [{"location": {"declaration": "Cslib.Logic.FOL.realize_instantiate_formula"}}]}

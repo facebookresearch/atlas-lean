@@ -26,7 +26,7 @@ As $p \to \infty$ (no heterogeneity) these reduce to the homogeneous model.
 
 ## Proof depends on
 
-- [Moment generating function of the gamma distribution](../../../../Probability/distributions/continuous/gamma-distribution/gamma-mgf/mgf-gamma-measure-of-lt.md): at shape $p$ and rate $p$ with argument $-w$, giving $\int e^{-\xi w}\Phi(d\xi) = (1 + w/p)^{-p}$, and at shape $p + 1$ and rate $p$, giving $\int \xi e^{-\xi w}\Phi(d\xi) = (1 + w/p)^{-p-1}$.
+- [Moment generating function of the gamma distribution](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-mgf/mgf-gamma-measure-of-lt.md): at shape $p$ and rate $p$ with argument $-w$, giving $\int e^{-\xi w}\Phi(d\xi) = (1 + w/p)^{-p}$, and at shape $p + 1$ and rate $p$, giving $\int \xi e^{-\xi w}\Phi(d\xi) = (1 + w/p)^{-p-1}$.
 
 ## Expansion
 

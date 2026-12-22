@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/electrical-dimensions/inductance-dim-div-resistance-dim.md"}], "id": "af_d768fc7383f2bdaa50cc0ad5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.ElectricalDimensions.inductanceDim_div_resistanceDim"}}]}

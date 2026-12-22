@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/singular-transfer/transfer-comp-projection.md"}], "id": "af_46839d24938d47b8202d091a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "IsCoveringMap.Transfer.transfer_comp_projection"}}]}

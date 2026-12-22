@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/block-ciphers-and-strong-prps/block-cipher.md"}], "id": "af_5d03c1b2644cb365cc58711a", "object": [{"location": {"declaration": "Cslib.Crypto.BlockCipher.uniformBlockCipher"}}]}

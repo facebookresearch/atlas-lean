@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-of-equilibria/is-locally-attracting-on-one-and-not-zer.md"}], "id": "af_093ab0b27bcf212363b32feb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.FixedPointStability.isLocallyAttractingOn_one_and_not_zero_of_lt"}}]}

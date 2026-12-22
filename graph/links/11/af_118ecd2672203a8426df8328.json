@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/huffman-coding/encode.md"}], "id": "af_118ecd2672203a8426df8328", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HuffmanTree.encode?"}}]}

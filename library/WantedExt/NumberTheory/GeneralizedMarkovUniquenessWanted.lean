@@ -1,0 +1,152 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.Algebra.Squarefree.Basic
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import MathlibExt.LinearAlgebra.Matrix.SpecialLinearGroupTrace
+public import MathlibExt.NumberTheory.GeneralizedMarkovCharacteristic
+public import MathlibExt.NumberTheory.GeneralizedMarkovCongruence
+public import MathlibExt.NumberTheory.GeneralizedMarkovDiscriminant
+public import MathlibExt.NumberTheory.GeneralizedMarkovModuloFour
+public import MathlibExt.NumberTheory.GeneralizedMarkovEquation
+public import MathlibExt.NumberTheory.GeneralizedMarkovEvenParameter
+public import MathlibExt.NumberTheory.GeneralizedMarkovTwoSquares
+public import MathlibExt.NumberTheory.GeneralizedMarkovVietaEq
+public import MathlibExt.NumberTheory.GeneralizedSecondMarkovVieta
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessMulEMul
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessPairwiseCoprime
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessExistsUniqueMemGenCohnTree
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessStep
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessVieta
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessParent
+public import MathlibExt.NumberTheory.GeneralizedMarkovPrimePowerDiscriminant
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessHasUniqueMaxGenMarkovTripleOfCongruenceCountLeTwo
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessMarkovHasUniqueMaxTripleOddPrimePow
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessMarkovHasUniqueMaxTripleOfCongruenceCountLeTwo
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessGenCohnLabelInjectiveIndexStrictMono
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessGenCohnTreeNegSndEq
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessGenCohnTripleReachable
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessHasUniqueMaxGenMarkovTripleOddPrimePow
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessCardMaxGenMarkovTriplesLe
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessHasUniqueMaxGenMarkovTripleIffExistsUniqueLabel
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessHasUniqueMaxGenMarkovTriplePrime
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+open Finset
+
+/-- **A unique maximum is a generalized Markov number.** Let $k$ and $b$ be natural numbers.
+If $b$ is the maximum of a unique $k$-generalized Markov triple up to order, then $b$ is a
+$k$-generalized Markov number.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Conjecture 1.8. -/
+public theorem HasUniqueMaxGenMarkovTriple.isGenMarkovNumber {k b : ℕ}
+    (h : HasUniqueMaxGenMarkovTriple k b) : IsGenMarkovNumber k b := by
+  obtain ⟨a, c, h, -⟩ := h
+  exact ⟨a, c, h⟩
+
+/-! ### Part 2: Markov trees, generalized Cohn trees, Farey tree and fraction labeling -/
+
+/-- **The root induced solution of the generalized second Markov equation.** For every natural
+number $k$, the triple $(3 + 2k, 3 + 2k, 3 + 2k)$, the image of $(1, 1, 1)$ under
+$x \mapsto (3 + 3k)x - k$, is an induced positive solution of the $k$-generalized second
+Markov equation $\mathrm{GSME}(k)$.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 2. -/
+public theorem isInducedGenSecondMarkovSolution_root (k : ℕ) :
+    IsInducedGenSecondMarkovSolution k (3 + 2 * k) (3 + 2 * k) (3 + 2 * k) := by
+  refine ⟨by positivity, by positivity, by positivity, by ring, ⟨1, by ring⟩, ⟨1, by ring⟩,
+    ⟨1, by ring⟩⟩
+
+/-- **The matrix $S$ vanishes for $k = 0$.** For $k = 0$, the matrix $S$ of the generalized
+Cohn triple relation is the zero $2 \times 2$ matrix, so the relation $Q = PR - S$ reduces to
+the classical Cohn relation $Q = PR$.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 1.3. -/
+public theorem genCohnS_zero : genCohnS 0 = 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [genCohnS]
+
+/-- **Generalized Cohn triples give generalized Markov triples.** Let $k$ be a natural number.
+If $(P, Q, R)$ is a $k$-generalized Cohn triple associated with $(a, b, c)$, then $(a, b, c)$ is
+a $k$-generalized Markov triple.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Definition 3.2. -/
+public theorem IsGenCohnTriple.isGenMarkovTriple {k : ℕ} {P Q R : Matrix (Fin 2) (Fin 2) ℤ}
+    {a b c : ℕ} (h : IsGenCohnTriple k P Q R a b c) : IsGenMarkovTriple k a b c :=
+  h.2.2.2.2.2.2.2
+
+/-- **The matrices $P_{1;\ell}$, $Q_{1;\ell}$ and $R_{1;\ell}$ have determinant $1$.** For every
+natural number $k$ and every integer $\ell$, the $2 \times 2$ integer matrices $P_{1;\ell}$,
+$Q_{1;\ell}$ and $R_{1;\ell}$ (which depend on $k$) all have determinant $1$.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 3.1. -/
+public theorem genCohnPQR1_det (k : ℕ) (ℓ : ℤ) :
+    (genCohnP1 k ℓ).det = 1 ∧ (genCohnQ1 k ℓ).det = 1 ∧ (genCohnR1 k ℓ).det = 1 := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+    simp [genCohnP1, genCohnQ1, genCohnR1, Matrix.det_fin_two_of] <;> ring
+
+/-- **The middle matrix of the root of $\mathrm{GCT}(k, \ell)$ has label $1/1$.** For every
+natural number $k$ and every integer $\ell$, the second entry of the root vertex of the
+generalized Cohn tree $\mathrm{GCT}(k, \ell)$ is labeled by the fraction $1/1$, that is, it is
+$C_{1/1}(k, \ell)$.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 3.2. -/
+public theorem isGenCohnLabel_one (k : ℕ) (ℓ : ℤ) :
+    IsGenCohnLabel k ℓ (1, 1) (genCohnTree k ℓ []).2.1 :=
+  ⟨[], Or.inr (Or.inl ⟨rfl, rfl⟩)⟩
+
+/-- **The fraction $1/1$ labels $k + 2$.** For every natural number $k$, the number $k + 2$
+carries the label $1/1$ in the fraction labeling of $k$-generalized Markov numbers, that is,
+$m_{1/1} = k + 2$.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 4. -/
+public theorem isGenMarkovLabel_one (k : ℕ) : IsGenMarkovLabel k (1, 1) (k + 2) :=
+  ⟨[], Or.inr (Or.inl ⟨rfl, by rw [genMarkovTree_nil]⟩)⟩
+
+/-- **Positive corner entry of the generalized Cohn tree for $\ell = -k$.** Let $k$ be a natural
+number and $w$ a path, and suppose that the middle fraction $n/d$ of the vertex of the Farey
+tree at $w$ satisfies $0 < n < d$. Then the $(1,1)$-entry of the middle matrix of the vertex of
+the $k$-generalized Cohn tree $\mathrm{GCT}(k, -k)$ at $w$ is positive.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Lemma 4.4. -/
+public theorem_wanted genCohnTree_neg_snd_entry_pos (k : ℕ) (w : List Bool)
+    (ht : 0 < (fareyTree w).2.1.1) (ht1 : (fareyTree w).2.1.1 < (fareyTree w).2.1.2) :
+    0 < (genCohnTree k (-k) w).2.1 0 0
+
+/-- **The characteristic number is less than $m_t/2 - k$.** Let $k \in \mathbb{N}$, let $w$ be a
+finite sequence of left and right moves, let $(r, t, s)$ be the vertex of the Farey tree at $w$,
+and let $(m_r, m_t, m_s)$ be the vertex of the $k$-generalized Markov tree $\mathrm{MT}(k)$ at
+$w$. Write $t = n/d$. If $0 < n < d$ and $u$ is a characteristic number of $(m_r, m_t, m_s)$,
+then $2(u + k) < m_t$, that is, $u + k < m_t/2$.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Lemma 4.8. -/
+public theorem_wanted genMarkovCharNumber_add_lt (k : ℕ) (w : List Bool)
+    (ht : 0 < (fareyTree w).2.1.1) (ht1 : (fareyTree w).2.1.1 < (fareyTree w).2.1.2) (u : ℕ)
+    (hu : IsGenMarkovCharNumber (genMarkovTree k w).1 (genMarkovTree k w).2.1
+      (genMarkovTree k w).2.2 u) :
+    2 * (u + k) < (genMarkovTree k w).2.1
+
+end
+
+end MetaMathlibExt

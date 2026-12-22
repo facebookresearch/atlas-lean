@@ -17,3 +17,5 @@ Attach the covering-space prerequisites for Hatcher’s Exercise 7 in §1.A, p. 
 ## Sources
 
 Source: posed as an exercise in A. Hatcher, [*Algebraic Topology*, Chapter 1](https://pi.math.cornell.edu/~hatcher/AT/ATch1.pdf), Cambridge University Press (2002), §1.A, Exercise 7, p. 87, for a finitely generated free group.
+
+Source: I. Kapovich and A. Myasnikov, [*Stallings foldings and subgroups of free groups*](https://arxiv.org/pdf/math/0202285v1), *Journal of Algebra* 248 (2002), 608–668; arXiv:math/0202285v1, Definition 8.6 and Lemma 8.7 with its proof, pp. 21–22, for the finite-index criterion for a nontrivial finitely generated subgroup whose commensurator is the whole free group.

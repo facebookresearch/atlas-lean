@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/stiffness-method-for-beams-and-frames/continuous-beam-nodal-exact.md"}], "id": "af_92ad7572b8cd9cbc2edb7c5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.EulerBernoulli.continuousBeam_nodal_exact"}}]}

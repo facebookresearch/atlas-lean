@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/pure-f-typing-with-proved-type-beta-conversion/ty-instantiate.md"}], "id": "af_115f916ed9f710633b957f83", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Typing.tyInstantiate"}}]}

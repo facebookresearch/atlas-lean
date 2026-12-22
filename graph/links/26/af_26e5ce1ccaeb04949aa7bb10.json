@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/set-bernoulli-real-ncard-inter-lt.md"}], "id": "af_26e5ce1ccaeb04949aa7bb10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.setBernoulli_real_ncard_inter_lt"}}]}

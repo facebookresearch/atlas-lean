@@ -14,7 +14,7 @@ $e^{-rT} E^*_\lambda[S_T] = S_0$, and the transformed law is the [log-normal ris
 ## Proof depends on
 
 - [The Wang transform preserves normal and lognormal laws](wang-transform-of-normal-and-lognormal-laws.md): $S_T = e^Y$ with $Y$ normal with mean $m = \log S_0 + (\mu - \sigma^2/2)T$ and variance $\sigma^2 T$, so the transformed law is that of $e^{Y'}$ with $Y'$ normal with mean $m - \lambda\sigma\sqrt T$ and variance $\sigma^2 T$.
-- [Mean of the log-normal distribution](../../../../Probability/distributions/continuous/log-normal-distribution/integral-id-log-normal-measure.md): $E^*_\lambda[S_T] = \exp(m - \lambda\sigma\sqrt T + \sigma^2 T/2)$ $= S_0 \exp\bigl(\mu T - \lambda\sigma\sqrt T\bigr)$. This equals $S_0 e^{rT}$ exactly when $\mu T - \lambda\sigma\sqrt T = rT$, that is $\lambda = (\mu - r)\sqrt T/\sigma$; then the mean of $Y'$ is $\log S_0 + (r - \sigma^2/2)T$.
+- [Mean of the log-normal distribution](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/log-normal-distribution/integral-id-log-normal-measure.md): $E^*_\lambda[S_T] = \exp(m - \lambda\sigma\sqrt T + \sigma^2 T/2)$ $= S_0 \exp\bigl(\mu T - \lambda\sigma\sqrt T\bigr)$. This equals $S_0 e^{rT}$ exactly when $\mu T - \lambda\sigma\sqrt T = rT$, that is $\lambda = (\mu - r)\sqrt T/\sigma$; then the mean of $Y'$ is $\log S_0 + (r - \sigma^2/2)T$.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/general-topology/selection-principles/cantor-set-not-has-weak-ssp.md"}], "id": "af_59d5920de7f3df8f786adf25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.MonotonicNotWeakSSPAMR134Problem0041Wanted.cantorSet_not_hasWeakSSP"}}]}
