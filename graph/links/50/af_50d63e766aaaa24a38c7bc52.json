@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/directed-acyclic-graphs/critical-path-scheduling-on-activity-networks/is-feasible-schedule.md"}], "id": "af_50d63e766aaaa24a38c7bc52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.ArcNetwork.IsFeasibleSchedule"}}]}

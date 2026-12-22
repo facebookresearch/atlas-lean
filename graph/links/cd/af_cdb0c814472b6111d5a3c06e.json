@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exterior-power/exterior-power-base-change-nat-iso.md"}], "id": "af_cdb0c814472b6111d5a3c06e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.exteriorPowerBaseChangeNatIso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/regulatory-and-signalling-circuits/three-variable-repressilator/pos-orthant.md"}], "id": "af_61de6bee5fd937e1d4451949", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.Repressilator.posOrthant"}}]}

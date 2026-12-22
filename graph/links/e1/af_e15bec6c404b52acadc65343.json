@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/copulas/has-deriv-within-at-archimedean-copula.md"}], "id": "af_e15bec6c404b52acadc65343", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.hasDerivWithinAt_archimedeanCopula"}}]}

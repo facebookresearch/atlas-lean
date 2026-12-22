@@ -50,13 +50,11 @@ example : rookCoverCount 3 3 3 = 6 := by decide
 /-! ### Theorems 1 and 2 and Corollary 3 -/
 
 example : (rookDominatingCount 2 3 3 : ℤ) = 20 := by
-  rw [rookDominatingCount_eq_choose_sub_sum_rookCoverCount 2 3 3
-    (by decide) (by decide)]
+  rw [rookDominatingCount_eq_choose_sub_sum_rookCoverCount 2 3 3]
   decide
 
 example : (rookCoverCount 2 3 4 : ℤ) = 12 := by
-  rw [rookCoverCount_eq_choose_sub_sum_rookCoverCount 2 3 4
-    (by decide) (by decide)]
+  rw [rookCoverCount_eq_choose_sub_sum_rookCoverCount 2 3 4]
   decide
 
 -- On the `3 × 3` board Corollary 3 needs `2 < k`.
@@ -88,7 +86,7 @@ example : rookDominationPolynomial 2 2 = 6 * X ^ 2 + 4 * X ^ 3 + X ^ 4 := by
 
 -- From Theorem 4.
 example : rookDominationPolynomial 2 2 = 6 * X ^ 2 + 4 * X ^ 3 + X ^ 4 := by
-  rw [rookDominationPolynomial_eq 2 2 (by decide) (by decide)]
+  rw [rookDominationPolynomial_eq 2 2]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero,
     Nat.choose_zero_right, Nat.choose_one_right, Nat.cast_one,
     Nat.cast_ofNat, map_one, map_ofNat]
@@ -98,7 +96,7 @@ example : rookDominationPolynomial 2 2 = 6 * X ^ 2 + 4 * X ^ 3 + X ^ 4 := by
 example : rookDominationPolynomial 2 3 =
     9 * X ^ 2 + 20 * X ^ 3 + 15 * X ^ 4 + 6 * X ^ 5 + X ^ 6 := by
   have h32 : Nat.choose 3 2 = 3 := by decide
-  rw [rookDominationPolynomial_eq_symmetric 2 3 (by decide) (by decide)]
+  rw [rookDominationPolynomial_eq_symmetric 2 3]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero,
     Nat.choose_zero_right, Nat.choose_one_right, Nat.choose_self, h32,
     Nat.cast_one, Nat.cast_ofNat, map_one, map_ofNat, map_mul]
@@ -108,7 +106,7 @@ example : rookDominationPolynomial 2 3 =
 -- graph.
 example : (rookDominationPolynomial 3 3).eval 1 = 421 := by
   have h32 : Nat.choose 3 2 = 3 := by decide
-  rw [rookDominationPolynomial_eq 3 3 (by decide) (by decide)]
+  rw [rookDominationPolynomial_eq 3 3]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, eval_zero,
     eval_sub, eval_add, eval_mul, eval_pow, eval_neg, eval_one, eval_X,
     eval_C, Nat.choose_zero_right, Nat.choose_one_right, h32]

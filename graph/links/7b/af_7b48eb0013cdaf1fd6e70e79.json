@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/klsconstant/conjecture-holds.md"}], "id": "af_7b48eb0013cdaf1fd6e70e79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.KLSConstantWanted.conjecture_holds"}}]}

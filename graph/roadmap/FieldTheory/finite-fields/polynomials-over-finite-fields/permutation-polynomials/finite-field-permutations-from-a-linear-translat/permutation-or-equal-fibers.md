@@ -11,16 +11,15 @@ This is a condition on values of the function, not a requirement that $f$ be lin
 - [The Galois field with pⁿ elements](../../../finite-field-existence.md)
 - [Subfield](../../../../../Algebra/rings-and-fields/subfield.md)
 - [Bijective function](../../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md)
+- [Linear translator of a finite-field function](linear-translator.md)
 
 ## Proof depends on
 
 - [An injective map from a finite set to itself is surjective](../../../../../SetTheory/finite-sets/injective-self-map-finite-set-surjective.md), to pass from injectivity to a permutation of the finite field.
 
 The collision argument uses the translator law with the scalar difference of two values of $f$; when $b=-1$, the same law makes $T$ constant on each translate of $\gamma K$.
-
-## Expansion
-
-Formalize the two fiber calculations in Kyureghyan, §2, Theorem 2(a)–(b) (pp. 4–5).
+- [Scalar constraint for a collision of a translator map](translator-collision-scalar.md), to constrain the difference of the two function values and place colliding inputs on the same translator line.
+- [Constancy on translator lines at parameter minus one](translator-line-constancy.md), to show that every point on the line through an input belongs to its fiber.
 
 ## Related results
 

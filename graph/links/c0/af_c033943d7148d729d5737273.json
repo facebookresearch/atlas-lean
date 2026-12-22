@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/four-canonical-outputs-from-a-nat-pair-list-and/pair-emb.md"}], "id": "af_c033943d7148d729d5737273", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.ListNatPairPair.pairEmb"}}]}

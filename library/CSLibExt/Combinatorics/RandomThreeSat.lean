@@ -108,9 +108,6 @@ noncomputable def satProb (n m : ℕ) : ℝ :=
   (Fintype.card { F : Formula n m // Satisfiable F } : ℝ) /
     (Fintype.card (Formula n m) : ℝ)
 
-theorem satProb_nonneg (n m : ℕ) : 0 ≤ satProb n m :=
-  div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-
 theorem satProb_le_one {n m : ℕ} :
     satProb n m ≤ 1 := by
   by_cases h : Fintype.card (Formula n m) = 0

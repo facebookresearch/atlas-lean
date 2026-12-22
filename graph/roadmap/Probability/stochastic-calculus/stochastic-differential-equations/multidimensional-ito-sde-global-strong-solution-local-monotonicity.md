@@ -27,7 +27,7 @@ almost surely. It is unique up to indistinguishability among continuous $(\mathc
 
 ## Depends on
 
-- [Multidimensional Brownian motion](../construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Multidimensional Brownian motion](../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 - [Itô integral process](../it-integral/ito-integral-2.md)
 
 ## Proof depends on

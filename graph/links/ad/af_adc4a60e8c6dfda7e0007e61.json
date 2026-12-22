@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/block-cipher-constructions/walsh-matrix.md"}], "id": "af_adc4a60e8c6dfda7e0007e61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.SymmetricKey.MaskCorrelation.walshMatrix"}}]}

@@ -4,11 +4,11 @@ For a homogeneous hyperbolic polynomial $A$ and a selected cone $C$, use the loc
 
 ## Depends on
 
-- [Hyperbolicity of a localized homogeneous polynomial](localization-of-hyperbolicity.md)
+- [Hyperbolicity of a localized homogeneous polynomial](directional-hyperbolicity/localization-of-hyperbolicity.md)
 
 ## Proof depends on
 
-- [Tube criterion for directional hyperbolicity](tube-criterion-for-hyperbolicity.md)
+- [Tube criterion for directional hyperbolicity](directional-hyperbolicity/tube-criterion-for-hyperbolicity.md)
 - [Strong and weak local hyperbolicity](strong-and-weak-local-hyperbolicity.md)
 - [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md)
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/conjecture.md"}], "id": "af_38ab4e09d8e5c42aee2e21be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SquareSummableComplexInequalityWanted.conjecture"}}]}

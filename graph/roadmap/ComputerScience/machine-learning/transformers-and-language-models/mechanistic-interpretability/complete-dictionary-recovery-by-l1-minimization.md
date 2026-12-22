@@ -14,11 +14,9 @@ as $r$ ranges over sums of two columns of $Y$ (the ER-SpUD(DC) algorithm) recove
 
 ## Expansion
 
-A complete expansion decomposes Spielman–Wang–Wright (2012) into elementary lemmas:
-
-1. **Bernoulli–Gaussian concentration for $\|v^\top X\|_1$.** Prove uniform lower bounds on the empirical $\ell_1$ norm of non-1-sparse combinations $v^\top X$ over the sphere.
-2. **Subgradient optimality certificate.** Show that rows of $D^{-1}$ are strict unique minimizers of $\|w^\top Y\|_1$ under a linear constraint $\langle r, w \rangle = 1$ when $r$ is a sum of two columns of $Y$.
-3. **Complete basis extraction.** Prove that iterating over $N = \Omega(d^2 \log^2 d)$ constraints recovers all $d$ dictionary atoms with high probability.
+1. **Uniform Bernoulli–Gaussian concentration.** Prove lower bounds on the empirical norm $\|v^\top X\|_1$ that hold simultaneously for Euclidean unit vectors $v\in\mathbb R^d$ with at least two nonzero coordinates. The deterministic projection inequality does not give these probability bounds.
+2. **Strict optimality for two-column constraints.** In coefficient coordinates, identify favorable sums of two distinct sample columns and prove that each such constraint has the appropriate normalized coordinate vector as its unique minimizer, by a subgradient certificate or an equivalent strict objective comparison. This requires both ruling out coordinates outside the support of the constraint and proving strict optimality within that support. Transforming back gives the corresponding scaled row of $D^{-1}$.
+3. **Complete basis extraction.** At the stated sample size, prove that the sums from disjoint sample pairs yield, with high probability, a candidate proportional to each of the $d$ true coefficient rows. Then justify that the greedy rule selects a full-rank set of those rows, rather than other candidates, so the dictionary can be recovered up to scaling and permutation.
 
 ## Depends on
 
@@ -27,8 +25,12 @@ A complete expansion decomposes Spielman–Wang–Wright (2012) into elementary 
 
 ## Proof depends on
 
+
 - [Identifiability of overcomplete sparse dictionaries up to signed permutation](sparse-dictionary-uniqueness-up-to-signed-permutation.md)
 - [Exact sparse feature recovery by l1 minimization under mutual coherence](coherence-exact-l1-sparse-recovery.md)
+- [Change of variables to coefficient coordinates in ER-SpUD](er-spud-coefficient-change-of-variables.md)
+- [Deterministic support-projection bound for the ER-SpUD objective](er-spud-support-projection-bound.md)
+- [Greedy selection of independent ER-SpUD candidates](er-spud-greedy-row-selection.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/continued-fractions-expansions/part-01/l-roth-series/luroth-digit-pi-apply.md"}], "id": "af_efba65d89a95a08bf6789fd4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lurothDigitPi_apply"}}]}

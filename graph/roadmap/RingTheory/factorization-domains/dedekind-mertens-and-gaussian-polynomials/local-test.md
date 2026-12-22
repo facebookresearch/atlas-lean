@@ -11,10 +11,10 @@ with $a$ and $b$ exchanged.
 
 ## Depends on
 
-- [Sum, intersection and product of two ideals](../../commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
+- [Sum, intersection and product of two ideals](../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
 - [Gaussian polynomials and Gaussian rings](gaussian.md)
 - [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Sources
 

@@ -16,7 +16,7 @@ The proof has two independent parts: [MODULARITY MAXIMIZATION belongs to NP](mod
 - [MODULARITY MAXIMIZATION belongs to NP](modularity-maximization-mem-np.md)
 - [SAT reduces to MODULARITY MAXIMIZATION](sat-dec-poly-many-one-red-modularity-max.md)
 - [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

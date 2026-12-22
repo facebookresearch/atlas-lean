@@ -261,11 +261,6 @@ noncomputable def historyLaw {σ : T → M → ℝ} (hσ : IsSenderStrategy σ) 
     rw [← ENNReal.ofReal_sum_of_nonneg (fun h _ => G.reach_nonneg hσ h), G.sum_reach hσ,
       ENNReal.ofReal_one])
 
-omit [DecidableEq M] in
-theorem historyLaw_apply {σ : T → M → ℝ} (hσ : IsSenderStrategy σ) (h : T × M) :
-    G.historyLaw hσ h = ENNReal.ofReal (G.reach σ h) :=
-  PMF.ofFintype_apply _ _
-
 /-- An information set of positive weight meets the support of the history law, so the law can be
 conditioned on it with `PMF.filter`. -/
 theorem exists_mem_support_historyLaw {σ : T → M → ℝ} (hσ : IsSenderStrategy σ) {m : M}
@@ -275,7 +270,7 @@ theorem exists_mem_support_historyLaw {σ : T → M → ℝ} (hσ : IsSenderStra
     simpa [cellReach] using hpos
   obtain ⟨h, hh, hr⟩ := Finset.exists_lt_of_sum_lt hlt
   exact ⟨h, hh, (PMF.mem_support_iff _ _).2 (by
-    rw [historyLaw_apply]; exact (ENNReal.ofReal_pos.2 hr).ne')⟩
+    rw [historyLaw, PMF.ofFintype_apply]; exact (ENNReal.ofReal_pos.2 hr).ne')⟩
 
 /-- At an information set of zero weight no history of the set has positive probability, so
 `PMF.filter` cannot condition on it. -/
@@ -283,27 +278,32 @@ theorem not_exists_mem_support_historyLaw {σ : T → M → ℝ} (hσ : IsSender
     (h0 : G.cellReach σ m = 0) :
     ¬ ∃ h ∈ (↑(infoSet (T := T) m) : Set (T × M)), h ∈ (G.historyLaw hσ).support := by
   rintro ⟨h, hh, hs⟩
-  rw [PMF.mem_support_iff, historyLaw_apply, ne_eq, ENNReal.ofReal_eq_zero, not_le] at hs
+  rw [PMF.mem_support_iff, historyLaw, PMF.ofFintype_apply, ne_eq, ENNReal.ofReal_eq_zero,
+    not_le] at hs
   have hz := (Finset.sum_eq_zero_iff_of_nonneg fun h _ => G.reach_nonneg hσ h).1 h0 h hh
   linarith
 
 /-- **Conditioning the history law on an information set**: with valid sender rows and a message
-`m` of positive probability, `PMF.filter` of the history law on the information set of `m` gives
-the normalized Bayes update at each history `(t, m)` of the set. -/
+`m` whose information set meets the support of the history law, as `PMF.filter` requires,
+`PMF.filter` of the history law on the information set of `m` gives the normalized Bayes update at
+each history `(t, m)` of the set. That condition says exactly that `m` has positive probability
+(`exists_mem_support_historyLaw`, `not_exists_mem_support_historyLaw`). -/
 theorem historyLaw_filter_apply {σ : T → M → ℝ} (hσ : IsSenderStrategy σ) {m : M}
-    (hpos : 0 < G.cellReach σ m)
     (hne : ∃ h ∈ (↑(infoSet (T := T) m) : Set (T × M)), h ∈ (G.historyLaw hσ).support) (t : T) :
     (G.historyLaw hσ).filter ↑(infoSet (T := T) m) hne (t, m) =
       ENNReal.ofReal (finitePosterior G.prior (fun t => σ t m) t) := by
   classical
+  -- A zero-weight information set misses the support, so `hne` forces positive weight.
+  have hpos : 0 < G.cellReach σ m := lt_of_le_of_ne (G.cellReach_nonneg hσ m)
+    fun h0 => G.not_exists_mem_support_historyLaw hσ h0.symm hne
   have hmem : (t, m) ∈ (↑(infoSet (T := T) m) : Set (T × M)) := mem_infoSet.2 rfl
   have hsum : ∑' a, (↑(infoSet (T := T) m) : Set (T × M)).indicator (G.historyLaw hσ) a =
       ENNReal.ofReal (G.cellReach σ m) := by
     rw [tsum_fintype, cellReach, ENNReal.ofReal_sum_of_nonneg fun h _ => G.reach_nonneg hσ h]
-    simp only [Set.indicator_apply, Finset.mem_coe, historyLaw_apply]
+    simp only [Set.indicator_apply, Finset.mem_coe, historyLaw, PMF.ofFintype_apply]
     rw [Finset.sum_ite_mem, Finset.univ_inter]
-  rw [PMF.filter_apply, hsum, Set.indicator_of_mem hmem, historyLaw_apply, ← div_eq_mul_inv,
-    ← ENNReal.ofReal_div_of_pos hpos, cellReach_eq_finiteEvidence]
+  rw [PMF.filter_apply, hsum, Set.indicator_of_mem hmem, historyLaw, PMF.ofFintype_apply,
+    ← div_eq_mul_inv, ← ENNReal.ofReal_div_of_pos hpos, cellReach_eq_finiteEvidence]
   rfl
 
 /-- The expected payoff of type `t` from behavior strategy `σ` against receiver strategy `ρ`. -/

@@ -10,7 +10,7 @@ Let $U\subseteq\mathbb C^n$ be a domain on which the multiplicative Cousin probl
 
 ## Proof depends on
 
-- [Holomorphic coefficient sheaf condition](../../../../../AlgebraicGeometry/hodge-theory/harmonic-holomorphic-modules/holomorphic-coefficient-sheaf-condition.md): once the overlap ratios are holomorphic units, take a splitting $g_i/g_j=a_i/a_j$. The local holomorphic functions $g_i/a_i$ agree on overlaps, so they glue to $F$. Their zero sets are unchanged, and at a zero one has $dF=dg_i/a_i\ne0$.
+- [Holomorphic coefficient sheaf condition](../../../../../AlgebraicGeometry/hodge-theory/harmonic-bundles-and-nonabelian-hodge-theory/harmonic-holomorphic-modules/holomorphic-coefficient-sheaf-condition.md): once the overlap ratios are holomorphic units, take a splitting $g_i/g_j=a_i/a_j$. The local holomorphic functions $g_i/a_i$ agree on overlaps, so they glue to $F$. Their zero sets are unchanged, and at a zero one has $dF=dg_i/a_i\ne0$.
 
 ## Expansion
 

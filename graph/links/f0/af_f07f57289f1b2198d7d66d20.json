@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/unary-negation-fragment/free-vars.md"}], "id": "af_f07f57289f1b2198d7d66d20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UnaryNegation.Formula.freeVars"}}]}

@@ -69,41 +69,44 @@ open Cslib.Bioinformatics.RNA.Nussinov Cslib.Bioinformatics.RNA.PartitionFunctio
 
 /-! ### Stacks, free positions and saturation -/
 
-/-- `P` is a 2-regular simple stack on `n` positions, as explicit conditions. -/
-private def IsStack (n : ℕ) (P : Finset (ℕ × ℕ)) : Prop :=
-  (∀ p ∈ P, p.1 + 1 < p.2 ∧ p.2 < n) ∧
+/-- `P` is a noncrossing matching on positions `0` through `n - 1` with at least `d`
+positions strictly inside each pair. -/
+def IsStack (d n : ℕ) (P : Finset (ℕ × ℕ)) : Prop :=
+  (∀ p ∈ P, p.1 + d < p.2 ∧ p.2 < n) ∧
   (∀ p ∈ P, ∀ q ∈ P, p ≠ q → p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) ∧
   ∀ p ∈ P, ∀ q ∈ P, ¬(p.1 < q.1 ∧ q.1 < p.2 ∧ p.2 < q.2)
 
-private theorem isStack_iff_isStructure (n : ℕ) (P : Finset (ℕ × ℕ)) :
-    IsStack n P ↔ IsStructure (fun _ _ : Unit => True) (2 - 1) (List.replicate n ()) P :=
-  Iff.symm (isStructure_unit_iff (2 - 1) n P)
+/-- The explicit stack conditions are precisely the uniform secondary structure conditions. -/
+theorem isStack_iff_isStructure {d : ℕ} (n : ℕ) (P : Finset (ℕ × ℕ)) :
+    IsStack d n P ↔ IsStructure (fun _ _ : Unit => True) d (List.replicate n ()) P :=
+  Iff.symm (isStructure_unit_iff d n P)
 
 /-- Position `v` is an endpoint of no pair of `P`. -/
-private def Free (P : Finset (ℕ × ℕ)) (v : ℕ) : Prop := ∀ p ∈ P, p.1 ≠ v ∧ p.2 ≠ v
+def Free (P : Finset (ℕ × ℕ)) (v : ℕ) : Prop := ∀ p ∈ P, p.1 ≠ v ∧ p.2 ≠ v
 
 /-- The pair `p` crosses the arc from `x` to `y`. -/
-private def Cross (x y : ℕ) (p : ℕ × ℕ) : Prop :=
+def Cross (x y : ℕ) (p : ℕ × ℕ) : Prop :=
   (x < p.1 ∧ p.1 < y ∧ y < p.2) ∨ (p.1 < x ∧ x < p.2 ∧ p.2 < y)
 
-/-- No arc can be added to `P`: any two free positions at distance at least `2` are separated by
-a crossing pair. -/
-private def NoAdd (n : ℕ) (P : Finset (ℕ × ℕ)) : Prop :=
-  ∀ x y, x + 1 < y → y < n → Free P x → Free P y → ∃ p ∈ P, Cross x y p
+/-- The saturation criterion: a pair of free positions in the diagram at distance greater
+than `d` must be crossed by some existing pair. -/
+def NoAdd (d n : ℕ) (P : Finset (ℕ × ℕ)) : Prop :=
+  ∀ x y, x + d < y → y < n → Free P x → Free P y → ∃ p ∈ P, Cross x y p
 
 /-- `v` is a free position that no pair of `P` encloses. -/
-private def Ext (P : Finset (ℕ × ℕ)) (v : ℕ) : Prop :=
+def Ext (P : Finset (ℕ × ℕ)) (v : ℕ) : Prop :=
   Free P v ∧ ∀ p ∈ P, ¬(p.1 < v ∧ v < p.2)
 
 /-- No free position of `P` lies outside every pair. -/
-private def NoExt (n : ℕ) (P : Finset (ℕ × ℕ)) : Prop := ∀ v < n, ¬Ext P v
+def NoExt (n : ℕ) (P : Finset (ℕ × ℕ)) : Prop := ∀ v < n, ¬Ext P v
 
-/-- The only free position of `P` outside every pair can be `0`. -/
-private def ExtZ (n : ℕ) (P : Finset (ℕ × ℕ)) : Prop := ∀ v < n, 1 ≤ v → ¬Ext P v
+/-- Every free position outside all pairs belongs to the first `r` positions. -/
+def ExtZ (r n : ℕ) (P : Finset (ℕ × ℕ)) : Prop := ∀ v < n, r ≤ v → ¬Ext P v
 
-private theorem noAdd_iff (n : ℕ) (P : Finset (ℕ × ℕ)) (hP : IsStack n P) :
-    NoAdd n P ↔ ∀ a ∈ Finset.range n ×ˢ Finset.range n, a ∉ P →
-      ¬IsStructure (fun _ _ : Unit => True) (2 - 1) (List.replicate n ()) (insert a P) := by
+/-- On a stack, the crossing criterion is equivalent to maximality under inserting one pair. -/
+theorem noAdd_iff {d : ℕ} (n : ℕ) (P : Finset (ℕ × ℕ)) (hP : IsStack d n P) :
+    NoAdd d n P ↔ ∀ a ∈ Finset.range n ×ˢ Finset.range n, a ∉ P →
+      ¬IsStructure (fun _ _ : Unit => True) d (List.replicate n ()) (insert a P) := by
   constructor
   · intro h a _ haP hins
     rw [← isStack_iff_isStructure] at hins
@@ -155,7 +158,7 @@ private theorem noAdd_iff (n : ℕ) (P : Finset (ℕ × ℕ)) (hP : IsStack n P)
 /-! ### Shifting pairs -/
 
 /-- Shift a pair up by `c`. -/
-private def up (c : ℕ) (p : ℕ × ℕ) : ℕ × ℕ := (p.1 + c, p.2 + c)
+def up (c : ℕ) (p : ℕ × ℕ) : ℕ × ℕ := (p.1 + c, p.2 + c)
 
 /-- Shift a pair down by `c`. -/
 private def down (c : ℕ) (p : ℕ × ℕ) : ℕ × ℕ := (p.1 - c, p.2 - c)
@@ -193,8 +196,8 @@ private theorem card_image_down (c : ℕ) (P : Finset (ℕ × ℕ)) (h : ∀ p �
   conv_rhs => rw [← image_up_down c P h]
   rw [card_image_up]
 
-private theorem isStack_up (c s : ℕ) {Q : Finset (ℕ × ℕ)} (hQ : IsStack s Q) :
-    IsStack (s + c) (Q.image (up c)) := by
+private theorem isStack_up {d : ℕ} (c s : ℕ) {Q : Finset (ℕ × ℕ)} (hQ : IsStack d s Q) :
+    IsStack d (s + c) (Q.image (up c)) := by
   obtain ⟨hb, hd, hn⟩ := hQ
   refine ⟨?_, ?_, ?_⟩
   · intro r hr
@@ -215,8 +218,8 @@ private theorem isStack_up (c s : ℕ) {Q : Finset (ℕ × ℕ)} (hQ : IsStack s
     simp only [up]
     omega
 
-private theorem isStack_down (c s : ℕ) {N : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsStack N P)
-    (hb : ∀ p ∈ P, c ≤ p.1 ∧ p.2 < c + s) : IsStack s (P.image (down c)) := by
+private theorem isStack_down {d : ℕ} (c s : ℕ) {N : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsStack d N P)
+    (hb : ∀ p ∈ P, c ≤ p.1 ∧ p.2 < c + s) : IsStack d s (P.image (down c)) := by
   obtain ⟨hl, hd, hn⟩ := hP
   refine ⟨?_, ?_, ?_⟩
   · intro r hr
@@ -249,7 +252,7 @@ private theorem isStack_down (c s : ℕ) {N : ℕ} {P : Finset (ℕ × ℕ)} (hP
 /-! ### Gluing an outer pair `(0, j)` with an inside and an outside stack -/
 
 /-- The pair `(0, j)` with the stack `A` shifted inside it and the stack `B` shifted after it. -/
-private def glue (j : ℕ) (A B : Finset (ℕ × ℕ)) : Finset (ℕ × ℕ) :=
+def glue (j : ℕ) (A B : Finset (ℕ × ℕ)) : Finset (ℕ × ℕ) :=
   insert (0, j) (A.image (up 1) ∪ B.image (up (j + 1)))
 
 private theorem mem_glue {j : ℕ} {A B : Finset (ℕ × ℕ)} {p : ℕ × ℕ} :
@@ -259,9 +262,9 @@ private theorem mem_glue {j : ℕ} {A B : Finset (ℕ × ℕ)} {p : ℕ × ℕ} 
 private theorem zero_mem_glue {j : ℕ} {A B : Finset (ℕ × ℕ)} : (0, j) ∈ glue j A B :=
   Finset.mem_insert_self _ _
 
-private theorem isStack_glue {j t N : ℕ} {A B : Finset (ℕ × ℕ)} (hj : 2 ≤ j)
-    (hN : N = j + 1 + t) (hA : IsStack (j - 1) A) (hB : IsStack t B) :
-    IsStack N (glue j A B) := by
+private theorem isStack_glue {d : ℕ} {j t N : ℕ} {A B : Finset (ℕ × ℕ)} (hj : d + 1 ≤ j)
+    (hN : N = j + 1 + t) (hA : IsStack d (j - 1) A) (hB : IsStack d t B) :
+    IsStack d N (glue j A B) := by
   subst hN
   refine ⟨?_, ?_, ?_⟩
   · intro r hr
@@ -327,7 +330,7 @@ private theorem isStack_glue {j t N : ℕ} {A B : Finset (ℕ × ℕ)} (hj : 2 �
       simp only [up]
       omega
 
-private theorem card_glue {j : ℕ} {A B : Finset (ℕ × ℕ)} (hA : IsStack (j - 1) A) :
+private theorem card_glue {d : ℕ} {j : ℕ} {A B : Finset (ℕ × ℕ)} (hA : IsStack d (j - 1) A) :
     (glue j A B).card = A.card + B.card + 1 := by
   have hdisj : Disjoint (A.image (up 1)) (B.image (up (j + 1))) := by
     rw [Finset.disjoint_left]
@@ -375,7 +378,7 @@ private theorem free_glue_left {j : ℕ} {A B : Finset (ℕ × ℕ)} {v : ℕ} (
     · simp only [up]
       omega
 
-private theorem free_glue_right {j : ℕ} {A B : Finset (ℕ × ℕ)} (hA : IsStack (j - 1) A)
+private theorem free_glue_right {d : ℕ} {j : ℕ} {A B : Finset (ℕ × ℕ)} (hA : IsStack d (j - 1) A)
     (v : ℕ) : Free (glue j A B) (v + j + 1) ↔ Free B v := by
   constructor
   · intro h q hq
@@ -395,9 +398,9 @@ private theorem free_glue_right {j : ℕ} {A B : Finset (ℕ × ℕ)} (hA : IsSt
 
 /-- Saturation splits over a glued stack: no arc can be added to it exactly when none can be
 added inside or outside the outer pair. -/
-private theorem noAdd_glue {j t N : ℕ} {A B : Finset (ℕ × ℕ)}
-    (hN : N = j + 1 + t) (hA : IsStack (j - 1) A) :
-    NoAdd N (glue j A B) ↔ NoAdd (j - 1) A ∧ NoAdd t B := by
+theorem noAdd_glue {d : ℕ} {j t N : ℕ} {A B : Finset (ℕ × ℕ)}
+    (hN : N = j + 1 + t) (hA : IsStack d (j - 1) A) :
+    NoAdd d N (glue j A B) ↔ NoAdd d (j - 1) A ∧ NoAdd d t B := by
   subst hN
   constructor
   · intro h
@@ -473,7 +476,7 @@ private theorem ext_glue_ge {j : ℕ} {A B : Finset (ℕ × ℕ)} {v : ℕ} (h :
       exact not_free_glue_j v A B hf
     · exact he (0, j) zero_mem_glue ⟨hv, by omega⟩
 
-private theorem ext_glue_right {j : ℕ} {A B : Finset (ℕ × ℕ)} (hA : IsStack (j - 1) A)
+private theorem ext_glue_right {d : ℕ} {j : ℕ} {A B : Finset (ℕ × ℕ)} (hA : IsStack d (j - 1) A)
     (v : ℕ) : Ext (glue j A B) (v + j + 1) ↔ Ext B v := by
   unfold Ext
   rw [free_glue_right hA v]
@@ -493,8 +496,8 @@ private theorem ext_glue_right {j : ℕ} {A B : Finset (ℕ × ℕ)} (hA : IsSta
     · simp only [up] at hlt
       exact he q hq ⟨by omega, by omega⟩
 
-private theorem noExt_glue {j t N : ℕ} {A B : Finset (ℕ × ℕ)} (hN : N = j + 1 + t)
-    (hA : IsStack (j - 1) A) : NoExt N (glue j A B) ↔ NoExt t B := by
+private theorem noExt_glue {d : ℕ} {j t N : ℕ} {A B : Finset (ℕ × ℕ)} (hN : N = j + 1 + t)
+    (hA : IsStack d (j - 1) A) : NoExt N (glue j A B) ↔ NoExt t B := by
   constructor
   · intro h v hv hext
     exact h (v + j + 1) (by omega) ((ext_glue_right hA v).2 hext)
@@ -503,8 +506,10 @@ private theorem noExt_glue {j t N : ℕ} {A B : Finset (ℕ × ℕ)} (hN : N = j
     obtain ⟨w, rfl⟩ : ∃ w, v = w + j + 1 := ⟨v - j - 1, by omega⟩
     exact h w (by omega) ((ext_glue_right hA w).1 hext)
 
-private theorem extZ_glue {j t N : ℕ} {A B : Finset (ℕ × ℕ)} (hN : N = j + 1 + t)
-    (hA : IsStack (j - 1) A) : ExtZ N (glue j A B) ↔ NoExt t B := by
+/-- If the first pair covers the first `r` positions, exterior free positions must all lie
+in the suffix, so bounding them to these `r` positions excludes them entirely. -/
+theorem extZ_glue {d : ℕ} {r j t N : ℕ} (hr : r ≤ j + 1) {A B : Finset (ℕ × ℕ)} (hN : N = j + 1 + t)
+    (hA : IsStack d (j - 1) A) : ExtZ r N (glue j A B) ↔ NoExt t B := by
   constructor
   · intro h v hv hext
     exact h (v + j + 1) (by omega) (by omega) ((ext_glue_right hA v).2 hext)
@@ -534,7 +539,8 @@ private theorem free_up_succ (Q : Finset (ℕ × ℕ)) (v : ℕ) :
     simp only [up]
     omega
 
-private theorem ext_up_zero (Q : Finset (ℕ × ℕ)) : Ext (Q.image (up 1)) 0 :=
+/-- Prepending a free position makes it exterior. -/
+theorem ext_up_zero (Q : Finset (ℕ × ℕ)) : Ext (Q.image (up 1)) 0 :=
   ⟨free_up_zero Q, fun _ _ h => by omega⟩
 
 private theorem ext_up_succ (Q : Finset (ℕ × ℕ)) (v : ℕ) :
@@ -553,9 +559,9 @@ private theorem ext_up_succ (Q : Finset (ℕ × ℕ)) (v : ℕ) :
     exact he q hq ⟨by omega, by omega⟩
 
 /-- A stack with position `0` free is saturated exactly when the rest is saturated and has no
-free position outside every pair except possibly its first. -/
-private theorem noAdd_up {n : ℕ} (Q : Finset (ℕ × ℕ)) :
-    NoAdd (n + 1) (Q.image (up 1)) ↔ NoAdd n Q ∧ ExtZ n Q := by
+free position outside every pair beyond its first `d` positions. -/
+theorem noAdd_up {d : ℕ} {n : ℕ} (Q : Finset (ℕ × ℕ)) :
+    NoAdd d (n + 1) (Q.image (up 1)) ↔ NoAdd d n Q ∧ ExtZ d n Q := by
   constructor
   · intro h
     refine ⟨fun x y hxy hy hfx hfy => ?_, fun v hv hv1 hext => ?_⟩
@@ -594,14 +600,15 @@ private theorem noAdd_up {n : ℕ} (Q : Finset (ℕ × ℕ)) :
       simp only [up]
       omega
 
-private theorem extZ_up {n : ℕ} (Q : Finset (ℕ × ℕ)) :
-    ExtZ (n + 1) (Q.image (up 1)) ↔ NoExt n Q := by
+/-- Prepending a free position increases the bound on exterior free positions by one. -/
+theorem extZ_up {r n : ℕ} (Q : Finset (ℕ × ℕ)) :
+    ExtZ (r + 1) (n + 1) (Q.image (up 1)) ↔ ExtZ r n Q := by
   constructor
-  · intro h v hv hext
+  · intro h v hv hr hext
     exact h (v + 1) (by omega) (by omega) ((ext_up_succ Q v).2 hext)
-  · intro h v hv hv1 hext
+  · intro h v hv hr hext
     obtain ⟨w, rfl⟩ : ∃ w, v = w + 1 := ⟨v - 1, by omega⟩
-    exact h w (by omega) ((ext_up_succ Q w).1 hext)
+    exact h w (by omega) (by omega) ((ext_up_succ Q w).1 hext)
 
 private theorem not_noExt_up {n : ℕ} (Q : Finset (ℕ × ℕ)) : ¬NoExt (n + 1) (Q.image (up 1)) :=
   fun h => h 0 (by omega) (ext_up_zero Q)
@@ -616,7 +623,7 @@ private def ins (j : ℕ) (P : Finset (ℕ × ℕ)) : Finset (ℕ × ℕ) :=
 private def outs (j : ℕ) (P : Finset (ℕ × ℕ)) : Finset (ℕ × ℕ) :=
   (P.filter fun p => j < p.1).image (down (j + 1))
 
-private theorem split_mem {n j : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsStack n P) (hj : (0, j) ∈ P)
+private theorem split_mem {d n j : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsStack d n P) (hj : (0, j) ∈ P)
     {p : ℕ × ℕ} (hp : p ∈ P) (hne : p ≠ (0, j)) : 1 ≤ p.1 ∧ (p.2 < j ∨ j < p.1) := by
   have hbj := hP.1 (0, j) hj
   have hd := hP.2.1 p hp (0, j) hj hne
@@ -625,9 +632,9 @@ private theorem split_mem {n j : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsStack n 
   dsimp only at hbj hd hnc
   omega
 
-private theorem isStack_ins {n j : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsStack n P)
-    (hj : (0, j) ∈ P) : IsStack (j - 1) (ins j P) := by
-  have hF : IsStack n (P.filter fun p => p.2 < j) :=
+private theorem isStack_ins {d : ℕ} {n j : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsStack d n P)
+    (hj : (0, j) ∈ P) : IsStack d (j - 1) (ins j P) := by
+  have hF : IsStack d n (P.filter fun p => p.2 < j) :=
     ⟨fun p hp => hP.1 p (Finset.filter_subset _ _ hp),
       fun p hp q hq => hP.2.1 p (Finset.filter_subset _ _ hp) q (Finset.filter_subset _ _ hq),
       fun p hp q hq => hP.2.2 p (Finset.filter_subset _ _ hp) q (Finset.filter_subset _ _ hq)⟩
@@ -640,9 +647,9 @@ private theorem isStack_ins {n j : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsStack 
   have := split_mem hP hj hp.1 hne
   omega
 
-private theorem isStack_outs {n j : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsStack n P)
-    (hj : (0, j) ∈ P) : IsStack (n - j - 1) (outs j P) := by
-  have hF : IsStack n (P.filter fun p => j < p.1) :=
+private theorem isStack_outs {d : ℕ} {n j : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsStack d n P)
+    (hj : (0, j) ∈ P) : IsStack d (n - j - 1) (outs j P) := by
+  have hF : IsStack d n (P.filter fun p => j < p.1) :=
     ⟨fun p hp => hP.1 p (Finset.filter_subset _ _ hp),
       fun p hp q hq => hP.2.1 p (Finset.filter_subset _ _ hp) q (Finset.filter_subset _ _ hq),
       fun p hp q hq => hP.2.2 p (Finset.filter_subset _ _ hp) q (Finset.filter_subset _ _ hq)⟩
@@ -654,7 +661,7 @@ private theorem isStack_outs {n j : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsStack
   dsimp only at hbj
   omega
 
-private theorem glue_ins_outs {n j : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsStack n P)
+private theorem glue_ins_outs {d : ℕ} {n j : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsStack d n P)
     (hj : (0, j) ∈ P) : glue j (ins j P) (outs j P) = P := by
   have h1 : (ins j P).image (up 1) = P.filter fun p => p.2 < j := by
     apply image_up_down
@@ -687,7 +694,7 @@ private theorem glue_ins_outs {n j : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsStac
       · exact Or.inr (Or.inl ⟨hp, h⟩)
       · exact Or.inr (Or.inr ⟨hp, h⟩)
 
-private theorem ins_glue {j : ℕ} {A B : Finset (ℕ × ℕ)} (hA : IsStack (j - 1) A) :
+private theorem ins_glue {d : ℕ} {j : ℕ} {A B : Finset (ℕ × ℕ)} (hA : IsStack d (j - 1) A) :
     ins j (glue j A B) = A := by
   have h : (glue j A B).filter (fun p => p.2 < j) = A.image (up 1) := by
     ext p
@@ -704,7 +711,7 @@ private theorem ins_glue {j : ℕ} {A B : Finset (ℕ × ℕ)} (hA : IsStack (j 
       exact ⟨Or.inr (Or.inl ⟨q, hq, rfl⟩), by simp only [up]; omega⟩
   rw [ins, h, image_down_up]
 
-private theorem outs_glue {j : ℕ} {A B : Finset (ℕ × ℕ)} (hA : IsStack (j - 1) A) :
+private theorem outs_glue {d : ℕ} {j : ℕ} {A B : Finset (ℕ × ℕ)} (hA : IsStack d (j - 1) A) :
     outs j (glue j A B) = B := by
   have h : (glue j A B).filter (fun p => j < p.1) = B.image (up (j + 1)) := by
     ext p
@@ -723,18 +730,19 @@ private theorem outs_glue {j : ℕ} {A B : Finset (ℕ × ℕ)} (hA : IsStack (j
 
 /-! ### Counting stacks by the status of position `0` -/
 
-/-- The pairs `(i, j)` with `i + 1 < j < n`. -/
-private def cands (n : ℕ) : Finset (ℕ × ℕ) :=
-  (Finset.range n ×ˢ Finset.range n).filter fun p => p.1 + 1 < p.2
+/-- The pairs `(i, j)` with `i + d < j < n`. -/
+def cands (d n : ℕ) : Finset (ℕ × ℕ) :=
+  (Finset.range n ×ˢ Finset.range n).filter fun p => p.1 + d < p.2
 
 open Classical in
-/-- The stacks on `n` positions with `c` pairs that satisfy `Φ`. -/
-private noncomputable def stackSet (Φ : ℕ → Finset (ℕ × ℕ) → Prop) (n c : ℕ) :
+/-- Simple stacks on `n` positions with `c` pairs, minimum hairpin `d`, satisfying `Φ`. -/
+noncomputable def stackSet (d : ℕ) (Φ : ℕ → Finset (ℕ × ℕ) → Prop) (n c : ℕ) :
     Finset (Finset (ℕ × ℕ)) :=
-  (cands n).powerset.filter fun P => IsStack n P ∧ Φ n P ∧ P.card = c
+  (cands d n).powerset.filter fun P => IsStack d n P ∧ Φ n P ∧ P.card = c
 
-private theorem mem_stacks {Φ : ℕ → Finset (ℕ × ℕ) → Prop} {n c : ℕ} {P : Finset (ℕ × ℕ)} :
-    P ∈ stackSet Φ n c ↔ IsStack n P ∧ Φ n P ∧ P.card = c := by
+/-- Membership means being a stack of the prescribed size satisfying the given predicate. -/
+theorem mem_stacks {d : ℕ} {Φ : ℕ → Finset (ℕ × ℕ) → Prop} {n c : ℕ} {P : Finset (ℕ × ℕ)} :
+    P ∈ stackSet d Φ n c ↔ IsStack d n P ∧ Φ n P ∧ P.card = c := by
   unfold stackSet
   simp only [Finset.mem_filter, Finset.mem_powerset]
   refine ⟨fun h => h.2, fun h => ⟨fun p hp => ?_, h⟩⟩
@@ -744,17 +752,18 @@ private theorem mem_stacks {Φ : ℕ → Finset (ℕ × ℕ) → Prop} {n c : �
 
 /-- A nonempty stack on `n` positions with `c` pairs has $2c + 1 \le n$. -/
 private theorem stacks_eq_empty (Φ : ℕ → Finset (ℕ × ℕ) → Prop) {n c : ℕ} (hc : 1 ≤ c)
-    (hn : n < 2 * c + 1) : stackSet Φ n c = ∅ := by
+    (hn : n < 2 * c + 1) : stackSet 1 Φ n c = ∅ := by
   rw [Finset.eq_empty_iff_forall_notMem]
   intro P hP
   rw [mem_stacks] at hP
   obtain ⟨hS, -, hcard⟩ := hP
   have hne : P.Nonempty := Finset.card_pos.mp (by omega)
-  have h := card_le_of_isStructure ((isStack_iff_isStructure n P).mp hS) hne
+  have h := card_le_of_isStructure (m := 2) ((isStack_iff_isStructure n P).mp hS) hne
   omega
 
-private theorem card_stacks_zero_zero (Φ : ℕ → Finset (ℕ × ℕ) → Prop) (h : Φ 0 ∅) :
-    (stackSet Φ 0 0).card = 1 := by
+/-- The empty stack is the only stack on no positions with no pairs, if allowed by `Φ`. -/
+theorem card_stacks_zero_zero (d : ℕ) (Φ : ℕ → Finset (ℕ × ℕ) → Prop) (h : Φ 0 ∅) :
+    (stackSet d Φ 0 0).card = 1 := by
   rw [Finset.card_eq_one]
   refine ⟨∅, ?_⟩
   ext P
@@ -767,17 +776,18 @@ private theorem card_stacks_zero_zero (Φ : ℕ → Finset (ℕ × ℕ) → Prop
 
 private theorem card_mul_eq_zero {Φ₁ Φ₂ : ℕ → Finset (ℕ × ℕ) → Prop} {a c₁ b c₂ : ℕ}
     (h : ¬((c₁ = 0 ∨ 2 * c₁ + 1 ≤ a) ∧ (c₂ = 0 ∨ 2 * c₂ + 1 ≤ b))) :
-    (stackSet Φ₁ a c₁).card * (stackSet Φ₂ b c₂).card = 0 := by
+    (stackSet 1 Φ₁ a c₁).card * (stackSet 1 Φ₂ b c₂).card = 0 := by
   rcases not_and_or.mp h with h1 | h1
   · rw [stacks_eq_empty Φ₁ (by omega) (by omega), Finset.card_empty, zero_mul]
   · rw [stacks_eq_empty Φ₂ (by omega) (by omega), Finset.card_empty, mul_zero]
 
 open Classical in
-/-- Position `0` of a stack is free or paired with exactly one `j`, `2 ≤ j < n`. -/
-private theorem card_stacks_eq (Φ : ℕ → Finset (ℕ × ℕ) → Prop) (n c : ℕ) :
-    (stackSet Φ n c).card = ((stackSet Φ n c).filter fun P => Free P 0).card +
-      ∑ j ∈ Finset.Ico 2 n, ((stackSet Φ n c).filter fun P => (0, j) ∈ P).card := by
-  rw [← Finset.card_filter_add_card_filter_not (s := stackSet Φ n c) (fun P => Free P 0)]
+/-- Partition stacks by whether `0` is free or paired with a unique `j`, `d < j < n`.
+The empty diagram on no positions is included in the free term. -/
+theorem card_stacks_eq (d : ℕ) (Φ : ℕ → Finset (ℕ × ℕ) → Prop) (n c : ℕ) :
+    (stackSet d Φ n c).card = ((stackSet d Φ n c).filter fun P => Free P 0).card +
+      ∑ j ∈ Finset.Ico (d + 1) n, ((stackSet d Φ n c).filter fun P => (0, j) ∈ P).card := by
+  rw [← Finset.card_filter_add_card_filter_not (s := stackSet d Φ n c) (fun P => Free P 0)]
   congr 1
   rw [← Finset.card_biUnion]
   · congr 1
@@ -806,11 +816,13 @@ private theorem card_stacks_eq (Φ : ℕ → Finset (ℕ × ℕ) → Prop) (n c 
     exact this.1 rfl
 
 open Classical in
-/-- Stacks with position `0` free correspond to stacks on one fewer position. -/
-private theorem card_free (Φ Ψ : ℕ → Finset (ℕ × ℕ) → Prop)
+/-- When prepending a free position converts the condition `Φ` on the result to `Ψ` on
+the remainder, `Φ`-stacks with first position free count `Ψ`-stacks on one fewer position
+with the same number of pairs. -/
+theorem card_free (d : ℕ) (Φ Ψ : ℕ → Finset (ℕ × ℕ) → Prop)
     (h : ∀ n (Q : Finset (ℕ × ℕ)), Φ (n + 1) (Q.image (up 1)) ↔ Ψ n Q)
     (n c : ℕ) :
-    ((stackSet Φ (n + 1) c).filter fun P => Free P 0).card = (stackSet Ψ n c).card := by
+    ((stackSet d Φ (n + 1) c).filter fun P => Free P 0).card = (stackSet d Ψ n c).card := by
   refine Finset.card_nbij' (fun P => P.image (down 1)) (fun Q => Q.image (up 1)) ?_ ?_ ?_ ?_
   · intro P hP
     rw [Finset.mem_coe, Finset.mem_filter, mem_stacks] at hP
@@ -819,7 +831,7 @@ private theorem card_free (Φ Ψ : ℕ → Finset (ℕ × ℕ) → Prop)
       have := hf p hp
       have := (hS.1 p hp).1
       omega
-    have hS' : IsStack n (P.image (down 1)) := isStack_down 1 n hS (fun p hp => by
+    have hS' : IsStack d n (P.image (down 1)) := isStack_down 1 n hS (fun p hp => by
       have := hb p hp
       have := hS.1 p hp
       omega)
@@ -841,19 +853,21 @@ private theorem card_free (Φ Ψ : ℕ → Finset (ℕ × ℕ) → Prop)
   · intro Q _
     exact image_down_up 1 Q
 
-/-- Stacks containing `(0, j)` correspond to pairs of an inside and an outside stack. -/
-private theorem card_pair (Φ Φ₁ Φ₂ : ℕ → Finset (ℕ × ℕ) → Prop)
-    (h : ∀ (j t N : ℕ) (A B : Finset (ℕ × ℕ)), N = j + 1 + t → IsStack (j - 1) A →
+/-- For `d < j < n`, if `Φ` factors as `Φ₁` inside `(0, j)` and `Φ₂` after it, the
+number of `Φ`-stacks with `c` pairs including `(0, j)` is the convolution of the two counts
+over all splits of the remaining `c - 1` pairs (an empty sum for `c = 0`). -/
+theorem card_pair (d : ℕ) (Φ Φ₁ Φ₂ : ℕ → Finset (ℕ × ℕ) → Prop)
+    (h : ∀ (j t N : ℕ) (A B : Finset (ℕ × ℕ)), N = j + 1 + t → d + 1 ≤ j → IsStack d (j - 1) A →
       (Φ N (glue j A B) ↔ Φ₁ (j - 1) A ∧ Φ₂ t B))
-    (n c j : ℕ) (hj : 2 ≤ j) (hjn : j < n) :
-    ((stackSet Φ n c).filter fun P => (0, j) ∈ P).card =
+    (n c j : ℕ) (hj : d + 1 ≤ j) (hjn : j < n) :
+    ((stackSet d Φ n c).filter fun P => (0, j) ∈ P).card =
       ∑ c₁ ∈ Finset.range c,
-        (stackSet Φ₁ (j - 1) c₁).card * (stackSet Φ₂ (n - j - 1) (c - 1 - c₁)).card := by
+        (stackSet d Φ₁ (j - 1) c₁).card * (stackSet d Φ₂ (n - j - 1) (c - 1 - c₁)).card := by
   have hN : n = j + 1 + (n - j - 1) := by omega
   have hsum : (∑ c₁ ∈ Finset.range c,
-      (stackSet Φ₁ (j - 1) c₁).card * (stackSet Φ₂ (n - j - 1) (c - 1 - c₁)).card) =
+      (stackSet d Φ₁ (j - 1) c₁).card * (stackSet d Φ₂ (n - j - 1) (c - 1 - c₁)).card) =
       ((Finset.range c).sigma fun c₁ =>
-        stackSet Φ₁ (j - 1) c₁ ×ˢ stackSet Φ₂ (n - j - 1) (c - 1 - c₁)).card := by
+        stackSet d Φ₁ (j - 1) c₁ ×ˢ stackSet d Φ₂ (n - j - 1) (c - 1 - c₁)).card := by
     rw [Finset.card_sigma]
     simp only [Finset.card_product]
   rw [hsum]
@@ -870,7 +884,7 @@ private theorem card_pair (Φ Φ₁ Φ₂ : ℕ → Finset (ℕ × ℕ) → Prop
     have hΦ' : Φ n (glue j (ins j P) (outs j P)) := by
       rw [hrec]
       exact hΦ
-    obtain ⟨h1, h2⟩ := (h j (n - j - 1) n _ _ hN hA).1 hΦ'
+    obtain ⟨h1, h2⟩ := (h j (n - j - 1) n _ _ hN hj hA).1 hΦ'
     rw [Finset.mem_coe, Finset.mem_sigma, Finset.mem_range, Finset.mem_product, mem_stacks,
       mem_stacks]
     dsimp only
@@ -882,7 +896,7 @@ private theorem card_pair (Φ Φ₁ Φ₂ : ℕ → Finset (ℕ × ℕ) → Prop
     obtain ⟨hc₁, ⟨hA, h1, hcA⟩, hB, h2, hcB⟩ := hx
     rw [Finset.mem_coe, Finset.mem_filter, mem_stacks]
     dsimp only
-    refine ⟨⟨isStack_glue hj hN hA hB, (h j (n - j - 1) n _ _ hN hA).2 ⟨h1, h2⟩, ?_⟩,
+    refine ⟨⟨isStack_glue hj hN hA hB, (h j (n - j - 1) n _ _ hN hj hA).2 ⟨h1, h2⟩, ?_⟩,
       zero_mem_glue⟩
     rw [card_glue hA]
     omega
@@ -900,31 +914,31 @@ private theorem card_pair (Φ Φ₁ Φ₂ : ℕ → Finset (ℕ × ℕ) → Prop
 /-! ### Three classes of saturated stacks -/
 
 /-- Saturated stacks. -/
-private def PS (n : ℕ) (P : Finset (ℕ × ℕ)) : Prop := NoAdd n P
+private def PS (n : ℕ) (P : Finset (ℕ × ℕ)) : Prop := NoAdd 1 n P
 
 /-- Saturated stacks whose only free position outside every pair can be `0`. -/
-private def PE (n : ℕ) (P : Finset (ℕ × ℕ)) : Prop := NoAdd n P ∧ ExtZ n P
+private def PE (n : ℕ) (P : Finset (ℕ × ℕ)) : Prop := NoAdd 1 n P ∧ ExtZ 1 n P
 
 /-- Saturated stacks with no free position outside every pair. -/
-private def PZ (n : ℕ) (P : Finset (ℕ × ℕ)) : Prop := NoAdd n P ∧ NoExt n P
+private def PZ (n : ℕ) (P : Finset (ℕ × ℕ)) : Prop := NoAdd 1 n P ∧ NoExt n P
 
 /-- The empty class. -/
 private def PF (_n : ℕ) (_P : Finset (ℕ × ℕ)) : Prop := False
 
 private theorem glue_PS : ∀ (j t N : ℕ) (A B : Finset (ℕ × ℕ)), N = j + 1 + t →
-    IsStack (j - 1) A → (PS N (glue j A B) ↔ PS (j - 1) A ∧ PS t B) :=
-  fun _ _ _ _ _ hN hA => noAdd_glue hN hA
+    2 ≤ j → IsStack 1 (j - 1) A → (PS N (glue j A B) ↔ PS (j - 1) A ∧ PS t B) :=
+  fun _ _ _ _ _ hN _ hA => noAdd_glue hN hA
 
 private theorem glue_PE : ∀ (j t N : ℕ) (A B : Finset (ℕ × ℕ)), N = j + 1 + t →
-    IsStack (j - 1) A → (PE N (glue j A B) ↔ PS (j - 1) A ∧ PZ t B) := by
-  intro j t N A B hN hA
+    2 ≤ j → IsStack 1 (j - 1) A → (PE N (glue j A B) ↔ PS (j - 1) A ∧ PZ t B) := by
+  intro j t N A B hN _ hA
   unfold PE PS PZ
-  rw [noAdd_glue hN hA, extZ_glue hN hA]
+  rw [noAdd_glue hN hA, extZ_glue (by omega) hN hA]
   tauto
 
 private theorem glue_PZ : ∀ (j t N : ℕ) (A B : Finset (ℕ × ℕ)), N = j + 1 + t →
-    IsStack (j - 1) A → (PZ N (glue j A B) ↔ PS (j - 1) A ∧ PZ t B) := by
-  intro j t N A B hN hA
+    2 ≤ j → IsStack 1 (j - 1) A → (PZ N (glue j A B) ↔ PS (j - 1) A ∧ PZ t B) := by
+  intro j t N A B hN _ hA
   unfold PZ PS
   rw [noAdd_glue hN hA, noExt_glue hN hA]
   tauto
@@ -935,33 +949,40 @@ private theorem up_PS : ∀ n (Q : Finset (ℕ × ℕ)), PS (n + 1) (Q.image (up
 private theorem up_PE : ∀ n (Q : Finset (ℕ × ℕ)), PE (n + 1) (Q.image (up 1)) ↔ PZ n Q := by
   intro n Q
   unfold PE PZ
-  rw [noAdd_up, extZ_up]
-  exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, fun v hv _ => h.2 v hv⟩, h.2⟩⟩
+  rw [noAdd_up, extZ_up (r := 0)]
+  exact ⟨fun h => ⟨h.1.1, fun v hv => h.2 v hv (Nat.zero_le v)⟩,
+    fun h => ⟨⟨h.1, fun v hv _ => h.2 v hv⟩, fun v hv _ => h.2 v hv⟩⟩
 
 private theorem up_PZ : ∀ n (Q : Finset (ℕ × ℕ)), PZ (n + 1) (Q.image (up 1)) ↔ PF n Q :=
   fun _ Q => ⟨fun h => not_noExt_up Q h.2, fun h => (h : False).elim⟩
 
 /-- Number of saturated stacks on `n` positions with `c` pairs. -/
-private noncomputable def cS (n c : ℕ) : ℕ := (stackSet PS n c).card
+private noncomputable def cS (n c : ℕ) : ℕ := (stackSet 1 PS n c).card
 
 /-- Number of stacks of the class `PE` on `n` positions with `c` pairs. -/
-private noncomputable def cE (n c : ℕ) : ℕ := (stackSet PE n c).card
+private noncomputable def cE (n c : ℕ) : ℕ := (stackSet 1 PE n c).card
 
 /-- Number of stacks of the class `PZ` on `n` positions with `c` pairs. -/
-private noncomputable def cZ (n c : ℕ) : ℕ := (stackSet PZ n c).card
+private noncomputable def cZ (n c : ℕ) : ℕ := (stackSet 1 PZ n c).card
 
-private theorem cS_eq (n c : ℕ) : cS n c = saturatedCount 2 n c := by
-  unfold cS saturatedCount
+/-- Counting stacks of minimum hairpin `d` with the crossing criterion gives exactly the
+saturated `(d + 1)`-regular stack count. -/
+theorem card_stackSet_noAdd (d n c : ℕ) :
+    (stackSet d (NoAdd d) n c).card = saturatedCount (d + 1) n c := by
+  unfold saturatedCount
   congr 1
   ext P
   rw [mem_stacks]
-  simp only [Finset.mem_filter, mem_structures]
+  simp only [Finset.mem_filter, mem_structures, Nat.add_sub_cancel]
   constructor
   · rintro ⟨hS, hA, hc⟩
     exact ⟨(isStack_iff_isStructure n P).1 hS, (noAdd_iff n P hS).1 hA, hc⟩
   · rintro ⟨hS, hA, hc⟩
     have hS' := (isStack_iff_isStructure n P).2 hS
     exact ⟨hS', (noAdd_iff n P hS').2 hA, hc⟩
+
+private theorem cS_eq (n c : ℕ) : cS n c = saturatedCount 2 n c :=
+  card_stackSet_noAdd 1 n c
 
 /-! ### Known values -/
 
@@ -989,10 +1010,10 @@ private theorem cS_even (c : ℕ) : 2 * cS (2 * c + 2) c = (c + 1) * (c + 2) := 
   exact_mod_cast hc
 
 private theorem cS_zero_zero : cS 0 0 = 1 :=
-  card_stacks_zero_zero PS fun _ _ _ hy => absurd hy (Nat.not_lt_zero _)
+  card_stacks_zero_zero 1 PS fun _ _ _ hy => absurd hy (Nat.not_lt_zero _)
 
 private theorem cZ_zero_zero : cZ 0 0 = 1 :=
-  card_stacks_zero_zero PZ
+  card_stacks_zero_zero 1 PZ
     ⟨fun _ _ _ hy => absurd hy (Nat.not_lt_zero _), fun _ hv => absurd hv (Nat.not_lt_zero _)⟩
 
 private theorem cZ_one_zero : cZ 1 0 = 0 := by
@@ -1021,18 +1042,18 @@ private theorem cS_three_zero : cS 3 0 = 0 := by
 /-- A saturated stack on `2c + 1` positions with `c ≥ 1` pairs and no free position outside every
 pair is the nested stack. -/
 private theorem cZ_odd {c : ℕ} (hc : 1 ≤ c) : cZ (2 * c + 1) c = 1 := by
-  have hsplit := card_stacks_eq PZ (2 * c + 1) c
-  rw [card_free PZ PF up_PZ (2 * c) c] at hsplit
-  have hF : stackSet PF (2 * c) c = ∅ := by
+  have hsplit := card_stacks_eq 1 PZ (2 * c + 1) c
+  rw [card_free 1 PZ PF up_PZ (2 * c) c] at hsplit
+  have hF : stackSet 1 PF (2 * c) c = ∅ := by
     rw [Finset.eq_empty_iff_forall_notMem]
     intro P hP
     exact (mem_stacks.mp hP).2.1
   rw [hF, Finset.card_empty, zero_add,
-    Finset.sum_congr rfl fun j hj => card_pair PZ PS PZ glue_PZ (2 * c + 1) c j
+    Finset.sum_congr rfl fun j hj => card_pair 1 PZ PS PZ glue_PZ (2 * c + 1) c j
       (Finset.mem_Ico.mp hj).1 (Finset.mem_Ico.mp hj).2, Finset.sum_comm] at hsplit
   have hinner : ∀ c₁ ∈ Finset.range c, (∑ j ∈ Finset.Ico 2 (2 * c + 1),
-      (stackSet PS (j - 1) c₁).card * (stackSet PZ (2 * c + 1 - j - 1) (c - 1 - c₁)).card) =
-      (stackSet PZ (2 * (c - 1 - c₁)) (c - 1 - c₁)).card := by
+      (stackSet 1 PS (j - 1) c₁).card * (stackSet 1 PZ (2 * c + 1 - j - 1) (c - 1 - c₁)).card) =
+      (stackSet 1 PZ (2 * (c - 1 - c₁)) (c - 1 - c₁)).card := by
     intro c₁ hc₁
     rw [Finset.mem_range] at hc₁
     have hsub : ({2 * c₁ + 2} : Finset ℕ) ⊆ Finset.Ico 2 (2 * c + 1) := by
@@ -1077,14 +1098,14 @@ private theorem sum_cZ_odd (c : ℕ) : ∑ m ∈ Finset.range c, cZ (2 * m + 1) 
 /-- The recurrence for stacks whose only free position outside every pair can be `0`. -/
 private theorem cE_even {c : ℕ} (hc : 1 ≤ c) :
     cE (2 * c + 2) c = c + cS (2 * (c - 1) + 2) (c - 1) := by
-  have hsplit := card_stacks_eq PE (2 * c + 1 + 1) c
-  rw [card_free PE PZ up_PE (2 * c + 1) c,
-    Finset.sum_congr rfl fun j hj => card_pair PE PS PZ glue_PE (2 * c + 1 + 1) c j
+  have hsplit := card_stacks_eq 1 PE (2 * c + 1 + 1) c
+  rw [card_free 1 PE PZ up_PE (2 * c + 1) c,
+    Finset.sum_congr rfl fun j hj => card_pair 1 PE PS PZ glue_PE (2 * c + 1 + 1) c j
       (Finset.mem_Ico.mp hj).1 (Finset.mem_Ico.mp hj).2, Finset.sum_comm] at hsplit
   have hinner : ∀ c₁ ∈ Finset.range c, (∑ j ∈ Finset.Ico 2 (2 * c + 1 + 1),
-      (stackSet PS (j - 1) c₁).card * (stackSet PZ (2 * c + 1 + 1 - j - 1) (c - 1 - c₁)).card) =
+      (stackSet 1 PS (j - 1) c₁).card * (stackSet 1 PZ (2 * c + 1 + 1 - j - 1) (c - 1 - c₁)).card) =
       cZ (2 * (c - 1 - c₁) + 1) (c - 1 - c₁) +
-        cS (2 * c₁ + 2) c₁ * (stackSet PZ (2 * (c - 1 - c₁)) (c - 1 - c₁)).card := by
+        cS (2 * c₁ + 2) c₁ * (stackSet 1 PZ (2 * (c - 1 - c₁)) (c - 1 - c₁)).card := by
     intro c₁ hc₁
     rw [Finset.mem_range] at hc₁
     have hsub : ({2 * c₁ + 2, 2 * c₁ + 3} : Finset ℕ) ⊆ Finset.Ico 2 (2 * c + 1 + 1) := by
@@ -1129,12 +1150,12 @@ private theorem cS_odd_three {c : ℕ} (hc : 1 ≤ c) :
     cS (2 * c + 2 + 1) c = cE (2 * c + 2) c +
       (∑ m ∈ Finset.range c, cS (2 * m + 2) m + ∑ m ∈ Finset.range c, cS (2 * m + 2) m) +
       cS (2 * (c - 1) + 3) (c - 1) := by
-  have hsplit := card_stacks_eq PS (2 * c + 2 + 1) c
-  rw [card_free PS PE up_PS (2 * c + 2) c,
-    Finset.sum_congr rfl fun j hj => card_pair PS PS PS glue_PS (2 * c + 2 + 1) c j
+  have hsplit := card_stacks_eq 1 PS (2 * c + 2 + 1) c
+  rw [card_free 1 PS PE up_PS (2 * c + 2) c,
+    Finset.sum_congr rfl fun j hj => card_pair 1 PS PS PS glue_PS (2 * c + 2 + 1) c j
       (Finset.mem_Ico.mp hj).1 (Finset.mem_Ico.mp hj).2, Finset.sum_comm] at hsplit
   have hinner : ∀ c₁ ∈ Finset.range c, (∑ j ∈ Finset.Ico 2 (2 * c + 2 + 1),
-      (stackSet PS (j - 1) c₁).card * (stackSet PS (2 * c + 2 + 1 - j - 1) (c - 1 - c₁)).card) =
+      (stackSet 1 PS (j - 1) c₁).card * (stackSet 1 PS (2 * c + 2 + 1 - j - 1) (c - 1 - c₁)).card) =
       cS (2 * (c - 1 - c₁) + 2) (c - 1 - c₁) + cS (2 * c₁ + 2) c₁ +
         cS (2 * c₁ + 3) c₁ * cS (2 * (c - 1 - c₁)) (c - 1 - c₁) := by
     intro c₁ hc₁

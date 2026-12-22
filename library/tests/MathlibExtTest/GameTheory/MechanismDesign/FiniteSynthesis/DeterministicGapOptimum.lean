@@ -75,7 +75,8 @@ private lemma irrationalLottery_feasible :
     rw [← Real.sqrt_one]
     exact Real.sqrt_le_sqrt (by norm_num)
   intro i r s
-  rw [eq_prof r, update_prof]
+  rw [eq_prof r, Function.update_eq_const_of_subsingleton,
+    eq_prof (Function.const Unit s), Function.const_apply]
   generalize r () = x
   fin_cases x <;> fin_cases s
   · simp [payoff, irrationalLottery, prof, Finsupp.single_apply, RationalTable.valueR, table]
@@ -139,7 +140,8 @@ example :
       ¬ IsPaymentFree chargedRule := by
   refine ⟨⟨fun r o ho ↦ absurd rfl ho, ?_, ?_⟩, ?_, ?_⟩
   · intro i r s
-    rw [eq_prof r, update_prof]
+    rw [eq_prof r, Function.update_eq_const_of_subsingleton,
+    eq_prof (Function.const Unit s), Function.const_apply]
     generalize r () = x
     fin_cases x <;> fin_cases s <;>
       simp [chargedRule, prof, RationalTable.valueR, table] <;> norm_num

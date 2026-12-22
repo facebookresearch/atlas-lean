@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/random-strong-extractor/strong-iff-flat.md"}], "id": "af_424d53e09d990d0c8894c44a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.RandomStrongExtractor.strong_iff_flat"}}]}

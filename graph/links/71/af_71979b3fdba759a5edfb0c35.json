@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/approximate-cores/shapley-formula-facility-cost.md"}], "id": "af_71979b3fdba759a5edfb0c35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FacilityCostShapley.shapleyFormula_facilityCost"}}]}

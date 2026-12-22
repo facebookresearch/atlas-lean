@@ -33,6 +33,8 @@ $$
 - [Floquet's theorem](floquet-s-theorem.md): the principal matrix solution is a periodic factor times $\exp((t - t_0) Q(t_0))$.
 - [Variation of constants for time-varying linear systems](../linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md): the perturbation $B(t) x(t)$ treated as a forcing term.
 - [Gronwall inequality in integral form](../existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Uniform bound for a stable matrix exponential](uniform-bound-for-stable-matrix-exponential.md)
+- [Boundedness of linear systems under integrable perturbations](boundedness-under-integrable-perturbations.md)
 
 ## Expansion
 

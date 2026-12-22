@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/housing-markets/weakly-blocks-2.md"}], "id": "af_428ba3b5d5509a6045811f73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.HousingMarket.StrictlyBlocks.weaklyBlocks"}}]}

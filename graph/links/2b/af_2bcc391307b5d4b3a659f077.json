@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/games-and-advantages/distinguishing-prediction-and-key-recovery/key-recovery-game-2.md"}], "id": "af_2bcc391307b5d4b3a659f077", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.KeyRecovery.keyRecoveryGame"}}]}

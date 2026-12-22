@@ -24,7 +24,7 @@ example :
   have he : (0, 0) ∈ Finset.univ.image (fun j => (d j, dh j)) :=
     Finset.mem_image.mpr ⟨0, Finset.mem_univ _, rfl⟩
   obtain ⟨m, v, hinj, -, i, hi⟩ :=
-    hoeySloaneWord_inputs_union_cycles 2 4 (by decide) (by decide) d dh
+    hoeySloaneWord_inputs_union_cycles 2 4 d dh
       isHoeySloaneWord_two_four_example σ hσ (0, 0) he
   have hfix := hinj ((congrArg Prod.fst hi).symm.trans (congrArg Prod.snd hi))
   have hval := congrArg Fin.val hfix
@@ -53,7 +53,7 @@ example :
   have he : (2, 3) ∈ Finset.univ.image (fun j => (d j, dh j)) :=
     Finset.mem_image.mpr ⟨1, Finset.mem_univ _, rfl⟩
   obtain ⟨m, v, hinj, hedges, hwitness⟩ :=
-    hoeySloaneWord_inputs_union_cycles 2 4 (by decide) (by decide) d dh hs σ hσ (2, 3) he
+    hoeySloaneWord_inputs_union_cycles 2 4 d dh hs σ hσ (2, 3) he
   have hdigit (i : Fin (m + 1)) : v i < 4 := by
     obtain ⟨j, -, hj⟩ := Finset.mem_image.mp (hedges i)
     have hfirst : d j = v i := congrArg Prod.fst hj

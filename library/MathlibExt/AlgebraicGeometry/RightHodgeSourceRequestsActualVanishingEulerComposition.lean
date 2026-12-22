@@ -42,9 +42,6 @@ open MathlibExt.AlgebraicGeometry.RightVFiltrationModels
 
 variable (k : Type) [CommRing k] [Algebra ℚ k] (M : Type) [TopologicalSpace M]
   (O : (Opens M)ᵒᵖ ⥤ CommAlgCat.{0} k)
-  [HasSheafify (Opens.grothendieckTopology M) RingCat.{0}]
-  [HasSheafify (Opens.grothendieckTopology M) AddCommGrpCat.{0}]
-  [(Opens.grothendieckTopology M).WEqualsLocallyBijective AddCommGrpCat.{0}]
   (C : CoordinateDerivation k M O) (N : RightModule k M O)
   (V : RationalVFiltration k M O C N)
 
