@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/diagonal-conjugacy/block-diagonal-two-apply.md"}], "id": "af_63ee7a5d9137a65ac22caf89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Unitary.blockDiagonalTwo_apply"}}]}

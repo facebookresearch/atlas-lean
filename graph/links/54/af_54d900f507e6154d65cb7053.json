@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/theta-sandwich-and-perfect-graph-optimization/is-vector-coloring.md"}], "id": "af_54d900f507e6154d65cb7053", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsVectorColoring"}}]}

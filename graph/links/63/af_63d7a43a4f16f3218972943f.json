@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/creation/completed-creation-adjoint-pure.md"}], "id": "af_63d7a43a4f16f3218972943f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.completedCreation_adjoint_pure"}}]}

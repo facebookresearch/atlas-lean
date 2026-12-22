@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/domain-theoretic-models/denote-omega.md"}], "id": "af_b5e2cf0d8a0a482b2e014230", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.PlotkinPCF.Tm.denote_omega"}}]}

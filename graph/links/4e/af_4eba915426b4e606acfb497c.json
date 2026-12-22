@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/emptiness-and-equivalence-problems-for-programs/halts-on-zero-code.md"}], "id": "af_4eba915426b4e606acfb497c", "object": [{"location": {"declaration": "Cslib.Decidability.haltsOnZeroCode"}}]}

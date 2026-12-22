@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/cable-sum-insert-zero.md"}], "id": "af_d9f62a6c01ab68a071df1b62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CableTimeDependent.cableSum_insert_zero"}}]}

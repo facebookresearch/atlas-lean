@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-08/hp-ro-arc.md"}], "id": "af_d2d37ac80dee4e13473e6483", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.hpRo_arc"}}]}

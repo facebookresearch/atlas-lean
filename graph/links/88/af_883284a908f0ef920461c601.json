@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/network-calculus/network-calculus-arrival-curves-service-curves-a/rate-latency.md"}], "id": "af_883284a908f0ef920461c601", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.NetworkCalculus.rateLatency"}}]}

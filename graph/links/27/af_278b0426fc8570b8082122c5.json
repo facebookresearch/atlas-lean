@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regret-and-empirical-equilibria/sum-mul-switch-gain-eq-mul-cond-gain.md"}], "id": "af_278b0426fc8570b8082122c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalDeviations.sum_mul_switchGain_eq_mul_condGain"}}]}

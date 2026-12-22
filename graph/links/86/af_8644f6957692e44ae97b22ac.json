@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/reaction-extent-limiting-reagents-and-yield/max-extent-mem-forward-feasible-extents.md"}], "id": "af_8644f6957692e44ae97b22ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Stoichiometry.maxExtent_mem_forwardFeasibleExtents"}}]}

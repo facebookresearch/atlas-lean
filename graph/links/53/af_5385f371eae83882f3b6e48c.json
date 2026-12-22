@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/function-fields/polynomial-korselt/korselt-two-factors-iff.md"}], "id": "af_5385f371eae83882f3b6e48c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Polynomial.korselt_two_factors_iff"}}]}

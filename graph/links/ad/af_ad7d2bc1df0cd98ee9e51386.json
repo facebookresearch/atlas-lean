@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/iterated-log/iterated-log-of-one-lt.md"}], "id": "af_ad7d2bc1df0cd98ee9e51386", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.iteratedLog_of_one_lt"}}]}

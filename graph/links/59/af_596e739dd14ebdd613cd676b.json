@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/respiration/mathematical-respiratory-physiology/airway-closure-and-reopening/linear-growth-rate.md"}], "id": "af_596e739dd14ebdd613cd676b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.LinearGrowthRateWanted.linearGrowthRate"}}]}

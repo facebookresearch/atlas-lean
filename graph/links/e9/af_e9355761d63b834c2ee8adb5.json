@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/resultant-of-a-linear-pressure-distribution/linear-pressure-force-eq.md"}], "id": "af_e9355761d63b834c2ee8adb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.LinearPressurePanel.linearPressureForce_eq"}}]}

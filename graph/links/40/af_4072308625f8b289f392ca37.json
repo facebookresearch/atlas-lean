@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/frobenius-elements/frobenius-elements-on-roots-of-unity-whose-order/eq-of-lies-over-prime.md"}], "id": "af_4072308625f8b289f392ca37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ValuationSubring.LiesOverPrime.eq_of_liesOverPrime"}}]}

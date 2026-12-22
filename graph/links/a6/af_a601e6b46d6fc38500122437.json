@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plastic-analysis-of-beams/section-moment-fully-plastic-stress.md"}], "id": "af_a601e6b46d6fc38500122437", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.PlasticSection.sectionMoment_fullyPlasticStress"}}]}

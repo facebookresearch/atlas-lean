@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/renewal-limits-nonlattice-constants-versus-latti/key-renewal-admissible.md"}], "id": "af_e36c12c949ca91be2196eca1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Renewal.LatticeConstants.KeyRenewalAdmissible"}}]}

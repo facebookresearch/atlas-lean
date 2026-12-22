@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/unitary-compression/unital-quotient-map-is-star-projection.md"}], "id": "af_cdf522e81c384e22c5354d61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ClosedStarIdeal.unitalQuotientMap_isStarProjection"}}]}

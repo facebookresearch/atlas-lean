@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regret-and-empirical-equilibria/nat-cast-mul-sum-expect-mul.md"}], "id": "af_38acd94aff44eb516e3bbb15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalDeviations.natCast_mul_sum_expect_mul"}}]}

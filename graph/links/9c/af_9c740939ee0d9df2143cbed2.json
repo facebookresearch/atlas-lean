@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/ballistic-atmospheric-entry-velocity-heating-and/heat-load-le-of-band.md"}], "id": "af_9c740939ee0d9df2143cbed2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EntryPorts.StagnationHeatingCorrelation.heatLoad_le_of_band"}}]}

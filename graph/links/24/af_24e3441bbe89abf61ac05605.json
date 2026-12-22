@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/basic/part-01/read-bytes-be-eq-none-iff.md"}], "id": "af_24e3441bbe89abf61ac05605", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.readBytesBE_eq_none_iff"}}]}

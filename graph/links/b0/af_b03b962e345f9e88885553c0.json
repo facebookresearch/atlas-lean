@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/coase-theorem/pareto-efficient-iff.md"}], "id": "af_b03b962e345f9e88885553c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Coase.paretoEfficient_iff"}}]}

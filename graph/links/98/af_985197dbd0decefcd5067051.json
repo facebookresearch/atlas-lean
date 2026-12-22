@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/insecurity-of-textbook-rsa/exists-rsa-eav-advantage-eq-half.md"}], "id": "af_985197dbd0decefcd5067051", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.exists_rsa_eavAdvantage_eq_half"}}]}

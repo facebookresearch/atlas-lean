@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/fundamental-theorem-of-asset-pricing-and-state-p/funded-ftap.md"}], "id": "af_28e4b2f54b92629cf0a5c9cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.FundedFTAP.funded_ftap"}}]}
