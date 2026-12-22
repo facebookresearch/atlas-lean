@@ -8,8 +8,9 @@ c_{m+n}(d)\le c_m(d)c_n(d).
 $$
 
 Cut a walk after step $m$ and translate the second piece so that it starts at the origin.
-The two pieces determine the walk. Some pairs of pieces cannot occur because the second
-piece, when put back, would revisit a vertex of the first.
+The two pieces determine the walk. For $m,n>0$ the product also counts incompatible
+pairs, for instance when the first step of the second piece undoes the last step of
+the first. If either length is zero, the inequality is an equality since $c_0(d)=1$.
 
 ## Depends on
 

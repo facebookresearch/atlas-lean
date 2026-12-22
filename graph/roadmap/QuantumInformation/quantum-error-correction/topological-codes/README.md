@@ -10,9 +10,11 @@ To count possible winding errors, fix the starting vertex and lift the steps fro
 torus to the square lattice. A simple loop with nonzero winding ends at a different
 lift of its start. Its other vertices were distinct even before lifting. Thus the lifted
 path is self-avoiding. This is where the decoding argument uses the count of walks
-with unrestricted endpoint. The square-lattice connective constant is estimated
-numerically at about $2.638$. Dennis, Kitaev, Landahl and Preskill distinguish the
+with unrestricted endpoint. Dennis, Kitaev, Landahl and Preskill distinguish the
 polygon counts in their threshold estimate from the walk counts for a finite time interval.
+
+For a sense of the growth rate, Avena et al. give a numerical estimate of about
+$2.638$ for the square-lattice connective constant.
 
 - [Toric code](toric-code.md)
 - [The toric code check operators commute](toric-code-check-operators-commute.md)
@@ -49,10 +51,9 @@ polygon counts in their threshold estimate from the walk counts for a finite tim
 
 - L. Avena, M. Heydenreich, F. den Hollander, E. Verbitskiy and W. van Zuijlen, [*Random Walks*](https://prob.math.leidenuniv.nl/lecturenotes/RandomWalks.pdf), lecture notes, February 2016, §4.1, pp. 38–39, (4.1)–(4.7).
 - H. Duminil-Copin, S. Ganguly, A. Hammond and I. Manolescu, [*Bounding the number of self-avoiding walks: Hammersley–Welsh with polygon insertion*](https://arxiv.org/abs/1809.00760v2), Ann. Probab. 48 (2020), 1644–1692, arXiv version 2, §1.1, Theorem 1.1.
-- E. Dennis, A. Kitaev, A. Landahl and J. Preskill, [*Topological quantum memory*](https://arxiv.org/abs/quant-ph/0110143v1), J. Math. Phys. 43 (2002), 4452–4505, arXiv version 1, §§V.B–C, pp. 19–20, (55)–(58), and §VI, p. 22, discussion before (70).
 
 - A. Yu. Kitaev, *Fault-tolerant quantum computation by anyons*, Ann. Physics 303 (2003), 2–30, arXiv:quant-ph/9707021, Section 2 of the published article (Section 1 of the arXiv version).
-- E. Dennis, A. Kitaev, A. Landahl and J. Preskill, *Topological quantum memory*, J. Math. Phys. 43 (2002), 4452–4505, arXiv:quant-ph/0110143, Sections III–V.
+- E. Dennis, A. Kitaev, A. Landahl and J. Preskill, [*Topological quantum memory*](https://arxiv.org/abs/quant-ph/0110143v1), J. Math. Phys. 43 (2002), 4452–4505, arXiv version 1, §§III–V, especially §§V.B–C, pp. 19–20, (55)–(58), and §VI, p. 22, discussion before (70).
 
 - [Number of torus edges](card-edge.md)
 
