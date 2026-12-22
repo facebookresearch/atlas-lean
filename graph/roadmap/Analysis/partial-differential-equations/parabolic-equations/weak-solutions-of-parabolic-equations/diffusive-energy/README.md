@@ -2,6 +2,7 @@
 
 - [Endpoint distances from short-time heat content](endpoint-distances-from-short-time-heat-content.md)
 - [The dissipation term is nonpositive](dissipation-nonpos.md)
+- [Optimal finite-time diffusion under a linear shear](optimal-finite-time-diffusion-under-a-linear-shear.md)
 - [Phase-field gradient flows](phase-field-gradient-flows/README.md)
 - [Recovery of parallel heat intervals from the hub flux](recovery-of-parallel-heat-intervals-from-the-hub-flux.md)
 - [Energy balance for the forced Dirichlet heat equation](energy-balance-for-the-forced-dirichlet-heat-equation.md)
