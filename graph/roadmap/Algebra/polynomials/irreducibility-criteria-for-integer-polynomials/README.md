@@ -15,3 +15,4 @@
 - [Dumas irreducibility criterion](irreducible-of-dumas-padic-criterion.md)
 - [Negative-parameter Laguerre polynomials](negative-parameter-laguerre-polynomials/README.md)
 - [When squaring the variable makes an irreducible quadratic reducible](square-substitution-for-a-quadratic.md)
+- [Irreducibility with consecutive coefficients](irreducibility-with-consecutive-coefficients/README.md)
