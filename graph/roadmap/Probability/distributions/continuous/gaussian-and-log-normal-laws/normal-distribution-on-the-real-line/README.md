@@ -6,6 +6,8 @@
 - [Mass of the clamped law at the upper end](map-max-min-singleton-right.md)
 - [The clamped law inside the interval](map-max-min-of-subset-ioo.md)
 - [The clamped law lives on the interval](map-max-min-compl-icc.md)
+- [Expectation of the coordinate under a real Gaussian law](expectation-of-the-real-gaussian-coordinate.md)
+- [Variance of the coordinate under a real Gaussian law](variance-of-the-real-gaussian-coordinate.md)
 - [Half of a normal law lies below its mean](gaussian-real-iic-mean-eq-half.md)
 - [A normal law centred at the lower end of a clamp](gaussian-real-map-max-min-singleton-left.md)
 - [Gauss error function](erf.md)
