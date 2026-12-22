@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.Probability.CorrelatedSampling
 import MathlibExt.Probability.Statistics.Bayesian.StochasticAcceptance
 
 open MeasureTheory ProbabilityTheory Set
@@ -61,3 +62,32 @@ example (μ : Measure Bool) [IsProbabilityMeasure μ] (κ : Kernel Bool Bool) [I
   have h := (exact_noisy_abc μ κ L Measurable.of_discrete (c := 1) zero_lt_one hbound hZ).2
   simp only [hq] at h
   simpa [L, apply_ite] using h
+
+-- On an infinite stream of fresh trials, the loop terminates almost surely and its first
+-- accepted parameter belongs to each measurable set S with the posterior probability of S.
+open MathlibExt.Probability.CorrelatedSampling in
+example {Θ Y : Type*} [MeasurableSpace Θ] [MeasurableSpace Y]
+    (μ : Measure Θ) [IsProbabilityMeasure μ] (κ : Kernel Θ Y) [IsMarkovKernel κ]
+    (L : Θ × Y → ℝ≥0) (hL : Measurable L) {c : ℝ≥0} (hc : 0 < c)
+    (hbound : ∀ x, L x ≤ c) (hZ : 0 < ∫⁻ θ, ∫⁻ y, (L (θ, y) : ℝ≥0∞) ∂κ θ ∂μ)
+    (S : Set Θ) (hS : MeasurableSet S) :
+    let q := fun θ ↦ ∫⁻ y, (L (θ, y) : ℝ≥0∞) ∂κ θ
+    let P := (μ ⊗ₘ κ).prod (volume : Measure I)
+    let A := {z : (Θ × Y) × I | (z.2 : ℝ) ≤ (L z.1 : ℝ) / c}
+    iidSeed P {z | firstHit A z = none} = 0 ∧
+      iidSeed P {z | ∃ b ∈ A ∩ {x | x.1.1 ∈ S}, firstHit A z = some b} =
+        ((∫⁻ θ, q θ ∂μ)⁻¹ • μ.withDensity q) S := by
+  intro q P A
+  have hA : MeasurableSet A := by
+    unfold A
+    exact measurableSet_le (by fun_prop) (by fun_prop)
+  obtain ⟨hprob, hpost⟩ := exact_noisy_abc μ κ L hL hc hbound hZ
+  have hpos : P A ≠ 0 := by
+    intro h
+    have hu : (P[|A]).fst.fst univ = 1 := hprob.measure_univ
+    simp [cond_eq_zero_of_meas_eq_zero h] at hu
+  refine ⟨iidSeed_noHit P hA hpos, ?_⟩
+  refine (iidSeed_firstHit_mem P hA (hA.inter (measurable_fst (measurable_fst hS)))
+    inter_subset_left).trans ?_
+  rw [← hpost, Measure.fst_apply hS, Measure.fst_apply (measurable_fst hS),
+    cond_apply hA, ENNReal.div_eq_inv_mul]
