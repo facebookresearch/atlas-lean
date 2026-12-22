@@ -23,3 +23,7 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 - [Configuration domain of an event structure](event-structure-domain.md)
 - [Hairing of an event structure](event-structure-hairing.md)
 - [Treewidth of a graph](graph-treewidth.md)
+- [Two-counter halting reduces to bounded execution](two-counter-halting-to-bounded-execution.md)
+- [The two-counter simulation net](bounded-counter-simulation-net.md)
+- [The conjunctive nu-calculus on prefix-closed languages](conjunctive-nu-calculus.md)
+- [The reachability-graph constraint formula for counter simulation](counter-simulation-graph-formula.md)

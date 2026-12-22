@@ -11,17 +11,27 @@ Given a deterministic modal transition system, which specifies required (must) a
 
 ## Depends on
 
+
 - [Place/transition Petri nets](../../../place-transition-petri-nets.md)
 - [Boundedness and safeness of Petri nets](../../../boundedness-and-safeness.md)
 - [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [The conjunctive nu-calculus on prefix-closed languages](conjunctive-nu-calculus.md)
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter halting reduces to bounded execution](two-counter-halting-to-bounded-execution.md)
+- [The two-counter simulation net](bounded-counter-simulation-net.md)
+- [The reachability-graph constraint formula for counter simulation](counter-simulation-graph-formula.md)
 
 ## Expansion
 
-The proof reduces from the bounded execution problem for two-counter machines: whether the counter values along the machine's unique execution stay bounded, which is undecidable since it would decide halting. A family of bounded nets $N_{\mathrm{sim}}(b_0, b_1)$ with six transitions simulates counters bounded by $b_0, b_1$, and a formula $\Phi_C$ describes the execution of the machine $C$ on their reachability graphs, so that some $N_{\mathrm{sim}}(b_0, b_1)$ satisfies $\Phi_C$ exactly when the execution is bounded. A further formula forces every bounded net satisfying it to have the reachability graph of some $N_{\mathrm{sim}}(b_0, b_1)$, which gives part 1. Part 2 follows because closed conjunctive nu-calculus formulas, modal specifications and deterministic modal transition systems are equally expressive. A good expansion links pages for the undecidability of the bounded execution problem for two-counter machines and for the formula that characterizes the reachability graphs of the nets $N_{\mathrm{sim}}(b_0, b_1)$.
+The halting-to-bounded-execution reduction and two-counter universality give undecidability of bounded execution. The simulation-net page gives the six-transition construction. The simulation argument also needs its firing rules for increments, decrements, and zero tests (Lemma 6), the instruction equations and greatest-fixed-point construction of $\Phi_C$ (Definition 7), and the proof that $N_{\mathrm{sim}}(b_0,b_1)\models\Phi_C$ exactly when the execution stays within $(b_0,b_1)$ (Lemma 10). Quantifying over the bounds gives Corollary 11.
+
+The constraint page defines $\Phi_{N_{\mathrm{sim}}}$. Its graph characterization needs the auxiliary results on transition effects, swapping, decrement enabling, independent increments, reachable markings, and zero tests (Lemmas 12–23 and Definition 20), and the label-preserving reachability-graph isomorphism for bounded nets satisfying the constraint (Lemma 24). The reverse direction used in Theorem 25 needs satisfaction of the constraint by each simulation net with both bounds positive; Lemma 10 permits increasing any zero bound before using that direction. The synthesis reduction combines the constraint with $\Phi_C$ and uses the fact that isomorphic reachability graphs have the same firing language.
+
+The modal-transition-system result uses the effective correspondence between closed conjunctive $\nu$-calculus formulas and modal specifications, cited by Schlachter, and the effective translations between modal specifications and deterministic modal transition systems in Section 5, with satisfaction preserved on bounded-net firing languages.
 
 ## Sources
 
