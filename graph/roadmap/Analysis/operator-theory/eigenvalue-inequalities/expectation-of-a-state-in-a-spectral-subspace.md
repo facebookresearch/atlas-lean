@@ -9,12 +9,12 @@ The convex hull here is the ordinary convex hull in $\mathbb R$, not its closure
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the operator-domain condition makes the vector expectation on the left meaningful, including for unbounded $A$.
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): $P_A$ is the unique projection-valued measure on $\mathbb R$ with $A=\int t\,dP_A(t)$.
-- [Projection-valued measures on a Hilbert space](../spectral-theory/projection-valued-measures.md): the spectral projections multiply by intersection. The scalar measure of a unit vector has total mass one, and the range condition says that this mass is carried by $S$.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): $P_A$ is the unique projection-valued measure on $\mathbb R$ with $A=\int t\,dP_A(t)$.
+- [Projection-valued measures on a Hilbert space](../spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md): the spectral projections multiply by intersection. The scalar measure of a unit vector has total mass one, and the range condition says that this mass is carried by $S$.
 
 ## Proof depends on
 
-- [Spectral integration against a projection-valued measure](../spectral-theory/spectral-integration-against-a-pvm.md): integrate the real identity function against the spectral measure. For a vector in the operator domain, bounded truncations converge on the vector and the scalar integral is absolutely convergent.
+- [Spectral integration against a projection-valued measure](../spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md): integrate the real identity function against the spectral measure. For a vector in the operator domain, bounded truncations converge on the vector and the scalar integral is absolutely convergent.
 - [A nonnegative function with integral zero vanishes almost everywhere](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md): if an endpoint of the convex hull is finite but not in the set, the distance from that endpoint is strictly positive almost everywhere for this probability measure. Its integral cannot vanish. This excludes a missing endpoint, not just points outside the closed hull.
 
 ## Sources
