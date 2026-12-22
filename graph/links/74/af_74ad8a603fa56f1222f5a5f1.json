@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/bootstrap-and-the-mallows-metric/mem-lp-conv-pow.md"}], "id": "af_74ad8a603fa56f1222f5a5f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MallowsMetric.memLp_convPow"}}]}

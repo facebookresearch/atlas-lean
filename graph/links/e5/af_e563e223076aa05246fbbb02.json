@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/outer-scalar-actions-on-balanced-tensor-functors/ground-iso.md"}], "id": "af_e563e223076aa05246fbbb02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.BalancedTensor.Left.groundIso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/lasserre-hierarchy/feasible-set.md"}], "id": "af_a1736fcc693b5d606d98969a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LasserreHierarchy.feasibleSet"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-01/degeneracy-and-greedy-coloring/chromatic-number-le.md"}], "id": "af_905fcd9a15871d932395935e", "object": [{"location": {"declaration": "SimpleGraph.IsDegenerate.chromaticNumber_le"}}]}

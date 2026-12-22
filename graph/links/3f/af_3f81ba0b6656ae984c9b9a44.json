@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/robust-linear-programming/finite-support-wasserstein-robustness.md"}], "id": "af_3f81ba0b6656ae984c9b9a44", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.RobustLinearProgramming.finite_transport_ball_duality"}}]}

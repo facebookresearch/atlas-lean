@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/semantic-security-and-indistinguishability/ss-distinguisher.md"}], "id": "af_dabe3f25b5273887b639b01e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.SemanticSecurity.ssDistinguisher"}}]}

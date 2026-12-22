@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/grouped-edge-reachability/step-iff.md"}], "id": "af_9d5818b2e0bf08f355d2bd81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Complexity.NPComplete.AtomTransferPathway.step_iff"}}]}

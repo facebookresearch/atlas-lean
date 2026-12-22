@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/exact-p-values-of-position-weight-matrix-scores/crosses.md"}], "id": "af_9a83a368d57bcec90f3fc55f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.GoodWord.Crosses"}}]}

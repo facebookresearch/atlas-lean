@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-prox-method/mirror-prox-sum-le.md"}], "id": "af_e082c695d24ccce39287eb8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.MirrorProx.mirror_prox_sum_le"}}]}

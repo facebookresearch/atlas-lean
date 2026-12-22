@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/common-prior-peer-prediction/signal-prob-mul-peer-posterior-comm.md"}], "id": "af_546484e432c8d39face1081a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PeerPrediction.SignalModel.signalProb_mul_peerPosterior_comm"}}]}

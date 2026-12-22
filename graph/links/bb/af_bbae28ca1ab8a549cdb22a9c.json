@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/power/smash-pow-functor-app-smash-pow-mk.md"}], "id": "af_bbae28ca1ab8a549cdb22a9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.smashPowFunctor_δ_app_smashPowMk"}}]}

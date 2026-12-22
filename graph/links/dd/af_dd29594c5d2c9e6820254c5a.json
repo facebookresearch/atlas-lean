@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-02/col-st-em-lt.md"}], "id": "af_dd29594c5d2c9e6820254c5a", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.colSt_em_lt"}}]}

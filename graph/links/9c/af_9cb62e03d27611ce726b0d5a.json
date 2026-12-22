@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/cumulative-capacity.md"}], "id": "af_9cb62e03d27611ce726b0d5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.IndividualVaccinationTiming.cumulativeCapacity"}}]}

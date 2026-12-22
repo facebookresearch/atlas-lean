@@ -14,6 +14,6 @@ Then $P:W\to V$ is a $k[G]$-linear retraction of $i$: $P(i(v))=v$ for every $v\i
 ## Sources
 
 - Rutgers, [*Mathematics 552, Algebra II*](https://sites.math.rutgers.edu/~tunnell/courses/552/552-sp21/AWnew.pdf), Spring 2021, §1.4, proof of Maschke’s theorem, p. 3 (over a field, averaging a projection onto a submodule).
-- P. Etingof et al., [*Introduction to representation theory*](https://arxiv.org/abs/0901.0827v5), arXiv:0901.0827v5, proof of Theorem 3.1(i), p. 33.
+- P. Etingof et al., *Introduction to representation theory*, arXiv:0901.0827v5, proof of Theorem 3.1(i), p. 33.
 - The statement on this page is proved here in Mathlib: [LinearMap.equivariantProjection_condition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RepresentationTheory/Maschke.lean#L121 "LinearMap.equivariantProjection_condition").
 - The averaged map and its formula: [LinearMap.equivariantProjection](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RepresentationTheory/Maschke.lean#L113 "LinearMap.equivariantProjection") and [LinearMap.equivariantProjection_apply](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RepresentationTheory/Maschke.lean#L116 "LinearMap.equivariantProjection_apply").

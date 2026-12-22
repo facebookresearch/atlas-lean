@@ -5,7 +5,7 @@ Let $D=\{z\in\mathbb C:|z|<1\}$ and $K=\{z\in\mathbb C:|z|\le1\}$. Suppose $f:D\
 ## Depends on
 
 - [Open unit disc](../riemann-mapping-theorem/unit-disk.md)
-- [Closed Disc](../../../not-yet-classified/amr22-problem7040/closed-disc.md): take centre zero and radius one.
+- [Closed Disc](../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem7040/closed-disc.md): take centre zero and radius one.
 - [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the scalar field is $\mathbb C$.
 - [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)

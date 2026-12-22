@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/laws-of-large-numbers/roulette-path-law/list-path-weight.md"}], "id": "af_0a9e370ff4b7e23f109a7c80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RussianRoulette.listPathWeight"}}]}

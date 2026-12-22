@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/iteration-symbols.md"}], "id": "af_2d64a6952645047e5cbacd6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.TreeIterationEqualLevelWanted.IterationSymbols"}}]}

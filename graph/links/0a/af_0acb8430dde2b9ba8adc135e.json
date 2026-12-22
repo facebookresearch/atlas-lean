@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/finite-is-full-iff-nonempty-or-subsingle.md"}], "id": "af_0acb8430dde2b9ba8adc135e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.finite_isFull_iff_nonempty_or_subsingleton"}}]}

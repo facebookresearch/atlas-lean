@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coherent-cone-diagram/prepend-comp.md"}], "id": "af_3ab1bdd57340f6a1bb854221", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.CoherentWeight.ConeSubset.prepend_comp"}}]}

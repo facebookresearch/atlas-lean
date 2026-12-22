@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/joint-cov-pos-semidef.md"}], "id": "af_b92015cecaea69adbec104da", "object": [{"location": {"declaration": "Cslib.MachineLearning.GaussianProcessRegression.jointCov_posSemidef"}}]}

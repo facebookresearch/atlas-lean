@@ -1140,7 +1140,7 @@ class QuotedArticleNames(unittest.TestCase):
         self.assertIn("has neither graph/roadmap nor blueprint/roadmap", errors)
 
     def test_only_authored_quotes_can_fall_back(self) -> None:
-        sources = {"MathlibExt/T.lean": "namespace A\ndef x := 0\nend A\n"}
+        sources = {"library/MathlibExt/T.lean": "namespace A\ndef x := 0\nend A\n"}
         quoted = row("A.«x»", "def", [], [])
         for payload in ([quoted], [quoted, row("A.x", "theorem", [], [])]):
             with self.subTest(exact=len(payload) == 2):
@@ -1152,7 +1152,7 @@ class QuotedArticleNames(unittest.TestCase):
                 self.assertEqual("A.x" in errors, len(payload) == 1)
 
     def test_stock_exact_quoted_and_private_resolution_take_precedence(self) -> None:
-        source = {"MathlibExt/T.lean": "namespace A\ndef «x» := 0\nend A\n"}
+        source = {"library/MathlibExt/T.lean": "namespace A\ndef «x» := 0\nend A\n"}
         quoted = "A.«x»"
         for exact in (quoted, "_private.MathlibExt.T.0." + quoted):
             with self.subTest(exact=exact):
@@ -1167,7 +1167,7 @@ class QuotedArticleNames(unittest.TestCase):
     def test_renderer_exception_is_not_a_source_equivalence(self) -> None:
         # For both names the pinned Lean renderer suppresses escaping at `_inaccessible`.
         first, second = "A.«b.c»._inaccessible", "A.b.«c»._inaccessible"
-        source = {"MathlibExt/T.lean": f"def {first} := 0\ndef {second} := 1\n"}
+        source = {"library/MathlibExt/T.lean": f"def {first} := 0\ndef {second} := 1\n"}
         status, out, _, errors = self.run_join([row("A.b.c._inaccessible", "def", ["Unrelated"], [])],
                                               {second}, lean_sources=source)
         self.assertEqual(status, 0)
@@ -1178,7 +1178,7 @@ class QuotedArticleNames(unittest.TestCase):
         self.assertIsNone(extract.compiled_spelling(second))
 
     def test_preexisting_dangling_project_references_refuse_before_writes(self) -> None:
-        source = {"MathlibExt/T.lean": "def A.«x» := 0\n"}
+        source = {"library/MathlibExt/T.lean": "def A.«x» := 0\n"}
         quoted = "A.«x»"
         for field in ("type", "value"):
             with self.subTest(field=field):
@@ -1192,7 +1192,7 @@ class QuotedArticleNames(unittest.TestCase):
 
     def test_ordinary_fallback_preserves_both_dependency_directions_and_registry(self) -> None:
         raw, quoted = "A.x", "A.«x»"
-        source = {"MathlibExt/T.lean": "def A.«x» := 0\n"}
+        source = {"library/MathlibExt/T.lean": "def A.«x» := 0\n"}
         payload = [with_mathlib(row(raw, "def", ["Index"], []), ["M.fact"], [], type_direct=["M.fact"]),
                    with_mathlib(row("Index", "def", [], []), [], []),
                    with_mathlib(row("Consumer", "theorem", [raw], []), [], [])]
@@ -1219,11 +1219,11 @@ class QuotedArticleNames(unittest.TestCase):
 
     def test_competing_article_or_source_claims_refuse_before_writes(self) -> None:
         raw, quoted, competing = "A.x", "A.«x»", "«A».x"
-        source = {"MathlibExt/T.lean": "def A.«x» := 0\n"}
+        source = {"library/MathlibExt/T.lean": "def A.«x» := 0\n"}
         cases = [({quoted, raw}, [raw], source, "article"),
                  ({quoted, competing}, [raw, competing], source, "article"),
                  ({quoted}, [raw, competing], source, "compiled"),
-                 ({quoted}, [raw], {**source, "MathlibExt/U.lean": "def A.x := 1\n"}, "source")]
+                 ({quoted}, [raw], {**source, "library/MathlibExt/U.lean": "def A.x := 1\n"}, "source")]
         for articles, names, lean_sources, reason in cases:
             with self.subTest(reason=reason):
                 status, out, registry, errors = self.run_join([row(name, "def", [], []) for name in names], articles,
@@ -1233,12 +1233,12 @@ class QuotedArticleNames(unittest.TestCase):
 
     def test_overlap_wrong_owner_or_private_row_refuses_before_writes(self) -> None:
         raw, quoted = "A.x", "A.«x»"
-        source = {"MathlibExt/T.lean": "def A.«x» := 0\n"}
+        source = {"library/MathlibExt/T.lean": "def A.«x» := 0\n"}
         normal = with_mathlib(row(raw, "def", [], []), [], [])
         cases = [([normal], {"Twin": quoted}, [], source, "duplicate or registry"),
                  ([normal], {}, [{"name": raw, "registered": True, "missing": True,
                                   "module_given": False, "project": True}], source, "duplicate or registry"),
-                 ([normal], {}, [], {"MathlibExt/U.lean": "def A.«x» := 0\n"}, "unique public source owner"),
+                 ([normal], {}, [], {"library/MathlibExt/U.lean": "def A.«x» := 0\n"}, "unique public source owner"),
                  ([{**normal, "private": True}], {}, [], source, "unique public source owner"),
                  ([normal, {**normal, "name": "_private.MathlibExt.T.0.A.x", "private": True}], {}, [], source,
                   "private row")]
@@ -1251,7 +1251,7 @@ class QuotedArticleNames(unittest.TestCase):
 
     def test_fallback_requires_the_pinned_lean_toolchain(self) -> None:
         quoted = "A.«x»"
-        source = {"MathlibExt/T.lean": "def A.«x» := 0\n"}
+        source = {"library/MathlibExt/T.lean": "def A.«x» := 0\n"}
         for toolchain in (None, "leanprover/lean4:v4.37.0"):
             with self.subTest(toolchain=toolchain):
                 status, out, _, errors = self.run_join([row("A.x", "def", [], [])], {quoted},
@@ -1265,7 +1265,7 @@ class QuotedArticleNames(unittest.TestCase):
         from autoform_cli.lean import LeanSourceError
 
         quoted = "A.«x»"
-        source = {"MathlibExt/T.lean": "def A.«x» := 0\n"}
+        source = {"library/MathlibExt/T.lean": "def A.«x» := 0\n"}
         status, out, _, _ = self.run_join([], {quoted}, lean_sources=source)
         self.assertEqual(status, 0)
         self.assertEqual(sync_wiki.uncompiled_articles(json.loads(out), SimpleNamespace(declarations={quoted})),
@@ -1274,6 +1274,47 @@ class QuotedArticleNames(unittest.TestCase):
                                                      index_error=LeanSourceError("MathlibExt/T.lean changed"))
         self.assertEqual((status, out, registry), (1, b"original output", b"original registry"))
         self.assertEqual(errors, "error: Lean sources could not be indexed: MathlibExt/T.lean changed\n")
+
+
+class ArticleRows(unittest.TestCase):
+    """article_manifest and article_aliases read the wiki's rows as the sync reads them (sync_wiki.read_annotations), in
+    either layout of the graph's data (scripts/graph/fragments.py): each row its own file, or, before the cutover, a
+    links file a subject."""
+
+    def test_the_rows_read_alike_in_either_layout(self) -> None:
+        import shutil
+
+        from scripts.graph import fragments
+        from scripts.graph import generate_wiki as wiki
+        from scripts.graph import sync_wiki
+
+        pages = {"README.md": "# Roadmap\n\n- [Algebra](Algebra/README.md)\n",
+                 "Algebra/README.md": "# Algebra\n\n- [P](p.md)\n", "Algebra/p.md": "# P\n\nA statement.\n"}
+        rows = [{"subject": [{"type": "generic", "uri": f"../roadmap/{page}"}], "id": f"af_{number:024x}"}
+                for number, page in enumerate(pages, 1)]
+        rows[2].update(object=[{"location": {"declaration": "Local.p"}}],
+                       extensions={sync_wiki.OWN: {"duplicates": ["Local.p_again"]}})
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            vault = root / "graph"
+            for page, text in pages.items():
+                (vault / "roadmap" / page).parent.mkdir(parents=True, exist_ok=True)
+                (vault / "roadmap" / page).write_text(text)
+            (vault / "links").mkdir()
+            (vault / "links" / "_defaults.json").write_text(json.dumps(sync_wiki.DEFAULTS) + "\n")
+            for annotation in rows:
+                fragments.write_link(annotation, root)
+            with patch.object(extract, "BLUEPRINT", vault), patch.object(wiki, "ROOT", root), \
+                    patch.object(wiki, "VAULT", vault), patch.object(wiki, "ROADMAP", vault / "roadmap"), \
+                    patch.object(sync_wiki, "LINKS", vault / "links"):
+                found = extract.article_manifest(), extract.article_aliases()
+                self.assertEqual(found, ({"Local.p"}, {"Local.p_again": "Local.p"}))
+                shutil.rmtree(vault / "links" / "00")
+                for name, text in fragments.legacy_links(rows).items():
+                    (vault / "links" / name).write_text(text)
+                self.assertEqual(sorted(path.name for path in (vault / "links").iterdir()),
+                                 ["Algebra.jsonl", "_defaults.json", "roadmap.jsonl"])
+                self.assertEqual((extract.article_manifest(), extract.article_aliases()), found)
 
 
 if __name__ == "__main__":

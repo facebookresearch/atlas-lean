@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-shift-projection/splitting-of-degree-minus-one-hom-shift.md"}], "id": "af_6adced007aaa72baebf1891a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.splittingOfDegreeMinusOneHom_shift_hom_succ"}}]}
