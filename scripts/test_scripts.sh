@@ -728,6 +728,10 @@ export ATLAS_DECLARATION_COLLISIONS=full
 # `git ls-files`, fails before Lean runs; and the module list is the one the wiki's
 # dependency dump imports, extended to the libraries the compiled audit checks.
 reset_fixture
+# These cases check the import of every module into one environment. On pull requests and merge
+# groups the check would choose its bounded import instead (GITHUB_EVENT_NAME), so they pin the
+# full one; the choice itself is checked after them.
+export ATLAS_DECLARATION_COLLISIONS=full
 cp "$REPO_ROOT/scripts/checks/"{check_declaration_collisions.sh,list_v2_modules.sh} "$TMP_ROOT/repo/scripts/checks/"
 for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt; do
   mkdir -p "$TMP_ROOT/repo/$(src "$library")/Nested" "$TMP_ROOT/repo/.lake/build/lib/lean/$library/Nested"
@@ -980,6 +984,25 @@ fi
 grep -q 'could not list the compiled modules' "$TMP_ROOT/output.log" ||
   fail "collision check reported a failed module listing wrongly"
 [[ ! -s "$FAKE_LAKE_LOG" ]] || fail "collision check ran Lean on a partial module list"
+# Left to choose, the check imports the modules in bounded parts on pull requests and merge
+# groups, and all at once otherwise.
+unset ATLAS_DECLARATION_COLLISIONS
+bounded_checker='env lean --run scripts/checks/check_declaration_collisions_bounded.lean'
+for event in pull_request merge_group push unset; do
+  event_setting=(GITHUB_EVENT_NAME="$event")
+  [[ "$event" != unset ]] || event_setting=(-u GITHUB_EVENT_NAME)
+  : >"$FAKE_LAKE_LOG"
+  env "${event_setting[@]}" PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
+    >"$TMP_ROOT/output.log" 2>&1 ||
+    { cat "$TMP_ROOT/output.log" >&2; fail "collision check failed with GITHUB_EVENT_NAME=$event"; }
+  mapfile -t calls <"$FAKE_LAKE_LOG"
+  case "$event" in
+    pull_request|merge_group)
+      [[ ${#calls[@]} == 3 && ${calls[0]} == "$bounded_checker names "* &&
+        ${calls[1]} == "$bounded_checker chunk "* && ${calls[2]} == "$bounded_checker final "* ]] ;;
+    *) [[ ${#calls[@]} == 1 && ${calls[0]} == 'env lean --run scripts/checks/check_declaration_collisions.lean '* ]] ;;
+  esac || fail "collision check did not run the Lean checker GITHUB_EVENT_NAME=$event chooses"
+done
 # The list fails, and leaves no list behind, on a missing .olean, and on a directory or
 # file name with a dot or a line break, which would change the module name read back.
 printf '%s\n' stale >"$TMP_ROOT/repo/modules.txt"
