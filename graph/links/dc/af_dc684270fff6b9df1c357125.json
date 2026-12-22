@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/constraint-satisfaction-consistency-and-width/mul.md"}], "id": "af_dc684270fff6b9df1c357125", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BucketEliminationCSP.BoolSemiring.mul"}}]}

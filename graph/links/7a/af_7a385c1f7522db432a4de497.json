@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/reedy-model-structures-and-factorizations/trivial-cofibration-iff-source.md"}], "id": "af_7a385c1f7522db432a4de497", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ReedyModel.trivialCofibration_iff_source"}}]}

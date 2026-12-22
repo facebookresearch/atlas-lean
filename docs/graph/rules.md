@@ -1,272 +1,310 @@
 # Graph rules
 
-The graph covers the maintained libraries: `MathlibExt`, `CSLibExt`,
-`PhyslibExt`, `Domains` and `WantedExt`. These rules apply to every pull request
-that changes the graph
-([which files](../contributing/working.md#lean-pull-requests-and-graph-pull-requests)).
-Reviewers hold graph PRs to them
-([Wiki and graph PRs](../contributing/reviewing.md#wiki-and-graph-prs)).
-
-They extend AutoformBot's
+The graph covers `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains` and
+`WantedExt`. These rules bind every PR changing
+[the graph](../contributing/working.md#lean-pull-requests-and-graph-pull-requests)
+([review](../contributing/reviewing.md#wiki-and-graph-prs)). They extend
+AutoformBot's
 [blueprint format](../../autoform/autoform_cli/reference/blueprint-format.md)
-only where ATLAS needs it; for anything the format lacks, change the format in
-`autoform/`. [Graph PRs](../contributing/working.md#graph-prs) says how to open one,
-[Maintaining the graph](maintaining.md) is for maintainers, and
-[The website](../infra/website.md) says how the website is built.
+only where ATLAS needs it; add missing format features in `autoform/`. Syncing
+and special rows live in [Maintaining the graph](maintaining.md).
 
 ## Source ownership
 
-- `graph/roadmap/`: the pages and their reading order.
-- `graph/links/`: one annotation per page, with its stable `id`, its Lean
-  link and navigation data.
-- `scripts/taxonomy.json` and `graph/atlas.json`: where subjects and
-  modules sit.
-- Card records in `graph/links/`, and the move ledger: the cards, and the
-  addresses that moves retire ([cards.md](cards.md)).
-- `scripts/mathgraph-map.jsonl`: the imported mathgraph results and their pages
-  ([The map](maintaining.md#the-map)).
-- The Lean: declaration kinds, statement and proof status, and dependencies.
-  The value of a definition (`def`, `abbrev`, `inductive`, an `instance` of
-  data) adds statement dependencies; a proof (a theorem, an `instance` of a
-  proposition, an `opaque` body) adds proof dependencies only.
+- `graph/roadmap/`: pages and reading order; `graph/links/`: annotations (`id`,
+  Lean links, navigation, [cards](cards.md)), each in a file of its own
+  ([The data files](#the-data-files)).
+- `graph/taxonomy.json`, `graph/taxonomy/`, `graph/atlas.json`: placement;
+  `graph/references/`: the bibliography docstrings cite;
+  `scripts/mathgraph-map.jsonl`: [import map](maintaining.md#the-map); move
+  ledger: [retired addresses](cards.md#move-ledger).
+- Lean: kinds, status and dependencies
+  (`scripts/graph/extract_v2_lean_dependencies.py`). Definition values (`def`,
+  `abbrev`, `inductive`, data `instance`) add statement dependencies; proofs
+  (theorems, proposition `instance`, `opaque` bodies) add proof dependencies
+  only.
 
 ## Writing pages
 
-- **State what the declaration states,** for a mathematician who reads no Lean:
-  in standard notation (`$P_i$`, not `P i`), introducing every symbol, with
-  every variable, hypothesis and typeclass assumption, and every convention that
-  changes the meaning (`x / 0 = 0`, truncated subtraction, a `[NeZero q]`
-  argument). Unfold the project's own definitions in words, say which degenerate
-  cases the quantifiers include (zero, the empty set, a hypothesis that cannot
-  hold), and keep the exact strength of each relation and connective (`≤` or
-  `<`, an implication or an equivalence). Fix the Lean docstring too, in the
-  same PR or a linked issue: the sync reports drift one way only. If the
-  declaration is false, vacuous or mis-specified, the page states the source's
-  mathematics and holds the declaration back
-  ([Maintaining the graph](maintaining.md)).
-- **Link only a declaration that states the page's main result.** Never move
-  the main result into the Remarks to fit a link: leave the page planned, or
-  unlink it. The source's claims beyond the statement go under `## Remarks`,
-  in a paragraph that opens "The source's claims beyond the statement above.":
-  verbatim quotes, each credited with a locator, followed by a note such as
-  "The source is an unrefereed preprint." when no settling source backs it.
-  Where another page states a claim, link that page instead. Anything else, a
-  derivation or a counterexample, goes in the issue or PR description. A
-  docstring that the sync turns into a page follows the same rule, and a Lean
-  PR that restates a linked declaration fixes its page
-  ([Say how a pull request touches the graph](../contributing/working.md#say-how-a-pull-request-touches-the-graph)).
-  These rules hold for what a PR writes or changes; they do not sweep pages
-  already on `main`.
-- **Be unambiguous.** A planned page, one with no Lean link (held pages
-  included), states its result precisely and cites the source it follows. It
-  is reviewed against that source.
-- **Rest on settled sources.** Every clause that a PR adds or changes on a
-  planned page rests on a source that settles it:
-  - Refereed work, a published book, monograph or accepted thesis, and a
-    specification at a fixed version settle what they prove, define or
-    specify. A curated reference such as the Stacks Project, a survey or
-    lecture notes, cited at a fixed version, settle what they present as
-    established, unless its only proof is in unrefereed work.
-  - A complete, checked Lean proof settles what it proves: no `sorry`, and no
-    axiom beyond `propext`, `Classical.choice` and `Quot.sound`. In this
-    repository the required build checks that; elsewhere the proof must be in
-    a public library at a fixed version, with a documented check that it
-    proves a named Lean statement. It settles exactly that statement: say when
-    it covers only a special case or a statement of another form (unless the
-    two are shown equivalent), and never say that Lean proves more than the
-    linked declarations do. A refutation settles only the form it refutes;
-    when that form is a special case of the page's statement, the statement's
-    refutation follows.
-  - A paper accepted but not yet published settles what it proves when its
-    acceptance is public and dated. Say so, as in `The arXiv listing states
-    the paper was accepted to <journal> (arXiv:<id>v<k>, listing read
-    <date>).`, or name the journal's list and the date read; never call it
-    published.
-  - Nothing else settles anything: preprints, drafts, talks, blog posts,
-    online answers, open wikis (Wikipedia, nLab) and problem lists, though a
-    page may cite them beside a settling source. One exception: a page that
-    states a conjecture or open question as such is settled by the source that
-    poses it.
-  - A consequence is settled only by a source for the implication, or by its
-    own Lean proof. A status line is dated, says how the result is known and
-    cites its sources at fixed versions.
-  - Leave a new planned page out until its statement is settled. A clause a
-    PR leaves as it is stays, and so does what a PR needs to hold back or
-    unlink a declaration. A reviewer may open a page-problem issue for an
-    unsettled clause; a status update to an approved PR comes in a follow-up.
-    Folder pages are outside this rule; a card's folder page follows
-    [cards.md](cards.md).
-- **Leave no gaps.** A planned page writes its own `## Depends on` and
-  `## Proof depends on`, which count toward its readiness. It links a
-  declaration only once that declaration states the page and its Lean records
-  the page's prerequisites ([Expanding a node](#expanding-a-node)); it then
-  drops those sections.
-- **Count what is not yet in Lean.** A planned page that states a result
-  records its kind in its annotation,
+These rules bind what a PR writes or changes, including on existing
+pages; they do not require a sweep of untouched pages on `main`.
+
+- **State what the declaration states** in standard notation (`$P_i$`, not `P i`)
+  for a reader who knows no Lean: introduce every symbol; state every variable,
+  hypothesis, typeclass assumption and meaning-changing convention (`x / 0 = 0`,
+  truncated subtraction, `[NeZero q]`); unfold project definitions in words;
+  note degenerate quantifier cases (zero, empty set, impossible hypotheses);
+  keep exact relation/connective strength (`≤` vs `<`, implication vs
+  equivalence). Fix the Lean docstring too (same PR or linked issue; sync
+  reports drift one way only). For a false, vacuous or mis-specified
+  declaration, state the source's mathematics and hold it back
+  ([Held declarations](maintaining.md#held-declarations)).
+- **Link only a declaration stating the page's main result.** Never move the
+  main result into `## Remarks` to fit a link; leave the page planned or unlink
+  it. Put extra source claims under `## Remarks`, opening with "The source's
+  claims beyond the statement above.": credited paraphrases with locators, plus
+  a note (e.g. "The source is an unrefereed preprint.") when unsettled
+  ([Sources](../contributing/sources.md)). Link an existing page that states
+  a claim instead of restating it. Anything else, including a derivation or
+  counterexample, goes in the issue or pull-request body. Synced docstrings
+  follow this rule ([Changed declarations](../contributing/working.md#changed-declarations)).
+- **Be unambiguous.** A planned page states its result precisely and cites the
+  source it follows, against which it is reviewed. For settlement and its
+  exceptions, see [What settles a claim](../contributing/sources.md#what-settles-a-claim).
+- **Leave no gaps.** Planned pages write `## Depends on` and
+  `## Proof depends on` (counted for readiness) and drop them once linked—only
+  when the declaration states the result and records its prerequisites
+  ([Expanding a node](#expanding-a-node)).
+- **Count what is not yet in Lean.** A planned page stating a result sets
   `"extensions": {"org.atlas-wiki": {"kind": "theorem"}}` (or `lemma`, `def`,
-  `abbrev`, `instance`, `structure`, `class`, `inductive`, `opaque`), and
-  `lean-facts` refuses anything else. A held page takes its declaration's kind
-  (a `theorem_wanted` is a theorem), except that a result held back as a `def`
-  of a proposition records `theorem` or `lemma`. Such a page counts as a
-  statement not yet in Lean, becomes a task once ready, and keeps its topic
-  from reading as proved, so it lists every page its statement uses under
-  `## Depends on`, planned ones included.
-  - A page whose main statement is a definition records a definition kind,
-    even if it also proves results, which count on pages of their own. A page
-    whose main statement is a result records `theorem` or `lemma`.
-  - An exposition records no kind. Nor does a page whose row names one of this
-    project's declarations as a reference. A page whose result the Lean states
-    under a declaration it does not link is relinked, not given a kind.
-- **One page per result.** Search the pages
-  ([Searching the wiki](#searching-the-wiki)) and pinned Mathlib first, and link
-  an existing page instead of restating it. Pages for documented declarations
-  come from `sync_wiki.py declarations`; a hand-written second page splits the
-  node. When the Lean states a result twice, the page credits one declaration
-  and lists the others under `duplicates`
-  ([Maintaining the graph](maintaining.md)).
-- **Write maths the website renders.** A display formula `$$…$$` is a
-  Markdown block of its own, with a blank line before and after it, indented by
-  four spaces inside a list item; otherwise it renders as inline math. The
-  website check fails on an unpaired delimiter or a `$` attached to TeX-shaped
-  text. Markdown drops the backslash of `\$`, so write such a literal dollar as
-  `&#36;` or inside inline code. MathJax has only the TeX packages base, ams,
-  boldsymbol, mathtools, braket, mhchem and amscd (`CD` diagrams): any other
-  command, such as `\def`, `\href`, `\label`, `\DeclareMathOperator`,
-  `\cancel` or `\color`, shows in red and does nothing. An inline formula wider
-  than its paragraph is cut at its edge: write it as a display, which scrolls.
-- **Prose is timeless.** Don't describe the library's state ("not formalized
-  yet"): the website shows status. A dated status line is fine.
-- **`## Informally uses`** lists results the cited proof uses but the Lean need
-  not. It links existing pages, never the page itself, closes no cycle and
-  never counts toward readiness.
+  `abbrev`, `instance`, `structure`, `class`, `inductive`, `opaque`;
+  `lean-facts` refuses others) and lists every statement prerequisite (planned
+  included) under `## Depends on` so it becomes a task when ready and keeps its
+  topic unproved. Definition main statements take a definition kind (proved
+  results count on their own pages); result main statements take `theorem` or
+  `lemma`. Held pages take their declaration's kind (`theorem_wanted` is
+  `theorem`, while a result held back as a `def` of a proposition records
+  `theorem` or `lemma`). Omit `kind` on expositions and rows naming an ATLAS
+  declaration as a reference; if an unlinked ATLAS declaration already states
+  the result, relink instead.
+- **One page per result.** Search the [wiki](#searching-the-wiki) and pinned
+  Mathlib first; link existing pages instead of restating. Let
+  `sync_wiki.py declarations` create pages for documented declarations; record
+  repeated declarations in [`duplicates`](maintaining.md#duplicates).
+- **Write maths the website renders.** Put display `$$…$$` in its own block
+  with blank lines around it (indented four spaces in a list item), or it
+  renders inline. Where a literal dollar needs escaping, use `&#36;` or
+  inline code: Markdown strips the backslash in `\$`. The website check fails
+  on unpaired delimiters or `$` attached to TeX-shaped text. Put an inline
+  formula wider than its paragraph in a scrolling display, and use
+  only supported commands
+  ([MathJax](../../autoform/autoform_cli/reference/site.md#mathjax)).
+- **Prose is timeless.** Don't describe library state ("not formalized yet");
+  dated status lines are fine.
+- **`## Informally uses`** lists existing pages (never itself) used by the
+  cited proof but not needed in Lean; it closes no cycle and never counts
+  toward readiness.
 
 ### Searching the wiki
 
-Search with `autoform search graph '<words>'`, by a few distinctive words of
-the statement, and again by a Lean name when you know one. A page is a hit only
-when each word occurs in its title, Lean name, path or statement, or in the
-title of a page that contains it, with no synonyms or prefixes: `indices` does
-not find `index`, and `S^1` does not find `S¹`. A result is new only when
-retries with fewer words, and under the usual other names of its objects, find
-no page stating it. Bound the output with `--limit`, never with `head`, and
-narrow a query whose count shows the limit cut it short. A more general page, a
-special case or a similar result does not replace the page you need; link it
-where the page uses it.
+Run `autoform search graph '<words>'` with distinctive statement words, and
+again by Lean name if known. Matching is literal AND across title, Lean name,
+path, statement and ancestor titles, with no synonyms or prefixes
+([search contract](../../autoform/autoform_cli/reference/search.md#search-contract)).
+Treat a result as new only if retries with fewer words and the usual alternate
+names of its objects find no page stating it. Bound output with `--limit` (never `head`) and narrow truncated queries.
+Don't substitute a more general, special-case or similar page; link it where
+used.
 
 ## Nodes still to expand
 
-- **Mark a node still to break down `not_ready`:** a planned page whose
-  annotation has `"extensions": {"org.autoform": {"not_ready": true}}`. Its
-  page says what the node covers, which sources it follows and what a good
-  expansion contains. It is never a task to state or prove, and it keeps its
-  folder from looking finished. Breaking it down is a graph task
-  ([Graph tasks](../contributing/picking-work.md#graph-tasks)).
-- **An expansion replaces the node:** follow
-  [Expanding a node](#expanding-a-node). A new page that is still high-level is
-  a new marked node.
+Mark a planned page needing breakdown with
+`"extensions": {"org.autoform": {"not_ready": true}}` (never a statement or
+proof task; keeps its folder unfinished; broken down as a
+[graph task](../contributing/picking-work.md#graph-tasks)). State what it
+covers, its sources and what a good expansion contains. An
+[expansion](#expanding-a-node) replaces it. Mark any new page that is still
+high-level as a `not_ready` node.
 
 ## Placing pages
 
-- **A page sits where `scripts/taxonomy.json` places it:** subject, field, any
-  depth of subfields, then topic folders. A subject with fields holds only
-  field folders, and `not-yet-classified/` holds modules the taxonomy has not
-  placed. A card may group pages inside a topic ([Cards](#cards)).
-- **Every page and subfolder is listed on its folder page** (`README.md`). The
-  lists are the website's navigation: an unlisted planned page or subfolder
-  does not appear.
-- **Each page has one annotation,** in `graph/links/<Subject>.jsonl`
-  (`roadmap.jsonl` for the root page), naming at most one Lean declaration.
+- **Follow the taxonomy** (`graph/taxonomy.json`, `graph/taxonomy/`): subject,
+  field, any depth of subfields, then topic folders (cards may group pages
+  inside a topic: [Cards](cards.md)). Subjects with fields hold only field
+  folders; unplaced modules sit in `not-yet-classified/` ("Unsorted yet").
+- **List each page and subfolder on its parent folder's `README.md`.**
+  Unlisted planned pages and subfolders do not appear in site navigation.
+- **One annotation per page,** its row, in `graph/links/<id[3:5]>/<id>.json`,
+  naming at most one Lean declaration; folder rows carry sibling navigation.
   `autoform links set` does not write these files.
-- **Moving a module or folder changes `scripts/taxonomy.json` in the same PR**
-  ([Moving a page](#moving-a-page)). A Lean PR that moves declarations to a
-  new module leaves this to the next
-  [graph-sync batch](maintaining.md#graph-sync-batches).
+- For a module or folder move, follow [Moving a page](#moving-a-page).
+  A Lean PR moving declarations to a new module leaves placement
+  to the next [graph-sync batch](maintaining.md#graph-sync-batches).
 
 ## Library navigation
 
-The root page's `Domains`, `CSLibExt` and `PhyslibExt` entries link the
-hand-written `## Library navigation` section at the end of
-`graph/coverage/README.md`. It is code-library navigation, not a
-mathematical region: classify an entry by its source module, and label planned
-destinations apart from implemented ones. The rest of that file is generated:
-keep that exact heading, its three library headings at level three and no
-other level-two section, or regeneration refuses, and never edit the counts.
-
-## Cards
-
-A card is a folder that groups a concept or a named result with its statements.
-[cards.md](cards.md) holds the rules: the card record, links between cards,
-counterparts, and the move ledger. Every move that retires an address goes in a
-new fragment of the move ledger, which
-`python scripts/graph/card_moves.py new-moves <slug>` starts; never edit
-`scripts/card-moves.jsonl` or a merged fragment
-([Move ledger](cards.md#move-ledger)). `scripts/graph/cards.py check` must pass.
+`graph/coverage/README.md` ends with a hand-written `## Library navigation`
+section (for `Domains`, `CSLibExt` and `PhyslibExt`, linked from the root's
+"Lean libraries"). Classify entries by source module and distinguish planned
+from implemented destinations. Keep that exact H2, its three H3 library
+headings and no other H2 (else regeneration refuses), and never edit the
+generated counts.
 
 ## What the tools own
 
-Never edit these by hand:
+Never edit by hand:
 
-- `## Depends on` and `## Proof depends on` on a linked page:
-  `sync_wiki.py lean-facts` writes them from the compiled Lean
-  ([Mathlib-credited pages](maintaining.md#mathlib-credited-pages)).
-- What `lean-facts` writes into rows at build time: `kind`, `status`, resolved
-  Lean links, and the edits that unlink a page whose declaration is gone.
-  Committed rows never carry `kind` or `status`: `declarations` and `ids`
-  refuse them, and the tests fail on them.
-- Build outputs, never committed: the website, `lean-facts` output,
-  `site-src/`, `site/`, the dependency dump.
-- `scripts/wiki-sync.json` and `graph/atlas.json`
-  ([Maintaining the graph](maintaining.md)), and `scripts/mathgraph-map.jsonl`
-  ([The map](maintaining.md#the-map)).
+- Linked pages' `## Depends on` and `## Proof depends on`, and build-time row
+  fields (`kind`, `status`, resolved Lean links, unlinking gone declarations),
+  written by `sync_wiki.py lean-facts`
+  ([Mathlib-credited pages](maintaining.md#mathlib-credited-pages)). Committed
+  rows never carry `kind` or `status` (`declarations` and tests fail).
+- Build outputs (never commit): website, `lean-facts` output, `site-src/`,
+  `site/`, dependency dump.
+- `graph/atlas.json` ([declarations sync](maintaining.md#the-declarations-sync))
+  and `scripts/mathgraph-map.jsonl` ([The map](maintaining.md#the-map)).
 
-`lean-facts` refuses a checkout whose `graph/` differs from HEAD: run it in
-a disposable checkout or worktree, as the `build the wiki` job does. There,
-`git restore --source=HEAD --staged --worktree -- graph` resets it.
+Run `lean-facts` only in a disposable checkout or worktree whose `graph/`
+matches HEAD (`git restore --source=HEAD --staged --worktree -- graph` resets
+it).
 
-Every annotation has a unique, permanent `id` (`af_` and 24 hex digits).
-`sync_wiki.py declarations` and `sync_wiki.py ids` assign them; a row without
-one stops `autoform work`.
+Every annotation needs a unique, permanent `id` (`af_` and 24 hex digits),
+which names its file. `sync_wiki.py declarations` assigns one to each row it
+writes, and `python3 scripts/graph/fragments.py new links PAGE` to a row you add
+by hand.
 
-The required `check the graph` job runs `autoform check graph`, which fails
-on cycles, dangling targets and missing declarations. CI does not run
-`autoform audit graph --lean-root .`; reviewers check what it reports
-([Wiki and graph PRs](../contributing/reviewing.md#wiki-and-graph-prs)). The
-`build the wiki` job publishes the task list as `tasks.json`
-([Picking a task](../contributing/picking-work.md#picking-a-task)).
+### The data files
+
+The rows, the taxonomy and the bibliography are files of one entity each, so
+that two pull requests conflict only when they change the same entity:
+
+| Data | File | Add | Change | Remove |
+|---|---|---|---|---|
+| A page's row | `graph/links/<id[3:5]>/<id>.json` | `fragments.py new links PAGE` | edit the file | delete it, with its retirement in the move ledger |
+| A module's placement | `graph/taxonomy/<module>.json` | `fragments.py new taxonomy MODULE --to FIELD --title TOPIC` | edit the file | delete it |
+| The taxonomy's regions, subjects, fields and exclusions | `graph/taxonomy.json` | | edit the file | |
+| A bibliography entry | `graph/references/<key>.bib` | `fragments.py new bib FILE` | edit the file | delete it |
+
+A row's references are relative to its own folder: its page is
+`../../roadmap/<path>.md`. Each row or placement file is one line of JSON in
+the form `fragments.py` writes, and `python3 -I scripts/graph/fragments.py check`
+(a required check) refuses any other: `check --fix` rewrites a hand-edited
+file in that form. `fragments.py export --out DIR` writes the combined files,
+one per subject, the taxonomy and the bibliography, for readers that want
+them.
+
+A placement's file names its module in a `module` member, which is mandatory
+and must be the module its path names. Without it, two modules placed in one
+spot would have identical files, and git's rename detection, which pairs a
+deleted file with an identical added one, could carry a branch's edit of one
+module's placement onto the other's. `MathlibExt/GameTheory/BoutonNim` and
+`MathlibExt/GameTheory/NimSumLastPile`, both in the topic Nim, would each have
+this file:
+
+```json
+{"title": "Nim", "to": "GameTheory/combinatorial-games"}
+```
+
+With the member, `graph/taxonomy/MathlibExt/GameTheory/BoutonNim.json` and
+`graph/taxonomy/MathlibExt/GameTheory/NimSumLastPile.json` share no line:
+
+```json
+{"module": "MathlibExt/GameTheory/BoutonNim", "title": "Nim", "to": "GameTheory/combinatorial-games"}
+{"module": "MathlibExt/GameTheory/NimSumLastPile", "title": "Nim", "to": "GameTheory/combinatorial-games"}
+```
+
+`fragments.py`'s `split`, `convert`, `export` and `new`, like `check --fix`,
+change files on disk (`export` in the folder `--out` names) and never git's
+index: `git add` stages what they wrote. `check` without `--fix` changes
+nothing.
+
+### Merges
+
+`python3 -I scripts/graph/fragments.py check --base BASE` also checks each
+merge commit since `BASE` on its own, so that a commit after a bad merge does
+not hide it. The required `check the graph` job runs it against a merge
+group's base commit, the commit a push moved `main` from, or a manual run's
+first parent.
+
+- A merge of two branches in [the data files](#the-data-files) takes each
+  file from one of its parents. Git's rename detection, which pairs a deleted
+  file with a similar added one, could otherwise carry a change of one entity
+  onto another's file. A change the merge commit makes itself belongs in a
+  commit of its own.
+- A merge of a branch made before the cutover, and the cutover's own, holds
+  exactly what `fragments.py convert` writes: the branch's change since the
+  merge base, in the data files, and no combined file. So when the branch
+  changed any data, a merge that git committed without `convert` is refused,
+  even one that git made without a conflict
+  ([A pull request from before the cutover](#a-pull-request-from-before-the-cutover)).
+  Run `convert` in a checkout of the merge, `git add -A`, and amend the merge
+  with `git commit --amend`. Where `main` changed an entity that the branch
+  changed too, no merge passes: undo the branch's change of it before the
+  merge, and make it again after.
+- An octopus merge, and a merge of a branch made before the cutover whose two
+  sides have more than one merge base, cannot be checked and are refused.
+- In a shallow or partial clone that lacks the history or an object the check
+  reads, it stops with exit 2 and says what to fetch;
+  `check --base BASE --missing` lists the objects it lacks. For a merge of a
+  branch made before the cutover it lists some of `main`'s data files only
+  once that branch's combined files are fetched: fetch what it lists until it
+  lists nothing.
 
 ## Procedures
 
 ### Moving a page
 
-Move it with `autoform move`, which rewrites the links. In the same PR, change
-`scripts/taxonomy.json` if the move changes where the taxonomy places the
-module or folder (a move into a card inside the topic goes in the move ledger
-instead), list the page on its new folder page, and, across subjects, move its
-annotation to the new subject's links file. A folder that a placement names
-with `"folder"` keeps that name: moving, renaming or deleting it changes the
-key in the same PR.
+Use `autoform move` (rewrites links, its row's included: the row stays in its
+file). In the same PR: update the module's or folder's placement
+(`graph/taxonomy/`) if it changes (moves into a card inside the topic go in the
+[move ledger](cards.md#move-ledger) instead), list the page on its new folder's
+`README.md`, and update any placement's `"folder"` key if moving, renaming or
+deleting that folder.
 
-To regroup an overfull folder, use `scripts/graph/regroup_folder.py` (`nest`,
-`parts` or `by-module`; `--dry-run` previews, `--help` gives the rest). It
-moves the entries, writes the folder pages, the ledger rows and the taxonomy
-changes, and runs the checks. Merge its `--base` (`origin/main`) first; run it
-once per PR, or name the PR's fragment with `--fragment`. What to group, and
-the new folder's title, stay your choice.
+To regroup an overfull folder, first merge the tool's `--base` (`origin/main`
+by default), then use
+`scripts/graph/regroup_folder.py` (`--help` / docstring for modes; run once per
+PR or pass `--fragment`). Grouping and folder titles remain your choice.
 
 ### Expanding a node
 
-1. Add the new pages beside the node and list them on the folder page. Move
-   the node's prose and sources to them or to the folder page.
-2. Delete the node's page and annotation (its `id` is never reused), and add its
-   retirement row to the PR's move-ledger fragment,
-   `{"statement": "<its id>", "page": "<its path>", "replaced_by": "<new id>"}`
-   ([Move ledger](cards.md#move-ledger)). Repoint every link to it to the new
-   pages that link needs: `autoform check` fails on one left under
-   `## Depends on` or `## Proof depends on`.
-3. Give each new page the prerequisites it still needs; order among new
-   planned pages goes in their own `## Depends on`.
-4. Make a low-level page a `theorem_wanted` or `def_wanted` statement in
-   `WantedExt`, with a docstring, only once each statement prerequisite is in
-   its Lean statement and each proof prerequisite is proved; until then it
-   stays a planned page. Put it in a module whose pages that folder holds, or
-   place the new module in `scripts/taxonomy.json` in the same PR.
+1. Add new pages beside the node, list them on the folder page, and move the
+   node's prose and sources to them or the folder page.
+2. Delete the node's page and annotation (never reuse its `id`), add its
+   retirement row to the PR's [move-ledger](cards.md#move-ledger) fragment, and
+   redirect each link from the retired node to the new pages that link needs
+   (`autoform check` fails on links left under `## Depends on` or `## Proof depends on`).
+3. Give each new page its prerequisites; record order among new planned pages
+   in their `## Depends on`.
+4. Keep a low-level page planned until its Lean statement contains every
+   statement prerequisite and every proof prerequisite is proved. Only then
+   make it a `theorem_wanted` or `def_wanted` in `WantedExt` with a docstring,
+   never merely to show it ready. Use a module whose pages the folder holds,
+   or place the new module (`graph/taxonomy/<module>.json`) in the same PR.
+
+### Bringing in a source
+
+Split large sources by independent sections across agents under one owner for
+coverage and dependency consistency. For an imported page, follow
+[mathgraph imports](maintaining.md#pages-imported-from-mathgraph). Never
+delete or reverse a real dependency to break a cycle.
+
+<!-- retired-paths:begin -->
+
+### A pull request from before the cutover
+
+The cutover is the commit that split the combined files,
+`graph/links/<Subject>.jsonl`, `scripts/taxonomy.json` and
+`docs/references.bib`, into [the data files](#the-data-files). A branch made
+before it still changes the combined files, which `main` no longer has. Bring
+it up to date from its checkout:
+
+1. `git merge --no-commit origin/main`. The merge stays open even when git
+   merges cleanly, as it does when the branch deleted a whole combined file:
+   git sees that deletion and the cutover's as one change.
+2. `python3 -I scripts/graph/fragments.py convert --base "$(git merge-base HEAD MERGE_HEAD)"`
+   writes into the data files each row, placement and bibliography entry, and
+   the taxonomy's core, that the branch changed since the merge base, and
+   deletes the combined files the merge left. It finds the branch's side from
+   the merge itself, and replays the deletion of a whole combined file even
+   when git merged it cleanly. A change of a value's JSON type, `true` to
+   `1` say, is a change. Where `main` changed an entity that the branch
+   changed too, or has a placement or entry whose name differs from one of
+   the branch's only in case, it writes nothing and names each such
+   conflict. Git's rename detection can pair a combined file with a data file
+   that reads alike and carry the branch's edit onto it: `convert` puts such
+   a file back as `main` has it.
+3. `git add -A` stages what `convert` wrote and deleted, which resolves the
+   merge's conflicts on the combined files.
+4. `python3 -I scripts/graph/fragments.py check --base origin/main` checks the
+   result; `git commit` then ends the merge.
+
+`convert` checks everything before it writes anything. It writes nothing when
+the result would not pass `check`, or when a file it would write or delete
+holds something git's merge did not put there, such as a note added to a
+combined file in conflict, an edit, staged or not, of a data file, or an
+executable bit set or cleared on either, staged or not: keep such an edit
+elsewhere, put the file back as git left it, mode and all, and run `convert`
+again.
+
+<!-- retired-paths:end -->

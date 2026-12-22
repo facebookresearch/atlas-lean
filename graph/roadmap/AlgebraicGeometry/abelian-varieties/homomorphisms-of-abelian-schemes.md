@@ -14,7 +14,7 @@ $\alpha \colon A \to B$ of abelian varieties over $k$ is a homomorphism followed
 the point $\alpha(0) \in B(k)$, and the group law of an abelian variety is commutative.
 
 For $S$ connected and noetherian the first statement follows from the [rigidity
-lemma](rigidity-lemma.md). Since the group law is not yet known to be commutative, write it
+lemma](rigidity-line-bundles-and-duality/rigidity-lemma.md). Since the group law is not yet known to be commutative, write it
 multiplicatively and consider the morphism over $A$, with $A \times_S A$ viewed over $A$ through the
 second projection,
 
@@ -48,7 +48,7 @@ first applied to the inverse $x \mapsto x^{-1}$, which is then a homomorphism.
 
 ## Proof depends on
 
-- [Rigidity lemma](rigidity-lemma.md), for the noetherian case of 1, over a connected noetherian $S$
+- [Rigidity lemma](rigidity-line-bundles-and-duality/rigidity-lemma.md), for the noetherian case of 1, over a connected noetherian $S$
   and over the geometric points of a general $S$, and for the cohomological flatness $(\pi_V)_*
   \mathcal{O} = \mathcal{O}_V$ of an abelian scheme after every base change (Robert, Lemma A.2.1), a
   step of its proof plan, which the argument over an arbitrary base uses

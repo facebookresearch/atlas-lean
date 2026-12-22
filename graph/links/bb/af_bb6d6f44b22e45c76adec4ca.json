@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/identifiability-of-causal-quantities/identified-on.md"}], "id": "af_bb6d6f44b22e45c76adec4ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.IdentifiedOn"}}]}

@@ -1,0 +1,74 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# MINIMUM t-SPANNER (fixed t ≥ 2) is NP-complete
+
+Source:
+D. Peleg and A. A. Schäffer, "Graph spanners", Journal of Graph Theory 13(1) (1989), 99-116,
+doi:10.1002/jgt.3190130114 (`t = 2`);
+L. Cai, "NP-completeness of minimum spanner problems", Discrete Applied Mathematics 48(2)
+(1994), 187-194, doi:10.1016/0166-218X(94)90073-6 (every fixed `t ≥ 2`);
+both restated in R. Ahmed, G. Bodwin, F. Darabi Sahneh, K. Hamm, M. J. Latifi Jebelli,
+S. Kobourov and R. Spence, "Graph spanners: A tutorial review", Computer Science Review 37
+(2020), 100253, doi:10.1016/j.cosrev.2020.100253 (arXiv:1909.03152), Section 3.1.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.MinimumTSpannerDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.MinimumTSpanner
+
+/-!
+# MINIMUM t-SPANNER (fixed t ≥ 2) is NP-complete
+
+Fix an integer `t ≥ 2`. INSTANCE: a connected graph `G = (V, E)` and a positive integer `K`.
+QUESTION: does `G` have a `t`-spanner with at most `K` edges, i.e. a subgraph `G' = (V, E')`,
+`E' ⊆ E`, with `|E'| ≤ K` and `d_{G'}(u, v) ≤ t · d_G(u, v)` for all `u, v ∈ V`?
+
+Peleg and Schäffer (1989) introduced `t`-spanners and proved this problem NP-complete for
+`t = 2`; Cai (1994) proved it NP-complete for every fixed `t ≥ 2`. In the words of the survey of
+Ahmed et al. (2020), Section 3.1: Peleg and Schäffer "show that, given an unweighted graph `G`,
+and integers `t, m₀ ≥ 1`, determining if `G` has a `t`-spanner containing `m₀` or fewer edges
+is NP-complete, even when `t` is fixed to be 2", and "Cai also shows that for any fixed `t ≥ 2`,
+the minimum `t`-spanner problem is NP-hard"; the survey's Problem 1 defines a `t`-spanner of a
+connected graph `G = (V, E)` as a subgraph `G' = (V, E')`, `E' ⊆ E`, with
+`d_{G'}(u, v) ≤ t · d_G(u, v)` for all `u, v ∈ V`. Membership in NP holds because a spanner is
+a certificate checked by breadth-first search.
+
+`t` is fixed, not part of the instance: the decision problem is `minimumTSpannerDec t`, and the
+theorem holds for every `t ≥ 2`. The graph is given by an edge list on `Fin n`. A subgraph on
+the same vertex set is a `SimpleGraph (Fin n)` below `G` (`H ≤ G`), its number of edges is
+`H.edgeSet.ncard`, and distances are Mathlib's extended distance `SimpleGraph.edist` (in
+`ℕ∞`, `⊤` between vertices in different components), so a pair connected in `G` but not in `H`
+violates the inequality.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+This module states the hardness half of NP-completeness: a polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`). The other half, membership
+in `Cslib.Complexity.NP`, is proved in `CSLibExt.Complexity.NPComplete.MinimumTSpannerMemNP`.
+-/
+
+/-- **SAT reduces to MINIMUM t-SPANNER for every fixed `t ≥ 2`.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Peleg and Schäffer (1989) for `t = 2`; Cai (1994) for every
+fixed `t ≥ 2`; Ahmed et al. (2020), Section 3.1. -/
+public theorem_wanted satDec_polyManyOneRed_minimumTSpanner (t : ℕ) (_ht : 2 ≤ t) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (minimumTSpannerDec t)
+
+end MetaMathlibExt.Complexity.NPComplete.MinimumTSpanner

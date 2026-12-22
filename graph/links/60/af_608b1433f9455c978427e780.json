@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/valid-nil.md"}], "id": "af_608b1433f9455c978427e780", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciForest.valid_nil"}}]}

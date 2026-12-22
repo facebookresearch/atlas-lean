@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/large-deviation-principle/is-good-rate-function-dirac-rate.md"}], "id": "af_595eef6e0bbbdba2f63a5f4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LargeDeviationPrinciple.isGoodRateFunction_diracRate"}}]}

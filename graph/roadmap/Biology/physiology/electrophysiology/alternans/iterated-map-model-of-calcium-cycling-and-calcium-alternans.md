@@ -32,8 +32,8 @@ Background from the source, not part of the definition.
 The source takes $M = 6$.
 
 **Role of $\beta$.** In the source's derivation of the map (p. 3), at beat $k + 1$ there are $\beta N_k$ unrecovered and
-$N_T - \beta N_k$ recovered CRUs; the sentence that introduces $\beta$ calls it "the probability of a CRU recovering from
-its firing", and the source later gives $\beta(T)$ under the heading "CRU refractoriness" (p. 5). This page follows the
+$N_T - \beta N_k$ recovered CRUs; the sentence that introduces $\beta$ calls it the probability that a CRU recovers from
+its firing, and the source later gives $\beta(T)$ under the heading "CRU refractoriness" (p. 5). This page follows the
 counts and the heading and does not adopt that description.
 
 **Linearization.** At a fixed point $(n_{ss}, l_{ss})$, $n_{ss} = F(n_{ss}, l_{ss})$ and

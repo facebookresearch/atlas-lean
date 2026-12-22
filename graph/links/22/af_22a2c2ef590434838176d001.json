@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/shannon-s-channel-coding-theorem/channel-coding-strong-converse.md"}], "id": "af_22a2c2ef590434838176d001", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.ChannelCodingWanted.channelCoding_strong_converse"}}]}

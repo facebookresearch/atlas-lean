@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homogeneous-subcomplex/differential.md"}], "id": "af_c5739e4116cd5dc27d117b3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.HomogeneousSubcomplex.differential"}}]}

@@ -15,7 +15,8 @@ A formulation for Lipschitz parametrisations, with the length measured as one-di
 Sources:
 
 - T. Shifrin, *Differential Geometry: A First Course in Curves and Surfaces*, lecture notes, University of Georgia, version of April 2021, [Chapter 1, §3.3, Theorem 3.10 and the end of its proof: the equality case in the chapter’s $C^3$ setting, pp. 30–31](https://www.math.uga.edu/sites/default/files/inline-files/ShifrinDiffGeo.pdf#page=32).
-- A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, p. 2, and the end of Hurwitz's proof, §6, pp. 13–14, for the radius $L/(2\pi)$.
+- A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, p. 2, and the end of Hurwitz's proof, §6, pp. 13–14, for the radius $L/(2\pi)$ (not read; unverified).
+- As stated in J. Booher, [*Action, Minkowski Addition, and Two Proofs of the Isoperimetric Inequality*, Theorem 1, p. 1](https://www.math.canterbury.ac.nz/~j.booher/expos/isoperimetric_promys.pdf#page=1), 28 July 2010: in the piecewise $C^1$ setting, equality holds if and only if the curve is a circle.
 
 ## Depends on
 

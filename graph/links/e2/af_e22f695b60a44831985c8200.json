@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/dependence-on-initial-data/has-deriv-at-linear-solution-operator.md"}], "id": "af_e22f695b60a44831985c8200", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ODE.hasDerivAt_linearSolutionOperator"}}]}

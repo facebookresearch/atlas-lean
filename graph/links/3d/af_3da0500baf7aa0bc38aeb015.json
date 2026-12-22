@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/lattices-boolean-algebras/ideals-galois-connections-and-modular-lattices/le-iff-exists-iff-comp-eq.md"}], "id": "af_3da0500baf7aa0bc38aeb015", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GaloisConnection.le_iff_exists_iff_comp_eq"}}]}

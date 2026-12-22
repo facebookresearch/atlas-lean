@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/variable-elimination-and-belief-propagation/max-eliminate.md"}], "id": "af_67197cd8cebe241e236f52a7", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.TreeModel.maxEliminate"}}]}

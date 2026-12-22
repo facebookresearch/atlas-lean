@@ -8,7 +8,7 @@ Restrict the adversary to a simple class of metrics, the biased metrics, which a
 
 ## Depends on
 
-- [Metric election and distortion of a voting rule](metric-election-and-distortion.md)
+- [Metric distortion of a randomized voting rule](randomized-distortion.md)
 
 ## Sources
 

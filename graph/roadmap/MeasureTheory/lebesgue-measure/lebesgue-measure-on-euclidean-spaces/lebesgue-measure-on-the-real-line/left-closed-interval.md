@@ -5,4 +5,4 @@ For any real endpoints $a,b$, the set $[a,b)=\{x:a\le x<b\}$ has Lebesgue measur
 ## Sources
 
 - [Mathlib, `Real.volume_Ico`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean#L77).
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.

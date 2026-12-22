@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/andrica-prime-gap-conjecture/conjecture.md"}], "id": "af_59c808ccecde4fd6b96d9842", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.AndricaPrimeGapConjectureWanted.conjecture"}}]}
