@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/merkle-trees/auth-path-aux.md"}], "id": "af_74303db52805cfb6e2760bc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.MerkleTree.authPathAux"}}]}

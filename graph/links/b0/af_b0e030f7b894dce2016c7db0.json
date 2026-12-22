@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/pentagon-blowup/parameters.md"}], "id": "af_b0e030f7b894dce2016c7db0", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.PentagonBlowup.parameters"}}]}

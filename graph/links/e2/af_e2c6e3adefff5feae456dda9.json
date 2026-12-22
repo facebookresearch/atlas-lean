@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coherent-cone-subset/cone-image.md"}], "id": "af_e2c6e3adefff5feae456dda9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.CoherentWeight.coneImage"}}]}

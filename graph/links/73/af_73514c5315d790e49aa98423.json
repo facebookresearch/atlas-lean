@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/rotor-unicycle/recurrent.md"}], "id": "af_73514c5315d790e49aa98423", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.LabeledDigraph.Rotor.recurrent"}}]}

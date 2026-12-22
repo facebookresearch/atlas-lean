@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/functional-dependencies/exists-is-candidate-key-subset.md"}], "id": "af_09d3e2514cb9ab830b973c3e", "object": [{"location": {"declaration": "Cslib.Databases.exists_isCandidateKey_subset"}}]}

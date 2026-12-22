@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/special-primes/shanks-chains/shanks-chain-length7-exists-holds.md"}], "id": "af_77518845df92eef730b8fdc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.GuyProblemA7bWanted.ShanksChainLength7Exists_holds"}}]}

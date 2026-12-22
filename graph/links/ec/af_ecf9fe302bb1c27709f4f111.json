@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/convolution/conv-pow-apply-mem-pow.md"}], "id": "af_ecf9fe302bb1c27709f4f111", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.convPow_apply_mem_pow"}}]}

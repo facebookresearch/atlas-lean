@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/length-le-three-of-mem-tseitin.md"}], "id": "af_8d60e4ac2682fa5736593923", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.length_le_three_of_mem_tseitin"}}]}

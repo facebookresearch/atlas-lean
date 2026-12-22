@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/group-schemes/constant-hom-equiv-mul.md"}], "id": "af_aba00aeaa6c9d2d508f3ba41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.constantHomEquiv_mul"}}]}

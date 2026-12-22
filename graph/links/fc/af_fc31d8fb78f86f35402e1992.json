@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/closed-combinatorial-surface-meshes/read-flip.md"}], "id": "af_fc31d8fb78f86f35402e1992", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.SurfaceMesh.readFlip"}}]}

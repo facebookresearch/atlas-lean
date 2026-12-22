@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/erdos-problem1141/conditional-finiteness.md"}], "id": "af_761491e969e01374a04a6b63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem1141Wanted.conditionalFiniteness"}}]}

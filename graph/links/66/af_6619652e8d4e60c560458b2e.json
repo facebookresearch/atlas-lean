@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/advanced-encryption-and-pairings/zpowers-pairing-eq-top.md"}], "id": "af_6619652e8d4e60c560458b2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.IsAdmissiblePairing.zpowers_pairing_eq_top"}}]}

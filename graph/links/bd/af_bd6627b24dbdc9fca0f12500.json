@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/mergestate-and-pending-runs/temp-storage.md"}], "id": "af_bd6627b24dbdc9fca0f12500", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.TempStorage"}}]}

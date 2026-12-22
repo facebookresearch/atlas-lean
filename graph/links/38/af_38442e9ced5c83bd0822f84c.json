@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-08/signal-queue-delay/arrival-weighted-delay-eq-queue-area.md"}], "id": "af_38442e9ced5c83bd0822f84c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.SignalQueue.arrivalWeighted_delay_eq_queueArea"}}]}

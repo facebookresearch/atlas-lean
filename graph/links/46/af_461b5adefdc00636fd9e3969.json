@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/oeis-a379240/primorial-defect-restricted-growth-equal.md"}], "id": "af_461b5adefdc00636fd9e3969", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA379240Wanted.primorial_defect_restricted_growth_equality"}}]}

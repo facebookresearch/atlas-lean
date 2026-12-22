@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/conformal-prediction-under-covariate-shift/weighted-quantile.md"}], "id": "af_cce39ff2ed294889678fdb25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.WeightedConformal.weightedQuantile"}}]}

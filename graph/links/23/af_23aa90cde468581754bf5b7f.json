@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/expert-loss-coin-rounding/average-policy.md"}], "id": "af_23aa90cde468581754bf5b7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExpertLossCoinRounding.averagePolicy"}}]}

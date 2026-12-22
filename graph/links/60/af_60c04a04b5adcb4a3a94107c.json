@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/deck-transformation-groups/quotient-range-mul-equiv-deck-mk-smul.md"}], "id": "af_60c04a04b5adcb4a3a94107c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCoveringMap.quotientRangeMulEquivDeck_mk_smul"}}]}

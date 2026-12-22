@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/type-checking-for-the-simply-typed-lambda-calcul/elaborate-sound.md"}], "id": "af_b60e6c4393f1c988b19610fa", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.HasType.elaborate_sound"}}]}

@@ -2,6 +2,8 @@
 
 The Fourier transform on R^n and Schwartz functions: convolution, Bochner, Hausdorff–Young, Heisenberg and fractal uncertainty, band-limited functions and Bernstein inequalities, sampling and Fourier interpolation, Kakeya sets, Beurling–Ahlfors and other singular integrals.
 
+- [Fourier integral for a bilinear pairing](fourier-integral-for-a-bilinear-pairing/README.md)
+- [Fourier multipliers on tempered distributions](fourier-multipliers-on-tempered-distributions/README.md)
 - [Approximate identities](approximate-identities/README.md)
 - [Bernstein inequalities for band-limited functions](bernstein-inequalities-for-band-limited-function/README.md)
 - [Beurling–Ahlfors transform](beurling-ahlfors-transform/README.md)
@@ -27,3 +29,5 @@ The Fourier transform on R^n and Schwartz functions: convolution, Bochner, Hausd
 - [Convolution operators with integrable kernels](convolution-operators-with-integrable-kernels/README.md)
 
 - [Restriction and smoothing](restriction-and-smoothing/README.md)
+- [A strict Fourier bound at nonzero frequencies](norm-fourier-lt-of-pos.md)
+- [Box-smoothed interval cutoffs and their Fourier transforms](finite-box-cutoff/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/wavefront-alignment-algorithm/column-cost.md"}], "id": "af_fd13497a9ec12ba096ed958d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinearPenalties.columnCost"}}]}
