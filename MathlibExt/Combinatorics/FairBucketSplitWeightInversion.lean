@@ -59,10 +59,10 @@ private theorem gap (L : List ℕ) (k : ℕ) (pos : 0 < k) (small : ∀ a ∈ L,
 private theorem headPositive (a : ℕ) (L : List ℕ) : 0<atom (a::L) a := by
   simp [atom]; linarith [nonneg L a,atZero L]
 
-/-- **Unique positive weight inventory from the split-load law.** On a finite
-list of nonnegative integer key weights, inserting a zero leaves the law unchanged.
-Adding the same positive weight to two lists is cancellable at the level of whole load
-laws. Consequently two nondecreasing lists of positive weights have the same values of `atom`
+/-- **Unique positive weight inventory from the values of `atom`.** On a finite
+list of nonnegative integer key weights, prepending a zero leaves the values of `atom` unchanged.
+Prepending the same positive weight to two lists is cancellable at the level of all values of
+`atom`. Consequently two nondecreasing lists of positive weights have the same values of `atom`
 at every total if and only if the lists coincide, multiplicities included.
 The statement uses all exact values, not finitely many noisy observations.
 
