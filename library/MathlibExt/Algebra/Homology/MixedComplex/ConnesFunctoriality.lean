@@ -715,24 +715,20 @@ theorem connesTailIso_naturality (f : M ⟶ N) :
 def connesCyclicMap (f : M ⟶ N) : GenericMixedCyclicMap M.connesCyclicData N.connesCyclicData f :=
   GenericMixedCyclicData.automaticMap M.connesCyclicData N.connesCyclicData f
 
-theorem connesCyclicMap_id (M : MixedComplex C) :
-    connesCyclicMap (𝟙 M) = GenericMixedCyclicMap.id M.connesCyclicData :=
-  GenericMixedCyclicData.automaticMap_id M.connesCyclicData
-
-theorem connesCyclicMap_comp (f : M ⟶ N) (g : N ⟶ P) :
-    connesCyclicMap (f ≫ g) = GenericMixedCyclicMap.comp (connesCyclicMap f) (connesCyclicMap g) :=
-  GenericMixedCyclicData.automaticMap_comp M.connesCyclicData N.connesCyclicData P.connesCyclicData f g
-
 /-- The Connes presentations form a functor on plain mixed-complex maps. -/
 def connesSBIPresentationFunctor : MixedComplex C ⥤ ConnesSBIPresentation (A := C) where
   obj M := M.connesSBIPresentation
   map f := (connesCyclicMap f).toConnesSBIPresentationHom
   map_id M := by
-    exact (congrArg (fun F => F.toConnesSBIPresentationHom) (connesCyclicMap_id M)).trans
+    exact (congrArg (fun F => F.toConnesSBIPresentationHom)
+      (GenericMixedCyclicData.automaticMap_id M.connesCyclicData)).trans
       (GenericMixedCyclicMap.toConnesSBIPresentationHom_id M.connesCyclicData)
-  map_comp f g := by
-    exact (congrArg (fun F => F.toConnesSBIPresentationHom) (connesCyclicMap_comp f g)).trans
-      (GenericMixedCyclicMap.toConnesSBIPresentationHom_comp (connesCyclicMap f) (connesCyclicMap g))
+  map_comp {M N P} f g := by
+    exact (congrArg (fun F => F.toConnesSBIPresentationHom)
+      (GenericMixedCyclicData.automaticMap_comp
+        M.connesCyclicData N.connesCyclicData P.connesCyclicData f g)).trans
+      (GenericMixedCyclicMap.toConnesSBIPresentationHom_comp
+        (connesCyclicMap f) (connesCyclicMap g))
 
 /-- The Connes construction defines a functor from mixed complexes to SBI diagrams. -/
 def connesSBIDiagramFunctor : MixedComplex C ⥤ NatSBIDiagram (A := C) :=
