@@ -10,6 +10,8 @@ This chapter extends Chromatic homotopy theory with Nishida nilpotence, Morava s
 - [Devinatz–Hopkins continuous descent for the K(n)-local sphere](devinatz-hopkins-continuous-descent.md)
 - [Morava change-of-rings theorem](morava-change-of-rings-theorem.md)
 - [The alpha-family in the Adams–Novikov spectral sequence](alpha-family-adams-novikov.md)
+- [Ext of the rational chromatic module and the $0$-line](rational-chromatic-ext-and-zero-line.md)
+- [The chromatic $0$-line and the $1$-line at odd primes](ext-zero-m1-and-one-line-odd-prime.md)
 - [Mapping telescope of a periodic self-map](telescopic-spectrum.md)
 - [Independence of the telescopic Bousfield class](telescopic-bousfield-class-independence.md)
 - [Finite chromatic localization](finite-chromatic-localization.md)

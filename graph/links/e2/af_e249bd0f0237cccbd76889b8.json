@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/relative-witt-ind-realizations/bounded-sheaf-cocone.md"}], "id": "af_e249bd0f0237cccbd76889b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations.boundedSheafCocone"}}]}

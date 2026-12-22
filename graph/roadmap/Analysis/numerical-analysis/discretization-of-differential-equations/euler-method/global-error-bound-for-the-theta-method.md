@@ -1,23 +1,32 @@
 # Global error bound for the θ-method
 
-Let $f$ be continuous on $[x_0, X_M] \times \mathbb{R}$ with $|f(x, y) - f(x, z)| \le L|y - z|$ for all $x$ and all real $y, z$, for a constant $L > 0$ (if $f$ satisfies this with $L = 0$, it satisfies it with every $L > 0$; for $\theta > 0$ and $\theta L h < 1$ each implicit step has exactly one solution), let the solution $y$ of $y' = f(x, y)$, $y(x_0) = y_0$ be three times continuously differentiable on $[x_0, X_M]$, with $M_2 = \max |y''|$ and $M_3 = \max |y'''|$, and let $e_n = y(x_n) - y_n$ be the global error of the [θ-method](is-theta-method-run.md) with step $h$, where $\theta L h < 1$. Then for $n = 0, \dots, N$
+Let $x_0 < X$ be real numbers and write $I = [x_0, X]$. Suppose that
+$f : \mathbb{R}^2 \to \mathbb{R}$ satisfies
+$|f(x,a)-f(x,b)| \le L|a-b|$ for some $L > 0$, every $x \in I$ and all real $a,b$.
+Let $y : \mathbb{R} \to \mathbb{R}$ be of class $C^3$ on $I$ and satisfy
+$y'(x) = f(x,y(x))$ for every $x \in I$. Set
+$M_k = \sup_{x\in I}|y^{(k)}(x)|$ for $k=2,3$. All derivatives are taken within $I$,
+so they are one-sided at the endpoints.
 
-$$|e_n| \le |e_0| \exp\Big(L\, \frac{x_n - x_0}{1 - \theta L h}\Big) + \frac{h}{L}\Big(\Big|\frac12 - \theta\Big| M_2 + \frac{h}{3} M_3\Big)\Big[\exp\Big(L\, \frac{x_n - x_0}{1 - \theta L h}\Big) - 1\Big].$$
+Choose $0 \le \theta \le 1$ and a positive integer $N$. Put $h = (X-x_0)/N > 0$
+and $x_n = x_0 + nh$ for $0 \le n \le N$. Assume $\theta Lh < 1$.
+Consider any real [θ-method run](is-theta-method-run.md) $u_0,\ldots,u_N$
+from a prescribed $y_0 \in \mathbb{R}$: $u_0 = y_0$ and, for $0 \le n < N$,
 
-So with $e_0 = 0$ the error is $O(h^2)$ for the trapezium rule $\theta = 1/2$ and $O(h)$ for every other $\theta$.
+$$u_{n+1} = u_n + h\big((1-\theta)f(x_n,u_n) + \theta f(x_{n+1},u_{n+1})\big).$$
 
-## Depends on
+The initial error $e_0 = y(x_0)-y_0$ need not vanish. For every $n=0,\ldots,N$,
+the global error $e_n = y(x_n)-u_n$ satisfies
 
-- [The θ-method](is-theta-method-run.md)
-
-## Proof depends on
-
-- [Taylor's theorem with the Lagrange remainder](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
+$$|e_n| \le |e_0| \exp\Big(L\, \frac{nh}{1 - \theta L h}\Big) + \frac{h}{L}\Big(\Big|\frac12 - \theta\Big| M_2 + \frac{h}{3} M_3\Big)\Big[\exp\Big(L\, \frac{nh}{1 - \theta L h}\Big) - 1\Big].$$
 
 ## Related topics
 
-- [First-order convergence of the explicit Euler method](explicit-euler-first-order-convergence.md): the case $\theta = 0$.
+- [Taylor's theorem with the Lagrange remainder](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
+- [First-order convergence of the explicit Euler method](explicit-euler-first-order-convergence.md)
 
 ## Sources
 
-- E. Süli, *Numerical Solution of Ordinary Differential Equations*, lecture notes, Mathematical Institute, University of Oxford, version of 2 March 2022, Section 2.2, the detailed proof for $\theta = 0$ ending in (20) and the bound (21) for general $\theta$, quoted there with the proof left to the reader. The bound is printed there with $(\frac12 - \theta)$; the absolute value is needed for $\theta > 1/2$. <https://people.maths.ox.ac.uk/suli/nsodes.pdf>
+- Source: E. Süli, *Numerical Solution of Ordinary Differential Equations*, University of Oxford,
+  2 March 2022, §2.2, (21) (not read; unverified). The theorem's source note attributes the bound with
+  $\frac12-\theta$ to these notes; the bound above uses $|\frac12-\theta|$.

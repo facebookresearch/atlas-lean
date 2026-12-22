@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/discrepancy-theory/beck-fiala-discrepancy/conjecture-holds.md"}], "id": "af_f516153198017c3cb75f0e2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.BeckFialaDiscrepancyWanted.conjecture_holds"}}]}

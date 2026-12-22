@@ -8,7 +8,7 @@ It sends $m\otimes x$ to $m\otimes x$ in $M\otimes_R N$, now regarded as a membe
 
 ## Related results
 
-- [Tensoring with a flat module preserves exactness](../../../../../RingTheory/modules/flat-modules-and-exact-tensor-products/tensor-with-a-flat-module-preserves-exactness.md)
+- [Tensoring with a flat module preserves exactness](../../../../../RingTheory/modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/tensor-with-a-flat-module-preserves-exactness.md)
 
 ## Sources
 

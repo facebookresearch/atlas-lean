@@ -29,7 +29,7 @@ $$
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Gradient of a function on Euclidean coordinate space](../../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Least upper bound of a subset](../../../../../Order/ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Proof depends on
 
@@ -40,4 +40,4 @@ $$
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf#page=184), UC Davis, revised June 18, 2014, §6.1, problem (6.2), p. 177, and estimate (6.4), p. 178; §4.4, (4.13), p. 99, for the standard first-order norm written here in terms of the classical gradient. (not read; unverified)
+- John K. Hunter, *Notes on Partial Differential Equations*, UC Davis, revised June 18, 2014, §6.1, problem (6.2), p. 177, and estimate (6.4), p. 178; §4.4, (4.13), p. 99, for the standard first-order norm written here in terms of the classical gradient. (not read; unverified)

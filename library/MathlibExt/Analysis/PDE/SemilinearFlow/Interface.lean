@@ -124,10 +124,6 @@ structure IsC0Semigroup (S : ℝ≥0 → X →L[ℝ] X) : Prop where
 def HasGeneratorAt (S : ℝ≥0 → X →L[ℝ] X) (x y : X) : Prop :=
   Tendsto (fun t : ℝ≥0 => (t : ℝ)⁻¹ • (S t x - x)) (𝓝[>] 0) (𝓝 y)
 
-theorem HasGeneratorAt.unique {S : ℝ≥0 → X →L[ℝ] X} {x y z : X}
-    (hy : HasGeneratorAt S x y) (hz : HasGeneratorAt S x z) : y = z :=
-  tendsto_nhds_unique hy hz
-
 theorem hasGeneratorAt_zero (S : ℝ≥0 → X →L[ℝ] X) : HasGeneratorAt S 0 0 := by
   simp [HasGeneratorAt]
 
@@ -157,10 +153,11 @@ def generatorDomain (S : ℝ≥0 → X →L[ℝ] X) : Submodule ℝ X where
 noncomputable def generator (S : ℝ≥0 → X →L[ℝ] X) : generatorDomain S →ₗ[ℝ] X where
   toFun x := Classical.choose x.2
   map_add' x x' :=
-    (Classical.choose_spec (x + x').2).unique
+    tendsto_nhds_unique (Classical.choose_spec (x + x').2)
       ((Classical.choose_spec x.2).add (Classical.choose_spec x'.2))
   map_smul' c x :=
-    (Classical.choose_spec (c • x).2).unique ((Classical.choose_spec x.2).const_smul c)
+    tendsto_nhds_unique (Classical.choose_spec (c • x).2)
+      ((Classical.choose_spec x.2).const_smul c)
 
 theorem hasGeneratorAt_generator (S : ℝ≥0 → X →L[ℝ] X) (x : generatorDomain S) :
     HasGeneratorAt S x (generator S x) :=
@@ -168,7 +165,7 @@ theorem hasGeneratorAt_generator (S : ℝ≥0 → X →L[ℝ] X) (x : generatorD
 
 theorem generator_eq_of_hasGeneratorAt {S : ℝ≥0 → X →L[ℝ] X} {x : generatorDomain S} {y : X}
     (h : HasGeneratorAt S x y) : generator S x = y :=
-  (hasGeneratorAt_generator S x).unique h
+  tendsto_nhds_unique (hasGeneratorAt_generator S x) h
 
 variable [CompleteSpace X]
 

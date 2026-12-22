@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/unitization/unitization-state.md"}], "id": "af_2e4e9ccf52c07c47fa9ae3a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveContinuousLinearMap.unitizationState"}}]}

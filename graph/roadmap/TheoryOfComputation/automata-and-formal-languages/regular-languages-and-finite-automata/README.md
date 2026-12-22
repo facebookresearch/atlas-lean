@@ -8,7 +8,12 @@ whose states are the sets of states of a nondeterministic automaton accepts the 
 is used, for example, in the closure of regular languages under homomorphic images and in the
 equivalence test for regular expressions.
 
-- [Closure properties of regular languages](closure-properties-of-regular-languages/README.md)
+- [Deterministic automata on words](dfa.md)
+- [Nondeterministic automata on words](nfa.md)
+- [Nondeterministic automata with ε-moves](epsilon-nfa.md)
+- [Language of a deterministic automaton](dfa-accepts.md)
+- [Regular languages](regular-languages.md)
+- [Closure properties and automaton constructions](closure-properties-and-constructions/README.md)
 - [Decision problems for finite automata](decision-problems-for-finite-automata/README.md)
 - [CSLib nondeterministic automata and Mathlib NFAs](cslib-nondeterministic-automata-and-mathlib-nfas/README.md)
 - [Finite languages](finite-languages/README.md)
@@ -24,3 +29,5 @@ equivalence test for regular expressions.
 - [Operational state complexity](operational-state-complexity/README.md)
 - [Synchronizing automata](synchronizing-automata/README.md)
 - [Regular expressions and their languages](regular-expressions-and-their-languages/README.md)
+- [Testing equality of length counts for two sets of final states](dfa-final-set-length-census-test/README.md)
+- [Černý conjecture on reset words](cerny-reset-word-bound/README.md)

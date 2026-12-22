@@ -176,7 +176,7 @@ the moment conditions `E ‖x‖⁴ < ∞`, `E ‖x‖² u² < ∞`, and a.s. co
 `Ω a b = E[u² * x_a * x_b]`. The oracle meat entries are integrable because
 `|u² * x_a * x_b| ≤ ‖x‖² u²`. -/
 theorem hc0Meat_tendsto_ae {ι : Type*} [Fintype ι]
-    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {x : ℕ → Ω → (ι → ℝ)} {u : ℕ → Ω → ℝ}
     {β : ι → ℝ} {βhat : ℕ → Ω → (ι → ℝ)}
     (hJoint : iIndepFun (fun i ω => (x i ω, u i ω)) μ)
@@ -191,6 +191,8 @@ theorem hc0Meat_tendsto_ae {ι : Type*} [Fintype ι]
         (fun i => u i ω - (x i ω) ⬝ᵥ (βhat n ω - β)) n) a b)
       Filter.atTop
       (nhds (∫ ω, (u 0 ω) ^ 2 * (x 0 ω) a * (x 0 ω) b ∂μ)) := by
+  -- Mutual independence makes `μ` a probability measure.
+  have : IsProbabilityMeasure μ := hJoint.isProbabilityMeasure
   have hφm : Measurable (fun p : (ι → ℝ) × ℝ => (p.2) ^ 2 * p.1 a * p.1 b) :=
     ((measurable_snd.pow_const 2).mul ((measurable_pi_apply a).comp measurable_fst)).mul
       ((measurable_pi_apply b).comp measurable_fst)
@@ -375,7 +377,7 @@ theorem hc0Sandwich_tendsto_ae {ι : Type*} [Fintype ι] [DecidableEq ι]
 `hc0Meat_tendsto_ae`, the residual meat converges a.s. in `Matrix ι ι ℝ` (product
 topology) to the matrix `Ω` of entries `E[u² * x_a * x_b]`. -/
 theorem hc0Meat_matrix_tendsto_ae {ι : Type*} [Fintype ι] [Nonempty ι]
-    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {x : ℕ → Ω → (ι → ℝ)} {u : ℕ → Ω → ℝ}
     {β : ι → ℝ} {βhat : ℕ → Ω → (ι → ℝ)}
     (hJoint : iIndepFun (fun i ω => (x i ω, u i ω)) μ)

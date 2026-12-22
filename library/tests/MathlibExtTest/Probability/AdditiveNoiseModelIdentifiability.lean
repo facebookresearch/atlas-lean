@@ -42,10 +42,10 @@ three times continuously differentiable ingredients. At `(x, y) = (1, 1)`, where
 equation (7) would read `0 = 34`. -/
 example : ¬ ∃ g νt η : ℝ → ℝ, ContDiff ℝ 3 g ∧ ContDiff ℝ 3 νt ∧ ContDiff ℝ 3 η ∧
     ∀ x y : ℝ, -(y - x ^ 3) ^ 2 / 2 + -x ^ 2 / 2 = νt (x - g y) + η y := by
-  rintro ⟨g, νt, η, hg, hνt, hη, hrev⟩
+  rintro ⟨g, νt, η, hg, hνt, _, hrev⟩
   have h := identifiability_ode_of_reversible (f := fun x => x ^ 3)
     (ν := fun n => -n ^ 2 / 2) (ξ := fun x => -x ^ 2 / 2) (x := 1) (y := 1) (by fun_prop) hg
-    (by fun_prop) (by fun_prop) hνt hη hrev (by simp)
+    (by fun_prop) (by fun_prop) hνt hrev (by simp)
   norm_num at h
 
 /-- A non-Gaussian cause identifies the causal direction of a linear model with Gaussian noise:
@@ -55,10 +55,10 @@ ingredients. At `(x, y) = (1, 0)`, equation (7) would read `ξ'''(1) = 0`, while
 `ξ'''(1) = -6`. -/
 example : ¬ ∃ g νt η : ℝ → ℝ, ContDiff ℝ 3 g ∧ ContDiff ℝ 3 νt ∧ ContDiff ℝ 3 η ∧
     ∀ x y : ℝ, -(y - x) ^ 2 / 2 + -x ^ 4 / 4 = νt (x - g y) + η y := by
-  rintro ⟨g, νt, η, hg, hνt, hη, hrev⟩
+  rintro ⟨g, νt, η, hg, hνt, _, hrev⟩
   have h := identifiability_ode_of_reversible (f := fun x => x) (ν := fun n => -n ^ 2 / 2)
     (ξ := fun x => -x ^ 4 / 4) (x := 1) (y := 0) (by fun_prop) hg (by fun_prop) (by fun_prop)
-    hνt hη hrev (by simp)
+    hνt hrev (by simp)
   norm_num [iteratedDeriv_fun_id] at h
 
 end MathlibExtTest.Probability.AdditiveNoiseModelIdentifiability

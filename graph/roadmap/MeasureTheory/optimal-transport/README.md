@@ -14,7 +14,7 @@ Couplings of probability measures, transport costs, existence of optimal couplin
 
 ## Related topics
 
-- [Total variation distance](../../Probability/convergence-of-measures/total-variation-distance/README.md):
+- [Total variation distance](../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/README.md):
   with the normalisation $\sup_A |\mu(A) - \nu(A)|$, total variation is the optimal transport cost for the cost
   $1_{x \ne y}$ (Villani's equation (6.11) carries a factor 2 for his total variation norm),
   and it bounds $W_1$ on bounded spaces.
@@ -42,3 +42,5 @@ Couplings of probability measures, transport costs, existence of optimal couplin
 - [Transport cost as a sum over ordered pairs](transport-cost-eq-sum-prod.md)
 
 - [Monge minimizers for multimarginal Coulomb transport](monge-minimizers-for-multimarginal-coulomb-trans/README.md)
+
+- [Earthmover distance between laws on a finite set](finite-transport/README.md)

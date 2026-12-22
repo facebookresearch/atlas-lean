@@ -160,17 +160,14 @@ lemma bddAbove_image {q : ℝ} (hq : 0 ≤ q) :
   rintro _ ⟨p, hp, rfl⟩
   exact mul_le_mul_of_nonneg_left hp.1.2.le hq
 
-omit h in
-lemma le_curve {q p : ℝ} (hq : 0 ≤ q) (hp : p ∈ admissible u Y q) :
-    q * p ≤ curveOfOdds u Y q :=
-  le_csSup (bddAbove_image hq) ⟨p, hp, rfl⟩
-
 lemma curve_le {q c : ℝ} (hq1 : q ≤ 1) (hc : ∀ p ∈ admissible u Y q, q * p ≤ c) :
     curveOfOdds u Y q ≤ c :=
   csSup_le ⟨_, ⟨0, h.zero_mem_admissible hq1, rfl⟩⟩ (by rintro _ ⟨p, hp, rfl⟩; exact hc p hp)
 
 lemma curve_nonneg {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) : 0 ≤ curveOfOdds u Y q := by
-  have := le_curve hq.1 (h.zero_mem_admissible hq.2); simpa using this
+  have : q * 0 ≤ curveOfOdds u Y q :=
+    le_csSup (bddAbove_image hq.1) ⟨0, h.zero_mem_admissible hq.2, rfl⟩
+  simpa using this
 
 lemma curve_le_mul {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) : curveOfOdds u Y q ≤ q * u :=
   h.curve_le hq.2 fun _ hp => mul_le_mul_of_nonneg_left hp.1.2.le hq.1
@@ -242,7 +239,8 @@ theorem concaveOn_curve : ConcaveOn ℝ (Icc 0 1) (curveOfOdds u Y) := by
       a * (q₁ * p₁) + b * (q₂ * p₂) ≤ curveOfOdds u Y q := by
     intro p₁ hp₁ p₂ hp₂
     have hm := h.mem_admissible_comb hq₁.1 hq₂.1 ha hb hq0 hp₁ hp₂ hab
-    have := le_curve hqI.1 hm
+    have : q * ((a * q₁ * p₁ + b * q₂ * p₂) / q) ≤ curveOfOdds u Y q :=
+      le_csSup (bddAbove_image hqI.1) ⟨_, hm, rfl⟩
     have e : q * ((a * q₁ * p₁ + b * q₂ * p₂) / q) = a * (q₁ * p₁) + b * (q₂ * p₂) := by
       field_simp
     linarith
@@ -267,7 +265,8 @@ theorem concaveOn_curve : ConcaveOn ℝ (Icc 0 1) (curveOfOdds u Y) := by
 
 omit h in
 lemma curve_one_eq : ∀ p ∈ admissible u Y 1, p ≤ curveOfOdds u Y 1 := fun p hp => by
-  have := le_curve zero_le_one hp; simpa using this
+  have : 1 * p ≤ curveOfOdds u Y 1 := le_csSup (bddAbove_image zero_le_one) ⟨p, hp, rfl⟩
+  simpa using this
 
 /-- **Continuity of `curveOfOdds`.** For odds `Y` satisfying `OddsData u Y` (`0 < u`, `Y`
 nonnegative, nondecreasing and convex on `(0, u)`, with `Y(p) → 0` as `p → 0⁺`), the constructed
@@ -358,7 +357,7 @@ theorem sellQuantile_curve {p : ℝ} (hp : p ∈ Ioo 0 u) :
       rw [extOdds_of_pos hp.1]; exact le_of_eq (one_div_mul_cancel (by linarith))⟩
   have hmem : s ∈ sellSet (curveOfOdds u Y) p := by
     refine ⟨⟨hs0.le, hs1⟩, ?_⟩
-    have := le_curve hs0.le hpadm
+    have : s * p ≤ curveOfOdds u Y s := le_csSup (bddAbove_image hs0.le) ⟨p, hpadm, rfl⟩
     linarith [mul_comm p s]
   refine le_antisymm (csSup_le ⟨s, hmem⟩ fun q hq => ?_) (le_csSup (bddAbove_sellSet p) hmem)
   by_contra hlt
@@ -433,7 +432,7 @@ theorem sellQuantile_curve_top :
     -- `m p ≤ r(m)` for every `p < ū`, hence `m ū ≤ r(m)`
     have hall : ∀ p ∈ Ioo 0 u, m * p ≤ curveOfOdds u Y m := fun p hp => by
       have hY := h.nonneg p hp
-      refine le_curve hm0 ⟨⟨hp.1.le, hp.2⟩, ?_⟩
+      refine le_csSup (bddAbove_image hm0) ⟨p, ⟨⟨hp.1.le, hp.2⟩, ?_⟩, rfl⟩
       rw [extOdds_of_pos hp.1]
       have := hmle p hp
       rw [le_div_iff₀ (by linarith)] at this; exact this

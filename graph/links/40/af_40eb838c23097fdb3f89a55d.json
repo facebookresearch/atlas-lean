@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/complete-huber-pair-models/char-pperfectoid-pair.md"}], "id": "af_40eb838c23097fdb3f89a55d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.CompleteHuberPairModels.CharPPerfectoidPair"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/balanced-captains/common-optimal-picks.md"}], "id": "af_d4173572ccb4b609fcdc90af", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BalancedCaptains.common_optimal_picks"}}]}

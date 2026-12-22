@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Computability.Complexity.Karp.SubsetSum
 public import CSLibExt.Computability.Complexity.SatVerifierSpec
+public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.TuringMachine.BitOps
 public import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 public import Mathlib.Tactic.Linarith
@@ -23,7 +24,8 @@ bits are `false`). `ssCheck x w` accepts iff `x` decodes to `(as, t)` and the ch
 
 * Pure part: `decodeSS` parses an instance block by block with the shared
   `Cslib.CookLevin.decodeNatPrefix` (canonical binary only) and inverts `encodeSS`
-  (`decodeSS_eq_some`).
+  (`decodeSS_eq_some`). `bitEncode_cons_eq_encodeSS`, `bitDecode_of_decodeSS_eq_some` and
+  `decodeSS_eq_none_of_bitDecode` relate it to the bitstring encoding of the list `t :: as`.
   `subsetSumDec_iff` characterizes SUBSET-SUM by `ssCheck` with witnesses no longer than the
   input (sublists of `as` are exactly the `pick as w` with `|w| = |as|`).
 * Machine: `prog`, a `TM2` component on seven stacks over `Sym` (bits as `Sym.bit`). It reads the
@@ -192,6 +194,43 @@ theorem decodeSS_eq_some {x : List Bool} {as : List ℕ} {t : ℕ} :
         some (t, as.flatMap fun a => delimit (encodeNat a)) :=
       decodeNatPrefix_eq_some'.2 rfl
     simp only [decodeSS, hb, (numsAux_eq_some _ _ as le_rfl).2 rfl, Option.map_some]
+
+/-- **The SUBSET-SUM encoding is a list encoding.** For every list $a$ of natural numbers and
+every natural number $t$, the encoding of the SUBSET-SUM instance with numbers $a$ and target $t$
+is the bitstring encoding of the list $t :: a$. -/
+theorem bitEncode_cons_eq_encodeSS (as : List ℕ) (t : ℕ) :
+    bitEncode (t :: as) = encodeSS as t := by
+  change delimit (Computability.encodeNat t) ++
+    ((as.map Computability.encodeNat).map delimit).flatten = _
+  simp [encodeSS, List.flatMap_def, List.map_map, Function.comp_def]
+
+/-- **Decoded SUBSET-SUM instances decode as lists.** If the SUBSET-SUM decoder returns the
+instance $(a, t)$ on a bit string $x$, then $x$ is the bitstring encoding of the list
+$t :: a$ of natural numbers, so it decodes to that list. -/
+theorem bitDecode_of_decodeSS_eq_some {x : List Bool} {as : List ℕ} {t : ℕ}
+    (h : decodeSS x = some (as, t)) :
+    bitDecode (α := List ℕ) x = some (t :: as) := by
+  rw [← decodeSS_eq_some.mp h, ← bitEncode_cons_eq_encodeSS]
+  exact bitDecode_bitEncode _
+
+/-- **Rejections of the SUBSET-SUM decoder.** If a bit string $x$ decodes to a list $ns$ of
+natural numbers that is empty, or whose bitstring encoding is not $x$, then the SUBSET-SUM
+decoder rejects $x$. -/
+theorem decodeSS_eq_none_of_bitDecode {x : List Bool} {ns : List ℕ}
+    (hd : bitDecode x = some ns) (h : ns = [] ∨ bitEncode ns ≠ x) :
+    decodeSS x = none := by
+  cases hs : decodeSS x with
+  | none => rfl
+  | some q =>
+    obtain ⟨as, t⟩ := q
+    have he : ns = t :: as := by
+      simpa [hd] using bitDecode_of_decodeSS_eq_some hs
+    have hc : bitEncode ns = x := by
+      rw [he, bitEncode_cons_eq_encodeSS]
+      exact decodeSS_eq_some.mp hs
+    rcases h with h | h
+    · simp [h] at he
+    · exact (h hc).elim
 
 /-! ### The verifier as a pure function -/
 

@@ -13,7 +13,7 @@ public import Mathlib.NumberTheory.LucasLehmer
 /-!
 # The adjusted order of two for the Lucas–Lehmer test
 
-For the product of the odd squarefree parts of a seed minus and plus two, a vanishing
+For the product of odd squarefree parts of a seed minus and plus two, a vanishing
 Legendre symbol forces the Mersenne exponent to share a nontrivial factor with the
 adjusted order of two.
 -/
@@ -70,16 +70,17 @@ theorem mersenneOmega_1365 : mersenneOmega 1365 = 12 := by
   rw [mersenneOmega, h]
   decide
 
-set_option linter.unusedVariables false in
-/-- **A zero Legendre symbol forces $\gcd(n, \Omega) > 1$.** Let $s_1 \ge 3$ be an integer, let
-$s_1^-$ and $s_1^+$ be the odd squarefree parts of $s_1 - 2$ and $s_1 + 2$, and let
+/-- **A zero Legendre symbol forces $\gcd(n, \Omega) > 1$.** Let $s_1$ be an integer, suppose
+$s_1^-$ and $s_1^+$ are odd squarefree parts of $s_1 - 2$ and $s_1 + 2$, respectively, and let
 $\Omega = \Omega(s_1^- s_1^+)$. Let $p$ be a prime dividing $s_1^- s_1^+$, let $n$ be a natural
 number and let $M_n = 2^n - 1$. If the Legendre symbol $\left(\frac{M_n}{p}\right)$ is $0$, then
 $\gcd(n, \Omega) > 1$.
 
 Source: E. L. Roettger and H. C. Williams, *Some Remarks Concerning the Lucas-Lehmer Primality
-Test*, Journal of Integer Sequences 28 (2025), Article 25.2.5, Proposition 12. -/
-theorem one_lt_gcd_mersenneOmega_of_legendreSym_eq_zero (s₁ : ℤ) (hs₁ : 3 ≤ s₁)
+Test*, Journal of Integer Sequences 28 (2025), Article 25.2.5, Proposition 12 (stated there for
+$s_1 \ge 3$; the general form for any integer $s_1$ with odd squarefree part witnesses is derived
+here). -/
+theorem one_lt_gcd_mersenneOmega_of_legendreSym_eq_zero (s₁ : ℤ)
     (sm sp : ℕ) (hsm : IsOddSquarefreePart (s₁ - 2) sm) (hsp : IsOddSquarefreePart (s₁ + 2) sp)
     (p : ℕ) [Fact p.Prime] (hp : p ∣ sm * sp) (n : ℕ)
     (h : legendreSym p (mersenne n) = 0) :

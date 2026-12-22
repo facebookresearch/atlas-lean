@@ -182,14 +182,6 @@ lemma dlt_square_crossing_estimate {horizCross vertDualCross c : ℝ} (hc : 0 �
     1 / (1 + c) ≤ horizCross :=
   dlt_dichotomy_lower_bound hdichotomy hc hsym
 
-lemma dlt_square_crossing_const_pos {c : ℝ} (hc : 0 ≤ c) : 0 < 1 / (1 + c) := by
-  have h : (0 : ℝ) < 1 + c := by linarith
-  exact div_pos one_pos h
-
-lemma dlt_self_duality_const_pos (q : ℝ) : 0 < 1 / (1 + q ^ 2) := by
-  have h : (0 : ℝ) < 1 + q ^ 2 := by positivity
-  exact div_pos one_pos h
-
 end BeffaraDC
 
 end StatMech

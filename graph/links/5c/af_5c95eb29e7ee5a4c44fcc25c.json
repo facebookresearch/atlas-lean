@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/has-deriv-at-exp-step-mul.md"}], "id": "af_5c95eb29e7ee5a4c44fcc25c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.ReplicatorExpStep.hasDerivAt_expStep_mul"}}]}

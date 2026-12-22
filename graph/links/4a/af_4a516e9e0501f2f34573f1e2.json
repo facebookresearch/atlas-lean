@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/frechet-banach-product/is-uniform-embedding-diagonal.md"}], "id": "af_4a516e9e0501f2f34573f1e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FrechetBanachProduct.isUniformEmbedding_diagonal"}}]}

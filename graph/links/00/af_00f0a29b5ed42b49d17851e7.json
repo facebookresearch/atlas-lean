@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/kogge-stone-adder/levels-depth.md"}], "id": "af_00f0a29b5ed42b49d17851e7", "object": [{"location": {"declaration": "Cslib.Circuits.CarryLookahead.levels_depth"}}]}

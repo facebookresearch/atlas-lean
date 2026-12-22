@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/facial-surjectivity/fsv-canonical-family-nonempty.md"}], "id": "af_b1a43e6379275f09082f616e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.fsv_canonicalFamily_nonempty"}}]}

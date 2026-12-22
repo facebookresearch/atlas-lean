@@ -148,9 +148,6 @@ theorem fstPerm_mul (π ρ : RelAut (nestedEqStructure Atom₁ Atom₂)) :
     fstPerm (π * ρ) = fstPerm π * fstPerm ρ :=
   Equiv.ext (fstFun_mul π ρ)
 
-theorem fstPerm_one : fstPerm (1 : RelAut (nestedEqStructure Atom₁ Atom₂)) = 1 :=
-  Equiv.ext fstFun_one
-
 /-- The fiberwise permutations of second coordinates induced by an automorphism. -/
 noncomputable def sndPerm (π : RelAut (nestedEqStructure Atom₁ Atom₂)) (a : Atom₁) :
     Equiv.Perm Atom₂ where
@@ -162,8 +159,8 @@ noncomputable def sndPerm (π : RelAut (nestedEqStructure Atom₁ Atom₂)) (a :
   right_inv b := by
     change (π • (a, (π⁻¹ • (fstPerm π a, b)).2)).2 = b
     have h : (π⁻¹ • (fstPerm π a, b)).1 = a := by
-      rw [← fstPerm_apply, ← Equiv.Perm.mul_apply, ← fstPerm_mul, inv_mul_cancel, fstPerm_one]
-      rfl
+      rw [← fstPerm_apply, ← Equiv.Perm.mul_apply, ← fstPerm_mul, inv_mul_cancel]
+      exact fstFun_one a
     have h' : (a, (π⁻¹ • (fstPerm π a, b)).2) = π⁻¹ • (fstPerm π a, b) := Prod.ext h.symm rfl
     rw [h', smul_inv_smul]
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/polya-urn-real-eq-beta-binomial-pmf.md"}], "id": "af_639d9a9ddcea840d7b92c25a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.polyaUrnReal_eq_betaBinomialPMF"}}]}

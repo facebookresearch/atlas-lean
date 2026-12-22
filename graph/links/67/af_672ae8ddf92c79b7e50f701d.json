@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/eq-never-best-reply-iter-of-is-strict-de.md"}], "id": "af_672ae8ddf92c79b7e50f701d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.eq_neverBestReplyIter_of_isStrictDeletionTerminal"}}]}

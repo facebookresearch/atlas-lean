@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/phragmen-lindelof-principle/exists-norm-le-mul-one-add-abs-im-rpow-o.md"}], "id": "af_a67585f4160eb4f489e50da4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhragmenLindelof.exists_norm_le_mul_one_add_abs_im_rpow_of_vertical_strip"}}]}

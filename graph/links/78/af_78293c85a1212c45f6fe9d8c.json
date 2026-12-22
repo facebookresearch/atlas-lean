@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multiple-merger-coalescents/site-frequency-spectrum-under-coalescents/expected-sfs.md"}], "id": "af_78293c85a1212c45f6fe9d8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaSFS.expectedSFS"}}]}

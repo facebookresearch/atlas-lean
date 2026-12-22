@@ -15,14 +15,14 @@ Let $q(v) = \frac{1}{2} \langle v, v \rangle_E$ be the quadratic form extending 
 ## Depends on
 
 - [Canonical Néron–Tate height and bilinear height pairing on an elliptic curve](neron-tate-height-pairing.md), for the canonical height $\hat{h}_E$ and bilinear pairing $\langle \cdot, \cdot \rangle_E$
-- [Mordell Weil](../../../../AlgebraicGeometry/elliptic-curves/mordell-weil.md), for finite generation of $E(K)$
+- [Mordell Weil](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/mordell-weil.md), for finite generation of $E(K)$
 - [Mordell–Weil rank of an elliptic curve](../../mordell-weil-rank-of-an-elliptic-curve.md), for the rank $r = \operatorname{rk} E(K)$
 
 ## Proof depends on
 
 - [Canonical Néron–Tate height and bilinear height pairing on an elliptic curve](neron-tate-height-pairing.md), for quadraticity and bounded difference from $h_x$
 - [The Néron–Tate height of an abelian variety over a number field](../../../../AlgebraicGeometry/abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md), for Northcott finiteness and the torsion vanishing criterion
-- [Mordell Weil](../../../../AlgebraicGeometry/elliptic-curves/mordell-weil.md), showing that $E(K)/E(K)_{\mathrm{tors}}$ is a free $\mathbb{Z}$-module of finite rank
+- [Mordell Weil](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/mordell-weil.md), showing that $E(K)/E(K)_{\mathrm{tors}}$ is a free $\mathbb{Z}$-module of finite rank
 
 ## Sources
 

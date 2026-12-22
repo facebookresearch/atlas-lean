@@ -10,10 +10,14 @@ module
 
 public import Domains.Biology.PopulationGenetics.Selection
 public import Domains.Biology.StatisticalGenetics.FisherDecomposition
+public import Mathlib.Data.Fin.VecNotation
 
 import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
 
 /-!
 # Fisher's fundamental theorem with the additive genetic variance (diploid, one locus)
@@ -25,9 +29,9 @@ transmission: one generation maps the allele frequencies `p` to `p' = diploidSel
 
 The model's domain is `IsDiploidModel p w`: the allele frequencies lie in the probability
 simplex (`0 ≤ p i`, `∑ i, p i = 1`), the genotype fitnesses are nonnegative and symmetric, and
-the mean fitness is positive. The results about selection assume it. Off the simplex `p` is not an
-allele-frequency distribution, and the quantity `addVar p w` called the additive genetic variance
-below can be negative.
+the mean fitness is positive. The general results about selection assume it. Off the simplex `p`
+is not an allele-frequency distribution, and the quantity `addVar p w` called the additive genetic
+variance below can be negative.
 
 Reading the genotype fitnesses as genotypic values, `FisherDecomposition.lean` gives Fisher's
 average effect (average excess) of allele `i` in fitness, `α i = avgEffect p w i`, the dominance
@@ -48,6 +52,9 @@ deviations `δ i j = domDev p w i j`, and the additive genetic variance in fitne
   dominance term: `w̄(p') - w̄(p) = V_A / w̄ + (∑ i, ∑ j, p i p j α i α j δ i j) / w̄ ^ 2`.
 * `diploidMeanFitness_diploidSelect_sub_of_domDev_eq_zero`: with no dominance deviations the
   total change equals `V_A / w̄`.
+* `diploidMeanFitness_diploidSelect_sub_ne_example`: two alleles at frequencies `(1/2, 1/2)`
+  with fitnesses `w_AA = w_Aa = 1` and `w_aa = 0`, where the total change `5/36` differs from
+  `V_A / w̄ = 1/6`; the difference `-1/36` is the value of the dominance term.
 
 ## References
 
@@ -220,5 +227,65 @@ theorem diploidMeanFitness_diploidSelect_sub_of_domDev_eq_zero {ι : Type*} [Fin
       addVar p w / diploidMeanFitness p w := by
   rw [diploidMeanFitness_diploidSelect_sub_eq hm]
   simp only [hδ, mul_zero, sum_const_zero, zero_div, add_zero]
+
+/-- **Change in mean fitness versus additive variance: a dominance example.** At one diploid
+locus with two alleles $A$ and $a$, indexed by $0$ and $1$, take the allele frequencies
+$p = (p_A, p_a) = (1/2, 1/2)$ and the fitnesses $w_{ij}$ of the ordered genotypes $(i, j)$:
+$w_{AA} = w_{Aa} = w_{aA} = 1$ and $w_{aa} = 0$. Sums below run over the two alleles. Then the
+mean fitness $\bar w(p) = \sum_{i,j} p_i\, p_j\, w_{ij}$ is $3/4$; one generation of viability
+selection, $p'_i = p_i\, m_i / \bar w(p)$ with the marginal fitness
+$m_i = \sum_j \frac{1}{2} (w_{ij} + w_{ji})\, p_j$, gives $p' = (2/3, 1/3)$, with
+$\bar w(p') = 8/9$ and $\bar w(p') - \bar w(p) = 5/36$. With the fitnesses read as genotypic
+values, the average effects $\alpha_i = \sum_j p_j\, w_{ij} - \bar w(p)$ are $\alpha_A = 1/4$ and
+$\alpha_a = -1/4$, the additive genetic variance in fitness $V_A = 2 \sum_i p_i\, \alpha_i^2$ is
+$1/8$, and $V_A / \bar w(p) = 1/6$. The change in mean fitness differs from $V_A / \bar w(p)$:
+$\bar w(p') - \bar w(p) - V_A / \bar w(p) = -1/36$, and the dominance term
+$\bar w(p)^{-2} \sum_{i,j} p_i\, p_j\, \alpha_i\, \alpha_j\, \delta_{ij}$, with the dominance
+deviations $\delta_{ij} = w_{ij} - \bar w(p) - \alpha_i - \alpha_j$, also equals $-1/36$.
+
+Source: derived here. -/
+theorem diploidMeanFitness_diploidSelect_sub_ne_example :
+    let p : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+    let w : Fin 2 → Fin 2 → ℝ := ![![1, 1], ![1, 0]]
+    diploidMeanFitness p w = 3 / 4 ∧ diploidSelect p w = ![2 / 3, 1 / 3] ∧
+      diploidMeanFitness (diploidSelect p w) w = 8 / 9 ∧
+      diploidMeanFitness (diploidSelect p w) w - diploidMeanFitness p w = 5 / 36 ∧
+      avgEffect p w 0 = 1 / 4 ∧ avgEffect p w 1 = -1 / 4 ∧ addVar p w = 1 / 8 ∧
+      addVar p w / diploidMeanFitness p w = 1 / 6 ∧
+      diploidMeanFitness (diploidSelect p w) w - diploidMeanFitness p w ≠
+        addVar p w / diploidMeanFitness p w ∧
+      diploidMeanFitness (diploidSelect p w) w - diploidMeanFitness p w -
+        addVar p w / diploidMeanFitness p w = -1 / 36 ∧
+      (∑ i, ∑ j, p i * p j * avgEffect p w i * avgEffect p w j * domDev p w i j) /
+        diploidMeanFitness p w ^ 2 = -1 / 36 := by
+  intro p w
+  have hW : diploidMeanFitness p w = 3 / 4 := by
+    norm_num [p, w, diploidMeanFitness, Fin.sum_univ_two]
+  have hsel : diploidSelect p w = ![2 / 3, 1 / 3] := by
+    funext i
+    fin_cases i <;> norm_num [p, w, diploidSelect, marginalFitness, hW, Fin.sum_univ_two]
+  have hW' : diploidMeanFitness (diploidSelect p w) w = 8 / 9 := by
+    rw [hsel]
+    norm_num [w, diploidMeanFitness, Fin.sum_univ_two]
+  have hα₀ : avgEffect p w 0 = 1 / 4 := by
+    norm_num [p, w, avgEffect, meanValue, Fin.sum_univ_two]
+  have hα₁ : avgEffect p w 1 = -1 / 4 := by
+    norm_num [p, w, avgEffect, meanValue, Fin.sum_univ_two]
+  have hV : addVar p w = 1 / 8 := by
+    norm_num [p, addVar, Fin.sum_univ_two, hα₀, hα₁]
+  have hD : (∑ i, ∑ j, p i * p j * avgEffect p w i * avgEffect p w j * domDev p w i j) =
+      -1 / 64 := by
+    norm_num [p, w, domDev, meanValue_eq_diploidMeanFitness, hW, hα₀, hα₁, Fin.sum_univ_two]
+  refine ⟨hW, hsel, hW', ?_, hα₀, hα₁, hV, ?_, ?_, ?_, ?_⟩
+  · rw [hW', hW]
+    norm_num
+  · rw [hV, hW]
+    norm_num
+  · rw [hW', hW, hV]
+    norm_num
+  · rw [hW', hW, hV]
+    norm_num
+  · rw [hD, hW]
+    norm_num
 
 end Domains.Biology.PopulationGenetics.DiploidFundamentalTheorem

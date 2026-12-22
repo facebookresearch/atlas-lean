@@ -201,7 +201,8 @@ theorem isValidPValue_comp (hF : IsMergingFunction F) {Ω : Type*} [MeasurableSp
   -- The distributional transform of `P k`, on `Ω × [0, 1]`.
   let U : Fin K → Ω × I → I := fun k q =>
     ⟨MathlibExt.Probability.distribTransform (μ.map fun ω => (P k ω : ℝ)) (P k q.1) q.2,
-      MathlibExt.Probability.distribTransform_nonneg _ _ q.2.2.1,
+      add_nonneg MeasureTheory.measureReal_nonneg
+        (mul_nonneg q.2.2.1 MeasureTheory.measureReal_nonneg),
       (MathlibExt.Probability.distribTransform_le_cdf _ _ q.2.2.2).trans (cdf_le_one _ _)⟩
   have hU (k : Fin K) : HasLaw (fun q => (U k q : ℝ)) (volume.restrict (Icc (0 : ℝ) 1))
       (μ.prod volume) :=

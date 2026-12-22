@@ -39,7 +39,7 @@ Put $g(u)=a$ for $u\le t$ and $g(u)=b$ otherwise. For any $F:\mathbb R\to\mathbb
 $F\circ g$ is integrable and its integral is $tF(a)+(1-t)F(b)$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
-Exercise 8.9, p. 76, hint p. 431. -/
+Exercise 8.9, p. 76, hint p. 431 (not read; unverified). -/
 theorem integral_comp_two_value_cut (F : ℝ → ℝ) (t : I) (a b : ℝ) :
     Integrable (fun u ↦ F (J t a b u)) ∧
       (∫ u, F (J t a b u)) = (t : ℝ) * F a + (1 - t) * F b := by
@@ -63,7 +63,7 @@ Both integrands are integrable, by `Real.integral_comp_two_value_cut` applied to
 identity.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
-Exercise 8.9, p. 76, hint p. 431. -/
+Exercise 8.9, p. 76, hint p. 431 (not read; unverified). -/
 theorem convexOn_iff_jensen_two_value_cut (F : ℝ → ℝ) : ConvexOn ℝ univ F ↔
     ∀ (t : I) (a b : ℝ), F (∫ u, J t a b u) ≤ ∫ u, F (J t a b u) := by
   have hmean (t : I) (a b : ℝ) : (∫ u, J t a b u) = (t : ℝ) * a + (1 - t) * b :=
@@ -85,7 +85,7 @@ of $F\circ g$ is taken to be zero when this composite is not integrable. Then $F
 on $\mathbb R$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
-Exercise 8.9, p. 76, hint p. 431. -/
+Exercise 8.9, p. 76, hint p. 431 (not read; unverified). -/
 theorem convexOn_of_jensen_bounded_measurable (F : ℝ → ℝ)
     (h : ∀ g : I → ℝ, Measurable g → (∃ M : ℝ, ∀ u, |g u| ≤ M) →
       F (∫ u, g u) ≤ ∫ u, F (g u)) : ConvexOn ℝ univ F := by

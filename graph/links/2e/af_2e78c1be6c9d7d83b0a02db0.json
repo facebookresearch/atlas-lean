@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/type-substitution-algebra-for-impredicative-syst/subst-var-rename.md"}], "id": "af_2e78c1be6c9d7d83b0a02db0", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.Ty.subst_var_rename"}}]}

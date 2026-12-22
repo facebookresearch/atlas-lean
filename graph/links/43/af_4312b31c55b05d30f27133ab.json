@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/circles-and-conics/similarity-and-homothety/internal-similitude-center-eq-midpoint.md"}], "id": "af_4312b31c55b05d30f27133ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.Sphere.internalSimilitudeCenter_eq_midpoint"}}]}

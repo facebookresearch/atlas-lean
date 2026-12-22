@@ -47,7 +47,7 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- A finite acyclic graph with an edge has a leaf: a vertex `v` with exactly one neighbor `u`,
 namely the last vertex of a longest path. -/
-private lemma IsAcyclic.exists_leaf [Finite V] (hG : G.IsAcyclic) (hne : G ≠ ⊥) :
+lemma IsAcyclic.exists_leaf [Finite V] (hG : G.IsAcyclic) (hne : G ≠ ⊥) :
     ∃ u v, ∀ w, G.Adj v w ↔ w = u := by
   obtain ⟨x, y, hxy⟩ : ∃ x y, G.Adj x y := by
     by_contra! h

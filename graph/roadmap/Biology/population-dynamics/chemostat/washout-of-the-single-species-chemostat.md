@@ -18,11 +18,15 @@ The hypothesis includes both $\lambda=S_{\rm in}$ and $\lambda=\infty$, and the 
 ## Proof depends on
 
 - [Chemostat: the total substrate equivalent relaxes to the feed](chemostat-total-substrate-reduction.md)
+- [Negative biomass derivative above a washout threshold](vector-control-chemostats-and-microbial-populations/negative-biomass-derivative-above-a-washout-threshold.md)
 
 ## Expansion
 
+
 - Prove that solutions of the single-species chemostat with unit yield exist globally for $t \ge 0$ for every strictly increasing $C^1$ growth rate $\mu$ with $\mu(0)=0$ (used without proof in Rapaport and Veruete, 2019, Section 2, system (1)).
 - Prove that solutions of the single-species chemostat with unit yield starting from $s(0) \ge 0$ and $x(0) \ge 0$ remain nonnegative for all $t \ge 0$ (used without proof in Rapaport and Veruete, 2019, Section 2, system (1)).
+
+The biomass threshold estimate gives the uniform negative derivative used to show that biomass eventually falls below each sufficiently small positive threshold and cannot cross it again. The argument also requires forward invariance and global existence under the unit-yield hypotheses, including for initial states on the boundary of the nonnegative quadrant; see [Forward invariance and global existence for the chemostat](chemostat-invariance-and-global-existence.md) for the related well-posedness result.
 
 ## Sources
 
