@@ -10,12 +10,14 @@ Subresultants of pairs of univariate polynomials, resultants of monic polynomial
 ## Root formulas and coprimality
 
 - [Common roots and vanishing leading coefficients at fixed sizes](common-root-criterion-with-fixed-degree-slots.md)
+- [Evaluation at the roots of a split polynomial computes the resultant](resultant-as-a-product-of-evaluations.md)
 
 ## Further results
 
 - [The discriminant of a cubic from its coefficients](cubic-coefficient-discriminant.md)
 - [Univariate polynomial subresultants](univariate-polynomial-subresultants/README.md)
 - [Monic polynomials determined by resultant magnitudes](monic-polynomials-determined-by-resultant-magnit/README.md)
+- [Polynomials with the same cyclic resultants](polynomials-with-the-same-cyclic-resultants/README.md)
 - [Distinct linear factors](eq-span-prod-x-sub-c.md)
 - [Complementary ideals from a root of a cyclotomic polynomial](is-compl-span-singleton-sub-algebra-map.md)
 - [Linear power sign](eq-one-or-eq-neg-one-of-map-eq-c-mul-x-a.md)
