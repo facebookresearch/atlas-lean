@@ -15,12 +15,9 @@ $$
 
 ## Proof depends on
 
+- [An integrable weight above the dimension](../integrability-of-negative-powers-of-the-japanese/an-integrable-weight-above-the-dimension.md)
 - [Classical derivatives from integrable Fourier moments](classical-derivatives-from-integrable-fourier-moments.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
-
-## Expansion
-
-Attach the square-integrability of $\xi\mapsto(1+|\xi|^2)^{-t/2}$ for $t>n/2$ used in the proof of Teschl, Theorem 7.14, p. 196.
 
 ## Sources
 
