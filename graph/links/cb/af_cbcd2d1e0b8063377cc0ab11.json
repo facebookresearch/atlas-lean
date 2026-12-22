@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/conformal-group/conformally-equivalent.md"}], "id": "af_cbcd2d1e0b8063377cc0ab11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Manifold.ConformallyEquivalent"}}]}

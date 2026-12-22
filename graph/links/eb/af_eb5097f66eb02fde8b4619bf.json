@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/frechet-banach-product/mem-range-iff-compatible.md"}], "id": "af_eb5097f66eb02fde8b4619bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FrechetBanachProduct.mem_range_iff_compatible"}}]}

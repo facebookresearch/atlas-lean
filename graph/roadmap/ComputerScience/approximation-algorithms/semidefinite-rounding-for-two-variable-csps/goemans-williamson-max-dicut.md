@@ -8,10 +8,13 @@ For a triple of unit vectors the probability that the hyperplane puts $v_0, v_i$
 
 ## Depends on
 
-- [The semidefinite relaxation of MAX-DICUT and the constant beta](max-dicut-semidefinite-relaxation.md)
+- [The objective of the MAX-DICUT semidefinite relaxation](max-dicut-semidefinite-relaxation.md)
+- [Is Relaxation Solution](is-relaxation-solution.md)
+- [The Goemans–Williamson constant](../goemans-williamson-max-cut-algorithm/gw-constant.md)
 
 ## Proof depends on
 
+- [Is Least beta and lt](is-least-beta-and-lt.md)
 - [Goemans–Williamson Lemma 3.2: probability that a random hyperplane separates two unit vectors](../goemans-williamson-max-cut-algorithm/measure-real-sign-ne.md)
 - [Goemans-Williamson rounding for MAX-2SAT](goemans-williamson-max-two-sat.md)
 

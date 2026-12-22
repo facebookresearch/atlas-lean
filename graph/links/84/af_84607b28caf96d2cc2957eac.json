@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/reedy-boundaries-of-replacement-frame-endpoints/left-free-latching-map-is-iso.md"}], "id": "af_84607b28caf96d2cc2957eac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FramingEndpoints.leftFreeLatchingMap_isIso"}}]}

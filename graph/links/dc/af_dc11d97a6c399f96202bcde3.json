@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/keogh-binary-autocorrelation-lower-bound/conjecture.md"}], "id": "af_dc11d97a6c399f96202bcde3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.KeoghBinaryAutocorrelationLowerBoundWanted.conjecture"}}]}

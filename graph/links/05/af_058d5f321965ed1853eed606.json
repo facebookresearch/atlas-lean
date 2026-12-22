@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/renewal-processes/lintegral-count-of-has-law-equilibrium-r.md"}], "id": "af_058d5f321965ed1853eed606", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.PoissonProcess.lintegral_count_of_hasLaw_equilibriumResidualMeasure"}}]}

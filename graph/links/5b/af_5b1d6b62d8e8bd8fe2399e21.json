@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/bi-interpretation/exists-bi-interpretable-inner-model.md"}], "id": "af_5b1d6b62d8e8bd8fe2399e21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.exists_biInterpretable_innerModel"}}]}

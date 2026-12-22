@@ -32,13 +32,13 @@ For part 3, $\|\sigma^s\| = 1/\|\sigma\|$, so $\|\sigma\| \ge 1$ implies $\|\sig
 
 ## Depends on
 
-- [Rot Matrix one eq rot Matrix neg one](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix-one-eq-rot-matrix-neg-one.md)
+- [Rot Matrix one eq rot Matrix neg one](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/rot-matrix-one-eq-rot-matrix-neg-one.md)
 - [Modified Rodrigues parameters and stereographic projection from unit quaternions](modified-rodrigues-parameters-and-stereographic-projection.md)
 - [Modified Rodrigues parameter kinematic differential equation](modified-rodrigues-parameter-kinematic-differential-equation.md)
 
 ## Proof depends on
 
-- [Rot Matrix one eq rot Matrix neg one](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix-one-eq-rot-matrix-neg-one.md)
+- [Rot Matrix one eq rot Matrix neg one](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/rot-matrix-one-eq-rot-matrix-neg-one.md)
 - [Modified Rodrigues parameters and stereographic projection from unit quaternions](modified-rodrigues-parameters-and-stereographic-projection.md)
 - [Modified Rodrigues parameter kinematic differential equation](modified-rodrigues-parameter-kinematic-differential-equation.md)
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/random-walks-on-finite-groups/card-sort-eq.md"}], "id": "af_e5ae0aada0995ec1d8e8413e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.RiffleShuffle.card_sort_eq"}}]}

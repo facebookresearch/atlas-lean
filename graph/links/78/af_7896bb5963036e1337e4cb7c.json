@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/kan-extensions-and-dense-functors/composite-unit/external-composite-unit.md"}], "id": "af_7896bb5963036e1337e4cb7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.KanExtension.externalCompositeUnit"}}]}

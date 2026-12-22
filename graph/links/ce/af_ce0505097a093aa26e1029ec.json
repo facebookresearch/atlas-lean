@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/randomized-range-finder/frobenius-error/residual-frobenius.md"}], "id": "af_ce0505097a093aa26e1029ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.RandomizedRangeFinderWanted.residualFrobenius"}}]}

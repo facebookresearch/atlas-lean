@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/generic-chaining-and-gaussian-processes/entropy-number-le-of-is-cover.md"}], "id": "af_16761902ec8bc4483bd7f2a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GenericChaining.entropyNumber_le_of_isCover"}}]}

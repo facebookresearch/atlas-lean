@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/places-of-a-number-field/finite-bad-primes.md"}], "id": "af_d814ccb950e950b5873db9dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.NumberFieldLocalRing.finite_bad_primes"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/closure-properties-of-context-free-languages/subst-symbol.md"}], "id": "af_4160dbfba8e360f0461b0514", "object": [{"location": {"declaration": "Cslib.Language.Substitution.substSymbol"}}]}

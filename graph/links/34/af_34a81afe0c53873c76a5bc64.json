@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/orientation-and-segment-intersection-tests/endpoint-mem-of-collinear.md"}], "id": "af_34a81afe0c53873c76a5bc64", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.endpoint_mem_of_collinear"}}]}

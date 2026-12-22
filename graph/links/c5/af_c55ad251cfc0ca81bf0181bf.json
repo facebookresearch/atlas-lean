@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/genus-of-a-set-partition/chord-count-eq-partition-genus-count.md"}], "id": "af_c55ad251cfc0ca81bf0181bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.HarerZagier.chordCount_eq_partitionGenusCount"}}]}
