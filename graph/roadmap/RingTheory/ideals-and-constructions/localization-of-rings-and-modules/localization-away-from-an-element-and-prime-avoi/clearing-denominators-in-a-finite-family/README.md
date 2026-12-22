@@ -4,12 +4,11 @@ Let $R$ and $S$ be commutative semirings with identity, let $M$ be a multiplicat
 
 ## Idea
 
-Each element of a localization has some denominator, and one denominator for a finite collection is obtained by multiplying the individual ones. Once that element is fixed, the scaled values come from the base semiring. Their preimages need not be unique, but distinct values still have distinct chosen numerators. Neither a domain nor an embedding of the base is part of the setup. Finiteness matters: in $\mathbb Z[1/2]$ every finite subfamily of $(2^{-n})_{n\ge0}$ is cleared by a power of $2$, but no single power of $2$ clears the whole family.
+Each element of a localization has some denominator, and one denominator for a finite collection is obtained by multiplying the individual ones. Once that element is fixed, the scaled values [come from the base semiring](../../elements-coming-from-the-base-of-a-semiring-alge/elements-coming-from-the-base-of-a-semiring-alge.md). Their preimages need not be unique, but distinct values still have distinct chosen numerators. Neither a domain nor an embedding of the base is part of the setup. Finiteness matters: in $\mathbb Z[1/2]$ every finite subfamily of $(2^{-n})_{n\ge0}$ is cleared by a power of $2$, but no single power of $2$ clears the whole family.
 
 ## Statements
 
 - [One denominator clears a selected finite family](one-denominator-for-many-values.md)
-- [Belonging to the image of the base semiring](belonging-to-the-base-image.md)
 - [The image of a chosen numerator](the-numerator-equation.md)
 - [An injective family has distinct chosen numerators](distinct-values-distinct-numerators.md)
 - [The image of the numerator set is the scaled set of values](image-of-the-numerator-set.md)
