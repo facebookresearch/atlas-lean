@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dgcyclic-mixed-models/cyclic-norm.md"}], "id": "af_1d527e9de6d26efb1acb1db5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DGCyclicMixedModels.cyclicNorm"}}]}

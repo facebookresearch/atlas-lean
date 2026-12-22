@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/unary-code.md"}], "id": "af_775e328b8529891d0e5795a1", "extensions": {"org.atlas-wiki": {"duplicates": ["Cslib.Complexity.Cooper.unary"]}}, "object": [{"location": {"declaration": "Cslib.Decidability.Post.unaryCode"}}]}

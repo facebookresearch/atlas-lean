@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/log-curves-and-stable-log-maps/geometric-log-ghosts/is-integral-map.md"}], "id": "af_02bff02bb99fbd4a608d6c5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeometricLogGhosts.IsIntegralMap"}}]}

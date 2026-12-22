@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/electronics-and-instrumentation/square-law-mos-transistor/current-of-nonpos.md"}], "id": "af_f60fd236d45899022bf02a8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Electronics.IdealSquareLawMOS.current_of_nonpos"}}]}

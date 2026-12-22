@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/electronics-and-instrumentation/ideal-diode-as-a-network-port/thermal-voltage-pos.md"}], "id": "af_6ab2217ee50e04aab51b9b1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Electronics.CanonicalDiodePort.thermalVoltage_pos"}}]}

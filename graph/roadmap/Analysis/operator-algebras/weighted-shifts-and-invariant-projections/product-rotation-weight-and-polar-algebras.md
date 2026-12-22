@@ -10,7 +10,7 @@ Writing $B=(T^*T)^{1/2}$, the shift $U$ is unitary and $T=UB$. The map $B$ is in
 
 ## Depends on
 
-- Product Haar measures, representativewise order, orbit multipliers and the [generated-algebra model](../../not-yet-classified/generated/generated-by.md).
+- Product Haar measures, representativewise order, orbit multipliers and the [generated-algebra model](../von-neumann-algebras/generated/generated-by.md).
 - Polar modulus, vector-trace determinant and translated logarithmic potential as defined above.
 
 ## Proof depends on

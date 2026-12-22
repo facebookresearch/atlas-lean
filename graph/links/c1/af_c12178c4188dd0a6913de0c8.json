@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decidability-of-b-chi-arithmetic/buchi-arithmetic-decidable.md"}], "id": "af_c12178c4188dd0a6913de0c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.BuchiArithmeticWanted.buchi_arithmetic_decidable"}}]}

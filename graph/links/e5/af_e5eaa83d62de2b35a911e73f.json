@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/transport-of-the-original-finite-typing-api/of-finite.md"}], "id": "af_e5eaa83d62de2b35a911e73f", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.HasType.ofFinite"}}]}

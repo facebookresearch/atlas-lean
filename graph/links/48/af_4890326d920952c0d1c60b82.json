@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/polytropic-enthalpy-not-p-over-rho.md"}], "id": "af_4890326d920952c0d1c60b82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.polytropic_enthalpy_not_pOverRho"}}]}

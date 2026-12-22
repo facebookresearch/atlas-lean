@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/birational-resolution/is-birational-morphism.md"}], "id": "af_e8918a3d59e288fc5428887b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.BirationalResolution.IsBirationalMorphism"}}]}

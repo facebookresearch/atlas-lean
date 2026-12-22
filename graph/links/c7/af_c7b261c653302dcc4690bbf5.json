@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/part-10/breusch-prime-interval-of-upper.md"}], "id": "af_c7b261c653302dcc4690bbf5", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.BreuschWanted.Internal.breusch_prime_interval_of_upper"}}]}

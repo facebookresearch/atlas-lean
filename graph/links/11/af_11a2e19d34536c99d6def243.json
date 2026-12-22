@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/has-sum-coord-star-mul-coord.md"}], "id": "af_11a2e19d34536c99d6def243", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.hasSum_coord_star_mul_coord"}}]}

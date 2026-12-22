@@ -3,7 +3,7 @@
 Let $A$ be a complex abelian variety of dimension $g \ge 1$, with tangent space $T_A$ at the origin,
 lattice of periods $\Gamma_A$ and exponential $\exp_A \colon T_A \to A(\mathbb{C})$
 ([the exponential and the lattice of periods](exponential-and-lattice-of-periods.md)), and let $L$
-be a [polarization](../../polarization.md) of $A$, with
+be a [polarization](../../rigidity-line-bundles-and-duality/polarization.md) of $A$, with
 [Riemann form](riemann-form-of-an-invertible-sheaf.md) $H_L$, which is
 [positive definite](riemann-form-positive-definite-iff-ample.md). Then $\lVert z \rVert_L =
 \sqrt{H_L(z, z)}$ is a hermitian norm on $T_A$, and the **injectivity diameter** of $(A; L)$ is the
@@ -23,7 +23,7 @@ on which $\exp_A$ is injective.
   for $H_L$
 - [The Riemann form is positive definite exactly for ample sheaves](riemann-form-positive-definite-iff-ample.md),
   for the norm $\lVert \cdot \rVert_L$
-- [Polarization](../../polarization.md)
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
 
 ## Sources
 

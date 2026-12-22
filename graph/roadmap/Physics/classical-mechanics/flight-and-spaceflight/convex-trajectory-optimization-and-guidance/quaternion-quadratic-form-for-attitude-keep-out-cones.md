@@ -29,14 +29,14 @@ Using the scalar triple product identity $n_s^\top (q_v \times n_b) = q_v^\top (
 
 ## Depends on
 
-- [Unit quaternions to SO(3)](../../../../Analysis/not-yet-classified/quaternion-rotation/unitary-hom-special-orthogonal-group.md)
-- [Rot Matrix](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix.md)
+- [Unit quaternions to SO(3)](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/unitary-hom-special-orthogonal-group.md)
+- [Rot Matrix](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/rot-matrix.md)
 - [Keep-out zone, docking corridor, and attitude keep-out cone constraints](nonconvex-keep-out-zone-and-docking-corridor-constraints.md)
 
 ## Proof depends on
 
-- [Unit quaternions to SO(3)](../../../../Analysis/not-yet-classified/quaternion-rotation/unitary-hom-special-orthogonal-group.md)
-- [Rot Matrix](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix.md)
+- [Unit quaternions to SO(3)](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/unitary-hom-special-orthogonal-group.md)
+- [Rot Matrix](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/rot-matrix.md)
 - [Keep-out zone, docking corridor, and attitude keep-out cone constraints](nonconvex-keep-out-zone-and-docking-corridor-constraints.md)
 
 ## Sources

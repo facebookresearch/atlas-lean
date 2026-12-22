@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/hadamard-soft-scores/clipped-blocks.md"}], "id": "af_89ce4434c18b2157b68bf770", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Hadamard.clipped_blocks"}}]}

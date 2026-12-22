@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/representability-of-matroids/is-carrangement-iff.md"}], "id": "af_a30d5628d4234875ca8a5ebb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.MultilinearRepresentation.isCArrangement_iff"}}]}

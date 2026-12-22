@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/automata-on-infinite-trees/infinite-tree-automata-model/muller-tree-automata/is-run.md"}], "id": "af_75c2460ac1aa15a925dc7bce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.TreeAutomata.MullerTreeAutomaton.IsRun"}}]}
