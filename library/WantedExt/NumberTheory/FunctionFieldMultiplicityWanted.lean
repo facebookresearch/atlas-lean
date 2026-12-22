@@ -17,6 +17,7 @@ public import Mathlib.RingTheory.Polynomial.Pochhammer
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 public import MathlibExt.NumberTheory.FunctionField.HFreeMoments
 public import MathlibExt.NumberTheory.FunctionFieldMultiplicityIteratedDerivSubIsBigOOfUniformApprox
+public import MathlibExt.NumberTheory.FunctionFieldMultiplicityOmegaMultNoNormalOrderHFull
 
 /-!
 # Prime factors with given multiplicity in h-free and h-full polynomials (statements)
@@ -27,6 +28,9 @@ with `q = Fintype.card F` elements: Erdős–Kac laws for `ω_1` on `h`-free and
 monic polynomials, normal-order questions for `ω_k`, a coprime count for `h`-full, `ℓ`-free
 polynomials, and Perron's formula. `ω_k(f)` counts the monic irreducible `P` with `P^k ∥ f`
 for positive `k` and nonzero `f`.
+
+Proved targets (`omegaMult_no_normalOrder_hFull`) are re-exported via the module header
+above.
 -/
 
 open scoped Interval
@@ -37,20 +41,6 @@ namespace MetaMathlibExt
 attribute [local instance] Classical.propDecidable
 
 @[expose] public section
-
-/--
-**$h$-full polynomials.** Let $F$ be a field and $h \in \mathbb{N}$. The set $N_h$ of $h$-full
-polynomials over $F$ consists of the monic polynomials $f$ such that $P^h$ divides $f$ for
-every monic irreducible polynomial $P$ that divides $f$.
-
-As in the source, theorem statements impose $h \ge 2$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Definitions.
--/
-public def hFull (F : Type*) [Field F] (h : ℕ) : Set (Polynomial F) :=
-  {f | f.Monic ∧ ∀ P ∈ monicIrreducible F, P ∣ f → P ^ h ∣ f}
 
 /--
 **The polynomial $1$ is $h$-full.** For every field $F$ and every natural number $h$, the
@@ -70,24 +60,6 @@ public theorem one_mem_hFull (F : Type*) [Field F] (h : ℕ) :
   exact False.elim (hP.2.not_isUnit (isUnit_iff_dvd_one.mpr hdiv))
 
 /--
-**Degree-nondecreasing functions.** Let $F$ be a field, $U$ a set of polynomials over $F$ and
-$G$ a real-valued function on polynomials over $F$. Then $G$ is degree-nondecreasing on $U$
-when for all $f_1, f_2 \in U$ with $\deg f_2 \le \deg f_1$ we have $G(f_2) \le G(f_1)$. Here
-$\deg$ is the natural degree, with $\deg 0 = 0$.
-
-In particular $G$ takes the same value on members of $U$ of equal degree. The natural degree is
-adequate because $U$ will consist of monic, hence nonzero, polynomials.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 3 (definition preceding the requested normal-order results).
--/
-public def IsDegreeNondecreasing (F : Type*) [Field F] (U : Set (Polynomial F))
-    (G : Polynomial F → ℝ) : Prop :=
-  ∀ ⦃f₁ f₂ : Polynomial F⦄, f₁ ∈ U → f₂ ∈ U → f₂.natDegree ≤ f₁.natDegree →
-    G f₂ ≤ G f₁
-
-/--
 **Constant functions are degree-nondecreasing.** Let $F$ be a field and $U$ a set of
 polynomials over $F$. For every real number $c$, the constant function with value $c$ is
 degree-nondecreasing on $U$.
@@ -101,52 +73,6 @@ public theorem isDegreeNondecreasing_const (F : Type*) [Field F]
     IsDegreeNondecreasing F U (fun _ => c) := by
   intro f₁ f₂ hf₁ hf₂ hdeg
   exact le_rfl
-
-/--
-**Normal order on a set of polynomials.** Let $F$ be a finite field, let $U$ be a set of
-polynomials over $F$, and let $g, G$ be real-valued functions on polynomials over $F$. For
-$n \in \mathbb{N}$ let $M_n$ be the set of monic polynomials of degree $n$ over $F$. Then $g$
-has normal order $G$ on $U$ when $g$ and $G$ are nonnegative on $U$, $G$ is
-degree-nondecreasing on $U$ (for $f_1, f_2 \in U$, $\deg f_2 \le \deg f_1$ implies
-$G(f_2) \le G(f_1)$, with $\deg$ the natural degree), and for every real $\varepsilon > 0$ the
-number of $f \in U \cap M_n$ for which $(1 - \varepsilon)G(f) < g(f) < (1 + \varepsilon)G(f)$
-fails is $o(|U \cap M_n|)$ as $n \to \infty$.
-
-The paper takes $g, G : U \to \mathbb{R}_{\ge 0}$; here both are total real-valued functions,
-with nonnegativity imposed on $U$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 3 (definition preceding the requested normal-order results).
--/
-public noncomputable def HasNormalOrder (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    (U : Set (Polynomial F)) (g G : Polynomial F → ℝ) : Prop := by
-  classical
-  exact
-    (∀ f ∈ U, 0 ≤ g f) ∧ (∀ f ∈ U, 0 ≤ G f) ∧ IsDegreeNondecreasing F U G ∧
-      ∀ ε : ℝ, 0 < ε →
-        Asymptotics.IsLittleO atTop
-          (fun n : ℕ =>
-            (((fixedDegreeMonic F n).filter fun f =>
-              f ∈ U ∧ ¬((1 - ε) * G f < g f ∧ g f < (1 + ε) * G f)).card : ℝ))
-          (fun n : ℕ => (((fixedDegreeMonic F n).filter fun f => f ∈ U).card : ℝ))
-
-/--
-**Normal orders are nonnegative.** Let $F$ be a finite field, $U$ a set of polynomials over $F$,
-and $g, G$ real-valued functions on polynomials over $F$. If $g$ has normal order $G$ on $U$, then
-$G(f) \ge 0$ for every $f \in U$.
-
-This is the second defining clause of a normal order.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 3 (definition preceding the requested normal-order results).
--/
-public theorem HasNormalOrder.nonnegative (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    (U : Set (Polynomial F)) (g G : Polynomial F → ℝ)
-    (horder : HasNormalOrder F U g G) (f : Polynomial F) (hf : f ∈ U) :
-    0 ≤ G f := by
-  exact horder.2.1 f hf
 
 /--
 **Erdős–Kac theorem for $\omega_1$ on $h$-free polynomials.** Let $F$ be a finite field, let
@@ -226,26 +152,6 @@ public theorem_wanted erdosKac_omegaH_hFull
       atTop
       (nhds ((1 / Real.sqrt (2 * Real.pi)) *
         ∫ t : ℝ in α..β, Real.exp (-(t ^ 2) / 2)))
-
-/--
-**$\omega_k$ has no normal order on $h$-full polynomials for $k > h$.** Let $F$ be a finite
-field, let $2 \le h < k$, and let $N_h$ be the set of $h$-full monic polynomials over $F$. Let
-$G$ be a real-valued function on polynomials over $F$ that is nonnegative on $N_h$ and
-degree-nondecreasing on $N_h$, that is, $G(f_2) \le G(f_1)$ whenever $f_1, f_2 \in N_h$ and
-$\deg f_2 \le \deg f_1$. Then $\omega_k$, the number of monic irreducible factors of multiplicity
-exactly $k$, viewed as a real-valued function, does not have normal order $G$ on $N_h$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 8.
--/
-public theorem_wanted omegaMult_no_normalOrder_hFull
-    (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    (h k : ℕ) (hh : 2 ≤ h) (hhk : h < k)
-    (G : Polynomial F → ℝ)
-    (hGnonneg : ∀ f ∈ hFull F h, 0 ≤ G f)
-    (hGmono : IsDegreeNondecreasing F (hFull F h) G) :
-    ¬HasNormalOrder F (hFull F h) (fun f => (omegaMult F k f : ℝ)) G
 
 /--
 **Perron's formula for degree slices of monic polynomials.** Let $F$ be a finite field,
