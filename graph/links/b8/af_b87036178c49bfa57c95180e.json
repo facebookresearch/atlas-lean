@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/adic-ringed-site-operations/pushforward.md"}], "id": "af_b87036178c49bfa57c95180e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AdicRingedSiteOperations.pushforward"}}]}

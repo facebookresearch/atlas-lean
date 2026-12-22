@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/prismatic-members/torque-eq-rigidity-mul-twist-rate.md"}], "id": "af_3d6cff01994fbaca05d5ef9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.PrismaticMembers.torque_eq_rigidity_mul_twistRate"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/adic-valuation-is-trivial-on.md"}], "id": "af_1116a70f083ff035d3723a81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicCurve.Place.adicValuation_isTrivialOn"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/triangle-geometry/sides-and-angles/angle-bisector-theorem/internal-angle-bisector-dist-sq.md"}], "id": "af_53038f5435a4253e151321d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Euclidean.internalAngleBisector_dist_sq"}}]}

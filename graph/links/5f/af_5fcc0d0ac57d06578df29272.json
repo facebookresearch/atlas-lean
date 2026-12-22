@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/sheaves-of-modules-on-schemes/general-module-total-spaces/zero.md"}], "id": "af_5fcc0d0ac57d06578df29272", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeneralModuleTotalSpaces.TotalSpace.zero"}}]}

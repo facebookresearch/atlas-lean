@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/exact-periods-map.md"}], "id": "af_94ac71b22bae1f14ab2c21c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Representation.IsHodgeTate.exact_periodsMap"}}]}

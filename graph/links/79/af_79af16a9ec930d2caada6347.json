@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/exponential-diophantine/ramanujan-nagell-iff.md"}], "id": "af_79af16a9ec930d2caada6347", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Int.ramanujan_nagell_iff"}}]}

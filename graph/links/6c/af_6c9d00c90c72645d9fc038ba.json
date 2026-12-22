@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/classification-calibrated-losses/opt-risk-one-sub.md"}], "id": "af_6c9d00c90c72645d9fc038ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.ClassificationCalibration.optRisk_one_sub"}}]}

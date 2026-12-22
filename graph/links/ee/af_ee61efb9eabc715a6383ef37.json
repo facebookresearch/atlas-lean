@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/rotor-ports/lumped-mass-flow.md"}], "id": "af_ee61efb9eabc715a6383ef37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.RotorPorts.RotorPort.lumpedMassFlow"}}]}

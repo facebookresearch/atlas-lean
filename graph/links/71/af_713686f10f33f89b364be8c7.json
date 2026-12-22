@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/two-state-intron-gain-and-loss-model/leaf-pattern-prob.md"}], "id": "af_713686f10f33f89b364be8c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.IntronGainLoss.leafPatternProb"}}]}

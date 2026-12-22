@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/extensions-and-closure/linearly-disjoint-field-extensions/irreducible-space-tensor-product-of-is-s.md"}], "id": "af_2ea931da2a8a138980db0538", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PrimeSpectrum.irreducibleSpace_tensorProduct_of_isSeparable"}}]}

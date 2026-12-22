@@ -53,7 +53,8 @@ run_check() {
 
 check_structure() {
   local path
-  for path in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt scripts; do
+  for path in library/CSLibExt library/tests/CSLibExtTest library/MathlibExt library/tests/MathlibExtTest \
+    library/PhyslibExt library/tests/PhyslibExtTest library/Domains library/tests/DomainsTest library/WantedExt scripts; do
     if [[ ! -d "$path" ]]; then
       echo "missing required directory: $path" >&2
       return 1
@@ -65,6 +66,7 @@ check_structure() {
     scripts/checks/check_axioms.sh scripts/checks/check_axioms.lean scripts/checks/audit_compiled_modules.py \
     scripts/checks/check_diagnostics.sh scripts/checks/check_health.sh \
     scripts/checks/check_declaration_collisions.sh scripts/checks/check_declaration_collisions.lean \
+    scripts/checks/check_declaration_collisions_bounded.lean \
     scripts/checks/list_v2_modules.sh \
     scripts/check_lake_surface.py scripts/check_copyright.py scripts/test_scripts.sh; do
     if [[ ! -f "$path" ]]; then
@@ -89,7 +91,10 @@ if [[ "$scope" == all || "$scope" == preflight ]]; then
   run_check "shell syntax" check_shell_syntax scripts/*.sh scripts/*/*.sh
   run_check "maintenance script regressions" scripts/test_scripts.sh
   run_check "library policy" scripts/checks/check_health.sh
+  run_check "import policy" python3 -I scripts/checks/import_policy.py
   run_check "copyright headers" python3 scripts/check_copyright.py --all
+  run_check "graph data files" python3 -I scripts/graph/fragments.py check
+  run_check "new quoted passages" python3 -I scripts/checks/check_quoted_passages.py
 fi
 
 if [[ "$scope" == all || "$scope" == build ]]; then

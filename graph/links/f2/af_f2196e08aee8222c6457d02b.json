@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/ideal-white-dwarf-mass-scaling/enclosed-mass-eq-dimensionless.md"}], "id": "af_f2196e08aee8222c6457d02b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Astrophysics.WhiteDwarf.enclosedMass_eq_dimensionless"}}]}

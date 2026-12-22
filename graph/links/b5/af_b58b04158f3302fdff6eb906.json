@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/sum-binomial-mul-eq-add-sum-binom-tail.md"}], "id": "af_b58b04158f3302fdff6eb906", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.sum_binomial_mul_eq_add_sum_binomTail"}}]}

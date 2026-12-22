@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/multicolor-star-ramsey/burr-roberts-star-ramsey.md"}], "id": "af_5c68d8808e223340b2f74592", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.burrRoberts_starRamsey"}}]}

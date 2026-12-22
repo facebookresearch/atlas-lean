@@ -10,7 +10,7 @@ Its determinant is a bilinear form in $x_1,x_2$. The matrix $F\in\mathbb R^{3\ti
 
 Sources:
 
-- As stated in J. Kileel and K. Kohn, [*Snapshot of Algebraic Vision*, §3.1, eq. (3.2) and Example 3.1, p. 8](https://arxiv.org/pdf/2210.11443v2#page=8); published in [*Combinatorial, Computational, and Applied Algebraic Geometry* (2025), 323–363](https://doi.org/10.1090/pspum/111/02050).
+- As stated in J. Kileel and K. Kohn, [*Snapshot of Algebraic Vision*, arXiv:2210.11443v2, §3.1, eq. (3.2) and Example 3.1, p. 8](https://arxiv.org/pdf/2210.11443v2#page=8); published in [*Combinatorial, Computational, and Applied Algebraic Geometry* (2025), 323–363](https://doi.org/10.1090/pspum/111/02050).
 - S. Agarwal, A. Pryhuber and R. R. Thomas, *Ideals of the Multiview Variety*, arXiv:1812.09470v2, §2, equation (2), p. 3, and the discussion of the bifocal ideal on p. 4; published in *IEEE Transactions on Pattern Analysis and Machine Intelligence* 43 (2021), 1279–1292.
 
 ## Depends on

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/left-fence-anchor/lfa-left-fence-reaches-leftmost.md"}], "id": "af_14f6222d12aa2db0926b6c58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.lfa_leftFence_reachesLeftmost"}}]}

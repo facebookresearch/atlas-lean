@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/orbit-face-count/gbe-singleton-total-turn-eq-four.md"}], "id": "af_ddf276de5ca87aba73620d8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.gbe_singleton_totalTurn_eq_four"}}]}

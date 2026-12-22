@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/omics-imaging-and-network-data-analysis/rel-abundance.md"}], "id": "af_7ab84650b7f95be7b2c070ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.ReferenceTaxaFoldChange.relAbundance"}}]}
