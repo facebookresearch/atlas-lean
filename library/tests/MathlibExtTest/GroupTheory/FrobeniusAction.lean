@@ -65,8 +65,8 @@ example (G X : Type) [Group G] [Fintype G] [Fintype X] [MulAction G X]
     (h : IsFrobenius G X) :
     ∃ N : Subgroup G, N.Normal ∧ (N : Set G) = {1} ∪ {g : G | ∀ x : X, g • x ≠ x} := by
   have := h.faithfulSMul
-  obtain ⟨hX, hT, hstab, hfix⟩ := h
+  obtain ⟨hX, hT, -, hfix⟩ := h
   exact MathlibExt.GroupTheory.FrobeniusWanted.GroupTheory.frobenius_kernel_isNormal G X
-    (Fintype.one_lt_card_iff_nontrivial.2 hX) hT.exists_smul_eq hstab hfix
+    (Fintype.one_lt_card_iff_nontrivial.2 hX) hT.exists_smul_eq hfix
 
 end MathlibExtTest.GroupTheory.FrobeniusAction

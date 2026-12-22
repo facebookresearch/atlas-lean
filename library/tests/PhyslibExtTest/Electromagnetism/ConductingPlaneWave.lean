@@ -53,7 +53,7 @@ example : attenuationConstant 1 1 1 0 = 0 :=
 
 /-- The phase constant at unit parameters with `sigma = 0` is `1`. -/
 example : phaseConstant 1 1 1 0 = 1 := by
-  rw [phaseConstant_zero_sigma 1 1 1 (by norm_num) (by norm_num) (by norm_num)]
+  rw [phaseConstant_zero_sigma 1 1 1 (by norm_num) (by norm_num)]
   norm_num
 
 /-- The propagation constant at unit parameters with `sigma = 0` is
@@ -83,8 +83,7 @@ example : PhyslibExt.Electromagnetism.ElectrostaticsAndLinearWaves.planeWave
       2 (phaseConstant 1 1 1 0) 1 1 0 =
     (Complex.exp (Complex.I *
       ((phaseConstant 1 1 1 0 * 1 - 1 * 0 : ℝ) : ℂ)) * (2 : ℂ)).re :=
-  planeWave_eq_re_phasor_at_zero_sigma 2 1 1 1 (by norm_num) (by norm_num)
-    (by norm_num) 1 0
+  planeWave_eq_re_phasor_at_zero_sigma 2 1 1 1 1 0
 
 /-- The real plane wave at the unit wavenumber is the real part of
 the forward phasor of the declared convention, at `E0 = 2`, `x = 1`,

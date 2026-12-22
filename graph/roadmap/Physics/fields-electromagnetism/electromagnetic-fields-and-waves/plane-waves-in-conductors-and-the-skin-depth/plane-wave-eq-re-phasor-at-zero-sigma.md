@@ -1,6 +1,6 @@
 # At σ = 0 the plane wave is the real part of the conjugate phasor
 
-Let `ε > 0`, `μ > 0` and `ω > 0`. Let `β₀` be the [phase constant](phase-constant.md) at `σ = 0`.
+Let `ε`, `μ` and `ω` be real (dropping `ε > 0`, `μ > 0`, and `ω > 0` is derived here). Let `β₀` be the [phase constant](phase-constant.md) at `σ = 0`.
 For all real `E₀`, `x` and `t`, the
 [plane wave](../electrostatics-plane-waves-and-fresnel-coefficie/plane-wave.md) `E₀ cos(β₀x - ωt)`
 satisfies

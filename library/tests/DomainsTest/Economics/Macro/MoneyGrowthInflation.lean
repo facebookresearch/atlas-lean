@@ -30,7 +30,7 @@ open MathlibExt.Economics.Macro.MoneyGrowthInflation
 example : (4 : ℝ) / 4 = 1 := by
   have h0 : (100 : ℝ) * 2 = 4 * 50 := by norm_num
   have h1 : (110 : ℝ) * 2 = 4 * 55 := by norm_num
-  have h := inflation_exact h0 h1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have h := inflation_exact h0 h1 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   rw [h]
   norm_num
 
@@ -44,6 +44,6 @@ example : logDeriv (fun _ : ℝ => (4:ℝ)) (0 : ℝ)
     hasDerivAt_const (0:ℝ) (4:ℝ)
   have hY : HasDerivAt (fun s : ℝ => 50 + s) 1 0 := by
     simpa using (hasDerivAt_id (0:ℝ)).const_add (50:ℝ)
-  exact inflation_logDiff hMV (by norm_num) hM hP hY (by norm_num) (by norm_num) (by norm_num)
+  exact inflation_logDiff hMV hM hP hY (by norm_num) (by norm_num) (by norm_num)
 
 end MathlibExtTest.Economics.Macro.MoneyGrowthInflation
