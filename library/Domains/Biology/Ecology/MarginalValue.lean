@@ -132,22 +132,22 @@ private lemma strictConcaveOn_sub_lt_deriv_mul {f : ℝ → ℝ} (hf : StrictCon
     have hlt' : (f y - f a) / (y - a) < d := lt_of_lt_of_le hsec hmd
     exact (div_lt_iff₀ (sub_pos.mpr hgt)).mp hlt'
 
-/-- **The marginal value theorem, necessity** (Charnov 1976; Wajnberg et al. 2006): for a finite
-type `ι`, positive patch encounter probabilities `p : ι → ℝ` with `∀ i, 0 < p i` and
-`∑ i, p i = 1`, a gain family `g : ι → ℝ → ℝ` satisfying `IsGainFamily g`, positive travel time
-`τ > 0`, and an interior allocation `ts : ι → ℝ` (`∀ i, 0 < ts i`) that maximizes `intakeRate`
-over all nonnegative allocations (`∀ t, (∀ i, 0 ≤ t i) → intakeRate p g τ t ≤ intakeRate p g τ ts`),
-the marginal gain equals the optimal intake rate in every patch type:
-`deriv (g i) (ts i) = intakeRate p g τ ts`.
+/-- **The marginal value theorem, necessity.** For any finite patch-type index `ι` (including
+empty `ι`, where `intakeRate` is `0` and the derivative condition is vacuous), arbitrary positive
+patch weights `p : ι → ℝ` (`∀ i, 0 < p i`), a gain family `g : ι → ℝ → ℝ` satisfying
+`IsGainFamily g`, positive travel time `τ > 0`, and an interior allocation `ts : ι → ℝ`
+(`∀ i, 0 < ts i`) maximizing `intakeRate` over nonnegative allocations, the marginal gain equals
+the optimal intake rate in every patch type: `deriv (g i) (ts i) = intakeRate p g τ ts`.
 
-Sources: Charnov (1976); Wajnberg et al. (2006). -/
+Sources: Charnov (1976); Wajnberg, Bernhard, Hamelin and Boivin (2006), p. 1 Eq. (1) and p. 3,
+state the model for patch probabilities summing to `1`; the extension to arbitrary positive weights
+(including empty `ι`) is derived here. -/
 public theorem deriv_eq_intakeRate_of_isMaxOn {ι : Type*} [Fintype ι] (p : ι → ℝ)
-    (hp : ∀ i, 0 < p i) (hp₁ : ∑ i, p i = 1) (g : ι → ℝ → ℝ) (hg : IsGainFamily g) (τ : ℝ)
+    (hp : ∀ i, 0 < p i) (g : ι → ℝ → ℝ) (hg : IsGainFamily g) (τ : ℝ)
     (hτ : 0 < τ) (ts : ι → ℝ) (hts : ∀ i, 0 < ts i)
     (hmax : ∀ t : ι → ℝ, (∀ i, 0 ≤ t i) → intakeRate p g τ t ≤ intakeRate p g τ ts) (i : ι) :
     deriv (g i) (ts i) = intakeRate p g τ ts := by
   classical
-  have _ := hp₁
   let N0 : ℝ := ∑ j ∈ Finset.univ.erase i, p j * g j (ts j)
   let D0 : ℝ := τ + ∑ j ∈ Finset.univ.erase i, p j * ts j
   let N : ℝ → ℝ := fun x => N0 + p i * g i x
@@ -213,19 +213,20 @@ public theorem deriv_eq_intakeRate_of_isMaxOn {ι : Type*} [Fintype ι] (p : ι 
   rw [intakeRate, ← hN_ts, ← hD_ts]
   exact (eq_div_iff hD_pos.ne').mpr hmul
 
-/-- **The marginal value theorem, sufficiency** (Charnov 1976; Wajnberg et al. 2006): under the
-hypotheses of `deriv_eq_intakeRate_of_isMaxOn` (`∀ i, 0 < p i`, `∑ i, p i = 1`, `IsGainFamily g`,
-`τ > 0`, and `∀ i, 0 < ts i`), if `deriv (g i) (ts i) = intakeRate p g τ ts` for every patch
-type `i`, then `intakeRate p g τ t ≤ intakeRate p g τ ts` for every allocation `t : ι → ℝ` with
-`∀ i, 0 ≤ t i`.
+/-- **The marginal value theorem, sufficiency.** Under the hypotheses of
+`deriv_eq_intakeRate_of_isMaxOn` (finite `ι`, `∀ i, 0 < p i`, `IsGainFamily g`, `τ > 0`,
+`∀ i, 0 < ts i`; when `ι` is empty, `intakeRate` is `0` and the derivative condition is vacuous),
+if `deriv (g i) (ts i) = intakeRate p g τ ts` for every patch type `i`, then
+`intakeRate p g τ t ≤ intakeRate p g τ ts` for every nonnegative allocation `t`.
 
-Sources: Charnov (1976); Wajnberg et al. (2006). -/
+Sources: Charnov (1976); Wajnberg, Bernhard, Hamelin and Boivin (2006), p. 1 Eq. (1) and p. 3,
+state the model for patch probabilities summing to `1`; the extension to arbitrary positive weights
+(including empty `ι`) is derived here. -/
 public theorem isMaxOn_of_deriv_eq {ι : Type*} [Fintype ι] (p : ι → ℝ)
-    (hp : ∀ i, 0 < p i) (hp₁ : ∑ i, p i = 1) (g : ι → ℝ → ℝ) (hg : IsGainFamily g) (τ : ℝ)
+    (hp : ∀ i, 0 < p i) (g : ι → ℝ → ℝ) (hg : IsGainFamily g) (τ : ℝ)
     (hτ : 0 < τ) (ts : ι → ℝ) (hts : ∀ i, 0 < ts i)
     (hmv : ∀ i, deriv (g i) (ts i) = intakeRate p g τ ts) :
     ∀ t : ι → ℝ, (∀ i, 0 ≤ t i) → intakeRate p g τ t ≤ intakeRate p g τ ts := by
-  have _ := hp₁
   intro t ht
   let E : ℝ := intakeRate p g τ ts
   have hD_ts : 0 < τ + ∑ i, p i * ts i := denom_pos hp hτ fun i => (hts i).le
@@ -254,21 +255,21 @@ public theorem isMaxOn_of_deriv_eq {ι : Type*} [Fintype ι] (p : ι → ℝ)
     linarith [hE_eq, hsum]
   exact (div_le_iff₀ hD_t).mpr hnum
 
-/-- **Uniqueness under strict concavity** (Charnov 1976; Wajnberg et al. 2006): under the
-hypotheses of `isMaxOn_of_deriv_eq` (`∀ i, 0 < p i`, `∑ i, p i = 1`, `IsGainFamily g`, `τ > 0`,
-`∀ i, 0 < ts i`, and `∀ i, deriv (g i) (ts i) = intakeRate p g τ ts`), if moreover every `g i` is
-strictly concave on `[0, ∞)` (`∀ i, StrictConcaveOn ℝ (Set.Ici 0) (g i)`), then any nonnegative
-allocation `t : ι → ℝ` (`∀ i, 0 ≤ t i`) attaining `intakeRate p g τ t = intakeRate p g τ ts`
-satisfies `t = ts`.
+/-- **Uniqueness under strict concavity.** Under the hypotheses of `isMaxOn_of_deriv_eq` (finite
+`ι`, `∀ i, 0 < p i`, `IsGainFamily g`, `τ > 0`, `∀ i, 0 < ts i`, and
+`∀ i, deriv (g i) (ts i) = intakeRate p g τ ts`; when `ι` is empty, the allocation is unique), if
+moreover every `g i` is strictly concave on `[0, ∞)`, then any nonnegative allocation `t` attaining
+`intakeRate p g τ t = intakeRate p g τ ts` satisfies `t = ts`.
 
-Sources: Charnov (1976); Wajnberg et al. (2006). -/
+Sources: Charnov (1976); Wajnberg, Bernhard, Hamelin and Boivin (2006), p. 1 Eq. (1) and p. 3,
+state the model for patch probabilities summing to `1`; the extension to arbitrary positive weights
+(including empty `ι`) is derived here. -/
 public theorem eq_of_intakeRate_eq {ι : Type*} [Fintype ι] (p : ι → ℝ)
-    (hp : ∀ i, 0 < p i) (hp₁ : ∑ i, p i = 1) (g : ι → ℝ → ℝ) (hg : IsGainFamily g)
+    (hp : ∀ i, 0 < p i) (g : ι → ℝ → ℝ) (hg : IsGainFamily g)
     (hstrict : ∀ i, StrictConcaveOn ℝ (Set.Ici 0) (g i)) (τ : ℝ) (hτ : 0 < τ) (ts : ι → ℝ)
     (hts : ∀ i, 0 < ts i) (hmv : ∀ i, deriv (g i) (ts i) = intakeRate p g τ ts)
     (t : ι → ℝ) (ht : ∀ i, 0 ≤ t i) (heq : intakeRate p g τ t = intakeRate p g τ ts) :
     t = ts := by
-  have _ := hp₁
   by_contra hne
   obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp hne
   let E : ℝ := intakeRate p g τ ts
