@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/sw-score-le.md"}], "id": "af_70fb0f63f76a4e7947558d87", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.swScore_le"}}]}

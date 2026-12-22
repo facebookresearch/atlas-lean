@@ -15,7 +15,7 @@ Every finite-dimensional complex $\mathfrak{sl}_2$-module is isomorphic to a fin
 - [The quadratic Casimir and its scalar on $V_n$](quadratic-casimir.md)
 - [Nilpotence and the weights in the kernel of the raising operator](the-kernel-of-the-raising-operator.md)
 - [The lowering string from a highest-weight vector in an irreducible module](highest-weight-string-basis.md)
-- [Spectral projectors of a square matrix](../../../../Analysis/numerical-analysis/eigenvalue-error-bounds/spectral-projectors.md), for the decomposition into generalized eigenspaces over $\mathbb C$.
+- [Spectral projectors of a square matrix](../../../../Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/spectral-projectors.md), for the decomposition into generalized eigenspaces over $\mathbb C$.
 
 ## Expansion
 

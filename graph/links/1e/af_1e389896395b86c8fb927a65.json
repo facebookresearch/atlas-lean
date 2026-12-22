@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/pointwise-modules-of-internal-linear-maps/linear-hom-zero.md"}], "id": "af_1e389896395b86c8fb927a65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ModuleObjCat.linearHomZero"}}]}

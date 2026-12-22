@@ -1,6 +1,5 @@
-"""autoform_cli.moved: the move ledger's resolution for the whole-project map (map_table, map_moved), on render's copy of
-the book's site hook's definitions, and render's use of it (graph_pages.moved_addresses). scripts/website/
-test_card_pages.py holds the copy word for word equal to the hook's, whose replay has its own tests there."""
+"""autoform_cli.moved: the move ledger's resolution for the whole-project map (map_table, map_moved), and render's use
+of it (graph_pages.moved_addresses). scripts/graph/test_cards.py tests the replay itself."""
 
 from __future__ import annotations
 
@@ -61,6 +60,23 @@ _ROWS = [
     {"page": "A/old/r", "to": "A/q", "article_id": _IDS[3]},
 ]
 _TABLE = {"folders": {"A/old": "A/new"}, "pages": {"A/old/r": "A/q"}}
+
+
+class LinksDigest(unittest.TestCase):
+    def test_a_rows_own_file_counts_by_its_path_below_the_folder(self) -> None:
+        with tempfile.TemporaryDirectory() as top:
+            links = Path(top) / "links"
+            (links / "00").mkdir(parents=True)
+            row = links / "00" / f"{_IDS[0]}.json"
+            row.write_text('{"subject": [], "id": "' + _IDS[0] + '"}\n', encoding="utf-8")
+            first = moved.links_digest(links)
+            # No row's file: another name, or a row's name in another id's folder.
+            (links / "00" / "notes.txt").write_text("x", encoding="utf-8")
+            (links / "01").mkdir()
+            (links / "01" / f"{_IDS[0]}.json").write_text("{}\n", encoding="utf-8")
+            self.assertEqual(moved.links_digest(links), first)
+            row.write_text('{"subject": [], "id": "' + _IDS[0] + '", "x": 1}\n', encoding="utf-8")
+            self.assertNotEqual(moved.links_digest(links), first)
 
 
 class MapTable(unittest.TestCase):

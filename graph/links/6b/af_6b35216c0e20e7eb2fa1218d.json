@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/nested-trunc-atoms.md"}], "id": "af_6b35216c0e20e7eb2fa1218d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.NestedEqualityDecision.nestedTruncAtoms"}}]}

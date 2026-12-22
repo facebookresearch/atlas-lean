@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-fourier-transform/circuit-ancilla-block-ne-smul-qft-matrix.md"}], "id": "af_0e8b8d6022ed65ae1a7af83d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QuantumGates.circuitAncillaBlock_ne_smul_qftMatrix"}}]}

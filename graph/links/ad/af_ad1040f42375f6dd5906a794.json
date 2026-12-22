@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-generator-machine-for-the-transition/gen-correct.md"}], "id": "af_ad1040f42375f6dd5906a794", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Family.gen_correct"}}]}

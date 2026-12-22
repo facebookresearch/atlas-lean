@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/context-free-hypergrammars/word-assignment.md"}], "id": "af_cd96648025e56a9c2842fd5d", "object": [{"location": {"declaration": "Cslib.Language.ContextFreeHypergrammar.wordAssignment"}}]}

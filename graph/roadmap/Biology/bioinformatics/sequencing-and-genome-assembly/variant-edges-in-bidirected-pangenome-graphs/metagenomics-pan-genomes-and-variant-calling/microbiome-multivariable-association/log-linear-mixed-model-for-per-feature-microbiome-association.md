@@ -22,7 +22,7 @@ $$y_{fs} = \beta_{f0} + x_s^{\top}\beta_f + z_s^{\top} b_{f,\,j(s)} + \varepsilo
 
 ## Depends on
 
-- [Benjamini–Hochberg rejection set](../../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md)
+- [Benjamini–Hochberg rejection set](../../../../../../Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/bh-rejections.md)
 
 ## Remarks
 

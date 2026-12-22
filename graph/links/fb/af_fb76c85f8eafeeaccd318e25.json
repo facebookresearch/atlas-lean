@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/age-of-infection-mckendrick-von-foerster-models/infectivity.md"}], "id": "af_fb76c85f8eafeeaccd318e25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ImmunityAgeReinfection.Params.infectivity"}}]}

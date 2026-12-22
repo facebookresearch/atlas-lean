@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/grammars-and-regular-expressions/table-step.md"}], "id": "af_581abaab150544c1d027c34b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.EDOLGrammarNonEmptiness.TableStep"}}]}

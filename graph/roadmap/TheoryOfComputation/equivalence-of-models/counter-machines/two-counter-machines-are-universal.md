@@ -4,7 +4,7 @@ For every Turing machine $M$ there is a machine with two counters (registers ove
 
 ## Proof depends on
 
-- [Halting is undecidable](../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

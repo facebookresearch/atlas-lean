@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plastic-work/load-factor-le.md"}], "id": "af_9e5e861e553abbb95bddaadb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PlasticWork.loadFactor_le"}}]}

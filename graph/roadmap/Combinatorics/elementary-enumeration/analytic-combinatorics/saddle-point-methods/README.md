@@ -9,4 +9,4 @@ Coefficient estimates from contour integrals near saddles, with admissibility co
 ## Related topics
 
 - [Hayman admissibility](../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/README.md)
-- [Watson’s lemma for Laplace integrals](../../../../Analysis/asymptotic-analysis/watson-laplace-integral-asymptotic.md)
+- [Watson’s lemma for Laplace integrals](../../../../Analysis/asymptotic-analysis/asymptotic-expansions-of-series-and-integrals/watson-laplace-integral-asymptotic.md)

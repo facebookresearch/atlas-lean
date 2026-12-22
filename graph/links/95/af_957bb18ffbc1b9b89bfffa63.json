@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-winding-rev-match/owr-rev-match-of-interior-inclusion.md"}], "id": "af_957bb18ffbc1b9b89bfffa63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.owr_revMatch_of_interiorInclusion"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/chi-boundedness-and-hereditary-graph-classes/chromatic-number-of-wheel-free-graphs/has-induced-wheel.md"}], "id": "af_2e7f2e51345515ca5c9a217a", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.DaviesWheelFreeChromaticWanted.hasInducedWheel"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/connective-count.md"}], "id": "af_8d1568196b6c6346e7296f5d", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.connectiveCount"}}]}

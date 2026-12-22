@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/sequencing-with-costs-and-set-up-times/inventory.md"}], "id": "af_9702cd736c21f530e219878e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ProductionPlanning.inventory"}}]}

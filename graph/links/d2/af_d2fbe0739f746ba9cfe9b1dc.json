@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/universal-inference/measure-split-lrt-reject-le.md"}], "id": "af_d2fbe0739f746ba9cfe9b1dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.UniversalInference.measure_splitLRT_reject_le"}}]}

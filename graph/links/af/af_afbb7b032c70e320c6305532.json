@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat-dec-poly-many-one-red-sat3-dec.md"}], "id": "af_afbb7b032c70e320c6305532", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.satDec_polyManyOneRed_sat3Dec"}}]}

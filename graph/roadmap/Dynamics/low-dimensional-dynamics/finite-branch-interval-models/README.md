@@ -2,6 +2,7 @@
 
 Which branch does an orbit visit next, and can its sequence of visits recover its starting point? For these folds and piecewise affine maps the answer depends on whether the branch endpoints meet, are excluded, or are separated by an escape interval. Comparing the lengths of the corresponding intervals with the number of allowed continuations also distinguishes an absolutely continuous invariant law from a law of maximum entropy.
 
+- [Hausdorff dimension of two-branch survivors](dimension-of-two-branch-survivors/README.md)
 - [The full tent and the quadratic map at four](tent-and-quadratic-at-four.md)
 - [Where the golden fold keeps its mass](golden-fold-core.md)
 - [Itineraries on four half-open quarters](increasing-quarter-itineraries.md)
@@ -16,3 +17,4 @@ Which branch does an orbit visit next, and can its sequence of visits recover it
 - [Binary itinerary of a tent-map survivor](binary-itinerary-of-a-tent-map-survivor.md)
 - [Distance between one-sided binary itineraries](distance-between-one-sided-binary-itineraries.md)
 - [Conjugacy of the tent-map survivor to the one-sided shift](tent-map-conjugacy-to-the-one-sided-shift.md)
+- [Escape from outside the unit interval under the real tent map](escape-from-outside-the-unit-interval-under-the-real-tent-map.md)

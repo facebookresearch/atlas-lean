@@ -7,7 +7,13 @@ as many states is isomorphic to $M(S, E, T)$.
 
 ## Depends on
 
-- [Minimally adequate teacher and observation tables](exact-learning-from-queries/minimally-adequate-teacher-and-observation-tables.md)
+- [Deterministic automata on words](../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/dfa.md)
+- [Language of a deterministic automaton](../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/dfa-accepts.md)
+- [Observation table for a regular language](exact-learning-from-queries/observation-table.md)
+- [Closed observation table](exact-learning-from-queries/closed-observation-table.md)
+- [Consistent observation table](exact-learning-from-queries/consistent-observation-table.md)
+- [Acceptor of a closed and consistent observation table](exact-learning-from-queries/observation-table-acceptor.md)
+- [Morphisms of DFAs](../../../TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/minimal-deterministic-automaton/dfahom.md)
 
 ## Sources
 

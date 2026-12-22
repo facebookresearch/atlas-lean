@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/lamport-clocks/well-formed.md"}], "id": "af_ba4e3efe2d68faf9bdc9d928", "object": [{"location": {"declaration": "Cslib.Distributed.LamportClock.WellFormed"}}]}

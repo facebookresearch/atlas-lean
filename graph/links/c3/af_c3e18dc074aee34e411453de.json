@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/hashing-analysis/expected-chain-length-under-universal-hashing.md"}], "id": "af_c3e18dc074aee34e411453de", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UniversalHashing.expected_chain_length_le"}}]}

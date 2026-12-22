@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/hard-core-predicates-and-stretch/query-oracle.md"}], "id": "af_313ca044852d56a34a161f7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GoldreichLevinOracleListDecodingWanted.queryOracle"}}]}
