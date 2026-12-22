@@ -61,4 +61,17 @@ example (hp : IsPeriodicZeckendorfPair [1, 0] [3, 1]) {Q Q' : ℕ → ℝ}
   simpa only [hx] using zeckendorfDeltaStar_lt_add_fundamental hp hQ hQ' hmem hx.ge
     (m := zeckendorfGenericExponent Q Q' - 1) (by omega)
 
+-- The slope may equal the threshold even though the conclusion is strict.
+example {L L' : List ℕ} (hp : IsPeriodicZeckendorfPair L L') {Q Q' : ℕ → ℝ}
+    (hQ : IsLStarFundamentalSequence L Q) (hQ' : IsLStarFundamentalSequence L' Q')
+    {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L') (hx : Q' 0 ≤ zeckendorfRealEval Q' ε)
+    {d : ℝ} (hd : 0 < d) :
+    zeckendorfRealEval Q (zeckendorfRevBar L ε) / zeckendorfRealEval Q' ε ^ Real.logb (Q' 0) (Q 0) <
+      (zeckendorfRealEval Q (zeckendorfRevBar L ε) +
+        (Q 0 / Q' 0) ^ zeckendorfGenericExponent Q Q' * d) /
+        (zeckendorfRealEval Q' ε + d) ^ Real.logb (Q' 0) (Q 0) := by
+  apply div_rpow_lt_add_div_add_rpow_of_genericBound hp hQ hQ' hε hx hd
+  · exact mul_pos (pow_pos (div_pos (hQ.pos 0) (hQ'.pos 0)) _) hd
+  · rw [mul_div_cancel_right₀ _ hd.ne']
+
 end MathlibExtTest.ZeckendorfDeltaStar

@@ -50,7 +50,8 @@ The theorem `exists_prefix_eq_of_lStar_near` is proved in
 `MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionExistsPrefixEqOfLStarNear`.
 The theorem `existsUnique_lStar_fundamentalSequence` is proved in
 `MathlibExt.NumberTheory.Digits.ZeckendorfRealExpansion`.
-The theorem `zeckendorfDeltaStar_lt_add_fundamental` is proved in
+The theorems `div_rpow_lt_add_div_add_rpow_of_genericBound` and
+`zeckendorfDeltaStar_lt_add_fundamental` are proved in
 `MathlibExt.NumberTheory.Digits.ZeckendorfDeltaStar`.
 Indices are shifted to start at `0`: the paper's `2^(k-1)` and Fibonacci terms `F_k`
 (`F_1 = 1`, `F_2 = 2`) become `2 ^ k` and `Nat.fib (k + 2)`. A coefficient function with entries
@@ -64,7 +65,7 @@ general coefficient functions, taken here as `ℕ →₀ ℕ` with the same shif
 
 Sections 3.3-4 (the function `δ*` on `(0, 1)`, its continuity, differentiability and extrema) are
 checked against the journal text (INTEGERS 25 (2025), Article A25, pp. 18-42); see the section
-note before `IsPeriodicZeckendorfPair`.
+note below for the indexing conventions.
 -/
 
 namespace MetaMathlibExt
@@ -555,35 +556,6 @@ public theorem_wanted zeckendorfDeltaStar_lt_genericBound {L L' : List ℕ}
           zeckendorfRealEval Q (zeckendorfRevBar L ε) / zeckendorfRealEval Q' ε ∧
         zeckendorfRealEval Q (zeckendorfRevBar L ε) / zeckendorfRealEval Q' ε <
           (Q 0 / Q' 0) ^ zeckendorfGenericExponent Q Q' / Real.logb (Q' 0) (Q 0)
-
-/-- **Monotonicity of the ratio under steep increments.** Let $L$ and $\tilde L$ form a periodic
-Zeckendorf pair, let $Q$ be a fundamental sequence of the collection $E^*$ determined by $L$, and
-let $\tilde Q$ be a fundamental sequence of the collection $\tilde E^*$ determined by $\tilde L$.
-Put $\omega = Q_0$, $\tilde\omega = \tilde Q_0$ and $\gamma = \log_{\tilde\omega} \omega$, and let
-$p$ be the generic exponent of $Q, \tilde Q$. Let $\varepsilon \in \tilde E^*$ with
-$x = \sum_k \varepsilon_k \tilde Q_k \ge \tilde\omega$, and put
-$y = \sum_k \overline{\mathrm{rev}}(\varepsilon)_k Q_k$, with $\overline{\mathrm{rev}}$ taken
-with respect to $L$. If $\Delta x > 0$, $\Delta y > 0$ and
-$(\omega / \tilde\omega)^p \le \Delta y / \Delta x$, then
-$y / x^\gamma < (y + \Delta y) / (x + \Delta x)^\gamma$.
-
-The hypothesis $x \ge \tilde\omega$ follows the reading of Lemma 17. As printed (for all
-$\varepsilon \in \tilde E^*$) the lemma fails for $L = (1, 0)$, $\tilde L = (1, 1)$, $\varepsilon$
-the coefficient function with a single $1$ at index $3$ ($x = 1/16$, $y = \omega^4$,
-$y / x^\gamma = 1$), $\Delta x = 10^{-8}$ and $\Delta y = (\omega / \tilde\omega)^2 \Delta x$: the
-right side is $0.99999999364\ldots$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Lemma 18 (`integers-2025-A25-lem-18`). -/
-public theorem_wanted div_rpow_lt_add_div_add_rpow_of_genericBound {L L' : List ℕ}
-    (hp : IsPeriodicZeckendorfPair L L') {Q Q' : ℕ → ℝ} (hQ : IsLStarFundamentalSequence L Q)
-    (hQ' : IsLStarFundamentalSequence L' Q') {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L')
-    (hx : Q' 0 ≤ zeckendorfRealEval Q' ε) {Δx Δy : ℝ} (hΔx : 0 < Δx) (hΔy : 0 < Δy)
-    (hΔ : (Q 0 / Q' 0) ^ zeckendorfGenericExponent Q Q' ≤ Δy / Δx) :
-    zeckendorfRealEval Q (zeckendorfRevBar L ε) /
-        zeckendorfRealEval Q' ε ^ Real.logb (Q' 0) (Q 0) <
-      (zeckendorfRealEval Q (zeckendorfRevBar L ε) + Δy) /
-        (zeckendorfRealEval Q' ε + Δx) ^ Real.logb (Q' 0) (Q 0)
 
 /-- **Where $\delta^\ast$ can attain its maximum.** Let $L$ and $\tilde L$ be lists of natural
 numbers forming a periodic Zeckendorf pair, let $N$ be the length of $L$, let $E^*$ and

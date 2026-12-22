@@ -432,11 +432,9 @@ private theorem eval_revBar_le_one (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0)
   · rw [zeckendorfRevBar_of_not_descLexLT L hlt]
     exact hs.tsum_eq.le
 
--- Since the ratio of the two bases is less than one, the defining set is nonempty;
--- once the inequality holds, it propagates to every larger exponent.
-private theorem generic_bound (ha : 0 < Q 0) (hb : 0 < Q' 0) (hba : Q' 0 < Q 0)
-    {m : ℕ} (hm : zeckendorfGenericExponent Q Q' ≤ m + 1) :
-    Real.logb (Q' 0) (Q 0) * Q' 0 ^ m < Q 0 ^ (m + 1) := by
+-- The defining set is nonempty since the ratio of the two bases is less than one.
+private theorem generic_bound (ha : 0 < Q 0) (hb : 0 < Q' 0) (hba : Q' 0 < Q 0) :
+    Real.logb (Q' 0) (Q 0) / Q' 0 < (Q 0 / Q' 0) ^ zeckendorfGenericExponent Q Q' := by
   let g := Real.logb (Q' 0) (Q 0)
   have hex : ∃ p : ℕ, 0 < p ∧ g * Q' 0 ^ (p - 1) < Q 0 ^ p := by
     have ht := (tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg hb.le ha.le)
@@ -447,17 +445,10 @@ private theorem generic_bound (ha : 0 < Q 0) (hb : 0 < Q' 0) (hba : Q' 0 < Q 0)
     rw [div_pow, ← mul_div_assoc, div_lt_iff₀ (pow_pos ha n)] at hn
     simpa only [Nat.add_sub_cancel, pow_succ', g] using hn
   obtain ⟨hp, h⟩ := zeckendorfGenericExponent_spec (Q := Q) (Q' := Q') hex
-  generalize zeckendorfGenericExponent Q Q' = p at hp h hm
-  cases p with
-  | zero => omega
-  | succ p =>
-    simp only [Nat.add_sub_cancel] at h
-    replace hm := Nat.le_of_succ_le_succ hm
-    induction m, hm using Nat.le_induction with
-    | base => exact h
-    | succ m _ ih =>
-      rw [pow_succ (Q' 0), ← mul_assoc, pow_succ (Q 0) (m + 1)]
-      exact (mul_lt_mul_of_pos_right ih hb).trans (mul_lt_mul_of_pos_left hba (pow_pos ha _))
+  rw [div_pow, div_lt_div_iff₀ hb (pow_pos hb _)]
+  conv_lhs => rhs; rw [← Nat.sub_add_cancel hp, pow_succ]
+  rw [← mul_assoc]
+  exact mul_lt_mul_of_pos_right h hb
 
 private theorem ratio_increment {x y a b g : ℝ} (hx : 0 < x) (hy : 0 ≤ y) (hy' : y ≤ 1)
     (hb : 0 < b) (hg : 0 < g) (hg' : g < 1) (h : g * (b / x) < a) :
@@ -472,6 +463,48 @@ private theorem ratio_increment {x y a b g : ℝ} (hx : 0 < x) (hy : 0 ≤ y) (h
     show x + b = (1 + b / x) * x by field_simp,
     Real.mul_rpow (by positivity) hx.le, ← mul_assoc]
   exact mul_lt_mul_of_pos_right hyb (Real.rpow_pos_of_pos hx _)
+
+/-- **Monotonicity of the ratio under steep increments.** Let $L$ and $\tilde L$ form a periodic
+Zeckendorf pair, let $Q$ be a fundamental sequence of the collection $E^*$ determined by $L$, and
+let $\tilde Q$ be a fundamental sequence of the collection $\tilde E^*$ determined by $\tilde L$.
+Put $\omega = Q_0$, $\tilde\omega = \tilde Q_0$ and $\gamma = \log_{\tilde\omega} \omega$, and let
+$p$ be the generic exponent of $Q, \tilde Q$. Let $\varepsilon \in \tilde E^*$ with
+$x = \sum_k \varepsilon_k \tilde Q_k \ge \tilde\omega$, and put
+$y = \sum_k \overline{\mathrm{rev}}(\varepsilon)_k Q_k$, with $\overline{\mathrm{rev}}$ taken
+with respect to $L$. If $\Delta x > 0$, $\Delta y > 0$ and
+$(\omega / \tilde\omega)^p \le \Delta y / \Delta x$, then
+$y / x^\gamma < (y + \Delta y) / (x + \Delta x)^\gamma$.
+
+The hypothesis $x \ge \tilde\omega$ follows the reading of Lemma 17. As printed (for all
+$\varepsilon \in \tilde E^*$) the lemma fails for $L = (1, 0)$, $\tilde L = (1, 1)$, $\varepsilon$
+the coefficient function with a single $1$ at index $3$ ($x = 1/16$, $y = \omega^4$,
+$y / x^\gamma = 1$), $\Delta x = 10^{-8}$ and $\Delta y = (\omega / \tilde\omega)^2 \Delta x$: the
+right side is $0.99999999364\ldots$.
+
+Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
+Lemma 18 (`integers-2025-A25-lem-18`). -/
+public theorem div_rpow_lt_add_div_add_rpow_of_genericBound {L L' : List ℕ}
+    (hp : IsPeriodicZeckendorfPair L L') {Q Q' : ℕ → ℝ} (hQ : IsLStarFundamentalSequence L Q)
+    (hQ' : IsLStarFundamentalSequence L' Q') {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L')
+    (hx : Q' 0 ≤ zeckendorfRealEval Q' ε) {Δx Δy : ℝ} (hΔx : 0 < Δx) (hΔy : 0 < Δy)
+    (hΔ : (Q 0 / Q' 0) ^ zeckendorfGenericExponent Q Q' ≤ Δy / Δx) :
+    zeckendorfRealEval Q (zeckendorfRevBar L ε) /
+        zeckendorfRealEval Q' ε ^ Real.logb (Q' 0) (Q 0) <
+      (zeckendorfRealEval Q (zeckendorfRevBar L ε) + Δy) /
+        (zeckendorfRealEval Q' ε + Δx) ^ Real.logb (Q' 0) (Q 0) := by
+  obtain ⟨ha, ha'⟩ := hQ.mem_Ioo 0
+  obtain ⟨hb, hb'⟩ := hQ'.mem_Ioo 0
+  have hx0 := (hQ'.bijOn.mapsTo hε).1
+  have hba := first_weight_lt hp hQ hQ'
+  have hg := Real.logb_pos_of_base_lt_one hb hb' ha ha'
+  have hg' : Real.logb (Q' 0) (Q 0) < 1 := by
+    rw [Real.logb, div_lt_iff_of_neg (Real.log_neg hb hb'), one_mul]
+    exact Real.log_lt_log hb hba
+  refine ratio_increment hx0 (tsum_nonneg fun i => mul_nonneg (Nat.cast_nonneg _) (hQ.pos i).le)
+    (eval_revBar_le_one hp.two_le_length hp.head_ne_zero hQ ε) hΔx hg hg' ?_
+  rw [← mul_div_assoc, div_lt_iff₀ hx0, ← lt_div_iff₀ hΔx, mul_div_right_comm]
+  exact ((div_lt_iff₀ hb).mp ((generic_bound ha hb hba).trans_le hΔ)).trans_le
+    (mul_le_mul_of_nonneg_left hx (div_pos hΔy hΔx).le)
 
 /-- **Monotonicity of the ratio under fundamental increments (Corollary 3).** Let $L$ and
 $\tilde L$ form a periodic Zeckendorf pair, let $Q$ be a fundamental sequence of the collection
@@ -505,24 +538,16 @@ public theorem zeckendorfDeltaStar_lt_add_fundamental {L L' : List ℕ}
           zeckendorfRealEval Q' ε ^ Real.logb (Q' 0) (Q 0) <
         (zeckendorfRealEval Q (zeckendorfRevBar L ε) + Q m) /
           (zeckendorfRealEval Q' ε + Q' m) ^ Real.logb (Q' 0) (Q 0) := by
-  obtain ⟨ha, ha'⟩ := hQ.mem_Ioo 0
   obtain ⟨hb, hb'⟩ := hQ'.mem_Ioo 0
-  obtain ⟨hx0, hx1⟩ := hQ'.bijOn.mapsTo hε
+  have hx1 := (hQ'.bijOn.mapsTo hε).2
   constructor
   · have h : ∃ η ∈ lStarCollection L', zeckendorfRealEval Q' η = zeckendorfRealEval Q' ε :=
       ⟨ε, hε, rfl⟩
     rw [zeckendorfDeltaStar_of_mem_Ico hb hb' hx hx1, zeckendorfDeltaStarOne, dite_eq_left h,
       hQ'.bijOn.injOn h.choose_spec.1 hε h.choose_spec.2]
-  · have hba := first_weight_lt hp hQ hQ'
-    have hg := Real.logb_pos_of_base_lt_one hb hb' ha ha'
-    have hg' : Real.logb (Q' 0) (Q 0) < 1 := by
-      rw [Real.logb, div_lt_iff_of_neg (Real.log_neg hb hb'), one_mul]
-      exact Real.log_lt_log hb hba
-    refine ratio_increment hx0 (tsum_nonneg fun i => mul_nonneg (Nat.cast_nonneg _) (hQ.pos i).le)
-      (eval_revBar_le_one hp.two_le_length hp.head_ne_zero hQ ε) (hQ'.pos m) hg hg' ?_
+  · refine div_rpow_lt_add_div_add_rpow_of_genericBound hp hQ hQ' hε hx (hQ'.pos m) (hQ.pos m) ?_
     rw [hQ.eq_pow hp.two_le_length hp.head_ne_zero m,
-      hQ'.eq_pow hp.two_le_length' hp.head_ne_zero' m, pow_succ (Q' 0)]
-    refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left ?_ hg.le) (generic_bound ha hb hba hm)
-    exact (div_le_iff₀ hx0).mpr (mul_le_mul_of_nonneg_left hx (pow_pos hb _).le)
+      hQ'.eq_pow hp.two_le_length' hp.head_ne_zero' m, ← div_pow]
+    exact pow_le_pow_right₀ ((one_lt_div hb).mpr (first_weight_lt hp hQ hQ')).le hm
 
 end MetaMathlibExt
