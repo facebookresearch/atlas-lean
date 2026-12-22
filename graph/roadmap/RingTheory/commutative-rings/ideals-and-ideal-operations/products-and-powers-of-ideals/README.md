@@ -4,6 +4,8 @@
 - [Ratliff–Rush closure and powers of an ideal](ratliff-rush-closure-and-ideal-powers/README.md)
 - [Symbolic powers of prime ideals](symbolic-powers-of-prime-ideals/README.md)
 - [Radical of an ideal](radical-of-ideal.md)
+- [A product of left ideals lies in the right factor](ideal-product-in-right-factor.md)
+- [Right multiplication by the whole semiring preserves a two-sided ideal](two-sided-ideal-times-the-whole-semiring.md)
 - [The kernel of simultaneous reduction on a module](kernel-of-simultaneous-reduction.md)
 - [Simultaneous reduction of module elements at comaximal ideals](simultaneous-reduction.md)
 - [The radical of an ideal is the intersection of the prime ideals containing it](radical-intersection-primes.md)
