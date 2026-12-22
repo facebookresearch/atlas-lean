@@ -10,6 +10,7 @@ Syntax, proof calculi and semantics of first-order predicate logic, including so
 - [Local first-order logic with data](local-first-order-logic-with-data/README.md)
 - [Peano arithmetic and Robinson's Q](peano-arithmetic-and-robinson-s-q/README.md)
 - [Complete theory of a first-order structure](theory-of-structure.md)
+- [Elementary equivalence and agreement on sentences](elementary-equivalence-and-agreement-on-sentences.md)
 - [Background theories in typed first-order logic](background-theories-in-typed-first-order-logic.md)
 
 - [Intuitionistic first-order logic](intuitionistic-first-order-logic/README.md)
