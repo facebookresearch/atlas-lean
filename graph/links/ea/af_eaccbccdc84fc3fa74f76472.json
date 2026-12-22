@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/localization-of-categories/coaugmented-reflection/test-hom-equiv-symm-apply.md"}], "id": "af_eaccbccdc84fc3fa74f76472", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.CoaugmentedReflection.testHomEquiv_symm_apply"}}]}

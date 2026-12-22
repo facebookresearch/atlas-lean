@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/general-topology/krull-dimension-of-topological-spaces/is-closed-singleton-or-is-generic-point.md"}], "id": "af_34ec3b785a2608c20094aea7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "isClosed_singleton_or_isGenericPoint_of_topologicalKrullDim_le_one"}}]}

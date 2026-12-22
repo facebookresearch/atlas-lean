@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/character-detection/relative-character-cohomology.md"}], "id": "af_e82cff22d4f8551ca0366f5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.relativeCharacterCohomology"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/relative-maps-and-degenerations/pixton-weightings/regularized-constant.md"}], "id": "af_577bfc204824b88c45e5400b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PixtonWeightings.regularizedConstant"}}]}

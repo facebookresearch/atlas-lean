@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/comparing-genome-segmentations/exists-refinement.md"}], "id": "af_6c806d1fec6ffa7f32033b49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.CodingTreeStructuralEntropy.exists_refinement"}}]}

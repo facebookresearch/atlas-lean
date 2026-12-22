@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/sprague-grundy-theorem/equiv-nim-heap-iff-mem-of-forall-mem-iff.md"}], "id": "af_f2caf2207ffa692a2aa88368", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.equiv_nimHeap_iff_mem_of_forall_mem_iff"}}]}

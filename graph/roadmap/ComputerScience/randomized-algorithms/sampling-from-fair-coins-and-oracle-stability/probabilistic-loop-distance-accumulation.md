@@ -12,7 +12,7 @@ Telescoping: replace the kernels one at a time; each replacement costs at most $
 
 ## Depends on
 
-- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Sources
 

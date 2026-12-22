@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/proposer-optimal-stable-matching/not-lt-symm-of-forall-not-lt.md"}], "id": "af_f70b6095a65ad20cc86169dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RuralHospitals.not_lt_symm_of_forall_not_lt"}}]}

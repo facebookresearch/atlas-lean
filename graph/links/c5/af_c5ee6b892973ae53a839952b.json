@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/quartet-support-and-determination-of-trees-by-qu/is-strict-plurality.md"}], "id": "af_c5ee6b892973ae53a839952b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.Splits.IsStrictPlurality"}}]}

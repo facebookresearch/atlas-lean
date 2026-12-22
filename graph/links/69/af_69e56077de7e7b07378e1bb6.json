@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-multi-tape-turing-machines/eval-steps-eq-some-iff.md"}], "id": "af_69e56077de7e7b07378e1bb6", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.Code.evalSteps_eq_some_iff"}}]}

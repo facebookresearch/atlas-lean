@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/is-nonsplit-cartan-subgroup-iff.md"}], "id": "af_6aae43f50788aabd472e80dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.isNonsplitCartanSubgroup_iff"}}]}

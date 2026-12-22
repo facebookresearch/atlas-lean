@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/ordered-topological-spaces/hemicontinuity-of-set-valued-maps/berge-maximum-continuous-value.md"}], "id": "af_bbd2cda83520edfb44d2864e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.BergeMaximum.berge_maximum_continuous_value"}}]}

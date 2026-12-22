@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/fair-division-frontiers/nash-welfare-fairness-guarantees/nash-social-welfare.md"}], "id": "af_8e835421b025e61f25e9cb9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.nashSocialWelfare"}}]}

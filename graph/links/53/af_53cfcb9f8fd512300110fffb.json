@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/random-order-and-iid-prophet-inequalities/random-order-expectation.md"}], "id": "af_53cfcb9f8fd512300110fffb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.ProphetRatios.randomOrderExpectation"}}]}

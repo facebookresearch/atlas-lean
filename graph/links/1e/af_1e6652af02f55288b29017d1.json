@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/nconnected-space/zero-iff.md"}], "id": "af_1e6652af02f55288b29017d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Topology.IsNConnectedSpace.zero_iff"}}]}

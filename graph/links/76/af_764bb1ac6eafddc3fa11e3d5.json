@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bit-blasting-word-equations-to-the-verified-dpll/bounded-word-sat-b-formula-iff.md"}], "id": "af_764bb1ac6eafddc3fa11e3d5", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.boundedWordSatB_formula_iff"}}]}

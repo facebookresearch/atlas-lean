@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/is-split-cartan-subgroup-iff.md"}], "id": "af_94e5b4c35b7bfe8d17b7494b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.isSplitCartanSubgroup_iff"}}]}

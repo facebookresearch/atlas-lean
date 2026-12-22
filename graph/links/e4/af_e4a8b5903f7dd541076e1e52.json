@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/list-ranking-by-pointer-jumping/list-ranks.md"}], "id": "af_e4a8b5903f7dd541076e1e52", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.ListRanking.listRanks"}}]}
