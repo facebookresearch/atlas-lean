@@ -38,7 +38,7 @@ In particular, if $D^2g(y_*)v=mv$ for a unit $v$, the directional second derivat
 
 ## Remarks
 
-The source's claims beyond the statement above. Cannarsa, Cheng, Hong and Wei, *On the cut locus of Hamilton–Jacobi equations I: structure and propagation via the touching approach*, arXiv:2609.02879v1 (2 September 2026), theorem `the:propagate alex`, study the Hessian of a viscosity solution along a characteristic on the torus. Their matrix Riccati equation specializes to $\dot Q+Q^2=0$ for the quadratic Hamiltonian. Their estimate is an upper bound, not the exact directional blow-up rate here. This source is an unrefereed preprint.
+The source's claims beyond the statement above. Cannarsa, Cheng, Hong and Wei, *On the cut locus of Hamilton–Jacobi equations I: structure and propagation via the touching approach*, arXiv:2609.02879v1 (2 September 2026), Theorem 3.8, study the Hessian of a viscosity solution along a characteristic on the torus. Their matrix Riccati equation specializes to $\dot Q+Q^2=0$ for the quadratic Hamiltonian. Their estimate (Theorem 3.9 and Remark 3.6) is an upper bound, not the exact directional blow-up rate here. This source is an unrefereed preprint.
 
 ## Expansion
 
@@ -58,6 +58,6 @@ A good expansion links:
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=328), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §10.5.1, (10.5.8), printed p. 318, for the form of the Hamilton–Jacobi equation, and Example 10.5.1, (10.5.12), printed p. 319, for the mechanical Hamiltonian; the equation above is the case of the identity inverse mass matrix and zero potential.
 
-- Jeff Calder, *Lecture notes on viscosity solutions*, author PDF dated 30 July 2024, §6.2, for the Hopf–Lax representation of the unique viscosity solution. Nguyen Hoang, *Hopf-Lax formula and generalized characteristics*, arXiv:1309.2547v2 (18 December 2013), §4, theorem `di1`, gives $C^1$ regularity of the Hopf–Lax value under injectivity of the characteristic map, not the identification of the periodic classical solution proved here. J. Bec and K. Khanin, *Burgers turbulence*, arXiv:0704.1611v1, §3.1, gives qualitative background on breakdown; the explicit preshock time in §4 concerns one space dimension (not read; unverified).
+- Jeff Calder, *Lecture notes on viscosity solutions*, author PDF dated 30 July 2024, §6.2, for the Hopf–Lax representation of the unique viscosity solution. Nguyen Hoang, *Hopf-Lax formula and generalized characteristics*, arXiv:1309.2547v2 (18 December 2013), Theorem 4.1, gives $C^1$ regularity of the Hopf–Lax value under injectivity of the characteristic map, not the identification of the periodic classical solution proved here. J. Bec and K. Khanin, *Burgers turbulence*, arXiv:0704.1611v1, §3.1, gives qualitative background on breakdown; the explicit preshock time in §4 concerns one space dimension (not read; unverified).
 
 The main result is derived here. In particular, the periodic lifespan and uniqueness, identification with the classical branch, integrated Hessian formula and exact most-negative curvature rate are established in the description.
