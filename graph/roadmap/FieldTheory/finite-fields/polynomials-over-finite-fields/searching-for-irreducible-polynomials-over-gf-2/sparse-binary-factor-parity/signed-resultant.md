@@ -7,7 +7,7 @@ $$n^n\operatorname{disc}(F)=(-1)^{n(n-1)/2}R(F,G).$$
 ## Depends on
 
 - [The allowed exponents and the zero–one lift](allowed-exponents.md)
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Proof depends on
 

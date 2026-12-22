@@ -8,7 +8,7 @@ Form the monic polynomial $f=X^n+\sum_{i\in S}X^i+1$ over $\mathbb F_2$. Its zer
 
 ## Depends on
 
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Proof depends on
 

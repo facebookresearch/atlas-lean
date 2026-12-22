@@ -9,7 +9,7 @@ Then $G\equiv 1+2G_2+4G_4\pmod8$, coefficientwise. Every exponent occurring in $
 ## Depends on
 
 - [The allowed exponents and the zero–one lift](allowed-exponents.md)
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Proof depends on
 

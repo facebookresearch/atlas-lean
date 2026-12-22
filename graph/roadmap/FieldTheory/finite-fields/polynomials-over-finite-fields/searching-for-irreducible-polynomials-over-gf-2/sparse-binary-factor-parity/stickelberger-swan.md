@@ -8,9 +8,9 @@ Here the discriminant of a monic polynomial with roots $r_i$ counted with multip
 
 ## Depends on
 
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Undergraduate ring theory: a reading guide](../../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §§6–7, for factorization and polynomials over a field.
-- [Double root criterion](../../../../Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md), for repeated roots over a splitting field.
+- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Undergraduate ring theory: a reading guide](../../../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §§6–7, for factorization and polynomials over a field.
+- [Double root criterion](../../../../../Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md), for repeated roots over a splitting field.
 
 ## Proof depends on
 
