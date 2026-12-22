@@ -8,6 +8,7 @@ Then $A$ is closed if and only if every $A_j$ is closed. Also $\|A\|=\sup_j\|A_j
 
 ## Depends on
 
+- [Domain of a countable orthogonal sum of operators](../../../spectral-theory/partial-hilbert-operators/graph-closure-under-orthogonal-decomposition/domain-of-a-countable-orthogonal-sum-of-operators.md)
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): the squared norm of a family in $H$ is the sum of its squared component norms.
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): each summand has a countable dense subset, as in Teschl’s standing convention (p. 48).
 
