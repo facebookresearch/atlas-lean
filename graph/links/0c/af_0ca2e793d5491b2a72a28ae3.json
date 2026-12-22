@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/graph-neural-network-verification/wl-colors-eq-of-le.md"}], "id": "af_0ca2e793d5491b2a72a28ae3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.NeuralNetworks.GraphMessagePassing.wlColors_eq_of_le"}}]}

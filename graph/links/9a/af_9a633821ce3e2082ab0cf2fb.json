@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/stabilized-general-linear-groups-and-matrix-comm/elementary-mem-elementary-subgroup.md"}], "id": "af_9a633821ce3e2082ab0cf2fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.elementary_mem_elementarySubgroup"}}]}

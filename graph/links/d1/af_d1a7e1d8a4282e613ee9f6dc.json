@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/words-morphisms-and-patterns/subword-histories/equivalent.md"}], "id": "af_d1a7e1d8a4282e613ee9f6dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SubwordHistoryWanted.Equivalent"}}]}

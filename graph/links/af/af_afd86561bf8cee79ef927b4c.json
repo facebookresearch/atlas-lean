@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plastic-analysis-of-beams/collapse-certificates-complementary.md"}], "id": "af_afd86561bf8cee79ef927b4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.BeamPlasticCollapse.collapseCertificates_complementary"}}]}

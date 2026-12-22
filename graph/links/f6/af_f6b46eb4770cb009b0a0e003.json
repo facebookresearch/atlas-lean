@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/knuth-morris-pratt-algorithm/mk-prefix-table-failure-spec.md"}], "id": "af_f6b46eb4770cb009b0a0e003", "object": [{"location": {"declaration": "Array.mkPrefixTable_failure_spec"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/randomized-log-space/coin-run.md"}], "id": "af_1ee63fa0fe33beff6cc8ab76", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.coinRun"}}]}

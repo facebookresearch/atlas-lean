@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/bounded-universal-hash-functions.md"}], "id": "af_763aa23018cd26fb8773032b", "object": [{"location": {"declaration": "Cslib.Crypto.BoundedUniversalHashing.IsBoundedUniversal"}}]}

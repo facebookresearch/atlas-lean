@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/ski-rental-competitive/exists-native-strategy.md"}], "id": "af_45d68cacd82b1f058f009e20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.CompetitiveFramework.exists_native_strategy"}}]}

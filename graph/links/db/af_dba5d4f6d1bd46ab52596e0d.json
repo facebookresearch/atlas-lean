@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/bi-interpretation/exists-well-founded-bi-interpretable-zer.md"}], "id": "af_dba5d4f6d1bd46ab52596e0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.exists_wellFounded_biInterpretable_zermelo_models"}}]}

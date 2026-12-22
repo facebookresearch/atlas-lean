@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/erasure-adapter-to-the-existing-system-f-scoped/erase-syntax-instantiate.md"}], "id": "af_bbbec316b8aca588a3c477fb", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Tm.eraseSyntax_instantiate"}}]}

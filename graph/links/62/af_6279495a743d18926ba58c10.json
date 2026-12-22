@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/witt-structural-scalar-bindings/scalar-square.md"}], "id": "af_6279495a743d18926ba58c10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.WittStructuralScalarBindings.ResidueScalarSource.ScalarSquare"}}]}

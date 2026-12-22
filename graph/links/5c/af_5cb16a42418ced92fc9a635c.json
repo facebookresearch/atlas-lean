@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/simplicial-and-cosimplicial-reedy-boundaries/reedy-factor-middle.md"}], "id": "af_5cb16a42418ced92fc9a635c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategory.reedy_factor_middle"}}]}

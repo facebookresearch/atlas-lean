@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/sum-norm-final-amplitudes-sq.md"}], "id": "af_36bb20cd2110e972d5ef4539", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.QueryAlgorithm.sum_norm_finalAmplitudes_sq"}}]}

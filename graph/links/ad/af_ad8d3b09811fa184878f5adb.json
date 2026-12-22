@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/nphard.md"}], "id": "af_ad8d3b09811fa184878f5adb", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["Cslib.Complexity.npHard_iff"]}}, "object": [{"location": {"declaration": "Cslib.Complexity.NPHard"}}]}

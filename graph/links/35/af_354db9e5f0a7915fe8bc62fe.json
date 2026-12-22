@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/term-rewriting/termination-via-well-founded-orderings.md"}], "id": "af_354db9e5f0a7915fe8bc62fe", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.termination_via_well_founded_orderings"}}]}

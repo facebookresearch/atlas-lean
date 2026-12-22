@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/forall-not-mem-best-responses-iff.md"}], "id": "af_da4b527866cd83e11d8fe9e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BestReplyAlternative.forall_not_mem_bestResponses₁_iff"}}]}

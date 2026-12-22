@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-for-matrix-semigroups/vector-reachability-problem.md"}], "id": "af_15a56f644ffe85eef68cb623", "object": [{"location": {"declaration": "Cslib.Decidability.MatrixVectorReachability.reachable"}}]}

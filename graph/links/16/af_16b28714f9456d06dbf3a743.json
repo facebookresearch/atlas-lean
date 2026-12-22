@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/wang-tiles/combinatorial-substitutions/translate-cells.md"}], "id": "af_16b28714f9456d06dbf3a743", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CombinatorialSubstitutionWanted.translateCells"}}]}
