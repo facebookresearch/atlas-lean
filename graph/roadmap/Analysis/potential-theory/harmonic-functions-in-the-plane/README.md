@@ -18,6 +18,7 @@
 - [Harmonic lift on a slit disk](harmonic-lift-on-a-slit-disk/README.md)
 - [Balancing opposite-edge fluxes of a harmonic function](balancing-opposite-edge-fluxes-of-a-harmonic-function.md)
 - [Bounded harmonic modes in a half-strip](bounded-harmonic-modes-in-a-half-strip/README.md)
+- [Harmonic polynomials from local disk energies](harmonic-polynomials-from-local-disk-energies.md)
 
 ## Related topics
 
