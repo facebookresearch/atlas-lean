@@ -10,7 +10,7 @@ For $k = 2$ this recovers the corresponding consequence of Sauer's lemma for bin
 
 ## Proof sketch
 
-Apply Natarajan's lemma to the set $C$ itself, viewed as labelings of the $n = |X|$ points of the domain, and bound the sum by $n^d k^{2d}$ (for $n \ge 1$; the case of an empty domain is trivial since then $|C| \le 1$).
+For a nonempty domain, apply the [Natarajan lemma](../natarajan-dimension-and-the-natarajan-lemma/natarajan-lemma.md) to the sample $s = X$: a class of Natarajan dimension $d$ N-shatters no set of $d + 1$ points, and the restrictions of $C$ to $X$ are the members of $C$, so the lemma gives $|C| \le |X|^d k^{2d}$. The lemma needs a nonempty sample, so an empty domain is treated directly: there is exactly one function $X \to \beta$, so $|C| \le 1$, and $d = 0$, so the right side is $0^0 k^0 = 1$ (with the convention $0^0 = 1$).
 
 ## Depends on
 
@@ -19,7 +19,7 @@ Apply Natarajan's lemma to the set $C$ itself, viewed as labelings of the $n = |
 
 ## Proof depends on
 
-- [Natarajan's lemma](natarajans-lemma.md)
+- [Natarajan lemma](../natarajan-dimension-and-the-natarajan-lemma/natarajan-lemma.md)
 
 ## Sources
 
