@@ -15,3 +15,4 @@
 - [Multidegrees of tame automorphisms](multidegrees-of-tame-automorphisms/README.md)
 - [Zhao's vanishing conjecture for quartic forms](conjecture.md)
 - [Permutations induced by tame automorphisms](permutations-induced-by-tame-automorphisms/README.md)
+- [Polynomial conjugacy of affine maps](polynomial-conjugacy-of-affine-maps/README.md)
