@@ -26,6 +26,7 @@ Continuous-time processes with continuous paths or independent increments: the c
 - [Itô and Stratonovich self-integrals of Brownian motion](brownian-self-integral/README.md)
 - [Lipschitz compositions of Itô integrands](lipschitz-integrands/README.md)
 - [Filtration-consistent nonlinear expectations](nonlinear-expectation/README.md)
+- [Stochastic Fubini theorem](stochastic-fubini-theorem/README.md)
 
 ## Related topics
 

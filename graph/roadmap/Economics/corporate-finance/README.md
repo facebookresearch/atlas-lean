@@ -1,6 +1,6 @@
 # Corporate finance
 
-Valuation of firms and their securities: dividend discount and Gordon growth models, retained earnings and the value of growth, capital structure and the Modigliani–Miller theorems, the debt tax shield, payout policy, debt and equity as claims on the firm's assets, and real options. Pricing of forwards and options by absence of arbitrage, and asset and portfolio returns, are under Asset pricing and financial risk; present values of deterministic cash flows are under Interest theory and fixed income. Research results cover capital structure with regime switching, managerial discretion and leverage, bank competition and failure risk, bank liquidity and interest-rate policy under maturity mismatch, bank runs with monitoring incentives, governance through exit, multiple blockholders and family firms, and the bibliography lists 100 research articles from 2001 to 2026.
+Valuation of firms and their securities: dividend discount and Gordon growth models, retained earnings and the value of growth, capital structure and the Modigliani–Miller theorems, the debt tax shield, payout policy, debt and equity as claims on the firm's assets, real options, and financial intermediation: costly state verification and the optimality of standard debt, and the Diamond–Dybvig model of liquidity insurance by demand deposits, with its bank runs, suspension of convertibility and deposit insurance. Pricing of forwards and options by absence of arbitrage, and asset and portfolio returns, are under Asset pricing and financial risk; present values of deterministic cash flows are under Interest theory and fixed income. Research results cover capital structure with regime switching, managerial discretion and leverage, bank competition and failure risk, bank liquidity and interest-rate policy under maturity mismatch, bank runs with monitoring incentives, governance through exit, multiple blockholders and family firms, and the bibliography lists 100 research articles from 2001 to 2026.
 
 - [Bank competition and the risk of bank failure](bank-competition-and-failure-risk/README.md)
 - [Bank runs with monitoring incentives](bank-runs-with-monitoring-incentives/README.md)
@@ -10,6 +10,7 @@ Valuation of firms and their securities: dividend discount and Gordon growth mod
 - [Dividends and share repurchases](dividends-and-share-repurchases/README.md)
 - [Equity as a call option on the firm](equity-as-a-call-option-on-the-firm/README.md)
 - [Family firms and legal protection](family-firms-and-legal-protection/README.md)
+- [Financial intermediation and banking](financial-intermediation-and-banking/README.md)
 - [Gordon growth model](gordon-growth-model/README.md)
 - [Governance by multiple blockholders](multiple-blockholders/README.md)
 - [Governance through the threat of exit](governance-through-exit/README.md)
