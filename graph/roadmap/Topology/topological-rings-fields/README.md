@@ -2,6 +2,7 @@
 
 Rings, fields and algebras with compatible topologies: ideals, localization and completion of topological rings, adic and linear topologies, nonarchimedean and valued rings and fields, topological algebras and star algebras, and topological monoids with zero; topological modules and vector spaces have their own field.
 
+- [Topological groups with zero and open unit groups](topological-groups-with-zero-and-open-unit-group/README.md)
 - [Ideal powers as a neighbourhood basis at zero](ideal-powers-as-a-neighbourhood-basis-at-zero/README.md)
 - [Topologies defined by ideal filters](topologies-defined-by-ideal-filters/README.md)
 - [Coefficientwise convergence of multivariable power series](coefficientwise-convergence-of-multivariable-pow/README.md)

@@ -9,6 +9,7 @@ One integral over the whole domain could hide cancellation. Testing every finite
 ## Statements
 
 - [Agreement almost everywhere from finite-mass tests](agreement-almost-everywhere-from-finite-mass-tes.md) — `MeasureTheory.Integrable.ae_eq_of_forall_setIntegral_eq`.
+- [Uniqueness of densities over a σ-finite measure](with-density-eq-iff-of-sigma-finite.md) — `MeasureTheory.withDensity_eq_iff_of_sigmaFinite`.
 
 ## In Mathlib
 

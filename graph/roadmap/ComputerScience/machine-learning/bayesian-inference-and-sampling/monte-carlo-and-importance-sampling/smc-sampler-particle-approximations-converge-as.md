@@ -16,7 +16,7 @@ and in particular $\pi_T^N(f)\to\pi_T(f)$ in probability as $N\to\infty$. For $T
 
 ## Proof depends on
 
-- [Self-normalized importance sampling: ratio consistency, O(1/n) bias, effective sample size](self-normalized-importance-sampling-ratio-consis.md)
+- [Consistency of self-normalized importance sampling and the range of the effective sample size](self-normalized-importance-sampling-consistency.md)
 
 ## Expansion
 

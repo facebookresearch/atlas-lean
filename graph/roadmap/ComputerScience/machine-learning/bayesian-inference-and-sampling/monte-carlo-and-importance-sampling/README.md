@@ -7,7 +7,8 @@
 - [Change of measure for importance weights](integral-weight-mul.md)
 - [Importance sampling is unbiased](integral-is-estimate.md)
 - [Importance sampling is consistent](tendsto-is-estimate.md)
-- [Consistency of self-normalized importance sampling and the range of the effective sample size](self-normalized-importance-sampling-ratio-consis.md)
+- [Effective sample size as inverse Simpson diversity of the normalized weights](effective-sample-size-as-inverse-simpson.md)
+- [Consistency of self-normalized importance sampling and the range of the effective sample size](self-normalized-importance-sampling-consistency.md)
 - [Variance of importance sampling and the optimal proposal](variance-of-importance-sampling-and-the-optimal-proposal.md)
 
 - [Exact posterior marginal of a pseudo-marginal Metropolis–Hastings chain](pseudo-marginal-mh-exactness-with-unbiased-nonne.md)
