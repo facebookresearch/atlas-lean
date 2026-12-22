@@ -13,7 +13,7 @@ Here $u'$ is the derivative with respect to the horizontal coordinate $x$.
 
 - [Descent time for a frictionless bead](descent-time-for-a-frictionless-bead.md)
 - [Variational extremum](../is-variational-extremum.md)
-- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Partial derivative of the Lagrangian in velocity](../lagrangian-partial-v.md)
 - [Partial derivative of the Lagrangian in position](../lagrangian-partial-x.md)
 

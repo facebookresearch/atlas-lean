@@ -11,13 +11,13 @@ In particular, the depth and the slope satisfy $2g c^2\,u[1+(u')^2]=1$ on that i
 ## Depends on
 
 - [Descent time for a frictionless bead](descent-time-for-a-frictionless-bead.md)
-- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Partial derivative of the Lagrangian in velocity](../lagrangian-partial-v.md)
 
 ## Proof depends on
 
 - [Stationary equation for descent time](stationary-equation-for-descent-time.md)
-- [Conservation of the energy function of a time-independent Lagrangian](../../../../Physics/classical-mechanics/particles-and-oscillations/noether-symmetries-and-conservation/energy-function-conservation.md): use the horizontal coordinate as independent variable; the travel-time integrand has no explicit dependence on it.
+- [Conservation of the energy function of a time-independent Lagrangian](../../../../../Physics/classical-mechanics/particles-and-oscillations/noether-symmetries-and-conservation/energy-function-conservation.md): use the horizontal coordinate as independent variable; the travel-time integrand has no explicit dependence on it.
 
 ## Sources
 

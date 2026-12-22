@@ -17,7 +17,7 @@ Here $t$ is the curve parameter, and $k=1/(4gc^2)>0$, where $c$ is the constant 
 ## Proof depends on
 
 - [First integral for a stationary descent](first-integral-for-a-stationary-descent.md)
-- [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 
 ## Expansion
 
