@@ -15,7 +15,7 @@ $\frac n2 - \log_2 3$ bits, so the randomized communication complexity of $\math
 
 ## Depends on
 
-- [Public-coin randomized protocol](../randomized-communication-protocols/public-coin-protocol.md)
+- [Public-coin randomized protocol](../randomized-and-distributional-communication/randomized-communication-protocols/public-coin-protocol.md)
 
 ## Sources
 

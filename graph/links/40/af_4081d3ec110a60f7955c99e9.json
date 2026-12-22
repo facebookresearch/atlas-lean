@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/order-polynomials/order-polynomial-reciprocity.md"}], "id": "af_4081d3ec110a60f7955c99e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Poset.OrderPolynomialWanted.orderPolynomial_reciprocity"}}]}

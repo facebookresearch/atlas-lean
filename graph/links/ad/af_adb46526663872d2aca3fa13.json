@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/gibbs-sampling-for-bayesian-network-posteriors/cpt-factor.md"}], "id": "af_adb46526663872d2aca3fa13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.cptFactor"}}]}

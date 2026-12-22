@@ -13,7 +13,7 @@ tableau test for lossless joins.
 ## Depends on
 
 - [Join dependencies and multivalued dependencies](multivalued-and-join-dependencies/join-dependencies-and-multivalued-dependencies.md)
-- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Answers of a conjunctive query](../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Functional dependency](../functional-dependencies/fd.md)
 - [A functional dependency holds in a relation](../functional-dependencies/holds-in.md)
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/linear-hom-cochain-complex/linear-hom-cochain-complex-functor.md"}], "id": "af_9184800e34370e978c1107ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.linearHomCochainComplexFunctor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/voting-rules/is-second-order-copeland-winner.md"}], "id": "af_556c2fe49c802028602fb673", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.IsSecondOrderCopelandWinner"}}]}

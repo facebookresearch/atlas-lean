@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/equations-of-state-of-gases/reduced-vd-w-equation.md"}], "id": "af_27a518183de8b5d609f74e54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.GasEquations.reduced_vdW_equation"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/heyting-arithmetic/induction-formula.md"}], "id": "af_f54b6265e48e9b63f72156c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Logic.HeytingArithmeticWanted.inductionFormula"}}]}

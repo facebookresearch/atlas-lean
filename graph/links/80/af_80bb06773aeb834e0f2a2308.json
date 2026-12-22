@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/the-real-list-sort-impl-policy-trace-replays/policy-forest-matches.md"}], "id": "af_80bb06773aeb834e0f2a2308", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.PolicyForestMatches"}}]}

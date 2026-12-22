@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/universal-nondegeneracy/dense-universal-state-coefficient-span.md"}], "id": "af_9b287589bfb883d08e8a8cf6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.dense_universalStateCoefficientSpan"}}]}

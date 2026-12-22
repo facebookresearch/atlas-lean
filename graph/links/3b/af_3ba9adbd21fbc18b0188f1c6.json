@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-mul-transpose-eq-of-eq-mul.md"}], "id": "af_3ba9adbd21fbc18b0188f1c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.rank_mul_transpose_eq_of_eq_mul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/grounded-kron-bridge/port-interior-conductance-pos-def.md"}], "id": "af_1e5dbfbc33c91e9eaec6ed76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.GroundedKronBridge.portInteriorConductance_posDef"}}]}

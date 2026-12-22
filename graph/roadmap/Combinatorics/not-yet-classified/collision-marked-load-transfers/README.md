@@ -1,4 +1,0 @@
-# Collision Marked Load Transfers
-
-- [Collision change when one key is moved](charge.md)
-- [Collision marks resolve every unequal-load pair and leave only equal-load flows](fibers.md)

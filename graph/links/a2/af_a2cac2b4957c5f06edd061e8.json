@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/lucas-sequences-primitive-divisors/lucas-sequences/lucas-u-one.md"}], "id": "af_a2cac2b4957c5f06edd061e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lucasU_one"}}]}

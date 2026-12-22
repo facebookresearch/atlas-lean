@@ -9,7 +9,7 @@ Every probabilistic estimate in the Karlin-Klein-Oveis Gharan analysis that depe
 ## Depends on
 
 - [Max-entropy rounding algorithm for metric TSP](max-entropy-tsp-algorithm.md)
-- [Approximation algorithms and approximation ratios](../../approximation-algorithms-and-approximation-ratios.md)
+- [Approximation algorithms and approximation ratios](../../approximation-ratios-and-guarantees/approximation-algorithms-and-approximation-ratios.md)
 
 ## Proof depends on
 

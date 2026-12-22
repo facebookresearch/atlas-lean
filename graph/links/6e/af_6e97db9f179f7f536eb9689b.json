@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encodings-of-context-free-grammars/map-rule-nt-of-index-nt-index.md"}], "id": "af_6e97db9f179f7f536eb9689b", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.mapRule_ntOfIndex_ntIndex"}}]}

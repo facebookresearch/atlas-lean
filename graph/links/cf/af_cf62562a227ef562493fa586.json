@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/automorphic-representations/adelic-height/has-finite-mul-support-fin-local-height.md"}], "id": "af_cf62562a227ef562493fa586", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicHeight.hasFiniteMulSupport_finLocalHeight"}}]}

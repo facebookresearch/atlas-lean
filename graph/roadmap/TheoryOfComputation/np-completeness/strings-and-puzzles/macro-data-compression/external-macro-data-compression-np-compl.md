@@ -26,7 +26,7 @@ The proof has two independent parts: [EXTERNAL MACRO DATA COMPRESSION belongs to
 - [EXTERNAL MACRO DATA COMPRESSION belongs to NP](external-macro-data-compression-mem-np.md)
 - [SAT reduces to EXTERNAL MACRO DATA COMPRESSION](sat-dec-poly-many-one-red-external-macro-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
