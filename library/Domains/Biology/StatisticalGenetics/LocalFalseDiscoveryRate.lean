@@ -21,9 +21,10 @@ local sign rates, declared-sign error probabilities, and their finite-selection 
 ## Main results
 
 `WantedExt.Biology.LocalFalseDiscoveryRateWanted.local_false_discovery_sign_rates` proves the
-local bounds and mean optimality under the stated scale-grid, standard-error, simplex, and
-posterior-probability hypotheses. The proof uses inclusion–exclusion for the closed half-lines
-and chooses the smaller sign-error probability for each effect.
+local bounds and mean optimality for arbitrary nonnegative `σ, s` and real `πHat` whenever each
+posterior is a probability measure (with `Γ.Nonempty` for the mean). The proof uses
+inclusion–exclusion for the closed half-lines and chooses the smaller sign-error probability for
+each effect.
 
 Source: M. Stephens, "False discovery rates: a new deal", Biostatistics 18 (2017), 275–294,
 https://doi.org/10.1093/biostatistics/kxw041, Section 2, Equations (2.1)–(2.8). The upper bound
@@ -93,14 +94,17 @@ private theorem probability_sign_bounds (μ : Measure ℝ) [IsProbabilityMeasure
       min_le_right (μ.real {b | 0 ≤ b}) (μ.real {b | b ≤ 0})]
 
 /-- **Bounds on the local false sign rate and optimality of its mean.**
-In the adaptive shrinkage model with fitted weights `πHat`, each effect's local false discovery rate
-`lfdr` (posterior probability of a null effect) and local false sign rate `lfsr` (posterior
-probability of a wrong sign declaration) satisfy `lfdr ≤ lfsr ≤ 1/2 + 1/2 * lfdr`. For a nonempty
-set `Γ` of effects with declared signs, the mean `lfsr` over `Γ` is the least posterior mean
-sign-error rate over `Γ` that a choice of sign declarations achieves, and some choice attains it.
+For arbitrary nonnegative scales `σ` and standard errors `s`, arbitrary real weights `πHat`, and
+observations `x` such that each posterior is a probability measure (`hprob`), each effect's local
+false discovery rate `lfdr` (posterior probability of a null effect) and local false sign rate
+`lfsr` (posterior probability of a wrong sign declaration) satisfy
+`lfdr ≤ lfsr ≤ 1/2 + 1/2 * lfdr`. For a nonempty set `Γ` of effects with declared signs, the mean
+`lfsr` over `Γ` is the least posterior mean sign-error rate over `Γ` that a choice of sign
+declarations achieves, and some choice attains it.
 
-The posterior-probability notation of the source is rendered by assuming each posterior is a
-probability measure (`hprob`); nonemptiness of `Γ` is supplied so the mean is well defined.
+In particular, this applies to the adaptive shrinkage model with fitted simplex weights `πHat`,
+though neither the simplex constraint nor strict positivity of `σ, s` is a premise: only `hprob`
+is needed (with `Γ.Nonempty` so the mean is well defined).
 
 Source: M. Stephens, "False discovery rates: a new deal", Biostatistics 18 (2017), 275–294,
 https://doi.org/10.1093/biostatistics/kxw041, Section 2, Equations (2.1)–(2.8). The source defines
@@ -110,10 +114,9 @@ https://doi.org/10.1093/biostatistics/kxw041, Section 2, Equations (2.1)–(2.8)
 stated there. -/
 public theorem local_false_discovery_sign_rates
     (J K : ℕ)
-    (σ : Fin (K + 1) → ℝ≥0) (hσ₀ : σ 0 = 0) (hσ : StrictMono σ)
-    (s : Fin J → ℝ≥0) (hs : ∀ j, 0 < s j)
+    (σ : Fin (K + 1) → ℝ≥0)
+    (s : Fin J → ℝ≥0)
     (πHat : Fin (K + 1) → ℝ)
-    (hπHat : πHat ∈ AdaptiveShrinkageWanted.simplex K)
     (x : Fin J → ℝ)
     (hprob : ∀ j, IsProbabilityMeasure
       (AdaptiveShrinkageWanted.posterior K σ πHat (s j) (x j))) :
@@ -127,10 +130,6 @@ public theorem local_false_discovery_sign_rates
         (Γ.card : ℝ)⁻¹ * ∑ j ∈ Γ, signErrorProb K σ πHat (s j) (x j) (δ j)
     := by
   classical
-  have := hσ₀
-  have := hσ
-  have := hs
-  have := hπHat
   have herror (j : Fin J) (δ : Bool) :
       lfsr K σ πHat (s j) (x j) ≤ signErrorProb K σ πHat (s j) (x j) δ := by
     cases δ <;> simp [signErrorProb, lfsr]

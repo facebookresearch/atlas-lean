@@ -15,7 +15,7 @@ public import Domains.Biology.StatisticalGenetics.LocalFalseDiscoveryRate
 ## Main results
 
 `DomainsTest.Biology.LocalFalseDiscoveryRate.mean_bounds` derives bounds for nonempty finite
-selections under the scale-grid, standard-error, simplex, and posterior-probability hypotheses.
+selections whenever each posterior is a probability measure.
 `DomainsTest.Biology.LocalFalseDiscoveryRate.two_effects_opposite_signs` tests a two-effect
 selection whose strict posterior preferences require opposite declarations: it identifies the
 attaining signs and proves that either constant declaration is strictly worse.
@@ -37,10 +37,9 @@ any nonempty selection under the hypotheses of
 `WantedExt.Biology.LocalFalseDiscoveryRateWanted.local_false_discovery_sign_rates`. -/
 theorem mean_bounds
     (J K : ℕ)
-    (σ : Fin (K + 1) → ℝ≥0) (hσ₀ : σ 0 = 0) (hσ : StrictMono σ)
-    (s : Fin J → ℝ≥0) (hs : ∀ j, 0 < s j)
+    (σ : Fin (K + 1) → ℝ≥0)
+    (s : Fin J → ℝ≥0)
     (πHat : Fin (K + 1) → ℝ)
-    (hπHat : πHat ∈ WantedExt.Biology.AdaptiveShrinkageWanted.simplex K)
     (x : Fin J → ℝ)
     (hprob : ∀ j, IsProbabilityMeasure
       (WantedExt.Biology.AdaptiveShrinkageWanted.posterior K σ πHat (s j) (x j)))
@@ -49,7 +48,7 @@ theorem mean_bounds
       meanLFSR J K σ s x πHat Γ ∧
     meanLFSR J K σ s x πHat Γ ≤
       1 / 2 + 1 / 2 * ((Γ.card : ℝ)⁻¹ * ∑ j ∈ Γ, lfdr K σ πHat (s j) (x j)) := by
-  have h := (local_false_discovery_sign_rates J K σ hσ₀ hσ s hs πHat hπHat x hprob).1
+  have h := (local_false_discovery_sign_rates J K σ s πHat x hprob).1
   have hcard : (Γ.card : ℝ) ≠ 0 := by
     exact_mod_cast Finset.card_ne_zero.mpr hΓ
   have hnonneg : 0 ≤ (Γ.card : ℝ)⁻¹ := inv_nonneg.mpr (Nat.cast_nonneg Γ.card)
@@ -70,10 +69,9 @@ opposite posterior preferences on two effects force every attaining declaration 
 for the first and negative for the second, and make both constant declarations suboptimal. -/
 theorem two_effects_opposite_signs
     (K : ℕ)
-    (σ : Fin (K + 1) → ℝ≥0) (hσ₀ : σ 0 = 0) (hσ : StrictMono σ)
-    (s : Fin 2 → ℝ≥0) (hs : ∀ j, 0 < s j)
+    (σ : Fin (K + 1) → ℝ≥0)
+    (s : Fin 2 → ℝ≥0)
     (πHat : Fin (K + 1) → ℝ)
-    (hπHat : πHat ∈ WantedExt.Biology.AdaptiveShrinkageWanted.simplex K)
     (x : Fin 2 → ℝ)
     (hprob : ∀ j, IsProbabilityMeasure
       (WantedExt.Biology.AdaptiveShrinkageWanted.posterior K σ πHat (s j) (x j)))
@@ -125,8 +123,7 @@ theorem two_effects_opposite_signs
       cases h₀ : δ 0 <;> cases h₁ : δ 1 <;> simp_all
     have := hwrong δ hbad
     linarith
-  obtain ⟨δ, hδ⟩ := ((local_false_discovery_sign_rates 2 K σ hσ₀ hσ s hs πHat hπHat x
-    hprob).2 Finset.univ ⟨0, Finset.mem_univ 0⟩).2
+  obtain ⟨δ, hδ⟩ := ((local_false_discovery_sign_rates 2 K σ s πHat x hprob).2 Finset.univ ⟨0, Finset.mem_univ 0⟩).2
   have hattain : meanLFSR 2 K σ s x πHat Finset.univ =
       1 / 2 * ∑ j, signErrorProb K σ πHat (s j) (x j) (δ j) := by
     simpa [one_div] using hδ

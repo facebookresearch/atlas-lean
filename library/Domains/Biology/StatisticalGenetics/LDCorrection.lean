@@ -24,9 +24,12 @@ import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 /-!
 # LD correction of cross-population genetic correlation
 
-For centered Gaussian causal effects with covariance `σₖ² I` and cross-population
-second moment `ρ_b σ₁ σ₂ I`, the large-sample joint-fit effects
-`gₖ = S_GG,k⁻¹ S_GA,k bₖ` satisfy `ρ_g = ρ_b * tau M₁ M₂`, where `tau` is the
+Under the hypotheses of `ld_corrected_cross_population_correlation` (in particular positive
+scales `σ₁, σ₂ > 0`, invertible genotyped blocks, and nonzero population regression maps), for
+Gaussian causal effects with raw second moment `σₖ² I` and cross-population raw second moment
+`ρ_b σ₁ σ₂ I`, the large-sample joint-fit effects
+`gₖ = S_GG,k⁻¹ S_GA,k bₖ` satisfy `ρ_g = ρ_b * tau M₁ M₂`, where `ρ_g` is the
+normalized uncentered expected dot product and `tau` is the
 normalized Frobenius product of the regression maps. The proof computes the
 expected dot products of the transformed effects by expanding them into triple
 sums and collapsing the diagonal second moments, shows the factor `tau` has
@@ -230,19 +233,22 @@ private lemma diag_sum_eq {M M_G : ℕ} (A B : Matrix (Fin M_G) (Fin M) ℝ) (K 
   simp only [← Finset.sum_mul]
   ring
 
-/-- **LD correction of cross-population genetic correlation.** For centered Gaussian causal
-effects with covariance `σₖ² I` and cross-population second moment `ρ_b σ₁ σ₂ I`, the
+/-- **LD correction of cross-population genetic correlation.** For Gaussian causal
+effects with second moment `σₖ² I` and cross-population second moment `ρ_b σ₁ σ₂ I`, the
 large-sample joint-fit effects `gₖ = S_GG,k⁻¹ S_GA,k bₖ` satisfy
-`ρ_g = ρ_b * tau M₁ M₂`. A nonzero factor permits recovery by division. Reference-panel
-maps give the corrected estimate `ρHat_g / tau MHat₁ MHat₂`; its absolute value does not
-decrease, and equal nonzero maps give the identity correction.
+`ρ_g = ρ_b * tau M₁ M₂`, where `geneticCorrelation` (`ρ_g`) is the normalized uncentered expected
+dot product and `|tau M₁ M₂| ≤ 1`. When `tau M₁ M₂ ≠ 0`, division recovers `ρ_b = ρ_g / tau M₁ M₂`.
+Reference-panel maps with invertible genotyped blocks and `tau MHat₁ MHat₂ ≠ 0` give the corrected
+estimate `ρHat_g / tau MHat₁ MHat₂`; its absolute value does not decrease, and equal nonzero maps
+give the identity correction.
 
-The positive standard deviations make explicit the nondegeneracy implicit in defining the
-correlations.
+The positive root-mean-square scales `σ₁, σ₂ > 0`, invertible genotyped LD blocks, and nonzero
+population regression maps `M₁, M₂` ensure nondegeneracy of the uncentered correlation and `tau`.
 `HasGaussianLaw` supplies almost-everywhere measurability and square integrability, including
-for each coordinate. Centering makes the stated raw second moments the within-population
-covariances. Both populations and both reference panels use the same SNP embedding `G`.
-The correction of an estimate requires a nonzero factor for the estimated maps themselves.
+for each coordinate. Centering is not assumed: only under the additional assumption of zero mean
+do these raw second moments coincide with covariances and `σ₁, σ₂` with standard deviations. Both
+populations and both reference panels use the same SNP embedding `G`. The correction of an estimate
+requires `tau MHat₁ MHat₂ ≠ 0` for the estimated maps themselves.
 
 This states the exact regression-map result, rather than the source's separate LD trace-ratio
 approximation, which additionally treats genotyped effects as isotropic. It makes no convergence
@@ -262,8 +268,6 @@ public theorem ld_corrected_cross_population_correlation
     (b₁ b₂ : Ω → Fin M → ℝ) (σ₁ σ₂ ρ_b : ℝ)
     (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂)
     (hGaussian₁ : HasGaussianLaw b₁ μ) (hGaussian₂ : HasGaussianLaw b₂ μ)
-    (hMean₁ : ∀ i, ∫ ω, b₁ ω i ∂μ = 0)
-    (hMean₂ : ∀ i, ∫ ω, b₂ ω i ∂μ = 0)
     (hMoment₁ : ∀ i j, ∫ ω, b₁ ω i * b₁ ω j ∂μ = if i = j then σ₁ ^ 2 else 0)
     (hMoment₂ : ∀ i j, ∫ ω, b₂ ω i * b₂ ω j ∂μ = if i = j then σ₂ ^ 2 else 0)
     (hCross : ∀ i j, ∫ ω, b₁ ω i * b₂ ω j ∂μ =
@@ -293,8 +297,6 @@ public theorem ld_corrected_cross_population_correlation
   intro M₁ M₂ g₁ g₂ ρ_g
   have _ := hInv₁
   have _ := hInv₂
-  have _ := hMean₁
-  have _ := hMean₂
   have hM₁ : M₁ ≠ 0 := hMap₁
   have hM₂ : M₂ ≠ 0 := hMap₂
   have hmem₁ : ∀ i, MemLp (fun ω => b₁ ω i) 2 μ := fun i => memLp_coord hGaussian₁ i

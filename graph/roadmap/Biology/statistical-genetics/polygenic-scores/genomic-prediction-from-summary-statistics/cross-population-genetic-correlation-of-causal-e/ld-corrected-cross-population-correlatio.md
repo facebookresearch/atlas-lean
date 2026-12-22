@@ -1,18 +1,21 @@
 # LD correction of cross-population genetic correlation
 
-For centered Gaussian causal
-effects with covariance `σₖ² I` and cross-population second moment `ρ_b σ₁ σ₂ I`, the
-large-sample joint-fit effects `gₖ = S_GG,k⁻¹ S_GA,k bₖ` satisfy
-`ρ_g = ρ_b * tau M₁ M₂`. A nonzero factor permits recovery by division. Reference-panel
-maps give the corrected estimate `ρHat_g / tau MHat₁ MHat₂`; its absolute value does not
-decrease, and equal nonzero maps give the identity correction.
+For Gaussian causal effects with raw second moments `σₖ² I` and cross-population raw second moment
+`ρ_b σ₁ σ₂ I`, with invertible genotyped LD blocks and nonzero population regression maps
+`Mₖ = S_GG,k⁻¹ S_GA,k`, the large-sample joint-fit effects `gₖ = Mₖ bₖ` satisfy
+`ρ_g = ρ_b * tau M₁ M₂` and `|tau M₁ M₂| ≤ 1`, where `geneticCorrelation` (`ρ_g`) is the normalized
+uncentered expected dot product. When `tau M₁ M₂ ≠ 0`, division recovers `ρ_b = ρ_g / tau M₁ M₂`.
+Reference-panel maps with invertible genotyped blocks and `tau MHat₁ MHat₂ ≠ 0` give the corrected
+estimate `ρHat_g / tau MHat₁ MHat₂`; its absolute value does not decrease, and equal nonzero maps
+give the identity correction.
 
-The positive standard deviations make explicit the nondegeneracy implicit in defining the
-correlations.
-`HasGaussianLaw` supplies almost-everywhere measurability and square integrability, including
-for each coordinate. Centering makes the stated raw second moments the within-population
-covariances. Both populations and both reference panels use the same SNP embedding `G`.
-The correction of an estimate requires a nonzero factor for the estimated maps themselves.
+The positive root-mean-square scales `σ₁, σ₂ > 0`, invertible genotyped blocks, and nonzero
+population maps ensure nondegeneracy of the uncentered correlation and `tau`. `HasGaussianLaw`
+supplies almost-everywhere measurability and square integrability, including for each coordinate.
+Centering is not assumed: only under the extra zero-mean assumption do these raw second moments
+equal covariances and `σ₁, σ₂` equal standard deviations. Both populations and both reference
+panels use the same SNP embedding `G`. The correction of an estimate requires `tau MHat₁ MHat₂ ≠ 0`
+for the estimated maps themselves.
 
 This states the exact regression-map result, rather than the source's separate LD trace-ratio
 approximation, which additionally treats genotyped effects as isotropic. It makes no convergence
