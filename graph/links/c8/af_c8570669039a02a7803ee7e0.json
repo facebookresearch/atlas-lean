@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/limits-of-diagrams/lower-set-colimits/mem-of-le.md"}], "id": "af_c8570669039a02a7803ee7e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.LowerSetColimits.memOfLE"}}]}

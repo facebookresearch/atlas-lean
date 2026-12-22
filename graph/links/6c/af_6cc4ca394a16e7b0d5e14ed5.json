@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/infinite-galois-theory-and-absolute-galois-groups/infinite-galois-theory/restrict-hom.md"}], "id": "af_6cc4ca394a16e7b0d5e14ed5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GaloisUnits.FieldMap.restrictHom"}}]}

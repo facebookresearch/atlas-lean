@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/gns-construction/ker-to-gns-zero.md"}], "id": "af_20c7466f20919b5f15421b96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.ker_toGNS_zero"}}]}

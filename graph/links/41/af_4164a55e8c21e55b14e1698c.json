@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/wasserstein-gradient-flows-and-the-jko-scheme/jko-scheme/jko-objective.md"}], "id": "af_4164a55e8c21e55b14e1698c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Diffusion.JKOScheme.jkoObjective"}}]}

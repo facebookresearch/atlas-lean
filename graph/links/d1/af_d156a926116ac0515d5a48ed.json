@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/diameter-spanning-subgraph/well-formed.md"}], "id": "af_d156a926116ac0515d5a48ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DiameterSpanningSubgraph.WellFormed"}}]}

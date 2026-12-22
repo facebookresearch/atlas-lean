@@ -27,15 +27,15 @@ As a set, the singular orbit is the union of the segment from $(S_0, I_0, x_0)$ 
 
 The source's claims beyond the statement above.
 
-Schecter, Section 4.2: "One can check that equilibria with $x = 0$ are normally repelling for $I < \frac{k}{m_n-m_a}$ and normally attracting for $I > \frac{k}{m_n-m_a}$. Equilibria with $x = 1$ are the reverse."
+Schecter, Section 4.2: for $x = 0$ the equilibria are normally repelling when $I < \frac{k}{m_n-m_a}$ and normally attracting when $I > \frac{k}{m_n-m_a}$, as one can check; for $x = 1$ it is the other way round.
 
-Schecter, Section 4.4, Proposition 1: "For each point $(S_0, I_0)$ in $\hat{T}$ with $I_0 > \frac{k}{m_n-m_a}$, there is exactly one $t_1 > 0$ such that $(S_1, I_1) = (S(t_1), I(t_1))$ satisfies $\mathcal{I}_0((S_0, I_0), (S_1, I_1)) = 0$."
+Schecter, Section 4.4, Proposition 1: every point $(S_0, I_0)$ of $\hat{T}$ with $I_0 > \frac{k}{m_n-m_a}$ has a unique $t_1 > 0$ for which $(S_1, I_1) = (S(t_1), I(t_1))$ satisfies $\mathcal{I}_0((S_0, I_0), (S_1, I_1)) = 0$.
 
-Schecter, Section 4.4, after Proposition 1: "Of course, $(S_1, I_1)$ lies in the region $I < \frac{k}{m_n-m_a}$."
+Schecter, Section 4.4, after Proposition 1: this $(S_1, I_1)$ necessarily falls in the region $I < \frac{k}{m_n-m_a}$.
 
-Schecter, Section 4.6, step 2c of the construction of singular orbits: "Suppose there is no $t_1 > 0$ such that $\mathcal{I}_1((S_0, I_0), (S_1, I_1)) = 0$. Then the next orbit of $\mathcal{S}$ is $\{(S(t), I(t)) : t \ge 0\}$, a slow orbit. … The construction of $\mathcal{S}$ terminates."
+Schecter, Section 4.6, step 2c of the construction of singular orbits: if no $t_1 > 0$ gives $\mathcal{I}_1((S_0, I_0), (S_1, I_1)) = 0$, the next orbit of $\mathcal{S}$ is the slow orbit $\{(S(t), I(t)) : t \ge 0\}$, and the construction of $\mathcal{S}$ ends there.
 
-Schecter, Section 4.6, after Theorem 1: "As was mentioned in the introduction, behavior changes because of encounters with other people whose behavior offers a higher payoff than one’s own, so the current behavior is “sticky.” The delay until behavior changes can be calculated in the limit from the entry–exit function."
+Schecter, Section 4.6, after Theorem 1: as the introduction says, people change their behaviour after meeting others whose behaviour pays better than theirs, which makes present behaviour slow to change; in the limit, the delay before it changes follows from the entry–exit function.
 
 ## Sources
 

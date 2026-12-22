@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/russo-seymour-welsh-theory/elementary-box-crossing-bounds-on/compl-fkg-union-bound.md"}], "id": "af_bad884acfd93e652d080fcbe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.RSW.BoxCrossing.complFKG_union_bound"}}]}

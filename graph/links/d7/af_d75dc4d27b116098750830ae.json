@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/char-fun-eq-sum-of-zero-sum.md"}], "id": "af_d75dc4d27b116098750830ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BondarevaShapleyWanted.IsCoreAllocation.charFun_eq_sum_of_zeroSum"}}]}

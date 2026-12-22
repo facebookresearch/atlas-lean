@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/chang-roberts-message-complexity/hops.md"}], "id": "af_bcb1e23c9b7fb7e6714600e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.ChangRoberts.hops"}}]}

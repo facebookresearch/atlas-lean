@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/integral-factorial-ratios/gcd-sum-quadratic-form-on-integer-multisets/gcd-ratio-neg-right.md"}], "id": "af_b5684a19f495e155a002d81c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Int.gcdRatio_neg_right"}}]}

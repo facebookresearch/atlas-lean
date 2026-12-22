@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/toeplitz-block-and-offset-diagonal-means-sample-correlation/block-and-offset-diagonal-means/offset-mean.md"}], "id": "af_95d299e3b52bff45a489ab06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.offsetMean"}}]}

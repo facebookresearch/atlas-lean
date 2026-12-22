@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/le-two-mul-half-of-concave-on.md"}], "id": "af_2cab3376f8f89aa15ca12c71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.le_two_mul_half_of_concaveOn"}}]}

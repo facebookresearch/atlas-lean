@@ -8,9 +8,11 @@ $$
 \alpha_d(n)\leq\alpha_d(n+1).
 $$
 
-Source: T. Lim and R. J. McCann, [*On the Cardinality of Sets in $\mathbb{R}^d$ Obeying a
-Slightly Obtuse Angle Bound*, Appendix A, paragraph defining the minimax angle](https://arxiv.org/pdf/2007.13871v4#page=8).
-
 ## Depends on
 
 - [Minimax angle in Euclidean dimension $d$](euclidean-minimax-angle.md)
+
+## Sources
+
+Source: T. Lim and R. J. McCann, *On the Cardinality of Sets in $\mathbb{R}^d$ Obeying a
+Slightly Obtuse Angle Bound*, arXiv:2007.13871v4 (2022), [Appendix A, paragraph defining the minimax angle](https://arxiv.org/pdf/2007.13871v4#page=8).

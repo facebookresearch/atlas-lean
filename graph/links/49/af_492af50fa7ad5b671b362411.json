@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/furthest-in-future-caching/cache-lts.md"}], "id": "af_492af50fa7ad5b671b362411", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OfflineCaching.cacheLTS"}}]}

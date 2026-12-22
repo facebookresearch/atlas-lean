@@ -1,0 +1,1 @@
+{"module": "MathlibExt/LinearAlgebra/Matrix/TridiagonalSturm", "title": "Sturm's eigenvalue count from the leading minors of a tridiagonal matrix", "to": "LinearAlgebra/eigenvalues-and-canonical-forms/inverse-eigenvalue-problems-and-interlacing"}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/free-map-of-no-isolated.md"}], "id": "af_00eb0a3b1f371c6aae0cb33c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.free_map_of_no_isolated"}}]}

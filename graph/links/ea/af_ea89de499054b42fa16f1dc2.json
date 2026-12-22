@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/finite-ownership-algebra-for-typing-transport/insert-erase-same.md"}], "id": "af_ea89de499054b42fa16f1dc2", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.insert_erase_same"}}]}

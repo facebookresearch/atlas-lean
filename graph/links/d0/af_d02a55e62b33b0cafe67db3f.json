@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/power-series-quotients-and-subrings/power-series-coordinates-on-a-tower-with-prescri/adic-eval-alg-hom.md"}], "id": "af_d02a55e62b33b0cafe67db3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.adicEvalAlgHom"}}]}

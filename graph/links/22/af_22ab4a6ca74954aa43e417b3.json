@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plastic-analysis-of-beams/section-moment-fully-plastic-div-first-y.md"}], "id": "af_22ab4a6ca74954aa43e417b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.PlasticSection.sectionMoment_fullyPlastic_div_firstYield"}}]}

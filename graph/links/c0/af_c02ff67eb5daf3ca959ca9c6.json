@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/lr-1-grammars/is-reduce-action.md"}], "id": "af_c02ff67eb5daf3ca959ca9c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LR1ParsingWanted.IsReduceAction"}}]}

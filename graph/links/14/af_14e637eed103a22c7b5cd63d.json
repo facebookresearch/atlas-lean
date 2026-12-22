@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/two-pow-sub-one-le-card-queries.md"}], "id": "af_14e637eed103a22c7b5cd63d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Query.BundleQuery.two_pow_sub_one_le_card_queries"}}]}

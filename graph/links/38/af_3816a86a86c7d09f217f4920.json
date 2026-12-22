@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/ideal-quotient/is-essential-iff-right-annihilator-zero.md"}], "id": "af_3816a86a86c7d09f217f4920", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ClosedStarIdeal.isEssential_iff_right_annihilator_zero"}}]}

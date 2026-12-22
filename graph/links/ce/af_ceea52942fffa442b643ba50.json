@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/vector-two-move-subtraction/remainder.md"}], "id": "af_ceea52942fffa442b643ba50", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.VectorSubtraction.Rules.remainder"}}]}

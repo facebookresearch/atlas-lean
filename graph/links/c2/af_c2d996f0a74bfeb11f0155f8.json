@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/toeplitz-operators/norm-toeplitz-operator-le.md"}], "id": "af_c2d996f0a74bfeb11f0155f8", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ToeplitzOperator.norm_toeplitzOperator_le"}}]}
