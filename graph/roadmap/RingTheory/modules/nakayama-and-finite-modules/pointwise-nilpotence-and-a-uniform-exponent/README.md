@@ -22,5 +22,5 @@ power, again with exponents that may depend on the vector, row or column.
 ## Related results
 
 - [Finitely generated module](../../finitely-generated-module.md)
-- [Exists pow apply eq zero](../../../../LinearAlgebra/not-yet-classified/cyclic-locally-nilpotent/exists-pow-apply-eq-zero.md)
-- [Strictly lowering a well-founded weight on a basis is locally nilpotent](../../../../LinearAlgebra/not-yet-classified/cyclic-locally-nilpotent/exists-pow-apply-eq-zero-of-forall-mem-s.md)
+- [Exists pow apply eq zero](../../../../LinearAlgebra/linear-maps-and-duality/cyclic-locally-nilpotent/exists-pow-apply-eq-zero.md)
+- [Strictly lowering a well-founded weight on a basis is locally nilpotent](../../../../LinearAlgebra/linear-maps-and-duality/cyclic-locally-nilpotent/exists-pow-apply-eq-zero-of-forall-mem-s.md)
