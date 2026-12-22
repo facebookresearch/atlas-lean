@@ -42,5 +42,4 @@ This node is still to be broken down. A good expansion states and links:
 
 - G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
   Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 527, proof of Theorem 1 ("By (1.2), the tangent space of $\mathrm{Ker}(\nu')$ at the origin is the annihilator
-  of $\mu(\sum_{\sigma \in I} \mathbf{C} f_\sigma)$. This proves the uniqueness of $(A, \nu, \theta)$"); Theorem 1, p. 526
-  ("Under the conditions (i, ii), the triple $(A, \nu, \theta)$ is unique up to isomorphisms over $\mathbf{Q}$").
+  of $\mu(\sum_{\sigma \in I} \mathbf{C} f_\sigma)$. This proves the uniqueness of $(A, \nu, \theta)$"); Theorem 1, p. 526.
