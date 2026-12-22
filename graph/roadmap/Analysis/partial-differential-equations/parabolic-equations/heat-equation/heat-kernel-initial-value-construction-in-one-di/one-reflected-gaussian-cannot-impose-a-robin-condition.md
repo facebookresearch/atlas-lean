@@ -13,6 +13,7 @@ Here $\partial_x$ at zero is the derivative into the positive half-line. So the 
 ## Depends on
 
 - [Fundamental solution of the heat equation](../heat-kernel.md): take one spatial dimension and replace time by $kt$ to obtain $H_t$.
+- [Reflected heat kernels on the positive half-line](boundary-forcing-for-half-line-heat-flow/reflected-heat-kernels-on-the-positive-half-line.md)
 
 ## Proof depends on
 
