@@ -120,11 +120,6 @@ public theorem card_boundedSubsequenceSums_ge_mixedSign_zero {n p : ℕ} (hn : 1
       · simpa only [Fin.append_left] using (hcneg j).ne
       · simpa only [Fin.append_right] using (hdpos j).ne'
     let t : Fin (n + p + 1) → ℕ := Fin.cons tz (Fin.append tn tp)
-    have ht : ∀ i, 0 < t i := by
-      rw [Fin.forall_fin_succ]
-      refine ⟨htz, ?_⟩
-      rw [Fin.forall_fin_add]
-      simpa only [t, Fin.cons_succ, Fin.append_left, Fin.append_right] using And.intro htn htp
     have hsum : h = ∑ i, t i := by
       simpa only [t, Fin.sum_univ_succ, Fin.sum_univ_add, Fin.cons_zero, Fin.cons_succ,
         Fin.append_left, Fin.append_right, add_comm, add_left_comm] using hh
@@ -133,7 +128,7 @@ public theorem card_boundedSubsequenceSums_ge_mixedSign_zero {n p : ℕ} (hn : 1
       rw [add_comm (repetitionSequence c tn), add_assoc, ← repetitionSequence_append]
       simp only [repetitionSequence, t, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ]
     rw [hsequence, boundedSubsequenceSums_eq_generalizedHFoldSumset_of_zero_mem
-      _ hinj hnonzero t ht h hsum α β hα (by omega) (by omega)]
+      _ hinj hnonzero t h hsum α β (by omega) (by omega)]
     simp only [t, Fin.cons_zero, Fin.tail_cons]
     let z := Fin.natAdd n (0 : Fin (p + 1))
     have hvalues := Fin.insertNth_comp_cycleRange_symm z (0 : ℤ) (Fin.append c d)
