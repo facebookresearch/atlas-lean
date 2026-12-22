@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-up-to-protocol-equivalence/part-05/expose-minimum.md"}], "id": "af_7df61d1318512063b4819666", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Conversion.GuardFrontier.expose_minimum"}}]}

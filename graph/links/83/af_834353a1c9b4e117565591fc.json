@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/nerve-homotopies/nerve-cylinder-functor-map-one.md"}], "id": "af_834353a1c9b4e117565591fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTrans.nerveCylinderFunctor_map_one"}}]}

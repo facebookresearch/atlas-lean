@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/directed-sup/directed-sup.md"}], "id": "af_66f80e5bbea7315933826d93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ClosedStarIdeal.directedSup"}}]}

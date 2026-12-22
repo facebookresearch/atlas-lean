@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/bernoulli-conjecture/bernoulli-conjecture.md"}], "id": "af_da57856230a9bb875ec0cf6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BernoulliProcessBoundednessAMR127Problem0007Wanted.bernoulliConjecture"}}]}

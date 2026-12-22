@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/shannon-capacity-of-a-graph/le-sqrt-five-of-tendsto.md"}], "id": "af_1c1f9abb127932020dd3c0db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.LovaszTheta.le_sqrt_five_of_tendsto"}}]}

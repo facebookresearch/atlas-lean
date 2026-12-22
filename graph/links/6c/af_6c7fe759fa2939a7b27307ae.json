@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/level-rook-level-numbers/ferrers-cell-level-lt.md"}], "id": "af_6c7fe759fa2939a7b27307ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ferrers_cell_level_lt"}}]}

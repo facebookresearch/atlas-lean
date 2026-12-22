@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/pcf-and-computational-adequacy/effectful-extensions-of-boolean-pcf/single.md"}], "id": "af_a133ae7f8da6daceeb25b1ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.BooleanPCF.Expr.single"}}]}

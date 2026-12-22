@@ -1,6 +1,6 @@
 # Certified quadrature for scale and Green integrals
 
-This page covers a research target: rigorous error bounds for the numerical evaluation of the integrals that give fixation probabilities and occupation times, the scale function and the [Dirichlet Green's function](../selection-duality-and-general-one-dimensional-di/green-function.md), whose integrands are singular at the endpoints and which suffer cancellation near neutrality. Exact formulas, such as [Kimura's fixation probability](../wright-fisher-diffusion/kimura-fixation.md), serve as mathematical oracles, with the floating-point arithmetic controlled separately.
+This page covers a research target: rigorous error bounds for the numerical evaluation of the integrals that give fixation probabilities and occupation times, the scale function and the [Dirichlet Green's function](../selection-duality-and-general-one-dimensional-di/green-function.md), whose integrands are singular at the endpoints and which suffer cancellation near neutrality. Exact formulas, such as [Kimura's fixation probability](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md), serve as mathematical oracles, with the floating-point arithmetic controlled separately.
 
 ## Expansion
 
@@ -9,7 +9,7 @@ Fix the quadrature rules and the parameter ranges, then state and prove the erro
 Prerequisites:
 
 - [Dirichlet Green's function of a one-dimensional diffusion](../selection-duality-and-general-one-dimensional-di/green-function.md)
-- [Kimura's fixation probability](../wright-fisher-diffusion/kimura-fixation.md)
+- [Kimura's fixation probability](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md)
 
 ## Sources
 

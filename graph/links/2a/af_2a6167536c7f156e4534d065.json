@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/ancestral-lineage-counting-and-tavar-s-formula/linear-fractional-mass-nonneg.md"}], "id": "af_2a6167536c7f156e4534d065", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.linearFractionalMass_nonneg"}}]}

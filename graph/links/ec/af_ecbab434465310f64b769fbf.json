@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/pcf-and-computational-adequacy/effectful-extensions-of-boolean-pcf/is-program.md"}], "id": "af_ecbab434465310f64b769fbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.BooleanPCF.IsProgram"}}]}

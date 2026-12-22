@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/dominance-and-iterated-deletion/iterated-deletion-of-strictly-dominated-strategies.md"}], "id": "af_a5257f8767175ee1931cdbed", "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.iteratedDeletion"}}]}

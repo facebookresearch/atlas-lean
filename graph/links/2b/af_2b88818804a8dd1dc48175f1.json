@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-of-equilibria/is-locally-attracting-on.md"}], "id": "af_2b88818804a8dd1dc48175f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.FixedPointStability.IsLocallyAttractingOn"}}]}

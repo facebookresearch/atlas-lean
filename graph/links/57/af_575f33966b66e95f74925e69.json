@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/shuffle-factorization-by-ordered-value-blocks/block-permutation-cast-add.md"}], "id": "af_575f33966b66e95f74925e69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.blockPermutation_castAdd"}}]}

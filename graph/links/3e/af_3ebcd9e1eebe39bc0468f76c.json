@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/cox-processes-and-survival-hazards/survival-mgf-eq.md"}], "id": "af_3ebcd9e1eebe39bc0468f76c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.survivalMGF_eq"}}]}

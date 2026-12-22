@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-interval-insertion/prepend-lengths.md"}], "id": "af_4c90b916f676cb654ac2a4e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityIntervalInsertion.prependLengths"}}]}

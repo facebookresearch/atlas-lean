@@ -20,5 +20,5 @@ $$
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.21, Proposition 5.21.2 and its proof, p. 132. (not read; unverified)
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.21, Proposition 5.21.2 and its proof, p. 132.
 - For the determinant identity used in the proof (columns in increasing powers rather than decreasing powers), the mathlib Community, [`Matrix.det_vandermonde`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Vandermonde.lean#L220 "Matrix.det_vandermonde"), Mathlib at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842.

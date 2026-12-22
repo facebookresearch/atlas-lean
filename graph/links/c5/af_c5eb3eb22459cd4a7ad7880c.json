@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encoded-finite-automata/step-eq-of-forall.md"}], "id": "af_c5eb3eb22459cd4a7ad7880c", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.step_eq_of_forall"}}]}

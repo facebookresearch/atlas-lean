@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/petri-nets/is-strongly-connected-of-subsingleton.md"}], "id": "af_fa46f342397e83fe468f547d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PlaceTransitionNet.isStronglyConnected_of_subsingleton"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/ben-arous-guionnet-large-deviations/ben-arous-guionnet-rate.md"}], "id": "af_172b8f8713027dd0fd5691c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BenArousGuionnetWanted.benArousGuionnetRate"}}]}

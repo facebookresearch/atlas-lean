@@ -13,9 +13,9 @@ metrics
 $$\| s \|_\sigma^2 = \frac{i}{2} \int_{E_\sigma(\mathbb{C})} s \wedge \bar s \qquad (s \in \omega \otimes_\sigma \mathbb{C}),$$
 
 $\bar\omega = (\omega, (\| \cdot \|_\sigma)_\sigma)$ is a
-[hermitian line bundle](../../arakelov-geometry/arithmetic-variety.md) on
+[hermitian line bundle](../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-variety.md) on
 $\operatorname{Spec} \mathcal{O}_L$, and the **Faltings height of $E/L$** is its normalized
-[arithmetic degree](../../arakelov-geometry/arithmetic-intersection-numbers.md):
+[arithmetic degree](../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md):
 
 $$h_{\mathrm{Fal}}(E/L) = \frac{\widehat{\deg}(\bar\omega)}{[L : \mathbb{Q}]} .$$
 
@@ -33,9 +33,9 @@ $h_{\mathrm{Fal}}(E/L) + \frac{1}{2} \log \pi$.
 
 - [Néron model of an abelian variety over the ring of integers of a number field](../../abelian-varieties/stable-faltings-height/neron-model-over-a-ring-of-integers.md),
   for $\mathcal{E}$ and the invertible module $\omega$ with its generic and complex fibres
-- [Arithmetic varieties and hermitian vector bundles](../../arakelov-geometry/arithmetic-variety.md),
+- [Arithmetic varieties and hermitian vector bundles](../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-variety.md),
   for hermitian line bundles on $\operatorname{Spec} \mathcal{O}_L$
-- [Arithmetic degree and arithmetic intersection numbers](../../arakelov-geometry/arithmetic-intersection-numbers.md),
+- [Arithmetic degree and arithmetic intersection numbers](../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md),
   for $\widehat{\deg}$ on $\operatorname{Spec} \mathcal{O}_L$
 
 ## Sources

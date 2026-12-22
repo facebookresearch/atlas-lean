@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/offline-memory-checking-and-lasso/accepts-local-reindex.md"}], "id": "af_b8a7cdc92a2dc8f46d784ee9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.OfflineMemoryChecking.acceptsLocal_reindex"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/flattened-stirling-permutations/reverse-type-bflattened-word-list.md"}], "id": "af_e7b8e9fc912f1bfbe24a0133", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.reverse_typeBFlattenedWordList"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/competitive-paging/randomized-mark-step-of-zero.md"}], "id": "af_d5922b77c2b2fc1026c4f6b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.RandomizedMarkingPaging.randomizedMarkStep_of_zero"}}]}
