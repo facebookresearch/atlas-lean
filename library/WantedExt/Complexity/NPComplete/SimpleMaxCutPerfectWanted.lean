@@ -30,6 +30,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.SimpleMaxCutPerfectDefs
+public import CSLibExt.Complexity.NPComplete.SimpleMaxCutPerfectSatDecPolyManyOneRedSimpleMaxCutPerfect
 
 @[expose] public section
 
@@ -85,14 +86,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 certificate checkable in polynomial time. -/
 public theorem_wanted simpleMaxCutPerfect_mem_NP :
     simpleMaxCutPerfectDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to SIMPLE MAX CUT for perfect graphs.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [ND16]; Bodlaender and Jansen
-(2000); de Figueiredo, de Melo, Sasaki and Silva (2022), Table 1. -/
-public theorem_wanted satDec_polyManyOneRed_simpleMaxCutPerfect :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec simpleMaxCutPerfectDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutPerfect
