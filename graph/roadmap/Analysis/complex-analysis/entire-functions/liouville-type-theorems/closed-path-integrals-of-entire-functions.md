@@ -25,6 +25,9 @@ $$
 
 Link the winding-number form of Cauchy's theorem (Wilkins, Course 214, Theorem 6.11, p. 64) and the contractibility of every closed path in the plane (Lebl, Example 4.5.11, p. 113).
 
+- Prove that if $U \subseteq \mathbb C$ is open, $f : U \to \mathbb C$ is holomorphic and $\gamma$ is a closed piecewise-$C^1$ path in $U$, whose derivative and all its one-sided limits are never $0$, that is homotopic in $U$ to a constant, then $\int_\gamma f(z)\,dz = 0$ (Lebl, 2026, Definition 3.1.1, p. 52, and §4.5, Theorem 4.5.8 and the paragraph before it, p. 112).
+- Prove that every continuous closed path $\gamma : [a, b] \to \mathbb C$ is homotopic in $\mathbb C$ to a constant, by the homotopy $H(t, s) = (1 - s)\gamma(t)$ (Lebl, 2026, §4.5, Example 4.5.11 with Example 4.5.2, pp. 109 and 113).
+
 ## Related topics
 
 - [Cauchy's theorem for a curve minus small circles](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/curve-integral-eq-sum-circle-integral.md)
