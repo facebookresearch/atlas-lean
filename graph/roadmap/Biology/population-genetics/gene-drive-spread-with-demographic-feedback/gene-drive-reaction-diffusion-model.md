@@ -18,7 +18,7 @@ The selection term per unit birth rate satisfies $p(1 - p)\bigl((1 - s)(2 - p) -
 
 ## Remarks
 
-**The source's version.** L. Girardin and F. Débarre, arXiv:2101.11255v2, Section 1.3, "Derivation of the reaction–diffusion system": "Defining $n(t,x)=n_{D}(t,x)+n_{O}(t,x)$ the total population density and $p(t,x)=\frac{n_{D}(t,x)}{n(t,x)}$ the proportion of allele $D$," and "we find that the equivalent system satisfied by $(p,n)$ is:", followed by its System (3) for general birth and death rates; Section 1.4, "Carrying capacity and gene drive typology": "In a spatially homogeneous setting, a population goes extinct if, and only if, its carrying capacity is zero."; Section 1.6, "Main results": "namely a constant death rate with logistic wild-type growth: $D(n)=1$, $B(n)=r(1-n)+1$.", followed by its Systems (9) and (10), and "For these systems, the eradication condition is $r<\frac{s}{1-s}$."
+**The source's version.** L. Girardin and F. Débarre, arXiv:2101.11255v2, Section 1.3, "Derivation of the reaction–diffusion system": with the total population density $n(t,x)=n_{D}(t,x)+n_{O}(t,x)$ and the proportion $p(t,x)=\frac{n_{D}(t,x)}{n(t,x)}$ of allele $D$, $(p,n)$ satisfies an equivalent system, its System (3) for general birth and death rates; Section 1.4, "Carrying capacity and gene drive typology": in the spatially homogeneous case a population dies out exactly when the carrying capacity vanishes; Section 1.6, "Main results": in the case $D(n)=1$ (death rate held constant) and $B(n)=r(1-n)+1$ (logistic growth of the wild type), its Systems (9) and (10) follow, with eradication condition $r<\frac{s}{1-s}$.
 
 ## Sources
 

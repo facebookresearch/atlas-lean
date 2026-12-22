@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gale-shapley-algorithm/is-stable-gs-matching.md"}], "id": "af_f9403be0f607f7131804efde", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matching.GaleShapley.isStable_gsMatching"}}]}

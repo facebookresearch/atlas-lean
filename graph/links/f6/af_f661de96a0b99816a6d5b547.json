@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/responsive-admissions-as-contracts/truthful-contract-report.md"}], "id": "af_f661de96a0b99816a6d5b547", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.Admissions.truthful_contract_report"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/euler-method/reconstructed-algebraic.md"}], "id": "af_85a150a1ccf7c2574bea5505", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.IndexOneEulerBridge.reconstructedAlgebraic"}}]}

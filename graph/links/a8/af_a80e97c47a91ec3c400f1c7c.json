@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/line-segment-intersection-reporting/schedule.md"}], "id": "af_a80e97c47a91ec3c400f1c7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.BentleyOttmann.schedule"}}]}

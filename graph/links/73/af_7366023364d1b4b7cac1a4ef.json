@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/entropy-lower-bound-for-alphabetic-merge-trees/has-alphabetic-merge-cost.md"}], "id": "af_7366023364d1b4b7cac1a4ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.HasAlphabeticMergeCost"}}]}

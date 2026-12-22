@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/message-sequence-chart-graphs/linearizations.md"}], "id": "af_6c60447cbf63709cce600a04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MessageSequenceCharts.ChartData.linearizations"}}]}

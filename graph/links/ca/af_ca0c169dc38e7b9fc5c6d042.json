@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/special-primes/oeis-a108129/smallest-riesel-index.md"}], "id": "af_ca0c169dc38e7b9fc5c6d042", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA108129Wanted.smallestRieselIndex"}}]}

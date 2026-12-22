@@ -24,10 +24,10 @@ N. S. Mande and S. Sherif, "The log-approximate-rank conjecture is false", STOC 
 Statement prerequisites:
 
 - [Approximate rank and the log-approximate-rank conjecture](approximate-rank.md)
-- [Randomized communication complexity](../randomized-communication-protocols/rand-complexity.md)
-- [Deterministic communication complexity](../deterministic-communication-protocols/comm-complexity.md)
-- [Error probability of a private-coin protocol](../randomized-communication-protocols/private-error-prob.md)
-- [Newman's theorem](../randomized-communication-protocols/newman-private-coins.md)
+- [Randomized communication complexity](../randomized-and-distributional-communication/randomized-communication-protocols/rand-complexity.md)
+- [Deterministic communication complexity](../rectangles-rank-and-deterministic-protocols/deterministic-communication-protocols/comm-complexity.md)
+- [Error probability of a private-coin protocol](../randomized-and-distributional-communication/randomized-communication-protocols/private-error-prob.md)
+- [Newman's theorem](../randomized-and-distributional-communication/randomized-communication-protocols/newman-private-coins.md)
 
 Proof of part 1 (Lee and Shraibman, proof of Theorem 4.3): the matrix `M(x, y)` of expected values of `(-1)^output` is a sum, over the at most `2^c` leaves, of matrices of rank at most one, so its rank is at most `2^c`, and `|M(x, y) - F(x, y)|` is twice the error probability at `(x, y)`. Part 2 combines part 1 with Newman's theorem.
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/kogge-stone-adder/carry-lookahead-adder-depth-cla-levels.md"}], "id": "af_f5f9f993514dae83fe66bb91", "object": [{"location": {"declaration": "Cslib.Circuits.CarryLookahead.carryLookaheadAdder_depth_claLevels"}}]}

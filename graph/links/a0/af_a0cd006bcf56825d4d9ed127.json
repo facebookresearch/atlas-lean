@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/dpll-algorithm/abstract-dpll-states-and-decision-levels/empty.md"}], "id": "af_a0cd006bcf56825d4d9ed127", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.AbstractDPLL.Trail.empty"}}]}

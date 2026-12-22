@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/ripple-carry-adder/arith-gate.md"}], "id": "af_3e8d8e9bc8a28f4fcc7ad1b1", "object": [{"location": {"declaration": "Cslib.Circuits.ArithGate"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/isentropic-mass-flux-strict-anti-on.md"}], "id": "af_a391bec7403f6003f272ab05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.isentropicMassFlux_strictAntiOn"}}]}

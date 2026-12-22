@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/muscle/mathematical-biomechanics/numerical-methods/is-weakly-penalized-solution.md"}], "id": "af_f27d2288d57e1b8c79a708a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.WeaklyPenalizedElasticityWanted.IsWeaklyPenalizedSolution"}}]}

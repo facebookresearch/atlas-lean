@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/octal-periodicity/period-of-window.md"}], "id": "af_2d243cf48955825bb9ba0d1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.OctalPeriodicity.period_of_window"}}]}

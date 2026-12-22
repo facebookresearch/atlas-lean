@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/the-complete-randomization-assignment-law/randomized-experiments/block-contrast.md"}], "id": "af_76995fed6705fb325f6b1c4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Experiment.blockContrast"}}]}

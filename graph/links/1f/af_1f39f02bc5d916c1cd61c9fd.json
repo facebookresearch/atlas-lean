@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/abs-path-criterion-div-sub-le.md"}], "id": "af_1f39f02bc5d916c1cd61c9fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.ContextPairHMM.Param.abs_pathCriterion_div_sub_le"}}]}

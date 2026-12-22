@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/is-limit-kernel-fork-of-is-admissible-ex.md"}], "id": "af_f7f0e33e941dd1f4567c3e27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ExactCategory.isLimit_kernelFork_of_isAdmissibleExact"}}]}
