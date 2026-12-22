@@ -20,6 +20,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.LSeries.Basic
 public import MathlibExt.NumberTheory.SelbergClassFunction
 public import MathlibExt.NumberTheory.SelbergClassDerivativeAPointsHasSumLogDerivZero
+public import MathlibExt.NumberTheory.SelbergClassDerivativeAPointsLogDerivAPointPartialFraction
 
 /-!
 # a-points of derivatives of functions in the Selberg class
@@ -38,6 +39,9 @@ identically and every point is a `0`-point); they are stated under the hypothesi
 `a ≠ 0` or `F` has a nonzero Dirichlet coefficient `a(n)` with `n ≥ 2`, the setting of the
 proofs (the paper's own proof of Lemma 1 treats `a ≠ 0` and cites Šimenas, who works with
 nonconstant `F`, for `a = 0`).
+
+Proved targets (`logDeriv_aPoint_partialFraction`) are re-exported via the module header
+above.
 -/
 
 namespace MetaMathlibExt
@@ -183,30 +187,6 @@ public theorem_wanted SelbergClassFunction.aPointCount_unit_window (F : SelbergC
     (k : ℕ) (hk : 1 ≤ k) (a : ℂ) (hF : a ≠ 0 ∨ ∃ n, 2 ≤ n ∧ F.coeff n ≠ 0) (E₂ E₁ : ℝ) :
     (fun T : ℝ ↦ (F.aPointCount k a E₂ E₁ (T + 1) : ℝ) - F.aPointCount k a E₂ E₁ T)
       =O[atTop] Real.log
-
-/-- **Local partial-fraction formula at the a-points of the k-th derivative (Lemma 5).** Let $F$
-be a function in the Selberg class, let $k \ge 1$, write $F^{(k)}$ for the $k$-th derivative of
-$F$, and let $a \in \mathbb{C}$ and let $\sigma_1$, $\sigma_2$ be real numbers. Then there are real
-numbers $t_0$ and $C$ such that for every $s \in \mathbb{C}$ with
-$\sigma_1 < \operatorname{Re} s < \sigma_2$, $\operatorname{Im} s \ge t_0$ and $F^{(k)}(s) \ne a$,
-
-$$\left| \frac{F^{(k+1)}(s)}{F^{(k)}(s) - a} - \sum_{\rho} \frac{m(\rho)}{s - \rho} \right|
-\le C \log \operatorname{Im} s,$$
-
-where $\rho$ runs over the points with $F^{(k)}(\rho) = a$ and
-$|\operatorname{Im} \rho - \operatorname{Im} s| \le 1$, and $m(\rho)$ is the order of the zero of
-$F^{(k)} - a$ at $\rho$.
-
-Source: M. P. Chaudhary, Salem Guiben, Kamel Mazhouda and Mohammed Mekkaoui, *On the a-Points
-of the kth Derivative of an L-Function in the Selberg Class*, INTEGERS 24 (2024), Article A11,
-Lemma 5 (`integers-2024-A11-lem-5`). -/
-public theorem_wanted SelbergClassFunction.logDeriv_aPoint_partialFraction
-    (F : SelbergClassFunction) (k : ℕ) (hk : 1 ≤ k) (a : ℂ) (σ₁ σ₂ : ℝ) :
-    ∃ t₀ C : ℝ, ∀ s : ℂ, σ₁ < s.re → s.re < σ₂ → t₀ ≤ s.im → iteratedDeriv k F.toFun s ≠ a →
-      ‖iteratedDeriv (k + 1) F.toFun s / (iteratedDeriv k F.toFun s - a) -
-          ∑ᶠ ρ ∈ {ρ : ℂ | |ρ.im - s.im| ≤ 1 ∧ iteratedDeriv k F.toFun ρ = a},
-            (analyticOrderNatAt (fun z ↦ iteratedDeriv k F.toFun z - a) ρ : ℂ) / (s - ρ)‖ ≤
-        C * Real.log s.im
 
 
 /-- **Asymptotic count of a-points of derivatives in the Selberg class.** Let $F$ be a function in
