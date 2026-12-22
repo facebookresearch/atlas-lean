@@ -13,6 +13,9 @@ flattened away; a result keeps its collection as a facet.
 A part's public API is the set of its results that results outside it use. Each
 part lists its most-used exports and counts the rest, and sibling parts carry
 the typed links between them.
+
+A build whose dependency sections the Lean wrote also says where each link
+comes from (ORIGINS): the Lean, or a page that records it by hand.
 """
 
 from __future__ import annotations
@@ -44,6 +47,12 @@ LEAF_RESULTS = 400
 SHARDS = 256
 _REGION = "region:"
 _ROOT = "~roadmap"
+# Where a link comes from, by where its two ends are declared, in a build whose dependency sections the Lean wrote:
+# planned, a link a page records by hand; compiled, between two of the project's declarations; bridge, from one of the
+# project's declarations to a Mathlib one; mathlib, between two Mathlib declarations. A link from a Mathlib declaration
+# to one of the project's is planned: the Lean cannot write one. A link's code is its origin's position here.
+ORIGINS = ("planned", "compiled", "bridge", "mathlib")
+_ORIGIN = {("project", "project"): 1, ("project", "mathlib"): 2, ("mathlib", "mathlib"): 3}
 
 Relation = tuple[str, str, int, int]
 # (user, used): an ``## Informally uses`` link, which status does not count.
@@ -66,14 +75,16 @@ def map_paths() -> tuple[str, ...]:
 def build_project_map(
     records: Sequence[Mapping[str, object]], relations: Iterable[Relation], *, tracks_lean: bool = True,
     informal: Iterable[InformalLink] = (), old_addresses: Mapping[str, Mapping[str, str]] | None = None,
-    overwide_out: list[tuple[str, str, int]] | None = None,
+    overwide_out: list[tuple[str, str, int]] | None = None, declared_in: Mapping[str, str] | None = None,
 ) -> dict[str, object]:
     """Return ``{relative path: payload}`` for the map of one project.
 
     ``records`` are search-index entries with at least ``id``, ``kind``,
     ``title`` and ``parent`` (an id); results are the entries whose ``result``
     is true (or, without that flag, every non-scope entry). ``relations`` are
-    ``(user, used, statement links, proof links)`` between record ids.
+    ``(user, used, statement links, proof links)`` between record ids. ``records_from_view`` gives each pair of results
+    once, as a statement link when the user's statement uses the other and as a proof link otherwise, so the weights
+    of a link between parts count pairs of results.
 
     Records arrive in reading order (the book's own order); every level keeps it,
     so the layout can fall back on it wherever dependencies leave a tie.
@@ -91,7 +102,18 @@ def build_project_map(
     A part with more parts directly below it than GROUP_LIMIT shows them in generated groups (``"grouped": true``),
     each titled by its parent and its place among them, ``"<parent>, k of n"``: pages of the level, not a
     classification. ``overwide_out``, when given, receives each such part's id, title and number of parts below it.
+    ``declared_in`` maps each record whose dependency sections the Lean wrote to where its declaration is,
+    ``"project"`` or ``"mathlib"``. Each relation then has an origin (ORIGINS) from its two ends: compiled from a
+    project declaration to another, bridge from a project declaration to a Mathlib one, mathlib from a Mathlib
+    declaration to another, and planned otherwise. A link between parts follows its totals with a statement and a
+    proof count for each of compiled, bridge and mathlib, less the trailing pairs that are zero; planned is what they
+    leave of the totals. A link between results gets its origin's code as a fifth value unless it is planned. The
+    index lists ORIGINS as its ``"origins"`` only when some link has a code, so a map whose links are all planned is
+    the map without ``declared_in``.
     """
+    declared = dict(declared_in or {})
+    if unknown := sorted(set(declared.values()) - {"project", "mathlib"}):
+        raise ValueError(f"a declaration is in the project or in Mathlib, not {unknown[0]!r}")
     by_id = {str(record["id"]): record for record in records}
     order = {key: index for index, key in enumerate(by_id)}
     roots = [key for key, record in by_id.items() if record.get("parent") in (None, "")]
@@ -216,7 +238,8 @@ def build_project_map(
                 inside[part].append(result)
         exports: dict[str, Counter[str]] = defaultdict(Counter)
         imports: dict[str, set[str]] = defaultdict(set)
-        pair: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0])
+        # A link's statement and proof totals, then a statement and a proof count for each origin after planned.
+        pair: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0] * (2 * len(ORIGINS)))
         internal: dict[str, list[list[object]]] = defaultdict(list)
         boundary: dict[str, list[list[object]]] = defaultdict(list)
         # The other parts each part builds on and is used by, at its own depth, with the results involved there.
@@ -225,6 +248,7 @@ def build_project_map(
         for user, used, statement, proof in relations:
             if user not in chains or used not in chains or user == used:
                 continue
+            origin = _ORIGIN.get((declared.get(user), declared.get(used)), 0)
             user_parts, used_parts = chains[user], chains[used]
             user_set, used_set = set(user_parts), set(used_parts)
             for part in used_parts:
@@ -251,7 +275,12 @@ def build_project_map(
                 weights = pair[(top_user[depth], top_used[depth])]
                 weights[0] += statement
                 weights[1] += proof
+                if origin:
+                    weights[2 * origin] += statement
+                    weights[2 * origin + 1] += proof
             row = [user, used, statement, proof]
+            if origin:
+                row.append(origin)
             if home[user] == home[used]:
                 internal[home[user]].append(row)
             else:
@@ -330,7 +359,7 @@ def build_project_map(
     # Every aggregated link joins two siblings, so each part's links among its children are filed once under it.
     among: dict[str, list[list[object]]] = defaultdict(list)
     for (user, used), weights in sorted(pair.items()):
-        among[part_parent[user]].append([user, used, weights[0], weights[1]])
+        among[part_parent[user]].append([user, used, *_link_weights(user, used, weights)])
 
     def result_row(result: str) -> dict[str, object]:
         record = by_id[result]
@@ -358,7 +387,7 @@ def build_project_map(
         if own or len(inside.get(part, ())) <= LEAF_RESULTS and not kids.get(part):
             outside: dict[str, list[object]] = {}
             informal_here = [[user, used] for user, used in informal_links if part in (home[user], home[used])]
-            ends = [(user, used) for user, used, _statement, _proof in boundary.get(part, ())] + [
+            ends = [(user, used) for user, used, *_weights in boundary.get(part, ())] + [
                 (user, used) for user, used in informal_here if home[user] != home[used]]
             for user, used in ends:
                 other = str(used if home[str(user)] == part else user)
@@ -376,12 +405,15 @@ def build_project_map(
     regions = kids.get(root, [])
     part_ids = sorted(part_parent)
     position = {part: index for index, part in enumerate(part_ids)}
+    # Each link between two results is a row of the part holding one of them, with its code unless it is planned.
+    coded = any(len(row) > 4 for rows in (*internal.values(), *boundary.values()) for row in rows)
     files["index.json"] = {
         "schema": SCHEMA, "title": title[root], "results": len(home),
         "status": dict(sorted(Counter(str(by_id[result].get("status")) for result in home).items())),
         **({"fully_proved": sum(by_id[result].get("fully_proved") is True for result in home)} if counted else {}),
         "regions": [summary(region) for region in regions], "region_edges": among.get(root, []),
         "facets": sorted(set(facet.values())),
+        **({"origins": list(ORIGINS)} if coded else {}),
     }
     if not tracks_lean:
         files["index.json"]["tracks_lean"] = False
@@ -435,6 +467,19 @@ def build_project_map(
         files["relations.json"]["captions"] = captions
         files["relations.json"]["caption"] = [captions.index(caption[result]) for result in row_of]
     return files
+
+
+def _link_weights(user: str, used: str, weights: Sequence[int]) -> list[int]:
+    """A link's statement and proof totals, then its statement and proof counts for each origin after planned, less
+    the trailing pairs that are zero. Planned is what the other origins leave of the totals, so they may not take more.
+    """
+    for side, kind in enumerate(("statement", "proof")):
+        if sum(weights[side + 2::2]) > weights[side]:
+            raise ValueError(f"the link from {user} to {used} has more {kind} links by origin than in all")
+    end = len(weights)
+    while end > 2 and not weights[end - 2] and not weights[end - 1]:
+        end -= 2
+    return list(weights[:end])
 
 
 def _group_wide_parts(part_parent: dict[str, str], title: dict[str, str], inside: Mapping[str, Sequence[str]],

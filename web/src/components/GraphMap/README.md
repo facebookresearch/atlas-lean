@@ -53,6 +53,8 @@ saying so.
   turn the others faint). Changed here: the fewest columns that hold the widest layer win among those
   that read as well (a chain takes the width); titles keep two lines (BAND2); Edges off does not hide
   the routes; the routes carry no flowing dots; the legend names them only with Syllabus on.
+- 2026-12-18: `data.js` exports `ORIGINS`, `linkOrigins` and `resultOrigin`, which read where each
+  link comes from in data rendered with `--dependencies-from-lean` ([The data](#the-data)).
 
 ## License
 
@@ -70,6 +72,17 @@ and results), `search.json.gz` (titles and Lean names, read on the first search)
 `relations.json.gz` (every result's uses, read when a local graph first opens). `data.js` reads
 them, and points each result's page link to the wiki (`/wiki/<id>`) when `static/wiki/index.json`
 lists it, else to the page on GitHub at the data's commit.
+
+A link between parts (`region_edges`, a part's `edges`) is `[user, used, statement, proof]`, which
+count the pairs of results it joins: each pair once, as a statement link when the user's statement
+uses the other result and as a proof link otherwise. Data rendered with `--dependencies-from-lean`
+also says where links come from. `index.json` then lists the origins, `["planned", "compiled",
+"bridge", "mathlib"]`, as its `origins`. A link between parts follows its totals with a statement
+and a proof count for each origin after planned, less the trailing pairs that are zero, and planned
+is what they leave of the totals. A link between results (`result_edges`, `boundary_edges`) has its
+origin's place in the list as a fifth value unless it is planned. In data without `origins`, every
+link is planned. `data.js` exports `ORIGINS`, `linkOrigins` and `resultOrigin`, which read them,
+and `scripts/refresh-graph-map.py` refuses data whose origins they could not read.
 
 The map keeps its place in the address (`#result=<id>`, `#part=<id>`; under a hash router
 `#/explorer?result=<id>`), so wiki pages and search results can link to a place on it.

@@ -138,6 +138,16 @@ package Mathlib's documentation covers to its page there. A file without usable
 links as without the option, with a warning. An edit the data cannot show, such
 as to an `open` line, is not caught, so build first.
 
+`--dependencies-from-lean` says that the Lean wrote the `## Depends on` and
+`## Proof depends on` sections of every article with a Lean declaration, the
+project's or Mathlib's, as ATLAS's `sync_wiki.py lean-facts` does on a build's
+checkout, Mathlib's with `--registry`. The map then says where each link comes
+from, by where its two ends are declared: compiled between two of the project's
+declarations, bridge from one of them to a Mathlib declaration, and mathlib
+between two Mathlib declarations. Any other link, such as one an article without
+a Lean declaration records by hand, is planned. Without the option every link
+is planned, and the map's files are as before.
+
 ## Contracts
 
 Each area's contract has its own page:

@@ -65,6 +65,9 @@ logger: logging.Logger = logging.getLogger(__name__)
 SITE = "https://facebookresearch.github.io/atlas-lean/"
 MAP = "dependencies/map/data/"
 MAP_SCHEMA = "autoform-project-map/v1"
+# Where a link comes from, which data rendered with --dependencies-from-lean lists in index.json as its `origins`
+# (src/components/GraphMap/README.md, "The data"), as data.js's ORIGINS reads them.
+ORIGINS = ["planned", "compiled", "bridge", "mathlib"]
 SCHEMA = "atlas-website-graph-map/v3"
 # Where the roadmap's pages lived: graph/roadmap/ since 2026-12-10, blueprint/roadmap/ before.
 PAGE_ROOTS = ("graph/roadmap", "blueprint/roadmap")
@@ -126,11 +129,37 @@ def payload(name: str, data: bytes) -> dict:
     return json.loads(data)
 
 
+def check_links(name: str, coded: bool, between_parts: Iterable[list], between_results: Iterable[list]) -> None:
+    """Check that data.js can read where each link of a file comes from: a link between parts has its two totals,
+    then at most a statement and a proof count for each origin after planned, whose sums are no more than the totals,
+    and whose last pair is not two zeros (render leaves trailing zeros out); a link between results has a fifth
+    value, an origin's place in ORIGINS other than planned's, or none. With `coded` false, index.json lists no
+    origins, and no link says where it comes from."""
+    for link in between_parts:
+        weights = link[2:]
+        pairs = len(weights) // 2 - 1
+        if (len(weights) % 2 or not 0 <= pairs <= (len(ORIGINS) - 1 if coded else 0)
+                or not all(type(weight) is int and weight >= 0 for weight in weights)
+                or any(sum(weights[side + 2::2]) > weights[side] for side in (0, 1))
+                or (pairs and not weights[-2] and not weights[-1])):
+            raise ValueError(f"{name}: the link from {link[0]} to {link[1]} has weights {weights}, "
+                             f"which are not totals and counts by origin")
+    for link in between_results:
+        if len(link) != 4 and not (len(link) == 5 and coded and link[4] in range(1, len(ORIGINS))):
+            raise ValueError(f"{name}: the link from {link[0]} to {link[1]} is {link[2:]}, "
+                             f"which names no origin after the totals")
+
+
 def check(files: dict[str, bytes]) -> int:
-    """Check that the files are one map: its schema, and every part named once. Returns its results."""
+    """Check that the files are one map: its schema, every part named once, and its links' origins, which data.js
+    reads. Returns its results."""
     index = payload("index.json", files["index.json"])
     if index.get("schema") != MAP_SCHEMA:
         raise ValueError(f"index.json has schema {index.get('schema')!r}, not {MAP_SCHEMA}")
+    coded = "origins" in index
+    if coded and index["origins"] != ORIGINS:
+        raise ValueError(f"index.json lists the origins {index['origins']!r}, not {ORIGINS}")
+    check_links("index.json", coded, index["region_edges"], ())
     parts: set[str] = set()
     for name in FILES:
         if not name.startswith("parts/"):
@@ -142,6 +171,8 @@ def check(files: dict[str, bytes]) -> int:
         if parts & named:
             raise ValueError(f"{name} repeats parts of another shard")
         parts |= named
+        for body in shard["parts"].values():
+            check_links(name, coded, body["edges"], [*body.get("result_edges", ()), *body.get("boundary_edges", ())])
     for region in index["regions"]:
         if region["file"] != "" and region["id"] not in parts:
             raise ValueError(f"region {region['id']} is in no shard")

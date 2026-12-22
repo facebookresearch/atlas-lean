@@ -800,6 +800,12 @@ def _add_render_parser(subparsers: argparse._SubParsersAction) -> None:
         help="a Lean build's lib/lean directory, such as .lake/build/lib/lean, whose .ilean files say which "
         "declaration each name in a statement's Lean means, so it links exactly that",
     )
+    render.add_argument(
+        "--dependencies-from-lean",
+        action="store_true",
+        help="the Lean wrote the dependency sections of every article with a Lean declaration, the project's or "
+        "Mathlib's, so the map says which links came from the Lean",
+    )
 
 
 def _render(args: argparse.Namespace) -> int:
@@ -815,6 +821,7 @@ def _render(args: argparse.Namespace) -> int:
                 repository_url=args.repository_url,
                 ref=args.ref,
                 ileans=args.ileans,
+                dependencies_from_lean=args.dependencies_from_lean,
             )
     except (GraphValidationError, PublicationError) as exc:
         for issue in exc.issues:

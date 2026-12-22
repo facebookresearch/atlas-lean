@@ -153,6 +153,7 @@ def write_graph_pages(
     warnings_out: list[str] | None = None,
     book_order: Sequence[str] = (),
     moves_root: Path | None = None,
+    dependencies_from_lean: bool = False,
 ) -> tuple[Path, ...]:
     """Write project, chapter, nested-scope, and shared full-explorer pages.
 
@@ -175,6 +176,10 @@ def write_graph_pages(
     follows it, and nodes it leaves out keep their dependency order after it.
     ``moves_root`` is the repository whose move ledger and receipt give the map's
     moved addresses (moved_addresses); without it the map has none.
+    ``dependencies_from_lean`` says that the Lean wrote the dependency sections
+    of every article with a Lean declaration, the project's or Mathlib's, as
+    ATLAS's lean-facts does on a build's checkout; the map then says which of
+    its links came from the Lean (project_map.ORIGINS).
     """
     destination = Path(destination).resolve()
     groups = group_nodes(graph)
@@ -236,9 +241,14 @@ def write_graph_pages(
     map_records, map_relations = project_map.records_from_view(complete, metadata)
     informal = [(node.id, target) for node in graph.nodes.values() for target in node.informal_dependencies]
     overwide: list[tuple[str, str, int]] = []
+    declared_in = {
+        node.id: "mathlib" if node.mathlib else "project"
+        for node in graph.nodes.values() if node.mathlib or node.lean
+    } if dependencies_from_lean else None
     map_files = project_map.build_project_map(
         map_records, map_relations, tracks_lean=graph.tracks_lean, informal=informal,
         old_addresses=moved_addresses(moves_root, search_index, destination, warnings_out), overwide_out=overwide,
+        declared_in=declared_in,
     )
     if warnings_out is not None:
         # A level the map can only show in pages is a level to classify: its own subfields would replace the pages.
