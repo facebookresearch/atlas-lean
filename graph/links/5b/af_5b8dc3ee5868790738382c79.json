@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/girard-s-translation-into-linear-logic/cut-closed.md"}], "id": "af_5b8dc3ee5868790738382c79", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Girard.cut_closed"}}]}

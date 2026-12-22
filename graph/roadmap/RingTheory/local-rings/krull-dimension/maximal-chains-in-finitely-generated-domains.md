@@ -7,7 +7,7 @@ Let $K$ be a field and let $R$ be a finitely generated $K$-algebra that is an in
 - [Krull dimension of a commutative semiring](krull-dimension.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../Algebra/rings-and-fields/domain.md)
-- [Finitely generated algebra](../../algebras-and-differentials/finitely-generated-algebra.md)
+- [Finitely generated algebra](../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md)
 
 ## Proof depends on
 

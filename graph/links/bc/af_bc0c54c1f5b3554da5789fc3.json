@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/paxos-consensus/inv-of-can-reach.md"}], "id": "af_bc0c54c1f5b3554da5789fc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.Paxos.Algorithm.inv_of_canReach"}}]}

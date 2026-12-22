@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/limits-of-diagrams/lower-set-colimits/is-colimit-full-cocone.md"}], "id": "af_f0d6937223784b21788b5e83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.LowerSetColimitData.isColimitFullCocone"}}]}

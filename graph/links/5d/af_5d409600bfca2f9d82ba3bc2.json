@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/euler-method/reduced-field.md"}], "id": "af_5d409600bfca2f9d82ba3bc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.IndexOneEulerBridge.reducedField"}}]}

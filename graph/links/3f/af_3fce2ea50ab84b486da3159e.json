@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/bounded-polygonal-workspaces/poly-simple.md"}], "id": "af_3fce2ea50ab84b486da3159e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.PolygonalWorkspace.PolySimple"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/line-bundle-task-contracts/forget-modules.md"}], "id": "af_1e9276a7768bf0be8698a794", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.LineBundleTaskContracts.forgetModules"}}]}

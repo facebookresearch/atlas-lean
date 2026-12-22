@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/aubin-nitsche-lemma/exists-adjoint-solution.md"}], "id": "af_1a5d90857d296e3d3a91cf60", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.AubinNitsche.exists_adjointSolution"}}]}

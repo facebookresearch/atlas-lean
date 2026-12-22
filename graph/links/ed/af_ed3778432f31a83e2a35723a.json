@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/answer-tm-outputs.md"}], "id": "af_ed3778432f31a83e2a35723a", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.OfTM2.answerTM_outputs"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/basic/frobenius-eq-nat-cast-iff.md"}], "id": "af_42d3363f2e6b86d3f52db08a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddSubmonoid.IsNumericalSemigroup.frobenius_eq_natCast_iff"}}]}

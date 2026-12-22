@@ -14,12 +14,12 @@ is nonempty. (More generally, with $\alpha(r) \le r$, the condition reads $h(f(x
 
 ## Depends on
 
-- [Discrete-time dynamical system (input-driven state-update map)](../../../../Analysis/control-theory/discrete-time-systems-and-safety/discrete-time-dynamical-system.md)
+- [Discrete-time dynamical system (input-driven state-update map)](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/discrete-time-dynamical-system.md)
 - [Control barrier functions keep the safe set forward invariant](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
 
 ## Proof depends on
 
-- [Discrete-time dynamical system (input-driven state-update map)](../../../../Analysis/control-theory/discrete-time-systems-and-safety/discrete-time-dynamical-system.md)
+- [Discrete-time dynamical system (input-driven state-update map)](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/discrete-time-dynamical-system.md)
 - [Control barrier functions keep the safe set forward invariant](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
 
 ## Sources

@@ -6,7 +6,7 @@ For two diagnostic markers evaluated on the same sample of cases and controls, D
 
 $$\widehat{\theta}_r = \frac{1}{n_1 n_0} \sum_{i=1}^{n_1} \sum_{j=1}^{n_0} \psi(X_{ir}, Y_{jr})$$
 
-be the empirical ROC area ([empirical AUC equals Mann–Whitney U](../../../hypothesis-testing/mann-whitney-statistic-and-roc-area/empirical-auc-eq-mann-whitney-u.md)) with $\hat{\theta} = (\widehat{\theta}_1, \widehat{\theta}_2)^\mathsf{T}$, and define the **projection functions** and **DeLong structural components** (placement values)
+be the empirical ROC area ([empirical AUC equals Mann–Whitney U](../../../hypothesis-testing/rank-and-permutation-tests/mann-whitney-statistic-and-roc-area/empirical-auc-eq-mann-whitney-u.md)) with $\hat{\theta} = (\widehat{\theta}_1, \widehat{\theta}_2)^\mathsf{T}$, and define the **projection functions** and **DeLong structural components** (placement values)
 
 $$\psi_{10}^{(r)}(x) = \mathbb{E}\bigl[\psi(x_r, Y_{1r})\bigr], \qquad \psi_{01}^{(r)}(y) = \mathbb{E}\bigl[\psi(X_{1r}, y_r)\bigr],$$
 
@@ -32,12 +32,12 @@ A complete expansion requires four leaf modules extending existing one-sample [U
 
 ## Depends on
 
-- [Empirical AUC equals the Mann–Whitney statistic with ties](../../../hypothesis-testing/mann-whitney-statistic-and-roc-area/empirical-auc-eq-mann-whitney-u.md)
+- [Empirical AUC equals the Mann–Whitney statistic with ties](../../../hypothesis-testing/rank-and-permutation-tests/mann-whitney-statistic-and-roc-area/empirical-auc-eq-mann-whitney-u.md)
 - [U-statistic](../../../nonparametric-survival/u-statistics/u-statistic.md)
 
 ## Proof depends on
 
-- [Empirical AUC equals the Mann–Whitney statistic with ties](../../../hypothesis-testing/mann-whitney-statistic-and-roc-area/empirical-auc-eq-mann-whitney-u.md)
+- [Empirical AUC equals the Mann–Whitney statistic with ties](../../../hypothesis-testing/rank-and-permutation-tests/mann-whitney-statistic-and-roc-area/empirical-auc-eq-mann-whitney-u.md)
 - [Variance of a U-statistic](../../../nonparametric-survival/u-statistics/variance-u-statistic.md)
 
 ## Sources

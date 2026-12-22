@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/dynamic-graph/shift.md"}], "id": "af_a7fb1ab6639f3c2e3e88771a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.TemporalPath.shift"}}]}

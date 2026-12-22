@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/strongly-connected-setoid.md"}], "id": "af_acbb47645f3e087bcd8c73fc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StronglyConnectedComponents.stronglyConnectedSetoid"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/nearest-plane-and-lll-potential/babai-nearest-plane-spec.md"}], "id": "af_5fd8accaabb5c39643d94a5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.NumericalLinearAlgebra.Babai.babaiNearestPlane_spec"}}]}

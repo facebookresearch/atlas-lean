@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/intrinsically-kinded-type-operators-for-pure-f/lift-sub.md"}], "id": "af_525c7e398de44e7cc1f4d648", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Ty.liftSub"}}]}

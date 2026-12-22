@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/divisor-totient-functions/divisor-counts-and-divisors-in-sets/parity-of-divisor-counts/card-divisors-two-mul-of-odd.md"}], "id": "af_3c37d9b9db529c4d33c390a8", "object": [{"location": {"declaration": "Nat.card_divisors_two_mul_of_odd"}}]}

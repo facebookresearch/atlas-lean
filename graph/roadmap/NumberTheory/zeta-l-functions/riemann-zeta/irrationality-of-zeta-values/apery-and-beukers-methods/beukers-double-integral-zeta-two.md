@@ -22,13 +22,15 @@ giving an elementary proof of the irrationality of $\zeta(2)$ via $\varphi^{-5} 
 
 ## Proof depends on
 
+- [Rodrigues’ formula without factorial denominators](../../../../../Algebra/orthogonal-polynomials/shifted-legendre-polynomials/integral-rodrigues-formula.md)
+- [Exact degree of a shifted Legendre polynomial over the integers](../../../../../Algebra/orthogonal-polynomials/shifted-legendre-polynomials/degree-over-the-integers.md)
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
 - [Shifted Legendre polynomials](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/shifted-legendre-polynomials.md)
 - [Apéry sequences for $\zeta(2)$](apery-zeta-two-sequences.md)
 - [Denominator lemma for Beukers's double integral](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/beukers-double-integral-denominator-lemma.md)
 - [Maximum of the two-dimensional Beukers kernel](beukers-two-dimensional-maximum.md)
 - [Prime-number-theorem asymptotic for $\operatorname{lcm}(1, \dots, n)$](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/log-lcm-upto-asymptotic.md)
-- [Irrational Of Int Linear Forms](../../../../not-yet-classified/irrational-of-tendsto-int-linear-forms.md)
+- [Irrational Of Int Linear Forms](../../../../diophantine-approximation/transcendence-irrationality/irrational-of-tendsto-int-linear-forms.md)
 
 ## Proof route
 

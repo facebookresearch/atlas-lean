@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/cokernel-is-colimit.md"}], "id": "af_afb9e7b482441d3063a20afc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FilteredPhiNModule.WeaklyAdmissibleCat.cokernelIsColimit"}}]}

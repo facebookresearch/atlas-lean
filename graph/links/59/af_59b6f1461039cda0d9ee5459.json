@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/fitting-the-pairwise-truncated-gaussian-bridge/is-nearest-correlation.md"}], "id": "af_59b6f1461039cda0d9ee5459", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.TruncatedGaussianCopula.IsNearestCorrelation"}}]}

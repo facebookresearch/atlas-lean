@@ -9,7 +9,7 @@ $$ \overline{\,\overline I\,}=\overline I. $$
 ## Depends on
 
 - [Integral dependence over an ideal](integral-over-an-ideal.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

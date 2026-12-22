@@ -10,14 +10,15 @@ the adjacent differences after padding $p$ with diploid loci on both sides. A **
 
 **Results.**
 
-- (Proposition 1) $\Delta$ is a bijection $\mathbb{Z}^n \to D_{n+1}$.
-- (Theorem 1) $p' = c_{s,t,b}(p)$ iff $\Delta(p') = \delta_{s,t,b}(\Delta(p))$; hence compositions of events correspond (Corollary 1) and events commute.
-- (Theorem 2, Corollary 2) For all $p, p' \in \mathbb{Z}^n$,
+- The map $\Delta$ is a bijection $\mathbb Z^n\to D_{n+1}$ (Proposition 1).
+- The equality $p'=c_{s,t,b}(p)$ holds exactly when $\Delta(p')=\delta_{s,t,b}(\Delta(p))$ (Theorem 1). The same correspondence holds for compositions in the same order (Corollary 1).
+- Zero-agnostic copy number events commute, and $d$ is a metric (Section 2.3.2, paragraph after Proposition 3).
+- For all $p,p'\in\mathbb Z^n$, the distance is (Theorem 2 for delta profiles, Corollary 2 for copy number profiles)
 
-$$d(p, p') = \tfrac12 \big\|\Delta(p) - \Delta(p')\big\|_1 ,$$
+    $$d(p,p')=\tfrac12\|\Delta(p)-\Delta(p')\|_1.$$
 
-so $d$ is a metric computable in $O(n)$ time.
-- (Corollary 3) For two profiles $p, p'$, $\min_{r \in \mathbb{Z}^n} \{d(r, p) + d(r, p')\} = d(p, p')$, attained at $r = p$ and $r = p'$.
+    Computing $d(p,p')$ from this formula, reading the entries of $p$ and $p'$ and the padding constant $2$ for free and charging one operation for each subtraction, absolute value and addition and one for the final halving, takes exactly $5(n+1)+1$ operations: five for each of the $n+1$ entries $\lvert\Delta(p)_i-\Delta(p')_i\rvert$ added to the sum (the two subtractions giving $\Delta(p)_i$ and $\Delta(p')_i$, their difference, its absolute value and the addition), and one for the halving. So it takes linear time.
+- For two profiles $p,p'$, the minimum of $d(r,p)+d(r,p')$ over $r\in\mathbb Z^n$ is $d(p,p')$, attained at $r=p$ and $r=p'$ (Corollary 3). The sentence introducing Corollary 3 gives the linear running time for this median value.
 
 ## Expansion
 
@@ -25,4 +26,4 @@ A segmental gain or loss on $[s, t]$ changes only the jumps at its two ends, so 
 
 ## Sources
 
-- H. Schmidt, P. Sashittal, B. J. Raphael, "A zero-agnostic model for copy number evolution in cancer", PLoS Computational Biology 19 (2023) e1011590, Definitions 3–6, Proposition 1, Theorems 1–2, Corollaries 1–3, <https://doi.org/10.1371/journal.pcbi.1011590> (PMC10662746).
+- H. Schmidt, P. Sashittal, B. J. Raphael, "A zero-agnostic model for copy number evolution in cancer", PLoS Computational Biology 19 (2023) e1011590, Definitions 3–6, Proposition 1, Theorems 1–2, Corollaries 1–3, and in Section 2.3.2 the paragraph after Proposition 3 and the sentence before Corollary 3, <https://doi.org/10.1371/journal.pcbi.1011590> (PMC10662746).

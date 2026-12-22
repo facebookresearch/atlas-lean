@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/edge-colorings/edge-coloring/grunbaum-conjecture.md"}], "id": "af_03902c42ada08bbe21524ea6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.GrunbaumTriangulationDualColoringOpenGardenProblem177Wanted.grunbaumConjecture"}}]}
