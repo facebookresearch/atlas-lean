@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/sweeps-in-structured-populations/infection-update.md"}], "id": "af_13c7f1bd0c5a356366489922", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.StructuredSweep.infectionUpdate"}}]}

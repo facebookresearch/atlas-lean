@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/weighted-closed-form-spaces/weight-projection.md"}], "id": "af_21eb3185779a1c3868f5c861", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.WeightedClosedFormSpaces.weightProjection"}}]}

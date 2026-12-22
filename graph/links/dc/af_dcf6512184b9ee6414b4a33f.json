@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/graph-limits/partition-average.md"}], "id": "af_dcf6512184b9ee6414b4a33f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.GraphLimits.partitionAverage"}}]}

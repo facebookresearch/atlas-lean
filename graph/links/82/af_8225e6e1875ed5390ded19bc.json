@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/analytical-calibration-and-inverse-prediction/inverse-prediction-mul.md"}], "id": "af_8225e6e1875ed5390ded19bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Calibration.inversePrediction_mul"}}]}

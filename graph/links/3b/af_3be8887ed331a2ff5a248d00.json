@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/models-alignment-and-identifiability/taxon-rich-pairwise-alignment-under-tkf91/holding-rate.md"}], "id": "af_3be8887ed331a2ff5a248d00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TKF91TreeWanted.holdingRate"}}]}

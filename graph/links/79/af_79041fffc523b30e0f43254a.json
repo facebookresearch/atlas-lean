@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/databases-and-concurrency/side-effect-free-deletion-propagation/view.md"}], "id": "af_79041fffc523b30e0f43254a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.SideEffectFreeDeletionPropagation.view"}}]}

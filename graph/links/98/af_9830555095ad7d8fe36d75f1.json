@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/matching-pursuit/eq-sum-add-residue.md"}], "id": "af_9830555095ad7d8fe36d75f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.MatchingPursuit.eq_sum_add_residue"}}]}

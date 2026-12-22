@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/breadth-first-search/distance-eq-some-iff-shortest.md"}], "id": "af_0fcab0b1216f21297a2a0a7e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BreadthFirstSearch.distance_eq_some_iff_shortest"}}]}

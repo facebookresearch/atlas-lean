@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/sufficient-statistics-and-the-factorization-theo/bernoulli-family.md"}], "id": "af_465d65eeea9f78d16728baa6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Sufficiency.bernoulliFamily"}}]}

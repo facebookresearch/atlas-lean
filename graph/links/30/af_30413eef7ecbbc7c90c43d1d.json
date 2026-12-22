@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/stereographic-snapping-to-rational-points-of-s-1/pole-index.md"}], "id": "af_30413eef7ecbbc7c90c43d1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Quantum.RationalSnapping.poleIndex"}}]}

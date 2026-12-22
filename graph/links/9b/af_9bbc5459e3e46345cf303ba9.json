@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/conormal-modules-and-cotangent-complexes/framed-square-zero-extensions-and-baer-addition/inv.md"}], "id": "af_9bbc5459e3e46345cf303ba9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.FramedSquareZeroExtension.Hom.inv"}}]}

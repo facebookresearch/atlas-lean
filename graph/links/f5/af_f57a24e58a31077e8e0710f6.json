@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/iterated-log/iterated-log-one-right.md"}], "id": "af_f57a24e58a31077e8e0710f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.iteratedLog_one_right"}}]}

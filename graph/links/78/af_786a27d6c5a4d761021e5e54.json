@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/streaming-sketching-and-sublinear-complexity/exists-one-way-optimal.md"}], "id": "af_786a27d6c5a4d761021e5e54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.OneWayCommunicationComplexityWanted.exists_oneWay_optimal"}}]}

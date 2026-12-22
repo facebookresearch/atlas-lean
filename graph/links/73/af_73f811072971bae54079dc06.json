@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/hidden-markov-and-kalman-laws/word-tagging-under-subword-tokenization/word-alignment-of-subtokens.md"}], "id": "af_73f811072971bae54079dc06", "object": [{"location": {"declaration": "Cslib.MachineLearning.Tokenization.wordAlignment"}}]}

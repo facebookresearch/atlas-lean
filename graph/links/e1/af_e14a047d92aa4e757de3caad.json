@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/word-order-eq-one-iff.md"}], "id": "af_e14a047d92aa4e757de3caad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.GroupOrderProblem.wordOrder_eq_one_iff"}}]}

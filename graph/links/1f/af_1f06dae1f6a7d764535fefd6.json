@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/represented-five-lemma/exact-transfer.md"}], "id": "af_1f06dae1f6a7d764535fefd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.NullExactSequenceTransfer.exact_transfer"}}]}

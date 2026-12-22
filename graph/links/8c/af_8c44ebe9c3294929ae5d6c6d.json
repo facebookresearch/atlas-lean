@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/deterministic-context-free-languages/end-marker-dfa.md"}], "id": "af_8c44ebe9c3294929ae5d6c6d", "object": [{"location": {"declaration": "Cslib.Language.endMarkerDFA"}}]}

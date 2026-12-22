@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/sweep-line-segment-intersection-detection/any-segments-intersect-time-le.md"}], "id": "af_d1ea91caefec676d57361afc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.anySegmentsIntersect_time_le"}}]}

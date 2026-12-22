@@ -21,10 +21,19 @@ Start with the hom and core constructions. The minimal Γ-operations and actual 
 - [Relative lifting of full-dualizability witnesses](relative-witness-lifting.md)
 - [Fully dualizable Kan cores and structured preservation](fully-dualizable-core.md)
 
+## Symmetric monoidal structures and functors
+
+- [All-arity operations of a special Γ diagram](gamma-operation-spans.md)
+- [Completion preserves special Γ diagrams](gamma-completion.md)
+- [Truncation and extension of symmetric monoidal Segal spaces](gamma-truncation-extension.md)
+- [The image of an adjunction under a pseudofunctor](pseudofunctor-adjunctions.md)
+- [Strong symmetric monoidal functors of complete Segal models](gamma-strong-functors.md)
+- [Symmetric monoidal targets for strong, lax and oplax transformations](gamma-transformation-targets.md)
+- [Higher symmetric monoidal transformations with fixed boundaries](gamma-higher-transformations.md)
+
 ## Recognition and structured comparisons
 
 - [Dwyer–Kan recognition for higher Segal models](higher-dwyer-kan-recognition.md)
-- [All-arity symmetric monoidal higher functor semantics](symmetric-monoidal-semantics.md)
 - [Coherent nerves and semantic comparisons](enriched-nerve-semantic-bridges.md)
 - [Model comparisons preserving higher categorical semantics](semantic-presentation-comparisons.md)
 

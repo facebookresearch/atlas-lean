@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/parity-norm/norm-parity-row-compress-linear.md"}], "id": "af_1a5fdd627a0761a6ed14f888", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.norm_parityRowCompressLinear"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/family-based-and-pedigree-methods/relationship-inference-from-ibd-sharing/haplotype-length.md"}], "id": "af_11af08ea84cba8e40ee3bbcc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.IBDHaplotypeScoreWanted.haplotypeLength"}}]}

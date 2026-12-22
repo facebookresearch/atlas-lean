@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/symmetric-functions-q-analogues/standard-young-tableaux-and-the-hook-length-form/straight-shape.md"}], "id": "af_3fde0ddb14f84932413cfb5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.YoungTableaux.HookLength.straightShape"}}]}
