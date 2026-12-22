@@ -12,7 +12,7 @@ Deciding whether a CTL* state formula is true in a given state of a finite Kripk
 ## Proof depends on
 
 - [Model checking CTL* by reduction to LTL](model-checking-ctl-by-reduction-to-ltl.md)
-- [Satisfiability, validity and model checking of LTL are PSPACE-complete](../../../../TheoryOfComputation/completeness-other-classes/satisfiability-and-model-checking-for-linear-tem/ltl-pspace-complete.md)
+- [Satisfiability, validity and model checking of LTL are PSPACE-complete](../../../../TheoryOfComputation/computational-complexity/reductions-and-completeness/completeness-other-classes/satisfiability-and-model-checking-for-linear-tem/ltl-pspace-complete.md)
 
 ## Sources
 

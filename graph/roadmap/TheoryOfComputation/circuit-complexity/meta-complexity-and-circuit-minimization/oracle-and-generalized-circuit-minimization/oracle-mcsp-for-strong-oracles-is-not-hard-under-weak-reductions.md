@@ -24,7 +24,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 ## Depends on
 
 - [Oracle circuit minimization MCSP^A and MKTP^A](oracle-circuit-minimization-mcsp-a.md)
-- [TQBF is PSPACE-complete](../../../completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
+- [TQBF is PSPACE-complete](../../../computational-complexity/reductions-and-completeness/completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
 - [Log-space reductions](../../../complexity-classes/time-and-space-complexity-classes/log-space-red.md)
 - [The polynomial hierarchy](../../../complexity-classes/time-and-space-complexity-classes/ph.md)
 - [The complexity class NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md)
@@ -37,8 +37,8 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 - [Space hierarchy theorem for space-constructible bounds](../../../computational-complexity/hierarchy-theorems-and-barriers/space-hierarchy-theorem/space-hierarchy-theorem-for-space-constructible.md)
 - [Depth-d circuit size of parity](../../lower-bounds-for-restricted-circuits/lower-bounds-for-ac0-circuits/depth-d-circuit-size-of-parity.md)
-- [Succinct 3SAT is NEXP-complete](../../../completeness-other-classes/succinct-3sat/succinct-three-sat-nexp-complete.md)
-- [Succinct Circuit Value is EXP-complete](../../../completeness-other-classes/succinct-circuit-value-problem/succinct-circuit-value-exp-complete.md)
+- [Succinct 3SAT is NEXP-complete](../../../computational-complexity/reductions-and-completeness/completeness-other-classes/succinct-3sat/succinct-three-sat-nexp-complete.md)
+- [Succinct Circuit Value is EXP-complete](../../../computational-complexity/reductions-and-completeness/completeness-other-classes/succinct-circuit-value-problem/succinct-circuit-value-exp-complete.md)
 - [Randomized reduction from the polynomial hierarchy to parity satisfiability](../../../counting-complexity/randomized-reduction-from-ph-to-parity-sat.md)
 
 ## Sources

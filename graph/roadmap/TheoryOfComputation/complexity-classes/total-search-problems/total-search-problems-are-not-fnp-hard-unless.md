@@ -10,7 +10,7 @@ If some search problem $R' \in \mathsf{TFNP}$ is $\mathsf{FNP}$-hard under reduc
 
 ## Proof depends on
 
-- [UNSAT is coNP-complete](../../completeness-other-classes/unsatisfiability/unsat-conp-complete.md)
+- [UNSAT is coNP-complete](../../computational-complexity/reductions-and-completeness/completeness-other-classes/unsatisfiability/unsat-conp-complete.md)
 - [Cook–Levin theorem: SAT is NP-complete](../../np-completeness/cook-levin/cook-levin-sat-np-complete.md)
 
 ## Sources

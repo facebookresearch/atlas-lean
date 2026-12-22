@@ -22,7 +22,7 @@ inequalities, and links it under `## Proof depends on`; the truth of $\forall \b
 
 ## Proof depends on
 
-- [$\mathrm{QSAT}_k$ is $\Sigma_k^p$-complete, uniformly in $k$](../../../../TheoryOfComputation/completeness-other-classes/quantified-boolean-formulas-with-bounded-alterna/qsat-k-sigma-k-complete.md)
+- [$\mathrm{QSAT}_k$ is $\Sigma_k^p$-complete, uniformly in $k$](../../../../TheoryOfComputation/computational-complexity/reductions-and-completeness/completeness-other-classes/quantified-boolean-formulas-with-bounded-alterna/qsat-k-sigma-k-complete.md)
 
 ## Sources
 

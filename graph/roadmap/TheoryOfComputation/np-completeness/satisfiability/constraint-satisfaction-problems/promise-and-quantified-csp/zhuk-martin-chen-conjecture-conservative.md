@@ -15,7 +15,7 @@ For conservative algebras EGP manifests on a two-element subset $\{a,b\}$ on whi
 ## Proof depends on
 
 - [Zhuk: every finite algebra has either polynomially or exponentially generated powers](zhuk-pgp-egp-dichotomy.md)
-- [TQBF is PSPACE-complete](../../../../completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
+- [TQBF is PSPACE-complete](../../../../computational-complexity/reductions-and-completeness/completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
 - [Bulatov and Zhuk: the CSP dichotomy theorem for finite templates](../finite-domain-csp-dichotomy/bulatov-zhuk-csp-dichotomy-theorem.md)
 
 ## Sources

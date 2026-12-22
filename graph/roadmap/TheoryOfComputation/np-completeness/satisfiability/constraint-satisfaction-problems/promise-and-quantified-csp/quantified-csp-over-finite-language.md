@@ -12,7 +12,7 @@ and the question is whether it is true in $(D;\Gamma)$. $\mathrm{QCSP}(\Gamma)\i
 
 - [Finite relational templates and the homomorphism problem CSP(A)](../finite-domain-csp-dichotomy/finite-templates-and-csp-of-a.md)
 - [Polynomial space on multi-tape machines](../../../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/pspace.md)
-- [TQBF is PSPACE-complete](../../../../completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
+- [TQBF is PSPACE-complete](../../../../computational-complexity/reductions-and-completeness/completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
 
 ## Sources
 

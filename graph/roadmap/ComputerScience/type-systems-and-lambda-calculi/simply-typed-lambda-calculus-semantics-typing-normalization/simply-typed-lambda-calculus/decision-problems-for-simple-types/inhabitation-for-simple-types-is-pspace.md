@@ -17,7 +17,7 @@ quantified Boolean formulas.
 
 ## Proof depends on
 
-- [TQBF is PSPACE-complete](../../../../../TheoryOfComputation/completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
+- [TQBF is PSPACE-complete](../../../../../TheoryOfComputation/computational-complexity/reductions-and-completeness/completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
 
 ## Sources
 

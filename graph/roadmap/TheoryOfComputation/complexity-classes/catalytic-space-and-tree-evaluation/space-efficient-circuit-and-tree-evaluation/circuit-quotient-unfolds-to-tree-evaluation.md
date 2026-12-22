@@ -8,7 +8,7 @@ Each block's gate values are determined by the values of its predecessor blocks 
 
 ## Depends on
 
-- [The Circuit Value Problem](../../../completeness-other-classes/circuit-value-problem/cvp-dec.md)
+- [The Circuit Value Problem](../../../computational-complexity/reductions-and-completeness/completeness-other-classes/circuit-value-problem/cvp-dec.md)
 
 ## Proof depends on
 

@@ -41,7 +41,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 ## Proof depends on
 
 - [Distinguishers for the Nisan–Wigderson generator give short time-bounded descriptions](../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/nisan-wigderson-reconstruction-gives-short-descriptions.md)
-- [TQBF is PSPACE-complete](../../../completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
+- [TQBF is PSPACE-complete](../../../computational-complexity/reductions-and-completeness/completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
 
 ## Sources
 
