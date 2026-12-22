@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/wildcard/match-pattern.md"}], "id": "af_5ad6ddadd5a3338da0cb893c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.Wildcard.matchPattern"}}]}

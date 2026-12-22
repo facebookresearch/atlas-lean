@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/foldable-codes-and-binary-tower-commitments/half-index.md"}], "id": "af_86cbdfcf6b8156235a9f14e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.BaseFold.halfIndex"}}]}

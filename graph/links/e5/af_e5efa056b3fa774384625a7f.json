@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/equations-of-state-of-gases/vd-w-virial-expansion.md"}], "id": "af_e5efa056b3fa774384625a7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.GasEquations.vdW_virial_expansion"}}]}

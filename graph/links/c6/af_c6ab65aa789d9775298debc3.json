@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/follow-the-leader-and-fictitious-play/is-col-lookahead-step.md"}], "id": "af_c6ab65aa789d9775298debc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.FollowTheLeader.IsColLookaheadStep"}}]}

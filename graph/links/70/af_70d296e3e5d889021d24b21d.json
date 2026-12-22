@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/quiver-paths-and-coverings/rose-completion/unique-signed.md"}], "id": "af_70d296e3e5d889021d24b21d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Quiver.RoseCompletion.unique_signed"}}]}

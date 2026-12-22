@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-prefix-sums/work-le.md"}], "id": "af_36bc348524182d76462f4fd6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.PrefixSum.work_le"}}]}

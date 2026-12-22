@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/kaplan-meier-estimator/km-measure-real-apply.md"}], "id": "af_872c3fcadc11913f7b5585ec", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.KaplanMeier.CensoredData.kmMeasure_real_apply"}}]}

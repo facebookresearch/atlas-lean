@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lebesgue-measure/open-cube-cover-count/tendsto-optimal-volume.md"}], "id": "af_7f6623c6af3642556cab0165", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "OpenCubeCoverCount.tendsto_optimal_volume"}}]}

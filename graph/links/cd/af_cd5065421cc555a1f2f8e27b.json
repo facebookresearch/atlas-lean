@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/additive-number-theory/erd-s-minimum-overlap-problem/weight.md"}], "id": "af_cd5065421cc555a1f2f8e27b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosMinimumOverlapConstantWanted.HauglandFifteenStep.weight"}}]}

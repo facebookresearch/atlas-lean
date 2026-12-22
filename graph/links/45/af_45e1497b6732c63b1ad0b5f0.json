@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-power-site/product-diagram-equiv.md"}], "id": "af_45e1497b6732c63b1ad0b5f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FinitePowerSite.productDiagramEquiv"}}]}

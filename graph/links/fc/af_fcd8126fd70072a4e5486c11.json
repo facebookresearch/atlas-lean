@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation-axis-angle/axis-angle.md"}], "id": "af_fcd8126fd70072a4e5486c11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionRotation.axisAngle"}}]}

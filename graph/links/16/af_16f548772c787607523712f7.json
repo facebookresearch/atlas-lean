@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/sublinear-expectations-and-model-uncertainty/sublinear-expectation-spaces/is-loc-lip.md"}], "id": "af_16f548772c787607523712f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SublinearExpectation.IsLocLip"}}]}

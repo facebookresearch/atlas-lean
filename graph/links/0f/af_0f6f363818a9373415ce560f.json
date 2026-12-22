@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/multi-tape-turing-machines/relabel-action.md"}], "id": "af_0f6f363818a9373415ce560f", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.relabelAction"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/matrix-spaces-wong-sequences-and-blow-ups/kronecker-blow-ups-and-amplification-of-subspace/kronecker-blowup-eq-i-sup.md"}], "id": "af_cad274745e4a2ed78125fac0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.kroneckerBlowup_eq_iSup"}}]}

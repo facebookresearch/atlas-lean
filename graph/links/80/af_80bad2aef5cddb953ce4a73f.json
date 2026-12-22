@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/context-sensitive-grammars/derives-balanced.md"}], "id": "af_80bad2aef5cddb953ce4a73f", "object": [{"location": {"declaration": "Cslib.Language.derives_balanced"}}]}

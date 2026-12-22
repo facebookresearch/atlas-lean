@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/expansions-of-presburger-arithmetic/real-relation.md"}], "id": "af_c51ee45264d1403721d10f58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.ScalarPresburgerArithmeticWanted.RealRelation"}}]}

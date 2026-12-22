@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-data-and-inversion/spatial-predictor/predictor-unbiased-and-error-variance.md"}], "id": "af_8160a1bf4bc4d16f2c155a13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SpatialPredictor.predictor_unbiased_and_error_variance"}}]}

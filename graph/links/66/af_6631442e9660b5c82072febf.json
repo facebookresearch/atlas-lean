@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-product-maps/r-tensor-hom-to-hom-rtensor-injective.md"}], "id": "af_6631442e9660b5c82072febf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.rTensorHomToHomRTensor_injective"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/resolution-size-and-width/resolution-proof-size-and-width/ex-tree-derivation.md"}], "id": "af_99e967d294b0b3ba947754ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.exTreeDerivation"}}]}

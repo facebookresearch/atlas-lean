@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bessel-kernel/has-deriv-at-bessel-kernel-and-has-deriv.md"}], "id": "af_7577a844f0dc3f66549e44e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ArchBessel.hasDerivAt_besselKernel_and_hasDerivAt_deriv_besselKernel"}}]}

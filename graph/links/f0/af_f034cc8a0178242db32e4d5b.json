@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/products-coproducts-and-cofans/iterated-products/pi-pi-iso-inv-naturality.md"}], "id": "af_f034cc8a0178242db32e4d5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.piPiIso_inv_naturality"}}]}

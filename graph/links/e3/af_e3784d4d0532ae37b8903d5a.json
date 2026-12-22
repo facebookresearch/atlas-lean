@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/pcp-characterization-of-a-string-constraint-fami/domino-letter.md"}], "id": "af_e3784d4d0532ae37b8903d5a", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.dominoLetter"}}]}

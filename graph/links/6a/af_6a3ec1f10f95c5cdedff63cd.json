@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/allelic-diversity-and-sampling-formulas/founder-sampling-and-allelic-richness/ibd-score.md"}], "id": "af_6a3ec1f10f95c5cdedff63cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.IBDScore.ibdScore"}}]}

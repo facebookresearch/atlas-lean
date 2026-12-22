@@ -20,21 +20,13 @@ The page assumes the indicator-weighted form of equation (4). The source prints 
 
 **The source's version.**
 
-> We use the expectation maximization (EM) algorithm to find a *maximum a posteriori* (MAP) estimate of the parameters given some training data
+R. Goya et al. (2010), Section 1.3: the parameters are estimated by *maximum a posteriori* (MAP) from training data, with the expectation maximization (EM) algorithm.
 
-— R. Goya et al. (2010), Section 1.3.
+R. Goya et al. (2010), Section 2.1: inference estimates the parameters θ with MAP EM, fitting the model on training data.
 
-> Our approach to inference involves learning the parameters θ by fitting the model to training data using MAP EM
+R. Goya et al. (2010), Section 1.3: Figure 2 shows that, as depth grows, so does each of the three states' posterior probability, which illustrates the approach's theoretical properties.
 
-— R. Goya et al. (2010), Section 2.1.
-
-> In Figure 2, we show how the posterior probability of each of these three states increases with more depth, which demonstrates the theoretical qualities of our approach.
-
-— R. Goya et al. (2010), Section 1.3.
-
-> Theoretical behavior of SNVmix at depths of 2, 3, 5, 10, 15, 20, 35, 50 and 100. The plots show how the distribution of marginal probabilities changes with the number of reference alleles given the model parameters fit to a 10× breast cancer genome dataset.
-
-— R. Goya et al. (2010), legend of Fig. 2, panel (A).
+R. Goya et al. (2010), legend of Fig. 2, panel (A): SNVmix's theoretical behaviour at depths 2, 3, 5, 10, 15, 20, 35, 50 and 100; the plots display how the marginal probabilities are distributed as the count of reference alleles changes, with the parameters fitted to a 10× dataset from a breast cancer genome.
 
 ## Related topics
 

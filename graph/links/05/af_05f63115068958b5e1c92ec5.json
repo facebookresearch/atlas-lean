@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/the-closed-straight-line-fragment-is-decidable/decidable-exists-sat-of-acyclic.md"}], "id": "af_05f63115068958b5e1c92ec5", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.decidableExistsSatOfAcyclic"}}]}

@@ -17,7 +17,7 @@ None: this page is a definition and states no result to prove.
 
 ## Remarks
 
-The source's claims beyond the statement above. Brügemann, Gautier and Menzio (§2.1, p. 568) assume that $F(j)$ is “strictly positive, strictly increasing, and strictly concave in $j$” and give the inequalities “for $j=0,1,2\ldots$”.
+The source's claims beyond the statement above. Brügemann, Gautier and Menzio (§2.1, p. 568) assume that $F(j) > 0$ and that $F$ increases strictly and is strictly concave in $j$, and give the inequalities for $j=0,1,2\ldots$.
 
 ## Sources
 - B. Brügemann, P. Gautier and G. Menzio, "Intra firm bargaining and Shapley values", *Review of Economic Studies* 86(2):564–592, 2019, <https://doi.org/10.1093/restud/rdy015> (version read: the published article in the VU Research Portal, <https://research.vu.nl/ws/files/104850265/Intra_Firm_Bargaining_and_Shapley_Values.pdf>): Section 2.1 (production and workers’ outside payoffs, p. 568).

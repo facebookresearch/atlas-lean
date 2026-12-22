@@ -14,7 +14,7 @@ A local ruling is a family of straight segments, not necessarily complete lines.
 ## Depends on
 
 - [Euclidean three-space and its inner product](../../plane-and-space-curves/f-ry-milnor-theorem/space.md)
-- [Second fundamental form on a regular level](../curvature-of-hypersurfaces/level-set-second-fundamental-form.md) (on tangent vectors its gradient-normal convention represents $+dN$; the sign reversal does not change a two-dimensional determinant)
+- [Second fundamental form on a regular level](../curvature-of-hypersurfaces/curvature-of-regular-level-sets/level-set-second-fundamental-form.md) (on tangent vectors its gradient-normal convention represents $+dN$; the sign reversal does not change a two-dimensional determinant)
 - [Metric in local coordinates](../../../differentiable-manifolds/riemannian-geometry/spaces-of-riemannian-metrics/metric-in-coordinates-apply.md)
 - [Sectional curvature](../../../differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/sectional-curvature.md)
 
