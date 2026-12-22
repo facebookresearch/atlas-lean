@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/shapley-shubik-voting-power/remove-at-bin-time-le.md"}], "id": "af_cf83612bd2020ae8f67e1bfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CoalitionalGames.removeAtBin_time_le"}}]}

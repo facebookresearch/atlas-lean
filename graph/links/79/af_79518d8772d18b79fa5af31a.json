@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-function-constructions/weak-pseudorandom-functions/weak-pseudorandom-function.md"}], "id": "af_79518d8772d18b79fa5af31a", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.WeakPRFSecure"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/linear-ode-asymptotic-stability.md"}], "id": "af_5a1e9750b2bc9a69170dd6d4", "object": [{"location": {"declaration": "MathlibExt.Analysis.LinearStabilityWanted.Analysis.ODE.linear_ode_asymptotic_stability"}}]}

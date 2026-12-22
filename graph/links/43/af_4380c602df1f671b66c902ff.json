@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/fisher-s-decomposition-of-genetic-variance/multi-gen-var-eq-sum.md"}], "id": "af_4380c602df1f671b66c902ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.FisherMultilocus.multiGenVar_eq_sum"}}]}

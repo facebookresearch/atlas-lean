@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/random-segregation-of-extrachromosomal-dna/segregation-prob-symm.md"}], "id": "af_bc40cded3846db40eb302f73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.EcDNASegregation.segregationProb_symm"}}]}

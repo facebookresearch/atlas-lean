@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/log-sum-exp-softmax-and-softplus/entropy-regularized-cost-sub-softmax.md"}], "id": "af_bc409c20cc9e6854106e2c5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.entropyRegularizedCost_sub_softmax"}}]}

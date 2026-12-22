@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/rocket-and-electric-propulsion/separate-flow-thrust-rocket.md"}], "id": "af_ed4d1f9c3a682a2bfc66994e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.PropulsionPorts.separateFlowThrust_rocket"}}]}

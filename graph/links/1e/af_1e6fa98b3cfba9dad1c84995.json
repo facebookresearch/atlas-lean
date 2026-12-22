@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-automata/to-parity.md"}], "id": "af_1e6fa98b3cfba9dad1c84995", "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.toParity"}}]}

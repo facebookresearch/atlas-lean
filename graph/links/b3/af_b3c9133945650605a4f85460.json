@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/step-eq-add-residual.md"}], "id": "af_b3c9133945650605a4f85460", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.Splitting.step_eq_add_residual"}}]}

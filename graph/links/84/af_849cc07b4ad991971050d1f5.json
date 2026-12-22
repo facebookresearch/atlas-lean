@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/chosen-ciphertext-security/pk-decrypt-adversary.md"}], "id": "af_849cc07b4ad991971050d1f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.KEM.pkDecryptAdversary"}}]}

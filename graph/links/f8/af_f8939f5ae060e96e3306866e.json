@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/random-coverings-of-the-circle/gap-count-eq-zero-iff.md"}], "id": "af_f8939f5ae060e96e3306866e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RandomCircleArcs.gapCount_eq_zero_iff"}}]}

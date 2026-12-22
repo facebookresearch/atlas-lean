@@ -20,7 +20,7 @@ Graduate/research. This governs the measurement cost of variational quantum eige
 
 ## Proof depends on
 
-- [Variance of a finite sum](../../../Probability/moments/variance-of-a-finite-sum/variance-sum.md)
+- [Variance of a finite sum](../../../Probability/moments/variances-and-covariances/variance-of-a-finite-sum/variance-sum.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 ## Expansion

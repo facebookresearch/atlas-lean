@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generalization-bounds-and-concentration/rademacher-complexity/dudley-discrete.md"}], "id": "af_c7b7dd95f8a75f7045873d5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Rademacher.dudley_discrete"}}]}

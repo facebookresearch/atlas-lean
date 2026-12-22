@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/basic/part-01/read-bytes-be-to-bytes-be-append.md"}], "id": "af_b8f4f63a053cf50bd093b793", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.readBytesBE_toBytesBE_append"}}]}

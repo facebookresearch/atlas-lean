@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-sigma-protocols/sigma-protocol-language-reductions/efficient-transfer-along-language-reductions.md"}], "id": "af_016529d6ca95061f93590342", "object": [{"location": {"declaration": "Cslib.Crypto.Identification.SigmaProtocol.derive_efficient"}}]}

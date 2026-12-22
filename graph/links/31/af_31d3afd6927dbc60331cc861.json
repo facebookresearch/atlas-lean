@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/pcf-and-computational-adequacy/effectful-extensions-of-boolean-pcf/boolean-pcf-and-its-reachability-problem.md"}], "id": "af_31d3afd6927dbc60331cc861", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.BooleanPCF.reachabilityProblem"}}]}

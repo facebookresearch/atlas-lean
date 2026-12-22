@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-currents-and-sharpness/random-currents-and-the-switching-lemma/ghost-edges.md"}], "id": "af_b674c4815e5b6f839e2f9c91", "object": [{"location": {"declaration": "StatMech.Sharpness.FieldGhostDict.ghostEdges"}}]}

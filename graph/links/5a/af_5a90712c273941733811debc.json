@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/sprague-grundy-theorem/mem-game-sum-moves-iff.md"}], "id": "af_5a90712c273941733811debc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SpragueGrundy.mem_gameSum_moves_iff"}}]}

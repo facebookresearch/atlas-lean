@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/k-supplier/k-supplier-mem-np.md"}], "id": "af_e295e6492873f8c264935378", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KSupplier.kSupplier_mem_NP"}}]}

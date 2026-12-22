@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/poisson-laws-and-binomial-thinning/lintegral-nat-cast-binomial.md"}], "id": "af_e97a4c21b7f43516d1f897a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.lintegral_natCast_binomial"}}]}

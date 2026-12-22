@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/exists-satisfies-comp-label-iff.md"}], "id": "af_b6c5ddfab4a11cf7ce10c17b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.exists_satisfies_comp_label_iff"}}]}
