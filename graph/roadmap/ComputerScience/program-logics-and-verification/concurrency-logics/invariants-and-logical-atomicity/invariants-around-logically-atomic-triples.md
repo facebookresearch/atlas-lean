@@ -12,16 +12,17 @@ where $\boxed{R}^{\iota}$ is the Iris 1.0 invariant assertion and $\uplus$ requi
 
 ## Depends on
 
-- [Logically atomic triples](logically-atomic-triples.md)
+- [Invariants and masks in Iris 1.0](iris-1-invariants-and-masks.md)
+- [Logically atomic triples in Iris 1.0](iris-1-logically-atomic-triples.md)
 
 ## Proof depends on
 
-- [Logically atomic triples](logically-atomic-triples.md)
+- [Logically atomic triples in Iris 1.0](iris-1-logically-atomic-triples.md)
 
 ## Expansion
 
-The source presents this rule among the derived rules of logically atomic triples and does not print its derivation, which is not reproduced here. Missing prerequisites, as for the definition: Iris 1.0 invariants, view shifts and Hoare triples. The rule is the logically atomic counterpart of opening an invariant around a physically atomic expression.
+The POPL paper presents this rule among the derived rules of logically atomic triples without printing its derivation. An expansion should give the derivation in Iris 1.0, tracking the mask changes when the invariant is opened and closed.
 
 ## Sources
 
-- R. Jung, D. Swasey, F. Sieczkowski, K. Svendsen, A. Turon, L. Birkedal and D. Dreyer, "Iris: Monoids and invariants as an orthogonal basis for concurrent reasoning", *Proceedings of the 42nd ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages (POPL 2015)*, pp. 637-650, 2015, <https://doi.org/10.1145/2676726.2676980>; author copy of the published version <https://iris-project.org/pdfs/2015-popl-iris1-final.pdf>, Section 7.1 and Figure 14 (rule LAINV).
+- R. Jung, D. Swasey, F. Sieczkowski, K. Svendsen, A. Turon, L. Birkedal and D. Dreyer, [*Iris: Monoids and Invariants as an Orthogonal Basis for Concurrent Reasoning*](https://iris-project.org/pdfs/2015-popl-iris1-final.pdf), POPL 2015, authors’ copy, §7.1, p. 11, Figure 14 (rule LAINV).
