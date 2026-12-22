@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/finite-probability-moments-least-squares-and-mod/sum-inv-card-eq-one.md"}], "id": "af_1a131afc42967dd77d2bd8ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProbability.sum_inv_card_eq_one"}}]}

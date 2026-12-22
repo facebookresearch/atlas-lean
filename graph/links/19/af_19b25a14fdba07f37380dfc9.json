@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/endemic-stability.md"}], "id": "af_19b25a14fdba07f37380dfc9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.IncidenceDrivenVaccinationGame.endemic_stability"}}]}

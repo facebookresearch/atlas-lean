@@ -513,11 +513,10 @@ private def c11BaseTuple : PortTuple (@Confusable 11 3) where
     · exact hp.2 h
   ports_sep := by
     intro p q b c h
-    rcases lt_trichotomy p q with hpq | hpq | hqp
-    · exact False.elim (List.pairwise_iff_getElem.mp portsSepCheck p q p.isLt q.isLt hpq b c h)
-    · exact hpq
-    · exact False.elim (List.pairwise_iff_getElem.mp portsSepCheck q p q.isLt p.isLt hqp c b
-        (rawConf_symm.symm _ _ h))
+    exact eq_index_of_confusable
+      (r := fun x y => ∃ b c : Bool, rawConf (rawEnd b x) (rawEnd c y))
+      ⟨fun _ _ ⟨b, c, hbc⟩ => ⟨c, b, rawConf_symm.symm _ _ hbc⟩⟩
+      (portsSepCheck.imp fun hxy ⟨b, c, hbc⟩ => hxy b c hbc) ⟨b, c, h⟩
   ends_ne p := (of_decide_eq_true (List.all_eq_true.mp endsCheck _ (List.get_mem bpzC11Ports p))).1
   ends_rel p := (of_decide_eq_true (List.all_eq_true.mp endsCheck _ (List.get_mem bpzC11Ports p))).2
   aux_sep h := auxSource_sep h

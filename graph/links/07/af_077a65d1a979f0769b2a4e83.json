@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/etale-cohomology/small-etale-geometric-trace/coefficient-trace.md"}], "id": "af_077a65d1a979f0769b2a4e83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SmallEtaleGeometricTrace.CoefficientTrace"}}]}

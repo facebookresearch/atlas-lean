@@ -124,7 +124,8 @@ section Labeling
 variable {V τ : Finset (List Bool)}
 
 open Classical in
-private noncomputable def tipOf (P : Finpartition V) (τ : Finset (List Bool)) (v : List Bool) :
+/-- The tip in the part containing `v`, or `v` if that part has no unique tip. -/
+noncomputable def tipOf (P : Finpartition V) (τ : Finset (List Bool)) (v : List Bool) :
     List Bool :=
   if h : ∃ a, P.part v ∩ τ = {a} then h.choose else v
 
@@ -166,7 +167,9 @@ private theorem tipOf_tip {P : Finpartition V} (hP : P ∈ admissiblePartitions 
   exact (Finset.mem_singleton.1 h).symm
 
 open Classical in
-private noncomputable def labelOf (P : Finpartition V) (τ : Finset (List Bool)) :
+/-- Label each node of an admissible partition by the unique tip of its part. Addresses
+outside the node set are fixed. -/
+noncomputable def labelOf (P : Finpartition V) (τ : Finset (List Bool)) :
     List Bool → List Bool :=
   fun v => if v ∈ V then tipOf P τ v else v
 
@@ -206,7 +209,8 @@ private theorem isLabeling_labelOf (hτ : τ ⊆ V) {P : Finpartition V}
   out v hv := by simp [labelOf, hv]
 
 open Classical in
-private noncomputable def ofLabeling (V : Finset (List Bool)) (f : List Bool → List Bool) :
+/-- Partition `V` by equality of labels. -/
+noncomputable def ofLabeling (V : Finset (List Bool)) (f : List Bool → List Bool) :
     Finpartition V :=
   Finpartition.ofSetSetoid (Setoid.ker f) V
 
@@ -320,8 +324,10 @@ private theorem mem_of_mem_support {F : Set (List Bool)} {x y : F}
 -- the empty address.
 private def PrefixClosed (V : Finset (List Bool)) : Prop := ∀ v ∈ V, ∀ u, u <+: v → u ∈ V
 
--- The local form of a tip labeling on a tree rooted at `ρ`.
-private structure IsLocalLabeling (ρ : List Bool) (V τ : Finset (List Bool))
+/-- Local constraints on a labeling by tips. Each label is below the node or inherited
+from its parent, and a child on the path to the parent's tip must inherit its label. Tips
+and addresses outside `V` are fixed. -/
+structure IsLocalLabeling (ρ : List Bool) (V τ : Finset (List Bool))
     (f : List Bool → List Bool) : Prop where
   mem : ∀ v ∈ V, f v ∈ τ
   tip : ∀ t ∈ τ, f t = t
@@ -1278,6 +1284,16 @@ private theorem leafAddrs_subset : ∀ T : BinaryTree Unit, leafAddrs T ⊆ node
     rcases hv with ⟨w, hw, rfl⟩ | ⟨w, hw, rfl⟩
     · exact Or.inr (Or.inl ⟨w, leafAddrs_subset l hw, rfl⟩)
     · exact Or.inr (Or.inr ⟨w, leafAddrs_subset r hw, rfl⟩)
+
+/-- The tip labels of an admissible partition satisfy the local tree rules. Grouping
+nodes with equal labels recovers the partition. -/
+theorem labelOf_tree {T : BinaryTree Unit} {P : Finpartition (nodeAddrs T)}
+    (hP : P ∈ admissiblePartitions (nodeAddrs T) (leafAddrs T)) :
+    IsLocalLabeling [] (nodeAddrs T) (leafAddrs T) (labelOf P (leafAddrs T)) ∧
+      ofLabeling (nodeAddrs T) (labelOf P (leafAddrs T)) = P := by
+  refine ⟨(isLabeling_iff_isLocalLabeling (prefixClosed_nodeAddrs T) (leafAddrs_subset T)).mp
+    (isLabeling_labelOf (leafAddrs_subset T) hP), ?_⟩
+  exact congrArg Subtype.val ((labelingEquiv (leafAddrs_subset T)).left_inv ⟨P, hP⟩)
 
 private theorem branch_image {V τ : Finset (List Bool)} (hV : PrefixClosed V) (h0 : [] ∈ V)
     (hτ : τ ⊆ V) (ρ : List Bool) (x : Bool) :

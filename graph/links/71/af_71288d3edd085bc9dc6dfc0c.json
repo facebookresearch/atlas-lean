@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/strategy-logic/eval-of-ltl.md"}], "id": "af_71288d3edd085bc9dc6dfc0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.StrategyLogic.Formula.eval_ofLTL"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/check-eq-consistent-iff.md"}], "id": "af_2cb5aaa83c1649baf837c8fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.DPLLT.TheorySolver.check_eq_consistent_iff"}}]}

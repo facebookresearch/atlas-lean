@@ -25,7 +25,7 @@ Freezing $x_u$ at a value $c_u$ drawn uniformly and independently of $x$ costs m
 ## Proof depends on
 
 - [Functional ANOVA decomposition](functional-anova-decomposition.md)
-- [Iterated integrals](../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Iterated integrals](../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 
 ## Sources
 

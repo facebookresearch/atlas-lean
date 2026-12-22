@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-degree-elevation/bernstein-coeff-elevate-succ.md"}], "id": "af_ec3f0f30667e3484357b20be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.bernsteinCoeff_elevate_succ"}}]}

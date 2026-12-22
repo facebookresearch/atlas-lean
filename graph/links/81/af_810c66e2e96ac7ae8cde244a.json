@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/delaunay-triangulations/is-triangle-edge.md"}], "id": "af_810c66e2e96ac7ae8cde244a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.isTriangleEdge"}}]}

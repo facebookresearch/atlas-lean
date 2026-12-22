@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/base-change-for-koszul-complexes/base-change-functional.md"}], "id": "af_93c60c5607c0399090b72ced", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KoszulComplex.baseChangeFunctional"}}]}

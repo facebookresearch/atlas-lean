@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-comp/comp-left-cokernel-cofork-is-colimit.md"}], "id": "af_59daf346a3047399e813eb65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.Splitting.compLeftCokernelCoforkIsColimit"}}]}

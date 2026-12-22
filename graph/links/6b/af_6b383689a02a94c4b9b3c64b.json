@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/closed/internal-hom-adjunction-hom-equiv.md"}], "id": "af_6b383689a02a94c4b9b3c64b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.internalHomAdjunction_homEquiv"}}]}

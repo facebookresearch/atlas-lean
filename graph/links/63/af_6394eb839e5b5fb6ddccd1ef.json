@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/cyclic-tuple-coordinates/insert-nth-apply-zero-of-ne-zero.md"}], "id": "af_6394eb839e5b5fb6ddccd1ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Fin.insertNth_apply_zero_of_ne_zero"}}]}

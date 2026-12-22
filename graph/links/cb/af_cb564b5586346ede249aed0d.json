@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/binary-polar-transform/uniform-channel-joint.md"}], "id": "af_cb564b5586346ede249aed0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.PolarTransform.uniformChannelJoint"}}]}

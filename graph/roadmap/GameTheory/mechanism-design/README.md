@@ -13,7 +13,7 @@ A fourteen-week course on information elicitation runs through five folders of t
 - [Myerson–Satterthwaite theorem](myerson-satterthwaite.md)
 - [Bilateral trade](bilateral-trade/README.md)
 - [Screening with two types](screening-with-two-types/README.md)
-- [Characterization of proper scoring rules](characterization-of-proper-scoring-rules.md)
+- [Proper scoring rules](proper-scoring-rules/README.md)
 - [Contracts and Rational Cryptography](contracts-and-rational-cryptography/README.md)
 - [Reputation Systems and Peer-to-Peer Incentives](reputation-and-peer-to-peer-incentives/README.md)
 - [Characterizations of Dominant-Strategy Incentive Compatibility](dsic-characterizations/README.md)
@@ -49,8 +49,6 @@ These are teaching links. Only the prerequisites in each page's dependency secti
 - [Triangular extremality for the optimal auction versus the anonymous reserve](triangular-extremality-for-optimal-auction-vs-anonymous-reserve.md)
 
 - [Computing Clarke payments with two outcomes](computing-clarke-payments-with-two-outcomes/README.md)
-
-- [Proper scoring rules](proper-scoring-rules/README.md)
 
 - [Proper scoring rules: quadratic, logarithmic and linear rules](proper-scoring-rules-quadratic-logarithmic-and-l/README.md)
 

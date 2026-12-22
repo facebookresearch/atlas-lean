@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/basic/free-mod-adjunction-counit-app.md"}], "id": "af_1413e33c9805e477aa573078", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.freeModAdjunction_counit_app"}}]}

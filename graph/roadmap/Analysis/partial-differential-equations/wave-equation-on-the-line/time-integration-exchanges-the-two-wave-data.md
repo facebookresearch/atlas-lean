@@ -13,7 +13,7 @@ Both integrals are oriented when $t<0$.
 ## Depends on
 
 - [Classical solution of the Cauchy problem for the wave equation on the line](classical-solution-of-the-wave-equation-on-the-line.md): the two solutions have different Cauchy data; their wave speeds agree.
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md): reversing endpoints negates the integral, including for negative time.
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): reversing endpoints negates the integral, including for negative time.
 
 ## Proof depends on
 

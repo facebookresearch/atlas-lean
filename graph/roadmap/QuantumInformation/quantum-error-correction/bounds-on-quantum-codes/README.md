@@ -22,7 +22,7 @@ violations for qubit codes of distance below $127$. For erasures, four qubits ar
 ## Related topics
 
 - [The quantum Singleton bound](../distance-of-a-quantum-code/quantum-singleton-bound.md): the bound $n - k \ge 2(d - 1)$, valid for degenerate codes too.
-- [Bounds on code size](../../../InformationTheory/error-correcting-codes/bounds-on-code-size/README.md): the classical Hamming, Singleton and Gilbert–Varshamov bounds.
+- [Bounds on code size](../../../InformationTheory/error-correcting-codes/hamming-space-bounds/bounds-on-code-size/README.md): the classical Hamming, Singleton and Gilbert–Varshamov bounds.
 
 ## Sources
 

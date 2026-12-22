@@ -1,16 +1,22 @@
 # The Karchmer–Raz–Wigderson composition conjecture for formula depth
 
-For a Boolean function $f$, let $\mathsf{D}(f)$ be its minimum depth as a formula over the de Morgan basis with fan-in two. For $f:\{0,1\}^m\to\{0,1\}$ and $g:\{0,1\}^n\to\{0,1\}$ the block composition $f\diamond g:\{0,1\}^{mn}\to\{0,1\}$ is $(f\diamond g)(x_1,\dots,x_m)=f(g(x_1),\dots,g(x_m))$ with $x_i\in\{0,1\}^n$. Trivially $\mathsf{D}(f\diamond g)\le\mathsf{D}(f)+\mathsf{D}(g)$. The **KRW conjecture** (Karchmer, Raz and Wigderson, 1995) asserts that this is essentially tight: in the form stated by Cook and Mertz (§6.1, Conjecture 1),
+For a Boolean function $f$, let $\mathsf{D}(f)$ be the least depth of a de Morgan formula computing $f$ on every input. Input and constant leaves have depth zero. Each binary AND, binary OR or unary NOT gate adds one to the maximum depth of its children.
+
+For nonnegative integers $m,n$, let $f:\{0,1\}^m\to\{0,1\}$ and $g:\{0,1\}^n\to\{0,1\}$. The block composition $f\diamond g$ applies $g$ to each of $m$ consecutive blocks of $n$ bits and feeds the results to $f$ in order:
 
 $$
-\mathsf{D}(f\diamond g)\ge\mathsf{D}(f)+\mathsf{D}(g)-O(1)\quad\text{for almost all functions } f,g,
+(f\diamond g)(x_1,\dots,x_m)=f(g(x_1),\dots,g(x_m)),\qquad x_i\in\{0,1\}^n.
 $$
 
-and weaker forms allow a larger subtractive term in place of $O(1)$. It is a hypothesis, open in general; it implies that Tree Evaluation, an iterated composition, requires formula depth $\omega(\log n)$ and hence is not in $\mathsf{NC}^1$.
+A function of arity zero takes the empty tuple as its only input.
 
-## Depends on
+The **KRW conjecture** is that there exists a constant $C\in\mathbb{N}$ such that for every rational $\varepsilon>0$ there is an $N\in\mathbb{N}$ such that for all $m,n\ge N$, the fraction of ordered pairs $(f,g)$ satisfying
 
-- [The class NC^k](../../time-and-space-complexity-classes/nck.md)
+$$
+\mathsf{D}(f\diamond g)+C<\mathsf{D}(f)+\mathsf{D}(g)
+$$
+
+is less than $\varepsilon$. Each pair of truth tables counts once, regardless of how many formulas compute the functions.
 
 ## Sources
 

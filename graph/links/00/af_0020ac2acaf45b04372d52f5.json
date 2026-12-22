@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/component-groups-and-periods-of-modular-curves/component-group/eval-hom-const.md"}], "id": "af_0020ac2acaf45b04372d52f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.CharacterLattice.evalHom_const"}}]}
