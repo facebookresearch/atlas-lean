@@ -6,13 +6,11 @@ $$QC(T) = \sum_{v \in V_{\rm int}(T)} \mathrm{bal}_T(v)^2 = \sum_{v \in V_{\rm i
 
 For example $QC(K_7) = 55$ for the 7-leaf caterpillar (comb) and $QC(B_7) = 2$ for the maximally balanced 7-leaf tree.
 
-**Theorem (minimum).** On bifurcating trees with $n$ leaves, $QC$ is minimized exactly at the maximally balanced tree $B_n$ (each internal node splits its leaves as $\lceil k/2\rceil, \lfloor k/2\rfloor$), and only there. All its balance values are $0$ or $1$, so $QC(B_n) = C(B_n)$.
+**Theorem (minimum).** For $n \ge 1$, $QC$ is minimized among bifurcating trees with $n$ leaves precisely at the maximally balanced trees $B_n$. In such a tree, each internal node with $k$ leaves below it splits them into $\lceil k/2\rceil$ and $\lfloor k/2\rfloor$. All balance values are $0$ or $1$, so $QC(B_n) = C(B_n)$.
 
-**Theorem (maximum).** $QC$ is maximized exactly at the caterpillar $K_n$, and only there, with
+**Theorem (maximum).** For $n \ge 1$, $QC$ is maximized among bifurcating trees with $n$ leaves precisely at the caterpillars $K_n$, with
 
 $$QC(K_n) = \binom n3 + \binom{n-1}3 .$$
-
-Coronado, Mir and Rosselló note that the minimum value of the ordinary Colless index "is reached at the so-called maximally balanced trees" but "is almost always reached also at trees that are not maximally balanced" (arXiv:2007.14731, abstract); by the two theorems above, $QC$ has a unique minimizing tree and a unique maximizing tree.
 
 **Theorem (uniform model).** Under the uniform distribution on bifurcating trees with $n$ labeled leaves,
 
