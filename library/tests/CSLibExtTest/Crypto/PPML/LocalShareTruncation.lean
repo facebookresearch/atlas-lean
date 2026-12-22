@@ -76,7 +76,7 @@ private theorem no_truncation : ∀ y : ZMod (2 ^ 4),
 private theorem worked_example_claim : ∃ e ∈ ({-1, 0, 1} : Set ℤ),
     truncShare₀ 4 1 ((15 : ZMod (2 ^ 4)) + 5) + truncShare₁ 4 1 (-5) =
       truncTarget 4 2 1 15 + e :=
-  (local_share_truncation (ℓD := 1) (by norm_num) (by norm_num) (Or.inr (by decide))).1 5
+  (local_share_truncation (ℓx := 2) (ℓD := 1) (Or.inr (by decide))).1 5
     (by decide) (by decide)
 
 end Cslib.Crypto.PPML.LocalShareTruncation

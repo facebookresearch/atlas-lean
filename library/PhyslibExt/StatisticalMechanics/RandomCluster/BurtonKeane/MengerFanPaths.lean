@@ -468,7 +468,7 @@ lemma bc19_hardDir_aux [Fintype V] (N : ℕ) :
         simp only [mem_edgeSet, Set.mem_empty_iff_false, iff_false]; exact hc u v
       have hdel_lt : (G.deleteEdges {s(x, y)}).edgeSet.ncard < N := by
         have := bc17_edgeSet_ncard_lt_of_deleteEdge (G := G) hxy; omega
-      rcases bc17_deleteEdge_dichotomy hxy hmin with hC1 | hC2
+      rcases bc17_deleteEdge_dichotomy (G := G) (x := x) (y := y) hmin with hC1 | hC2
       · exact bc17_hardDir_step_case1 (IH _ hdel_lt A B) hC1
       · obtain ⟨Y, hYsep, hYlt, hxY, hyY, hSxsep, hSysep⟩ := hC2
         have hYnotG : ¬ bc16_IsSeparator G A B Y :=

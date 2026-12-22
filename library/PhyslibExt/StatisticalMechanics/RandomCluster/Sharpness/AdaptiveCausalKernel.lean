@@ -1667,7 +1667,7 @@ lemma volume_thresholdInterval (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (b : Bo
   cases b <;> simp [thresholdInterval, bitWeight, Real.volume_Ico, hq0, hq1]
 
 lemma volume_inter_threshold_false_add_true (A : Set ℝ) (hA : MeasurableSet A)
-    (hAcube : A ⊆ Set.Ico (0 : ℝ) 1) (q : ℝ) (_hq0 : 0 ≤ q) (_hq1 : q ≤ 1) :
+    (hAcube : A ⊆ Set.Ico (0 : ℝ) 1) (q : ℝ) :
     (volume (A ∩ thresholdInterval q false)).toReal +
       (volume (A ∩ thresholdInterval q true)).toReal = (volume A).toReal := by
   have hd : Disjoint (A ∩ thresholdInterval q false) (A ∩ thresholdInterval q true) := by
@@ -2016,7 +2016,7 @@ lemma tripleOverlapWeight_sum_third (a q r : ℝ)
     cases b <;> cases y <;> simp [thresholdInterval]
   have hsub : thresholdInterval a b ∩ thresholdInterval q y ⊆ Set.Ico (0 : ℝ) 1 :=
     fun _ hx => thresholdInterval_subset_Ico a ha0 ha1 b hx.1
-  rw [volume_inter_threshold_false_add_true _ hA hsub r hr0 hr1]
+  rw [volume_inter_threshold_false_add_true _ hA hsub r]
   exact volume_thresholdInterval_inter a q ha0 ha1 hq0 hq1 b y
 
 lemma tripleOverlapWeight_sum_second (a q r : ℝ)
@@ -2037,7 +2037,7 @@ lemma tripleOverlapWeight_sum_second (a q r : ℝ)
     cases b <;> cases z <;> simp [thresholdInterval]
   have hsub : thresholdInterval a b ∩ thresholdInterval r z ⊆ Set.Ico (0 : ℝ) 1 :=
     fun _ hx => thresholdInterval_subset_Ico a ha0 ha1 b hx.1
-  rw [volume_inter_threshold_false_add_true _ hA hsub q hq0 hq1]
+  rw [volume_inter_threshold_false_add_true _ hA hsub q]
   exact volume_thresholdInterval_inter a r ha0 ha1 hr0 hr1 b z
 
 lemma tripleWeight_sum_third (mode : TripleMode) (a q r : ℝ)

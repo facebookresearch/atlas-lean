@@ -175,7 +175,7 @@ lemma bc17_endpoints_notMem_of_not_isSeparator {A B Y : Set V} {x y : V}
 set_option linter.unusedDecidableInType false in
 set_option linter.unusedFintypeInType false in
 lemma bc17_deleteEdge_dichotomy [Fintype V] {A B : Set V} {x y : V}
-    (_hxy : G.Adj x y) {k : ℕ}
+    {k : ℕ}
     (hmin : ∀ C, bc16_IsSeparator G A B C → k ≤ C.ncard) :
     (∀ C, bc16_IsSeparator (G.deleteEdges {s(x, y)}) A B C → k ≤ C.ncard) ∨
     (∃ Y : Set V, bc16_IsSeparator (G.deleteEdges {s(x, y)}) A B Y ∧ Y.ncard < k ∧
