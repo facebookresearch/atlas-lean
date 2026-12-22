@@ -22,6 +22,7 @@ $$
 
 - [Standard normalized Brownian excursion](normalized-brownian-excursion.md)
 - [Vervaat's transformation from Brownian bridge to Brownian excursion](vervaat-transformation-bridge-to-excursion.md)
+- [Brownian bridge from x to y](../../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-bridge.md)
 
 ## Proof depends on
 

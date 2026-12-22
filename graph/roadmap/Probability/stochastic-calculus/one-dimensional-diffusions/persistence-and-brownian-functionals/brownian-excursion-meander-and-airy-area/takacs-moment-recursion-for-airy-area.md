@@ -34,4 +34,4 @@ Furthermore, the moment sequence grows as $\mathbb{E}[\mathcal{A}^k] = O\bigl((k
 ## Sources
 
 - L. Takács, *A Bernoulli excursion and its various applications*, Adv. Appl. Probab. 23(3) (1991), 557–585, Theorem 2, [Cambridge Core](https://doi.org/10.2307/1427622).
-- S. Janson, *Brownian excursion area, Wright's constants in graph enumeration, and other Brownian areas*, Probab. Surv. 4 (2007), 80–145, Sections 3–5 and Table 1, [Project Euclid](https://doi.org/10.1214/07-PS104).
+- S. Janson, *Brownian excursion area, Wright's constants in graph enumeration, and other Brownian areas*, Probab. Surv. 4 (2007), 80–145, Section 2, equations (6) and (7), Section 7, equation (53), and Table 1, [Project Euclid](https://doi.org/10.1214/07-PS104).

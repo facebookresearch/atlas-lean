@@ -37,4 +37,4 @@ $$
 
 - D. Revuz and M. Yor, *Continuous Martingales and Brownian Motion*, 3rd ed., Springer (1999), Chapter XII, Section 4 (pp. 495–502), [Springer](https://doi.org/10.1007/978-3-662-06400-9).
 - K. L. Chung, *Excursions in Brownian motion*, Ark. Mat. 14 (1976), 155–177, [Project Euclid](https://doi.org/10.1007/BF02385832).
-- S. Janson, *Brownian excursion area, Wright's constants in graph enumeration, and other Brownian areas*, Probab. Surv. 4 (2007), 80–145, Section 2, [Project Euclid](https://doi.org/10.1214/07-PS104).
+- S. Janson, *Brownian excursion area, Wright's constants in graph enumeration, and other Brownian areas*, Probab. Surv. 4 (2007), 80–145, Section 1, [Project Euclid](https://doi.org/10.1214/07-PS104).
