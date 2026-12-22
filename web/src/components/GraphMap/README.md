@@ -53,6 +53,10 @@ saying so.
   turn the others faint). Changed here: the fewest columns that hold the widest layer win among those
   that read as well (a chain takes the width); titles keep two lines (BAND2); Edges off does not hide
   the routes; the routes carry no flowing dots; the legend names them only with Syllabus on.
+- 2026-12-18: Display › Sources (off by default, `sources=on`): `engine.js` draws along each box's top a strip of
+  the share of its results whose Lean comes from each other project, in that project's colour
+  (`--pm-source-<id>`), and ends the box's title line with their total share, from `sources.json.gz`, which
+  `scripts/refresh-sources.py` writes next to the map's data; the legend names the projects.
 
 ## License
 

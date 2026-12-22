@@ -16,6 +16,9 @@
   --pm-faint: var(--atlas-muted); --pm-border: var(--atlas-border); --pm-link: var(--ifm-color-primary); --pm-accent: var(--ifm-color-primary);
   --pm-region: var(--atlas-page); --pm-region-stroke: var(--atlas-border-strong); --pm-edge: var(--atlas-muted); --pm-select: var(--atlas-ink);
   --pm-proved: #2e7d4f; --pm-progress: #3b82c4; --pm-waiting: color-mix(in srgb, var(--pm-progress) 45%, var(--pm-panel)); --pm-planned: #b9bdc2;
+  /* Display › Sources: the projects' colours, from the Okabe–Ito palette, which colour-blind readers tell apart. */
+  --pm-source-mathlib: #d55e00; --pm-source-tauceti: #0072b2; --pm-source-anthropic: #e69f00;
+  --pm-source-formal-conjectures: #cc79a7; --pm-source-avocado: #009e73; --pm-source-other: #8e959e;
   --pm-dim: .38;
   --pm-font: var(--ifm-font-family-base); --pm-mono: var(--ifm-font-family-monospace);
   --graph-shadow: 0 8px 24px rgba(28, 43, 51, .14);
@@ -176,6 +179,8 @@
 .legendText { min-width: 0; color: var(--pm-fg); line-height: 1.3; }
 .legendText small { display: block; margin-top: .1rem; color: var(--pm-faint); font-size: .76rem; }
 .legendNote { margin: .8rem 0 0; color: var(--pm-faint); font-size: .78rem; line-height: 1.45; }
+/* Display › Sources: a sample of the strip along a box's top. */
+.sourcesSample { display: inline-block; width: 24px; height: 4px; margin-top: .45rem; background: linear-gradient(90deg, var(--pm-source-mathlib) 0 30%, var(--pm-source-tauceti) 30% 50%, color-mix(in srgb, var(--pm-region-stroke) 55%, transparent) 50%); }
 .sample { flex: none; width: 24px; height: 10px; margin-top: .2rem; overflow: visible; }
 .sample line { stroke-width: 2; stroke-linecap: round; }
 .sampleLink { stroke: var(--pm-accent); fill: var(--pm-accent); }

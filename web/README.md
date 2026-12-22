@@ -48,6 +48,7 @@ They write into a static folder, STATIC, which is copied into `static/` before `
     scripts/refresh-wiki.py --public --static STATIC --map-data DATA --repo <atlas-lean at X>
     scripts/build_search_index.py --public --static STATIC --graph-map DATA --atlas <atlas-lean at X> \
         --lean-src LEAN_SRC        # or --lean <toolchain>/bin/lean (the toolchain's binary, not elan's shim)
+    scripts/refresh-sources.py --map-data DATA --repo <atlas-lean at X> --commit X --out STATIC/dependencies/map/data
 
 Every input must come from X: `build_search_index.py --public` stops when the map's pin, the wiki and the checkout
 name different commits. Each script writes a manifest that names X: `dependencies/map/pin.json` (`commit`),
@@ -61,6 +62,7 @@ The public build reads these paths, all under the site's base URL:
 | --- | --- | --- |
 | `dependencies/map/data/{index.json, search.json.gz, relations.json.gz, parts/*.json.gz}` | the graph's render ([Graph data](#graph-data); published beside the build, not in `static/`) | by the Graph page and the wiki |
 | `dependencies/map/data/{overview,wiki-pages,uses,moved}.json.gz` | `refresh-graph-map.py --public` | by the Graph page, the wiki and the 404 page |
+| `dependencies/map/data/sources.json.gz` | `refresh-sources.py` | by the Graph page, for Display › Sources |
 | `dependencies/map/pin.json` | `refresh-graph-map.py --public` | at build time: the map's commit, date and pages root |
 | `wiki/manifest.json` | `refresh-wiki.py` | at build time (the Learn page) |
 | `wiki/index.json`, `wiki/f/**/*.json`, `wiki/p/**/*.json` | `refresh-wiki.py` | by the wiki, the search and the map |
@@ -117,7 +119,7 @@ without which render keeps no moved address in the map ([Move ledger](../docs/gr
 The site is published by hand, from one commit X of `main`, with the Website workflow
 (`.github/workflows/website.yml`; its header gives the data bundle's layout):
 
-1. Make the data bundle `site-data.tar.gz` of X off GitHub, where the Lean build fits: `static/` holds what the three
+1. Make the data bundle `site-data.tar.gz` of X off GitHub, where the Lean build fits: `static/` holds what the four
    scripts under [Data](#data) write; `root/` holds the site's copies of the task lists, `tasks.json` and
    `graph-tasks.json` (agents pick from the [job list](../docs/contributing/picking-work.md#the-job-list) instead),
    `dependencies/index.json.gz` and the render's

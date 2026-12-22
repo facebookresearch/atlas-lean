@@ -218,8 +218,12 @@ const Arrow = ({ cls }) => (
   </svg>
 );
 
-// The legend; with Syllabus on, the links between parts it draws at rest, beside the picked part's arrows.
-function Legend({ syllabus }) {
+// Display › Sources: the projects scripts/refresh-sources.py tells apart, in its order, as the legend names them.
+const SOURCES = [['mathlib', 'Mathlib'], ['tauceti', 'Tau Ceti'], ['anthropic', 'Anthropic'], ['formal-conjectures', 'Formal Conjectures'], ['avocado', 'Avocado'], ['other', 'Another project']];
+
+// The legend; with Syllabus on, the links between parts it draws at rest, beside the picked part's arrows; with Sources
+// on, the strip along each box's top and the share after its title, and the projects' colours.
+function Legend({ syllabus, sources }) {
   return (
     <>
       <ul className={styles.legend}>
@@ -247,6 +251,18 @@ function Legend({ syllabus }) {
           <span className={styles.legendMark}><Arrow cls={styles.sampleRoute} /></span>
           <span className={styles.legendText}>Between results<small>Inside a part, from a result to what uses it; dashed when only its proof uses it.</small></span>
         </li>
+        {sources && (
+          <li>
+            <span className={styles.legendMark}><span className={styles.sourcesSample} /></span>
+            <span className={styles.legendText}>Sources<small>Along a box's top: each other project's share of its results, in its colour; empty when none comes from another project. After its title: the share of its results whose Lean comes from another project.</small></span>
+          </li>
+        )}
+        {sources && SOURCES.map(([id, label]) => (
+          <li key={id}>
+            <span className={styles.legendMark}><span className={styles.swatch} style={{ '--stage-fill': `var(--pm-source-${id})`, '--stage-line': `var(--pm-source-${id})` }} /></span>
+            <span className={styles.legendText}>{label}</span>
+          </li>
+        ))}
       </ul>
       <p className={styles.legendNote}>Box size follows the number of results. Boxes nest: area › part › topic › result.</p>
     </>
@@ -297,12 +313,13 @@ export default function Navigation({ map, view, whole, display, onDisplay }) {
   const body = {
     Navigate: <><Trail map={map} selection={selection} /><Outline map={map} selection={selection} /></>,
     Statistics: <Statistics selection={selection} whole={whole} />,
-    Legend: <Legend syllabus={display.syllabus} />,
+    Legend: <Legend syllabus={display.syllabus} sources={display.sources} />,
     Display: (
       <>
         <Radio label="Edges" value={display.edges} onChange={(edges) => onDisplay({ edges })} />
         <Radio label="Progress tint" value={display.bands} onChange={(bands) => onDisplay({ bands })} />
         <Radio label="Syllabus" value={display.syllabus} onChange={(syllabus) => onDisplay({ syllabus })} />
+        <Radio label="Sources" value={display.sources} onChange={(sources) => onDisplay({ sources })} />
       </>
     ),
   };
