@@ -55,9 +55,8 @@ for the sizes of hyperplane sections and of the three-by-three arrays that pairs
 independent functionals cut out, the certificate checks and their soundness, the bounds up to
 dimension four, the lower-bound witness, and the dimension-five certificate itself.
 
-These declarations implement `capSet_dim_five` and are not meant for other uses. The ones
-that the other `CapSetDimFive` modules use are public, in `CapSetDimFive.Internal`; the
-rest are private.
+The dimension-five and dimension-six cap-set proofs share the public declarations in
+`CapSetDimFive.Internal`; the remaining helpers are private.
 -/
 
 @[expose] public section
@@ -163,7 +162,7 @@ private theorem cubic_3ap_factorization (a0 a1 a2 : ℤ) :
   unfold phi3
   ring
 
-private def crossCubic3x3 (c00 c01 c02 c10 c11 c12 c20 c21 c22 : ℤ) : ℤ :=
+def crossCubic3x3 (c00 c01 c02 c10 c11 c12 c20 c21 c22 : ℤ) : ℤ :=
   c00 * (c10 * c20 + c11 * c22 + c12 * c21) +
   c01 * (c10 * c22 + c11 * c21 + c12 * c20) +
   c02 * (c10 * c21 + c11 * c20 + c12 * c22)
@@ -176,10 +175,10 @@ def dot {m : ℕ} (α x : Point m) : ZMod 3 :=
 def fiber {m : ℕ} (s : Finset (Point m)) (α : Point m) (t : ZMod 3) : Finset (Point m) :=
   s.filter (fun x => dot α x = t)
 
-private def fiberZ {m : ℕ} (s : Finset (Point m)) (α : Point m) (t : ZMod 3) : ℤ :=
+def fiberZ {m : ℕ} (s : Finset (Point m)) (α : Point m) (t : ZMod 3) : ℤ :=
   (fiber s α t).card
 
-private lemma dot_add_right {m : ℕ} (α x y : Point m) :
+lemma dot_add_right {m : ℕ} (α x y : Point m) :
     dot α (x + y) = dot α x + dot α y := by
   simp only [dot, Pi.add_apply, mul_add, sum_add_distrib]
 
@@ -390,7 +389,7 @@ private lemma card_same_fiber_pairs {m : ℕ} (s : Finset (Point m)) (α : Point
   unfold fiberZ
   exact_mod_cast hnat
 
-private theorem hyperplane_quadratic_sum {n : ℕ} (s : Finset (Point (n + 1))) :
+theorem hyperplane_quadratic_sum {n : ℕ} (s : Finset (Point (n + 1))) :
     ∑ α ∈ univ.erase (0 : Point (n + 1)),
       (fiberZ s α 0 ^ 2 + fiberZ s α 1 ^ 2 + fiberZ s α 2 ^ 2) =
       (3 ^ n - 1 : ℤ) * (s.card : ℤ) ^ 2 + 2 * (3 ^ n : ℤ) * (s.card : ℤ) := by
@@ -495,7 +494,7 @@ private lemma card_zero_dot_triples {m : ℕ} (s : Finset (Point m)) (α : Point
   rw [hnat]
   exact sum_zmod3_zero_triples (fiberZ s α)
 
-private theorem hyperplane_cubic_sum {n : ℕ} {s : Finset (Point (n + 1))} (hs : IsCap s) :
+theorem hyperplane_cubic_sum {n : ℕ} {s : Finset (Point (n + 1))} (hs : IsCap s) :
     ∑ α ∈ univ.erase (0 : Point (n + 1)),
       phi3 (fiberZ s α 0) (fiberZ s α 1) (fiberZ s α 2) =
       2 * ((3 ^ (n + 1) : ℤ) * (s.card : ℤ) - (s.card : ℤ) ^ 3) := by
@@ -588,7 +587,7 @@ private lemma dot_add_left {m : ℕ} (α β x : Point m) :
     dot (α + β) x = dot α x + dot β x := by
   simp only [dot, Pi.add_apply, add_mul, sum_add_distrib]
 
-private def IsIndepPair {m : ℕ} (α β : Point m) : Prop :=
+def IsIndepPair {m : ℕ} (α β : Point m) : Prop :=
   α ≠ 0 ∧ β ≠ 0 ∧ β ≠ α ∧ β ≠ α + α
 
 private instance instDecidableIsIndepPair {m : ℕ} (α β : Point m) : Decidable (IsIndepPair α β) :=
@@ -596,13 +595,13 @@ private instance instDecidableIsIndepPair {m : ℕ} (α β : Point m) : Decidabl
   unfold IsIndepPair
   infer_instance
 
-private def extDuals {m : ℕ} (α : Point m) : Finset (Point m) :=
+def extDuals {m : ℕ} (α : Point m) : Finset (Point m) :=
   ((univ.erase 0).erase α).erase (α + α)
 
 private def indepPairs (m : ℕ) : Finset (Point m × Point m) :=
   (univ ×ˢ univ).filter (fun p => IsIndepPair p.1 p.2)
 
-private def cell {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) : Finset (Point m) :=
+def cell {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) : Finset (Point m) :=
   s.filter (fun x => dot α x = i ∧ dot β x = j)
 
 private def cellZ {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) : ℤ :=
@@ -617,7 +616,7 @@ private lemma point_double_eq_neg {m : ℕ} (α : Point m) : α + α = -α := by
   simp only [Pi.add_apply, Pi.neg_apply]
   exact (by decide : ∀ a : ZMod 3, a + a = -a) (α i)
 
-private lemma point_double_ne_zero {m : ℕ} {α : Point m} (hα : α ≠ 0) : α + α ≠ 0 := by
+lemma point_double_ne_zero {m : ℕ} {α : Point m} (hα : α ≠ 0) : α + α ≠ 0 := by
   intro h
   apply hα
   rw [point_double_eq_neg, neg_eq_zero] at h
@@ -629,7 +628,7 @@ private lemma point_double_ne_self {m : ℕ} {α : Point m} (hα : α ≠ 0) : �
   rw [h] at h0
   exact point_double_ne_zero hα h0
 
-private lemma mem_extDuals {m : ℕ} {α β : Point m} :
+lemma mem_extDuals {m : ℕ} {α β : Point m} :
     β ∈ extDuals α ↔ β ≠ 0 ∧ β ≠ α ∧ β ≠ α + α := by
   simp only [extDuals, mem_erase, mem_univ, and_true]
   tauto
@@ -711,7 +710,7 @@ private lemma sum_indepPairs {m : ℕ} {M : Type*} [AddCommMonoid M] (f : Point 
     obtain ⟨β2, _, heq⟩ := mem_image.mp hp2
     exact hne (Prod.mk.inj heq).1.symm
 
-private lemma isIndepPair_swap {m : ℕ} {α β : Point m} (h : IsIndepPair α β) :
+lemma isIndepPair_swap {m : ℕ} {α β : Point m} (h : IsIndepPair α β) :
     IsIndepPair β α := by
   rcases h with ⟨hα, hβ, h1, h2⟩
   refine ⟨hβ, hα, h1.symm, ?_⟩
@@ -719,7 +718,7 @@ private lemma isIndepPair_swap {m : ℕ} {α β : Point m} (h : IsIndepPair α �
   apply h2
   rw [ha, point_double_eq_neg, point_double_eq_neg, neg_neg]
 
-private lemma isIndepPair_shear {m : ℕ} {α β : Point m} (h : IsIndepPair α β) :
+lemma isIndepPair_shear {m : ℕ} {α β : Point m} (h : IsIndepPair α β) :
     IsIndepPair (α + β) β := by
   rcases h with ⟨hα, hβ, h1, h2⟩
   refine ⟨?_, hβ, ?_, ?_⟩
@@ -742,7 +741,7 @@ private lemma isIndepPair_shear {m : ℕ} {α β : Point m} (h : IsIndepPair α 
     simp only [Pi.add_apply] at hi ⊢
     exact (by decide : ∀ a b : ZMod 3, b = (a + b) + (a + b) → b = a) (α i) (β i) hi
 
-private lemma isIndepPair_shear2 {m : ℕ} {α β : Point m} (h : IsIndepPair α β) :
+lemma isIndepPair_shear2 {m : ℕ} {α β : Point m} (h : IsIndepPair α β) :
     IsIndepPair (α + (β + β)) β := by
   have h' := isIndepPair_shear (isIndepPair_shear h)
   have heq : α + β + β = α + (β + β) := by funext i; simp only [Pi.add_apply]; ring
@@ -795,11 +794,11 @@ private lemma sum_indepPairs_shear2 {m : ℕ} {M : Type*} [AddCommMonoid M]
     _ = ∑ p ∈ indepPairs m, F p.1 p.2 :=
           sum_indepPairs_shear F
 
-private lemma cell_swap {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) :
+lemma cell_swap {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) :
     cell s β α i j = cell s α β j i := by
   ext x; simp only [cell, mem_filter]; tauto
 
-private lemma cell_shear {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) :
+lemma cell_shear {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) :
     cell s (α + β) β i j = cell s α β (i - j) j := by
   ext x
   simp only [cell, mem_filter, dot_add_left]
@@ -811,7 +810,7 @@ private lemma cell_shear {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j
     refine ⟨hx, ?_, h2⟩
     rw [h1, h2]; ring
 
-private lemma cell_shear2 {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) :
+lemma cell_shear2 {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i j : ZMod 3) :
     cell s (α + (β + β)) β i j = cell s α β (i + j) j := by
   ext x
   simp only [cell, mem_filter, dot_add_left]
@@ -825,7 +824,7 @@ private lemma cell_shear2 {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i 
     rw [h1, h2]
     exact (by decide : ∀ b i : ZMod 3, (i + b) + (b + b) = i) j i
 
-private lemma cell_row_sum {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i : ZMod 3) :
+lemma cell_row_sum {m : ℕ} (s : Finset (Point m)) (α β : Point m) (i : ZMod 3) :
     (cell s α β i 0).card + (cell s α β i 1).card + (cell s α β i 2).card =
       (fiber s α i).card := by
   have h := sum_card_fiberwise_eq_card_filter (fiber s α i) (univ : Finset (ZMod 3)) (fun x => dot
@@ -1089,7 +1088,7 @@ private theorem cross_cubic_sum {n : ℕ} {s : Finset (Point (n + 2))} (hs : IsC
           push_cast
           ring
 
-private theorem row_inherits_subcap_predicate {n : ℕ}
+theorem row_inherits_subcap_predicate {n : ℕ}
     (validLine : ℕ → ℕ → ℕ → Bool)
     (hsym : ∀ a b c : ℕ,
       validLine a b c = validLine a c b ∧
@@ -1216,7 +1215,7 @@ def sort3 (a b c : ℕ) : ℕ × ℕ × ℕ :=
   else
     if a ≤ c then (b, a, c) else if b ≤ c then (b, c, a) else (c, b, a)
 
-private def pencilDualVal (wCnt wPC : ℕ × ℕ × ℕ → ℤ) (wQ wC : ℕ × ℕ × ℕ → ℕ → ℤ)
+def pencilDualVal (wCnt wPC : ℕ × ℕ × ℕ → ℤ) (wQ wC : ℕ × ℕ × ℕ → ℕ → ℤ)
     (r00 r01 r02 r10 r11 r12 r20 r21 r22 : ℕ) : ℤ :=
   let a0 := r00 + r01 + r02
   let a1 := r10 + r11 + r12
@@ -1259,7 +1258,7 @@ private def all12LinesValid (validLine : ℕ → ℕ → ℕ → Bool)
   validLine c00 c21 c12 && validLine c10 c01 c22 && validLine c20 c11 c02 &&
   validLine c00 c11 c22 && validLine c10 c21 c02 && validLine c20 c01 c12
 
-private lemma sum_extDuals_pencilDualVal {n : ℕ} {s : Finset (Point (n + 2))} (hs : IsCap s)
+lemma sum_extDuals_pencilDualVal {n : ℕ} {s : Finset (Point (n + 2))} (hs : IsCap s)
     (wCnt wPC : ℕ × ℕ × ℕ → ℤ) (wQ wC : ℕ × ℕ × ℕ → ℕ → ℤ)
     {α : Point (n + 2)} (hα : α ≠ 0) :
     ∑ β ∈ extDuals α,
@@ -1513,21 +1512,21 @@ private theorem codim2_flag_farkas_upperBound {n R₁ R₂ M : ℕ} (hM : 1 ≤ 
     (3 ^ (n + 2) - 1 : ℤ) * (3 ^ (n + 2) - 3 : ℤ) * muZ ≤ _) at hcomb
   omega
 
-private lemma fiber_double_zero {m : ℕ} (s : Finset (Point m)) (α : Point m) :
+lemma fiber_double_zero {m : ℕ} (s : Finset (Point m)) (α : Point m) :
     fiber s (α + α) 0 = fiber s α 0 := by
   ext x; simp only [fiber, mem_filter, dot_add_left]
   constructor
   · rintro ⟨hx, h⟩; exact ⟨hx, (by decide : ∀ a : ZMod 3, a + a = 0 → a = 0) (dot α x) h⟩
   · rintro ⟨hx, h⟩; exact ⟨hx, by rw [h]; decide⟩
 
-private lemma fiber_double_one {m : ℕ} (s : Finset (Point m)) (α : Point m) :
+lemma fiber_double_one {m : ℕ} (s : Finset (Point m)) (α : Point m) :
     fiber s (α + α) 1 = fiber s α 2 := by
   ext x; simp only [fiber, mem_filter, dot_add_left]
   constructor
   · rintro ⟨hx, h⟩; exact ⟨hx, (by decide : ∀ a : ZMod 3, a + a = 1 → a = 2) (dot α x) h⟩
   · rintro ⟨hx, h⟩; exact ⟨hx, by rw [h]; decide⟩
 
-private lemma fiber_double_two {m : ℕ} (s : Finset (Point m)) (α : Point m) :
+lemma fiber_double_two {m : ℕ} (s : Finset (Point m)) (α : Point m) :
     fiber s (α + α) 2 = fiber s α 1 := by
   ext x; simp only [fiber, mem_filter, dot_add_left]
   constructor
@@ -1536,10 +1535,10 @@ private lemma fiber_double_two {m : ℕ} (s : Finset (Point m)) (α : Point m) :
 
 -- Permuting parallel pencils and checking admissible arrays.
 
-private lemma sort3_comm12 (a b c : ℕ) : sort3 b a c = sort3 a b c := by
+lemma sort3_comm12 (a b c : ℕ) : sort3 b a c = sort3 a b c := by
   unfold sort3; repeat split_ifs <;> simp_all <;> omega
 
-private lemma sort3_comm23 (a b c : ℕ) : sort3 a c b = sort3 a b c := by
+lemma sort3_comm23 (a b c : ℕ) : sort3 a c b = sort3 a b c := by
   unfold sort3; repeat split_ifs <;> simp_all <;> omega
 
 private lemma sort3_comm13 (a b c : ℕ) : sort3 c b a = sort3 a b c := by
@@ -1751,7 +1750,7 @@ def pencilDualValFast (wCnt wPC : ℕ × ℕ × ℕ → ℤ) (wQ wC : ℕ × ℕ
       (Int.add (Int.mul (wQ T a1) q1) (Int.mul (wC T a1) (phi3Fast r10 r11 r12)))
       (Int.add (Int.mul (wQ T a2) q2) (Int.mul (wC T a2) (phi3Fast r20 r21 r22))))
 
-private lemma pencilDualValFast_eq (wCnt wPC : ℕ × ℕ × ℕ → ℤ) (wQ wC : ℕ × ℕ × ℕ → ℕ → ℤ)
+lemma pencilDualValFast_eq (wCnt wPC : ℕ × ℕ × ℕ → ℤ) (wQ wC : ℕ × ℕ × ℕ → ℕ → ℤ)
     (r00 r01 r02 r10 r11 r12 r20 r21 r22 : ℕ) :
     pencilDualValFast wCnt wPC wQ wC r00 r01 r02 r10 r11 r12 r20 r21 r22 =
     pencilDualVal wCnt wPC wQ wC r00 r01 r02 r10 r11 r12 r20 r21 r22 := by
@@ -2106,7 +2105,7 @@ lemma nat_beq_false_of_ne {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
   · rfl
   · exact absurd (Nat.beq_eq.mp h') h
 
-private def thirdBase3 : ℕ → ℕ → ℕ → ℕ
+def thirdBase3 : ℕ → ℕ → ℕ → ℕ
   | 0, _, _ => 0
   | m + 1, a, b => (6 - a % 3 - b % 3) % 3 + 3 * thirdBase3 m (a / 3) (b / 3)
 
@@ -2132,7 +2131,7 @@ private lemma encode_neg_add : ∀ {m : ℕ} (x y : Point m),
         -((fun i : Fin m => x i.succ) + (fun i : Fin m => y i.succ)) := rfl
     rw [h0, htail, encode_neg_add (fun i : Fin m => x i.succ) (fun i : Fin m => y i.succ)]
 
-private def isStrictSorted : List ℕ → Bool
+def isStrictSorted : List ℕ → Bool
   | [] => true
   | [_] => true
   | a :: b :: rest => Nat.ble (a + 1) b && isStrictSorted (b :: rest)
@@ -2154,7 +2153,7 @@ private lemma strictSorted_nodup : ∀ {l : List ℕ}, isStrictSorted l = true �
     simp only [isStrictSorted, Bool.and_eq_true, Nat.ble_eq] at hs
     refine List.nodup_cons.mpr ⟨fun hmem => Nat.lt_irrefl a (hgt a hmem), strictSorted_nodup hs.2⟩
 
-private theorem lowerBound_of_pts (m L : ℕ) (inSet : ℕ → Bool) (pts : List ℕ)
+theorem lowerBound_of_pts (m L : ℕ) (inSet : ℕ → Bool) (pts : List ℕ)
     (hlen : pts.length = L)
     (hsort : isStrictSorted pts = true)
     (hvalid : (pts.all fun k => Nat.ble (k + 1) (3 ^ m) && inSet k) = true)
