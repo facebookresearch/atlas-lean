@@ -19,7 +19,7 @@ The class consists of one rule set $\mathcal{R}_{\mathcal{M}}$ for each three-co
 - [Tuple- and equality-generating dependencies and the chase](../../dependencies-and-the-chase/tuple-and-equality-generating-dependencies-and-the-chase.md)
 - [Chase variants and their termination classes](chase-variants-and-termination-classes.md)
 - [Restricted chase sequences and their termination](restricted-chase-sequences.md)
-- [Treewidth of a conjunctive query](../../tractable-conjunctive-queries/treewidth-of-a-conjunctive-query.md)
+- [Treewidth of a conjunctive query](../../conjunctive-queries-and-join-processing/tractable-conjunctive-queries/treewidth-of-a-conjunctive-query.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

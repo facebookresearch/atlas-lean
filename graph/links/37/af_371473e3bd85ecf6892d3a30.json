@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/reaction-extent-limiting-reagents-and-yield/nonneg-add-mul-iff-neg-div-le.md"}], "id": "af_371473e3bd85ecf6892d3a30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Stoichiometry.nonneg_add_mul_iff_neg_div_le"}}]}

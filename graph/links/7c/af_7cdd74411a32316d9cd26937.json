@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/transition-prob-nonneg.md"}], "id": "af_7cdd74411a32316d9cd26937", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LinearBirthDeath.transitionProb_nonneg"}}]}

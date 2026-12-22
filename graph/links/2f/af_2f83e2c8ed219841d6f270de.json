@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/partition-problem/partition-dec-bit-encode.md"}], "id": "af_2f83e2c8ed219841d6f270de", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec_bitEncode"}}]}

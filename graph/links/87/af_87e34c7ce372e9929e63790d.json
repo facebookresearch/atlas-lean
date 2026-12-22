@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/spectral-sequences/core-e-increasing-homological-nat.md"}], "id": "af_87e34c7ce372e9929e63790d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat"}}]}

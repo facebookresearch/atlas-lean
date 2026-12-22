@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/parameter-underlying-pushout/parameter-pushout-product-mono.md"}], "id": "af_2d5d0f442ad1cdc331d6df92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.parameterPushoutProduct_mono"}}]}

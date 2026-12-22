@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/y-fast-trie/of-sorted-list.md"}], "id": "af_40d6e2adfe9ab316af8c4029", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GroupedYFastTrie.ofSortedList"}}]}

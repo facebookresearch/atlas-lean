@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/amount-of-substance-and-molar-mass/mass-fraction-nonneg.md"}], "id": "af_94ba0721d598bada7fefe6d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Amounts.massFraction_nonneg"}}]}

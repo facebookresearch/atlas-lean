@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/next-fit-bin-packing/packings-and-the-volume-bound/exists-packing-opt-bins.md"}], "id": "af_c11655f85337efb26e56cbf1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.BinPacking.exists_packing_optBins"}}]}

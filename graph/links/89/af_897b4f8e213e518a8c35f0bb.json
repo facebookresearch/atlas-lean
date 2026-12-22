@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/decidability-of-presburger-arithmetic/lt-f.md"}], "id": "af_897b4f8e213e518a8c35f0bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PresburgerWanted.Presburger.ltF"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/reducibility-candidates-for-system-f/sn-of-sn-tapp.md"}], "id": "af_45054e741618f0f3a34e5b6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.sn_of_sn_tapp"}}]}

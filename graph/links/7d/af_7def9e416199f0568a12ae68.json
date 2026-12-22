@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/binomial-sums/bounds-on-partial-sums-of-binomial-coefficients/choose-le-exp-mul-div-pow.md"}], "id": "af_7def9e416199f0568a12ae68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.choose_le_exp_mul_div_pow"}}]}

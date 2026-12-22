@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/apply-eq-self-of-tendsto-of-is-periodic.md"}], "id": "af_227f3e8a66f4afe857a1dec1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Flow.apply_eq_self_of_tendsto_of_isPeriodic"}}]}

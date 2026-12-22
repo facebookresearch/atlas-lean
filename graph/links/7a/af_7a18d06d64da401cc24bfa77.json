@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/probabilistic-principal-component-analysis/is-mle-of-sample-cov-eq.md"}], "id": "af_7a18d06d64da401cc24bfa77", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.ProbabilisticPCA.isMLE_of_sampleCov_eq"}}]}

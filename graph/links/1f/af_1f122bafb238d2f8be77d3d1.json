@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/lie-and-topological-representations/covariant-representations-and-haar-crossed-produ/coefficient-left-smul.md"}], "id": "af_1f122bafb238d2f8be77d3d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HaarTwistedCore.coefficientLeft_smul"}}]}

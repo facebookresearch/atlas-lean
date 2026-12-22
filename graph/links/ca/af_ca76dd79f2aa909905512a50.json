@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/information-flow/secure-of-view-mtr-purge.md"}], "id": "af_ca76dd79f2aa909905512a50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.DomainMachine.secure_of_view_mtr_purge"}}]}

@@ -16,7 +16,7 @@ $$\kappa(G, T) \ge \varepsilon.$$
 - [Kazhdan constant of a finite group with respect to a subset](kazhdan-constant-of-a-finite-group.md)
 - [Two-sided equivalence between Kazhdan constant and Cayley spectral gap](kazhdan-constant-spectral-gap-equivalence.md)
 - [Alternating group on a finite set](../../permutation-groups/symmetric-groups/alternating-group.md)
-- [The alternating group on a finite set with at least five elements is simple](../../permutation-groups/symmetric-groups/alternating-group-simple.md)
+- [The alternating group on a finite set with at least five elements is simple](../../permutation-groups/symmetric-groups/simplicity-of-alternating-groups/alternating-group-simple.md)
 
 ## Expansion
 

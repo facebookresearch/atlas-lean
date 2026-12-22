@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/rate-shifting-reed-solomon-proximity-tests/prover.md"}], "id": "af_50fdbd01cae0ea4b725c152d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.IOPP.Prover"}}]}

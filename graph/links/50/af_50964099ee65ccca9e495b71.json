@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/bayesian-fine-mapping-and-colocalization/causal-count.md"}], "id": "af_50964099ee65ccca9e495b71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PosteriorCausalVariantCountWanted.causalCount"}}]}

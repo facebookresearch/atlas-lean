@@ -9,7 +9,7 @@ the translation $x \mapsto x + 1$ of $\mathbb{Z}$ with counting measure preserve
 of $E = \{0\}$ ever returns. The proof goes through conservativity: a map preserving a finite measure is
 conservative, and almost every point of a measurable set returns infinitely often under a conservative map.
 Its quantitative refinements are the
-[Birkhoff ergodic theorem](birkhoff-ergodic-theorem/README.md), which computes the frequency of returns, and
+[Birkhoff ergodic theorem](ergodic-theorems-and-averages/birkhoff-ergodic-theorem/README.md), which computes the frequency of returns, and
 the [Furstenberg multiple recurrence theorem](furstenberg-multiple-recurrence.md), which returns along
 arithmetic progressions of times.
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/weighted-coends-and-ends/colimit-generator-source-transport/objects.md"}], "id": "af_5b323f169fb8d3e3832b8b92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.BlockGeneratorSourceTransport.Objects"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/sums-of-squares/gcdstrata/two-square-fixed-gcd.md"}], "id": "af_0dc8ba1dc0ec4ccfc7cb612c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SumSquares.two_square_fixed_gcd"}}]}
