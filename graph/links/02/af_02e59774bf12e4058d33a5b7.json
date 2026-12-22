@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/seir-epidemic-model/susceptible-eq-zero-iff.md"}], "id": "af_02e59774bf12e4058d33a5b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SEIR.IsSolution.susceptible_eq_zero_iff"}}]}

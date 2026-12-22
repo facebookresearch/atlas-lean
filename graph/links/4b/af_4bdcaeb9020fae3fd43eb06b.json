@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/profile-hidden-markov-models/to-automaton-nonneg.md"}], "id": "af_4bdcaeb9020fae3fd43eb06b", "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.ProfileHMM.toAutomaton_nonneg"}}]}

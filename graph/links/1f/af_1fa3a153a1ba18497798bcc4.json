@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/generator-basis/generator-functor.md"}], "id": "af_1fa3a153a1ba18497798bcc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.GeneratorBasis.generatorFunctor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sumsets-inverse-theorems/hamidoune-atom/mul-card-le-two-mul-card-nsmul.md"}], "id": "af_469a298d37bd28c6b5f0f50d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.mul_card_le_two_mul_card_nsmul"}}]}

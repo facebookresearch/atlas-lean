@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/gistic-permutation-null-for-copy-number-scores/exists-largest-cluster.md"}], "id": "af_e9f4392452565fe546b40290", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.InterleavedBreakpoints.exists_largest_cluster"}}]}

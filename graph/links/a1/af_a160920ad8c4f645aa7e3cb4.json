@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/properties-of-morphisms/invariant-scheme-descent/exists-comp-eq-of-open-cover.md"}], "id": "af_a160920ad8c4f645aa7e3cb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Hom.exists_comp_eq_of_openCover"}}]}

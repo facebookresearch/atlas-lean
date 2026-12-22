@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/factorization/factor-obj-new-eq.md"}], "id": "af_17cd28625130590523ca5483", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.DegreeFactorization.factor_obj_new_eq"}}]}

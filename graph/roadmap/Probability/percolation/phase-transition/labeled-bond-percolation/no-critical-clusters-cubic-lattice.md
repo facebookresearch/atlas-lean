@@ -14,7 +14,7 @@ Duminil-Copin (2019) writes that the statement that $\theta(p_c)=0$ on $\mathbb 
 
 ## Remarks
 
-**The source's version.** Accompanying manuscript, Theorem 1.1: "For nearest-neighbor Bernoulli bond percolation on $\mathbb Z^3$, there is almost surely no infinite open cluster at the bond critical parameter. The same assertion holds for nearest-neighbor Bernoulli site percolation at the site critical parameter."
+**The source's version.** Accompanying manuscript, Theorem 1.1.
 
 ## Expansion
 

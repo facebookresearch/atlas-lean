@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/free-groupoids-words-and-normal-forms/free-groupoid-signed-path-value/signed-path-functor.md"}], "id": "af_07375829dce20e53f5dfc5d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quiver.FreeGroupoid.OriginalWords.signedPathFunctor"}}]}

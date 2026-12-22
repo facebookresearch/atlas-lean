@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/frobenius-monads/coalgebra-coaction-nat-split-mono.md"}], "id": "af_e8d8d5c63432a672c825a289", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.Coseparable.coalgebraCoactionNatSplitMono"}}]}

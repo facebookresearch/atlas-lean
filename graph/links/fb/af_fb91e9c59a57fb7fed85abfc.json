@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/constraint-satisfaction-problems/binary-csp-correct/well-formed-csp-of-graph-iff.md"}], "id": "af_fb91e9c59a57fb7fed85abfc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Karp.wellFormed_cspOfGraph_iff"}}]}

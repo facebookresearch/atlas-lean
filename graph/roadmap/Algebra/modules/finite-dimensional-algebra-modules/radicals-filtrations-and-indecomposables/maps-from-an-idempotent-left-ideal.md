@@ -16,4 +16,4 @@ It sends $x\in eM$ to the map taking $u\in Ae$ to $ux$.
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §5.13, Lemma 5.13.4, pp. 115–116.
+Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §5.13, Lemma 5.13.4, pp. 115–116. (not read; unverified)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/dual-lattices/dual-submodule-to-dual-surjective.md"}], "id": "af_2a721f993505fb057e97ad3a", "object": [{"location": {"declaration": "LinearMap.BilinForm.dualSubmoduleToDual_surjective"}}]}

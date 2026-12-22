@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/double-cut-and-join-distance/num-odd-paths.md"}], "id": "af_a60b787da80a8de14dcb1b0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ComputationalBiology.DCJDistanceWanted.numOddPaths"}}]}

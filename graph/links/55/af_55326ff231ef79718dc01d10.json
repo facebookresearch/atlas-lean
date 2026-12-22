@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-reaction-networks/mathematical-programming-bounds-for-the-cme/upper-bound.md"}], "id": "af_55326ff231ef79718dc01d10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ChemicalMasterMomentBoundsWanted.upperBound"}}]}
