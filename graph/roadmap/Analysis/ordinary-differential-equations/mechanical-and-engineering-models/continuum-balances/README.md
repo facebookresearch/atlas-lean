@@ -11,6 +11,7 @@
 - [Product rule for the diffusion term](deriv-mul-deriv.md)
 - [The term `D' ∂ₓu` cannot be dropped](deriv-id-mul-deriv-sq.md)
 - [Conductivity from one harmonic temperature amplitude](conductivity-from-one-harmonic-temperature-amplitude.md)
+- [Flux and heat storage in a two-material rod](flux-and-heat-storage-in-a-two-material-rod.md)
 
 ## B.3. Several dimensions, conditional on the divergence theorem
 
