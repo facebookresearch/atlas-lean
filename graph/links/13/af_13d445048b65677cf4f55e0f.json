@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/planar-first-passage/walk-cost-append.md"}], "id": "af_13d445048b65677cf4f55e0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.PlanarFirstPassage.walkCost_append"}}]}

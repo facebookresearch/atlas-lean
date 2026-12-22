@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/sphere-restriction-exponent/lower-bound-three-holds.md"}], "id": "af_63745db1e5cf1b8a6d27f5ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SphereRestrictionExponentWanted.lowerBoundThree_holds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/selective-sweeps-with-arbitrary-dominance/tendsto-explosion-scale.md"}], "id": "af_83441f0ba0ca6f58d5a4111d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Diffusion.DominanceSweep.tendsto_explosionScale"}}]}

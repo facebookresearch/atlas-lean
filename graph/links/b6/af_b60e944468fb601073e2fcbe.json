@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/cox-proportional-hazards-model/has-deriv-at-cox-score.md"}], "id": "af_b60e944468fb601073e2fcbe", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CoxPartialLikelihood.hasDerivAt_coxScore"}}]}

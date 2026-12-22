@@ -6,7 +6,7 @@ Let $K$ be a field and $R$ a nonzero finitely generated commutative $K$-algebra.
 
 - [Krull dimension of a commutative semiring](krull-dimension.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
-- [Finitely generated algebra](../../algebras-and-differentials/finitely-generated-algebra.md)
+- [Finitely generated algebra](../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md)
 - [Noether normalization for nonzero finite-type commutative algebras over a field](../../integral-extensions/noether-normalization.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 

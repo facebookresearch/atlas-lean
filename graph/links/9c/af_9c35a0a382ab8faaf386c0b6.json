@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/shannon-entropy-eq-zero-iff.md"}], "id": "af_9c35a0a382ab8faaf386c0b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.FiniteEnsembles.shannonEntropy_eq_zero_iff"}}]}

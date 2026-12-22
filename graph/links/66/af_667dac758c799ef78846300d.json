@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/preservation-and-creation/parametrized-source-limits/source-lift-second.md"}], "id": "af_667dac758c799ef78846300d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ParametrizedAdjunction.sourceLift_second"}}]}

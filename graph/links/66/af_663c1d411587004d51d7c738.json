@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/bimatrix-games-and-the-lemke-howson-algorithm/mem-best-response-polytope-iff.md"}], "id": "af_663c1d411587004d51d7c738", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LemkeHowsonWanted.mem_bestResponsePolytope_iff"}}]}

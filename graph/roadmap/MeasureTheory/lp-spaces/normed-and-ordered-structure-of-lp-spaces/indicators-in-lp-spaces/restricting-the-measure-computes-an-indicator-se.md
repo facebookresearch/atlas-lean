@@ -1,0 +1,5 @@
+# Restricting the measure computes an indicator seminorm
+
+For a measure $μ$ and a set $S$ measurable up to a $μ$-null set, the $L^p(μ)$ seminorm of the function equal to $f$ on $S$ and zero elsewhere equals the $L^p$ seminorm of $f$ for the restricted measure $μ$ on $S$. Here $f$ takes values in an additive monoid with a topology and a continuous extended seminorm, and $p$ is an extended nonnegative exponent.
+
+Source: Mathlib, [`MeasureTheory.eLpNorm_indicator_eq_eLpNorm_restrict`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/LpSeminorm/Indicator.lean#L38 "MeasureTheory.eLpNorm_indicator_eq_eLpNorm_restrict").

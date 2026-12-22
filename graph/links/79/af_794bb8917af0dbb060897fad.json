@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/per-unit-system-for-three-phase-quantities/ohm-per-unit-iff.md"}], "id": "af_794bb8917af0dbb060897fad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.PerUnitBases.ohm_perUnit_iff"}}]}

@@ -21,7 +21,7 @@ Proof prerequisites:
 
 - [Median of a measure on the real line](../../../distributions/distribution-functions/median-of-a-distribution/is-median.md)
 - [Binomial law as a probability measure](../../../central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md)
-- [Binomial distribution of a sum of IID Bernoulli variables](../../../distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/bernoulli-sum-pmf-iid.md)
+- [Binomial distribution of a sum of IID Bernoulli variables](../../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/bernoulli-sum-pmf-iid.md)
 
 ## Sources
 

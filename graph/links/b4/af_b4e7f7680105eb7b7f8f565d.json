@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/multiparty-number-on-forehead-communication/forehead-majority-parity/three-writes.md"}], "id": "af_b4e7f7680105eb7b7f8f565d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Communication.MajorityParity.three_writes"}}]}

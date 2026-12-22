@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/games-and-advantages/distinguishing-prediction-and-key-recovery/key-recovery-key-guessing.md"}], "id": "af_8dca44b84788dd4dbe6859a4", "object": [{"location": {"declaration": "Cslib.Crypto.KeyRecovery.keyRecoverySuccessRate_blindGuess"}}]}

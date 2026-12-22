@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/santa-claus-problem-max-min-fair-allocation/agent.md"}], "id": "af_0993e609c6e779f4d6002626", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.SantaClaus.Agent"}}]}

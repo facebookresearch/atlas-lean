@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/support-enumeration/four-mul-rows-mul-cols-le-size.md"}], "id": "af_c2541a6ff6361b7b14f6d74f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SupportSystemEncoding.four_mul_rows_mul_cols_le_size"}}]}

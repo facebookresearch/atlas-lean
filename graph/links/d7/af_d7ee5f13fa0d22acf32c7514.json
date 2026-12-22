@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/satisfies-restrict-iff.md"}], "id": "af_d7ee5f13fa0d22acf32c7514", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNFClause.satisfies_restrict_iff"}}]}

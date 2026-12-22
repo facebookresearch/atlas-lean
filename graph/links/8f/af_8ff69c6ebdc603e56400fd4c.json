@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/pi-le-highest-bid-eq-of-real.md"}], "id": "af_8ff69c6ebdc603e56400fd4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.pi_le_highestBid_eq_ofReal"}}]}

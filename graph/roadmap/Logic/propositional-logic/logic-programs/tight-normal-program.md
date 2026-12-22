@@ -4,7 +4,7 @@ A [finite ground normal logic program](normal-logic-program.md) $P$ over atoms $
 
 ## Remarks
 
-The source's claims beyond the statement above. “A *level mapping* is a function from literals to ordinals.” — V. Lifschitz, “Foundations of logic programming”, §2.5, p. 15.
+The source's claims beyond the statement above. Lifschitz defines a *level mapping* as any function sending literals to ordinals (V. Lifschitz, “Foundations of logic programming”, §2.5, p. 15).
 
 ## Expansion
 

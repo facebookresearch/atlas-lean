@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/realization-theory/state-space-coefficients/to-matrix-of-matrix.md"}], "id": "af_76d4a3c09e9f4b7e579e8e41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.StateSpaceCoeffs.toMatrix_ofMatrix"}}]}
