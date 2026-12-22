@@ -13,17 +13,17 @@ Each of these coefficients gives such a factorization. In every case, with $A$ o
 
 ## Depends on
 
-- [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
-- [Completeness of Sobolev spaces on open domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md)
-- [Sobolev class `W^{k,p}(U)`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
-- [L^p spaces](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/README.md)
-- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Densely defined Hilbert operators and their adjoints](../../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
+- [Completeness of Sobolev spaces on open domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md)
+- [Sobolev class `W^{k,p}(U)`](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
+- [L^p spaces](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/README.md)
+- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Complex hyperbolic tangent](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-hyperbolic-tangent.md)
 - [Complex hyperbolic cosine](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-hyperbolic-cosine.md)
 
 ## Proof depends on
 
-- [Weak derivative](../../../function-spaces/sobolev-embedding-theorem/is-weak-deriv.md)
+- [Weak derivative](../../../../function-spaces/sobolev-embedding-theorem/is-weak-deriv.md)
 
 ## Expansion
 
@@ -33,7 +33,7 @@ A good expansion links:
 - the general real solution $w=ae^{\kappa x}+be^{-\kappa x}$ of $w''=\kappa^2w$ (no page yet);
 - density of $C_c^\infty(\mathbb R)$ in $L^2(\mathbb R)$ and in $H^1(\mathbb R)$ (no page yet);
 - the product rule in $H^1(\mathbb R)$ for a $C^1$ multiplier with bounded derivative, and integration by parts $\int f'g=-\int fg'$ for $f,g\in H^1(\mathbb R)$ (no page yet);
-- [Weak derivative](../../../function-spaces/sobolev-embedding-theorem/is-weak-deriv.md) and [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md), for identifying the adjoint of $A$ and the domains of $AA^*$ and $A^*A$.
+- [Weak derivative](../../../../function-spaces/sobolev-embedding-theorem/is-weak-deriv.md) and [Densely defined Hilbert operators and their adjoints](../../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md), for identifying the adjoint of $A$ and the domains of $AA^*$ and $A^*A$.
 
 ## Sources
 

@@ -8,6 +8,7 @@
 - [Uniqueness for the Sturm–Liouville Dirichlet problem on the closed unit interval](sturm-liouville-uniqueness.md)
 - [Positive frequencies for two Robin endpoints](positive-frequencies-for-two-robin-endpoints.md)
 - [Existence for the one-dimensional Dirichlet problem](dirichlet-1d-exists.md)
+- [First-order factorizations of Schrödinger operators](first-order-schrodinger-factorizations/README.md)
 - [Uniqueness for the one-dimensional Dirichlet problem](dirichlet-1d-unique.md)
 - [Adjoint of the interval Laplacian with three endpoint traces](adjoint-and-empty-point-spectrum-with-three-endpoint-traces.md)
 - [Point evaluation has zero relative Dirichlet form bound](point-evaluation-has-zero-relative-dirichlet-form-bound.md)
