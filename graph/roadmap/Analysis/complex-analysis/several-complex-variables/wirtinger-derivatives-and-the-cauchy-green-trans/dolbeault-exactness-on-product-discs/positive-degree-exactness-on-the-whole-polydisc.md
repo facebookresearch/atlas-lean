@@ -20,7 +20,7 @@ On a possibly unbounded polydisc $\Delta\subseteq\mathbb C^n$, let $\eta$ be a s
 
 ## Expansion
 
-Attach the reduction of the $q=1$ case from general $p$ to $p=0$ in Exercise 4.4.6, p. 139, explicitly invoked in the proof of Theorem 4.4.5 on p. 144.
+- Prove that if every $\bar\partial$-closed smooth $(0,1)$-form on $\Delta$ is $\bar\partial$-exact, then for every integer $p\ge0$ every $\bar\partial$-closed smooth $(p,1)$-form on $\Delta$ is $\bar\partial$-exact (stated without proof in Lebl, 2026, §4.4, proof of Theorem 4.4.5, p. 144).
 
 ## Related topics
 
@@ -29,3 +29,4 @@ Attach the reduction of the $q=1$ case from general $p$ to $p=0$ in Exercise 4.4
 ## Sources
 
 - Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §4.4, Theorem 4.4.5, p. 141, proof on pp. 144–145 and Figure 4.5. The ball and punctured-factor extensions are separate exercises. For approximation on compact subpolydiscs see Theorem 1.2.1, pp. 20–21.
+- Read in the author-hosted v4.5 copy, https://www.jirka.org/scv/scv.pdf (SHA-256 f64e4f8bb49adbe770fa5db59a83bd9d15b7ce8db674e001abecb5c79c1c25b4); step locators follow its printed page numbers.
