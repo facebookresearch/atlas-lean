@@ -14,7 +14,9 @@ For the normalized pendulum the value $H([\theta(t)],\dot\theta(t))$ is constant
 
 ## Expansion
 
-Attach the equilibrium test $v=0$, $\sin\theta=0$ and the trigonometric level calculation on one full turn used in Theorem 6.16 and its pendulum application (§6.7, pp. 204–205).
+- Prove that $\tfrac{d}{dt}H([\theta(t)],\dot\theta(t))=\dot\theta(\ddot\theta+\sin\theta)=0$ along every solution (Teschl, 2012, Section 6.7, (6.46), p. 203).
+- Prove that a phase point is an equilibrium if and only if $v=0$ and $\sin\theta=0$ (Teschl, 2012, Section 6.7, Theorem 6.16, p. 204).
+- Prove that $\sin\theta=0$ holds on the circle only at $[0]$ and $[\pi]$ (stated without proof in Teschl, 2012, Section 6.7, p. 205).
 
 ## Sources
 

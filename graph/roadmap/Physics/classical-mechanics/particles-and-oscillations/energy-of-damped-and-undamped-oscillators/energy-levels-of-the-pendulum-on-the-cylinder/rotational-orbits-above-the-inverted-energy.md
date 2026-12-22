@@ -13,7 +13,9 @@ For $E>2$, the pendulum level $H^{-1}(E)$ on the phase cylinder consists of two 
 
 ## Expansion
 
-Attach a proof of the two directions: by (6.45) the energy level for $E>2$ has the disjoint graphs $v=\pm\sqrt{2(E-1+\cos\theta)}$, each bounded away from zero. Following either graph through one turn gives the return. Teschl states closedness on the cylinder in §6.7, p. 205; the signed-graph argument spells out that assertion.
+- Prove that solving the energy equation for the velocity gives $H^{-1}(E)=\lbrace([\theta],v):v=\pm\sqrt{2(E-1+\cos\theta)}\rbrace$ (Teschl, 2012, Section 6.7, (6.45) and (6.47), p. 203).
+- Prove that for $E>2$ the two graphs $v=\sqrt{2(E-1+\cos\theta)}$ and $v=-\sqrt{2(E-1+\cos\theta)}$ are defined over the whole circle and disjoint, with $|v|\ge\sqrt{2(E-2)}>0$ on both (not covered in Teschl, 2012, Section 6.7).
+- Prove that a solution on either graph changes its angle lift by $2\pi$ in a finite time $T$ and then returns to its phase point on the cylinder (stated without proof in Teschl, 2012, Section 6.7, p. 205).
 
 ## Sources
 
