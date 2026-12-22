@@ -8,40 +8,21 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import MathlibExt.Combinatorics.AP.Basic
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumset
-public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetAPEquality
-public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetAPOneExtra
-public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFour
-public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetAPZero
-public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetGapConditions
-public import MathlibExt.Combinatorics.Additive.RestrictedSumsetCardinality
-public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFourOneRegularGap
-public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetTwoExceptionalGaps
-public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFourEqualOuterSumEq
-public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFibonacciGrowth
-public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFourUnequalOuterGaps
-public import MathlibExt.Combinatorics.RestrictedSignedSumsetCardRestrictedSignedSumsetFourFiveGe
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetOddProgressionInverse
+public import MathlibExt.Combinatorics.RestrictedSignedSumsetCardRestrictedSignedSumsetFourFiveGe
 
 /-!
-# Restricted signed sumsets (statements)
+# Small restricted signed sumsets
 
-Statement-only targets from Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse
-Problems for the Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81.
-`restrictedSignedSumset h A` is `h^∧_± A`, the sums `Σ λ_i a_i` with `λ_i ∈ {-1, 0, 1}` and
-`Σ |λ_i| = h`; `restrictedSumset h A` is `h^∧ A`. Ordered sets `a_1 < ⋯ < a_k` are strictly
-increasing maps `Fin k → ℤ`.
+The restricted signed $4$-fold sumset of $\{1, 3, 5, 7, 9\}$ has $25$ elements
+(`card_restrictedSignedSumset_four_odd_five`) and that of $\{0, 1, 2, 4, 6\}$ has $21$
+(`card_restrictedSignedSumset_four_counterexample`); the set $\{0, 1, 2, 4, 6\}$ is not a dilate
+of $\{0, 1, 2, 3, 4\}$ (`ne_scaleFinset_zeroInterval_five`); and the restricted signed $3$-fold
+sumset of $\{1, 2, 3, 4\}$ has $19$ elements (`card_restrictedSignedSumset_three_four`).
 -/
 
 namespace MetaMathlibExt
-
-@[expose] public section
-
--- `orderedFinset`, `initialSegment`, `tailFinset`, and the extension bound are re-exported above.
 
 /-- **The restricted signed 4-fold sumset of $\{1, 3, 5, 7, 9\}$.** The restricted signed 4-fold
 sumset $4^{\wedge}_{\pm} \{1, 3, 5, 7, 9\}$ has exactly $25$ elements.
@@ -98,21 +79,5 @@ restricted signed sumset. -/
 public theorem card_restrictedSignedSumset_three_four :
     (restrictedSignedSumset 3 {1, 2, 3, 4}).card = 19 := by
   decide
-
-/-- **Restricted signed 4-fold sumsets when exactly one gap differs from twice the minimum.**
-Let $a_1 < a_2 < a_3 < a_4 < a_5$ be integers with $a_1 > 0$, let $A = \{a_1, \dots, a_5\}$,
-and write $4^{\wedge}_{\pm} A$ for the restricted signed 4-fold sumset of $A$. If exactly one
-of the four gaps $a_{i+1} - a_i$ with $i \in \{1, 2, 3, 4\}$ differs from $2a_1$, then
-$|4^{\wedge}_{\pm} A| \ge 26$.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Lemma 3. -/
-public theorem_wanted card_restrictedSignedSumset_four_ge_of_one_exceptional_gap
-    (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
-    (hgaps : (Finset.univ.filter fun i : Fin 4 =>
-      a i.succ - a i.castSucc ≠ 2 * a 0).card = 1) :
-    ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26
-
-end
 
 end MetaMathlibExt
