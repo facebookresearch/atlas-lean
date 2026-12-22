@@ -27,8 +27,12 @@ None.
 
 ## Expansion
 
-1. Deduce Theorem 1.1 from Lemma 2.1 using the Banach contraction mapping theorem on $\mathcal{M}_c$ (producing fixed points $g_c = p_0 + Ah_c \in B_{\lVert A\rVert r}(p_0)$), verifying that the sign change of $c \mapsto Q(\mathcal{N}_c(g), p_1)$ extends to $p_0 + A\cdot B_r(0)$ when $\lVert A\rVert > 1$ (or confirming $\lVert A\rVert \le 1$), applying the intermediate value theorem to find $c \in I$ with $Q(\mathcal{N}_c(g_c), p_1) = 0$, and using $\mathcal{N}_c(g_c) - g_c = Q(\mathcal{N}_c(g_c), p_1)p_1$.
-2. Deduce Theorem 1.2 from Lemma 2.2 by joining the local unstable and backward-prolonged stable trajectories at the zero of $\Upsilon$ and verifying nonconstancy, real analyticity, and exponential decay as $y \to \pm\infty$.
+For Theorem 1.1, let $h_c \in B_r(0)$ be the fixed point of $\mathcal{M}_c$ for $c \in I$ in the notation of Lemma 2.1. Set $g_c = p_0 + Ah_c$ and $F(c) = Q(\mathcal{N}_c(g_c), p_1)$.
+
+1. Establish that the data in Lemma 2.1 can be chosen so that $F$ takes both positive and negative values on $I$.
+2. For the same data, establish that at some zero of $F$ in $I$ the corresponding periodic profile has a single localized peak per period.
+
+Separate targets: the existence of fast and slow pulses for sufficiently small $\epsilon > 0$, with the respective hypotheses on $a$ and $\gamma$.
 
 ## Related results
 
