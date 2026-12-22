@@ -15,7 +15,8 @@ $$
 
 ## Expansion
 
-Attach the extension by duality when the transpose acts sequentially continuously on compactly supported smooth tests (Dyatlov, §7.3, Theorem 7.15 and Remark 7.17, p. 85).
+- Prove that if $U\subseteq\mathbb R^n$ and $V\subseteq\mathbb R^m$ are open, $A\colon C_c^\infty(V)\to\mathcal D'(U)$ is a sequentially continuous linear operator and its transpose is a sequentially continuous operator $A^t\colon C_c^\infty(U)\to C^\infty(V)$, then $A$ has a unique sequentially continuous extension $\mathcal E'(V)\to\mathcal D'(U)$, given by $(\tilde A v,\psi)=(v,A^t\psi)$ (Dyatlov, 2026, Section 7.3, Theorem 7.15 and (7.24), pp. 85–86).
+- Prove that if moreover $A^t$ maps $C_c^\infty(U)$ sequentially continuously into $C_c^\infty(V)$, the same formula extends $A$ to an operator $\mathcal D'(V)\to\mathcal D'(U)$ (stated without proof in Dyatlov, 2026, Section 7.3, Remark 7.17, p. 85).
 
 ## Sources
 
