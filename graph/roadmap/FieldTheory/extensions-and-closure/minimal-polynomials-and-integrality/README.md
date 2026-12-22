@@ -6,6 +6,7 @@
 - [The residue class of the variable is a root](residue-class-is-a-root.md)
 - [Irreducibility of the minimal polynomial of an algebraic element](minimal-polynomial-irreducible.md)
 - [The minimal polynomial divides every polynomial vanishing at the element](minimal-polynomial-divides-annihilators.md)
+- [Monic irreducible annihilators are minimal polynomials](monic-irreducible-annihilators.md)
 - [Powers of the generator form a basis of a simple algebraic extension](power-basis-of-a-simple-algebraic-extension.md)
 - [Embeddings of a simple algebraic extension correspond to roots](embeddings-of-a-simple-algebraic-extension.md)
 - [The unique isomorphism of stem fields preserving the chosen root](unique-isomorphism-of-stem-fields.md)
