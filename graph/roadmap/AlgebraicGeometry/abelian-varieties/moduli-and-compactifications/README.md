@@ -7,6 +7,9 @@ and Mumford's good hermitian metrics with Hirzebruch–Mumford proportionality.
 
 - [Mumford's construction of degenerating abelian varieties](mumford-construction-of-degenerating-abelian-varieties.md)
 - [Moduli of principally polarized abelian varieties and their compactifications](moduli-of-principally-polarized-abelian-varieties.md)
+- [Polarized degeneration data and Mumford's inverse construction](polarized-degeneration-data.md)
+- [Projective toroidal compactifications of integral PEL models](projective-toroidal-compactifications-of-integral-pel-models.md)
+- [Koecher's principle for formally canonical sheaves](koecher-principle-for-formally-canonical-sheaves.md)
 - [Hodge bundle on toroidal compactifications of Siegel moduli schemes](hodge-bundle-on-siegel-toroidal-compactifications.md)
 - [Toroidal compactifications of unitary Shimura varieties](toroidal-compactifications-of-unitary-shimura-varieties.md)
 - [Good hermitian metrics and Chern numbers](good-hermitian-metrics-and-chern-numbers.md)
