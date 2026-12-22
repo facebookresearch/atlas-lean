@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/relative-words-over-a-category/relative-words/length.md"}], "id": "af_c48b5a693e299175a9affcdc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.RelativeWords.Word.length"}}]}

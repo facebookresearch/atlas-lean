@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/automaton-semigroups/is-word-action.md"}], "id": "af_885a57c60e7d5f85822ce96d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.AutomatonSemigroupWanted.IsWordAction"}}]}

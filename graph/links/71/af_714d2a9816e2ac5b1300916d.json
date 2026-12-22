@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/derived-stacks/derived-stack-fibre-models/fibre-functor.md"}], "id": "af_714d2a9816e2ac5b1300916d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedStackFibreModels.fibreFunctor"}}]}

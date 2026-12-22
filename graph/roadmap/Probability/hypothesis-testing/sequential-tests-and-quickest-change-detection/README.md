@@ -80,7 +80,7 @@ Shiryaev's formulation: a geometric prior on the change point, the false-alarm p
 
 ## Related topics
 
-- [Optimal stopping and the Snell envelope](../../martingales/optimal-stopping-and-the-snell-envelope/README.md): the general theory to which the Bayesian formulations of sequential testing and change detection reduce.
+- [Optimal stopping and the Snell envelope](../../martingales/optimal-stopping/optimal-stopping-and-the-snell-envelope/README.md): the general theory to which the Bayesian formulations of sequential testing and change detection reduce.
 - [Wald's equations](../../martingales/wald-s-equations/README.md): Wald's identity, which gives the average sample number of the SPRT.
 - [Neyman–Pearson lemma](../neyman-pearson-dominated-two-simple.md): the fixed-sample-size counterpart of the SPRT, also based on the likelihood ratio.
 - [Score, Wald and likelihood-ratio tests](../score-wald-and-likelihood-ratio-tests/README.md): fixed-sample likelihood-ratio tests.

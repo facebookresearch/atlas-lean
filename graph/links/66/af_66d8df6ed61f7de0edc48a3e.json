@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/one-le-agreement-factor.md"}], "id": "af_66d8df6ed61f7de0edc48a3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.one_le_agreementFactor"}}]}

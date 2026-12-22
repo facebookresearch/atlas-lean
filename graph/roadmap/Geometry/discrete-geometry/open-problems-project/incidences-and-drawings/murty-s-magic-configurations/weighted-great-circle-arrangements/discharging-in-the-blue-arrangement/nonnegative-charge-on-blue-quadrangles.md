@@ -12,7 +12,7 @@ Start with charge $1$ on each blue quadrangle, and apply Step 1 of the blue disc
 ## Proof depends on
 
 - [Step 1 charge bound for blue faces with red diagonals](blue-face-charge-bound-after-step-one.md)
-- [Good two-diagonal blue quadrangles have at least two good corners](good-two-quadrangles-have-two-good-vertices.md) (Claim 6)
+- [A good blue quadrangle with two red diagonals has at least two good corners](good-blue-quadrangles-have-two-good-corners.md) (Claim 6)
 
 ## Expansion
 

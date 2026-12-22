@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/finite-products/comparison-naturality.md"}], "id": "af_8c2937676cb2394d697fcf43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.FiniteProducts.comparison_naturality"}}]}

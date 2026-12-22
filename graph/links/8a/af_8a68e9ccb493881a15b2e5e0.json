@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/monoid-action/monoid-module-interval-forget-iso-hom-ap.md"}], "id": "af_8a68e9ccb493881a15b2e5e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.monoidModuleIntervalForgetIso_hom_apply"}}]}

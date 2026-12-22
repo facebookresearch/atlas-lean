@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/distribution-shift-and-robustness/certified-neural-network-verification/spectral-product-lipschitz-upper-bound.md"}], "id": "af_4a5aa55eed970df6737e647b", "object": [{"location": {"declaration": "Cslib.MachineLearning.Backpropagation.Net.norm_forward_sub_le_prod_spectral_norm"}}]}

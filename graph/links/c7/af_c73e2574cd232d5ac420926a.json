@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/furstenberg-s-rk-zy-theorem/sarkozy-vdc-tendsto.md"}], "id": "af_c73e2574cd232d5ac420926a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.SarkozyWanted.sarkozy_vdc_tendsto"}}]}

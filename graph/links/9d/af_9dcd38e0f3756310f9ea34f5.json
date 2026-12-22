@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/epsilon-nets-and-epsilon-samples/edge-set-restrict-of-singleton.md"}], "id": "af_9dcd38e0f3756310f9ea34f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Hypergraph.edgeSet_restrict_of_singleton"}}]}

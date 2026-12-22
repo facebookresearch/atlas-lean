@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/exists-boundary-hom-conductor-square-exa.md"}], "id": "af_ad2b11ae72e1ab00c5fe4434", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommRing.Pic.exists_boundaryHom_conductorSquare_exact"}}]}

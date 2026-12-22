@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/vaccination-strategies-and-epidemic-games/cost-diff.md"}], "id": "af_7a926d179922821a5f6a4d07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.EquityConstrainedDistancing.Model.costDiff"}}]}

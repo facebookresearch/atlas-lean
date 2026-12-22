@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/vector-bundles/smooth-sections-and-local-frames/diffeomorph-prod-apply-frame.md"}], "id": "af_5099bbcf384b173a5fbdd8f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalFrameOn.diffeomorphProd_apply_frame"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/talagrand-s-concentration-inequality/exists-exp-le-two-sub-mul-rpow.md"}], "id": "af_03bf47e9abfc69f3b198f357", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ConvexDistance.exists_exp_le_two_sub_mul_rpow"}}]}

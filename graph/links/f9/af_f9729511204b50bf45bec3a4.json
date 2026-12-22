@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/relaxed-r1cs-folding-schemes/cycle-of-curves.md"}], "id": "af_f9729511204b50bf45bec3a4", "object": [{"location": {"declaration": "WeierstrassCurve.Affine.IsPrimeOrderCycle"}}]}

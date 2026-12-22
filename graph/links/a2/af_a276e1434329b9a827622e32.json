@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-closed-colimit/is-closed-map-of-is-colimit.md"}], "id": "af_a276e1434329b9a827622e32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.isClosedMap_of_isColimit"}}]}

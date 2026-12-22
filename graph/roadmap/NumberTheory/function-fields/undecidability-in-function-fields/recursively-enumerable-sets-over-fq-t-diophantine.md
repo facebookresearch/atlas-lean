@@ -24,11 +24,18 @@ The converse holds trivially, so the Diophantine sets over $\mathbb{F}_q[Z]$ are
 
 ## Proof depends on
 
-None.
+
+- [Stride polynomial triples over a finite field](stride-polynomial-triples.md)
+- [Stride triples are exactly the projections of remainder witnesses](stride-triples-remainder-projection.md)
+- [Frobenius pairing for polynomials over a finite field](frobenius-polynomial-pairing.md)
 
 ## Expansion
 
-An earlier paper of the author shows that every recursively enumerable relation over $\mathbb{F}_q[Z]$ is Diophantine over the two-variable ring $\mathbb{F}_q[W, Z]$. The new step is a Diophantine interpretation of $\mathbb{F}_q[W, Z]$ over $\mathbb{F}_q[Z]$ (Sections 2 to 4 of the copy read), in which polynomials in two variables are encoded by triples in a Diophantine set $M$ of $(w, s)$-representations. Transporting the Diophantine definition of $S(V) \subseteq \mathbb{F}_q[V, W]$ through this interpretation gives a Diophantine definition of an r.e. set $S \subseteq \mathbb{F}_q[Z]$; the case $k \ge 2$ follows with the Diophantine pairing function $(A, B) \mapsto A^p Z + B^p$, an injection of $\mathbb{F}_q[Z]^2$ into $\mathbb{F}_q[Z]$ (Section 5). A good expansion links the two-variable result of the earlier paper (Demeyer, Journal of Algebra 310 (2007), 801–828, https://doi.org/10.1016/j.jalgebra.2006.09.030).
+The proof first uses the result that for each $k\ge 1$, a recursively enumerable subset of $\mathbb F_q[Z]^k$ is Diophantine as a subset of $\mathbb F_q[W,Z]^k$, under the inclusion of polynomials independent of $W$. Its proof is in Jeroen Demeyer's *Recursively enumerable sets of polynomials over a finite field*, Journal of Algebra 310 (2007), 801–828, doi:10.1016/j.jalgebra.2006.09.030; the Inventiones paper cites it in Section 1 and applies it in Section 5.
+
+The stride-triple definition and the remainder and projection lemmas describe the representation domain $M$, but do not prove it Diophantine. The interpretation still requires the Diophantine degree relation and the number and exponentiation encodings used to show that the remainder witnesses, and hence $M$, are Diophantine (Sections 1–3, Proposition 5). It also requires the surjective decoding into $\mathbb F_q[V,W]$, Diophantine equality of decoded polynomials, and Diophantine addition and multiplication on the quotient, including the passage to common width and stride (Section 4).
+
+For a recursively enumerable set $S\subseteq\mathbb F_q[Z]$, the unary step still requires transporting the two-variable definition of the renamed set $S(V)$ to its inverse image under the decoding map, and pulling that inverse image back along the width-one, stride-one representation $F\mapsto(F,1,1)$, written here before the integer coordinates are encoded as powers of $Z$ (Section 5). For $k\ge 2$, the pairing page gives the map and its polynomial graph equation. The arity argument still requires its injectivity, recursive enumerability of the image after pairing two coordinates, and pullback of the Diophantine definition of that image, iterated from arity one (Section 5).
 
 ## Sources
 

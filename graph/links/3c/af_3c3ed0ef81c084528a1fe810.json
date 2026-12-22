@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/extended-formulations-and-extension-complexity/slack-matrix-nonneg.md"}], "id": "af_3c3ed0ef81c084528a1fe810", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ExtensionComplexity.slackMatrix_nonneg"}}]}

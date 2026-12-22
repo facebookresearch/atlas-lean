@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/bayes-estimators-for-squared-and-absolute-loss/abs-loss.md"}], "id": "af_17512e024ede1440c817b5a8", "object": [{"location": {"declaration": "Cslib.MachineLearning.OptimalPredictors.absLoss"}}]}

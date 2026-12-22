@@ -4,7 +4,7 @@ Fix $n \ge 2$ actions and a target $\varepsilon \in (0,1]$, and round the parame
 
 ## Depends on
 
-- [Hedge weight update](../hedge-algorithm/update.md)
+- [Hedge weight update](../prediction-with-expert-advice/hedge-algorithm/update.md)
 
 ## Sources
 

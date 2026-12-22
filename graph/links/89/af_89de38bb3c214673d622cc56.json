@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/discrete-privacy-mechanisms/two-sided-geometric-map-eq-geom-mech.md"}], "id": "af_89de38bb3c214673d622cc56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Privacy.twoSidedGeometric_map_eq_geomMech"}}]}

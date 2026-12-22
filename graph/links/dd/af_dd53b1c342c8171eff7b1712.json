@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/higher-order-sequences/k-generalized-fibonacci-numbers/sum-sum-fib-step-mul.md"}], "id": "af_dd53b1c342c8171eff7b1712", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted.sum_sum_fibStep_mul"}}]}

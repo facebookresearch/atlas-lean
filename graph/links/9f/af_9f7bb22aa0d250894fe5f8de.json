@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/input-code.md"}], "id": "af_9f7bb22aa0d250894fe5f8de", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.OfTM2.inputCode"}}]}

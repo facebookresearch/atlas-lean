@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/statistical-distance-and-couplings/map-uniform-xor-seed-prod.md"}], "id": "af_1cb0e2feb14b176dd86bbb2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.XorConstruction.map_uniform_xorSeed_prod"}}]}
