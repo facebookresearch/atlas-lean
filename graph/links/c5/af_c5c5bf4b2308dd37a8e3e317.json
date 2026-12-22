@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/reduced-member-force-eq-inv-mul-vec.md"}], "id": "af_c5c5bf4b2308dd37a8e3e317", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.reduced_memberForce_eq_inv_mulVec"}}]}

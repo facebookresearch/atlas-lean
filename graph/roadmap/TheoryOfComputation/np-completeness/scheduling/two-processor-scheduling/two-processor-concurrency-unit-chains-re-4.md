@@ -16,7 +16,7 @@ The proof has two independent parts: [TWO-PROCESSOR UET CONCURRENT TASK SCHEDULI
 - [TWO-PROCESSOR UET CONCURRENT TASK SCHEDULING WITH CHAINS AND RELEASE DATES (`P2|chains; rᵢ; pᵢ = 1; sizeᵢ|C_max`) belongs to NP](two-processor-concurrency-unit-chains-re-4-2.md)
 - [SAT reduces to TWO-PROCESSOR UET CONCURRENT TASK SCHEDULING WITH CHAINS AND RELEASE DATES (`P2|chains; rᵢ; pᵢ = 1; sizeᵢ|C_max`)](sat-dec-poly-many-one-red-two-processor.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

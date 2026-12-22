@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/effect-handling-lambda-calculus/inst-4.md"}], "id": "af_6c36d249deca441e0c00f26d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.EffectHandlers.HasVTy.inst"}}]}

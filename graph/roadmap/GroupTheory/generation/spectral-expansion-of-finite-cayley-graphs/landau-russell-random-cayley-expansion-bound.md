@@ -12,12 +12,12 @@ $$\mathbb{P}\bigl[\lambda(X(G, S)) > \varepsilon\bigr] \le 2^{-b}.$$
 
 ## Depends on
 
-- [Spectral expander](../../../GraphTheory/graph-families-and-operations/expander-graphs/is-spectral-expander.md)
+- [Spectral expander](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/is-spectral-expander.md)
 - [Character of a representation](../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md)
 
 ## Proof depends on
 
-- [Spectral expander](../../../GraphTheory/graph-families-and-operations/expander-graphs/is-spectral-expander.md)
+- [Spectral expander](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/is-spectral-expander.md)
 - [Character of a representation](../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md)
 - [Sum of squares of the Wedderburn block sizes](../../../RepresentationTheory/finite-group-representations/characters-of-representations/wedderburn-sum-sq-eq-card.md)
 

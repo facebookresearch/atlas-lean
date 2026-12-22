@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/period-functions-and-limit-cycles-of-planar-syst/trig-coeff.md"}], "id": "af_54be1c05eef50ef59ac21fd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.TrigonometricAbelLimitCyclesAMR46Problem0006Wanted.trigCoeff"}}]}

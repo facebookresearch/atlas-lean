@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/packings-and-coverings/ball-packings-and-covered-fractions/is-ball-packing-iff-pairwise-dist.md"}], "id": "af_5cfdd1328648987657c9b8c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.isBallPacking_iff_pairwise_dist"}}]}

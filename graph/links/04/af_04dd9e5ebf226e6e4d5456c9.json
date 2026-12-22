@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-processes/stochastic-heat-equation-and-kpz/airy-kernel.md"}], "id": "af_04dd9e5ebf226e6e4d5456c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.KPZFixedPointWanted.airyKernel"}}]}

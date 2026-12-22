@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/extremal-volume-and-area-bounds/ehrhart-volume-inequality/is-lattice-centered-body.md"}], "id": "af_a4c45d0d6cc8376f746c170b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Convex.IsLatticeCenteredBody"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/values-of-the-weierstrass-function/exists-weierstrass-p-eq.md"}], "id": "af_b0ccf72a75716f04645a4fba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.exists_weierstrassP_eq"}}]}

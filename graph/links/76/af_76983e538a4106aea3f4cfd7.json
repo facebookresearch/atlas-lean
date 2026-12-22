@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/genealogy-based-inference-of-selection/supply-likelihood-eq-beta.md"}], "id": "af_76983e538a4106aea3f4cfd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.SoftSweepMutationSupply.supplyLikelihood_eq_beta"}}]}

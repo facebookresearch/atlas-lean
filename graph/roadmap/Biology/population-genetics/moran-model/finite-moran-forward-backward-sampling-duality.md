@@ -44,7 +44,7 @@ both generators.
 
 - [Exact neutral Moran ancestral partition kernel](moran-model-genealogy-per-step-c-2-n-2-and-time.md)
 - [Truncation consistency of block-counting semigroups](../../coalescent-theory/ancestral-lineage-counting-and-tavar-s-formula/exp-smul-block-counting-generator-cast-l.md)
-- [Kernel form of neutral Wright–Fisher moment duality](../diffusion-theory/wright-fisher-semigroup-and-moment-duality/integral-wf-transition-kernel-x-pow.md)
+- [Kernel form of neutral Wright–Fisher moment duality](../diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-semigroup-and-moment-duality/integral-wf-transition-kernel-x-pow.md)
 
 ## Expansion
 

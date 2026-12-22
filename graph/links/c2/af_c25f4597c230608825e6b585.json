@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/map-family-deformation-complexes/fixed-curve.md"}], "id": "af_c25f4597c230608825e6b585", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MapFamilyDeformationComplexes.fixedCurve"}}]}

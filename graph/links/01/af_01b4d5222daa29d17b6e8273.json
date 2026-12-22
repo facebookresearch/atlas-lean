@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/dinur-s-gap-amplification/powered-alphabet.md"}], "id": "af_01b4d5222daa29d17b6e8273", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DinurGraphPowering.PoweredAlphabet"}}]}

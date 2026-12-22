@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/kaplansky-zero-divisor/conjecture.md"}], "id": "af_4b8e5b18f7598968b02e9af2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.KaplanskyZeroDivisorWanted.conjecture"}}]}

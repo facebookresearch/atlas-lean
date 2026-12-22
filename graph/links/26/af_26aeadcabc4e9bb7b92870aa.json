@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/non-unital-cyclic/state-gnsmap-sub-vector-norm-sq.md"}], "id": "af_26aeadcabc4e9bb7b92870aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveContinuousLinearMap.stateGNSMap_sub_vector_norm_sq"}}]}

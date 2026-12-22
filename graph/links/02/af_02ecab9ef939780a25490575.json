@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/homomorphic-encryption/torus-fhe-and-programmable-bootstrapping/tlwe-samples.md"}], "id": "af_02ecab9ef939780a25490575", "object": [{"location": {"declaration": "Cslib.Crypto.TorusLWE.torusLWESamples"}}]}

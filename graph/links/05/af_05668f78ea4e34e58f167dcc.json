@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/weighted-coends-and-ends/coend-generator-equation-transport/restrict-target.md"}], "id": "af_05668f78ea4e34e58f167dcc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Enriched.CoendGeneratorTransport.restrictTarget"}}]}

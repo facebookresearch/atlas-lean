@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/relative-boundary-coefficient/singular-homology-subspace-coefficient-f.md"}], "id": "af_7dec095dd2f35dbd412660cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.singularHomologySubspaceCoefficientFunctor"}}]}

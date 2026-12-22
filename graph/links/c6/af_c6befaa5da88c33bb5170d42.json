@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/nil-not-mem-coeff.md"}], "id": "af_c6befaa5da88c33bb5170d42", "object": [{"location": {"declaration": "Cslib.Language.KleeneConverse.nil_notMem_coeff"}}]}

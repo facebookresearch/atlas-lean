@@ -12,7 +12,7 @@
 
 ## Remarks
 
-The source's claims beyond the statement above. Nishiura, Yen and Cowling (Materials and Methods, "Stochastic general epidemic model") model each pair by "the so-called “stochastic general epidemic” model", "where N is the total population size (N = 2 in the case of one-to-one experiment) and t represents the multiple of the mean infectious period", and note: "Here it should be noted that the mass action part has been scaled by (N−1), and not by N, because of small population size that requires us to precisely consider the impact of N on the incidence term."
+The source's claims beyond the statement above. Nishiura, Yen and Cowling (Materials and Methods, "Stochastic general epidemic model") model each pair by the stochastic general epidemic model, with $N$ the total population size ($N = 2$ in a one-to-one experiment) and time $t$ counted in multiples of the mean infectious period, and they point out that the mass-action term is scaled by $N-1$ rather than by $N$, since with so small a population the effect of $N$ on the incidence term has to be taken into account exactly.
 
 ## Expansion
 

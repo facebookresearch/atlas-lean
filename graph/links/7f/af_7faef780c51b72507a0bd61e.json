@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/kleisli-base-change/kleisli-functor-map-to-kleisli.md"}], "id": "af_7faef780c51b72507a0bd61e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.StrongEMBaseChange.kleisliFunctor_map_toKleisli"}}]}

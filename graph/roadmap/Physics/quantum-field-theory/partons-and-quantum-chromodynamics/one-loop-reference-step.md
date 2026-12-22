@@ -15,7 +15,7 @@ At $Q=Q_0$, the logarithm is zero, so the step returns $a_0$. A target at which 
 ## Depends on
 
 - [One-loop beta coefficient for three colors](one-loop-beta-coefficient.md)
-- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 

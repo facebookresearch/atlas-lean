@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/cdf-quantile-three-quarters-sq-mem-ioo.md"}], "id": "af_a812debcd0db2628612792f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.cdfQuantile_three_quarters_sq_mem_Ioo"}}]}

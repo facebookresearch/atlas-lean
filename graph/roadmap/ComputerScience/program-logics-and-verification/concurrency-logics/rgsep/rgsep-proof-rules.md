@@ -6,7 +6,7 @@ Fix the separation algebra $(M, \uplus, \emptyset)$ of [actions and interference
 
 $$C ::= \mathbf{skip} \mid c \mid C_1 ; C_2 \mid C_1 + C_2 \mid C^\ast \mid \langle C \rangle_{P \rightsquigarrow Q} \mid C_1 \parallel C_2,$$
 
-where $+$ is nondeterministic choice, $^\ast$ iteration, and the atomic block $\langle C \rangle_{P \rightsquigarrow Q}$ is annotated with separation-logic assertions $P, Q$ that are *uniformly precise*: the set $\{h \mid \exists i.\ h, i \models_{SL} P\}$ is [precise](../../separation-logic-metatheory/abstract-separation-logic/precise-predicates.md), that is, every heap has at most one sub-heap satisfying $P$ under some interpretation, and likewise for $Q$. Assertions $p, q, r$ and their stability are those of [RGSep assertions over local and shared state](rgsep-assertions-over-local-and-shared-state.md); $\mathcal{R}, \mathcal{G}$ are sets of actions, and $(P \rightsquigarrow Q) \subseteq \mathcal{G}$ is as in [actions and interference in RGSep](rgsep-actions-and-interference.md). The rules are:
+where $+$ is nondeterministic choice, $^\ast$ iteration, and the atomic block $\langle C \rangle_{P \rightsquigarrow Q}$ is annotated with separation-logic assertions $P, Q$ that are *uniformly precise*: the set $\{h \mid \exists i.\ h, i \models_{SL} P\}$ is [precise](../../hoare-style-program-logics-and-verification-conditions/separation-logic-metatheory/abstract-separation-logic/precise-predicates.md), that is, every heap has at most one sub-heap satisfying $P$ under some interpretation, and likewise for $Q$. Assertions $p, q, r$ and their stability are those of [RGSep assertions over local and shared state](rgsep-assertions-over-local-and-shared-state.md); $\mathcal{R}, \mathcal{G}$ are sets of actions, and $(P \rightsquigarrow Q) \subseteq \mathcal{G}$ is as in [actions and interference in RGSep](rgsep-actions-and-interference.md). The rules are:
 
 - *Prim.* If $\{P\}\, c\, \{Q\}$ is valid for $c$, then $\vdash c\ \mathbf{sat}\ (P, \mathcal{R}, \mathcal{G}, Q)$ for the local assertions $P, Q$.
 - *Skip.* If $p$ is stable under $\mathcal{R}$, then $\vdash \mathbf{skip}\ \mathbf{sat}\ (p, \mathcal{R}, \mathcal{G}, p)$.
@@ -27,7 +27,7 @@ Every application of Atom to an atomic block uses the block's annotation $P \rig
 
 - [RGSep assertions over local and shared state](rgsep-assertions-over-local-and-shared-state.md)
 - [Actions and interference in RGSep](rgsep-actions-and-interference.md)
-- [Precise predicates](../../separation-logic-metatheory/abstract-separation-logic/precise-predicates.md)
+- [Precise predicates](../../hoare-style-program-logics-and-verification-conditions/separation-logic-metatheory/abstract-separation-logic/precise-predicates.md)
 
 ## Proof depends on
 

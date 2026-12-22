@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/voronoi-diagrams/voronoi-closed-edge-eq-closure.md"}], "id": "af_617c21d282d2e97c8e6bfe4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.voronoiClosedEdge_eq_closure"}}]}

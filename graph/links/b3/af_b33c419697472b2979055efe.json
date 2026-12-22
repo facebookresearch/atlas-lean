@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/hom/eval-non-unital-star-alg-hom.md"}], "id": "af_b33c419697472b2979055efe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousMap.evalNonUnitalStarAlgHom"}}]}

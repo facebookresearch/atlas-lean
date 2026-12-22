@@ -12,14 +12,14 @@ Let $\mathcal{C}$ be a category, let $p \colon \mathcal{S} \to \mathcal{C}$ and 
 ## Depends on
 
 - [Characterization of categories fibered in groupoids](category-fibered-in-groupoids-characterization.md)
-- [Hom](../../not-yet-classified/fppf-stacks/hom.md)
-- [Is Fiberwise Equiv](../../not-yet-classified/fppf-stacks/is-fiberwise-equiv.md)
+- [Hom](../fppf-stacks-atlases-and-small-sites/fppf-stacks/hom.md)
+- [Is Fiberwise Equiv](../fppf-stacks-atlases-and-small-sites/fppf-stacks/is-fiberwise-equiv.md)
 
 ## Proof depends on
 
 - [Characterization of categories fibered in groupoids](category-fibered-in-groupoids-characterization.md)
-- [Hom](../../not-yet-classified/fppf-stacks/hom.md)
-- [Is Fiberwise Equiv](../../not-yet-classified/fppf-stacks/is-fiberwise-equiv.md)
+- [Hom](../fppf-stacks-atlases-and-small-sites/fppf-stacks/hom.md)
+- [Is Fiberwise Equiv](../fppf-stacks-atlases-and-small-sites/fppf-stacks/is-fiberwise-equiv.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-le-neg-le.md"}], "id": "af_002b1db8e7f7203bdfe9bffa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.HoeffdingBounded.measureReal_avg_sub_le_neg_le"}}]}
