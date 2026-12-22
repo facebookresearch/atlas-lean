@@ -12,6 +12,7 @@ Optimality of Shiryaev-Roberts detection, information lower bounds on detection 
 - [The standardized Brownian bridge in log-odds time](standardized-bridge-in-log-odds-time.md)
 - [Profile likelihood ratio for a Gaussian mean change](gaussian-mean-change-profile-likelihood.md)
 - [Lai's information lower bound for detection delay](lai-information-lower-bound-for-detection-delay.md)
+- [Information bounds for detection delay](information-bounds-for-detection-delay/README.md)
 - [Pollak's asymptotic optimality of the Shiryaev–Roberts procedure](pollak-optimality-of-shiryaev-roberts-procedure.md)
 - [Residual sum of squares for two disjoint intervals](residual-sum-of-squares-for-two-disjoint-intervals.md)
 - [Fixed-shift localization and the limit law of the least squares change point](fixed-shift-localization-and-limit-of-the-least-squares-cut.md)

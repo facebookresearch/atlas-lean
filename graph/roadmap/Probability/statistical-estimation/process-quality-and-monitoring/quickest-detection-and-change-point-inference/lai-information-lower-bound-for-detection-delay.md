@@ -16,12 +16,9 @@ $$
 
 Attainment (Lorden): if the observations are i.i.d. with densities $f_0$, $f_1$ before and after the change and $K = \int f_1\log(f_1/f_0) \in (0, \infty)$, the condition holds with $I = K$, and Page's CUSUM rule with threshold $\log\gamma$ has $\mathbb{E}_\infty T \ge \gamma$ and worst-case conditional delay $(1 + o(1))\log\gamma/K$, so the bound with $I = K$ is attained.
 
-## Expansion
-
-The lower bound needs a change-of-measure argument: if $T$ stopped within $(1-\delta)\log\gamma/I$ steps after $\nu$ with non-negligible conditional probability, then on that window the likelihood ratio between post- and pre-change laws is at most $\gamma^{1-\delta'}$ with high probability (by the growth condition), forcing a pre-change stopping probability incompatible with $\mathbb{E}_\infty T \ge \gamma$; a pigeonhole argument over disjoint windows reduces the run-length constraint to windowed false-alarm probabilities. The bound is stated for the given $I$; since the growth condition also holds for any larger constant, attainment is asserted only with $I$ equal to the actual information $K$, using Lorden's analysis of CUSUM (run length via the SPRT renewal argument and delay via the random-walk drift $K$).
-
 ## Depends on
 
+- [Filtration of the first $n$ observations](../../../hypothesis-testing/sequential-tests-and-quickest-change-detection/observation-filtration.md)
 - [Lorden's worst-case detection delay](../../../hypothesis-testing/sequential-tests-and-quickest-change-detection/lorden-delay.md)
 - [Law of the observations with a change point](../../../hypothesis-testing/sequential-tests-and-quickest-change-detection/change-point-law.md)
 
@@ -30,8 +27,15 @@ The lower bound needs a change-of-measure argument: if $T$ stopped within $(1-\d
 - [Lorden's worst-case detection delay](../../../hypothesis-testing/sequential-tests-and-quickest-change-detection/lorden-delay.md)
 - [Law of the observations with a change point](../../../hypothesis-testing/sequential-tests-and-quickest-change-detection/change-point-law.md)
 - [Page's CUSUM statistic](../../../hypothesis-testing/sequential-tests-and-quickest-change-detection/page-cusum.md)
+- [A low false-alarm probability on a disjoint window](information-bounds-for-detection-delay/aligned-false-alarm-window.md)
+- [Change of measure for an alarm in a short window](information-bounds-for-detection-delay/stopped-likelihood-window.md)
+- [Maximum post-change log-likelihood ratio for independent observations](information-bounds-for-detection-delay/post-change-maximum.md)
+- [Independence of disjoint blocks of σ-algebras](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-bi-sup-of-pairwise-disjoint.md)
+- [CUSUM as parallel tests and its minimax delay](information-bounds-for-detection-delay/cusum-by-parallel-tests.md)
 
 ## Sources
 
 - T. L. Lai, "Information bounds and quick detection of parameter changes in stochastic systems", *IEEE Transactions on Information Theory*, 1998, Theorem 1, <https://doi.org/10.1109/18.737522>.
 - G. Lorden, "Procedures for reacting to a change in distribution", *The Annals of Mathematical Statistics*, 1971, Sections 2 and 3, <https://doi.org/10.1214/aoms/1177693055>.
+- V. V. Veeravalli and T. Banerjee, *Quickest Change Detection*, [arXiv:1210.5552v1](https://arxiv.org/abs/1210.5552v1) (2012), §IV-C, proof of Theorem 4.3, pp. 34–35, for the conditional window estimates and likelihood cutoff; §IV, (51) and footnote 3, for the difference in delay conventions.
+- J. Bartroff and A. G. Tartakovsky, *Beyond boundaries: Gary Lorden's groundbreaking contributions to sequential analysis*, [arXiv:2403.18782v2](https://arxiv.org/abs/2403.18782v2) (2024), §3, pp. 29–32, (52)–(56), Theorem 6 and its application, (61)–(62), for the i.i.d. case.
