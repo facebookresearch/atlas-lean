@@ -92,8 +92,7 @@ when every pure deviation has gain at most $e$. There is no sign assumption on t
 gains.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.2.1, p. 77, tests mixed strategies.
-The parameterwise finite-lottery version is proved here. -/
+authors' 13 December 2016 edition, Definition 4.2.1, p. 77, tests mixed strategies. -/
 theorem mixed {I : Type*} [Fintype I] (a b : I → ℝ) (t e : ℝ) :
     (∀ i, gain (a i) (b i) t ≤ e) ↔ ∀ p : I → ℝ, (∀ i, 0 ≤ p i) → (∑ i, p i) = 1 →
       (∑ i, p i * gain (a i) (b i) t) ≤ e := by
