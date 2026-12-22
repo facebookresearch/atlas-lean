@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/sine-integral/integral-mul-sinc.md"}], "id": "af_5160be39f89278861387b8f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SineIntegral.integral_mul_sinc"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/finite-resolution/mapped-complex-exact-at-succ.md"}], "id": "af_81aeb93204635650fbf0306f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.FiniteResolution.mappedComplex_exactAt_succ"}}]}

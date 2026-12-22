@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/orthogonal-product-of-bilinear-forms/nondegenerate-prod-iff.md"}], "id": "af_f31bec51c717b42e5ec21a0e", "object": [{"location": {"declaration": "LinearMap.BilinForm.nondegenerate_prod_iff"}}]}

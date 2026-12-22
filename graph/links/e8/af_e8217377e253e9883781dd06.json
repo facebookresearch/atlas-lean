@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/wilson-quotients/is-coprime-int-cast-of-mem-icc.md"}], "id": "af_e8217377e253e9883781dd06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.WilsonFaulhaberWanted.isCoprime_intCast_of_mem_Icc"}}]}

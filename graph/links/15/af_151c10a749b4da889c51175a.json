@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/a-unit-witness-from-a-cofibrant-approximant-with/whisker-right-q-weak.md"}], "id": "af_151c10a749b4da889c51175a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.UnitApproximant.whiskerRight_q_weak"}}]}

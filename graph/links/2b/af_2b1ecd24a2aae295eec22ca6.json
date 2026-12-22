@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/ext-and-tor/classes-of-short-exact-extensions/classes.md"}], "id": "af_2b1ecd24a2aae295eec22ca6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortExactSequence.WithEndpoints.Classes"}}]}

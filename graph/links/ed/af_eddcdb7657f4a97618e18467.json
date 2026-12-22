@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/rna-branching-polytope-and-parametric-folding/loop-energy.md"}], "id": "af_eddcdb7657f4a97618e18467", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.RNABranchingPolytope.loopEnergy"}}]}

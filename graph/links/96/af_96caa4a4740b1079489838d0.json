@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/integral-counts-blackwell-mac-queen.md"}], "id": "af_96caa4a4740b1079489838d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.integral_counts_blackwellMacQueen"}}]}

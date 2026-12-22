@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-02/subdist-hazard-eq.md"}], "id": "af_dfa3054c924e0d4e776db902", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGray.HasSubdistHazardAt.subdistHazard_eq"}}]}

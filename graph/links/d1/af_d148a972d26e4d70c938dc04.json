@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/convex-comparison-under-sub-gaussian-tails/is-valid.md"}], "id": "af_d148a972d26e4d70c938dc04", "object": [{"location": {"declaration": "MathlibExt.Probability.ConvexSubGaussianComparisonWantedDavis.DavisPowerSolution.IsValid"}}]}

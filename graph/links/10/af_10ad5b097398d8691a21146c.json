@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/normed-spaces/two-norms-on-continuous-functions/integral-inner-product-on-continuous-functions.md"}], "id": "af_10ad5b097398d8691a21146c", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"atlas": "MeasureTheory.HaarL2.compactSupportInnerProductSpace", "relation": "variant"}]}}}

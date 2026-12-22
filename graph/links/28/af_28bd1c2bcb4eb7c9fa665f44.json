@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/sparse-minimax/exists-uniform-security.md"}], "id": "af_28bd1c2bcb4eb7c9fa665f44", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SparseMinimax.exists_uniform_security"}}]}

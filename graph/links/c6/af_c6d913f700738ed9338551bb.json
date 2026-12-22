@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/special-primes/fermat-numbers/dvd-pow-mul-of-dvd-pow-succ-mul.md"}], "id": "af_c6d913f700738ed9338551bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Nat.dvd_pow_mul_of_dvd_pow_succ_mul"}}]}

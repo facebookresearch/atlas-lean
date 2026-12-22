@@ -2,7 +2,7 @@
 
 The expected return of any new policy is at least the local surrogate minus a penalty quadratic in the largest per-state total variation distance from the old policy. With a KL penalty, maximizing the penalized surrogate with exact advantages yields policies whose returns never decrease.
 
-In the setting of the [local surrogate](local-surrogate-of-the-expected-return.md) (finite states and actions, state reward $r$, $\gamma \in (0,1)$), let $\pi_{\mathrm{old}}$ and $\pi_{\mathrm{new}}$ be stochastic policies, $\alpha = D^{\max}_{\mathrm{TV}}(\pi_{\mathrm{old}}, \pi_{\mathrm{new}})$ and $\varepsilon = \max_{s,a} |A_{\pi_{\mathrm{old}}}(s,a)|$. Then
+In the setting of the [local surrogate](../local-surrogate.md) (finite states and actions, state reward $r$, initial probability distribution $\mu$, $\gamma \in (0,1)$), let $\pi_{\mathrm{old}}$ and $\pi_{\mathrm{new}}$ be stochastic policies, $\alpha = D^{\max}_{\mathrm{TV}}(\pi_{\mathrm{old}}, \pi_{\mathrm{new}})$ and $\varepsilon = \max_{s,a} |A_{\pi_{\mathrm{old}}}(s,a)|$. Then
 
 $$\eta(\pi_{\mathrm{new}}) \ge L_{\pi_{\mathrm{old}}}(\pi_{\mathrm{new}}) - \frac{4\varepsilon\gamma}{(1-\gamma)^2}\, \alpha^2.$$
 
@@ -16,10 +16,16 @@ For a sequence of policies $\pi_0, \pi_1, \dots$ put $M_i(\pi) = L_{\pi_i}(\pi) 
 
 ## Depends on
 
-- [Local surrogate of the expected return](local-surrogate-of-the-expected-return.md)
+- [Local surrogate of the discounted return around a stochastic policy](../local-surrogate.md)
+- [Maximal total variation distance between two stochastic policies](../max-tvdist.md)
+- [Maximal Kullback–Leibler divergence between two stochastic policies](../max-kldiv.md)
 
 ## Proof depends on
 
+- [Discounted visitation frequency of a stochastic policy as a series](../has-sum-visitation-frequency.md)
+- [The local surrogate around a stochastic policy is exact at that policy](../local-surrogate-self.md)
+- [Total variation distance of probability vectors as a supremum over events](../tv-dist-eq-total-variation-dist.md)
+- [Kullback–Leibler divergence of probability vectors on a finite set](../kl-div-std-simplex-measure.md)
 - [Performance difference lemma](../../performance-difference-lemma/performance-difference.md)
 - [Maximal couplings realize statistical distance](../../../../../Probability/foundations/statistical-distance-and-couplings/maximal-coupling-theorem.md)
 - [Pinsker's inequality, square-root form](../../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/total-variation-dist-le-sqrt-kl-div.md)
