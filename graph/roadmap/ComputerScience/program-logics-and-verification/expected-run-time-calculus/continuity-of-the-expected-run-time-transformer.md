@@ -1,6 +1,6 @@
 # Continuity of the expected run-time transformer
 
-For every program $C$ and every $\omega$-chain of [run-times](run-times.md) $f_1 \preceq f_2 \preceq \cdots$,
+Let $C$ be a program and let the [run-times](run-times.md) $f_1 \preceq f_2 \preceq \cdots$ form an $\omega$-chain. Then
 
 $$\mathrm{ert}[C](\sup_n f_n) = \sup_n \mathrm{ert}[C](f_n).$$
 
