@@ -22,12 +22,12 @@ Both endpoints are included. At $k=1$ the criterion above still tests purely ima
 
 - [Singular system of Volterra integration on an interval](singular-system-on-an-interval.md)
 - [Compression of an operator to a subspace](../../../eigenvalue-inequalities/cauchy-interlacing-theorem/compression.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/hilbert-adjoint-operator.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
 ## Proof depends on
 
-- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - [Fourier series of a square-integrable function converge in L²](../../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md)
 - [Parseval's identity on the circle](../../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
 - [Spectral theorem for compact normal operators](../../../spectral-theory/compact-normal-hilbert-basis.md)
