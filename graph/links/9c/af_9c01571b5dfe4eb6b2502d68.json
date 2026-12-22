@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/signals-and-linear-systems/signal-system-counterexamples/time-mul-int.md"}], "id": "af_9c01571b5dfe4eb6b2502d68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.timeMulInt"}}]}

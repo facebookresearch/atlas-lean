@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/free-enriched-functors-and-enriched-adjunctions/free-hom-transport/iso-evaluate.md"}], "id": "af_d6edc672228527de958adca2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.FreeHomTransport.iso_evaluate"}}]}

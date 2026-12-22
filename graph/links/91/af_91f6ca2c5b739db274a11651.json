@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/weighted-graph-games/to-game.md"}], "id": "af_91f6ca2c5b739db274a11651", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GraphGame.WeightedGraph.toGame"}}]}

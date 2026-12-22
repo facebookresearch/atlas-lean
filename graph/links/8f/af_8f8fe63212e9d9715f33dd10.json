@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross-cross-cross-eq-inner-smul.md"}], "id": "af_8f8fe63212e9d9715f33dd10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanSpace.cross_cross_cross_eq_inner_smul"}}]}

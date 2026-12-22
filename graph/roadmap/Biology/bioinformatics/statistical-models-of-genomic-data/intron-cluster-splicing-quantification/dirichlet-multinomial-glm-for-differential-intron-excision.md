@@ -10,14 +10,14 @@ $$\mathcal{DM}(y \mid n, a) = \binom{n}{y_1, \dots, y_J}\frac{\Gamma(a_\cdot)}{\
 
 Parameters are estimated by maximum likelihood with a weak $\mathrm{Gamma}(1 + 10^{-4}, 10^{-4})$ penalty on the concentrations.
 
-**Multinomial limit.** Fix $n$. If parameters $a^{(t)} \in (0,\infty)^J$ satisfy $a^{(t)}_\cdot \to \infty$ and $a^{(t)}/a^{(t)}_\cdot \to q$, then $\mathcal{DM}(n, a^{(t)}) \to \mathrm{Multinomial}(n, q)$ (the [multinomial distribution](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)) pointwise on count vectors. The limiting probabilities are the normalized parameters $q$, with $q_j \propto \lim \alpha_j p_j$, which differ from $p$ unless the ratios $\alpha_j/\alpha_k$ tend to $1$: with $p = (1/2, 1/2)$ and concentrations $(\alpha_1, \alpha_2) = (t, 2t)$, so $a = (t/2, t)$, the mean proportions $a/a_\cdot$ are $(1/3, 2/3)$ for every $t$, and so is the limit. For a common concentration, $a_j = \alpha p_j$ with $\alpha \to \infty$, the limit is $\mathrm{Multinomial}(n, p)$; smaller concentrations give more overdispersion of intron usage across samples than multinomial sampling allows.
+**Multinomial limit.** Fix $n$. If parameters $a^{(t)} \in (0,\infty)^J$ satisfy $a^{(t)}_\cdot \to \infty$ and $a^{(t)}/a^{(t)}_\cdot \to q$, then $\mathcal{DM}(n, a^{(t)}) \to \mathrm{Multinomial}(n, q)$ (the [multinomial distribution](../../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial.md)) pointwise on count vectors. The limiting probabilities are the normalized parameters $q$, with $q_j \propto \lim \alpha_j p_j$, which differ from $p$ unless the ratios $\alpha_j/\alpha_k$ tend to $1$: with $p = (1/2, 1/2)$ and concentrations $(\alpha_1, \alpha_2) = (t, 2t)$, so $a = (t/2, t)$, the mean proportions $a/a_\cdot$ are $(1/3, 2/3)$ for every $t$, and so is the limit. For a common concentration, $a_j = \alpha p_j$ with $\alpha \to \infty$, the limit is $\mathrm{Multinomial}(n, p)$; smaller concentrations give more overdispersion of intron usage across samples than multinomial sampling allows.
 
 **Differential splicing test.** For two groups of samples coded $x_i \in \{0, 1\}$, the source compares the intercept-only model with the model including $x$ and refers twice the log-likelihood difference to $\chi^2_{J-1}$. This is the source's reference test, not a consequence of Wilks' theorem established here (see below). The whole cluster is tested at once, rather than each intron separately.
 
 ## Depends on
 
 - [Intron clusters from shared splice junctions](intron-clusters-from-shared-splice-junctions.md)
-- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
+- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial.md)
 
 ## Expansion
 

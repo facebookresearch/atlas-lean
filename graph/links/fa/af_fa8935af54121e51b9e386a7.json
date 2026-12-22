@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/regular-intersection-emptiness/the-regular-intersection-emptiness-problem.md"}], "id": "af_fa8935af54121e51b9e386a7", "object": [{"location": {"declaration": "Cslib.Automata.regularIntersectionEmptiness"}}]}

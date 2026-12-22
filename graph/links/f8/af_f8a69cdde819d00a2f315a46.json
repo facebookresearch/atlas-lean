@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/group-homology-and-cohomology/is-zero-group-cohomology-std-rep-zmod.md"}], "id": "af_f8a69cdde819d00a2f315a46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.isZero_groupCohomology_stdRep_zmod"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/resolution-tradeoffs-lifting-and-qbf/variable-and-total-space-of-resolution-refutatio/width.md"}], "id": "af_f22d38a78668e7d80864233c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ResolutionSpace.Configuration.width"}}]}

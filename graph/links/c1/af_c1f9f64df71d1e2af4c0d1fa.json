@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/volume-carrier.md"}], "id": "af_c1f9f64df71d1e2af4c0d1fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DyadicCellLocalization.Cell.volume_carrier"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/eilenberg-moore-categories/is-coalgebra-compatible-unit.md"}], "id": "af_71ee5c3c94811eaff1d266b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MixedDistributiveLaw.isCoalgebraCompatible_unit"}}]}

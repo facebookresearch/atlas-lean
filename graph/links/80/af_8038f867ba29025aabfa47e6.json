@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/new-infections.md"}], "id": "af_8038f867ba29025aabfa47e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.LeakyVaccineBackwardBifurcation.newInfections"}}]}

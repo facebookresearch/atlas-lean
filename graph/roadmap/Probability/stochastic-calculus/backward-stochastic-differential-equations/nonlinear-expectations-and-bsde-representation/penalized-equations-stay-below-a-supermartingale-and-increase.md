@@ -16,6 +16,7 @@ $$
 
 - [Filtration-consistent nonlinear expectations](filtration-consistent-nonlinear-expectations.md): $\mathcal{F}$-expectations.
 - [Backward equations for F-expectations](backward-equations-for-f-expectations.md): the penalized equations.
+- [g-expectation](g-expectation.md): the expectation $\mathcal{E}_\mu$ that dominates $\mathcal{E}$.
 
 ## Proof depends on
 

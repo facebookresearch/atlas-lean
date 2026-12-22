@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/huffman-coding/weighted-path-length-eq-sum-path-lengths.md"}], "id": "af_4c2382f415ba021a0e897ba1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HuffmanTree.weightedPathLength_eq_sum_pathLengths"}}]}

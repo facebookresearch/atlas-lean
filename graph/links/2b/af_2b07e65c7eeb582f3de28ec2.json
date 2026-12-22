@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/signed-vector-measures/regular-total-variation-of-vector-signed-and-com/smul.md"}], "id": "af_2b07e65c7eeb582f3de28ec2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.VectorMeasure.HasRegularVariation.smul"}}]}

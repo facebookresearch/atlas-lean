@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/local-fields-units-and-extensions/five-adic-gaussian-factor-branches.md"}], "id": "af_b70210775ac29f149bdc4ef3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "PadicInt.five_adic_gaussian_factor_branches"}}]}

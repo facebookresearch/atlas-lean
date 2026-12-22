@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/butterfly-spreads/butterfly-payoff-nonneg.md"}], "id": "af_b6f2e77138c4a8b6954bbd5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.ButterflyPayoff.butterflyPayoff_nonneg"}}]}

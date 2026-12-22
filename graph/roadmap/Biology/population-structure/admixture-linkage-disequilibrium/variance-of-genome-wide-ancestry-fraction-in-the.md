@@ -17,12 +17,14 @@ idealization, not total variance across pedigrees or genomes.
 
 - [Stationary ancestry model and its covariance](poisson-switch-markov-model-of-local-ancestry-al.md)
 
+## Proof depends on
+
+- [Variance of an ancestry fraction as a double covariance integral](variance-of-ancestry-fraction-as-double-covariance-integral.md)
+- [Evaluation and asymptotics of the exponential covariance integral](exponential-covariance-integral-evaluation-and-asymptotics.md)
+
 ## Expansion
 
-The bounded, jointly measurable piecewise-constant process permits
-Fubini. Integrating its covariance yields
-$2\alpha(1-\alpha)L^{-2}\int_0^L(L-d)e^{-Td}\,dd$.
-Evaluation gives the formula. Taylor expansion at zero gives the first
+Taylor expansion at zero gives the first
 limit; division by $TL$ gives the large-exposure behavior. In particular
 the normalized factor is in $(0,1]$, also seen by averaging a covariance
 kernel bounded above by its value at zero.
@@ -31,6 +33,8 @@ drift effects. Those additional sources of variation and correlations
 between chromosomes are not represented by this fixed-$\alpha$ process.
 The exposure convention in the model is not silently identified with a
 calendar-generation count.
+
+- Find a source for the limit $2(TL-1+e^{-TL})/(TL)^2\to1$ as $TL\to0$; Gravel (2012, Appendix 3) states only the regime $TL\gg0$.
 
 ## Sources
 

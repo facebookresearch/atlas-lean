@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/turan-problems-for-bipartite-graphs/tur-n-numbers-of-bipartite-graphs/card-parents.md"}], "id": "af_2d78ee810caa7e69eff8a4c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.PairLayer.card_parents"}}]}

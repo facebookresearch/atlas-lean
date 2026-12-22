@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/polygonal-torus/mem-regular-polygonal-torus.md"}], "id": "af_4b0562a736bc0d03c1c9d169", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.mem_regularPolygonalTorus"}}]}

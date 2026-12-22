@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/shannon-capacity-of-a-graph/cycle-code-rate.md"}], "id": "af_0b892e0e08294bb82eee5fa5", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.CycleGraphCode.cycleCodeRate"}}]}

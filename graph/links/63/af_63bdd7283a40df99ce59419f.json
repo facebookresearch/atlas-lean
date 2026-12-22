@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/2-3-tree/height-tree.md"}], "id": "af_63bdd7283a40df99ce59419f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TwoThreeTree.Root.height_tree"}}]}

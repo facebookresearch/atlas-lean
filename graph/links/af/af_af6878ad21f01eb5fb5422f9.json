@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/ringed-derived-coefficient-operations/derived-pushforward.md"}], "id": "af_af6878ad21f01eb5fb5422f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.RingedDerivedCoefficientOperations.derivedPushforward"}}]}

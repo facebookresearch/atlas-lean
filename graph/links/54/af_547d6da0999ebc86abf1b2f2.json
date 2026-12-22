@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gale-shapley-algorithm/holds-of-held.md"}], "id": "af_547d6da0999ebc86abf1b2f2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matching.GaleShapley.holds_of_held"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/pair-homology-comm-mk-of-pair.md"}], "id": "af_bf1b39e60d5a0e90546d0949", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.CochainGradedPairing.pairHomology_comm_mk_of_pair"}}]}

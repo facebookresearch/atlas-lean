@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/exists-ne-zero-map-eq-zero-of-trace-eq-z.md"}], "id": "af_e57b850cf66bb7e6bb341072", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.exists_ne_zero_map_eq_zero_of_trace_eq_zero"}}]}

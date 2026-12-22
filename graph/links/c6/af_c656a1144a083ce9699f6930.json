@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoidal-functors-and-transport/monoidal-functor/precompose-lax-monoidal-map-hom-app.md"}], "id": "af_c656a1144a083ce9699f6930", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.precomposeLaxMonoidal_map_hom_app"}}]}

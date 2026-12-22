@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/signed-prefixes-imply-bounded-orderings.md"}], "id": "af_c9a34dc5190f59b5b4c57502", "object": [{"location": {"declaration": "MathlibExt.Geometry.SignedPrefixesWanted.exists_ordering_of_signed_prefixes"}}]}

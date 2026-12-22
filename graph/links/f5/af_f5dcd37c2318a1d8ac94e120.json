@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/jukes-cantor-model/mat-pow-jc-stochastic-matrix.md"}], "id": "af_f5dcd37c2318a1d8ac94e120", "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.JukesCantor.matPow_jcStochasticMatrix"}}]}

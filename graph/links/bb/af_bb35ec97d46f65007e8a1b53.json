@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/classical-permutation-statistics/four-mul-sum-perm-inversion-count.md"}], "id": "af_bb35ec97d46f65007e8a1b53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.four_mul_sum_permInversionCount"}}]}
