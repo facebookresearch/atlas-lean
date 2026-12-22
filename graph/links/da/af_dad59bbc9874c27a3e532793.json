@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/wavelets/conjugate-mirror-filters/shift.md"}], "id": "af_dad59bbc9874c27a3e532793", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Wavelet.TwoChannelFilterBank.shift"}}]}

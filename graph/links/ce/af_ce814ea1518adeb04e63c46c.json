@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/adsorption-equilibria-in-porous-solids/exothermic-sign.md"}], "id": "af_ce814ea1518adeb04e63c46c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Adsorption.IsostericEnthalpy.exothermic_sign"}}]}

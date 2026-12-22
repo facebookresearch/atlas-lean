@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/self-avoiding-walks/walks/is-chain-scanl-step.md"}], "id": "af_529a86346b190204afeeb5fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Combinatorics.HoneycombSAW.isChain_scanl_step"}}]}

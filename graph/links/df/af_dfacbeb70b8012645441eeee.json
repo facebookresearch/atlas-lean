@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/sine-integral/tendsto-sine-integral-mul-at-top.md"}], "id": "af_dfacbeb70b8012645441eeee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SineIntegral.tendsto_sineIntegral_mul_atTop"}}]}

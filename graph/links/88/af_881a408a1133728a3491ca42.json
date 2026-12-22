@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-finite-automata/is-empty-b-2.md"}], "id": "af_881a408a1133728a3491ca42", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.isEmptyB"}}]}

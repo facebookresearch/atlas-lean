@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/geometric-function-theory/schwarz-pick-lemma/equality-in-schwarz-lemma.md"}], "id": "af_14003a34123882236b2bd6c1", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "Complex.affine_of_mapsTo_ball_of_exists_norm_dslope_eq_div'", "relation": "stronger"}]}}}

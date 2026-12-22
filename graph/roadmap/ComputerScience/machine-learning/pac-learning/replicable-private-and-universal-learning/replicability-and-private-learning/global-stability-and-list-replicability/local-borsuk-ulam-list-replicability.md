@@ -13,8 +13,10 @@ Map distributions to points of a sphere so that complementary labelings of the s
 ## Depends on
 
 - [Learners and agnostic PAC learnability](../../../agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
-- [Global stability and list replicability of learning rules](global-stability-and-list-replicability.md)
-- [The Littlestone dimension is the optimal mistake bound](../../../../online-learning-and-boosting/the-littlestone-dimension-is-the-optimal-mistake-bound.md)
+- [Agnostic global stability parameter](agnostic-global-stability-parameter.md)
+- [Agnostic list replicability number](agnostic-list-replicability-number.md)
+- [List replicability number](list-replicability-number.md)
+- [The Littlestone dimension is the optimal mistake bound](../../../../online-learning-and-boosting/online-classification-mistake-bounds-littlestone-dimension/the-littlestone-dimension-is-the-optimal-mistake-bound.md)
 
 ## Proof depends on
 

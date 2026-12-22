@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/bilinear-groups-and-pairing-based-assumptions/toy-model.md"}], "id": "af_cde5f1cfb1c7f90f7e2ebe62", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BilinearGroupData.toyModel"}}]}

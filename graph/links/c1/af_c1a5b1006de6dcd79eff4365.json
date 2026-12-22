@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/is-serial-history-and-swap-equiv-seriali.md"}], "id": "af_c1a5b1006de6dcd79eff4365", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.isSerialHistory_and_swapEquiv_serialize"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/circulant-matrices/eigenvalues-of-circulant-matrices/circulant-mul-vec-fourier-vec.md"}], "id": "af_b229f1b309511db4759ee3e1", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.CirculantSpectrum.circulant_mulVec_fourierVec"}}]}

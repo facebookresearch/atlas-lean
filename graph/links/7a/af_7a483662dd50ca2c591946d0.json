@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-regular-domain.md"}], "id": "af_7a483662dd50ca2c591946d0", "object": [{"location": {"declaration": "Cslib.Decidability.not_tm2Decidable_regularDomain"}}]}

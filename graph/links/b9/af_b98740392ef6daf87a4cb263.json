@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/termination-analysis/ranking-functions-for-linear-loops/vertex-size.md"}], "id": "af_b98740392ef6daf87a4cb263", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.LinearLoop.vertexSize"}}]}

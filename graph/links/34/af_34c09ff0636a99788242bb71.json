@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/uniform-convergence/tendsto-uniformly-on-sum-one-sub-cos-div.md"}], "id": "af_34c09ff0636a99788242bb71", "object": [{"location": {"declaration": "MathlibExt.Analysis.SpecificLimits.OneSubCosDivSeriesUniformWanted.tendstoUniformlyOn_sum_one_sub_cos_div"}}]}

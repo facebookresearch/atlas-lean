@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/cobar-cosimplicial/epsilon-at-pos-deg-deg.md"}], "id": "af_34e395b3d8c86312b4bd5790", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.epsilonAtPos_deg_deg"}}]}

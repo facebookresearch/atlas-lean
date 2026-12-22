@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/fragile-breakage-model-distance-estimation/num-breaks.md"}], "id": "af_83812d6b6034fb253174482e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.KBreakDistances.numBreaks"}}]}

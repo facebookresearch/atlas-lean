@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/luria-delbr-ck-distribution/mean-resistant.md"}], "id": "af_1a40d12483f30f2d4054c33e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.RecurrentTumourClones.meanResistant"}}]}

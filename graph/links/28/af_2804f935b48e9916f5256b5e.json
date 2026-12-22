@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/hecke-operators/sum-hecke-coset-reps.md"}], "id": "af_2804f935b48e9916f5256b5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CuspForm.sum_heckeCosetReps"}}]}

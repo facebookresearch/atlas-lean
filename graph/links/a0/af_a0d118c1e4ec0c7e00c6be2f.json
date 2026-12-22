@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/idempotent-range/is-locally-constant-finrank-range.md"}], "id": "af_a0d118c1e4ec0c7e00c6be2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.isLocallyConstant_finrank_range"}}]}

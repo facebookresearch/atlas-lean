@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/summability-kernels/poisson-kernel/fourier-coeff-poisson-kernel-circle.md"}], "id": "af_aa1f4d4ae9a68596a5649a5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddCircle.fourierCoeff_poissonKernel_circle"}}]}

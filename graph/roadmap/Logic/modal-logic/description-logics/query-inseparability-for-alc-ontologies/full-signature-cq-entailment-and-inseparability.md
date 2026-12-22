@@ -7,7 +7,7 @@ Let $\mathcal{Q}$ be one of CQ and rCQ.
 
 ## Remarks
 
-The source states: "Theorem 24. (i) The problem whether an $\mathcal{EL}$ KB full signature-(r)CQ entails an $\mathcal{ALC}$ KB is undecidable. (ii) Full signature-(r)CQ inseparability between $\mathcal{EL}$ and $\mathcal{ALC}$ KBs is undecidable." (p. 18). Before it, the source states: "Now, to prove undecidability of full signature (r)CQ entailment and inseparability, we apply Theorem 23 to the KBs constructed in the proofs of Theorems 20, 21 and 22." (p. 18).
+Theorem 24 of the source (p. 18): (i) one cannot decide whether an $\mathcal{EL}$ KB full signature-(r)CQ entails an $\mathcal{ALC}$ KB, and (ii) one cannot decide full signature-(r)CQ inseparability of an $\mathcal{EL}$ and an $\mathcal{ALC}$ KB. The source obtains these results (p. 18) by applying its Theorem 23 to the KBs built in the proofs of Theorems 20, 21 and 22.
 
 ## Depends on
 
@@ -23,7 +23,7 @@ The source states: "Theorem 24. (i) The problem whether an $\mathcal{EL}$ KB ful
 - [Σ-CQ inseparability between EL and ALC KBs is undecidable](cq-inseparability-of-el-and-alc-kbs.md)
 - [Σ-rCQ entailment and inseparability between EL and ALC KBs are undecidable](rooted-cq-entailment-and-inseparability.md)
 - [The rectangle tiling problem](rectangle-tiling-problem.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

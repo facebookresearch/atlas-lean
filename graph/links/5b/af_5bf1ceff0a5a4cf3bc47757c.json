@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/constraint-satisfaction-problems/absorption-and-zhuks-algorithm/connects.md"}], "id": "af_5bf1ceff0a5a4cf3bc47757c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.CSP.Consistency.Connects"}}]}

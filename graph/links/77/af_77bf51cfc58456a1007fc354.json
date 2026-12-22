@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/killing-prob-eq-one-sub-pow.md"}], "id": "af_77bf51cfc58456a1007fc354", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.KilledLinearBirthDeath.killingProb_eq_one_sub_pow"}}]}

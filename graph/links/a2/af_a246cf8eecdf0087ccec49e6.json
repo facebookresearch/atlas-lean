@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/cyclic-descent-deletion/cyclic-descent-number-head-fixing.md"}], "id": "af_a246cf8eecdf0087ccec49e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.cyclicDescentNumber_headFixing"}}]}

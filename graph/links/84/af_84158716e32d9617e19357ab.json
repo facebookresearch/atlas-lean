@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/sum-of-squares-average-case-lower-bounds/graph-cube.md"}], "id": "af_84158716e32d9617e19357ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.PseudoCalibration.graphCube"}}]}

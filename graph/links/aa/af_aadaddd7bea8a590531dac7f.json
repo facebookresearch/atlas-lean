@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/k-shortest-path-inference-of-regulatory-pathways/top-paths.md"}], "id": "af_aadaddd7bea8a590531dac7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.GeneNetworks.KShortestPseudoTree.topPaths"}}]}

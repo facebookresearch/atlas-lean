@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/bounded-diagram-profile/profile-at-generation-rank.md"}], "id": "af_af1a06d25e5ddede7d17bfb8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.BoundedDiagramProfile.profile_at_generation_rank"}}]}

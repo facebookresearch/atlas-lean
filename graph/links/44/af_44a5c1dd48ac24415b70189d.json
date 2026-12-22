@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/breadth-first-search/predecessor-eq-none-iff.md"}], "id": "af_44a5c1dd48ac24415b70189d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BreadthFirstSearch.predecessor_eq_none_iff"}}]}

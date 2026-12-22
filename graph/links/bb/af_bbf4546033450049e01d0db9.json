@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/exponential-time-k-sat-algorithms/round-distribution-eq-uniform.md"}], "id": "af_bbf4546033450049e01d0db9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.PPZ.roundDistribution_eq_uniform"}}]}

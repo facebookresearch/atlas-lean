@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/open-addressing/stored-insert-of-ne.md"}], "id": "af_3392c05122ed42c780c5d108", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OpenAddressing.stored_insert_of_ne"}}]}

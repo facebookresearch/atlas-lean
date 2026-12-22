@@ -20,7 +20,7 @@ $1/(1+\theta)$. At $n=2$, $\mathbb P(J_2=2)=1/(1+\theta)$.
 
 ## Proof depends on
 
-- [First Borel–Cantelli lemma](../../../../Probability/foundations/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
+- [First Borel–Cantelli lemma](../../../../Probability/foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
 
 ## Expansion
 
