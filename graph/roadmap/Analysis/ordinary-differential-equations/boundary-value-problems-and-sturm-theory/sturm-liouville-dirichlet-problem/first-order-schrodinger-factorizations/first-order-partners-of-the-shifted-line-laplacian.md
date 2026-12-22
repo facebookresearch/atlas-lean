@@ -18,8 +18,8 @@ Each of these coefficients gives such a factorization. In every case, with $A$ o
 - [Sobolev class `W^{k,p}(U)`](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [L^p spaces](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/README.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Complex hyperbolic tangent](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-hyperbolic-tangent.md)
-- [Complex hyperbolic cosine](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-hyperbolic-cosine.md)
+- [Complex hyperbolic tangent](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-hyperbolic-tangent.md)
+- [Complex hyperbolic cosine](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-hyperbolic-cosine.md)
 
 ## Proof depends on
 
