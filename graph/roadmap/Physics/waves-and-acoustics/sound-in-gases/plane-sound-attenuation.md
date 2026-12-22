@@ -1,6 +1,6 @@
 # Spatial attenuation of plane sound by viscosity and heat conduction
 
-An ideal gas occupies the half-space $x>0$. Its undisturbed state has zero velocity, uniform pressure $p_0>0$ and uniform density $\rho_0>0$. The mass-specific heat capacities are $C_p$ at fixed pressure and $C_v$ at fixed volume, with $C_p>C_v>0$. Set $\gamma=C_p/C_v$. Let $c>0$ denote the [adiabatic sound speed](speed-of-sound-in-an-ideal-gas.md) and set $b=c/\sqrt{\gamma}$.
+An ideal gas occupies the half-space $x>0$. Its undisturbed state has zero velocity, uniform pressure $p_0>0$ and uniform density $\rho_0>0$. The mass-specific heat capacities are $C_p$ at fixed pressure and $C_v$ at fixed volume, with $C_p>C_v>0$. With $\gamma=C_p/C_v$, the [adiabatic sound speed](speed-of-sound-in-an-ideal-gas.md) is $c=\sqrt{\gamma p_0/\rho_0}$. Put $b=c/\sqrt{\gamma}$.
 
 Use Lamb's linear model with constant shear viscosity $\mu>0$, zero bulk viscosity and constant thermal conductivity $k>0$. Omit thermal radiation, body forces and the quadratic heating by friction. Set $\nu=\mu/\rho_0$ and $\chi=k/(\rho_0 C_v)$. Drive the plane $x=0$ harmonically at angular frequency $\omega>0$. For a longitudinal mode with factor $\exp(i\omega t+mx)$, where $t$ is time, $i^2=-1$ and $m\in\mathbb C$, take as starting point Lamb's dispersion equation
 
@@ -9,22 +9,32 @@ $$
 +\chi\left(ib^2-\tfrac43\nu\omega\right)m^4=0.
 $$
 
-Take the acoustic branch travelling into $x>0$, with lossless exponent $-i\omega/c$. Assume $\nu\omega/c^2\ll1$ and $\chi$ comparable to $\nu$. To first order in these two transport coefficients, Lamb obtains
+Take the acoustic branch travelling into $x>0$, with lossless exponent $m_0=-i\omega/c$. To specify the first-order approximation, replace $\nu$ and $\chi$ by $\varepsilon\nu$ and $\varepsilon\chi$ with the same real parameter $\varepsilon$. For each $z\in\mathbb C$, let $F_z(\varepsilon)$ be the left-hand side after this scaling and the substitution $m=m_0+\varepsilon z$.
+
+The attenuation coefficient
 
 $$
-m\simeq-\frac{i\omega}{c}-\alpha,\qquad
-\alpha=\frac{\omega^2}{c^3}\left[\frac{2\nu}{3}+\frac12\left(1-\frac{b^2}{c^2}\right)\chi\right].
+\alpha=\frac{\omega^2}{c^3}\left[\frac{2\nu}{3}+\frac12\left(1-\frac{b^2}{c^2}\right)\chi\right]
 $$
 
-Here first order means matching the dispersion equation through degree one when both $\nu$ and $\chi$ are scaled by the same small parameter. The resulting amplitude factor $e^{-\alpha x}$ applies to the acoustic mode, not to the additional thermal mode at the driving plane.
+is positive. For every complex correction $z$, the constant and linear terms satisfy
 
-## Depends on
+$$
+F_z(0)=0\ \text{and}\ F_z'(0)=0
+\quad\Longleftrightarrow\quad z=-\alpha.
+$$
 
-- [Speed of sound in an ideal gas](speed-of-sound-in-an-ideal-gas.md): the lossless reference speed.
+For every real time $t$ and every $x>0$, the first-order acoustic approximation has amplitude
 
-## Proof depends on
+$$
+\left|\exp\!\left(i\omega t+(m_0-\alpha)x\right)\right|=e^{-\alpha x}.
+$$
 
-- [Complex exponential in real coordinates](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-in-real-coordinates.md): the real part of $m$ gives spatial decay.
+The [complex exponential in real coordinates](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-in-real-coordinates.md) gives this amplitude from the real part of the exponent. The separate thermal mode at the driving plane is excluded.
+
+## Remarks
+
+The source's claims beyond the statement above. Lamb uses the approximation for weak dissipation, with $\nu\omega/c^2\ll1$ and $\chi$ comparable to $\nu$ (Art. 360, p. 649, text between (30) and (31)).
 
 ## Sources
 
