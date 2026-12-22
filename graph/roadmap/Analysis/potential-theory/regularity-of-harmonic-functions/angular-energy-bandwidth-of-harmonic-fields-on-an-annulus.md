@@ -16,9 +16,9 @@ For specified Laurent coefficients of a holomorphic $W$, the condition that $W$ 
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Analyticity of the complex gradient of a harmonic function](../harmonic-functions-in-the-plane/analyticity-of-the-complex-gradient.md)
-- [Laurent expansion on an annulus](../../complex-analysis/cauchy-theory/laurent-expansion.md)
+- [Laurent expansion on an annulus](../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/laurent-expansion.md)
 - [Parseval's identity on the circle](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
 
 ## Proof depends on
