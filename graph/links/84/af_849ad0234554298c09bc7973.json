@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/branch-and-bound-global-alignment/sum-sq-dist.md"}], "id": "af_849ad0234554298c09bc7973", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.ProteinStructuralAlignment.sumSqDist"}}]}

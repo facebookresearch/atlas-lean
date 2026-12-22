@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/combine-system-counted.md"}], "id": "af_3a492f538b2a3280fd8b93f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.WordEq.combineSystemCounted"}}]}

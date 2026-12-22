@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/volume-next-ellipsoid.md"}], "id": "af_c5e95db4c87e6e902a03a2b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.EllipsoidMethod.volume_nextEllipsoid"}}]}

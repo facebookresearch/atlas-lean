@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/fixed-point-theory/exists-fixed-point-of-iterate-lipschitz.md"}], "id": "af_54547fccac1e9926e81872f6", "object": [{"location": {"declaration": "MathlibExt.Analysis.Calculus.IterateLipschitzNullFixedPointWanted.exists_fixedPoint_of_iterate_lipschitz_tendsto_zero"}}]}

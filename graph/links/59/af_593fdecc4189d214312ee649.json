@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/stack-automaton.md"}], "id": "af_593fdecc4189d214312ee649", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.PushdownSaturation.StackAutomaton"}}]}

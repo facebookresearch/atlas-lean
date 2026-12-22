@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/sheaf-witt-source/inverse-end-shift.md"}], "id": "af_d807c0a9ca7911ea37af8525", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.SheafWittSource.inverseEndShift"}}]}

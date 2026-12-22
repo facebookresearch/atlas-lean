@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/monoid/comp-one-nat-trans-app.md"}], "id": "af_c5f45fac88e9d3fd40bfcbad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.DayFunctor.ν_comp_one_natTrans_app"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-attitude-and-reaction-wheels/pure-quat.md"}], "id": "af_5ec169ab23b338bb859ebf7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.AttitudePorts.pureQuat"}}]}

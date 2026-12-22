@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/finite-adelic-tensor-factors/residue-map.md"}], "id": "af_623c3678776a045a930f9f26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FiniteAdelicTensorFactors.residueMap"}}]}

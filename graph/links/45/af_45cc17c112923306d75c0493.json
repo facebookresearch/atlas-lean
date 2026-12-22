@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/complex-dual-real-restriction-apply.md"}], "id": "af_45cc17c112923306d75c0493", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.complexDualRealRestriction_apply"}}]}

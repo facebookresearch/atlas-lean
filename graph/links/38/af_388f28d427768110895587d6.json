@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/polygons-and-triangulations/project-vertical.md"}], "id": "af_388f28d427768110895587d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.MonotonePolygons.project_vertical"}}]}

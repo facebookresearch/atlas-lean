@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-support-auction-revenue/to-measurable-selling-mechanism.md"}], "id": "af_c45f245c7ee3497edf52d82a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.Menu.toMeasurableSellingMechanism"}}]}

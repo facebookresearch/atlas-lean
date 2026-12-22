@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/ideal-transformer/ideal-transformer-port-snd.md"}], "id": "af_c9d8f0ba712185fdb5f11bc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.IdealTransformerPort.idealTransformerPort_snd"}}]}

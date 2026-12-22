@@ -1,35 +1,34 @@
 # Merged-staircase property characterizes linear-sample SGD learnability
 
-For sparse Boolean functions of $P = O(1)$ coordinates on $\{\pm 1\}^d$ trained by mean-field online SGD on two-layer neural networks, the merged-staircase property is necessary—and, for generic Fourier coefficients with bounded degree-$2^{8P}$ activation $(1 + x)^L$, sufficient—for achieving vanishing risk in $n = O(d)$ samples.
+Fix an integer $P\ge1$ and a target $h:\{-1,1\}^P\to\mathbb R$. The inputs are uniform sign vectors in dimension $d$ and the target uses $P$ unknown coordinates. In the continuous regime of one-pass batch SGD, strong $O(d)$-SGD-learnability requires the merged-staircase property (MSP): the sets of coordinates with nonzero Fourier coefficients must admit an order in which each set adds at most one new coordinate.
 
-Let $P \ge 1$ be fixed, let $x_1, \dots, x_n \stackrel{\text{i.i.d.}}{\sim} \mathrm{Unif}(\{\pm 1\}^d)$, and let $f^*(x) = h^*(x_{i_1}, \dots, x_{i_P})$ be a sparse Boolean multi-index target with $h^* : \{\pm 1\}^P \to \mathbb{R}$. Consider a two-layer neural network trained by one-pass (online) SGD in the mean-field scaling ($n = \lfloor T d \rfloor$ samples) with mean-field measure $\rho_t$ from coordinate-symmetric initialization:
-
-1. **Necessity of MSP (Theorems 6 and 7).** If $h^*$ does not satisfy the merged-staircase property, then there exists a constant $c > 0$ such that for any step-size schedules $\xi^a, \xi^w : \mathbb{R} \to \mathbb{R}$ and regularizations $\lambda_a, \lambda_w \ge 0$, the limiting mean-field risk stays bounded away from zero for all finite times:
+The generic converse in Theorem 9 concerns a different regime. Appendix E uses the discrete definition with a bounded number of steps and batches of size proportional to $d$ at linear sample size. For a family $\mathcal S$ of subsets of $\{1,\ldots,P\}$ satisfying the same ordering condition, the measure on targets is the image of Lebesgue measure on $\mathbb R^{|\mathcal S|}$ under
 
 $$
-\inf_{t \ge 0} R(\rho_t) \ge c > 0.
+(\alpha_S)_{S\in\mathcal S}\longmapsto
+\left(z\longmapsto\sum_{S\in\mathcal S}\alpha_S\prod_{i\in S}z_i\right).
 $$
 
-2. **Generic sufficiency of MSP (Theorem 9).** Conversely, for any MSP set structure $\mathcal{S} \subseteq 2^{[P]}$, almost every $h^*$ with support $\mathcal{S}$ (under Lebesgue measure $\mu_{\mathcal{S}}$ on the nonzero Fourier coefficients) is strongly $O(d)$-SGD-learnable using an activation function $\sigma$ equal to $(1 + x)^L$ on $(-1, 1)$ (with $L = 2^{8P}$) and bounded elsewhere (or generic degree-$L$ polynomial activations).
+Here $z\in\{-1,1\}^P$. Theorem 9 concerns almost every target for this measure and an activation agreeing with $(1+x)^L$ for $-1<x<1$, where $L=2^{8P}$, with a smooth bounded extension as in Remark 37. Theorem 38 considers degrees $L\ge2^{8P}$ and coefficients drawn independently and uniformly from $[-1,1]$ for the powers $0$ through $L$.
+
+The training scheme in Appendix E.1 starts the first layer at zero and draws the output weights uniformly on $[-1,1]$. Without regularization, it updates only the first layer for $P$ steps and then only the output weights for a number of steps bounded independently of $d$. The active layer uses a sufficiently small constant step size and the frozen layer has step size zero.
 
 ## Depends on
 
 - [Merged-staircase property for sparse multi-index functions](merged-staircase-property.md)
-- [Mean-field representation of two-layer neural networks](../../supervised-learning/two-layer-neural-networks-and-barron-space/empirical-neural-tangent-kernel/ntk-and-mean-field-scaling-limits/mean-field-two-layer-network-representation.md)
+- [Strong SGD learnability with a linear sample budget](strong-sgd-linear-sample-budget.md)
 
 ## Proof depends on
 
-- [Merged-staircase property for sparse multi-index functions](merged-staircase-property.md)
-- [Mean-field representation of two-layer neural networks](../../supervised-learning/two-layer-neural-networks-and-barron-space/empirical-neural-tangent-kernel/ntk-and-mean-field-scaling-limits/mean-field-two-layer-network-representation.md)
+- [Continuous dimension-free dynamics for sparse Boolean targets](boolean-dimension-free-dynamics.md)
+- [Dimension-free approximation of one-pass batch SGD](boolean-sgd-approximation.md)
+- [Continuous SGD learnability and attainable dimension-free risk](continuous-sgd-attainable-risk.md)
+- [Risk lower bound outside the merged staircase](merged-staircase-risk-bound.md)
 
 ## Expansion
 
-A complete expansion structures the proof of Theorems 6, 7, and 9 in Abbe, Boix-Adserà, and Misiakiewicz (2022):
-
-1. **Mean-field PDE reduction to $P$-dimensional dynamics (Theorem 6).** Show that for $n = \lfloor T d \rfloor$, online SGD concentrates around a low-dimensional mean-field PDE on the $P$ active coordinates plus one aggregate radial coordinate of the $d - P$ irrelevant weights.
-2. **Symmetry invariance for non-MSP targets (Theorem 7).** Prove that permutation and sign-flip symmetries among coordinates outside the MSP closure leave the zero-weight subspace invariant, forcing $\inf_{t \ge 0} R(\rho_t) \ge c > 0$.
-3. **Analyticity and sequential coordinate activation under MSP (Theorem 9).** Expand the mean-field flow in powers of $t$ for $\sigma(x) = (1 + x)^L$ ($L = 2^{8P}$) along an MSP ordering to show non-vanishing polynomial coupling into every active coordinate, followed by global convergence on the $P$-dimensional subspace.
+State generic sufficiency for the discrete two-phase training scheme of Theorems 9 and 38 with a sourced sample-count convention reconciling the required number of full batches with Definition 22.
 
 ## Sources
 
-- E. Abbe, E. Boix-Adserà, and T. Misiakiewicz, *The merged-staircase property: a necessary and nearly sufficient condition for SGD learning of sparse functions on two-layer neural networks*, Proceedings of the 35th Conference on Learning Theory (COLT 2022), PMLR 178, 4782–4887, Theorem 6, Theorem 7, and Theorem 9. <https://proceedings.mlr.press/v178/abbe22a.html>
+- E. Abbe, E. Boix-Adserà, and T. Misiakiewicz, *The merged-staircase property: a necessary and nearly sufficient condition for SGD learning of sparse functions on two-layer neural networks*, Proceedings of the 35th Conference on Learning Theory (COLT 2022), PMLR 178, 4782–4887, Sections 1.1 and 3, Theorems 6 and 7, Section 4, Definition 8 and Theorem 9 with footnote 4, Appendix C, Definition 22, and Appendix E, Theorem 36, Remark 37, Theorem 38 and Section E.1. <https://proceedings.mlr.press/v178/abbe22a.html>

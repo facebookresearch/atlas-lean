@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/propagation-of-measurement-uncertainty/sig-fig-shift.md"}], "id": "af_b22ba1c05e025eec0cd11882", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Uncertainty.sigFigShift"}}]}

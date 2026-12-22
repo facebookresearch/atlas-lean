@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/operator-splitting/lie-step.md"}], "id": "af_903965ce55ff18af6f7625b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Algebra.OperatorSplittingError.lieStep"}}]}

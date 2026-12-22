@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/adic-and-derived-completion/adic-completion-scalars-inverse-limits-and-local/restrict-scalars-equiv.md"}], "id": "af_ce444ca33b65c4d5dcbf0e3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AdicCompletion.restrictScalarsEquiv"}}]}

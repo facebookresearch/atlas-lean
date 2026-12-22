@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/intersection-problem-for-context-free-languages/eq-of-map-inl-append-map-inr.md"}], "id": "af_6467249b66c9259c31761043", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.eq_of_map_inl_append_map_inr"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-prox-method/mirror-prox-saddle-le.md"}], "id": "af_f9abae1dd716c06ca41032cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.MirrorProx.mirror_prox_saddle_le"}}]}

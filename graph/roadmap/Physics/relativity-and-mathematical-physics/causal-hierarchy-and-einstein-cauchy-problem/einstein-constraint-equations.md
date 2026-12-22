@@ -23,7 +23,7 @@ With a cosmological constant $\Lambda$, matter energy density $\mu = T(u, u)$, a
 ## Depends on
 
 - [Einstein field equation with matter and cosmological constant](../../physical-cosmology/general-relativity-foundations/einstein-equation-with-matter.md)
-- [Contracted Bianchi identity and local stress-energy conservation](../../physical-cosmology/general-relativity-foundations/contracted-bianchi-conservation.md)
+- [Einstein tensor of a Lorentzian metric](../../physical-cosmology/general-relativity-foundations/einstein-tensor.md)
 
 ## Proof depends on
 
