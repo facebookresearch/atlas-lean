@@ -48,9 +48,6 @@ theorem seam_exact : (seamSequence A).ShortExact where
     exact @mono_of_mono_fac _ _ _ _ _ _ _ _ hm (biprod.lift_fst ((chainFunctor A).map f)
       (-((chainFunctor A).map (incl noBand (Set.empty_subset (oneBand true))))))
 
-lemma mv_exact (n : ℕ) : (HomologySequence.composableArrows₅ (seam_exact A) (n+1) n rfl).Exact :=
-  HomologySequence.composableArrows₅_exact ..
-
 abbrev normalization (T : Set Bool) (n : ℕ) :=
   ((K T).homotopyEquivNormalizedChainComplex (coeff A)).toHomologyIso n
 
