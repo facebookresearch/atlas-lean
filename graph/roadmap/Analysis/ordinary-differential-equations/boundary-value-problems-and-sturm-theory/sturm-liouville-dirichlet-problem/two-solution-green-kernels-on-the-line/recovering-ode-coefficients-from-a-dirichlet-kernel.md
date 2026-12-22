@@ -18,7 +18,7 @@ The ratio is positive even when the kernel values are negative. There is no hypo
 ## Depends on
 
 - [Classical Green function for a second-order Dirichlet problem](../green-functions-for-dirichlet-problems/classical-dirichlet-green-function.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
