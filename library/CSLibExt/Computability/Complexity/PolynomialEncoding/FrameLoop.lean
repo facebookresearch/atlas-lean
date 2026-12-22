@@ -1104,7 +1104,10 @@ theorem polyNatEq {a b : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPo
 
 /-! ### The checks on decoded lists -/
 
-private theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
+/-- **Decoding a list splits it into blocks.** If a bit string $x$ decodes to a list
+$(a_1, \dots, a_k)$, then $x$ splits into delimited blocks $b_1, \dots, b_k$ and each block $b_i$
+decodes to $a_i$. -/
+theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
     {as : List α} (h : bitDecode (α := List α) x = some as) :
     ∃ bs, undelimitBlocks x = some bs ∧
       List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by

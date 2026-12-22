@@ -74,8 +74,9 @@ private theorem isEmpty_eq_decide_decodeNat_eq_zero (p : List Bool) :
     p.isEmpty = decide (decodeNat p = 0) := by
   rw [Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_iff, decodeNat_eq_zero_iff]
 
-/-- The binary value of a bit string `p` has at most `|p| + 1` binary digits. -/
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+/-- **The size of a decoded number.** The number $n$ that a bit string $p$ encodes has at most
+$|p| + 1$ binary digits. -/
+public theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat, ← normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
 
