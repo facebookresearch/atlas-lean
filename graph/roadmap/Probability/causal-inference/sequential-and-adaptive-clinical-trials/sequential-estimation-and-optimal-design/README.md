@@ -2,6 +2,12 @@
 
 Two-stage and sequential fixed-width confidence intervals, asymptotically optimal sequential design of experiments, balancing randomization and universal optimality of balanced block designs.
 
+- [Adaptive experiments and sequential tests](adaptive-experiments-and-sequential-tests.md)
+- [Max–min information and experiment selection](max-min-experiment-selection.md)
+- [Stopped likelihood ratios and Wald's identity for adaptive experiments](stopped-adaptive-likelihood-ratios.md)
+- [Sample size and loss bounds for adaptive tests](adaptive-test-sample-size-lower-bound.md)
+- [Stabilization of maximum likelihood under max–min sampling](max-min-likelihood-stabilization.md)
+- [Crossing a strict likelihood boundary under max–min sampling](max-min-boundary-crossing.md)
 - [Chernoff's asymptotically optimal sequential design of experiments](chernoff-asymptotically-optimal-sequential-design.md)
 - [Chow–Robbins sequential fixed-width confidence intervals](chow-robbins-sequential-fixed-width-intervals.md)
 - [Efron's biased coin design](efron-biased-coin-design.md)
