@@ -26,4 +26,4 @@ The inner product is linear in its second argument. The denominator is retained 
 ## Related topics
 
 - [Degenerate first-order Rayleigh–Schrödinger perturbation theory](../../../../../Physics/atomic-and-quantum-physics/atomic-perturbation-and-zeeman-stark/degenerate-first-order-perturbation-theory.md)
-- [Caswell's sensitivity formula](../../../../../Biology/population-dynamics/matrix-population-models/eigenvalue-sensitivity.md): for a simple real matrix eigenvalue, the entry derivatives use a left and a right eigenvector, rather than the self-adjoint Hilbert-space solvability condition here.
+- [Caswell's sensitivity formula](../../../../../Biology/population-dynamics/structured-population-models-and-demography/matrix-population-models/eigenvalue-sensitivity.md): for a simple real matrix eigenvalue, the entry derivatives use a left and a right eigenvector, rather than the self-adjoint Hilbert-space solvability condition here.
