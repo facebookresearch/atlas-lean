@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/aircraft-performance-drag-polar-power-required-a/lift-level-lift-coeff.md"}], "id": "af_ac92fa97c7dbd3752745388d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AircraftPerformance.lift_levelLiftCoeff"}}]}

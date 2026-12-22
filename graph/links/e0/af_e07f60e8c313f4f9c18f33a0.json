@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/homological-quantum-ldpc-codes/dual-dual.md"}], "id": "af_e07f60e8c313f4f9c18f33a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.BinaryShortComplex.dual_dual"}}]}

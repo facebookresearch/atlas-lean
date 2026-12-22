@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/selberg-finite-index-has-unique-roots.md"}], "id": "af_a215a0fcaa11c24841b97a12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.LinearGroupFinitenessWanted.selberg_finiteIndex_hasUniqueRoots"}}]}

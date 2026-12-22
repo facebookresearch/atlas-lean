@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/subgroups-of-linear-groups/invariant-inner-products-and-compact-linear-grou/isometry-units.md"}], "id": "af_4f1c8e2170249672467e611b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.isometryUnits"}}]}

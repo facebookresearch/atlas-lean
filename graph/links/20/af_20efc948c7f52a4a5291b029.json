@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cooper-s-reduction-sat-to-positive-probability-i/decode-rat-net-encode-rat-net.md"}], "id": "af_20efc948c7f52a4a5291b029", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Cooper.decodeRatNet_encodeRatNet"}}]}

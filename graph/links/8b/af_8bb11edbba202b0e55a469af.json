@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/weighted-resolution-modularity/excess.md"}], "id": "af_8bb11edbba202b0e55a469af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ResolutionModularity.Network.excess"}}]}

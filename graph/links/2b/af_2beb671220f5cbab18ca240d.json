@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/eval-form-eq-zero-of-mem.md"}], "id": "af_2beb671220f5cbab18ca240d", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.evalForm_eq_zero_of_mem"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/hilbert-tensor-products/completion-left-tensor-embedding.md"}], "id": "af_033e4b6e1f6c1083c6500305", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.completionLeftTensorEmbedding"}}]}

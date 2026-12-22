@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/line-cohomology/evaluation-iso-pullback-cycle.md"}], "id": "af_366ee56a755537ebb98e7183", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.ProjectiveLine.evaluationIso_pullback_cycle"}}]}

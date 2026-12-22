@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/modular-functions/map-eval-jq-int-zmod.md"}], "id": "af_c179c89809b28e63a6cc4606", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.ModularPolynomialData.map_eval₂_jqInt_zmod"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/pram-steps-memory-access-legality-and-pointer-ju/common-legal.md"}], "id": "af_aeaaf1acf6227a7a17924edc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Parallel.PRAM.CommonLegal"}}]}

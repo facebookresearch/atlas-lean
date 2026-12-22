@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/self-dual-monotone-boolean-functions/boolean-function-dual-involutive.md"}], "id": "af_665bfd1f1927762032dd6ffb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.booleanFunctionDual_involutive"}}]}

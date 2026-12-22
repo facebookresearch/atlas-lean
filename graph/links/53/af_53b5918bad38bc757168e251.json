@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/induction-and-restriction-of-scalars/induce-restrict-scalars-adj.md"}], "id": "af_53b5918bad38bc757168e251", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.induceRestrictScalarsAdj"}}]}

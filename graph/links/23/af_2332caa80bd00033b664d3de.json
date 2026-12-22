@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/pseudoprimes-and-carmichael-numbers/frobenius-pseudoprimes/probable-prime.md"}], "id": "af_2332caa80bd00033b664d3de", "object": [{"location": {"declaration": "Nat.IsFrobeniusPseudoprime.probablePrime"}}]}

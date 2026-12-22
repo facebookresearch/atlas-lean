@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/horn-basic/e-comp.md"}], "id": "af_b5eb9cf72d50e6e8353c56ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoricalSource.HornThickening.eComp_ι"}}]}

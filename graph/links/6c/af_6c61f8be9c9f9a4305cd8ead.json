@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/parent-chain-reaches-root.md"}], "id": "af_6c61f8be9c9f9a4305cd8ead", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.parent_chain_reaches_root"}}]}

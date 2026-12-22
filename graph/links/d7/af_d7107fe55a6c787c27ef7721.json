@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/coresets-for-directional-width/directional-width-le-of-subset.md"}], "id": "af_d7107fe55a6c787c27ef7721", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.directionalWidth_le_of_subset"}}]}

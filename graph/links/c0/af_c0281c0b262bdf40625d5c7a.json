@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/parameter-adjunction/max-tensor-bifunctor.md"}], "id": "af_c0281c0b262bdf40625d5c7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.maxTensorBifunctor"}}]}

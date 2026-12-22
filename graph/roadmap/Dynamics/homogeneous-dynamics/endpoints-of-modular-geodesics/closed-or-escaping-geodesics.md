@@ -30,7 +30,7 @@ Relate the ordered endpoint pair to its primitive hyperbolic conjugacy class, an
 ## Proof depends on
 
 - [Euler–Lagrange for the ordinary continued fraction](../../../NumberTheory/continued-fractions-expansions/part-01/periodic-continued-fractions/continued-fraction-eventually-periodic-i.md)
-- [Fundamental domain of the modular group](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/exists-smul-mem-half-open-and-eq.md)
+- [Fundamental domain of the modular group](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/exists-smul-mem-half-open-and-eq.md)
 
 ## Sources
 

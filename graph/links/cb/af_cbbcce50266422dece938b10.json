@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/excitable-recurrent-networks/column-self.md"}], "id": "af_cbbcce50266422dece938b10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Neuroscience.ExcitableCTRNN.column_self"}}]}

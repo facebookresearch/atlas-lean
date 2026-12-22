@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/decision-theory/binary-unequal-cost-bayes-adapter/binary-shifted-loss.md"}], "id": "af_243d9fa56c2efe0d7655766c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Decision.BinaryCostAdapter.binaryShiftedLoss"}}]}

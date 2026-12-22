@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/pipe-flow-networks/pump-power-and-the-poiseuille-pipe-law.md"}], "id": "af_b1b16b5887e496b85f308412", "object": [{"location": {"declaration": "FluidDynamics.Hydraulics.PoiseuilleSeries.poiseuille_series_pump_power"}}]}

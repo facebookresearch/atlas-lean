@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/decision-theory/value-of-information-for-finite-decisions/evii.md"}], "id": "af_8905760d0f0565b3d27b7677", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Decision.ValueOfInformation.evii"}}]}

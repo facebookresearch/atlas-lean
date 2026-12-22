@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/chocolate-bar-games/nim-pass-indicator-eq-one-iff.md"}], "id": "af_f35de2684d23701879959118", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.nimPassIndicator_eq_one_iff"}}]}

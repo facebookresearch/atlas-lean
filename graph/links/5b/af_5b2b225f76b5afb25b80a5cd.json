@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/residue-unit-part-eq-to-zmod.md"}], "id": "af_5b2b225f76b5afb25b80a5cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.residueUnitPart_eq_toZMod"}}]}

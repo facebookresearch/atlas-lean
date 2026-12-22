@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/changing-the-target-degree-sign-of-a-cochain-dif/alternating-differential.md"}], "id": "af_828cce076e0e5dde1030311c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.alternatingDifferential"}}]}

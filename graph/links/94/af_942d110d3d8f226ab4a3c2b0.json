@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/black-height-delete-bal.md"}], "id": "af_942d110d3d8f226ab4a3c2b0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.DeleteBalanced.blackHeight_deleteBal"}}]}
