@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/encoded-frame-leading-zero-translates.md"}], "id": "af_2f0ac3c10b7e2fb95413d2ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Coding.FixedLengthCRCFrames.encodedFrame_leading_zero_translates"}}]}

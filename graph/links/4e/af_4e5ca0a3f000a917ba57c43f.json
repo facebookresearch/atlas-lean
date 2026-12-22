@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/k-naples-parking-functions/dyck-step-height-full-eq.md"}], "id": "af_4e5ca0a3f000a917ba57c43f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.dyckStepHeight_full_eq"}}]}

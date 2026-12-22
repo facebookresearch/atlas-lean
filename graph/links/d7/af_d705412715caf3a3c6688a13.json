@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/min-dist-code.md"}], "id": "af_d705412715caf3a3c6688a13", "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.minDist_code"}}]}

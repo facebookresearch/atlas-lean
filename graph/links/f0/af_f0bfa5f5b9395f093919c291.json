@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/balance-of-signed-graphs/even-count-p-iff-of-forall-mem-darts.md"}], "id": "af_f0bfa5f5b9395f093919c291", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.Walk.even_countP_iff_of_forall_mem_darts"}}]}

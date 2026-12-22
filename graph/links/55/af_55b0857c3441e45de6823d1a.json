@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/rings-of-convergent-power-series/mul.md"}], "id": "af_55b0857c3441e45de6823d1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.HasCauchyBound.mul"}}]}

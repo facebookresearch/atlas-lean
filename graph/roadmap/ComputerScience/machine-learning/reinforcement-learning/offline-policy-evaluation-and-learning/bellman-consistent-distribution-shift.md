@@ -2,7 +2,7 @@
 
 The Bellman-consistent distribution-shift coefficient $\mathscr C(\nu;\mu,\mathcal F,\pi)$ measures how much the squared Bellman error of a policy $\pi$ can grow, over a value-function class $\mathcal F$, when the state-action distribution changes from the data distribution $\mu$ to $\nu$.
 
-**Setting.** A decision process has finite state and action sets $S$ and $A$, real rewards $R(s,a)$, real transition values $P(s'\mid s,a)$ for $s,s'\in S$ and $a\in A$, and a real discount $\gamma$. For a stochastic policy $\pi:S\to\Delta(A)$ and $f:S\times A\to\mathbb R$ write $f(s',\pi)=\mathbb E_{a'\sim\pi(\cdot\mid s')}[f(s',a')]$, and let the [policy Bellman operator](../temporal-difference-learning/return-based-off-policy-learning/q-function-bellman-operator.md) be
+**Setting.** A decision process has finite state and action sets $S$ and $A$, real rewards $R(s,a)$, real transition values $P(s'\mid s,a)$ for $s,s'\in S$ and $a\in A$, and a real discount $\gamma$. For a stochastic policy $\pi:S\to\Delta(A)$ and $f:S\times A\to\mathbb R$ write $f(s',\pi)=\mathbb E_{a'\sim\pi(\cdot\mid s')}[f(s',a')]$, and let the [policy Bellman operator](../stochastic-approximation-and-q-learning/temporal-difference-learning/return-based-off-policy-learning/q-function-bellman-operator.md) be
 
 $$
 (\mathcal T^\pi f)(s,a)=R(s,a)+\gamma\sum_{s'\in S}P(s'\mid s,a)\,f(s',\pi).
@@ -22,7 +22,7 @@ where a ratio $u/0$ is $0$ when $u=0$ and $+\infty$ when $u>0$, and the supremum
 
 Xie et al.'s setting (Section 2) is an MDP $(S,A,P,R,\gamma,s_0)$ with transitions $P:S\times A\to\Delta(S)$, a reward function $R:S\times A\to[0,R_{\max}]$, a discount $\gamma\in[0,1)$ and a deterministic initial state $s_0$, with $V_{\max}=R_{\max}/(1-\gamma)$, a value-function class $\mathcal F$ of functions into $[0,V_{\max}]$ and the data distribution $\mu$ on $S\times A$; the definition above contains it as a special case.
 
-Xie et al. (Section 2, Definition 1) write a maximum over $\mathcal F$, which they take finite in their general results, and give no convention for a vanishing denominator. They leave $\mathcal F$ nonempty implicit: their maximum needs it, and their realizability assumption (Assumption 1, Section 2) gives, for every policy of their policy class, a function in $\mathcal F$ that approximates its action value. In their setting (Section 2) the action value $Q^\pi$ is the unique fixed point of $\mathcal T^\pi$; see [the action value as the fixed point of the Q-function Bellman operator](../temporal-difference-learning/return-based-off-policy-learning/q-function-bellman-operator-fixed-point.md).
+Xie et al. (Section 2, Definition 1) write a maximum over $\mathcal F$, which they take finite in their general results, and give no convention for a vanishing denominator. They leave $\mathcal F$ nonempty implicit: their maximum needs it, and their realizability assumption (Assumption 1, Section 2) gives, for every policy of their policy class, a function in $\mathcal F$ that approximates its action value. In their setting (Section 2) the action value $Q^\pi$ is the unique fixed point of $\mathcal T^\pi$; see [the action value as the fixed point of the Q-function Bellman operator](../stochastic-approximation-and-q-learning/temporal-difference-learning/return-based-off-policy-learning/q-function-bellman-operator-fixed-point.md).
 
 They present the coefficient as a generalization of earlier definitions tied to linear function approximation, citing Agarwal, Kakade, Lee and Mahajan and Duan, Jia and Wang, and comment after Definition 1 (Section 2):
 

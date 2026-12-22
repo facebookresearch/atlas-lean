@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/rotor-ports/torque-on-fluid-eq-zero-of-specific-angu.md"}], "id": "af_b9038e768dbfd0e605aa8d77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.RotorPorts.torqueOnFluid_eq_zero_of_specificAngularMomentum_eq"}}]}

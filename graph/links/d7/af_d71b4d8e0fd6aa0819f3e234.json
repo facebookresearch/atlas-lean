@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/functoriality-of-finite-matrix-projection-classe/c-star-matrix-map-mul.md"}], "id": "af_d71b4d8e0fd6aa0819f3e234", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.cStarMatrix_map_mul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/weihrauch-reducibility/comp.md"}], "id": "af_ff1b08b4650b5d4aa8437c57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Weihrauch.Realizes.comp"}}]}

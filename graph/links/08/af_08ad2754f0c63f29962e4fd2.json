@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/presheaf-exterior-powers/ext-pow-restrict.md"}], "id": "af_08ad2754f0c63f29962e4fd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.extPowRestrict"}}]}

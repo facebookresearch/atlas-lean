@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/endocrine-feedback/mathematical-homeostasis/testosterone-feedback-models/real-state.md"}], "id": "af_b3eb07c3cca5693834ee2d73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ImpulsiveGoodwinOscillatorWanted.realState"}}]}

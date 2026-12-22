@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/amenable-groups/piecewise-projective-examples/infinity-stabilizer.md"}], "id": "af_e412a047e1280c3c4cc34a23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.MonodGroupsWanted.infinityStabilizer"}}]}

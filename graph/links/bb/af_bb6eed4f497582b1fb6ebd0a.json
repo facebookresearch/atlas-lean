@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/clausen-functions/integral-log-abs-two-mul-sin.md"}], "id": "af_bb6eed4f497582b1fb6ebd0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.integral_log_abs_two_mul_sin"}}]}

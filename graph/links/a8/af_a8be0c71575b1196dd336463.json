@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/chebyshev-series-and-interpolation/cheb-interp-t-of-mod-eq.md"}], "id": "af_a8be0c71575b1196dd336463", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted.chebInterp_T_of_modEq"}}]}

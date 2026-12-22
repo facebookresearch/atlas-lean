@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/hard-core-predicates-and-stretch/gl-list.md"}], "id": "af_9de6cf3efe9dc7802feb8ed4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GoldreichLevinOracleListDecodingWanted.glList"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/regularity-problem-for-context-free-languages/shift-rule.md"}], "id": "af_ecf36471b3688d036daee7f5", "object": [{"location": {"declaration": "Cslib.Decidability.Regularity.shiftRule"}}]}

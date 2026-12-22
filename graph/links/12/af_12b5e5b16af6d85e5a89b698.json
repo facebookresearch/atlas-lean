@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/global-stability-with-nonlinear-incidence/seir-r0.md"}], "id": "af_12b5e5b16af6d85e5a89b698", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.NonlinearIncidenceGlobalStability.seirR0"}}]}

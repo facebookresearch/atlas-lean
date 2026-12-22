@@ -4,7 +4,7 @@
 
 $$S_j'=-\beta S_j\sum_{k}D_{jk}I_k,\qquad V_j'=-\varepsilon\beta V_j\sum_{k}D_{jk}I_k,\qquad I_j'=\beta\,(S_j+\varepsilon V_j)\sum_{k}D_{jk}I_k-\gamma I_j,\qquad R_j'=\gamma I_j .$$
 
-Vaccination happens before the outbreak: an allocation is a vector $\vec v$ with $0\le v_j\le N_j$ and $\sum_j v_j=v$ (total coverage), and $V_j(0)=v_j$. The basic reproduction number is the spectral radius of $\frac{\beta}{\gamma}D$, and $R_0$ is varied through $\beta$ with all other parameters fixed. In the limit of a vanishing initial infection, the infected fractions $z_j$ of the groups are the componentwise greatest solution, with $0\le z_j\le N_j$, of the final size system
+Vaccination happens before the outbreak: an allocation is a vector $\vec v$ with $0\le v_j\le N_j$ and $\sum_j v_j=v$ (total coverage), and $V_j(0)=v_j$. Write $R_0=\rho((\beta/\gamma)D)$ for the transmission parameter used below, following the notation of Gavish and Katriel, arXiv:2202.03909v1, §5.1. This need not equal the model's basic reproduction number. Vary $R_0$ through $\beta$ with the other parameters fixed. In the limit of a vanishing initial infection, the infected fractions $z_j$ of the groups are the componentwise greatest solution, with $0\le z_j\le N_j$, of the final size system
 
 $$N_j-z_j=(N_j-v_j)\exp\Big(-\frac{\beta}{\gamma}\sum_{k}D_{jk}z_k\Big)+v_j\exp\Big(-\varepsilon\frac{\beta}{\gamma}\sum_{k}D_{jk}z_k\Big),\qquad 1\le j\le n,$$
 
@@ -30,7 +30,7 @@ $$E=\frac{Z(R_0,\vec v^{\,*})-Z(R_0,\vec v_{\rm opt})}{1-Z(R_0,\vec v_{\rm opt})
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Gavish and Katriel (2022, §6(a)): over its infectious period $\gamma^{-1}$, an infected individual from group $k$ infects $M_{jk} = (\beta/\gamma)\sigma_j\eta_kC_{kj}$ members of group $k$; $M$ is called the next generation matrix, and the basic reproductive number $R_0$ is its spectral radius [5,35].
+**The source's claims beyond the statement above.** Gavish and Katriel (2022, §6(a)) call the spectral radius of the matrix with entries $M_{jk}=(\beta/\gamma)\sigma_j\eta_k C_{kj}$ the basic reproduction number. That definition is distinct from the notation used above.
 
 In arXiv:2202.03909v1, Section 2, they note that the exposure indices $e_j$ may be read as scaling with the per-unit-time probability of infection of a group-$j$ person put among people who are all infected.
 
@@ -47,5 +47,5 @@ Statement prerequisites:
 
 ## Sources
 
-- Nir Gavish, Guy Katriel, "Optimal vaccination at high reproductive numbers: sharp transitions and counterintuitive allocations", Proceedings of the Royal Society B: Biological Sciences 289 (2022), 20221525, Section 6(a) (the next generation matrix and $R_0$), <https://doi.org/10.1098/rspb.2022.1525>. Published version of arXiv:2202.03909, cited next; locators there refer to the arXiv version.
-- N. Gavish and G. Katriel, "Optimal vaccination at high reproductive numbers: sharp transitions and counter-intuitive allocations", arXiv:2202.03909v1 (2022), Section 2 (exposure index and Theorem 1), Section 5 (model and the basic reproduction number in Section 5.1, final size equations in Section 5.2, Lemma 1 in Section 5.3) and Appendix A (proofs; Lemma 2 and its proof, (27)), <https://doi.org/10.48550/arXiv.2202.03909>.
+- Nir Gavish, Guy Katriel, "Optimal vaccination at high reproductive numbers: sharp transitions and counterintuitive allocations", Proceedings of the Royal Society B: Biological Sciences 289 (2022), 20221525, Section 6(a) (the next generation matrix and $R_0$), <https://pmc.ncbi.nlm.nih.gov/articles/PMC9515634/>. Published version of arXiv:2202.03909, cited next; the other locators on this page refer to the arXiv version.
+- N. Gavish and G. Katriel, "Optimal vaccination at high reproductive numbers: sharp transitions and counter-intuitive allocations", arXiv:2202.03909v1 (2022), Section 2 (exposure index and Theorem 1), Section 5 (model and the notation $R_0$ in Section 5.1, final size equations in Section 5.2, Lemma 1 in Section 5.3) and Appendix A (proofs; Lemma 2 and its proof, (27)), <https://arxiv.org/abs/2202.03909v1>.

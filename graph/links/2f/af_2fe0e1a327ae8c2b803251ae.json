@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/solutions-and-aqueous-equilibria/interphase-mass-transfer/overall-kl-inv-eq.md"}], "id": "af_2fe0e1a327ae8c2b803251ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.MassTransfer.overallKL_inv_eq"}}]}

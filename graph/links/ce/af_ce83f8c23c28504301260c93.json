@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/expansion-law-and-head-normal-forms-in-ccs/deduplicated-head-normal-form-idempotent.md"}], "id": "af_ce83f8c23c28504301260c93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.deduplicatedHeadNormalForm_idempotent"}}]}

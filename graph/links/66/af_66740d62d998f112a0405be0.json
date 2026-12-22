@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/syntactic-monoid/is-regular-of-finite-syntactic-monoid.md"}], "id": "af_66740d62d998f112a0405be0", "object": [{"location": {"declaration": "Cslib.Language.isRegular_of_finite_syntacticMonoid"}}]}

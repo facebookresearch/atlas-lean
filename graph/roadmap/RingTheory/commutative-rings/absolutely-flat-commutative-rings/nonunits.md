@@ -11,7 +11,7 @@ Suppose $R$ is an absolutely flat commutative ring with identity. For every elem
 ## Proof depends on
 
 - [Ideal tests for absolute flatness](ideal-tests.md)
-- [Ideal of a ring](../ideal.md)
+- [Ideal of a ring](../ideals-and-ideal-operations/ideal.md)
 
 ## Sources
 
