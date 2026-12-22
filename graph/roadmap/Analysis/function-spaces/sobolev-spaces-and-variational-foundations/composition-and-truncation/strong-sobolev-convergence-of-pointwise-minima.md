@@ -17,12 +17,13 @@ Thus $\|w_i-w\|_{L^p(\Omega)}\to0$ and $\|D_jw_i-D_jw\|_{L^p(\Omega)}\to0$ for e
 
 ## Proof depends on
 
+- [Weak gradients of minima and maxima](weak-gradients-of-minima-and-maxima.md)
 - [Triangle inequality for the $L^p$ seminorm](../../../../MeasureTheory/lp-spaces/triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md): separates the errors from the two varying inputs.
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): controls terms supported on changing order regions when they admit a fixed integrable majorant, as on p. 35.
 
 ## Expansion
 
-Attach the order-region gradient formula, including agreement on the coincidence set (Remark 2.4(3), p. 31), and justify passage from any subsequence to a further subsequence with convergent gradients in $L^p$, which gives whole-sequence convergence in Theorem 2.6 (pp. 32–35).
+Justify passage from any subsequence to a further subsequence with convergent gradients in $L^p$, which gives whole-sequence convergence in Theorem 2.6 (pp. 32–35).
 
 ## Sources
 
