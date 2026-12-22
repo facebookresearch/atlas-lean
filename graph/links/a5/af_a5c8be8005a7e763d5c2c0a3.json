@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/type-payoff.md"}], "id": "af_a5c8be8005a7e763d5c2c0a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.TransparentGame.typePayoff"}}]}

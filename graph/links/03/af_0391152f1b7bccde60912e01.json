@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/deflation-mul-vec-self.md"}], "id": "af_0391152f1b7bccde60912e01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsSimpleDominantUnitEigenvector.deflation_mulVec_self"}}]}

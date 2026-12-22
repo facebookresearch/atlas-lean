@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/overdispersion-in-nebula-s-negative-binomial-gam/count-kernel.md"}], "id": "af_066cd18070e9fb18e4398b74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.NBGammaOverdispersion.countKernel"}}]}

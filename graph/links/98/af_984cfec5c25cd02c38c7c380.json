@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/finite-ramification-conductors/integer-ring.md"}], "id": "af_984cfec5c25cd02c38c7c380", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.FiniteRamificationConductors.integerRing"}}]}

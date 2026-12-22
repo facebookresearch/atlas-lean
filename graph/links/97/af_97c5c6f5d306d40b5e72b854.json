@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/ill-posed-problems-and-regularization/picard-criterion.md"}], "id": "af_97c5c6f5d306d40b5e72b854", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.picard_criterion"}}]}

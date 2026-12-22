@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-multi-tape-turing-machines/exists-injective-nat-eq-zero.md"}], "id": "af_e146aa0f53ed4cd1218d14c6", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.Code.exists_injective_nat_eq_zero"}}]}

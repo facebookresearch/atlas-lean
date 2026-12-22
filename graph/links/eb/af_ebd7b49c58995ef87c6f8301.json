@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/prime-and-constructible-models-over-sets/exists-is-elementary-rel.md"}], "id": "af_ebd7b49c58995ef87c6f8301", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.IsConstruction.exists_isElementaryRel"}}]}

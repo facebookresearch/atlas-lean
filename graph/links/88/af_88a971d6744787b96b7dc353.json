@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/eq-zero-or-exists-eq-of-sum-smul-tmul-se.md"}], "id": "af_88a971d6744787b96b7dc353", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.eq_zero_or_exists_eq_of_sum_smul_tmul_self_eq"}}]}

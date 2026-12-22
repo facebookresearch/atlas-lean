@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-proof-complexity/p-simulates-iff.md"}], "id": "af_6f53af1b017f0fc24dad6aca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.CookReckhowSystem.pSimulates_iff"}}]}

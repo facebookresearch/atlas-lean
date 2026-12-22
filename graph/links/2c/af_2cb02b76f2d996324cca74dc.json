@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/collinear-block-detection/admissible.md"}], "id": "af_2cb02b76f2d996324cca74dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.CollinearChaining.Admissible"}}]}

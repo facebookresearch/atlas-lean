@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/parity-mono.md"}], "id": "af_818331fbeebe82d86466e892", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ClassOperators.parity_mono"}}]}

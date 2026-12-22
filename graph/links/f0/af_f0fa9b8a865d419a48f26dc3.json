@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/viscous-dispersive-and-kinetic-evolution/classical-exponential-sum-cole-hopf-solutions/heat-moment-zero-time.md"}], "id": "af_f0fa9b8a865d419a48f26dc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ColeHopf.heatMoment_zero_time"}}]}

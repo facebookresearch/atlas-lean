@@ -15,8 +15,8 @@ The proof has two independent parts: [CONJUNCTIVE BOOLEAN QUERY belongs to NP](c
 
 - [CONJUNCTIVE BOOLEAN QUERY belongs to NP](conjunctive-boolean-query-mem-np.md)
 - [CLIQUE reduces to CONJUNCTIVE BOOLEAN QUERY](clique-dec-poly-many-one-red-conjunctive.md)
-- [CLIQUE is NP-complete](../../../graph-covering-and-domination/clique-independent-set-and-vertex-cover/part-08/clique-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [CLIQUE is NP-complete](../../../graph-covering-and-domination/cliques-independent-sets-and-bicliques/clique-independent-set-and-vertex-cover/part-08/clique-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

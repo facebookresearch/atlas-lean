@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/finite-transport/abs-event-sub-le-tv-dist.md"}], "id": "af_6677d2bd7008bc8ecd83cf4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteTransport.abs_event_sub_le_tvDist"}}]}

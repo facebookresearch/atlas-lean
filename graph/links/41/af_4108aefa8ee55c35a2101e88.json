@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/repetitions-in-words/binary-square-free-word/is-square-free-word-bool-iff.md"}], "id": "af_4108aefa8ee55c35a2101e88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isSquareFreeWord_bool_iff"}}]}

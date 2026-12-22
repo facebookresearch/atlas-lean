@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/is-involutive-dual-dual-functor.md"}], "id": "af_86766efb6be2d6cf1b2d9102", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.FiniteLocallyFreeBicommutativeHopfAlgCat.isInvolutiveDual_dualFunctor"}}]}

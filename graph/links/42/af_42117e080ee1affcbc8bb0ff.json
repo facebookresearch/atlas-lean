@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/covariance-bilin-self-eq-cov-matrix.md"}], "id": "af_42117e080ee1affcbc8bb0ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CDIS.covarianceBilin_self_eq_covMatrix"}}]}

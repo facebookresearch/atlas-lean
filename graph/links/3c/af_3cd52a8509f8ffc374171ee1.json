@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/binary-search-tree/num-nodes-eq-length-inorder.md"}], "id": "af_3cd52a8509f8ffc374171ee1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinarySearchTree.numNodes_eq_length_inorder"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/integral-root-dlog-models/root-augmentation.md"}], "id": "af_5bd9a768c36f0e2e05077619", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.IntegralRootDlogModels.rootAugmentation"}}]}

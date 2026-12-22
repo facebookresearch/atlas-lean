@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/simulation-verification-and-validation/observed-order-pos-iff-abs.md"}], "id": "af_6e077b98efa3eec8754fdfcf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.observedOrder_pos_iff_abs"}}]}
