@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/witt-vector-affine-grassmannians/witt-loop-groups/integral-test.md"}], "id": "af_f91488f929e345873659e5e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.WittLoopGroups.integralTest"}}]}

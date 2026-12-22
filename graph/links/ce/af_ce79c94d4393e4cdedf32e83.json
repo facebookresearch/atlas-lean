@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/stiffness-method-for-beams-and-frames/galerkin-error-of-a-two-cell-bar/load-quad-two-cells.md"}], "id": "af_ce79c94d4393e4cdedf32e83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhysicalGalerkinError.load_quad_twoCells"}}]}

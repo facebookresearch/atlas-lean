@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/power-opposite/epsilon-at-pos-op.md"}], "id": "af_aca5377d8d594e572cf6893e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.epsilonAtPos_op"}}]}

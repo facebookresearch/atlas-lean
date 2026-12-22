@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/deterministic-context-free-languages/is-deterministic.md"}], "id": "af_e33563308bdfcc696279d729", "object": [{"location": {"declaration": "Cslib.Automata.PDA.IsDeterministic"}}]}

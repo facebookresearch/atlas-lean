@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/discretized-biot-consolidation/biot-source-mem-range-of-no-dynamics.md"}], "id": "af_a33f94e3b366b7c63cb4b3d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.biot_source_mem_range_of_no_dynamics"}}]}

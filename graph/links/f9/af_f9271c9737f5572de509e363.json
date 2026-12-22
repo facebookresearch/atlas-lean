@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/stable-order-invariant-for-count-run-s-descendin/invariant.md"}], "id": "af_f9271c9737f5572de509e363", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.DescendingRunSpec.Invariant"}}]}

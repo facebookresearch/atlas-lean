@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/induction-along-associative-ring-homomorphisms/right-comm.md"}], "id": "af_833a210a1729f7e312f0d610", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.rightComm"}}]}

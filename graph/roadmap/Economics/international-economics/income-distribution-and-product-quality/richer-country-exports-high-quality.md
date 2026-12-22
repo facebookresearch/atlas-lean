@@ -17,7 +17,7 @@ be the domestic sales of a firm of country $k$, so that each of its varieties se
 
 - [Unique autarky equilibrium with two quality levels](unique-autarky-equilibrium-with-two-qualities.md)
 - [Layer-cake formula for powers](../../../MeasureTheory/integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md)
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Sources
 

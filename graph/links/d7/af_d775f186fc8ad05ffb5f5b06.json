@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/cubic-graph-orders/antipodal-cycle-is-hamiltonian.md"}], "id": "af_d775f186fc8ad05ffb5f5b06", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.antipodalCycle_isHamiltonian"}}]}

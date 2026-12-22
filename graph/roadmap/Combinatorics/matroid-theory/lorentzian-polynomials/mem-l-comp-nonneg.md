@@ -10,6 +10,13 @@ the basic tool of the theory: it yields closure under nonnegative directional de
 products, and the specialisation $w_1 = \cdots = w_n$ that turns Lorentzian polynomials into
 ultra log-concave sequences.
 
+## Informally uses
+
+- [The operator $1 + \theta w_i \partial_j$ preserves Lorentzian polynomials](lorentzian-under-one-plus-theta-w-i-d-j.md)
+- [Splitting a variable preserves M-convex supports](splitting-a-variable-preserves-m-convex-support.md)
+- [Identifying two variables preserves M-convex supports](identifying-two-variables-preserves-m-convex-support.md)
+- [Stable homogeneous polynomials with nonnegative coefficients form a closed set](stable-polynomials-closed.md)
+
 ## Background
 
 - [The set of Lorentzian polynomials](l.md): the set $L^d_n$.

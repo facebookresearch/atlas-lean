@@ -1,37 +1,33 @@
 # Dense-choice counter machines
 
-A dense-choice counter machine is a counter machine whose counters hold nonnegative reals and can be changed by $1$ or by a
-nondeterministically chosen real $\delta \in (0, 1)$, fixed anew at each step; guards test counters against $0$ or, for $k$-testable
-counters, against integers up to $k$.
+A dense-choice counter machine (DCM) gives a labelled transition system on nonnegative real counters. Each step changes each counter by an
+integer multiple of either $1$ or a real $\delta \in (0, 1)$ chosen nondeterministically for that step.
 
 **Machines.** Let $x_1, \dots, x_n$ be *dense-choice counters* with values in $\mathbb{R}_{\ge 0}$, let $G = \{(x = 0), (x > 0), \mathit{true}\}$ be the
-set of guards and $A = \{1, \Delta\}$ the set of actions. A *dense-choice counter machine* (DCM) with $n > 0$ counters is a pair
-$\mathcal{M} = \langle S, T \rangle$ of a finite set $S$ of control states, with a designated final state $s_{\mathrm{fin}}$, and a finite set of transitions
-$T \subseteq S \times (G \times \mathbb{Z} \times A)^n \times S$. Configurations are pairs $(s, \mathbf{x}) \in S \times \mathbb{R}_{\ge 0}^n$, and a transition
-$(s, (\mathbf{g}, \boldsymbol{\lambda}, \mathbf{a}), s')$ leads from $(s, \mathbf{x})$ to $(s', \mathbf{x}')$ if for some $\delta$ with $0 < \delta < 1$ the valuation
-$\mathbf{x}$ satisfies the guards $\mathbf{g}$ and
+set of basic guards and $A = \{1, \Delta\}$ the set of actions. A basic DCM with $n > 0$ counters has a finite set $S$ of control states, with designated
+initial and final states $s_{\mathrm{init}}$ and $s_{\mathrm{fin}}$, and a finite transition table
+$T \subseteq S \times (G \times \mathbb{Z} \times A)^n \times S$. Its configurations lie in $S \times \mathbb{R}_{\ge 0}^n$.
+A step from $(s, \mathbf{x})$ to $(s', \mathbf{x}')$ with label $(\mathbf{g}, \boldsymbol{\lambda}, \mathbf{a})$ is allowed exactly when
+$(s, (\mathbf{g}, \boldsymbol{\lambda}, \mathbf{a}), s') \in T$, the old values satisfy the guards $\mathbf{g}$, and there is one real $\delta$ with
+$0 < \delta < 1$ such that for every counter $i$,
 
 $$
-\mathbf{x}' = \mathbf{x} + \boldsymbol{\lambda} \mathbf{u}, \qquad u_i = 1 \text{ if } a_i = 1, \quad u_i = \delta \text{ if } a_i = \Delta ,
+x'_i = x_i + \lambda_i u_i, \qquad u_i = 1 \text{ if } a_i = 1, \quad u_i = \delta \text{ if } a_i = \Delta.
 $$
 
-where the new valuation must again be nonnegative, so a machine *crashes* when it tries to decrease a counter below $0$. The same $\delta$ is
-used for all counters in one step, and a new $\delta$ is chosen at each step.
+The update equation is in the signed reals: an attempted update that would make any counter negative crashes, so that choice has no successor.
+The same $\delta$ is used for all counters in a step. Each step chooses its own $\delta$, which is not part of the label.
 
-**Variants.** A counter is *purely dense-choice* if its action is $\Delta$ in every transition, and a *purely-DCM* has only purely dense-choice
-counters; a DCM whose actions are all $1$ is an ordinary counter machine. For $k \in \mathbb{N}$, a *$k$-DCM* may use the guards $(x = i)$, $(x < i)$,
-$(x > i)$ and $\mathit{true}$ for $i \in [0, k]$, and its counters are called *$k$-testable*. A counter is *$b$-bounded* if its value stays at most $b$
-along every run from the initial configuration (defined below), and *bounded* if it is $b$-bounded for some $b$.
+**Variants.** A counter is *purely dense-choice* if its action is $\Delta$ in every table row, and a *purely-DCM* has only purely dense-choice
+counters. A DCM with only action $1$ is *discrete* (the ordinary counter-machine case). For $k \in \mathbb{N}$, a *$k$-DCM* uses the guard alphabet
+consisting of $(x = i)$, $(x < i)$, $(x > i)$ for integer thresholds $0 \le i \le k$, and $\mathit{true}$. Its counters are called *$k$-testable*.
+For a nonnegative real $b$, a counter is *$b$-bounded* if its value stays at most $b$ along every run from the initial configuration, including
+nonaccepting runs. It is *bounded* if it is $b$-bounded for some $b$.
 
-**Problems.** To interpret a DCM one specifies an initial control state $s_{\mathrm{init}}$ and an initial valuation of the counters; as in the source's proof of Proposition 3.1, the initial configuration here is $(s_{\mathrm{init}}, \mathbf{0})$, every counter $0$. A *run* is a finite sequence of transitions $(s_0, \mathbf{x}_0) \to \cdots \to (s_l, \mathbf{x}_l)$, $l \ge 0$, from $(s_0, \mathbf{x}_0) = (s_{\mathrm{init}}, \mathbf{0})$; it is *accepting* if it ends in the final state $s_{\mathrm{fin}}$. The *state reachability problem* asks, for a DCM (a finite object, its transitions carrying integer coefficients) with its initial state $s_{\mathrm{init}}$ and a control state $s$, whether $s$ occurs on some accepting run from $(s_{\mathrm{init}}, \mathbf{0})$.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+**Runs and reachability.** The initial configuration is $(s_{\mathrm{init}}, \mathbf{0})$, with every counter $0$. A *run* is a finite sequence of
+transitions $(s_0, \mathbf{x}_0) \to \cdots \to (s_l, \mathbf{x}_l)$, $l \ge 0$, starting at that configuration. A run is *accepting* if it ends
+in $s_{\mathrm{fin}}$; the final state may have outgoing transitions. The *state reachability problem* asks, given a DCM and a control state $s$, whether
+$s$ occurs on some accepting run, at the start, at the end or in between.
 
 ## Sources
 

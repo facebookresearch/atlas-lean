@@ -6,15 +6,15 @@ Fix a maximal ideal $\mathfrak m$ of a commutative ring $A$ with identity. Then 
 
 - [Local ring](local-ring.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 
 ## Proof depends on
 
 - [The nonunit ideal criterion for a local ring](nonunit-ideal-criterion.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [The Jacobson radical of a local ring is its maximal ideal](jacobson-radical-of-a-local-ring.md)
-- [Units characterization of the Jacobson radical of a commutative ring](../../commutative-rings/jacobson-radical-unit-characterization.md)
+- [Units characterization of the Jacobson radical of a commutative ring](../../commutative-rings/ideals-and-ideal-operations/jacobson-radical-unit-characterization.md)
 
 ## Expansion
 

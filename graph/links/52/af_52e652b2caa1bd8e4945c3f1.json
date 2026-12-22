@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/of-forall-ne-zero.md"}], "id": "af_52e652b2caa1bd8e4945c3f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Matrix.IsSupportIrreducible.of_forall_ne_zero"}}]}

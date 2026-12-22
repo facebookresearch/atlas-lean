@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/moving-set-walk-bound/reset-sharp.md"}], "id": "af_505f9b537be715bd27ab099f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MovingSetWalk.reset_sharp"}}]}

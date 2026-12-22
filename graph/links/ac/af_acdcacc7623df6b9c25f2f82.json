@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/context-regression-and-isoform-weighting/feature-scale.md"}], "id": "af_acdcacc7623df6b9c25f2f82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.ContextPlusPlusScore.FeatureScale"}}]}

@@ -8,7 +8,7 @@ This is the case $k = 3$ of Green and Tao's Proposition 1.7 and of Gowers's Theo
 
 ## Background
 
-- [Bounds for Roth numbers](../bounds-for-roth-numbers/README.md): Roth's theorem, whose density-increment proof starts from this bound and the [$U^2$ inverse theorem](exists-character-correlation-of-le-gower.md).
+- [Bounds for Roth numbers](../roth-numbers-and-three-term-progressions/bounds-for-roth-numbers/README.md): Roth's theorem, whose density-increment proof starts from this bound and the [$U^2$ inverse theorem](exists-character-correlation-of-le-gower.md).
 
 ## Sources
 

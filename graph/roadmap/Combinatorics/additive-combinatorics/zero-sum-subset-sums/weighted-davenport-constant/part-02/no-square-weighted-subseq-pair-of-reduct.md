@@ -8,9 +8,9 @@ $a_j \in A$ for $j \in J$ with $\sum_{j \in J} a_j y_j = 0$. If the reduction
 $(\bar x_1, \bar x_2)$ of $(x_1, x_2)$ modulo $p$ has no $S(p)$-weighted zero-sum subsequence,
 then $(x_1, x_2)$ has no $S(p^r)$-weighted zero-sum subsequence.
 
-The paper states the hypothesis with $Q_p$, the set of nonzero quadratic residues modulo $p$,
-which equals $S(p)$.
+The paper rules out an $S(p)$-weighted zero sum of the full reduced pair. This is equivalent here:
+the reductions of units are units, and a singleton unit cannot cancel with a nonzero weight.
 
 ## Sources
 
-- Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer Sequences 27 (2024), Article 24.6.6, Lemma 18.
+- Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer Sequences 27 (2024), Article 24.6.6, Lemma 18, p. 8.

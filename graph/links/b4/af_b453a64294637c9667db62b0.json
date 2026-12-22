@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/triangle-geometry/cevians-and-pedal-triangles/pedal-and-orthic-triangles/simson-line-bisects-segment-to-orthocenter.md"}], "id": "af_b453a64294637c9667db62b0", "object": [{"location": {"declaration": "Affine.Triangle.simson_line_bisects_segment_to_orthocenter"}}]}

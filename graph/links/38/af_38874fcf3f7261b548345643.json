@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/solid-angles/measure-of-cones/gaussian-mass-univ-pos-ne-top.md"}], "id": "af_38874fcf3f7261b548345643", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.gaussianMass_univ_pos_ne_top"}}]}
