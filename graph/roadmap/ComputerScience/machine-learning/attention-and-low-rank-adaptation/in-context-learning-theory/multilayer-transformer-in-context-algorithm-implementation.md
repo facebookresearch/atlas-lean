@@ -12,23 +12,27 @@ The theorem numbers are those of the arXiv version, which this page cites; the p
 
 ## Depends on
 
+
 - [Ridge estimate](../../supervised-learning/least-squares-ridge-and-lasso-regression/ridge-estimate.md)
 - [In-context learning prompt encoding and population risk](in-context-learning-prompt-and-risk.md)
 - [Single-layer linear self-attention implements one step of gradient descent](linear-self-attention-implements-one-step-gd.md)
+- [Normalized ReLU self-attention](normalized-relu-attention.md)
+- [Uniform approximation by a bounded sum of ReLUs](relu-sum-approximability.md)
+- [Positional encoding of a train–validation split](train-validation-position-indicator.md)
 
 ## Proof depends on
 
+
 - [Ridge estimate](../../supervised-learning/least-squares-ridge-and-lasso-regression/ridge-estimate.md)
 - [In-context learning prompt encoding and population risk](in-context-learning-prompt-and-risk.md)
 - [Single-layer linear self-attention implements one step of gradient descent](linear-self-attention-implements-one-step-gd.md)
+- [One ReLU attention head supplies the ridge-penalty update](ridge-penalty-attention-head.md)
 
 ## Expansion
 
-A complete expansion breaks the constructions of Bai et al. (2023) into modular gadgets:
-
-1. **In-context gradient-descent layer via ReLU attention (Theorems 4 and 13).** Construct a single attention-plus-MLP block that approximates a gradient step $w_{t+1} = w_t - \eta \nabla \hat{L}_n(w_t)$ for ridge and general convex losses.
-2. **Proximal soft-thresholding MLP gadget (Theorem 10).** Realize coordinatewise soft-thresholding $\mathcal{S}_\lambda(z)$ via $\operatorname{ReLU}(z - \lambda) - \operatorname{ReLU}(-z - \lambda)$ in a width-$2d$ ReLU MLP to obtain exact ISTA iterations for Lasso.
-3. **In-context validation and selection (Proposition 15 and Theorem 16).** Split the prompt into training and validation indices via positional indicators, aggregate holdout losses in one attention layer, and form a convex combination of the near-best candidate predictions.
+1. **One-step ReLU attention for ridge and convex losses (Theorems 4 and 13).** Construct the heads that use the training indicators to aggregate the data-dependent gradient while excluding the query. Prove the one-step error bound for a loss derivative approximated by a ReLU sum. For squared loss, give the exact data-gradient update and combine it with the ridge-penalty head in the same attention layer. These constructions use attention alone.
+2. **Proximal soft-thresholding for Lasso (Theorem 10).** Show that a width-$2d$ token-wise ReLU MLP implements the coordinatewise map $z\mapsto\operatorname{ReLU}(z-\tau)-\operatorname{ReLU}(-z-\tau)$, with $\tau=\eta\lambda_N$ for step size $\eta$ and Lasso penalty $\lambda_N$. Compose it with the squared-loss attention update to obtain one exact ISTA iteration.
+3. **In-context validation and selection (Proposition 15 and Theorem 16).** Use the positional indicators to restrict candidate fitting to the training split and aggregate each candidate's holdout loss in one attention layer. Construct the selection layers that produce a convex combination supported on candidates within the specified tolerance of the best validation loss. Compose these operations with the training-split ridge fits at the candidate regularization levels.
 
 ## Sources
 
