@@ -14,7 +14,7 @@ Let $A$ be a ring with identity, not necessarily commutative. It is local, in th
 
 ## Expansion
 
-Prerequisite still to attach: the left ideals of the radical quotient correspond to the left ideals containing the radical (Webb, proof of Proposition 11.1.3).
+- Prove that for a ring $B$ with $1$ and a two-sided ideal $N$, the map $I \mapsto I/N$ is an inclusion-preserving bijection from the left ideals of $B$ containing $N$ onto the left ideals of $B/N$ (used without proof in Webb, 2016, proof of Proposition 11.1.3, p. 190).
 
 ## Sources
 
