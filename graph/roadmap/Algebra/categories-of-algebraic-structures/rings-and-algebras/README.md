@@ -24,3 +24,5 @@ Categories of rings, commutative rings, Boolean rings, algebras, coalgebras, bia
 - [The category of rings](the-category-of-rings/README.md)
 - [The category of commutative bialgebras](the-category-of-commutative-bialgebras/README.md)
 - [The category of commutative Hopf algebras](the-category-of-commutative-hopf-algebras/README.md)
+- [Small colimits of rings](small-colimits-of-rings/README.md)
+- [Small limits of algebras over a commutative ring](small-limits-of-algebras-over-a-commutative-ring/README.md)
