@@ -15,7 +15,8 @@ Restriction discards coordinates, while Verschiebung places them at multiples of
 - [The Euler-product map on big Witt vectors](euler-product-map.md)
 - [Big Witt ghost coordinates from the logarithmic derivative](ghost-log-derivative.md)
 - [The Euler product identifies Witt addition with series multiplication](euler-product-isomorphism.md)
-- [A series quotient for a divisor-closed Witt truncation](truncated-product.md)
+- [Euler products in the image of the restriction kernel](euler-image-of-the-restriction-kernel.md)
+- [A series quotient for a divisor-closed Witt truncation](quotient-by-omitted-witt-factors.md)
 - [The first Witt coordinates as power series modulo higher terms](initial-segment.md)
 
 ## Sources

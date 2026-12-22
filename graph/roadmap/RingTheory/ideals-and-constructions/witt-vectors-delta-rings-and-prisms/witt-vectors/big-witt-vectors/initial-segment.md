@@ -9,14 +9,14 @@ $$ (W_{\{1,\ldots,n\}}(A),+)\ \simeq\ (1+tA[[t]])/(1+t^{n+1}A[[t]]).$$
 - [Units of the power series ring](../../../../formal-power-series/units-order-and-completion/unit-criterion.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [The Euler-product map on big Witt vectors](euler-product-map.md)
-- [A series quotient for a divisor-closed Witt truncation](truncated-product.md)
+- [A series quotient for a divisor-closed Witt truncation](quotient-by-omitted-witt-factors.md)
 - [Abelian group](../../../../../GroupTheory/group-basics/abelian-group.md)
 - [Isomorphism of groups](../../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 - [Quotient group by a normal subgroup](../../../../../GroupTheory/group-basics/quotient-group.md)
 
 ## Proof depends on
 
-- [A series quotient for a divisor-closed Witt truncation](truncated-product.md)
+- [A series quotient for a divisor-closed Witt truncation](quotient-by-omitted-witt-factors.md)
 - [The Euler-product map on big Witt vectors](euler-product-map.md)
 - [The Euler product identifies Witt addition with series multiplication](euler-product-isomorphism.md)
 
