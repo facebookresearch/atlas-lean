@@ -16,3 +16,7 @@ Recoverability classes of transaction histories, timestamp ordering and multiver
 - [Starvation under wait-die without its liveness assumptions](starvation-under-wait-die-without-its-liveness-assumptions.md)
 - [Write-ahead logging and undo/redo crash recovery](write-ahead-logging-and-undo-redo-crash-recovery.md)
 - [View serializability, polygraphs, and multiversion isolation](view-and-multiversion-serializability/README.md)
+- [The write-ahead rule for page flushing](wal-page-flush-rule.md)
+- [The force-log-at-commit rule](force-log-at-commit.md)
+- [Compensation log records and their undo-next field](compensation-log-record.md)
+- [Page-sequence-number-guarded redo is idempotent](page-lsn-redo-idempotence.md)
