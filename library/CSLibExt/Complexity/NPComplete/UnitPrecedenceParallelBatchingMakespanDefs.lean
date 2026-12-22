@@ -15,9 +15,8 @@ public import CSLibExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingDefs
 /-!
 # PARALLEL BATCHING `1|prec;p_i=1;p-batch;b<n|C_max`: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.UnitPrecedenceParallelBatchingMakespanWanted` use, moved here from
-that module so that their proofs can import them from `CSLibExt`.
+These are the definitions that the statements of membership in NP and of the polynomial-time
+reduction from SAT (`Cslib.CookLevin.satDec`) use.
 `UnitPrecedenceParallelBatchingTotalCompletionDefs` builds on them.
 
 INSTANCE: `n` jobs, each with unit processing time `p_i = 1`, to be processed in batches on a

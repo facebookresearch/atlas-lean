@@ -17,6 +17,7 @@ public import CSLibExt.Computability.Complexity.PolynomialEncoding.Frame
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.SatVerifierSpec
 import CSLibExt.Computability.CookLevin
 import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
@@ -923,6 +924,41 @@ theorem decBits_encodeNat (n : ℕ) : decBits (encodeNat (n + 1)) = encodeNat n 
       rw [hconsn, hheadn, hdiv]
       have hlt : n / 2 < n := by omega
       rw [ih (n / 2) hlt]
+
+section PolyDecBits
+
+open Cslib.Complexity.PolynomialEncoding MetaMathlibExt.ComplexityTheory
+
+-- The predecessor `decBits` is a finite-state scan that holds back one bit.
+private def decStep : Fin 3 → Bool → Fin 3 × List Bool
+  | 0, false => (0, [true])
+  | 0, true => (1, [])
+  | 1, b => (2, [false, b])
+  | 2, b => (2, [b])
+
+private theorem scan_decStep (l : List Bool) :
+    StreamScan.scan decStep (fun _ => []) 0 l = decBits l := by
+  have h₂ (l : List Bool) : StreamScan.scan decStep (fun _ => []) 2 l = l := by
+    induction l with
+    | nil => rfl
+    | cons b l ih => simp [StreamScan.scan, decStep, ih]
+  have h₁ (l : List Bool) :
+      StreamScan.scan decStep (fun _ => []) 1 l = if l = [] then [] else false :: l := by
+    cases l with
+    | nil => rfl
+    | cons b l => simp [StreamScan.scan, decStep, h₂]
+  induction l with
+  | nil => rfl
+  | cons b l ih => cases b <;> simp [StreamScan.scan, decStep, decBits, ih, h₁]
+
+/-- **The binary predecessor is polynomial-time.** On bit strings read least significant bit
+first, the map taking the binary encoding of $n + 1$ to that of $n$ is computable in polynomial
+time, by a finite-state scan that holds back one bit. -/
+theorem polyDecBits : IsPolyTime decBits := by
+  have h := StreamScan.polyScan decStep (fun _ => []) 0
+  rwa [show StreamScan.scan decStep (fun _ => []) 0 = decBits from funext scan_decStep] at h
+
+end PolyDecBits
 
 /-- **Normalizing a reversed payload.** Reversing the normalization of a payload gives the
 register contents of the value it decodes to. -/
