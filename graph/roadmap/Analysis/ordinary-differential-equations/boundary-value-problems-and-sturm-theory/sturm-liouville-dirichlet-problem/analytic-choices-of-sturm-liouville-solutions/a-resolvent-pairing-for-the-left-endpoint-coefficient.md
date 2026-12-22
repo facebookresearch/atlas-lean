@@ -8,15 +8,15 @@ The Hilbert product is linear in its second argument; the test integrals shown h
 
 ## Depends on
 
-- [Spectrum and eigenvalues of a closed operator](../../../operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
-- [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
-- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
+- [Spectrum and eigenvalues of a closed operator](../../../../operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Absolutely continuous function on an interval](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
+- [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Densely defined Hilbert operators and their adjoints](../../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 
 ## Proof depends on
 
 - [Entire spectral dependence for prescribed interior data](entire-spectral-dependence-for-prescribed-interior-data.md): the regular-end solutions use the same integral system starting at $b$, since the coefficient norms are integrable there. The right trace pairs give $W(u_b,v_b)=1$. A left solution cannot be proportional to $u_b$ at a resolvent point: it would give an eigenfunction satisfying both conditions.
-- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): the compactly supported integrations are finite. On the ordered test supports the kernel reduces to $u_a(z,x)u_b(z,y)$ because $W(u_b,u_a)=1$; insert $u_a=v_b+mu_b$ and solve the scalar identity.
+- [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): the compactly supported integrations are finite. On the ordered test supports the kernel reduces to $u_a(z,x)u_b(z,y)$ because $W(u_b,u_a)=1$; insert $u_a=v_b+mu_b$ and solve the scalar identity.
 
 ## Expansion
 
