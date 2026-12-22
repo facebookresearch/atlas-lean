@@ -12,10 +12,10 @@ The coefficients are arbitrary complex numbers in each row. Every nonconstant bo
 
 - [Wavenumber k = 2π/λ of a wavelength λ](wavenumber.md)
 - [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
-- [Complex cosine](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-cosine.md)
-- [Complex sine](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-sine.md)
-- [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
+- [Complex cosine](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-cosine.md)
+- [Complex sine](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-sine.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 
 ## Proof depends on
 
@@ -29,7 +29,7 @@ A good expansion links:
 - the profile equations $KF'''+vF'=0$, $iKF''+vF'=0$ and $KF''''+v^2F''=0$ satisfied by $F$ when $u(x,t)=F(x-vt)$ solves the respective equation;
 - the general solution $G(0)e^{\lambda s}$ of $G'=\lambda G$ for complex-valued $G$ on $\mathbb R$;
 - the general solution $ae^{\alpha s}+be^{-\alpha s}$ ($\alpha\ne0$) or $a+bs$ ($\alpha=0$) of $G''=\alpha^2G$;
-- [zero derivative on an interval gives a constant](../../../Analysis/real-functions/differential-calculus/functions-with-zero-fourth-derivative-on-an-inte/eq-of-deriv-eq-zero-on-ioo.md), applied to real and imaginary parts;
+- [zero derivative on an interval gives a constant](../../../Analysis/real-functions/differential-calculus/smooth-functions-and-higher-derivatives/functions-with-zero-fourth-derivative-on-an-inte/eq-of-deriv-eq-zero-on-ioo.md), applied to real and imaginary parts;
 - a polynomial bounded on $\mathbb R$ is constant;
 - $A+ae^{\kappa s}+be^{-\kappa s}$ with $\kappa>0$ bounded on $\mathbb R$ forces $a=b=0$;
 - Euler's formula $e^{i\theta}=\cos\theta+i\sin\theta$ and the period $2\pi$ of cosine and sine;
