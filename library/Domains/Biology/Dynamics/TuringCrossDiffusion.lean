@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Dynamics.TuringPatterns
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -191,45 +190,6 @@ theorem crossDispersionDet_diffusionMatrix (J : Matrix (Fin 2) (Fin 2) ℝ) (du 
     Matrix.det_fin_two]
   simp
 
-/-! The next three derivative lemmas repeat private lemmas of `TuringPatterns.lean`
-(`fourierMode_hasDerivAt_space`, `fourierMode_hasDerivAt_space_second`,
-`fourierMode_hasDerivAt_time`). -/
-
-/-- The `x`-derivative of the Fourier mode: `-k e^{μ t} sin(k x) v` (copy of a private lemma of
-`TuringPatterns.lean`). -/
-private theorem fourierMode_hasDerivAt_space' (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ) (t x : ℝ) :
-    HasDerivAt (fourierMode μ k v t)
-      ((Complex.exp (μ * t) * ((-k * Real.sin (k * x) : ℝ) : ℂ)) • v) x := by
-  change HasDerivAt
-    (fun y => (Complex.exp (μ * t) * (Real.cos (k * y) : ℂ)) • v) _ x
-  have h := (Real.hasDerivAt_cos (k * x)).comp x ((hasDerivAt_id x).const_mul k)
-  simpa [fourierMode, mul_comm, mul_left_comm, mul_assoc] using
-    (h.ofReal_comp.const_mul (Complex.exp (μ * t))).smul_const v
-
-/-- The second `x`-derivative of the Fourier mode: `-k² e^{μ t} cos(k x) v` (copy of a private
-lemma of `TuringPatterns.lean`). -/
-private theorem fourierMode_hasDerivAt_space_second' (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ)
-    (t x : ℝ) :
-    HasDerivAt
-      (fun y => (Complex.exp (μ * t) * ((-k * Real.sin (k * y) : ℝ) : ℂ)) • v)
-      ((Complex.exp (μ * t) * ((-k ^ 2 * Real.cos (k * x) : ℝ) : ℂ)) • v) x := by
-  have h : HasDerivAt (fun y => -k * Real.sin (k * y))
-      (-k ^ 2 * Real.cos (k * x)) x := by
-    convert ((Real.hasDerivAt_sin (k * x)).comp x
-      ((hasDerivAt_id x).const_mul k)).const_mul (-k) using 1 <;>
-      simp
-    ring
-  exact (h.ofReal_comp.const_mul (Complex.exp (μ * t))).smul_const v
-
-/-- The `t`-derivative of the Fourier mode: `μ e^{μ t} cos(k x) v` (copy of a private lemma of
-`TuringPatterns.lean`). -/
-private theorem fourierMode_hasDerivAt_time' (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ) (t x : ℝ) :
-    HasDerivAt (fun s => fourierMode μ k v s x)
-      ((μ * Complex.exp (μ * t) * (Real.cos (k * x) : ℂ)) • v) t := by
-  simpa [fourierMode, mul_comm, mul_left_comm, mul_assoc] using
-    ((((hasDerivAt_id t).ofReal_comp.const_mul μ).cexp).mul_const
-      (Real.cos (k * x) : ℂ)).smul_const v
-
 /-- `D (-k² v) + J v = (J - k² D) v` over `ℂ`. -/
 private theorem crossModeMatrix_mulVec (J D : Matrix (Fin 2) (Fin 2) ℝ) (k : ℝ)
     (v : Fin 2 → ℂ) :
@@ -250,11 +210,11 @@ theorem fourierMode_isCrossLinearizedSolution_iff (J D : Matrix (Fin 2) (Fin 2) 
     have hwx : wx 0 = fun x =>
         (Complex.exp (μ * 0) * ((-k * Real.sin (k * x) : ℝ) : ℂ)) • v := by
       funext x
-      exact (h 0 x).1.unique (fourierMode_hasDerivAt_space' μ k v 0 x)
+      exact (h 0 x).1.unique (hasDerivAt_fourierMode_space μ k v 0 x)
     have hwxx := (h 0 0).2.1
     rw [hwx] at hwxx
-    have hsecond := hwxx.unique (fourierMode_hasDerivAt_space_second' μ k v 0 0)
-    have htime := (h 0 0).2.2.unique (fourierMode_hasDerivAt_time' μ k v 0 0)
+    have hsecond := hwxx.unique (hasDerivAt_fourierMode_space_second μ k v 0 0)
+    have htime := (h 0 0).2.2.unique (hasDerivAt_fourierMode_time μ k v 0 0)
     simp only [mul_zero, Real.cos_zero, Complex.ofReal_one, mul_one, Complex.ofReal_neg,
       Complex.ofReal_pow] at hsecond htime
     rw [hsecond] at htime
@@ -265,8 +225,8 @@ theorem fourierMode_isCrossLinearizedSolution_iff (J D : Matrix (Fin 2) (Fin 2) 
       (fun t x => (Complex.exp (μ * t) * ((-k ^ 2 * Real.cos (k * x) : ℝ) : ℂ)) • v),
       ?_⟩
     intro t x
-    refine ⟨fourierMode_hasDerivAt_space' μ k v t x,
-      fourierMode_hasDerivAt_space_second' μ k v t x, ?_⟩
+    refine ⟨hasDerivAt_fourierMode_space μ k v t x,
+      hasDerivAt_fourierMode_space_second μ k v t x, ?_⟩
     have hbase := (crossModeMatrix_mulVec J D k v).trans h
     have hpde : D.map (↑) *ᵥ
         ((Complex.exp (μ * t) * ((-k ^ 2 * Real.cos (k * x) : ℝ) : ℂ)) • v) +
@@ -279,7 +239,7 @@ theorem fourierMode_isCrossLinearizedSolution_iff (J D : Matrix (Fin 2) (Fin 2) 
         Complex.ofReal_neg, Complex.ofReal_pow] at hi ⊢
       linear_combination (Complex.exp (μ * t) * (Real.cos (k * x) : ℂ)) * hi
     rw [hpde]
-    exact fourierMode_hasDerivAt_time' μ k v t x
+    exact hasDerivAt_fourierMode_time μ k v t x
 
 /-- **A Fourier mode of the cross-diffusion system grows iff `J - k² D` has an eigenvalue with
 positive real part.** -/
