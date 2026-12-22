@@ -21,8 +21,8 @@ On the full $L^2(m)$, $T^k f$ converges in norm for each fixed $f$ to its consta
 
 - [Blaschke factors](blaschke-factor.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../../../operator-theory/bounded-operators/hilbert-adjoint-operator.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 
