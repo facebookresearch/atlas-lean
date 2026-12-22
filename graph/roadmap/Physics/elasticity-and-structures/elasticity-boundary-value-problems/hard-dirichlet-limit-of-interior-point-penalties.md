@@ -17,18 +17,18 @@ For one spring of stiffness $\alpha$ at $c\in(0,1)$ ($m=1$, $x_1=c$, $w_1=1$), t
 
 ## Depends on
 
-- [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/weak-h10.md)
-- [Hat function of a mesh node](../../../Analysis/numerical-analysis/finite-element-method-in-one-dimension/hat.md)
-- [Assembled stiffness matrix of the P1 method](../../../Analysis/numerical-analysis/finite-element-method-in-one-dimension/stiffness.md)
-- [Green's kernel of the Dirichlet Laplacian on $[0, 1]$](../../../Analysis/ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/greens-kernel.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../../../Analysis/operator-theory/bounded-operators/hilbert-adjoint-operator.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/weak-h10.md)
+- [Hat function of a mesh node](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/hat.md)
+- [Assembled stiffness matrix of the P1 method](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/stiffness.md)
+- [Green's kernel of the Dirichlet Laplacian on $[0, 1]$](../../../Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/greens-kernel.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 
-- [Green's kernel of the Dirichlet Laplacian on $[0, 1]$](../../../Analysis/ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/greens-kernel.md)
-- [Energy pairing with a P1 function via nodal differences](../../../Analysis/numerical-analysis/finite-element-method-in-one-dimension/energy-p1.md)
-- [Stiffness matrix is the Gram matrix of the hat functions](../../../Analysis/numerical-analysis/finite-element-method-in-one-dimension/energy-hat-hat.md)
+- [Green's kernel of the Dirichlet Laplacian on $[0, 1]$](../../../Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/greens-kernel.md)
+- [Energy pairing with a P1 function via nodal differences](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/energy-p1.md)
+- [Stiffness matrix is the Gram matrix of the hat functions](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/energy-hat-hat.md)
 
 ## Expansion
 
@@ -40,10 +40,10 @@ A good expansion links:
 - Splitting of each $v\in H^1_0(0,1)$ as a function vanishing at every node plus the combination of nodal hats with the nodal values of $v$.
 - Positive definiteness of the matrix $K$, and injectivity of $H$ from $\mathbb R^m$ into $L^2(0,1)$.
 - The operator norm of the rank-one operator $f\mapsto\langle h,f\rangle h$ on $L^2(0,1)$ equals $\|h\|^2$.
-- [Weak solutions of steady diffusion on (0, 1) exist and are unique](../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/weak-diffusion-exists-unique.md)
-- [Integration by parts of a primitive against a function of H¹₀(0, 1)](../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/weak-diffusion-ibp.md)
+- [Weak solutions of steady diffusion on (0, 1) exist and are unique](../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/weak-diffusion-exists-unique.md)
+- [Integration by parts of a primitive against a function of H¹₀(0, 1)](../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/weak-diffusion-ibp.md)
 - [Adjoint preserves the operator norm](../../../Analysis/operator-theory/bounded-operators/douglas-factorization-lemma/norm-adjoint.md)
-- [The operator norm is submultiplicative](../../../Analysis/operator-theory/bounded-operators/operator-norm-submultiplicative.md)
+- [The operator norm is submultiplicative](../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md)
 
 ## Sources
 
