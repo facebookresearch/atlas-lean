@@ -29,7 +29,9 @@ Let $D=R\bowtie I$ for a commutative ring $R$ with identity and a nonzero proper
 
 ## Expansion
 
-The remaining proof input is that localization preserves the defining pullback of the two quotient maps (D’Anna–Fontana, proof of Theorem 3.8(c), arXiv v2, pp. 14–15).
+- Prove that, for $I\subseteq\mathfrak p$, applying $R_{\mathfrak p}\otimes_R-$ to the pullback square of $D\to R$, $D\hookrightarrow R\times R$, $r\mapsto(r,r+I)$ and $(x,y)\mapsto(x,y+I)$ gives a pullback square with corners $R_{\mathfrak p}\otimes_R D$, $R_{\mathfrak p}$, $R_{\mathfrak p}\times R_{\mathfrak p}$ and $R_{\mathfrak p}\times(R_{\mathfrak p}/I_{\mathfrak p})$ (used without proof in D'Anna and Fontana, 2007, proof of Theorem 3.8(c), arXiv v2, p. 14, citing M. Fontana, *Topologically defined classes of commutative rings*, Ann. Mat. Pura Appl. 123 (1980), 331–355, Proposition 1.9).
+- Prove that, for $I\subseteq\mathfrak p$, the ring $R_{\mathfrak p}\otimes_R D$ is local with maximal ideal corresponding to $P$ (D'Anna and Fontana, 2007, proof of Theorem 3.8(c), arXiv v2, p. 15).
+- Prove that, for $I\subseteq\mathfrak p$, the canonical map $D_P\to R_{\mathfrak p}\otimes_R D$ is an isomorphism (D'Anna and Fontana, 2007, proof of Theorem 3.8(c), arXiv v2, p. 15).
 
 ## Sources
 
