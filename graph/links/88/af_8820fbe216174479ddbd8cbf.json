@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/naive-upper-three.md"}], "id": "af_8820fbe216174479ddbd8cbf", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted.naiveUpperThree"}}]}

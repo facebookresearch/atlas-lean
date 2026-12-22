@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/valid-utility-games/chosen-without-2.md"}], "id": "af_dc733821cf65a3148d7ba966", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GameTheory.UtilityGame.chosenWithout"}}]}

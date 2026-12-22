@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/compositions-of-integers/inner-cuts.md"}], "id": "af_21b617fb53c25b7b1d668b52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.IntervalCuts.innerCuts"}}]}

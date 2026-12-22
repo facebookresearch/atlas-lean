@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/independence-and-zero-one-laws/longest-head-run/longest-head-run-prefix.md"}], "id": "af_23f674e1f9de2003204f6c33", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.HeadRuns.longestHeadRunPrefix"}}]}

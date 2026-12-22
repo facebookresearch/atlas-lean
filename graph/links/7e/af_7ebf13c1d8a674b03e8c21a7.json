@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/multiple-sequence-alignment/gap-heuristic-le-path-cost.md"}], "id": "af_7ebf13c1d8a674b03e8c21a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.POAGapHeuristic.gapHeuristic_le_pathCost"}}]}

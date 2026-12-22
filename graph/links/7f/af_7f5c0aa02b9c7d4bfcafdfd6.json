@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-separates/obs-not-orbit-edge-of-both-not-in-k.md"}], "id": "af_7f5c0aa02b9c7d4bfcafdfd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.obs_not_orbitEdge_of_both_not_in_K"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/alternating-automata/eval-to-boolean-formula.md"}], "id": "af_eeb86d4727e5577b51b30f5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.PositiveFormula.eval_toBooleanFormula"}}]}

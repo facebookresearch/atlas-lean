@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/binary-search-tree/mem-from-list.md"}], "id": "af_057d9f1eb67b19da7dbc0f7c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinarySearchTree.mem_fromList"}}]}

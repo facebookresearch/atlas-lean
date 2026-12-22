@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/relative-projectivity-transport/is-relative-injective-comp-equivalence-i.md"}], "id": "af_e3a2b8e60de280a6cb691c46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.isRelativeInjective_comp_equivalence_iff"}}]}

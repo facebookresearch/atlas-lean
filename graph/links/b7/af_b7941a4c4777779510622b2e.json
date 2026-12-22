@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/profile-hidden-markov-models/rolling-counts-eq.md"}], "id": "af_b7941a4c4777779510622b2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.ForwardOnlyExpectedCounts.rollingCounts_eq"}}]}

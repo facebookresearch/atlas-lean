@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/thompson-sampling/thompson-draw-eq-pi-posterior.md"}], "id": "af_8f5ab4c4efd21a7503af7f5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Bandit.thompsonDraw_eq_pi_posterior"}}]}

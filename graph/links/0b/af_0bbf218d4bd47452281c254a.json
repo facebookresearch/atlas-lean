@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-power-site/source-op-equiv.md"}], "id": "af_0bbf218d4bd47452281c254a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FinitePowerSite.sourceOpEquiv"}}]}

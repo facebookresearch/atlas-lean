@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/borrowing-constraints-and-consumption/borrowing-feasible.md"}], "id": "af_146265f9ddd3f650e2dd81c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.IntertemporalChoice.borrowingFeasible"}}]}

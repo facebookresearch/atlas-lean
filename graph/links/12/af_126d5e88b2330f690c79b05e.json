@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-remainder-bounds/is-big-o-mul-sub-sub-sq.md"}], "id": "af_126d5e88b2330f690c79b05e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Asymptotics.isBigO_mul_sub_sub_sq"}}]}

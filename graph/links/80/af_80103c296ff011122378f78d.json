@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/nat-cast-mul-mem-order-of-conductor.md"}], "id": "af_80103c296ff011122378f78d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.natCast_mul_mem_orderOfConductor"}}]}

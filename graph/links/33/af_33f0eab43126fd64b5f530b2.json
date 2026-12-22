@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/nucleolus-and-ntu-games/largest-excess.md"}], "id": "af_33f0eab43126fd64b5f530b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LeastCoreWanted.largestExcess"}}]}

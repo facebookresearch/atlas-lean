@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-01/vtx-num-eq.md"}], "id": "af_263d1a03356fb91ec005d74f", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.vtxNum_eq"}}]}

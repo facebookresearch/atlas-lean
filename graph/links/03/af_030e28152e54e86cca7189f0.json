@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/kron-reduction-and-thevenin-norton-equivalents/kron-port-conductance.md"}], "id": "af_030e28152e54e86cca7189f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.TheveninNortonPort.kronPortConductance"}}]}

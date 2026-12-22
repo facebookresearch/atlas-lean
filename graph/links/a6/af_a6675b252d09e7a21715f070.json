@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/ker-first-coords-eq-range-shift-clm-pow.md"}], "id": "af_a6675b252d09e7a21715f070", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftFredholmIndex.ker_firstCoords_eq_range_shiftCLM_pow"}}]}

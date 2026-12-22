@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/universal-gate-sets/euler-decomposition-of-single-qubit-unitaries.md"}], "id": "af_c6b8e2edccb368fdb725f3a4", "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.SingleQubitEuler.euler_decomposition"}}]}

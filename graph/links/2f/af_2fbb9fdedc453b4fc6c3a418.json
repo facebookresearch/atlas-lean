@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/fault-tolerance-and-threshold/occurs-iff-live.md"}], "id": "af_2fbb9fdedc453b4fc6c3a418", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Quantum.CircuitLocations.occurs_iff_live"}}]}

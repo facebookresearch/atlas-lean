@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/volumes-of-hyperbolic-tetrahedra/orthoschemes/measurable-set-orthoscheme.md"}], "id": "af_cf7eaa1c69e5c2f5011b4dd4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UpperHalfSpace.measurableSet_orthoscheme"}}]}

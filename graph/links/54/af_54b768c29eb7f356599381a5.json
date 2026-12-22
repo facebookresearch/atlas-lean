@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/self-avoiding-walks/bridge-bounds/not-summable-saw-count-critical.md"}], "id": "af_54b768c29eb7f356599381a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Combinatorics.HoneycombSAW.not_summable_sawCount_critical"}}]}
