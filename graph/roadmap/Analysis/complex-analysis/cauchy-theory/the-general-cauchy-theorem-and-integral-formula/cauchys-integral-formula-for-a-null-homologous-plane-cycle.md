@@ -12,6 +12,7 @@ It is the total index of the cycle that must vanish outside $U$. Its individual 
 
 ## Depends on
 
+- [Winding number and null homology for a planar cycle](../isolated-singularities-laurent-series-and-residues/argument-principle/weights-and-signed-winding/null-homologous-plane-cycle.md)
 - [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md): the function is complex differentiable throughout the given open set.
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): a closed representative has equal endpoints; no common base point is assumed.
 - [Piecewise smooth path in the complex plane](../contour-integrals-and-antiderivatives/piecewise-smooth-plane-path.md): each path of the cycle is piecewise smooth in this sense; this page also requires the one-sided limits of the velocity at the ends of each piece to be nonzero.
