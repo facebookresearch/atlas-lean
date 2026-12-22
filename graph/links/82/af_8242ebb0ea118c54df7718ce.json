@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/graph-partitioning-and-balanced-cuts/opt.md"}], "id": "af_8242ebb0ea118c54df7718ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UniformSparsestCut.OPT"}}]}

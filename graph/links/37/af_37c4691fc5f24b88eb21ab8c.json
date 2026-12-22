@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/characteristic-speed/greenshields-speeds-at-jam.md"}], "id": "af_37c4691fc5f24b88eb21ab8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.greenshields_speeds_at_jam"}}]}

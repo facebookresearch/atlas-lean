@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/splay-tree/cost-delete.md"}], "id": "af_6912dd5129017b6acbbba7de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SplayTree.costDelete"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/multiplication-and-tensor-valued-first-order-lin/first-order-mul-comp-linearization-at-id.md"}], "id": "af_e5d5171105e7209b0c05c688", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.firstOrderMul_comp_linearizationAtIdeal"}}]}

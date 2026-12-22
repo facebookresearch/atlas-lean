@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/family-based-and-pedigree-methods/transmission-disequilibrium-test/tdt-pvalue.md"}], "id": "af_8deb2d338aaa69517414ca26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.TransmissionTest.tdtPValue"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-the-cell-one-hot-family/cell-cnf.md"}], "id": "af_fcf32abead426b1ebf03041c", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.OneHot.cellCNF"}}]}

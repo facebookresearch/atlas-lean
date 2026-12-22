@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/symmetrical-components-of-three-phase-systems/alpha.md"}], "id": "af_81fc0c453f7e23ff5015d3a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.SymmetricalComponentCoordinates.alpha"}}]}

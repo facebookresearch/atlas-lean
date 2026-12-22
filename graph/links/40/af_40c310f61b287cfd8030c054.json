@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/order-polynomials/exists-order-polynomial.md"}], "id": "af_40c310f61b287cfd8030c054", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Poset.OrderPolynomial.exists_orderPolynomial"}}]}

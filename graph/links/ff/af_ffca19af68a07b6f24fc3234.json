@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/zuker-s-minimum-free-energy-algorithm/frag-wmp.md"}], "id": "af_ffca19af68a07b6f24fc3234", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.SparseZuker.fragWMp"}}]}

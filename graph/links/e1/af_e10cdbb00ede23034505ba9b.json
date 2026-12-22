@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/nonlocal-multi-species-advection-diffusion/fourier-mode.md"}], "id": "af_e10cdbb00ede23034505ba9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.NonlocalAdvectionDiffusionInstabilityWanted.fourierMode"}}]}

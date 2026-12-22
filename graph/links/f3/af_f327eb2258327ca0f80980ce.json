@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/exists-calibrated-forecast.md"}], "id": "af_f327eb2258327ca0f80980ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CalibrationWanted.exists_calibrated_forecast"}}]}

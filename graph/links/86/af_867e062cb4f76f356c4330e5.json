@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reedy-structure/latching-index-of-reedy-comp-latching-di.md"}], "id": "af_867e062cb4f76f356c4330e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.latchingIndexOfReedy_comp_latchingDiagram"}}]}

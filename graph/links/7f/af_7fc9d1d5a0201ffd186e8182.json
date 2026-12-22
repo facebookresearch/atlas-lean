@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-06/is-closed-reduced-trace.md"}], "id": "af_7fc9d1d5a0201ffd186e8182", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.isClosed_reducedTrace"}}]}

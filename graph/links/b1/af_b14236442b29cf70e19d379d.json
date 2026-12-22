@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/ideal-class-group/span-singleton-mul-coe-comap-eq.md"}], "id": "af_b14236442b29cf70e19d379d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.spanSingleton_mul_coe_comap_eq"}}]}

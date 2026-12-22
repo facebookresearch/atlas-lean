@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/exists-maximal-consistent-with.md"}], "id": "af_51a430909f9c50f3a6f3fc91", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Theory.exists_maximal_consistentWith"}}]}

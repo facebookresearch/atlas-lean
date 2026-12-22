@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/pruned-tries/is-access-time.md"}], "id": "af_b99dbf50028b09b8fae258b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.PrunedTrieAccessTimeMinimization.IsAccessTime"}}]}

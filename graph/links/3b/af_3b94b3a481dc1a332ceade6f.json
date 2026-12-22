@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/uniform-random-function-experiments/uniform-of-fintype-map-restrict.md"}], "id": "af_3b94b3a481dc1a332ceade6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.uniformOfFintype_map_restrict"}}]}

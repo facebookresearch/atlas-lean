@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/two-dimensional-automata/universality-of-two-way-nondeterministic-two.md"}], "id": "af_42879fb958a6bd8f15626b2e", "object": [{"location": {"declaration": "Cslib.TwoDimensionalAutomataWanted.not_tm2Decidable_universal"}}]}

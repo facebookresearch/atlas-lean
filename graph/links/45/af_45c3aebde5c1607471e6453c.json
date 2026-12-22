@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/variational-solution.md"}], "id": "af_45c3aebde5c1607471e6453c", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CeaLemma.variationalSolution"}}]}

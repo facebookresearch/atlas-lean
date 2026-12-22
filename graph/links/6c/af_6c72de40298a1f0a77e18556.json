@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-augmentation-maps/mapped-augmentation-square.md"}], "id": "af_6c72de40298a1f0a77e18556", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.mappedAugmentation_square"}}]}

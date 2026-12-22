@@ -2,6 +2,7 @@
 
 - [Causal version of the strong-solution functional](causal-nonanticipating-version-of-the-strong-sol.md)
 - [Gluing two weak solutions over a common initial value and Brownian motion](gluing-two-weak-solutions-over-a-common-initial.md)
+- [Global strong solutions of multidimensional Itô SDEs under local monotonicity and coercivity](multidimensional-ito-sde-global-strong-solution-local-monotonicity.md)
 - [Invariance of [0,1] and absorption for degenerate one-dimensional SDEs](invariance-of-0-1-and-absorption-for-degenerate.md)
 - [L2 maximal estimate for stochastic integrals of coefficient differences](l2-maximal-estimate-for-stochastic-integrals-of.md)
 - [Locally Lipschitz SDEs up to the exit time](locally-lipschitz-sdes-explosion-and-exit-times.md)
@@ -10,7 +11,9 @@
 - [Yamada–Watanabe approximating functions](yamada-watanabe-approximating-functions-determin.md)
 - [Yamada–Watanabe pathwise uniqueness for Hölder-type diffusion coefficients](yamada-watanabe-pathwise-uniqueness-holder-1-2-d.md)
 - [Yamada–Watanabe theorem: weak existence and pathwise uniqueness](yamada-watanabe-theorem-weak-existence-pathwise.md)
-- [Comparison theorem for one-dimensional stochastic differential equations](comparison-theorem-for-one-dimensional-sdes.md)
+- [Unit-mass kernels for an increasing diffusion modulus](unit-mass-kernels-for-an-increasing-modulus.md)
+- [One-sided Yamada–Watanabe approximation](one-sided-yamada-watanabe-approximation.md)
+- [Comparison theorem for one-dimensional stochastic differential equations](pathwise-order-for-scalar-sdes.md)
 - [Time discretization of the Ornstein–Uhlenbeck process](ou-time-discretization/README.md)
 - [Brownian quadratic variation and the Itô–Stratonovich comparison](ito-stratonovich-capstone/README.md)
 - [Continuous semimartingales, Burkholder–Davis–Gundy inequalities, and Girsanov theory](continuous-semimartingales-bdg-and-girsanov/README.md)

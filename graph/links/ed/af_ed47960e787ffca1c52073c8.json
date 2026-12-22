@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/riemann-stieltjes-and-gauge-integrals/riemann-integral/succ-sub-cast-succ-nonneg.md"}], "id": "af_ed47960e787ffca1c52073c8", "object": [{"location": {"declaration": "MathlibExt.Analysis.Integration.Partition.succ_sub_castSucc_nonneg"}}]}

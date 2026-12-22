@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/congruence-closure/satisfiable.md"}], "id": "af_55eafd2b82041c8ca4357d0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.GroundCongruence.Satisfiable"}}]}

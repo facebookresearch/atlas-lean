@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/greedy-prefix-eq-univ-or-stop.md"}], "id": "af_2d108f9cdeaac398c61c5a80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Approximation.KnapsackGreedyAuction.greedyPrefix_eq_univ_or_stop"}}]}

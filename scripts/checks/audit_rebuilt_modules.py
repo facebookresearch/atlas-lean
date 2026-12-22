@@ -53,8 +53,9 @@ def record(root: Path, revision: str) -> dict[str, list[int]] | None:
             return None
     except subprocess.CalledProcessError:
         return None
-    paths = git('ls-tree', '-r', '-z', '--name-only', revision, '--', *full.ROOTS).decode().split('\0')
-    modules = [path.removesuffix('.lean').replace('/', '.') for path in paths if path.endswith('.lean')]
+    paths = git('ls-tree', '-r', '-z', '--name-only', revision, '--',
+                *(full.source_dir(library) for library in full.ROOTS)).decode().split('\0')
+    modules = [full.module_of(path) for path in paths if path.endswith('.lean')]
     return {module: status for module in modules if (status := olean(root, module)) is not None}
 
 
@@ -62,8 +63,8 @@ def importers(root: Path, changed: set[str]) -> set[str]:
     """`changed` and every project module that imports one of them, directly or not."""
     imported_by = defaultdict(set)
     for library in full.ROOTS:
-        for path in (root / library).rglob('*.lean'):
-            module = path.relative_to(root).as_posix().removesuffix('.lean').replace('/', '.')
+        for path in (root / full.source_dir(library)).rglob('*.lean'):
+            module = full.module_of(path.relative_to(root).as_posix())
             text = path.read_text(encoding='utf-8', errors='replace')
             for target in set(IMPORT.findall(text)) | set(IMPORT.findall(uncommented(text))):
                 imported_by[target.replace('«', '').replace('»', '')].add(module)
