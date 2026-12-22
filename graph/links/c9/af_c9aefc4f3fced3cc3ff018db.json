@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/increasing-triple-sequences/maximal-length-le-strong.md"}], "id": "af_c9aefc4f3fced3cc3ff018db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.IncreasingTripleSequencesWanted.maximalLengthLeStrong"}}]}

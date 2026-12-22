@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/call-by-need-evaluation/erase.md"}], "id": "af_bd5ebee29ad4d0a7094e6286", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.CallByNeed.Heap.erase"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/multiplier/outer-quotient-hom.md"}], "id": "af_f88b4156ff6e4957b8d05ff3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.outerQuotientHom"}}]}

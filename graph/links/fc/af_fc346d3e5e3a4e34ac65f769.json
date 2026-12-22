@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/kolmogorov-sinai-entropy/entropy-rel-time-zero.md"}], "id": "af_fc346d3e5e3a4e34ac65f769", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.BernoulliEntropy.entropyRel_timeZero"}}]}

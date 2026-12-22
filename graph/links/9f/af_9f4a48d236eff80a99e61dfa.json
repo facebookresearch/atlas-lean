@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/local-fields-units-and-extensions/hilbert-symbol/odd-formula/eq-one-iff-exists-ternary-eq-zero.md"}], "id": "af_9f4a48d236eff80a99e61dfa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "hilbertSymbol.eq_one_iff_exists_ternary_eq_zero"}}]}

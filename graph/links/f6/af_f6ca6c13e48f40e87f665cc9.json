@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sensitivity-specificity-and-predictive-values/ppv-eq.md"}], "id": "af_f6ca6c13e48f40e87f665cc9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Diagnostics.BinaryObservation.ppv_eq"}}]}

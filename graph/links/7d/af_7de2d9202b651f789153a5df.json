@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/augmented-inverse-probability-weighting/aipw-score-and-identifying-assumptions/aipwassumptions.md"}], "id": "af_7de2d9202b651f789153a5df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.AIPWAssumptions"}}]}

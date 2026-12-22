@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/private-information-retrieval/uniform-scheme.md"}], "id": "af_d48c8e0f4930b4eb1d30d6a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PrivateInformationRetrieval.UniformScheme"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md"}], "id": "af_0b4f956af94451e628201070", "object": [{"location": {"declaration": "Cslib.Databases.ConjunctiveQueries.WithConstants.mem_answers_iff_databaseActiveDomain"}}]}

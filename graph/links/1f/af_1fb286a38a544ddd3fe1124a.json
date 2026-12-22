@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/sweep-line-segment-intersection-detection/test-pair.md"}], "id": "af_1fb286a38a544ddd3fe1124a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.AnySegments.testPair"}}]}

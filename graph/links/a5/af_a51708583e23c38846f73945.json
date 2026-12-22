@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/enclosure-radiation/net-power-eq-zero-of-temp-eq.md"}], "id": "af_a51708583e23c38846f73945", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.EnclosureRadiation.netPower_eq_zero_of_temp_eq"}}]}

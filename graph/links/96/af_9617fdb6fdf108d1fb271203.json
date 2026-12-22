@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/continuation-passing-style-translation/cbn-correct.md"}], "id": "af_9617fdb6fdf108d1fb271203", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.CPS.cbn_correct"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/collision-resistant-and-target-collision-resista/coll-advantage-eq-one-of-forall.md"}], "id": "af_3187d3ef81149fae62a90193", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.collAdvantage_eq_one_of_forall"}}]}

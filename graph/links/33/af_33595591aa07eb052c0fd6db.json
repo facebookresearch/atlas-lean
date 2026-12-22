@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/projective-and-injective-resolutions/resolution-comparison/ext.md"}], "id": "af_33595591aa07eb052c0fd6db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.InjectiveResolution.Hom.ext"}}]}

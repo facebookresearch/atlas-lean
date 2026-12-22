@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/coherent-and-compact-retracts/cell-tree-weak-saturation/hom-mem.md"}], "id": "af_d07292db9fb66e775e64e622", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CellTreeWeakSaturation.hom_mem"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/rural-hospitals-theorem/stable-with-singles-iff-stable-perfect-matching.md"}], "id": "af_51a2785fd31f4495c91289b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RuralHospitals.isStableSingle_toPEquiv_iff"}}]}

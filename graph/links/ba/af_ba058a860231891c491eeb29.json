@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/mem-flatten-components.md"}], "id": "af_ba058a860231891c491eeb29", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StronglyConnectedComponents.mem_flatten_components"}}]}

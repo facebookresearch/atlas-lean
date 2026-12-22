@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/dcl-supp-subset-closure.md"}], "id": "af_b8b214cd3d7b17d5ea78ce2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.DclSystem.dclSupp_subset_closure"}}]}

@@ -15,8 +15,8 @@ The proof has two independent parts: [TARGET SET SELECTION belongs to NP](target
 
 - [TARGET SET SELECTION belongs to NP](target-set-selection-mem-np.md)
 - [INDEPENDENT SET reduces to TARGET SET SELECTION](ind-set-dec-poly-many-one-red-target-set.md)
-- [INDEPENDENT-SET is NP-complete](../clique-independent-set-and-vertex-cover/part-08/ind-set-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [INDEPENDENT-SET is NP-complete](../cliques-independent-sets-and-bicliques/clique-independent-set-and-vertex-cover/part-08/ind-set-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/cram-r-s-theorem/is-good-rate-function-cramer-rate-functi.md"}], "id": "af_ff6c1d5aaa9dc3f2e0114d40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CramerLDPUpperBound.isGoodRateFunction_cramerRateFunction"}}]}

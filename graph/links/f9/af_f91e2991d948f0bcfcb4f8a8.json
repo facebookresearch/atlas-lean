@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/mem-vertices-graft-at.md"}], "id": "af_f91e2991d948f0bcfcb4f8a8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.mem_vertices_graftAt"}}]}
