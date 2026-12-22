@@ -75,10 +75,10 @@ theorem best {I : Type*} [Fintype I] [Nonempty I] (w h s : I → ℝ) (nn : ∀ 
     · exact le_rfl
 
 /-- **Exact change in receipts and an allowance for raising the reserve.** For nonnegative reserves
-$l≤r$, raising the reserve subtracts the old prices of auctions with $l≤h_i<r$ and adds the
-price increase on those with $r≤h_i$. With nonnegative weights and nonnegative second bids,
-receipts at the higher reserve exceed those at the lower by at most $(r-l)$ times the weight
-still clearing at $r$.
+$l≤r$, raising the reserve subtracts the weighted old prices of auctions with $l≤h_i<r$ and adds the
+weighted price increase on those with $r≤h_i$. With nonnegative weights and nonnegative second bids,
+receipts at the higher reserve exceed those at the lower by at most $(r-l)$ times the weight still
+clearing at $r$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 14.5.1, p. 242, gives the single-sale
