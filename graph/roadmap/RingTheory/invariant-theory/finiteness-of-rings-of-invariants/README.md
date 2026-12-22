@@ -7,6 +7,7 @@
 ## Linear actions
 
 - [Linear change of variables by an invertible matrix](linear-subst.md)
+- [Vector and covector invariants](vector-and-covector-invariants/README.md)
 - [Invariant polynomial of a matrix group](is-invariant.md)
 - [Linear algebraic subgroup of GL_n(C)](is-algebraic.md)
 - [Constants of the Nowicki derivation](nowicki-derivation-constants/README.md)
