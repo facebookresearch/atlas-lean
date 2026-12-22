@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/lorentz-transformations/eigenvalue-eq-one-of-is-timelike.md"}], "id": "af_cbd3a62a5d83bdfa191f31f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.IsLorentzMap.eigenvalue_eq_one_of_isTimelike"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/left-derived-minus/left-derived-functor-minus-counit-is-iso.md"}], "id": "af_10fc53b934fd680c6ddf214a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.leftDerivedFunctorMinusCounit_isIso_of_projective"}}]}

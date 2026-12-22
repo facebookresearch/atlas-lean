@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/ordered-two-set-cover/excision-nat-trans.md"}], "id": "af_bda91075bb2c0b8fcbb3ecd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.OrderedTwoSetCover.excisionNatTrans"}}]}

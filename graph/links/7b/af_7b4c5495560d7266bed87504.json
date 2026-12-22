@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemics-on-networks/epidemics-on-random-graphs/coreness-centrality-of-epidemic-spreaders/shell-index.md"}], "id": "af_7b4c5495560d7266bed87504", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.shellIndex"}}]}

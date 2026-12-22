@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/structure-theorems-for-boolean-functions/sum-sq-not-subset-le-of-influence.md"}], "id": "af_8f0e3079d0a935b819d738f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.sum_sq_not_subset_le_of_influence"}}]}

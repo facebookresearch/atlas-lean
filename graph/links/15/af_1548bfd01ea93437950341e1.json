@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/ech-cochains-of-ordered-affine-covers/ordered-affine-cover.md"}], "id": "af_1548bfd01ea93437950341e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.OrderedAffineCover"}}]}

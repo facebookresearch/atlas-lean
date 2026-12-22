@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/divisibility-factorization/largest-proper-divisor/max-proper-divisors-eq-coe-iff-exists-pr.md"}], "id": "af_c7ae4429fcc632af4c90187a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.max_properDivisors_eq_coe_iff_exists_prime"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/unitary/prod-comm-operator.md"}], "id": "af_02f1d8541c4f30736667c27d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.UnitaryEquiv.prodCommOperator"}}]}

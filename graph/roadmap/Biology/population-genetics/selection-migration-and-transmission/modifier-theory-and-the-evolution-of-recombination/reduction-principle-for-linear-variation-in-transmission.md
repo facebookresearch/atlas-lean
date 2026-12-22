@@ -15,7 +15,7 @@ $$T(2i \leftarrow 2j \mid 1k) = (1 - m_{21})\delta_{ji} + m_{21}T(1i \leftarrow 
 for all $i, j, k$, for a number $m_{21} \ge 0$ for which these are transmission probabilities. Then
 $\Omega_2 = (1 - m_{21})I + m_{21}\hat Y_1$, and
 
-1. if $\Omega_2$ is [irreducible](../../../../Analysis/numerical-analysis/stationary-iterative-methods/irreducible-matrix.md),
+1. if $\Omega_2$ is [irreducible](../../../../Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/irreducible-matrix.md),
    then $\rho(\Omega_2\hat D) > 1$ when $m_{21} < 1$ and $\rho(\Omega_2\hat D) < 1$ when $m_{21} > 1$;
 2. if $\Omega_2$ is reducible, then $\rho(\Omega_2\hat D) \ge 1$ when $m_{21} < 1$ and $\rho(\Omega_2\hat D) \le 1$
    when $m_{21} > 1$.
@@ -64,11 +64,11 @@ $\rho(\Omega_2\hat D) \ge 1$ for $m_{21} < 1$ and $\rho(\Omega_2\hat D) \le 1$ f
 ## Depends on
 
 - [External local stability matrix of a neutral transmission modifier](external-stability-matrix-of-a-transmission-modifier.md)
-- [Irreducible matrix](../../../../Analysis/numerical-analysis/stationary-iterative-methods/irreducible-matrix.md)
+- [Irreducible matrix](../../../../Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/irreducible-matrix.md)
 
 ## Proof depends on
 
-- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md)
+- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius.md)
 
 ## Sources
 

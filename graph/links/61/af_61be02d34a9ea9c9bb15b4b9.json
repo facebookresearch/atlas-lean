@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/exothermic-stirred-tank-reactor/temperature-rhs.md"}], "id": "af_61be02d34a9ea9c9bb15b4b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.ReactingTransportPorts.temperatureRhs"}}]}

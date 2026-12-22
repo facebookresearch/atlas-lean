@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/work-span-model-and-brent-s-theorem/level-schedule.md"}], "id": "af_6446448d9e6dd07447008fba", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.Brent.levelSchedule"}}]}

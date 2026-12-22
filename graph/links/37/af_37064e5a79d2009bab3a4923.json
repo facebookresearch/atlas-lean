@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/bipartite-graphs/degree-complete-bipartite-graph-inr.md"}], "id": "af_37064e5a79d2009bab3a4923", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.degree_completeBipartiteGraph_inr"}}]}

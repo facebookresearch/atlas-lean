@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/cram-r-s-theorem/is-probability-measure-empirical-mean-me.md"}], "id": "af_9eb35a7a1111f9f9cae5ae04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CramerLDPUpperBound.isProbabilityMeasure_empiricalMeanMeasureVec"}}]}

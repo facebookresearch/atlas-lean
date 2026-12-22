@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/erdos-problem1026/upper-bound-one-holds.md"}], "id": "af_176f45482292d9cff8967187", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem1026Wanted.upperBoundOne_holds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/is-coisotropic-iff-is-totally-isotropic.md"}], "id": "af_02c2931fd328d40fdaf702d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.isCoisotropic_iff_isTotallyIsotropic_orthogonal"}}]}

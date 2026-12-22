@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/continued-fractions-expansions/farey-sequences-and-the-stern-brocot-tree/farey-fractions-with-a-given-numerator/farey-numerator-count.md"}], "id": "af_02fd515a9c7b79a10a20e4be", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.FareyNumeratorWanted.fareyNumeratorCount"}}]}

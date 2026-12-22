@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/normal-form-of-orthogonal-transformations/is-conj-inv.md"}], "id": "af_30b81198f64ad7ebb961f8d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearIsometryEquiv.isConj_inv"}}]}

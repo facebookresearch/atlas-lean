@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/algebraic/balanced-inner-sum-pure-sum-pure.md"}], "id": "af_5b9f0fdb4c4fff8c5175cadb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.balancedInner_sum_pure_sum_pure"}}]}

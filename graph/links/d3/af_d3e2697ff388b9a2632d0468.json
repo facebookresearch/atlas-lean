@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/random-sign-cube/random-sign-mutual-info.md"}], "id": "af_d3e2697ff388b9a2632d0468", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.randomSignMutualInfo"}}]}

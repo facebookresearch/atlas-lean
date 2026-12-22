@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/equivalence/quotient-star-alg-equiv-of-eq-quotient-m.md"}], "id": "af_e6f724141eecf009edebd02e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ClosedStarIdeal.quotientStarAlgEquivOfEq_quotientMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/is-closed-strong-centralizer.md"}], "id": "af_749c8ab4ef96abdaf039cec4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.isClosed_strongCentralizer"}}]}

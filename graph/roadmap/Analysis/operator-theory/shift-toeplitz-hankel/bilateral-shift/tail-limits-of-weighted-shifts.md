@@ -27,7 +27,7 @@ Separate the power norm, the two-tail compactness criterion, the eigenvector rec
 
 - [Inverse translation](bilateral-backward-clm.md)
 - [Compactness of a diagonal operator is decay outside finite sets](../../integral-and-multiplication/diagonal-operators/is-compact-operator-diagonal-clm-iff.md)
-- [Spectral radius from the norms of powers](../../../operator-algebras/spectral-radius-formula.md)
+- [Spectral radius from the norms of powers](../../../operator-algebras/banach-algebras-and-functional-calculus/spectral-radius-formula.md)
 - [Fredholm alternative for compact operators and nonzero scalars](../../compact-and-fredholm/riesz-schauder-theory/fredholm-alternative.md)
 - [Zero in the spectrum of an infinite-dimensional compact operator](../../compact-and-fredholm/spectrum-of-compact-operators/zero-mem-spectrum-of-is-compact-operator.md)
 

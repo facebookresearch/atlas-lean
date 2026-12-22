@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/network-calculus/the-delay-bound.md"}], "id": "af_c08f82fcd2ee4377e46dea6c", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"atlas": "Cslib.Algorithms.Networking.NetworkCalculus.delay_le_hdev", "relation": "variant"}]}}}

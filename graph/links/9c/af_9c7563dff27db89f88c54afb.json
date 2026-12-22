@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/kolmogorov-superposition-theorem/kolmogorov-superposition.md"}], "id": "af_9c7563dff27db89f88c54afb", "object": [{"location": {"declaration": "MathlibExt.Analysis.ContinuousMap.KolmogorovSuperpositionWanted.kolmogorov_superposition"}}]}
