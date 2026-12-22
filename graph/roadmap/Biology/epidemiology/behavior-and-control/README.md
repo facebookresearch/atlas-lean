@@ -15,9 +15,7 @@ Epidemic models coupled to human behavior and interventions: behavioral feedback
 - [Kinetic crowd evacuation with contagion](kinetic-crowd-evacuation-with-contagion/README.md)
 - [Adaptive-contact SAIS on multilayer networks](adaptive-contact-sais-on-multilayer-networks/README.md)
 - [Vaccination strategies and optimal control of epidemics](vaccination-strategies-and-optimal-control/README.md)
-- [Quarantine and hospitalization intervention models](quarantine-and-hospitalization-intervention-models/README.md)
 - [Behavioral quarantine and vaccination with distributed delay](behavioral-quarantine-and-vaccination-with-distributed-delay/README.md)
 - [Delayed HIV/AIDS model with education campaigns](delayed-hiv-aids-model-with-education-campaigns/README.md)
-- [PrEP spillover sensitivity analysis](prep-spillover-sensitivity-analysis/README.md)
 
 - [Opinion-driven risk perception in SIS epidemics](opinion-driven-risk-perception-in-sis-epidemics/README.md)
