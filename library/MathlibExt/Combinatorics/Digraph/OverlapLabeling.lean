@@ -258,7 +258,7 @@ Let `|T| = |T'| = L`, `|A₀| = L` and `|B| = L + 1`, and let `c` not occur in `
 Source: R. Chikhi, P. Medvedev, M. Milanič, S. Raskhodnikova, *On the readability of overlap
 digraphs*, arXiv:1504.04616 (2015), Appendix A.3, proof of Lemma 3.5. -/
 theorem not_overlapsBy_append_of_lt {A₀ T T' B : List α} {c : α} {L i : ℕ}
-    (hT : T.length = L) (hT' : T'.length = L) (hA : A₀.length = L) (hB : B.length = L + 1)
+    (hT : T.length = L) (hT' : T'.length = L) (hA : A₀.length = L)
     (hc : c ∉ T') (hi : L < i) (hi' : i < 2 * L + 1) :
     ¬ OverlapsBy (A₀ ++ [c] ++ T) (T' ++ B) i := by
   rintro ⟨-, -, -, h⟩
@@ -300,7 +300,7 @@ theorem exists_overlapsBy_append_iff {A₀ T T' B : List α} {c : α} {L : ℕ}
     rcases le_or_gt i L with hi | hi
     · exact Or.inl ((overlapsBy_append_iff_of_le hT hT' hA' hB hi).mp h)
     · rcases lt_or_ge i (2 * L + 1) with hi' | hi'
-      · exact absurd h (not_overlapsBy_append_of_lt hT hT' hA hB hc hi hi')
+      · exact absurd h (not_overlapsBy_append_of_lt hT hT' hA hc hi hi')
       · exact Or.inr (le_antisymm (h.le_left.trans hlen.le) hi')
   have full : OverlapsBy (A₀ ++ [c] ++ T) (T' ++ B) (2 * L + 1) ↔
       A₀ ++ [c] ++ T = T' ++ B := by

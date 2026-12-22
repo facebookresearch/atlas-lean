@@ -259,11 +259,8 @@ lemma bc72_quot_deg3_of_gnTrif {L : ℕ} {y : Site d} {ω : ConfigSpace (Sym2 (S
 open Classical in
 lemma bc72_GnForestNeighbours_of_singleHub (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ)
     {x : Site d} (a : Fin 3 → Site d)
-    (hxbox : x ∈ box d R)
     (hsingle : ∀ y, y ∈ box d R → bc67_IsGnTrifurcation ω L y → y = x)
     (habdry : ∀ i, a i ∈ vertexBoundary d R)
-    (hincid : ∀ i, bc67_GnIncident ω L x (a i))
-    (haoutside : ∀ i, a i ∉ bc61_boxAround d L x)
     (hcut : ∀ i j, i ≠ j → ¬ (bc67_contractedLattice ω L x).Reachable (a i) (a j))
     (hxne : ∀ i, a i ≠ x)
     (hainj : Function.Injective a) :
@@ -332,18 +329,14 @@ lemma bc72_GnForestNeighbours_of_singleHub (ω : ConfigSpace (Sym2 (Site d))) (L
 
 lemma bc72_count_of_singleHub (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ)
     {x : Site d} (a : Fin 3 → Site d)
-    (hxbox : x ∈ box d R)
     (hsingle : ∀ y, y ∈ box d R → bc67_IsGnTrifurcation ω L y → y = x)
     (habdry : ∀ i, a i ∈ vertexBoundary d R)
-    (hincid : ∀ i, bc67_GnIncident ω L x (a i))
-    (haoutside : ∀ i, a i ∉ bc61_boxAround d L x)
     (hcut : ∀ i j, i ≠ j → ¬ (bc67_contractedLattice ω L x).Reachable (a i) (a j))
     (hxne : ∀ i, a i ≠ x)
     (hainj : Function.Injective a) :
     bc61_coarseTcount ω L R ≤ boxSV_boundaryCard d R :=
   bc71_count_of_forestNeighbours ω L R
-    (bc72_GnForestNeighbours_of_singleHub ω L R a hxbox hsingle habdry hincid haoutside hcut hxne
-        hainj)
+    (bc72_GnForestNeighbours_of_singleHub ω L R a hsingle habdry hcut hxne hainj)
 
 /-! ## D. Examples and the multi-box version -/
 
