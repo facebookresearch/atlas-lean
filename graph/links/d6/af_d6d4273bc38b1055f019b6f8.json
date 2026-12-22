@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/partner.md"}], "id": "af_d6d4273bc38b1055f019b6f8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BipartiteMatching.ExactLevel.partner"}}]}

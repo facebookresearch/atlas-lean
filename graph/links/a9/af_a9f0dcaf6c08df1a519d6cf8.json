@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/tensor-sketching-of-sequences/same-rank.md"}], "id": "af_a9f0dcaf6c08df1a519d6cf8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Sketching.TensorEmbedding.sameRank"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/key-encapsulation-and-hybrid-encryption/kem-advantage.md"}], "id": "af_b2bd5e141b41c6fee66a0898", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.KEM.kemAdvantage"}}]}

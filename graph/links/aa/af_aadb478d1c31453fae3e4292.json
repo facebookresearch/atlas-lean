@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/monotonic/fkg-implies-monotonic.md"}], "id": "af_aadb478d1c31453fae3e4292", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.Monotonic.fkg_implies_monotonic"}}]}

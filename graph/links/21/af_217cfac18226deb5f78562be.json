@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/modes-of-operation-counter-mode-and-cbc/run-ctr-enc-q.md"}], "id": "af_217cfac18226deb5f78562be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Modes.run_ctrEncQ"}}]}

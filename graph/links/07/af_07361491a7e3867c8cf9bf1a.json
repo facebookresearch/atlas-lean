@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/graph-item-pricing/best-price-nonneg.md"}], "id": "af_07361491a7e3867c8cf9bf1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.GraphVertexPricing.bestPrice_nonneg"}}]}

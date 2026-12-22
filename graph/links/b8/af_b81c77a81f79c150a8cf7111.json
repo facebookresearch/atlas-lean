@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/pell-quadratic-equations/generalized-markov-tree-computations/gen-markov-tree-append-singleton.md"}], "id": "af_b81c77a81f79c150a8cf7111", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.genMarkovTree_append_singleton"}}]}

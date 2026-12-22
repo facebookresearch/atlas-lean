@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotypic-switching-in-tumours/disc.md"}], "id": "af_e5e59c483ac699438bc9510c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SensitiveResistantHahnfeldt.Params.disc"}}]}

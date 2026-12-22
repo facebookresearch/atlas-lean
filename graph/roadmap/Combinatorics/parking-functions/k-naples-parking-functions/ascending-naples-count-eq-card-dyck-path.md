@@ -10,4 +10,4 @@ $j \le 2(n + k)$ such that $h_j > k$.
 
 ## Sources
 
-- João Pedro Carvalho, Pamela E. Harris, Gordon Rojas Kirby, Nico Tripeny, and Andrés R. Vindas-Meléndez, *Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024), Article A44, Corollary 3.
+- João Pedro Carvalho, Pamela E. Harris, Gordon Rojas Kirby, Nico Tripeny, and Andrés R. Vindas-Meléndez, *Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024), Article A44, [Corollary 3, p. 12](https://math.colgate.edu/~integers/y44/y44.pdf#page=12), for the bijection under the $k \ge 1$ convention ([Remark 1, p. 3](https://math.colgate.edu/~integers/y44/y44.pdf#page=3)). [Theorem 2, p. 9](https://math.colgate.edu/~integers/y44/y44.pdf#page=9) gives strict recovery; [Proposition 3, p. 11](https://math.colgate.edu/~integers/y44/y44.pdf#page=11) gives the padding. The statement here includes $k=0$, the classical case noted in [Remark 7, p. 13](https://math.colgate.edu/~integers/y44/y44.pdf#page=13).

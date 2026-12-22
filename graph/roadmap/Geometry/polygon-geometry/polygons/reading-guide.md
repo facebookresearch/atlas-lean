@@ -19,7 +19,7 @@ A study progression through the quadrilateral geometry of the olympiad and class
 
 ## 4. Tangential and bicentric quadrilaterals
 
-[Pitot's theorem](tangential-and-bicentric-quadrilaterals/pitot-theorem.md), [Anne's theorem](tangential-and-bicentric-quadrilaterals/anne-theorem.md), [Newton's theorem](tangential-and-bicentric-quadrilaterals/newton-theorem-tangential-quadrilateral.md) and [Fuss's theorem](tangential-and-bicentric-quadrilaterals/fuss-theorem.md), with [Poncelet's porism](../../euclidean-geometry/circles-and-conics/poncelet-porism-circles.md) as the general closure statement.
+[Pitot's theorem](tangential-and-bicentric-quadrilaterals/pitot-theorem.md), [Anne's theorem](tangential-and-bicentric-quadrilaterals/anne-theorem.md), [Newton's theorem](tangential-and-bicentric-quadrilaterals/newton-theorem-tangential-quadrilateral.md) and [Fuss's theorem](tangential-and-bicentric-quadrilaterals/fuss-theorem.md), with [Poncelet's porism](../../euclidean-geometry/circles-and-conics/closure-of-poncelet-paths.md) as the general closure statement.
 
 ## 5. Complete quadrilaterals
 
@@ -27,4 +27,4 @@ The [Miquel point of four lines](complete-quadrilaterals/miquel-point-four-lines
 
 ## 6. Squares on sides
 
-The [Finsler–Hadwiger theorem](finsler-hadwiger-theorem/README.md) and [Van Aubel's theorem](van-aubel-s-theorem/README.md).
+The [Finsler–Hadwiger theorem](square-constructions/finsler-hadwiger-theorem/README.md) and [Van Aubel's theorem](square-constructions/van-aubel-s-theorem/README.md).

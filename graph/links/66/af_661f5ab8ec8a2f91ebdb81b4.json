@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/secretary-problems-with-advice/secretary-lpfeasible.md"}], "id": "af_661f5ab8ec8a2f91ebdb81b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SecretaryLP.secretaryLPFeasible"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/traced-top-level-list-sort-impl/list-sort-after-extension-traced.md"}], "id": "af_3d25efab0d80c57957e7dfba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.listSortAfterExtensionTraced?"}}]}

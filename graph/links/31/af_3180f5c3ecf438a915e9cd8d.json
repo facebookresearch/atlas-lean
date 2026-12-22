@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/ben-arous-guionnet-large-deviations/log-energy-kernel.md"}], "id": "af_3180f5c3ecf438a915e9cd8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BenArousGuionnetWanted.logEnergyKernel"}}]}

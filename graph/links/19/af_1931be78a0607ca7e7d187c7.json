@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-08/shock-ordering/shock-speed.md"}], "id": "af_1931be78a0607ca7e7d187c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.ShockOrdering.shockSpeed"}}]}

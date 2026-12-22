@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/i-projections/first-order-estimate-along-a-segment.md"}], "id": "af_bd3b33d23ce42a2cc84bfeec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.IProjection.term_sub_le"}}]}

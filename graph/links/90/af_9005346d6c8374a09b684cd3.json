@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/two-level-unitary-decomposition/exists-unitary-fin-two-mul-vec-eq.md"}], "id": "af_9005346d6c8374a09b684cd3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.exists_unitary_fin_two_mulVec_eq"}}]}

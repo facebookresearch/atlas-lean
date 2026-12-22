@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/provability-logic-gl/not-derivable-axiom-t-bot-gl.md"}], "id": "af_596700b60e08573511f7ce92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.not_derivable_axiomT_bot_GL"}}]}

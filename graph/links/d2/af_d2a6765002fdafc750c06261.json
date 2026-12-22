@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/not-mem-win-set-of-lt-critical-price.md"}], "id": "af_d2a6765002fdafc750c06261", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleMinded.notMem_winSet_of_lt_criticalPrice"}}]}

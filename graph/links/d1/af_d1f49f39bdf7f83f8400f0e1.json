@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/distributional-reinforcement-learning/return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md"}], "id": "af_d1f49f39bdf7f83f8400f0e1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.RewardTransitionKernel"}}]}

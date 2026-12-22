@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycle-lengths-and-circumference/length-le-card.md"}], "id": "af_8fae9b6be95bcc032a6004f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.Walk.IsCycle.length_le_card"}}]}

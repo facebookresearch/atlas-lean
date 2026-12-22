@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/incentive-compatible-iff-payment-differe.md"}], "id": "af_d6df8dd68b3d2a0f5c165ebb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Screening.incentiveCompatible_iff_paymentDifference"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/mixed-form-duality/mixed-dual.md"}], "id": "af_1af053b30fde1bb7fb88a990", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LPDuality.mixedDual"}}]}

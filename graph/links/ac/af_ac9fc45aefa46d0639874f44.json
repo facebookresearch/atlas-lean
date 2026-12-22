@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/quarantine-and-hospitalization-intervention-models/invariant-set.md"}], "id": "af_ac9fc45aefa46d0639874f44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SIRICUViability.invariantSet"}}]}

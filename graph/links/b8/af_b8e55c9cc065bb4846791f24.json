@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/indexed-pushdown-predecessor-saturation/saturate-edges.md"}], "id": "af_b8e55c9cc065bb4846791f24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.PushdownSaturation.Indexed.saturateEdges"}}]}

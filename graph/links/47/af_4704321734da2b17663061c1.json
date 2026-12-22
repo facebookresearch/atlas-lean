@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/pell-quadratic-equations/consecutive-legs/consecutive-leg-pair.md"}], "id": "af_4704321734da2b17663061c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SumSquares.consecutiveLegPair"}}]}

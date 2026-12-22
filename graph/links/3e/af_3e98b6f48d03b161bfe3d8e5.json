@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/strong-closure-eq-bicommutant.md"}], "id": "af_3e98b6f48d03b161bfe3d8e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.strongClosure_eq_bicommutant"}}]}
