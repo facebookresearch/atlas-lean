@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/quantitative-temporal-logics/symm-truth-value.md"}], "id": "af_32c0981e0c4ccad354830e87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Discounted.symm_truthValue"}}]}

@@ -22,13 +22,13 @@ Consequently, the $2n$-qubit control register of Shor's algorithm collapses to $
 
 - [Quantum Fourier transform matrix](../quantum-fourier-transform/qft-matrix.md)
 - [Gates of the exact quantum Fourier transform circuit](../quantum-fourier-transform/qftgate.md)
-- [Shor's state after the Fourier transform](../../../ComputerScience/quantum-algorithms/shor-s-order-finding-algorithm/transformed-state.md)
+- [Shor's state after the Fourier transform](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/shor-s-order-finding-algorithm/transformed-state.md)
 
 ## Proof depends on
 
 - [Quantum Fourier transform matrix](../quantum-fourier-transform/qft-matrix.md)
 - [Gates of the exact quantum Fourier transform circuit](../quantum-fourier-transform/qftgate.md)
-- [Shor's state after the Fourier transform](../../../ComputerScience/quantum-algorithms/shor-s-order-finding-algorithm/transformed-state.md)
+- [Shor's state after the Fourier transform](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/shor-s-order-finding-algorithm/transformed-state.md)
 
 ## Sources
 

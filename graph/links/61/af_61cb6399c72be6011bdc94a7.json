@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/obfuscation-and-witness-encryption/distinguish.md"}], "id": "af_61cb6399c72be6011bdc94a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.SparseErrorLPN.distinguish"}}]}

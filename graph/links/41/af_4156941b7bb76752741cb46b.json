@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/inaccessible-entropy-and-universal-one-way-hashing/real-sample-entropy.md"}], "id": "af_4156941b7bb76752741cb46b", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.realSampleEntropy"}}]}

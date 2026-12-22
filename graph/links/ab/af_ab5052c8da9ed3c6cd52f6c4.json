@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/canonical-paths-and-multicommodity-flow/path-edges.md"}], "id": "af_ab5052c8da9ed3c6cd52f6c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CanonicalPaths.pathEdges"}}]}

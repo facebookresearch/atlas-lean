@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/foldable-codes-and-binary-tower-commitments/finrank-of-generator.md"}], "id": "af_00911b9f08493d614abc0f48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.FoldableLinearCode.finrank_ofGenerator"}}]}

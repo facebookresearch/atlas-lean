@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/jinvariant-homothety/j-invariant-of-tau-smul.md"}], "id": "af_08c0fdf07c240bb6b7d19ce4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.jInvariant_ofTau_smul"}}]}

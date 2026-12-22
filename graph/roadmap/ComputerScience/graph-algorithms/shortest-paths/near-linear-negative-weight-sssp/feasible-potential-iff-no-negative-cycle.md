@@ -20,7 +20,7 @@ If $G$ has no negative cycle, every vertex of $G_s$ has a finite distance from $
 ## Proof depends on
 
 - [Reweighting by a price function shifts every distance by the endpoint prices and preserves cycle weights](price-function-distance-shift.md)
-- [Dijkstra's algorithm with a binary heap](../../graph-algorithm-bounds/dijkstra-s-algorithm-with-a-binary-heap.md)
+- [Dijkstra's algorithm with a binary heap computes shortest-path distances in O((m + n) log n) time](../../graph-algorithm-bounds/dijkstra-with-a-binary-heap/binary-heap-dijkstra-correctness-and-time.md)
 
 ## Sources
 

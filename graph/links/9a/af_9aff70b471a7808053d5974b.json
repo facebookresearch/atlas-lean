@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/finite-metric-weightings/is-gauging.md"}], "id": "af_9aff70b471a7808053d5974b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.MicroscopicWeightingWanted.IsGauging"}}]}

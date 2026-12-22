@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/irwin-series/leading-reciprocal-term-eq-one-div-of-ne.md"}], "id": "af_6713c8bff032a3b830a1abb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.leadingReciprocalTerm_eq_one_div_of_ne_zero"}}]}

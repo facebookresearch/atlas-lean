@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/exists-is-pivotal-predecessors.md"}], "id": "af_be1a833e7f1d70fecdd7ab85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SimpleGame.exists_isPivotal_predecessors"}}]}

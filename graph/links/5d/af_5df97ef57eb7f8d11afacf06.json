@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/energy-balance-of-rlc-networks/has-deriv-at-stored-energy.md"}], "id": "af_5df97ef57eb7f8d11afacf06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.NetworkStorageBalance.hasDerivAt_storedEnergy"}}]}

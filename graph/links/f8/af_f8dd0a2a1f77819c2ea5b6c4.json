@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/character-one-point/one-point-character-precomposition.md"}], "id": "af_f8dd0a2a1f77819c2ea5b6c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeakDual.onePointCharacterPrecomposition"}}]}

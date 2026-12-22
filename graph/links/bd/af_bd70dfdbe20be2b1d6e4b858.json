@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/parity-norm/parity-row-perm-apply-cast-le.md"}], "id": "af_bd70dfdbe20be2b1d6e4b858", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.parityRowPerm_apply_castLE"}}]}

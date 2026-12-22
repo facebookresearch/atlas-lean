@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/transfinite-cardinality/seed-le-strict-prefix-union-succ.md"}], "id": "af_cca061c3f0a1d6808a0e3ab2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Subfunctor.seed_le_strictPrefixUnion_succ"}}]}

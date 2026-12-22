@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/arndt-compositions/coeff-coeff-arndt-gf.md"}], "id": "af_b27823f73ad89b6d832390b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.RestrictedArndt.coeff_coeff_arndtGF"}}]}

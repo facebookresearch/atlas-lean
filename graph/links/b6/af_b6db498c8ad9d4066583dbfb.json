@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mem-range-ulift-map-iff.md"}], "id": "af_b6db498c8ad9d4066583dbfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OrderHom.mem_range_uliftMap_iff"}}]}

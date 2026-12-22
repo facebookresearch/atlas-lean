@@ -18,7 +18,7 @@ smaller values indicating genotype classes that are purer in phenotype.
 
 ## Depends on
 
-- [Dirichlet distribution](../../../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
+- [Dirichlet distribution](../../../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
 
 ## Proof depends on
 

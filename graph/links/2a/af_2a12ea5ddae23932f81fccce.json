@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/covering-systems/erdos-problem1190/lower-bound-bfv.md"}], "id": "af_2a12ea5ddae23932f81fccce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem1190Wanted.lowerBoundBFV"}}]}

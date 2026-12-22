@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-05/back-run.md"}], "id": "af_6d48f7583a740f680e9d6bfb", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitColor.back_run"}}]}
