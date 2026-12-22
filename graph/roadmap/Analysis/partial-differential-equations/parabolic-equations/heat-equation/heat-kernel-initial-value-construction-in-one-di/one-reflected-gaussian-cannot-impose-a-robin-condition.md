@@ -16,7 +16,7 @@ Here $\partial_x$ at zero is the derivative into the positive half-line. So the 
 
 ## Proof depends on
 
-- [Derivative of the Gaussian](../../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-gaussian.md) and [The heat kernel is positive](../heat-kernel-pos.md): from $H_t^\prime(z)=-zH_t(z)/(2kt)$ and evenness, $G_D(0,y,t)=0$ and $\partial_xG_D(0,y,t)=yH_t(y)/(kt)>0$, while $\partial_xG_N(0,y,t)=0$ and $G_N(0,y,t)=2H_t(y)$. So $(\partial_x-\alpha)G_D(0,y,t)=yH_t(y)/(kt)\ne0$ and $(\partial_x-\alpha)G_N(0,y,t)=-2\alpha H_t(y)\ne0$.
+- [Derivative of the Gaussian](../../../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-gaussian.md) and [The heat kernel is positive](../heat-kernel-pos.md): from $H_t^\prime(z)=-zH_t(z)/(2kt)$ and evenness, $G_D(0,y,t)=0$ and $\partial_xG_D(0,y,t)=yH_t(y)/(kt)>0$, while $\partial_xG_N(0,y,t)=0$ and $G_N(0,y,t)=2H_t(y)$. So $(\partial_x-\alpha)G_D(0,y,t)=yH_t(y)/(kt)\ne0$ and $(\partial_x-\alpha)G_N(0,y,t)=-2\alpha H_t(y)\ne0$.
 
 ## Sources
 
