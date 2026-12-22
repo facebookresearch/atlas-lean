@@ -15,7 +15,7 @@ By Fermat, $\mathrm{CW}_{\mathbf f}(x)=1$ if $x\in\mathcal V_{\mathbf f}$ and $0
 ## Depends on
 
 - [CHEVALLEY_p, GENERAL-CHEVALLEY_p and CHEVALLEY-WITH-SYMMETRY_p: explicit search problems from the Chevalley–Warning theorem](chevalley-search-problems.md)
-- [The modular classes PPA_q via BIPARTITE_q and the Buss–Johnson operator & combining two classes](ppa-q-and-the-and-operator.md)
+- [The class PPA_q](../../../completeness-other-classes/modular-total-search/ppamod.md)
 
 ## Proof depends on
 
