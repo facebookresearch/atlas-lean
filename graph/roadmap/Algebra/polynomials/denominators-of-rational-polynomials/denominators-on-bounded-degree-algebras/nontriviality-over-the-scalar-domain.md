@@ -29,7 +29,7 @@ In particular, under the same torsion-free and scalar-intersection hypotheses, a
 ## Proof depends on
 
 - Lemma 2.7 shows $\operatorname{Int}_K(M_n(D))\subseteq\operatorname{Int}_K(A)$: for a fraction $g/d$ taking integral matrix values, a monic annihilator of $a$ padded to degree $n$ divides $g$ modulo $d$, so $g(a)\in dA$ (p. 4).
-- Proposition 2.11 constructs a polynomial outside $D[X]$ taking $M_n(D)$ into itself from the scalar nontriviality criterion, using annihilating polynomials over finite residue fields and a uniform power that annihilates matrices with entries in the [Nilradical of a commutative ring](../../../../RingTheory/commutative-rings/prime-ideals-and-radicals/nilradical.md) after reduction modulo the conductor (pp. 4–5). Conversely, restriction to $D$ takes values in $A\cap K=D$, so $\operatorname{Int}_K(A)\subseteq\operatorname{Int}(D)$ (pp. 1–2).
+- Proposition 2.11 constructs a polynomial outside $D[X]$ taking $M_n(D)$ into itself from the scalar nontriviality criterion, using annihilating polynomials over finite residue fields and a uniform power that annihilates matrices with entries in the [Nilradical of a commutative ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md) after reduction modulo the conductor (pp. 4–5). Conversely, restriction to $D$ takes values in $A\cap K=D$, so $\operatorname{Int}_K(A)\subseteq\operatorname{Int}(D)$ (pp. 1–2).
 
 ## Expansion
 
