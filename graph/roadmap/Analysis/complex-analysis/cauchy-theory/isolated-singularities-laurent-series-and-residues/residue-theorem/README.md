@@ -9,3 +9,4 @@
 - [Residue theorem for a curve winding once around its inside](two-pi-i-inv-mul-curve-integral-eq-finsu.md)
 - [Residue theorem for a simple closed curve](two-pi-i-inv-mul-curve-integral-eq-finsu-2.md)
 - [Half-plane residues of a rational Fourier integral](half-plane-residues-of-a-rational-fourier-integral.md)
+- [Fourier integrals with two quadratic factors](fourier-integrals-with-two-quadratic-factors.md)
