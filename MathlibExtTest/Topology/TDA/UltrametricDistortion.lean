@@ -91,7 +91,7 @@ example : slDist dist (0 : ℝ) 1 = 0 ∧ ∀ K : ℝ, ¬ HasUltrametricFit (dis
     intro n
     have hp : 0 < (n : ℝ) + 1 := by positivity
     have hs := subdivision (1 / ((n : ℝ)+1)) (n+1)
-    have H := slDist_le_of_slEquiv (abs_nonneg _) hs
+    have H : slDist _ _ _ ≤ _ := csInf_le (slDist_set_bddBelow _ _ _) ⟨abs_nonneg _, hs⟩
     rw [abs_of_pos (one_div_pos.mpr hp)] at H
     simpa [Nat.cast_add_one, hp.ne'] using H
   refine ⟨hz, fun K h ↦ ?_⟩
@@ -114,7 +114,8 @@ example : (∀ x y : ℕ, x ≠ y → 0 < slDist dist x y) ∧
       (le_slDist_of_sep (fun _ _ h ↦ Nat.pairwise_one_le_dist h) hxy)
   · intro K h; obtain ⟨n,hn⟩ := exists_nat_gt (K^2)
     have H := ((hasUltrametricFit_iff_slDist K).mp h).2 (0 : ℕ) n
-    have hs := slDist_le_of_slEquiv zero_le_one (nat_unit_chain n)
+    have hs : slDist _ _ _ ≤ _ :=
+      csInf_le (slDist_set_bddBelow _ _ _) ⟨zero_le_one, nat_unit_chain n⟩
     have hh := H.trans (mul_le_mul_of_nonneg_left hs (sq_nonneg K))
     simp [Nat.dist_eq] at hh; linarith
 

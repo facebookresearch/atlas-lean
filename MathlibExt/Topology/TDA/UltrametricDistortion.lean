@@ -177,7 +177,7 @@ theorem hasUltrametricFit_integer_segment_iff {n : ℕ} (hn : 1 ≤ n) (K : ℝ)
     (fun _ _ h ↦ Fin.ext (Nat.cast_injective h)) inferInstance
   change HasUltrametricFit (dist : Fin (n + 1) → Fin (n + 1) → ℝ) K ↔ _
   have hl : slDist dist (0 : Fin (n + 1)) (Fin.last n) ≤ 1 :=
-    slDist_le_of_slEquiv zero_le_one (unit_chain n n le_rfl)
+    csInf_le (slDist_set_bddBelow _ _ _) ⟨zero_le_one, unit_chain n n le_rfl⟩
   constructor
   · intro h
     have hk : 0 ≤ K := zero_le_one.trans h.1
