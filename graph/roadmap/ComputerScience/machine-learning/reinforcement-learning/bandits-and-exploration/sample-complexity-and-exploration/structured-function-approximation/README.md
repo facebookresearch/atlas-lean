@@ -26,3 +26,5 @@ Exploration and planning when values or dynamics have low-dimensional structure:
 - [FLAMBE learns low-rank MDP models](flambe-learns-low-rank-mdp-models.md)
 - [Pointwise error of the UCRL-VTR+ clipped variance estimate](ucrl-vtr-clipped-variance-error.md)
 - [Joint confidence and variance error for UCRL-VTR+](ucrl-vtr-variance-confidence.md)
+- [Payoff for a sequence of hypercube guesses](hypercube-guessing-payoff.md)
+- [Geometric bounds for the hypercube guessing payoff](hypercube-guessing-payoff-bounds.md)
