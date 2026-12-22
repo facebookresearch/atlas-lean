@@ -22,4 +22,4 @@ The proof has two independent parts: [MAP LABELING WITH FOUR POSITIONS belongs t
 - [MAP LABELING WITH FOUR POSITIONS belongs to NP](map-labeling-four-position-mem-np.md)
 - [SAT reduces to MAP LABELING WITH FOUR POSITIONS](sat-dec-poly-many-one-red-map-labeling-f.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)

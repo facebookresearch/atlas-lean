@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/strain-gauge-calibration-and-its-covariance/covariance-gauge-strain-to-measure.md"}], "id": "af_1ab6ea8301e876e4a958ba8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Statistics.CalibrationPorts.covariance_gaugeStrain_toMeasure"}}]}

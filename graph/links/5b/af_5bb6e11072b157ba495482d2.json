@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/option-payoffs-and-put-call-parity/put-call-parity.md"}], "id": "af_5bb6e11072b157ba495482d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.PutCallParity.putCallParity"}}]}

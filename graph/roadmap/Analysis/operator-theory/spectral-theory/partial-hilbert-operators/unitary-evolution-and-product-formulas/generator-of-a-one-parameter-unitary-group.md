@@ -11,7 +11,7 @@ $$
 
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
-- [Strongly Continuous Unitary Representation](../../../../not-yet-classified/covariant-representation/strongly-continuous-unitary-representati.md)
+- [Strongly Continuous Unitary Representation](../../../../operator-algebras/c-star-dynamical-systems/covariant-representation/strongly-continuous-unitary-representati.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Related topics

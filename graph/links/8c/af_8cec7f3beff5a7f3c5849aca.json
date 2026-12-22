@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/aeval-lt-l1-norm-of-monic-of-aeval-eq-ze.md"}], "id": "af_8cec7f3beff5a7f3c5849aca", "object": [{"location": {"declaration": "Polynomial.aeval_lt_l1Norm_of_monic_of_aeval_eq_zero"}}]}

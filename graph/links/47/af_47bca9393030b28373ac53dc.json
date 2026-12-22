@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-01/continuous-tur-n-numbers-of-planar-patterns/point-set-contains-pattern-iff-monotone.md"}], "id": "af_47bca9393030b28373ac53dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.pointSetContainsPattern_iff_monotoneOn"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/finite-languages/singleton-word.md"}], "id": "af_f8d1e2a989f097d36904a62c", "object": [{"location": {"declaration": "Cslib.Language.IsRegular.singleton_word"}}]}

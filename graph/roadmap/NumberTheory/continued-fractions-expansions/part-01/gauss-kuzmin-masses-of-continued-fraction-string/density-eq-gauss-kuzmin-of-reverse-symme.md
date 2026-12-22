@@ -1,7 +1,7 @@
 # Reversal symmetry forces the Gauss–Kuzmin density
 
 Let $f$ be a real function that is
-continuous and nonnegative on $[0, 1]$ with $\int_0^1 f(x)\,dx = 1$, and let $S$ be an infinite
+continuous on $[0, 1]$ with $\int_0^1 f(x)\,dx = 1$, and let $S$ be an infinite
 set of natural numbers. Write $I(a)$ for the fundamental interval of a string $a$ and
 $\overleftarrow{a}$ for the reverse of $a$. If
 $\int_{I(a)} f(x)\,dx = \int_{I(\overleftarrow{a})} f(x)\,dx$ for every string $a$ of positive

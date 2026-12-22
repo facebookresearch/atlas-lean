@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/treap/valid-insert.md"}], "id": "af_9d8b06b19ed219eaeff6b21c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Treap.Tree.valid_insert"}}]}

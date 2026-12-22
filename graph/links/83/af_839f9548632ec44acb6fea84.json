@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/well-posedness-of-the-turing-reaction-diffusion/schnakenberg-local-flow.md"}], "id": "af_839f9548632ec44acb6fea84", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringModel.schnakenberg_localFlow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/the-joints-problem/exists-line-few-joints.md"}], "id": "af_df6492257c4ee3e47f4f4d81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.JointsThreeHalvesAIMCombinatoricsProblem250Wanted.exists_line_few_joints"}}]}

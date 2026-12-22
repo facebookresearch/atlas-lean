@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/reed-muller-codes-and-local-decoding/local-decoding-of-reed-muller-codes-along-lines.md"}], "id": "af_2ffdeeedeb58ffc8e065d7b9", "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedMuller.localDecodingFromPuncturedLines"}}]}

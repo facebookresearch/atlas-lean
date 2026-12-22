@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cosimplicial-hom-input-equivalence/input-of-simplex.md"}], "id": "af_e3774a70a679550776672bb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CosimplicialObject.inputOfSimplex"}}]}

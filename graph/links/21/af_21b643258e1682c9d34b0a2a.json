@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/hidden-action-and-observable-outcomes/min-pay-matrix-mul-vec.md"}], "id": "af_21b643258e1682c9d34b0a2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.HiddenAction.Model.minPayMatrix_mulVec"}}]}

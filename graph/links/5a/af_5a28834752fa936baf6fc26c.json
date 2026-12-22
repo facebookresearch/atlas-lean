@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/kendall-s-tau-for-a-truncated-gaussian-copula/observe.md"}], "id": "af_5a28834752fa936baf6fc26c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.TruncatedGaussianCopula.observe"}}]}
