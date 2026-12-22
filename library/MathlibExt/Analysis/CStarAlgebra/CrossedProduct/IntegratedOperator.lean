@@ -91,7 +91,7 @@ theorem norm_integratedVector_le
       _ ≤ ‖π (f g)‖ * ‖(U g : H →L[ℂ] H) ξ‖ := (π (f g)).le_opNorm _
       _ ≤ ‖f g‖ * ‖(U g : H →L[ℂ] H) ξ‖ :=
         mul_le_mul_of_nonneg_right (NonUnitalStarAlgHom.norm_apply_le π (f g)) (norm_nonneg _)
-      _ = ‖f g‖ * ‖ξ‖ := by rw [U.norm_apply g ξ]
+      _ = ‖f g‖ * ‖ξ‖ := by rw [Unitary.norm_map (U g) ξ]
   calc
     _ ≤ ∫ g : G, ‖f g‖ * ‖ξ‖ ∂μ :=
       norm_integral_le_of_norm_le hnorm (Eventually.of_forall hbound)

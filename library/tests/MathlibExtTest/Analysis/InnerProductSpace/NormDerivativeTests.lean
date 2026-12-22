@@ -127,7 +127,7 @@ theorem starProjection_xAxis_apply :
 /-- The distance from `(3, 4)` to the `x`-axis in `ℝ²` is `4`. -/
 example : Metric.infDist (WithLp.toLp 2 ![3, 4] : EuclideanSpace ℝ (Fin 2))
     ((Submodule.span ℝ {(WithLp.toLp 2 ![1, 0] : EuclideanSpace ℝ (Fin 2))}) : Set _) = 4 := by
-  rw [infDist_eq_norm_sub_starProjection (K := ℝ), starProjection_xAxis_apply,
+  rw [← Submodule.dist_starProjection_eq_infDist, dist_eq_norm, starProjection_xAxis_apply,
     ← WithLp.toLp_sub, EuclideanSpace.norm_eq]
   simp [Fin.sum_univ_two]
 
