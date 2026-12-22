@@ -1,0 +1,15 @@
+{
+  "production_paths": [
+    "MathlibExt/CategoryTheory/Monoidal/Pointed/SmashPresentation.lean"
+  ],
+  "proof_scope": "Original pointed cartesian smash construction under a terminal object; every map and law is retained; no target coherence/model outcome is an input.",
+  "public_sources": [
+    "S. Mac Lane, Categories for the Working Mathematician, Chapter VII.",
+    "https://ncatlab.org/nlab/show/smash+product"
+  ],
+  "test_paths": [
+    "MathlibExtTest/CategoryTheory/Monoidal/Pointed/SmashPresentation.lean"
+  ],
+  "source_status": "ATLAS source promotion; split preserves the original pointed smash maps and public declaration names",
+  "validation": "Focused Lean4.36 source/client checks and standard-only axiom readbacks; no whole local build or independent local review"
+}
