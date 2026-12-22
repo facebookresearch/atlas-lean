@@ -21,7 +21,7 @@ The Lu–Oliveira–Santhanam pseudodeterministic PRG with seed length $n^{\vare
 
 ## Proof depends on
 
-- [Bounded relativization](../../hierarchy-theorems-and-barriers/relativization-and-oracle-separations/bounded-relativization.md)
+- [Bounded relativization](../../computational-complexity/hierarchy-theorems-and-barriers/relativization-and-oracle-separations/bounded-relativization.md)
 - [Lu–Oliveira–Santhanam pseudodeterministic PRG](../../randomized-and-quantum-complexity/bounded-error-probabilistic-classes-rp-and-bpp/pseudodeterministic-algorithms/lu-oliveira-santhanam-pseudodeterministic-prg.md)
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/single-machine-scheduling/served-before.md"}], "id": "af_bba131287b81643363efe6b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Scheduling.SingleMachine.Preemptive.servedBefore"}}]}

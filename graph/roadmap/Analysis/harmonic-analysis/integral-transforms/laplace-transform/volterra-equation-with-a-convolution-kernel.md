@@ -10,7 +10,7 @@ The integral is over past times $u$ up to $t$; its kernel depends on the elapsed
 
 ## Depends on
 
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Sources
 

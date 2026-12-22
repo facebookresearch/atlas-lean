@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/not-exists-has-deriv-at-inv-on-annulus.md"}], "id": "af_4303ad9735a3fdb647dff842", "object": [{"location": {"declaration": "MathlibExt.Analysis.Complex.InvNoAntiderivativeAnnulusWanted.not_exists_hasDerivAt_inv_on_annulus"}}]}

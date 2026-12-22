@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/2-satisfiability/adjacency-table.md"}], "id": "af_f7f4c0da6dd317db7077d464", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.TwoSAT.adjacencyTable"}}]}

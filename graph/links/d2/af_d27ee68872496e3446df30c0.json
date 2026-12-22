@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/memory-hierarchy-algorithms/external-memory-algorithms/disk-eq-of-zero.md"}], "id": "af_d27ee68872496e3446df30c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ExternalMemory.Run.disk_eq_of_zero"}}]}

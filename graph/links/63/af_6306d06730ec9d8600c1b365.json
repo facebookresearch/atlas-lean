@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/missing-not-at-random-identification-with-a-shad/sum-shadow-odds-mul.md"}], "id": "af_6306d06730ec9d8600c1b365", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.ShadowVariable.sum_shadowOdds_mul"}}]}

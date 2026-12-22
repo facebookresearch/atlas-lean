@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games-in-strategic-form/well-founded-improving-move.md"}], "id": "af_0edbb1988bf227d9145a04ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.CongestionGame.wellFounded_improvingMove"}}]}

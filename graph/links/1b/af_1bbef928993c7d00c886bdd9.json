@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/lifting-properties-and-factorization-systems/homotopy-extension/retraction-iff.md"}], "id": "af_1bbef928993c7d00c886bdd9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IntervalHomotopyExtension.retraction_iff"}}]}

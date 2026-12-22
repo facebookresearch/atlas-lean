@@ -29,10 +29,13 @@ open GenContFract (of)
 
 namespace BoundedPartialQuotients
 
-private theorem dens_monotone (x : ℝ) : Monotone (of x).dens :=
+/-- The convergent denominators of the continued fraction of a real number form a monotone
+sequence. -/
+public theorem dens_monotone (x : ℝ) : Monotone (of x).dens :=
   monotone_nat_of_le_succ fun _ ↦ of_den_mono
 
-private theorem den_pos (x : ℝ) (n : ℕ) : 0 < (of x).dens n :=
+/-- Every convergent denominator of the continued fraction of a real number is positive. -/
+public theorem den_pos (x : ℝ) (n : ℕ) : 0 < (of x).dens n :=
   calc
     0 < (of x).dens 0 := by simp
     _ ≤ (of x).dens n := dens_monotone x (Nat.zero_le n)
@@ -53,9 +56,12 @@ private theorem exists_int_cross {x : ℝ} (hinf : ∀ i, ¬(of x).TerminatedAt 
     dsimp
     ring
 
-/-- The determinant with the next convergent shows that even an unreduced representation
-of a convergent has denominator at least the continuant denominator. -/
-private theorem den_le_of_convs_eq {x : ℝ} (hinf : ∀ i, ¬(of x).TerminatedAt i) {n : ℕ}
+/-- If the continued fraction of `x` does not terminate and its `n`-th convergent equals `p / q`
+for integers `p` and `q` with `q > 0`, then the `n`-th convergent denominator is at most `q`.
+
+The determinant with the next convergent shows that even an unreduced representation of a
+convergent has denominator at least the continuant denominator. -/
+public theorem den_le_of_convs_eq {x : ℝ} (hinf : ∀ i, ¬(of x).TerminatedAt i) {n : ℕ}
     {p q : ℤ} (hq : 0 < (q : ℝ)) (heq : (of x).convs n = (p : ℝ) / q) :
     (of x).dens n ≤ q := by
   let g := of x
@@ -76,9 +82,13 @@ private theorem den_le_of_convs_eq {x : ℝ} (hinf : ∀ i, ¬(of x).TerminatedA
   rw [← habs]
   simpa using mul_le_mul_of_nonneg_right hz₁ (den_pos x n).le
 
-/-- The next complete quotient is strictly below its integer part plus one. The preceding
-denominator contributes at most one more copy of the current denominator. -/
-private theorem convergent_lower_bound {x A : ℝ} {n : ℕ} (hinf : ¬(of x).TerminatedAt n)
+/-- If the continued fraction of `x` does not terminate at index `n` and its partial denominator
+`(of x).partDens.get? n` is at most `A`, then `x` differs from its `n`-th convergent `pₙ / qₙ`
+by more than `1 / ((A + 2) qₙ ^ 2)`.
+
+The next complete quotient is strictly below its integer part plus one. The preceding denominator
+contributes at most one more copy of the current denominator. -/
+public theorem convergent_lower_bound {x A : ℝ} {n : ℕ} (hinf : ¬(of x).TerminatedAt n)
     (ha : ∀ b : ℝ, (of x).partDens.get? n = some b → b ≤ A) :
     1 / ((A + 2) * (of x).dens n ^ 2) < |x - (of x).convs n| := by
   obtain ⟨next, hnext⟩ := Option.ne_none_iff_exists'.mp

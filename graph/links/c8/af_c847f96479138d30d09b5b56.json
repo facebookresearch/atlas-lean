@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/yield-optimization-in-constraint-based-models/positive-fluxes.md"}], "id": "af_c847f96479138d30d09b5b56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.YieldOptimizationWanted.positiveFluxes"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/kruskal-pairwise-key-le.md"}], "id": "af_c7ebb1b1f0bd4dea11073f12", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Kruskal.kruskal_pairwise_key_le"}}]}

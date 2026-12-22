@@ -22,7 +22,7 @@ By [positive-class convergence](asg-line-count-positive-recurrence-and-convergen
 
 $$\mathbb P_x(\text{loss})=\lim_{t\to\infty}\mathbb E_1[(1-x)^{N_t}]=\sum_{k\ge1}\pi_k^\sigma(1-x)^k.$$
 
-The [stationary generating-function identity](has-sum-asg-stationary-mul-one-sub-pow.md) evaluates the sum as $1-u_\sigma(x)$, with $u_\sigma$ given by [Kimura's formula](../wright-fisher-diffusion/kimura-fixation.md). Taking the complement yields the stated fixation probability. The argument connects absorption, the stationary series and the fixation formula through the realized ASG.
+The [stationary generating-function identity](has-sum-asg-stationary-mul-one-sub-pow.md) evaluates the sum as $1-u_\sigma(x)$, with $u_\sigma$ given by [Kimura's formula](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md). Taking the complement yields the stated fixation probability. The argument connects absorption, the stationary series and the fixation formula through the realized ASG.
 
 ## Boundary and scaling checks
 

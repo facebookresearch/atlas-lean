@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/weak-linear-programming-duality.md"}], "id": "af_e75903d92eb06b3b76d49562", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LPWeakDuality.weak_linear_programming_duality"}}]}

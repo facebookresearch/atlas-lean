@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/truth-table-synthesis/truth-table-cnf-satisfies.md"}], "id": "af_e773d6cc044a7ce299f69d3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.truthTableCNF_satisfies"}}]}

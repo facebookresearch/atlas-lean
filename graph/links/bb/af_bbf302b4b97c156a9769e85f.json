@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/comonad-comparison/comonad-comparison-counit.md"}], "id": "af_bbf302b4b97c156a9769e85f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.comonadComparison_counit"}}]}

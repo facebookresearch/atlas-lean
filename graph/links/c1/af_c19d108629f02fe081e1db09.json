@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/range-and-rank-of-tensoring-a-matrix-with-an-ide/kronecker-one-project.md"}], "id": "af_c19d108629f02fe081e1db09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.kronecker_one_project"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/effective-hydraulic-conductivity-of-layered-medi/layered-darcy-flux-of-drops.md"}], "id": "af_08b238421989815122c2a452", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.layeredDarcyFlux_of_drops"}}]}

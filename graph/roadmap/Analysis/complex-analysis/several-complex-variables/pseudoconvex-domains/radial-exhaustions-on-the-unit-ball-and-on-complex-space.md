@@ -11,14 +11,14 @@ For every relatively compact $K\subseteq\mathbb C^n$, its hull with respect to a
 ## Depends on
 
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the norm and ball here are Euclidean.
-- [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md): on the ball the logarithm is evaluated only at positive arguments.
-- [Is Plurisubharmonic](../../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-plurisubharmonic.md): for these continuous functions the submean condition is tested on each affine complex line.
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): on the ball the logarithm is evaluated only at positive arguments.
+- [Is Plurisubharmonic](../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/model-metrics-and-local-chern-currents/hermitian-local-chern-models/is-plurisubharmonic.md): for these continuous functions the submean condition is tested on each affine complex line.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): relative compactness means that the closure is compact and stays within the domain.
-- [Least upper bound of a subset](../../../../Order/ordered-sets/supremum.md): the hull comparisons use the supremum of the test function on the given set.
+- [Least upper bound of a subset](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md): the hull comparisons use the supremum of the test function on the given set.
 
 ## Proof depends on
 
-- [Integral of a Fourier character](../../../harmonic-analysis/fourier-series/fej-r-kernel-and-fej-r-s-theorem/integral-fourier.md): on the line circle $z=a+r e^{i\theta}b$, the cross terms in $\|z\|^2$ have frequencies $1$ and $-1$, hence normalized average zero. The average is $\|a\|^2+r^2\|b\|^2\ge\|a\|^2$. This proves the submean inequality for the squared norm and supplies the center-to-average comparison before Jensen is applied to the logarithm.
+- [Integral of a Fourier character](../../../harmonic-analysis/fourier-series/summability-kernels/fej-r-kernel-and-fej-r-s-theorem/integral-fourier.md): on the line circle $z=a+r e^{i\theta}b$, the cross terms in $\|z\|^2$ have frequencies $1$ and $-1$, hence normalized average zero. The average is $\|a\|^2+r^2\|b\|^2\ge\|a\|^2$. This proves the submean inequality for the squared norm and supplies the center-to-average comparison before Jensen is applied to the logarithm.
 - [Jensen's inequality](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md): independent check of the line-submean condition for the logarithmic example: $x\mapsto-\log(1-x)$ is increasing and convex below $1$. On the compact interval of squared norms on a line disc it may be extended convexly to the real line by its endpoint tangents. Apply Jensen to the normalized circle average of the squared norm.
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): positive strict sublevels are balls with compact closures, strictly inside the unit ball in the logarithmic case. Nonpositive strict sublevels are empty. Testing the whole-space hull with the squared norm bounds it by a ball whenever $K$ is relatively compact.
 

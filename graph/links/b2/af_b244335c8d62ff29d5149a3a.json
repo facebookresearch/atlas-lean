@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/indirect-mechanisms-and-ex-post-implementation/is-ex-post-nash-truthful-iff.md"}], "id": "af_b244335c8d62ff29d5149a3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.isExPostNash_truthful_iff"}}]}

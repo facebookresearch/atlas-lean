@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/linear-and-optimal-neutrality-tests/sum-centred-weights.md"}], "id": "af_66de3a65994ad9fa86e1c4b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.LinearNeutralityTest.sum_centredWeights"}}]}

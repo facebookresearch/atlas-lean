@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/termination-analysis/ranking-functions-for-linear-loops/change-of-variables-preserves-termination-of-linear-loops.md"}], "id": "af_6636915bdbecac2e2cc1b161", "object": [{"location": {"declaration": "Cslib.Semantics.LinearLoop.terminating_iff_change_of_variables"}}]}
