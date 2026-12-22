@@ -1,7 +1,7 @@
 # $\tau_{-k}$ and partition convolutions modulo a prime
 
-Let $l$ be an odd prime, let $k$ be a
-natural number with $2 \le k < l$, let $n$ be a natural number, and write $p(s)$ for the number of
+Let $l$ be a prime, let $k$ be a
+natural number with $k < l$, let $n$ be a natural number, and write $p(s)$ for the number of
 partitions of $s$. Then
 
 $$\tau_{-k}(n + 1) \equiv \sum_{s=0}^{\lfloor n/l \rfloor} \tau_{l-k}(n - ls + 1)\, p(s) \pmod{l},$$
@@ -19,3 +19,5 @@ Corollary 6 uses this shifted form, $\omega(t) = \tau_1(t + 1)$.
 ## Sources
 
 - S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024), Article A39, Theorem 21.
+
+The source assumes $l$ is an odd prime and $2 \le k < l$; the cases $l = 2$ and $k \in \{0, 1\}$ (with empty-tuple sum $1$ at $k = n = 0$ and $0$ at $k = 0, n > 0$) are derived here.
