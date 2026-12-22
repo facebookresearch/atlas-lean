@@ -34,16 +34,16 @@ Thus the count differs from the leading volume term by $O_{E,B,\tau}(\log R)$ as
 ## Depends on
 
 - [Plancherel inner-product identity on $L^2$](../time-frequency-representations/plancherel-inner-product-identity.md)
-- [Trace-class operators on an arbitrary Hilbert space](../../operator-theory/spectral-theory/trace-class-operators.md)
+- [Trace-class operators on an arbitrary Hilbert space](../../operator-theory/spectral-theory/trace-class-and-traces/trace-class-operators.md)
 - [Spectral theorem for compact normal operators](../../operator-theory/spectral-theory/compact-normal-hilbert-basis.md)
 
 ## Proof depends on
 
 - [Operators determined by square-integrable kernels](../../operator-theory/integral-and-multiplication/square-integrable-kernels/operators-and-kernel-norms.md)
-- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
-- [Band integral of a complex exponential is a sinc kernel](../../control-theory/sampled-data-systems/band-limited-signals-and-sampling/integral-cexp-band-eq-sinc.md)
+- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
+- [Band integral of a complex exponential is a sinc kernel](../../control-theory/transfer-functions-and-feedback/sampled-data-systems/band-limited-signals-and-sampling/integral-cexp-band-eq-sinc.md)
 - [The logarithmic moments of the exponential distribution, up to order four](../../special-functions/gamma-function/series-and-integrals-for-the-digamma-function/integral-log-pow-mul-exp-neg-two-three-f.md)
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
 ## Expansion
 
