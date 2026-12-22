@@ -23,11 +23,6 @@ $v_i=(s_i+(1-e_i)B_i^2)/e_i>0$. Among weights in $[0,1]^I$, the rule $c_i=\min(1
 $t=\sum_i B_i(1-c_i)$ minimizes the worst case $R(c,B)$: such a level exists, the minimizer is
 unique, and the excess of any other weights dominates their $v$-weighted squared distance from it.
 
-Motivation, not derived here: for independent responses observed with probabilities $e_i$, with
-means $\theta_i$ and conditional variances $s_i$, multiplying each observed value by $c_i/e_i$
-gives an estimator of $\sum_i\theta_i$ whose quadratic risk has this form under suitable
-independence assumptions; the declaration states $R$ directly and does not derive it.
-
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §28.3, pp. 561–564 (minimax risk).
 Proved here: the least favorable mean and the optimal bounded response weights.
