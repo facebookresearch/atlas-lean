@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/zero-one-knapsack-problem/scaled-profit-eq-floor.md"}], "id": "af_b709ac93d7283ad7a4c60cdb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.Knapsack.FPTAS.scaledProfit_eq_floor"}}]}

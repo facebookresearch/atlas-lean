@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/simultaneous-alignment-and-folding-of-rnas/unique.md"}], "id": "af_9e565ae14f9456cb5905e653", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.SparseSankoff.InLoop.unique"}}]}

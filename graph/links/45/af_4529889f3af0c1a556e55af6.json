@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/groupoids-and-connected-categories/free-path-completion/generators-to-path-groupoid.md"}], "id": "af_4529889f3af0c1a556e55af6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FreePathCompletion.generatorsToPathGroupoid"}}]}

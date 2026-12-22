@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/existential-abstraction-of-labelled-transition-s/exists-abs.md"}], "id": "af_83b3953775f59e984273f543", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.existsAbs"}}]}

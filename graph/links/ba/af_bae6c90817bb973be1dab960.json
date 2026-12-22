@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/reaction-extent-limiting-reagents-and-yield/forward-feasible-extents-eq-icc.md"}], "id": "af_bae6c90817bb973be1dab960", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Stoichiometry.forwardFeasibleExtents_eq_Icc"}}]}

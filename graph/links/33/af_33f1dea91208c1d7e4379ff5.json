@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/hindley-milner-type-inference/is-principal-scheme.md"}], "id": "af_33f1dea91208c1d7e4379ff5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.HindleyMilner.IsPrincipalScheme"}}]}

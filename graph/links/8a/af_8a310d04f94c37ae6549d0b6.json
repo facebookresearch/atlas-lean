@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/linear-extensions-of-posets/card-linear-extensions-mul-prod.md"}], "id": "af_8a310d04f94c37ae6549d0b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FinPoset.card_linearExtensions_mul_prod"}}]}

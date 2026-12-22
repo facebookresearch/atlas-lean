@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/meanings-of-the-two-fragment-parses/someone-den.md"}], "id": "af_d6ac7f354e77023c840fadfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.CompositionalFragment.someoneDen"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/bounded-stone-cech/stone-cech-extension-restrict.md"}], "id": "af_83335c1743d47a6f7f418671", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BoundedContinuousFunction.stoneCechExtension_restrict"}}]}

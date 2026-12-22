@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/clausen-functions/lobachevsky-add-pi.md"}], "id": "af_19167bbc493ae3964b5a3198", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.lobachevsky_add_pi"}}]}

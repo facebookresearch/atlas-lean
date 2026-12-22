@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/bar-augmentation-via-balanced-pairings/mk-of-action-eq.md"}], "id": "af_960a6a9a535ce9955623ed8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.BalancedPairing.mkOfActionEq"}}]}

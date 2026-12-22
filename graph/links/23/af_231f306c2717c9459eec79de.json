@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/propagates.md"}], "id": "af_231f306c2717c9459eec79de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.UnitResolutionSATStatesWanted.Propagates"}}]}

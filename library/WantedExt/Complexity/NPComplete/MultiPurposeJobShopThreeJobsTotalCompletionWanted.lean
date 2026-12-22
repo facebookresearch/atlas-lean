@@ -70,11 +70,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **MULTIPURPOSE-MACHINE JOB SHOP `JMPM3|n=3|ΣC_i` belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted multiPurposeJobShopThreeJobsTotalCompletion_mem_NP :
-    multiPurposeJobShopThreeJobsTotalCompletionDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to MULTIPURPOSE-MACHINE JOB SHOP `JMPM3|n=3|ΣC_i`.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 

@@ -11,3 +11,6 @@ Binary, finite, iterated and countable products and coproducts, coproducts with 
 - [Cofan Colimit](is-colimit.md)
 - [Mapping objects cut out by relations via equalizers of products](product-relation-mapping/README.md)
 - [Transport of mapping fans along equalities of source families](source-object-transport/README.md)
+- [Binary products](binary-products/README.md)
+- [Products of a family of objects](products-of-a-family-of-objects/README.md)
+- [A limit cone for the tower of partial replacements](a-limit-cone-for-the-tower-of-partial-replacemen/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/alpha-beta-pruning/alpha-beta-on-a-perfectly-ordered-uniform-tree-k/uniform.md"}], "id": "af_203e92f5c968a504e6ced2f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AlphaBeta.Uniform"}}]}

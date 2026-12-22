@@ -11,3 +11,6 @@ Analytic geometry over complete nonarchimedean fields: affinoid algebras, Berkov
 - [Fargues–Fontaine curves](fargues-fontaine-curves/README.md)
 - [Perfectoid spaces and diamonds](perfectoid-spaces-and-diamonds/README.md)
 - [Bruhat–Tits trees and p-adic uniformization](bruhat-tits-trees-and-p-adic-uniformization/README.md)
+- [Completed rational localizations of Huber rings](adic-rational-ring-models/README.md)
+- [Complete Tate Huber pairs, adic spectra and perfectoid pairs](complete-huber-pair-models/README.md)
+- [Period data of Mumford curves from quotient graphs](mumford-period/README.md)

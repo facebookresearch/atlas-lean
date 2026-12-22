@@ -13,7 +13,7 @@ The key technique treats low-diameter subgraphs like expanders: a covering of th
 
 ## Proof depends on
 
-- [Saranurak-Wang expander pruning under online edge deletions](../../../../GraphTheory/graph-families-and-operations/expander-decomposition-and-pruning/expander-pruning-theorem.md)
+- [Saranurak-Wang expander pruning under online edge deletions](../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-decomposition-and-pruning/expander-pruning-theorem.md)
 - [Even-Shiloach: exact decremental BFS trees in O(mD) total update time](even-shiloach-total-time.md)
 
 ## Sources

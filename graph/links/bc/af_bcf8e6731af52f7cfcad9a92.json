@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/least-recently-used-cache/size-le-cap.md"}], "id": "af_bcf8e6731af52f7cfcad9a92", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LruCache.size_le_cap"}}]}

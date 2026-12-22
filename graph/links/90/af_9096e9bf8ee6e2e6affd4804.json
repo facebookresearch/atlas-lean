@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/simulation-of-random-variables/lintegral-box-muller.md"}], "id": "af_9096e9bf8ee6e2e6affd4804", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CDIS.lintegral_boxMuller"}}]}

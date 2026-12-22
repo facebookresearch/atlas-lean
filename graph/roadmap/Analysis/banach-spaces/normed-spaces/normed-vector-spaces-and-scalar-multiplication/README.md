@@ -9,6 +9,7 @@ Nonzero scalars have inverses. Applying the inequality to the inverse action giv
 ## Statements
 
 - [A module structure compatible with a seminormed group](a-module-structure-compatible-with-a-seminormed.md) (`NormedSpace`)
+- [The metric induced by a norm](norm-induced-metric.md) (`NormedAddCommGroup.ofCore`). This constructs the underlying metric from a vector space norm.
 
 ## In Mathlib
 

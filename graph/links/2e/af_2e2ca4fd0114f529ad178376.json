@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/backward-stochastic-differential-equations/bsde-exists-unique.md"}], "id": "af_2e2ca4fd0114f529ad178376", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BSDEWanted.bsde_existsUnique"}}]}

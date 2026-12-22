@@ -21,5 +21,11 @@ Chain and cochain complexes indexed by complex shapes, short complexes, homology
 
 
 
+- [Chain complexes](chain-complex.md)
 - [Cochain complexes](cochain-complex.md)
 - [Bar complexes and the homology of categories](bar-complexes-and-homology-of-categories/README.md)
+- [Complexes concentrated at one differential](complexes-concentrated-at-one-differential/README.md)
+- [Complexes supported in one degree](complexes-supported-in-one-degree/README.md)
+- [Differential objects in a category with shifts](differential-objects-in-a-category-with-shifts/README.md)
+- [Opposites reverse the shape of a complex](opposites-reverse-the-shape-of-a-complex/README.md)
+- [Alternating differentials on a constant family](alternating-differentials-on-a-constant-family/README.md)

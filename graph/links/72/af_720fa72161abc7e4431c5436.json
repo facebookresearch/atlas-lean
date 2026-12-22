@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/dilogarithm-identities/rogers-dilog-eq-tsum-add-log-mul-log.md"}], "id": "af_720fa72161abc7e4431c5436", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.rogersDilog_eq_tsum_add_log_mul_log"}}]}

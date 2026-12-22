@@ -16,3 +16,5 @@ Approximating reals by rationals or algebraics, Roth and subspace theorems, line
 - [Sharpness of Hurwitz's constant at the golden ratio](finite-golden-ratio-approximants.md)
 - [Irrationality exponents](irrationality-exponent/README.md)
 - [Unimodular invariance of the classical Lagrange value](lagrange-value-unimodular.md)
+- [Irrationality from infinitely many close rational approximations](irrationality-from-infinitely-many-close-rationa/README.md)
+- [Siegel’s bound for an integral null vector](siegel-s-bound-for-an-integral-null-vector/README.md)

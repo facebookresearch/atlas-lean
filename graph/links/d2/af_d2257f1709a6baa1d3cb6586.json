@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/proper-scoring-rules/is-strictly-proper-iff-exists-strict-con.md"}], "id": "af_d2257f1709a6baa1d3cb6586", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ProperScoring.isStrictlyProper_iff_exists_strictConvexOn_subgradient"}}]}

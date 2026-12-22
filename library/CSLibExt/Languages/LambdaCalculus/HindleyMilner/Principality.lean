@@ -74,7 +74,7 @@ succeeds if and only if there are a type substitution $u$ and a monotype $\tau'$
 has type $\tau'$ in the context $u(\Gamma)$. -/
 theorem W_above_isSome_iff {Γ : Ctx B} {e : Expr} :
     (W Γ e (above Γ.ftv)).isSome ↔ ∃ (u : Subst B) (τ' : Ty B), HasType (Γ.subst u) e τ' :=
-  W_isSome_iff fun _ hz => lt_above hz
+  W_isSome_iff fun _ hz => Nat.lt_succ_of_le (Finset.le_sup (f := id) hz)
 
 /-- **Instance-relative principality.** Let $\Gamma$ be a typing context and $n$ a natural
 number such that every free type variable of $\Gamma$ is less than $n$, and suppose Algorithm W,

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/exists-ne-zero-forall-apply-eq-smul-of-a.md"}], "id": "af_c68d5adc1588f470a4b25480", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.End.exists_ne_zero_forall_apply_eq_smul_of_algHom"}}]}

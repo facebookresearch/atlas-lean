@@ -39,7 +39,7 @@ contains $j$ with multiplicity $\dim \operatorname{gr}^j (W \otimes_{\tau, K} B_
 
 - [Admissible representations for a regular ring of periods](admissible-representations.md)
 - [Hodge–Tate representations](hodge-tate-representations.md), for $B_{\mathrm{HT}}$ and the comparison of the gradings
-- [Cyclotomic character and Tate twists](../../cyclotomic-character-and-tate-twists.md), for $\chi$ and $C(i)$
+- [Cyclotomic character and Tate twists](../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for $\chi$ and $C(i)$
 
 ## Proof depends on
 

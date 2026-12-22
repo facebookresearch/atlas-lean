@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/size-ramsey-numbers/size-ramsey.md"}], "id": "af_39e7f022de24e7b1297f8a7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.SizeRamseyBoundedDegreeErdosProblem559Wanted.sizeRamsey"}}]}

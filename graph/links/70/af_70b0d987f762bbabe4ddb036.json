@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/allocates-to-highest.md"}], "id": "af_70b0d987f762bbabe4ddb036", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FullSurplusExtraction.AllocatesToHighest"}}]}

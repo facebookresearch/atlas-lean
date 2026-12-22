@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-equation/eq-on-of-heat-equation.md"}], "id": "af_778eeafd666af32f6736ef9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.HeatMaximumPrinciple.eqOn_of_heat_equation"}}]}
