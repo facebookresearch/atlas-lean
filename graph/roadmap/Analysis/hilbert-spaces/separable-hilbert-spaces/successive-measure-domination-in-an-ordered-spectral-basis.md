@@ -10,6 +10,8 @@ In particular $\mu_{v_{j+1}}\ll\mu_{v_j}$ whenever a next vector is present. Dom
 
 ## Depends on
 
+- [Spectral basis of a projection-valued measure](../../operator-theory/spectral-theory/spectral-theorem-for-bounded-self-adjoint-operat/spectral-basis-size-in-two-dimensions/spectral-basis.md)
+- [Maximal spectral vectors and measures](../../operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/maximal-spectral-vectors.md)
 - [Orthogonal complement in a Hilbert space](../hilbert-projection-theorem/orthogonal-complement.md)
 - [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Hilbert space](../inner-product-spaces-and-their-completions/hilbert-space.md)
@@ -23,6 +25,7 @@ In particular $\mu_{v_{j+1}}\ll\mu_{v_j}$ whenever a next vector is present. Dom
 
 ## Proof depends on
 
+- [Existence of a maximal spectral vector](../../operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/existence-of-a-maximal-spectral-vector.md)
 - [An orthonormal family in a separable space is countable](countable-of-orthonormal.md): unit vectors from mutually orthogonal cyclic subspaces form an orthonormal family. Separability therefore bounds the number of terms; countability alone does not prove exhaustion.
 
 ## Expansion
