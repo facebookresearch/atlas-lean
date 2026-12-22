@@ -13,11 +13,11 @@ Let $A$ and $B$ be finite disjoint nonempty sets of red and blue great circles o
 - [Intersections on blue circles are vertices of the blue arrangement](blue-circles-cross-only-at-blue-vertices.md)
 - [The blue great-circle arrangement has no digons](no-digons-in-the-blue-arrangement.md)
 - [Euler charge of a spherical great-circle arrangement](euler-charge-in-great-circle-arrangements.md)
-- [Failed Fano duality from a blue quadrangle with opposite triangular neighbours](failed-fano-from-opposite-triangle-neighbours.md)
+- [The failed Fano dual from a blue quadrangle between two triangles](failed-fano-dual-from-a-blue-quadrangle.md)
 - [A blue triangle borders at most one bad two-diagonal quadrangle](discharging-in-the-blue-arrangement/blue-triangles-at-most-one-bad-quadrangle.md)
 - [Exactly the evil triangles have negative charge before Step 4](discharging-in-the-blue-arrangement/blue-arrangement-charge-before-step-four.md)
 - [Final charge transfer in the blue arrangement](discharging-in-the-blue-arrangement/blue-arrangement-final-charge-transfer.md)
 
 ## Sources
 
-- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), Discrete Comput. Geom. 39 (2008), 3–16; read in the authors' copy of 27 February 2007: Theorem 3 and Fig. 3; proof in §2, including the conclusion after Step 4. The source shows that $|A|\ge 3$ follows from the other hypotheses (§2, opening).
+- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), Discrete Comput. Geom. 39 (2008), 3–16, Theorem 3 and Fig. 3 (p. 6), with the explicit hypothesis $|A|\ge 3$; proof in §2 (pp. 6–13), including Claim 4 and Fig. 4 (p. 8) and the conclusion after Step 4 (p. 13) (not read; unverified).
