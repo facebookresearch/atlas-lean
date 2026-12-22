@@ -21,8 +21,8 @@ $$
 
 - [Euclidean three-space](../../harmonic-extension-to-a-half-space/r3.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
-- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Is Harmonic On](../../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
+- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
 ## Proof depends on
 
@@ -40,4 +40,4 @@ Attach the constant-separation step of Remark 4.64 (p. 146), including justifica
 
 ## Related topics
 
-- [Change of variables to spherical coordinates](../../../real-functions/multivariable-calculus/integral-comp-spherical-symm.md)
+- [Change of variables to spherical coordinates](../../../real-functions/multivariable-calculus/integration-in-several-variables/integral-comp-spherical-symm.md)
