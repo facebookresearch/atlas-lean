@@ -19,3 +19,4 @@ Direct sums of groups and modules, internal direct sum decompositions, and grade
 - [Internal direct sum decompositions](internal-direct-sum-decompositions/README.md)
 - [Scalar multiplication with graded values](scalar-multiplication-with-graded-values/README.md)
 - [Associated graded algebra of a filtered algebra](associated-graded/README.md)
+- [Universal gradings of reduced orders](universal-gradings-of-reduced-orders/README.md)
