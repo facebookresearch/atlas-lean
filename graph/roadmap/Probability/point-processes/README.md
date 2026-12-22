@@ -27,3 +27,4 @@ Poisson processes on the line and Poisson point processes on general spaces (arr
 - [Mean-one exponential Poisson martingale](exponential-martingale.md)
 - [Poisson point process with σ-finite intensity](is-poisson-point-process.md)
 - [Multivariate autoregressive processes and their companion form](mvar/README.md)
+- [Non-stationary and time-series causal discovery](non-stationary-time-series-causal-discovery/README.md)
