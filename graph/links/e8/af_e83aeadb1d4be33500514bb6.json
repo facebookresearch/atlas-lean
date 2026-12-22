@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/fault-tolerance-and-threshold/eq-of-shared-wire-of-time-eq.md"}], "id": "af_e83aeadb1d4be33500514bb6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Quantum.CircuitLocations.eq_of_shared_wire_of_time_eq"}}]}

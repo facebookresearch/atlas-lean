@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/harmonic-numbers/hyperharmonic-euler-sums/half-shift-zeta-tsum.md"}], "id": "af_bcc4a01b6f55b130dba4f5fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.catalan_oddMultipleHarmonic_div_tsum.half_shift_zeta_tsum"}}]}

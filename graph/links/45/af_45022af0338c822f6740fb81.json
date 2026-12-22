@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/longest-increasing-subsequence/lis-table.md"}], "id": "af_45022af0338c822f6740fb81", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.lisTable"}}]}

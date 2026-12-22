@@ -74,132 +74,6 @@ variable {d : ℕ}
 
 /-! ## A. Results -/
 
-lemma bc88_left_ray_step {a b : Site 2}
-    (hab : (openSubgraph 2 (removeSite (faceCorner00 0 1) bc60_upperLines)).Adj a b)
-    (ha : a 1 = 1 ∧ a 0 ≤ -1) : b 1 = 1 ∧ b 0 ≤ -1 := by
-  obtain ⟨hlat, hopen⟩ := hab
-  have h0 : (faceCorner00 0 1) ∉ s(a, b) := by
-    intro hmem; rw [removeSite_apply_of_mem hmem] at hopen; exact absurd hopen (by decide)
-  rw [removeSite_apply_of_notMem h0] at hopen
-  obtain ⟨_, _, hab1⟩ := bc60_open_edge_heights hopen
-  refine ⟨by rw [← hab1]; exact ha.1, ?_⟩
-  rw [hypercubicLattice_adj, Fin.sum_univ_two] at hlat
-  have hheight : a 1 = b 1 := hab1
-  have hcol : (a 0 - b 0).natAbs = 1 := by omega
-  rcases (Int.natAbs_eq_iff).mp hcol with h | h
-  · omega
-  · have hb0 : b 0 = a 0 + 1 := by omega
-    by_contra hbc
-    have hb0z : b 0 = 0 := by omega
-    have hb1z : b 1 = 1 := by rw [← hab1]; exact ha.1
-    have hbeq : b = faceCorner00 0 1 := by
-      funext i; fin_cases i
-      · simpa [faceCorner00] using hb0z
-      · simpa [faceCorner00] using hb1z
-    exact h0 (by rw [hbeq]; exact Sym2.mem_mk_right _ _)
-
-lemma bc88_left_ray_invariant {y : Site 2}
-    (hconn : Connected 2 (removeSite (faceCorner00 0 1) bc60_upperLines) (faceCorner00 (-1) 1) y) :
-    y 1 = 1 ∧ y 0 ≤ -1 := by
-  obtain ⟨walk⟩ := hconn
-  suffices h : ∀ (p q : Site 2)
-      (w : (openSubgraph 2 (removeSite (faceCorner00 0 1) bc60_upperLines)).Walk p q),
-      (p 1 = 1 ∧ p 0 ≤ -1) → (q 1 = 1 ∧ q 0 ≤ -1) by
-    exact h _ _ walk (by simp [faceCorner00])
-  intro p q w
-  induction w with
-  | nil => exact fun hp => hp
-  | @cons a b c hab w' ih =>
-    intro ha
-    exact ih (bc88_left_ray_step hab ha)
-
-lemma bc88_right_ray_step {a b : Site 2}
-    (hab : (openSubgraph 2 (removeSite (faceCorner00 0 1) bc60_upperLines)).Adj a b)
-    (ha : a 1 = 1 ∧ 1 ≤ a 0) : b 1 = 1 ∧ 1 ≤ b 0 := by
-  obtain ⟨hlat, hopen⟩ := hab
-  have h0 : (faceCorner00 0 1) ∉ s(a, b) := by
-    intro hmem; rw [removeSite_apply_of_mem hmem] at hopen; exact absurd hopen (by decide)
-  rw [removeSite_apply_of_notMem h0] at hopen
-  obtain ⟨_, _, hab1⟩ := bc60_open_edge_heights hopen
-  refine ⟨by rw [← hab1]; exact ha.1, ?_⟩
-  rw [hypercubicLattice_adj, Fin.sum_univ_two] at hlat
-  have hheight : a 1 = b 1 := hab1
-  have hcol : (a 0 - b 0).natAbs = 1 := by omega
-  rcases (Int.natAbs_eq_iff).mp hcol with h | h
-  · have hb0 : b 0 = a 0 - 1 := by omega
-    by_contra hbc
-    have hb0z : b 0 = 0 := by omega
-    have hb1z : b 1 = 1 := by rw [← hab1]; exact ha.1
-    have hbeq : b = faceCorner00 0 1 := by
-      funext i; fin_cases i
-      · simpa [faceCorner00] using hb0z
-      · simpa [faceCorner00] using hb1z
-    exact h0 (by rw [hbeq]; exact Sym2.mem_mk_right _ _)
-  · omega
-
-lemma bc88_right_ray_invariant {y : Site 2}
-    (hconn : Connected 2 (removeSite (faceCorner00 0 1) bc60_upperLines) (faceCorner00 1 1) y) :
-    y 1 = 1 ∧ 1 ≤ y 0 := by
-  obtain ⟨walk⟩ := hconn
-  suffices h : ∀ (p q : Site 2)
-      (w : (openSubgraph 2 (removeSite (faceCorner00 0 1) bc60_upperLines)).Walk p q),
-      (p 1 = 1 ∧ 1 ≤ p 0) → (q 1 = 1 ∧ 1 ≤ q 0) by
-    exact h _ _ walk (by simp [faceCorner00])
-  intro p q w
-  induction w with
-  | nil => exact fun hp => hp
-  | @cons a b c hab w' ih =>
-    intro ha
-    exact ih (bc88_right_ray_step hab ha)
-
-lemma bc88_left_right_disconnected :
-    ¬ Connected 2 (removeSite (faceCorner00 0 1) bc60_upperLines) (faceCorner00 (-1) 1)
-      (faceCorner00 1 1) := by
-  intro hconn
-  have := (bc88_left_ray_invariant hconn).2
-  rw [bc57_pt_fst] at this
-  omega
-
-lemma bc88_center_left_disconnected :
-    ¬ Connected 2 (removeSite (faceCorner00 0 1) bc60_upperLines) (faceCorner00 0 1)
-      (faceCorner00 (-1) 1) := by
-  intro hconn
-  have := (bc88_left_ray_invariant hconn.symm).2
-  rw [bc57_pt_fst] at this
-  omega
-
-lemma bc88_center_right_disconnected :
-    ¬ Connected 2 (removeSite (faceCorner00 0 1) bc60_upperLines) (faceCorner00 0 1)
-      (faceCorner00 1 1) := by
-  intro hconn
-  have := (bc88_right_ray_invariant hconn.symm).2
-  rw [bc57_pt_fst] at this
-  omega
-
-lemma bc88_line_pts_infinite (m : ℤ) :
-    (cluster 2 bc60_upperLines (faceCorner00 m 1)).Infinite := by
-  have hconn : Connected 2 bc60_upperLines (faceCorner00 m 1) (faceCorner00 0 1) :=
-    connected_mono (removeSite_le 0 bc60_upperLines) (bc60_line1_connected_zero m)
-  rw [cluster_eq_of_connected hconn]
-  exact bc60_cluster_infinite (le_refl 1)
-
-lemma bc88_upperLines_isTrifurcation :
-    IsTrifurcation 2 bc60_upperLines (faceCorner00 0 1) := by
-  refine ⟨faceCorner00 0 1, faceCorner00 (-1) 1, faceCorner00 1 1, ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩,
-    ⟨?_, ?_, ?_⟩, ?_, ?_, ?_⟩
-  · intro h; have := congrArg (fun f => f 0) h; simp only [bc57_pt_fst] at this; omega
-  · intro h; have := congrArg (fun f => f 0) h; simp only [bc57_pt_fst] at this; omega
-  · intro h; have := congrArg (fun f => f 0) h; simp only [bc57_pt_fst] at this; omega
-  · exact connected_refl _ _
-  · exact connected_mono (removeSite_le 0 bc60_upperLines) (bc60_line1_all_connected 0 (-1))
-  · exact connected_mono (removeSite_le 0 bc60_upperLines) (bc60_line1_all_connected 0 1)
-  · exact bc88_line_pts_infinite 0
-  · exact bc88_line_pts_infinite (-1)
-  · exact bc88_line_pts_infinite 1
-  · exact bc88_center_left_disconnected
-  · exact bc88_center_right_disconnected
-  · exact bc88_left_right_disconnected
-
 lemma bc88_left_ray_step_gen {c : ℤ} {a b : Site 2}
     (hab : (openSubgraph 2 (removeSite (faceCorner00 c 1) bc60_upperLines)).Adj a b)
     (ha : a 1 = 1 ∧ a 0 ≤ c - 1) : b 1 = 1 ∧ b 0 ≤ c - 1 := by
@@ -276,6 +150,61 @@ lemma bc88_right_ray_invariant_gen {c : ℤ} {y : Site 2}
   | nil => exact fun hp => hp
   | @cons a b c' hab w' ih => intro ha; exact ih (bc88_right_ray_step_gen hab ha)
 
+lemma bc88_left_ray_step {a b : Site 2}
+    (hab : (openSubgraph 2 (removeSite (faceCorner00 0 1) bc60_upperLines)).Adj a b)
+    (ha : a 1 = 1 ∧ a 0 ≤ -1) : b 1 = 1 ∧ b 0 ≤ -1 := by
+  simpa only [zero_sub] using
+    bc88_left_ray_step_gen (c := 0) hab (by simpa only [zero_sub] using ha)
+
+lemma bc88_left_ray_invariant {y : Site 2}
+    (hconn : Connected 2 (removeSite (faceCorner00 0 1) bc60_upperLines) (faceCorner00 (-1) 1) y) :
+    y 1 = 1 ∧ y 0 ≤ -1 := by
+  simpa only [zero_sub] using
+    bc88_left_ray_invariant_gen (c := 0) (by simpa only [zero_sub] using hconn)
+
+lemma bc88_right_ray_step {a b : Site 2}
+    (hab : (openSubgraph 2 (removeSite (faceCorner00 0 1) bc60_upperLines)).Adj a b)
+    (ha : a 1 = 1 ∧ 1 ≤ a 0) : b 1 = 1 ∧ 1 ≤ b 0 := by
+  simpa only [zero_add] using
+    bc88_right_ray_step_gen (c := 0) hab (by simpa only [zero_add] using ha)
+
+lemma bc88_right_ray_invariant {y : Site 2}
+    (hconn : Connected 2 (removeSite (faceCorner00 0 1) bc60_upperLines) (faceCorner00 1 1) y) :
+    y 1 = 1 ∧ 1 ≤ y 0 := by
+  simpa only [zero_add] using
+    bc88_right_ray_invariant_gen (c := 0) (by simpa only [zero_add] using hconn)
+
+lemma bc88_left_right_disconnected :
+    ¬ Connected 2 (removeSite (faceCorner00 0 1) bc60_upperLines) (faceCorner00 (-1) 1)
+      (faceCorner00 1 1) := by
+  intro hconn
+  have := (bc88_left_ray_invariant hconn).2
+  rw [bc57_pt_fst] at this
+  omega
+
+lemma bc88_center_left_disconnected :
+    ¬ Connected 2 (removeSite (faceCorner00 0 1) bc60_upperLines) (faceCorner00 0 1)
+      (faceCorner00 (-1) 1) := by
+  intro hconn
+  have := (bc88_left_ray_invariant hconn.symm).2
+  rw [bc57_pt_fst] at this
+  omega
+
+lemma bc88_center_right_disconnected :
+    ¬ Connected 2 (removeSite (faceCorner00 0 1) bc60_upperLines) (faceCorner00 0 1)
+      (faceCorner00 1 1) := by
+  intro hconn
+  have := (bc88_right_ray_invariant hconn.symm).2
+  rw [bc57_pt_fst] at this
+  omega
+
+lemma bc88_line_pts_infinite (m : ℤ) :
+    (cluster 2 bc60_upperLines (faceCorner00 m 1)).Infinite := by
+  have hconn : Connected 2 bc60_upperLines (faceCorner00 m 1) (faceCorner00 0 1) :=
+    connected_mono (removeSite_le 0 bc60_upperLines) (bc60_line1_connected_zero m)
+  rw [cluster_eq_of_connected hconn]
+  exact bc60_cluster_infinite (le_refl 1)
+
 lemma bc88_upperLines_isTrifurcation_general (k : ℤ) :
     IsTrifurcation 2 bc60_upperLines (faceCorner00 k 1) := by
   refine ⟨faceCorner00 k 1, faceCorner00 (k - 1) 1, faceCorner00 (k + 1) 1, ⟨?_, ?_, ?_⟩,
@@ -298,6 +227,10 @@ lemma bc88_upperLines_isTrifurcation_general (k : ℤ) :
   · intro hconn
     have := (bc88_left_ray_invariant_gen hconn).2
     rw [bc57_pt_fst] at this; omega
+
+lemma bc88_upperLines_isTrifurcation :
+    IsTrifurcation 2 bc60_upperLines (faceCorner00 0 1) :=
+  bc88_upperLines_isTrifurcation_general 0
 
 lemma bc88_open_nbr_of_center {v : Site 2}
     (hadj : (openSubgraph 2 bc60_upperLines).Adj (faceCorner00 0 1) v) :

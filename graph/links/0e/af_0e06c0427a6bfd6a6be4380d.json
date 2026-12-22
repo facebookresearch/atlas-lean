@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/membership-and-equation-problems/image-kstar-eq-closure.md"}], "id": "af_0e06c0427a6bfd6a6be4380d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.RationalSubsetMembership.image_kstar_eq_closure"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/goldwasser-micali-encryption/quadratic-residuosity-and-modulus-generation/generate.md"}], "id": "af_dc27593366e5b6738c557d39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RandomPrimeGeneration.generate"}}]}

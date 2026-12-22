@@ -30,8 +30,8 @@ The Fibonacci polynomials `f_n(x)` (`f_0 = 0`, `f_1 = 1`) and Lucas polynomials 
 `generalizedFibonacciPolynomial` sequences over `ℤ[X]`, evaluated at a real `x` with
 `Polynomial.aeval`; `Δ = √(x² + 4)` and `α = (x + Δ)/2`. The paper takes `x` an arbitrary
 integer; the statement needs `x > 0`: at `x = 0` the Lucas polynomials of odd index vanish, and
-for `x < 0` the ratio `l_{m+r}/l_m` tends to `((x - Δ)/2)^r`, not `α^r`. It is stated for real
-`x > 0`, which contains the positive integers.
+for `x < 0` and `r > 0` the ratio `l_{m+r}/l_m` tends to `((x - Δ)/2)^r`, not `α^r`. It is stated
+for real `x > 0`, which contains the positive integers.
 
 The generalized Catalan identity `l_{m+i} l_{m+j} - l_m l_{m+i+j} = (-1)^m (-Δ²) f_i f_j` turns
 the `n`-th term, counted from `n = 0`, into `l_{e+r} / l_e - l_{e'+r} / l_{e'}` with
@@ -110,8 +110,8 @@ end hasSum_lucasPoly_sq_family
 /-- **Series over a family of Lucas polynomial squares.** Let $x > 0$ be real, let
 $\Delta = \sqrt{x^2 + 4}$ and $\alpha = (x + \Delta)/2$, and let $f_n$ and $l_n$ be the
 Fibonacci and Lucas polynomials evaluated at $x$, given by $f_0 = 0$, $f_1 = 1$, $l_0 = 2$,
-$l_1 = x$ and the recurrence $z_{n+2} = x z_{n+1} + z_n$ for both. Let $k$, $r$, $t$ be positive
-integers and $p$ a natural number with $t \le 2p$. Then the series
+$l_1 = x$ and the recurrence $z_{n+2} = x z_{n+1} + z_n$ for both. Let $k$, $t$ be positive
+integers and $p$, $r$ natural numbers with $t \le 2p$. Then the series
 $$\sum_{n=1}^{\infty} \frac{-(-1)^{tk} \Delta^2 f_r f_{2pk}}
 {l_{(2pn+t-p)k}^2 + (-1)^{tk} \Delta^2 f_{pk}^2}$$
 converges unconditionally, and its sum is $l_{tk+r} / l_{tk} - \alpha^r$.
@@ -123,7 +123,7 @@ Source: Thomas Koshy, *Sums Involving a Family of Gibonacci Polynomial Squares:
 Generalizations*, The Fibonacci Quarterly 62 (2024), Article koshy11112023, Theorem 3.1
 (`fq-2024-koshy11112023-thm-3.1`). -/
 public theorem hasSum_lucasPoly_sq_family {x : ℝ} (hx : 0 < x) {k p r t : ℕ}
-    (hk : 0 < k) (hr : 0 < r) (ht : 0 < t) (htp : t ≤ 2 * p) :
+    (hk : 0 < k) (ht : 0 < t) (htp : t ≤ 2 * p) :
     HasSum (fun n : ℕ =>
         (-1) ^ (t * k) * (-(x ^ 2 + 4)) * aeval x (generalizedFibonacciPolynomial 0 1 X 1 r) *
             aeval x (generalizedFibonacciPolynomial 0 1 X 1 (2 * p * k)) /
@@ -144,7 +144,8 @@ public theorem hasSum_lucasPoly_sq_family {x : ℝ} (hx : 0 < x) {k p r t : ℕ}
   have hpos := pos_of_gibonacci_recurrence hx
     (fun n => aeval x (generalizedFibonacciPolynomial 2 X X 1 n)) hl
     (by norm_num [map_ofNat]) (by simpa using hx)
-  have h := hasSum_gibonacciPoly_pow_ratio_telescoping _ (Or.inr rfl) hx hk hr ht Nat.one_pos htp
+  have h := hasSum_gibonacciPoly_pow_ratio_telescoping _ (Or.inr rfl) hx (r := r) (m := 1)
+    hk ht htp
   simp only [pow_one, one_mul] at h
   refine h.congr_fun fun n => ?_
   exact hasSum_lucasPoly_sq_family.summand_eq

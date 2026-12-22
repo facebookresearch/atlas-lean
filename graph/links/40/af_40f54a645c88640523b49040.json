@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/entropy-eq-mul-shannon-entropy.md"}], "id": "af_40f54a645c88640523b49040", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.FiniteEnsembles.entropy_eq_mul_shannonEntropy"}}]}

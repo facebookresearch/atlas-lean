@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/black-scholes-formula/integral-id-risk-neutral-law.md"}], "id": "af_c9dec2743c7d5d12f07ae235", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.BlackScholes.integral_id_riskNeutralLaw"}}]}

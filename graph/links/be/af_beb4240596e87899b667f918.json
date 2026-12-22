@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-sigma-protocols/sigma-protocols-and-fiat-shamir/sigma-protocol-theory/sigma-guessing-attack.md"}], "id": "af_beb4240596e87899b667f918", "object": [{"location": {"declaration": "Cslib.Crypto.Identification.SigmaProtocol.guessing_impersonator_succeeds"}}]}

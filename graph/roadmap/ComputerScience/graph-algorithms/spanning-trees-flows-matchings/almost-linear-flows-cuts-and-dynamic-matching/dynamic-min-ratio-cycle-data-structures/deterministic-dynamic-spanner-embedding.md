@@ -21,7 +21,7 @@ The static core is a deterministic sparsifier: decompose the graph into $\phi$-e
 
 ## Proof depends on
 
-- [C-expander](../../../../../GraphTheory/graph-families-and-operations/expander-graphs/is-cexpander.md)
+- [C-expander](../../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/is-cexpander.md)
 
 ## Sources
 

@@ -48,8 +48,8 @@ machine of its set) with `m = 3` machines and the makespan criterion. Choosing `
 `μⱼ = {Mⱼ}` gives the three-machine flow shop `F3||C_max`: its instances `(3, jobs, D)` of
 FLOW-SHOP SCHEDULING (`CSLibExt.Complexity.NPComplete.FlowShopScheduling`) map to
 `((3, jobs, D), [[0], [1], [2]])`, so NP-hardness follows from Garey, Johnson and Sethi (1976),
-who prove `F3||C_max` NP-complete in the strong sense. Membership in NP holds because machine
-assignments and start times below `K` are a certificate of polynomial size.
+who prove `F3||C_max` NP-complete in the strong sense. For membership in NP, machine indices
+are below `3`, and start and finish times are at most `K`.
 
 The FLOW-SHOP SCHEDULING instance `(r, jobs, K)` (one list of `r` processing times per job),
 its operation lengths `FlowShopScheduling.len` and its well-formedness (`0 < r`, every job has
@@ -61,15 +61,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.MPMFlowShopThreeMachinesMemNP`. This module states the remaining
+polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **MULTI-PURPOSE MACHINE FLOW SHOP WITH THREE MACHINES (`FMPM3||C_max`) belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted mpmFlowShopThreeMachines_mem_NP :
-    mpmFlowShopThreeMachinesDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to MULTI-PURPOSE MACHINE FLOW SHOP WITH THREE MACHINES (`FMPM3||C_max`).** The
 reduction is polynomial-time and preserves the decision on every bit string.

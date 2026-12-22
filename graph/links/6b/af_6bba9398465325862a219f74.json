@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equations-with-length/satisfiable-regular.md"}], "id": "af_6bba9398465325862a219f74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.WordEquationsWithLength.satisfiable_regular"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/modigliani-miller-theorems/wacc-eq-asset-return.md"}], "id": "af_26ec9b4498390e9f01234a89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.LeverageReturn.wacc_eq_assetReturn"}}]}

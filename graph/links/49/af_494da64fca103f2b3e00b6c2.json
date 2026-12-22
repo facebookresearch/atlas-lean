@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/transfinite-completion/shape.md"}], "id": "af_494da64fca103f2b3e00b6c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.TransfiniteCompositionOfShape.GenericCompletion.shape"}}]}

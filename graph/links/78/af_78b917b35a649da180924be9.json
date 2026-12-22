@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cooper-s-reduction-sat-to-positive-probability-i/sat-dec-eq-bn-pos-dec-reduce-bn.md"}], "id": "af_78b917b35a649da180924be9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Cooper.satDec_eq_bnPosDec_reduceBN"}}]}

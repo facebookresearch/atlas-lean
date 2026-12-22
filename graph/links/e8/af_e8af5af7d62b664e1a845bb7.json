@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/exists-alg-hom-residue-eq.md"}], "id": "af_e8af5af7d62b664e1a845bb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDiscreteValuationRing.exists_algHom_residue_eq"}}]}

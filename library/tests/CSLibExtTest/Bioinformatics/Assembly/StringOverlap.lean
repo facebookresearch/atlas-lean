@@ -96,7 +96,7 @@ theorem test_mergeAll_contains_third :
 
 /-- Prefix property at concrete values. -/
 theorem test_prefix_instance : [1, 2] <+: merge [1, 2] [2, 3] :=
-  isPrefix_merge_self [1, 2] [2, 3]
+  List.prefix_append [1, 2] ([2, 3].drop (overlap [1, 2] [2, 3]))
 
 /-- Suffix property at concrete values. -/
 theorem test_suffix_instance : [2, 3] <:+ merge [1, 2] [2, 3] :=
@@ -193,7 +193,6 @@ theorem test_merge_not_associative :
 #print axioms test_substring_free
 #print axioms overlap_spec
 #print axioms length_merge
-#print axioms isPrefix_merge_self
 #print axioms isSuffix_merge
 #print axioms mem_mergeAll_contains
 #print axioms overlap_eq_right_length_iff_suffix

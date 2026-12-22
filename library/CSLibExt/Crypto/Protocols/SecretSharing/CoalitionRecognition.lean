@@ -38,23 +38,27 @@ open scoped ENNReal
 
 open scoped Classical in
 /-- **Recognizing authorized coalitions with a secret-sharing scheme.** Let `scheme` have a
-monotone authorization predicate on finitely many parties, correctness for every secret and
-randomness seed on authorized coalitions, and identical view laws for all secrets on unauthorized
-coalitions. The test samples a secret uniformly from the finite nonempty type `Secret`, samples
-its restricted shares using the scheme's fixed randomness law, and accepts exactly when the
-supplied deterministic guess on that view equals the sampled secret. For any coalition `s`,
-including the empty one:
+monotone authorization predicate on finite coalitions of an arbitrary party type `Party`,
+correctness for every secret and randomness seed on authorized coalitions, and identical view laws
+for all secrets on unauthorized coalitions. Given a deterministic guess function from a coalition's
+view to `Secret`, the test samples a secret uniformly from the finite nonempty type `Secret`,
+samples its restricted shares using the scheme's fixed randomness law, and accepts exactly when
+the guess equals the sampled secret. For any finite coalition `s`, including the empty one:
 
-* If `s` is authorized, the scheme's reconstruction passes with probability `1`.
-* If `s` is unauthorized, any deterministic guess (in particular the scheme's reconstruction)
-  passes with probability exactly `1 / |Secret|`.
-* If `|Secret| ≥ 2`, the scheme's reconstruction passes with probability `1` if and only if `s`
-  is authorized. A singleton secret space is allowed in the first two clauses.
+* If `s` is authorized, running the test with the scheme's reconstruction `scheme.reconstruct s`
+  accepts with probability `1`.
+* If `s` is unauthorized, running the test with any deterministic guess `guess` accepts with
+  probability exactly `1 / |Secret|`.
+* If `|Secret| ≥ 2`, running the test with `scheme.reconstruct s` accepts with probability `1` if
+  and only if `s` is authorized. A singleton secret space is allowed in the first two clauses.
 
 Source: Dan Boneh and Victor Shoup, *A Graduate Course in Applied Cryptography*, Version 0.6,
-§22.5, recognition argument immediately after Definition 22.20 (p. 976). -/
+§22.5, recognition argument immediately after Definition 22.20 (p. 976).
+The source defines the ambient party set as finite (Definition 22.18) and tests the scheme's
+combiner; the extension to finite coalitions of an arbitrary party type and the exact `1/|Secret|`
+equality for every deterministic unauthorized-view guess are derived here. -/
 theorem coalition_recognition {Secret Randomness Party Share : Type*}
-    [Finite Party] [Fintype Secret] [Nonempty Secret]
+    [Fintype Secret] [Nonempty Secret]
     (scheme : Scheme Secret Randomness Party Share) (s : Finset Party) :
     let test (guess : (s → Share) → Secret) :=
       (uniformOfFintype Secret).bind fun z =>

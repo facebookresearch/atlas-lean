@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/invariant-laws-and-extensions/nonempty-omega-limit-of-forall-eventuall.md"}], "id": "af_1c136b3e7513b753c09ae0b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.nonempty_omegaLimit_of_forall_eventually_mem"}}]}

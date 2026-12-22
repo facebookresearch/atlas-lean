@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-fourier-transform/qft-matrix-transpose.md"}], "id": "af_5fdf9609d2cac112e0ecc7b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.Finite.QuantumFourierTransform.qftMatrix_transpose"}}]}

@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import MathlibExt.Combinatorics.AccessibleSets
 public import MathlibExt.Combinatorics.AccessibleSetsGrowth
+public import MathlibExt.Combinatorics.AccessibleSetsLacunary
 public import MathlibExt.Combinatorics.AccessibleSetsQuotients
 public import MathlibExt.Combinatorics.AccessibleSetsRecurrence
 public import MathlibExt.Combinatorics.EvenFibonacciAccessibility
@@ -40,7 +41,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
 /-- **2-large sets contain multiples of every positive integer.** Every $2$-large set $D$ of
 positive integers contains a multiple of each positive integer $m$.
 
@@ -62,7 +62,6 @@ public theorem_wanted rLarge_sdiff_finite (r : ℕ) (D F : Set ℕ) (hr : 2 ≤ 
     (hD : IsRLarge r D) (hF : F.Finite) :
     IsRLarge r (D \ F)
 
-
 /-- **Dilates of a finite union of lacunary sets stay away from the integers.** Let $\ell \ge 1$
 and let $S_0, \dots, S_{\ell-1} \subseteq \mathbb{N}$ be lacunary sets with union
 $S = \bigcup_i S_i$. Then there are real numbers $\alpha$ and $\varepsilon > 0$ such that the
@@ -75,25 +74,6 @@ public theorem_wanted lacunary_union_avoids_integers (ℓ : ℕ) (hℓ : 0 < ℓ
     (S : Fin ℓ → Set ℕ) (hS : ∀ i, IsLacunarySet (S i)) :
     ∃ α ε : ℝ, 0 < ε ∧
       sInf ((fun s : ℕ => |α * (s : ℝ) - round (α * (s : ℝ))|) '' (⋃ i, S i)) = ε
-
-/-- **Finite unions of lacunary sets are not 2-large.** For every $n \ge 1$ and all lacunary sets
-$D_1, \dots, D_n$, the union $D_1 \cup \dots \cup D_n$ is not 2-large.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Theorem 8. -/
-public theorem_wanted finite_union_lacunary_not_two_large (n : ℕ) (hn : 0 < n)
-    (D : Fin n → Set ℕ) (hD : ∀ i, IsLacunarySet (D i)) :
-    ¬ IsRLarge 2 (⋃ i, D i)
-
-/-- **Positive values of a polynomial vanishing at zero form a large set.** Let $p$ be a
-polynomial with integer coefficients, positive leading coefficient and $p(0) = 0$. Then the set
-of positive integers $d$ such that $p(n) = d$ for some positive integer $n$ is large.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Theorem 9. -/
-public theorem_wanted polynomial_range_large (p : Polynomial ℤ)
-    (hlead : 0 < p.leadingCoeff) (hzero : p.eval 0 = 0) :
-    IsLarge {d : ℕ | 0 < d ∧ ∃ n : ℕ+, p.eval (n : ℤ) = (d : ℤ)}
 
 end
 
