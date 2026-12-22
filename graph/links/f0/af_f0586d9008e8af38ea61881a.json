@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/hausdorff-moment-problem/cube-eq-preimage-icc.md"}], "id": "af_f0586d9008e8af38ea61881a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HausdorffMomentsWanted.Analysis.cube_eq_preimage_Icc"}}]}

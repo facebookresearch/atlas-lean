@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/douglas-factorization-lemma/range-le-iff-exists-factorization.md"}], "id": "af_d7db4da1333a90bff3656a9d", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.DouglasLemma.range_le_iff_exists_factorization"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-dynamical-systems/pointwise-operator/pointwise-compact-support-l2-bound.md"}], "id": "af_30aadc3cfb818718e7aa2035", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.HaarL2.pointwiseCompactSupport_l2Bound"}}]}

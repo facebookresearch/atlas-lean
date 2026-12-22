@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/intervals-and-graded-orders/successors-covers-and-graded-orders/maximal-chains-and-hasse-paths/exists-mem-hasse-paths.md"}], "id": "af_9cbfd52693cc74ddd38f235e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Flag.exists_mem_hassePaths"}}]}

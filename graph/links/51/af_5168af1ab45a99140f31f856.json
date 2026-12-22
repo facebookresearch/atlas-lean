@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-exponential-growth/ae-t-pos.md"}], "id": "af_5168af1ab45a99140f31f856", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.SFSGrowth.ae_T_pos"}}]}

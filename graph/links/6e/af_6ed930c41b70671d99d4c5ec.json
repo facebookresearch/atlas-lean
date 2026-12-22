@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/measurable-spaces/monotone-class-theorem/generate-monotone-class-eq.md"}], "id": "af_6ed930c41b70671d99d4c5ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.IsSetAlgebra.generateMonotoneClass_eq"}}]}

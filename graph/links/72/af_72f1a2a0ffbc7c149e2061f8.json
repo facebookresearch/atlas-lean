@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/calibration-fairness-and-language-generation/calibrated-hallucination/is-regular.md"}], "id": "af_72f1a2a0ffbc7c149e2061f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.CalibratedHallucination.IsRegular"}}]}

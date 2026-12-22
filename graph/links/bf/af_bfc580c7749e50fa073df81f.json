@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/abelian-schemes/padic-neron-models/reduce-point.md"}], "id": "af_bfc580c7749e50fa073df81f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PadicNeronModels.reducePoint"}}]}

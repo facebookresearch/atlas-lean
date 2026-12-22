@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/optimality-of-stationary-policies/dist-n-stage-value-le.md"}], "id": "af_8a18afa5ecaae48394a74dca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.dist_nStageValue_le"}}]}

@@ -29,3 +29,8 @@ Groups of matrices over fields and rings: SL2, PGL2 and SU(2) and their conjugac
 - [Unipotent groups in characteristic zero: central series, exponential map and sections](unipotent-groups-in-characteristic-zero.md)
 - [Decision problems for matrix groups](decision-problems-for-matrix-groups/README.md)
 - [Discrete projective actions](discrete-projective-actions/README.md)
+- [Kourovka 19.48: closed elementary nets](kourovka19-problem48/README.md)
+- [Bounded Word Length](exists-forall-word-length-le-of-not-fini.md)
+- [Parabolic subgroups over a field](parabolic-k-subgroup.md)
+- [Levi decompositions of parabolic subgroups](parabolic-levi-decomposition.md)
+- [Standard parabolic subgroups](standard-parabolic-k-subgroup.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/regular-expressions-and-their-languages/matches-star-add.md"}], "id": "af_80ae92702c4c8325d2ab00b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RegularExpression.matches'_star_add"}}]}

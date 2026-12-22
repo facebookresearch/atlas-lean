@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/point-location/expected-number-of-crossings-among-the-first-r-segments.md"}], "id": "af_a287313b4b5b6f9e9975a8c0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.expected_prefix_crossing_count"}}]}

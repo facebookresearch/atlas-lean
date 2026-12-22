@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/odds-ratio/mul-le-mul-of-add-le-add-of-sub-mul-sub.md"}], "id": "af_98a3903a69665486a0006454", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.mul_le_mul_of_add_le_add_of_sub_mul_sub_nonneg"}}]}
