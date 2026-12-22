@@ -8,6 +8,15 @@ Let $P_1, \dots, P_K$ be p-values and $E_1, \dots, E_K$ e-values for hypotheses 
 
 - [Benjamini–Hochberg rejection set](../../../../Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/bh-rejections.md)
 - [Quotient combiner of an independent p-value and e-value](quotient-combiner-of-independent-p-and-e-values.md)
+- [Benjamini–Hochberg rejections with e-value weights](ep-bhrejections.md)
+- [Positive regression dependence given p-value thresholds](is-threshold-prdson.md)
+- [Valid p-value](../../../../Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
+- [False discovery proportion](../../../../Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/false-discovery-proportion.md)
+
+## Proof depends on
+
+- [False discovery rate of Benjamini–Hochberg with fixed unnormalised weights](integral-fdp-ep-bh-le-of-fixed-weights.md)
+- [Averaging the false discovery rate over independent weights](integral-fdp-ep-bh-eq-average.md)
 
 ## Expansion
 
