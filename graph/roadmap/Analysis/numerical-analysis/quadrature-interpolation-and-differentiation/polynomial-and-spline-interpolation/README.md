@@ -20,6 +20,7 @@ Error analysis of interpolation: divided differences and Newton's form of the in
 - [Derivative of a Lagrange basis polynomial](eval-basis-deriv.md)
 - [Hermite interpolant in Lagrange form](eval-hermite-interpolant.md)
 - [Error of Hermite interpolation](hermite-interpolation-error.md)
+- [Second-order knot allocation for weighted spline integration](second-order-node-allocation-for-weighted-spline-integration.md)
 
 ## Barycentric interpolation
 
