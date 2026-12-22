@@ -53,6 +53,8 @@ the public coin of a communication protocol (see [the model](streaming-algorithm
 - [Linear space for approximating the largest multiplicity](space-lower-bound-max-freq.md)
 - [Size under bag semantics](total-multiplicity.md)
 - [Bag key counts](key-counts.md)
+- [Size of a one-key bag join](total-multiplicity-join-eq-sum-key-count.md)
+- [Size of a bag self-join](total-multiplicity-self-join-eq-sum-key.md)
 - [Signed sketch of a bag's key histogram](ams-sketch.md)
 - [Polynomial space for approximating $F_k$, $k \ge 6$](space-lower-bound-freq-moment.md)
 - [Join-size estimation from shared-sign AMS sketches](join-size-estimation-from-shared-sign-ams-sketches.md)

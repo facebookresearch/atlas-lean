@@ -109,9 +109,9 @@ end
 
 @[expose] public section
 
-set_option linter.unusedVariables false in
 /-- **When $\sum_{n=1}^k h(n) X^n$ induces the identity on $\mathbb{F}_q$.** Let $p$ be a
-prime, $\ell \ge 1$ and $q = p^\ell > 2$, and let $K$ be a finite field of characteristic
+prime, $\ell \in \mathbb{N}$ with $q = p^\ell > 2$ (which forces $\ell \ge 1$), and let $K$ be a
+finite field of characteristic
 $p$ with $q$ elements. Let $k$ be a positive integer with $k \equiv 1 \pmod{p(q-1)}$ and
 let $h \in K[X]$, with degree $d$ (taken to be $0$ when $h = 0$) and coefficient $h_i$ of
 $X^i$. Then $\sum_{n=1}^{k} h(n)\,c^n = c$ for every $c \in K$ if and only if $h(1) = 1$
@@ -121,7 +121,7 @@ Source: Zhiguo Ding and Michael E. Zieve, "Permutation
 Polynomials of the Form `∑_{n=1}^k h(n) X^n`", Theorem 2. -/
 theorem finiteField_sum_eval_mul_pow_eq_id_iff
     (K : Type*) [Field K] [Fintype K] (p ℓ : ℕ) [CharP K p]
-    (hp : p.Prime) (hℓ : 0 < ℓ)
+    (hp : p.Prime)
     (hcard : Fintype.card K = p ^ ℓ) (hq : 2 < p ^ ℓ)
     (k : ℕ) (hk : 0 < k)
     (hkcong : k % (p * (p ^ ℓ - 1)) = 1)

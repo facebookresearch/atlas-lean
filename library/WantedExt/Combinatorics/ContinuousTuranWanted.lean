@@ -45,17 +45,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Adding a point to the right of a pattern.** Let $P \subseteq \mathbb{R}^2$ and let
-$(x_0, y_0) \in P$ be such that every point of $P$ has $x$-coordinate at most $x_0$. Then
-$\operatorname{opx}(n, P \cup \{(x_0 + c, y_0)\}) \le \operatorname{opx}(n, P) + cn$ for all real
-numbers $c > 0$ and $n > 0$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 2.10
-(`integers-2024-A1-cor-2-10`). -/
-public theorem_wanted opx_insert_point_le {P : Set (ℝ × ℝ)} {x₀ y₀ c n : ℝ} (hmem : (x₀, y₀) ∈ P)
-    (hright : ∀ p ∈ P, p.1 ≤ x₀) (hc : 0 < c) (hn : 0 < n) :
-    opx n (insert (x₀ + c, y₀) P) ≤ opx n P + c * n
-
 /-- **Open patterns have quadratic continuous Turán number.** For every nonempty open set
 $P \subseteq \mathbb{R}^2$, $\operatorname{opx}(n, P) = \Theta(n^2)$ as the real number $n$ tends
 to infinity.
@@ -174,24 +163,6 @@ public theorem_wanted exists_opx_isBigO_inverseAckermann {P : Set (ℝ × ℝ)} 
     ∃ t : ℕ, (fun n : ℕ => opx n P) =O[Filter.atTop]
       (fun n : ℕ => (n : ℝ) * 2 ^ (inverseAckermann n ^ t))
 
-/-- **Two-row patterns of growing width.** For each real $n$ let $Q_n \subseteq \mathbb{R}^2$
-be a set all of whose points have $y$-coordinate $0$ or $1$, whose least $x$-coordinate is $0$
-and whose greatest $x$-coordinate is $s(n)$. Then the following are equivalent: for every
-$\varepsilon > 0$, $\operatorname{opx}(n, Q_n) \ge n^{2 - \varepsilon}$ for all sufficiently large
-real $n$; and for every $\varepsilon > 0$, $s(n) \ge n^{1 - \varepsilon}$ for all sufficiently
-large real $n$.
-
-In asymptotic notation: $\operatorname{opx}(n, Q_n) = \Omega(n^{2 - o(1)})$ if and only if
-$s(n) = \Omega(n^{1 - o(1)})$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1,
-Proposition 6.4 (`integers-2024-A1-prop-6-4`). -/
-public theorem_wanted opx_two_row_growing_iff (s : ℝ → ℝ) (Q : ℝ → Set (ℝ × ℝ))
-    (hmin : ∀ n, IsLeast (Prod.fst '' Q n) 0) (hmax : ∀ n, IsGreatest (Prod.fst '' Q n) (s n))
-    (hy : ∀ n, ∀ p ∈ Q n, p.2 = 0 ∨ p.2 = 1) :
-    (∀ ε : ℝ, 0 < ε → ∀ᶠ n in Filter.atTop, n ^ (2 - ε) ≤ opx n (Q n)) ↔
-      ∀ ε : ℝ, 0 < ε → ∀ᶠ n in Filter.atTop, n ^ (1 - ε) ≤ s n
-
 /-- **Containment of a point pattern in d-dimensional grid cells.** Let $d$ be a natural number,
 let $A \subseteq \mathbb{N}^d$ be a set of cells and let $P \subseteq \mathbb{R}^d$. Then $A$
 contains $P$ when there are maps $f_1, \dots, f_d : \mathbb{R} \to \mathbb{N}$ such that each $f_i$
@@ -290,20 +261,6 @@ public theorem_wanted opxD_permutation_pattern_le (d : ℕ) :
         q i - p i ≤ c) →
       ∀ n : ℕ, opxD d n P ≤ K * (2 : ℝ) ^ (C * P.card) * (n : ℝ) ^ (d - 1)
 
-/-- **Upper bound for higher-dimensional grid patterns.** Let $X_1, \dots, X_d$ be finite sets of
-real numbers, $k_i = |X_i|$, and $P = X_1 \times \dots \times X_d \subseteq \mathbb{R}^d$. Put
-$\alpha = \max_i k_i / \prod_i k_i$ if $d \ge 1$ and every $k_i$ is positive, and $\alpha = 0$
-otherwise. Then $\mathrm{opx}(n, P, d) = O(n^{d - \alpha})$ as the natural number $n \to \infty$.
-
-When some $k_i = 0$ the grid $P$ is empty and the bound reads $O(n^d)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 5.13
-(`integers-2024-A1-cor-5-13`). -/
-public theorem_wanted opxD_grid_isBigO {d : ℕ} (X : Fin d → Finset ℝ) :
-    (fun n : ℕ => opxD d n (Set.univ.pi fun i => (X i : Set ℝ))) =O[Filter.atTop]
-      (fun n : ℕ => (n : ℝ) ^ ((d : ℝ) -
-        ((Finset.univ.sup fun i => (X i).card : ℕ) : ℝ) / ((∏ i, (X i).card : ℕ) : ℝ)))
-
 /-- **Power saving for continuous Turán numbers of finite patterns in $\mathbb{R}^d$.** Let $d$
 be a natural number and let $P \subseteq \mathbb{R}^d$ be finite. Then there is a real number
 $\varepsilon > 0$ such that the $d$-dimensional continuous Turán number satisfies
@@ -362,20 +319,6 @@ public theorem_wanted opxD_stack_two_isTheta {P : Set (ℝ × ℝ)} (hP : P.Nont
     (hlin : (fun n : ℝ => opx n P) =O[Filter.atTop] (fun n : ℝ => n)) {c : ℝ} (hc : 0 < c) :
     (fun n : ℝ => opxD 3 n {v | (v 0, v 1) ∈ P ∧ ∃ i : ℕ, 1 ≤ i ∧ i ≤ 2 ∧ v 2 = i * c})
       =Θ[Filter.atTop] (fun n : ℝ => n ^ (5 / 2 : ℝ))
-
-/-- **Three-layer stacks of patterns with linear continuous Turán number.** Let
-$P \subseteq \mathbb{R}^2$ contain three points with pairwise distinct $x$-coordinates, and
-suppose that $\mathrm{opx}(n, P) = O(n)$ as the real number $n$ tends to infinity. Let $c > 0$
-and $Q_{P,3,c} = \{(x, y, z) : (x, y) \in P,\ z \in \{c, 2c, 3c\}\} \subseteq \mathbb{R}^3$. Then
-$\mathrm{opx}(n, Q_{P,3,c}, 3) = \Theta(n^{8/3})$ as the real number $n$ tends to infinity.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 5.17
-(`integers-2024-A1-cor-5-17`), second sentence. -/
-public theorem_wanted opxD_stack_three_isTheta {P : Set (ℝ × ℝ)}
-    (hP : ∃ p ∈ P, ∃ q ∈ P, ∃ r ∈ P, p.1 ≠ q.1 ∧ p.1 ≠ r.1 ∧ q.1 ≠ r.1)
-    (hlin : (fun n : ℝ => opx n P) =O[Filter.atTop] (fun n : ℝ => n)) {c : ℝ} (hc : 0 < c) :
-    (fun n : ℝ => opxD 3 n {v | (v 0, v 1) ∈ P ∧ ∃ i : ℕ, 1 ≤ i ∧ i ≤ 3 ∧ v 2 = i * c})
-      =Θ[Filter.atTop] (fun n : ℝ => n ^ (8 / 3 : ℝ))
 
 end
 

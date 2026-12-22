@@ -87,8 +87,7 @@ lemma thermal_wind_zonal {f rho0 g rho_y : ℝ} {ug py : ℝ → ℝ} {t A Dpy :
   rw [hLHSu.unique hRHSu, hhydro_y]
   field_simp
 
-set_option linter.unusedVariables false in
-/-- Thermal wind: for `f ≠ 0` and `rho0 ≠ 0`, differentiating the f-plane geostrophic balances
+/-- Thermal wind: for real `f` and `rho0 ≠ 0`, differentiating the f-plane geostrophic balances
 `f * ug = -py / rho0`, `f * vg = px / rho0` in `z`, and using the
 hydrostatic relations differentiated in the horizontal,
 `d/dz py = -g * rho_y`, `d/dz px = -g * rho_x` (commuting mixed
@@ -97,7 +96,7 @@ derivatives), gives `f * d/dz ug = (g / rho0) * rho_y` and
 of `ug, vg` and `Dpy, Dpx` the `z`-derivatives of `py, px` at `t`. -/
 theorem thermal_wind {f rho0 g rho_y rho_x : ℝ} {ug vg py px : ℝ → ℝ} {t : ℝ}
     {A B Dpy Dpx : ℝ}
-    (hf : f ≠ 0) (hrho : rho0 ≠ 0)
+    (hrho : rho0 ≠ 0)
     (hug : HasDerivAt ug A t) (hvg : HasDerivAt vg B t)
     (hpy : HasDerivAt py Dpy t) (hpx : HasDerivAt px Dpx t)
     (hgeo_u : ∀ z, f * ug z = -py z / rho0)
@@ -129,7 +128,7 @@ theorem thermal_wind_no_gradient {f rho0 g : ℝ} {ug vg py px : ℝ → ℝ} {t
     (hgeo_v : ∀ z, f * vg z = px z / rho0)
     (hhydro_y : Dpy = -g * 0) (hhydro_x : Dpx = -g * 0) :
     A = 0 ∧ B = 0 := by
-  have h := thermal_wind hf hrho hug hvg hpy hpx hgeo_u hgeo_v hhydro_y hhydro_x
+  have h := thermal_wind hrho hug hvg hpy hpx hgeo_u hgeo_v hhydro_y hhydro_x
   simpa [hf] using h
 
 /-- Hemispheric sign: for `f, g, rho0 > 0`, a positive northward density

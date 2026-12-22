@@ -24,9 +24,10 @@ The code is the range of `encode`: at each point the encoder records a block con
 ordinary iterated derivatives of orders `0 ≤ j < s`. Over a prime field with the degree cutoff
 at most the characteristic, when two distinct polynomials agree in a block, their difference has
 root multiplicity at least the block size at that point. Counting roots with multiplicity proves
-injectivity, the rate `R = k / (s * n)`, and the relative block-distance bound `1 - R`; all
-three assume distinct evaluation points, `k ≤ p` and `k ≤ s * n`, and the rate and distance
-statements also assume `0 < s` and `0 < n`.
+injectivity and the rate `R = k / (s * n)` when `k ≤ s * n`, and the relative block-distance bound
+`1 - k / (s * n)` without requiring `k ≤ s * n`; all three assume distinct evaluation points and
+`k ≤ p`, and the rate and distance statements also assume `0 < s` and `0 < n`. In the injective
+regime `k ≤ s * n`, the distance bound reads `1 - R`.
 
 ## References
 
@@ -140,11 +141,11 @@ theorem rate_encode {α : Fin n → ZMod p} (hα : Function.Injective α)
     (degreeLTEquiv (ZMod p) k).finrank_eq, Module.finrank_fin_fun]
 
 /-- **Relative block-distance bound for univariate multiplicity codes.** Over a prime field
-of size $p$, if the $n$ points are distinct, $n,s>0$, $k\le p$ and $k\le sn$, any two distinct
+of size $p$, if the $n$ points are distinct, $n,s>0$, and $k\le p$, any two distinct
 polynomials of degree less than $k$ give codewords whose fraction of differing blocks is at
 least $1-k/(sn)$. A block counts once regardless of how many of its entries differ. -/
 theorem le_relative_hammingDist_encode {α : Fin n → ZMod p} (hα : Function.Injective α)
-    (hkp : k ≤ p) (_hk : k ≤ s * n) (hs : 0 < s) (hn : 0 < n)
+    (hkp : k ≤ p) (hs : 0 < s) (hn : 0 < n)
     {f g : degreeLT (ZMod p) k} (hfg : f ≠ g) :
     1 - (k : ℝ) / ((s : ℝ) * n) ≤
       (hammingDist (encode α k s f) (encode α k s g) : ℝ) / n := by

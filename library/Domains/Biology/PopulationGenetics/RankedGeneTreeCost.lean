@@ -22,7 +22,7 @@ This is an arithmetic-operation model: no assertion about bit lengths, numerical
 accuracy or the bit complexity of evaluating exponential functions is implicit.
 
 Source: T. Stadler and J. H. Degnan, Algorithms for Molecular Biology 7, 7 (2012),
-Corollaries 4–5 and “An algorithm”. <https://doi.org/10.1186/1748-7188-7-7>
+Corollaries 4–5 and “An algorithm” (not read; unverified). <https://doi.org/10.1186/1748-7188-7-7>
 -/
 
 @[expose] public section

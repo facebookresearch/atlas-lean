@@ -46,8 +46,7 @@ theorem rows_eleven :
 example :
     let B := (Finset.Ico 1 11).filter fun b => Nat.Coprime b 11 ∧ orderOf (b : ZMod 11) = 5
     (B.val.map fun b => b ^ (2 + 1) / 11 % b) = B.val.map fun b => b ^ (3 + 1) / 11 % b :=
-  repetend_column_eq_column_of_mul_modEq_one 11 5 2 3 (by decide) (by decide) (by decide)
-    (by decide)
+  repetend_column_eq_column_of_mul_modEq_one 11 5 2 3 (by decide)
 
 -- Column `2` reads `2, 1, 1, 3` down the rows and column `3` reads `1, 3, 1, 2`: the same
 -- multiset in a different order.

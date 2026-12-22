@@ -100,7 +100,7 @@ public theorem modularSchurNumber_one_eq_one_iff (l m : ℕ) (hl : 2 ≤ l) (hm 
     · apply oneClass_iff.mpr
       rw [Nat.cast_one, Set.Icc_self]
       by_contra hn
-      exact hlm ((not_isSumFreeMod_singleton_one_iff m l (by omega)).mp hn)
+      exact hlm ((not_isSumFreeMod_singleton_one_iff m l).mp hn)
     · intro n hn
       by_contra! htwo
       obtain ⟨t, ht, y, hy, hmod⟩ := pair_collision hm h

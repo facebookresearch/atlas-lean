@@ -14,7 +14,7 @@ Asymptotic and variational theory of geometric graph Laplacians on point clouds:
 - [The TL² transport topology on measure–function pairs](tl2-topology-on-point-cloud-functions.md)
 - [Gamma-convergence of random geometric graph Dirichlet energies](graph-dirichlet-energy-gamma-convergence.md)
 - [García Trillos–Slepčev variational spectral convergence of graph Laplacians](garcia-trillos-slepcev-spectral-convergence.md)
-- [Quantitative eigenvalue and eigenvector convergence rates for graph Laplacians](quantitative-spectral-convergence-rates.md)
+- [Spectral rates on sampled manifolds](spectral-rates-on-sampled-manifolds/README.md)
 - [Laplacian-regularized manifold denoising and semi-supervised estimator](laplacian-regularized-manifold-denoising.md)
 - [Continuum limit and label-rate / Sobolev thresholds of Laplacian semi-supervised learning](semi-supervised-laplacian-continuum-limit.md)
 - [Minimax rates for first-order graph-Laplacian smoothing over Sobolev spaces](manifold-denoising-minimax-rates.md)

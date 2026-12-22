@@ -152,20 +152,15 @@ theorem fractionalCopyNumber_eq_add (s : S) (p : P) :
   simp only [fractionalCopyNumber, fractionalCopyNumberA, fractionalCopyNumberB, Nat.cast_add,
     add_mul, Finset.sum_add_distrib]
 
--- Copy numbers and clone proportions are nonnegative, so are the allele-specific fractional copy
--- numbers.
-theorem fractionalCopyNumberA_nonneg (s : S) (p : P) : 0 ≤ X.fractionalCopyNumberA s p :=
-  Finset.sum_nonneg fun _ _ => mul_nonneg (Nat.cast_nonneg _) (StdSimplex.weights_nonneg _)
-
-theorem fractionalCopyNumberB_nonneg (s : S) (p : P) : 0 ≤ X.fractionalCopyNumberB s p :=
-  Finset.sum_nonneg fun _ _ => mul_nonneg (Nat.cast_nonneg _) (StdSimplex.weights_nonneg _)
-
 -- `f^B = β * f`; when `f = 0`, the nonnegative `f^A` and `f^B` are both `0`.
 theorem fractionalCopyNumberB_eq_mul (s : S) (p : P) :
     X.fractionalCopyNumberB s p = X.bAlleleFrequency s p * X.fractionalCopyNumber s p :=
   (div_mul_cancel_of_imp fun _ => by
-    linarith [X.fractionalCopyNumberA_nonneg s p, X.fractionalCopyNumberB_nonneg s p,
-      X.fractionalCopyNumber_eq_add s p]).symm
+    have hA : 0 ≤ X.fractionalCopyNumberA s p :=
+      Finset.sum_nonneg fun _ _ => mul_nonneg (Nat.cast_nonneg _) (StdSimplex.weights_nonneg _)
+    have hB : 0 ≤ X.fractionalCopyNumberB s p :=
+      Finset.sum_nonneg fun _ _ => mul_nonneg (Nat.cast_nonneg _) (StdSimplex.weights_nonneg _)
+    linarith [hA, hB, X.fractionalCopyNumber_eq_add s p]).symm
 
 -- `f^A = (1 - β) * f`.
 theorem fractionalCopyNumberA_eq_mul (s : S) (p : P) :

@@ -30,11 +30,11 @@ private theorem compositionsThree : (Finset.univ : Finset (Composition 3)) =
 -- The smallest admissible total also works when the modulus exceeds it.
 example : positionalColoredCompositionCount 3 2 2 =
     positionalColoredCompositionCount 3 2 1 + positionalColoredCompositionCount 3 1 1 :=
-  positionalColoredCompositionCount_succ 3 1 1 (by decide) (by decide) (by decide)
+  positionalColoredCompositionCount_succ 3 1 1 (by decide) (by decide)
 
 -- At modulus two the two summands differ, and the colored residue wraps to zero.
 example : positionalColoredCompositionCount 2 2 3 = 5 := by
-  rw [positionalColoredCompositionCount_succ 2 1 2 (by decide) (by decide) (by decide)]
+  rw [positionalColoredCompositionCount_succ 2 1 2 (by decide) (by decide)]
   simp only [positionalColoredCompositionCount, compositionsTwo]
   decide
 

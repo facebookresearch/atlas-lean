@@ -45,18 +45,20 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- **Sums of independent multivariate Gaussian vectors.** Write $\mathcal N(m, S)$ for the
 multivariate Gaussian measure on $\mathbb R^\iota$ with mean $m$ and covariance matrix $S$. Let
 $(X_k)_{k \in \kappa}$ be a finite family of almost everywhere measurable random vectors in
-$\mathbb R^\iota$ that are independent under a probability measure $P$, and suppose that
-$X_k$ has law $\mathcal N(m_k, S_k)$ with $S_k$ positive semidefinite for every $k$. Then
+$\mathbb R^\iota$ that are independent under a measure $P$ (independence makes $P$ a probability
+measure), and suppose that $X_k$ has law $\mathcal N(m_k, S_k)$ with $S_k$ positive
+semidefinite for every $k$. Then
 $\sum_k X_k$ has law $\mathcal N\left(\sum_k m_k, \sum_k S_k\right)$.
 
 Source: J. J. Berg and G. Coop, "A Population Genetic Signal of Polygenic Adaptation",
 *PLoS Genetics* 10 (2014), e1004412, the paragraph containing Equation (3). -/
 theorem map_sum_multivariateGaussian_of_iIndepFun {Ω κ : Type*} {mΩ : MeasurableSpace Ω}
-    {P : Measure Ω} [IsProbabilityMeasure P] [Fintype κ] {X : κ → Ω → EuclideanSpace ℝ ι}
+    {P : Measure Ω} [Fintype κ] {X : κ → Ω → EuclideanSpace ℝ ι}
     (hX : ∀ k, AEMeasurable (X k) P) (hind : iIndepFun X P) {m : κ → EuclideanSpace ℝ ι}
     {S : κ → Matrix ι ι ℝ} (hS : ∀ k, (S k).PosSemidef)
     (hlaw : ∀ k, P.map (X k) = multivariateGaussian (m k) (S k)) :
     P.map (fun ω => ∑ k, X k ω) = multivariateGaussian (∑ k, m k) (∑ k, S k) := by
+  have : IsProbabilityMeasure P := hind.isProbabilityMeasure
   have hsum : (∑ k, S k).PosSemidef := posSemidef_sum _ fun k _ => hS k
   refine Measure.ext_of_charFun (funext fun t => ?_)
   rw [hind.charFun_map_fun_sum_eq_prod hX, Finset.prod_apply]

@@ -31,10 +31,12 @@ The infimum runs over real $u\in W^{1,p}(\mathbb R^n)$ for which some open $U\su
 ## Proof depends on
 
 - [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): the infimum for the center is at most the infimum over the smaller class of tests for the ball.
+- [Logarithmic cutoff for critical Sobolev capacity](logarithmic-cutoff-for-critical-sobolev-capacity.md)
 
 ## Expansion
 
-Supply the Sobolev admissibility and full-energy bound for the logarithmic cutoff on the annulus in Remark 4.13 (p. 100).
+
+Use the [logarithmic cutoff for critical Sobolev capacity](logarithmic-cutoff-for-critical-sobolev-capacity.md) from Remark 4.13. Verify that it lies in $W^{1,n}(\mathbb R^n)$ and is admissible for the open ball, then bound both the function term and the weak-gradient term in the full Sobolev energy.
 
 ## Sources
 

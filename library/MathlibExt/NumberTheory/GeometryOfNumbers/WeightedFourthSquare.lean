@@ -40,25 +40,28 @@ private lemma good {n : ℕ} (h₄ : n % 4 ≠ 0) (h₈ : n % 8 ≠ 7) :
   | zero => simp at h₈
   | succ a => rw [pow_succ', mul_assoc] at h₄; simp at h₄
 
-private lemma add_weight {d n w : ℕ} (hw : d * w ^ 2 ≤ n) (h₄ : (n - d * w ^ 2) % 4 ≠ 0)
+private lemma add_weight {d n w : ℕ} (h₄ : (n - d * w ^ 2) % 4 ≠ 0)
     (h₈ : (n - d * w ^ 2) % 8 ≠ 7) : Four d n := by
+  have hw : d * w ^ 2 ≤ n := by
+    by_contra hc
+    exact h₄ (by rw [Nat.sub_eq_zero_of_le (Nat.le_of_lt (Nat.lt_of_not_le hc))])
   obtain ⟨x,y,z,h⟩ := good h₄ h₈; exact ⟨x,y,z,w, by omega⟩
 
 private theorem sevenClass {d : ℕ} (hd : 0 < d) (hd' : d ≤ 7) (b : ℕ) : Four d (8*b+7) := by
   interval_cases d
-  · exact add_weight (w := 1) (by omega) (by omega) (by omega)
-  · exact add_weight (w := 1) (by omega) (by omega) (by omega)
+  · exact add_weight (w := 1) (by omega) (by omega)
+  · exact add_weight (w := 1) (by omega) (by omega)
   · cases b with
     | zero => exact ⟨2,0,0,1,by decide⟩
-    | succ b => exact add_weight (w := 2) (by omega) (by omega) (by omega)
-  · exact add_weight (w := 1) (by omega) (by omega) (by omega)
-  · exact add_weight (w := 1) (by omega) (by omega) (by omega)
-  · exact add_weight (w := 1) (by omega) (by omega) (by omega)
+    | succ b => exact add_weight (w := 2) (by omega) (by omega)
+  · exact add_weight (w := 1) (by omega) (by omega)
+  · exact add_weight (w := 1) (by omega) (by omega)
+  · exact add_weight (w := 1) (by omega) (by omega)
   · match b with
     | 0 => exact ⟨0,0,0,1,by decide⟩
     | 1 => exact ⟨2,2,0,1,by decide⟩
     | 2 => exact ⟨4,0,0,1,by decide⟩
-    | b+3 => exact add_weight (w := 2) (by omega) (by omega) (by omega)
+    | b+3 => exact add_weight (w := 2) (by omega) (by omega)
 
 /-- **Universal diagonal forms with three unit coefficients.** For positive integer $d$,
 $x^2+y^2+z^2+dw^2$ represents every nonnegative integer precisely when $d\le7$.
