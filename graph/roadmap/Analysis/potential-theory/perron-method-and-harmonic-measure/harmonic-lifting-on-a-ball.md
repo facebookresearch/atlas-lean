@@ -21,7 +21,9 @@ Then $L_Bv$ is continuous on $\overline\Omega$ and subharmonic on $\Omega$, and 
 
 ## Expansion
 
-Attach the sphere mean-value formula and the Dirichlet solution on a Euclidean ball (Driver, Theorems 43.12 and 43.32).
+- Prove that if $u$ is [harmonic](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md) on an open set $\Omega\subseteq\mathbb R^n$ and $\overline{B(x,r)}\subseteq\Omega$, then $u(x)$ equals the average of $u$ over the sphere $\partial B(x,r)$ with respect to surface measure (Driver, Theorem 43.12, p. 904).
+- Prove that if $f$ is continuous on $\partial B(0,r)$, then $u(x)=\int_{\partial B(0,r)}K(x,y)f(y)\,d\sigma(y)$, with $K(x,y)=\dfrac{r^2-|x|^2}{\sigma(S^{n-1})\,r}\,|x-y|^{-n}$, is harmonic on $B(0,r)$ (stated without proof in Driver, Theorem 43.32 and its proof, pp. 923–924).
+- Prove that, for such $f$ and $u$, $u(x)\to f(x_0)$ as $x\to x_0$ within $B(0,r)$, for every $x_0\in\partial B(0,r)$ (Driver, proof of Theorem 43.32, pp. 924–925).
 
 ## Sources
 
