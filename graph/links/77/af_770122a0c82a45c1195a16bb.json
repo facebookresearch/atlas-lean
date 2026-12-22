@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/derivatives-of-determinants/has-deriv-at-nonsing-inv-curve.md"}], "id": "af_770122a0c82a45c1195a16bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.hasDerivAt_nonsingInv_curve"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/geometric-function-theory/injective-holomorphic-maps/is-biholomorphic-on-image-of-inj-on.md"}], "id": "af_ca05e244e57cfd91f75266a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.isBiholomorphicOn_image_of_injOn"}}]}

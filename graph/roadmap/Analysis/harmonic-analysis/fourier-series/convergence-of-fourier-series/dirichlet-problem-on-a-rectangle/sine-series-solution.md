@@ -17,8 +17,8 @@ $$
 
 - [Dirichlet data on the open edges of a rectangle](one-edge-dirichlet-problem.md)
 - [Laplacian](../../../../../Biology/pattern-formation/chemotaxis-alignment-and-wavetrains/keller-segel-critical-mass-and-blow-up/laplacian.md)
-- [A separated harmonic mode on a rectangle](separated-harmonic-mode.md)
-- [Convergence of a series in order](../../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
+- [A normalized sine mode for the rectangular Dirichlet problem](normalized-dirichlet-sine-mode.md)
+- [Convergence of a series in order](../../../../sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md)
 
 ## Proof depends on
 

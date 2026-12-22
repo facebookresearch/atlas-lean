@@ -219,7 +219,7 @@ end OneDimensional
 
 section Manifold
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) 1 M]
   {N : Type*} [TopologicalSpace N] [ChartedSpace E N] [IsManifold 𝓘(ℂ, E) 1 N]
 
@@ -236,6 +236,8 @@ theorem range_mem_nhds_and_mdifferentiableAt_of_leftInverse (hE : Module.finrank
     {F : M → N} {G : N → M} (hF : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) F) (hinj : Injective F)
     (hG : ∀ x, G (F x) = x) (x₀ : M) :
     range F ∈ 𝓝 (F x₀) ∧ MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E) G (F x₀) := by
+  -- Dimension one makes `E` finite-dimensional.
+  have : FiniteDimensional ℂ E := Module.finite_of_finrank_eq_succ hE
   have hUo : IsOpen ((chartAt E x₀).target ∩
       (chartAt E x₀).symm ⁻¹' (F ⁻¹' (chartAt E (F x₀)).source)) :=
     (chartAt E x₀).continuousOn_symm.isOpen_inter_preimage (chartAt E x₀).open_target

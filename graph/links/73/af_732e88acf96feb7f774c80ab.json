@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/comparability-union/exists-sparse-union-of-comparability-gra.md"}], "id": "af_732e88acf96feb7f774c80ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.exists_sparse_union_of_comparability_graphs"}}]}

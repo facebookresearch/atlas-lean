@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-group-lower-horn-correction/lower-pair-pred.md"}], "id": "af_581b81fd702ec6504ef612c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.SimplicialGroupHorn.lowerPairPred"}}]}

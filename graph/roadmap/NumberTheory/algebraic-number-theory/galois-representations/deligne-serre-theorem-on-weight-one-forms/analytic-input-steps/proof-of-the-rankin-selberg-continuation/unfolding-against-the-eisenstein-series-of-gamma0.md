@@ -1,6 +1,6 @@
 # Unfolding against the Eisenstein series of Γ₀(N)
 
-Let $N \ge 1$, let $D$ be the [fundamental set](../../../../../modular-forms-q-series/modular-forms/fundamental-domains-for-subgroups-of-the-modular/gamma-fundamental-set.md) of $\Gamma_0(N)$, the union of the translates
+Let $N \ge 1$, let $D$ be the [fundamental set](../../../../../modular-forms-q-series/modular-forms/cusps-fundamental-domains-and-indices/fundamental-domains-for-subgroups-of-the-modular/gamma-fundamental-set.md) of $\Gamma_0(N)$, the union of the translates
 $q^{-1}\mathcal{D}$ of the standard fundamental domain $\mathcal{D}$ of $\mathrm{SL}_2(\mathbb{Z})$ over a set of representatives $q$ of
 $\mathrm{SL}_2(\mathbb{Z})/\Gamma_0(N)$, with the hyperbolic measure $d\mu = dx\, dy / y^2$, and for $z = x + iy$ in the upper
 half-plane and $\operatorname{Re}(s) > 1$ let

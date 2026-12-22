@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/security-of-diffie-hellman-key-exchange/alice-key-eq-bob-key.md"}], "id": "af_2bda41c50cae1020a8a80e35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.DHSecurity.aliceKey_eq_bobKey"}}]}

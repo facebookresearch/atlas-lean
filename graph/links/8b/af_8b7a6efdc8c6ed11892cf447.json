@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/power-residues-reciprocity/consecutive-power-residues/is-kth-power-residue.md"}], "id": "af_8b7a6efdc8c6ed11892cf447", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem436Question1Wanted.IsKthPowerResidue"}}]}

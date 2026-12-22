@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/elements-decrease-root.md"}], "id": "af_9ceddd17684f10683e1cad67", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciTree.elements_decreaseRoot"}}]}

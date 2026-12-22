@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/unary-negation-fragment/realize-mono-at.md"}], "id": "af_1b1b2c817b1ff44ba6d84fe4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UnaryNegation.Formula.realize_mono_at"}}]}

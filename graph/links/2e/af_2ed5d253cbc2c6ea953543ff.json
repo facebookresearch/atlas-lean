@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/cumomer-labeling-networks/chain-starters.md"}], "id": "af_2ed5d253cbc2c6ea953543ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CumomerCascadeIsomorphicPathsWanted.chainStarters"}}]}

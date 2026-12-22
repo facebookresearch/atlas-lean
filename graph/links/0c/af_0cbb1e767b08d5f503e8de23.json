@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/multiway-matching-and-connected-cuts/well-formed-7.md"}], "id": "af_0cbb1e767b08d5f503e8de23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MinimumKCut.WellFormed"}}]}

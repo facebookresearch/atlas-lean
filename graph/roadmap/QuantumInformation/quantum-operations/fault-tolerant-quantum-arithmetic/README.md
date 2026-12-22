@@ -21,7 +21,7 @@ Compiling Shor's factoring algorithm onto fault-tolerant hardware turns on qubit
 ## Related topics
 
 - [Quantum Fourier transform](../quantum-fourier-transform/README.md): exact QFT matrix and circuit decomposition.
-- [Shor's order-finding algorithm](../../../ComputerScience/quantum-algorithms/shor-s-order-finding-algorithm/README.md): period finding, continued fractions, and order-to-factor reduction.
+- [Shor's order-finding algorithm](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/shor-s-order-finding-algorithm/README.md): period finding, continued fractions, and order-to-factor reduction.
 - [Fault-tolerant gates](../../quantum-error-correction/fault-tolerant-gates/README.md): magic-state distillation and gate teleportation.
 
 ## Sources

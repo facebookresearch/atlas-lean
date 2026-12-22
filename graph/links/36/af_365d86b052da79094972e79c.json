@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/zero.md"}], "id": "af_365d86b052da79094972e79c", "object": [{"location": {"declaration": "Cslib.Language.KleeneConverse.IsRegexDenoted.zero"}}]}

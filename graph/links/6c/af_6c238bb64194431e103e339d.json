@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/obfuscation-and-witness-encryption/puncturable-prfs-and-punctured-programming/puncturable-prf.md"}], "id": "af_6c238bb64194431e103e339d", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.IsPuncturablePRF"}}]}

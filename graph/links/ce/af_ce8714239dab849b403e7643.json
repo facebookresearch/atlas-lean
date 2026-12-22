@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/query-and-communication-measures/uniform-discrepancy.md"}], "id": "af_ce8714239dab849b403e7643", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Computability.CommunicationComplexity.Discrepancy.uniformDiscrepancy"}}]}

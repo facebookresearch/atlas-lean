@@ -41,7 +41,8 @@ is binary NAND (negated conjunction). The first four gates form the parity bit. 
 inverts the first gate's result for the carry. Output order is carry, then parity.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The two-output shared NAND half-adder and
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The two-output shared NAND half-adder and
 its output order are defined here. -/
 public def half : Circuit Basis 2 2 :=
   ⟨(start 0 1).gate (step (.gate 0) (.gate 0)), ![.gate 4, .gate 3]⟩
@@ -51,7 +52,8 @@ outputs of the half-adder. Reading bits as zero or one, $2c+r=a+b$. Its program 
 five binary NAND gates, with neither constants nor separate inversion gates.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The arithmetic identity and five-gate size
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The arithmetic identity and five-gate size
 of the half-adder are proved here. -/
 public theorem half_spec : half.size = 5 ∧ ∀ a b : Bool,
     let v := half.eval NAND ![a, b]
@@ -63,7 +65,8 @@ operands with the incoming carry to get the low bit. The high bit reuses two neg
 conjunctions already present in that calculation. The high bit is output first.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The NAND carry stage with shared operand
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The NAND carry stage with shared operand
 parity is defined here. -/
 public def full : Circuit Basis 3 2 :=
   let p := (start (0 : Fin 3) 1).gate (step (.gate 3) (.input 2))
@@ -77,7 +80,8 @@ one, the full-adder's carry $c$ and low bit $r$ satisfy $2c+r=a+b+d$. The nine g
 here are all two-input NANDs; fan-out of an existing wire is free.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The full-adder identity and exact nine-gate
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The full-adder identity and exact nine-gate
 count are proved here. -/
 public theorem full_spec : full.size = 9 ∧ ∀ a b d : Bool,
     let v := full.eval NAND ![a, b, d]
@@ -168,7 +172,8 @@ $n+1$ output bits run from the final carry down to the least significant sum bit
 is binary NAND; no zero carry wire is supplied externally.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The ripple circuit with one half-adder
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The ripple circuit with one half-adder
 followed by full adders is defined here. -/
 public def ripple (k : ℕ) : Circuit Basis ((k + 1) + (k + 1)) (k + 2) := blocks half full k
 
@@ -179,7 +184,8 @@ $2^n$. All three words are in most-significant-bit-first order. The basis has no
 at width zero there would be no wire to supply the first gate or an output.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Its exact carry-preserving sum and $5+9k$
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Its exact carry-preserving sum and $5+9k$
 gate count are proved here. -/
 public theorem ripple_spec (k : ℕ) : (ripple k).size = 5 + 9*k ∧ (ripple k).size ≤ 9*(k+1) ∧
     ∀ x, (BitVec.ofBoolListBE (List.ofFn ((ripple k).eval NAND x))).toNat =
@@ -283,7 +289,8 @@ give the exact sum. Each block and the output use the highest place first. No co
 extra input pin supplies a starting carry.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The width-linear gate bound from an
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The width-linear gate bound from an
 arbitrary stage satisfying the stated specification is proved here. -/
 public theorem exists_ripple_of_full {c : ℕ} (F : Circuit Basis 3 2) (hc : F.size ≤ c)
     (hf : ∀ a b d : Bool, let v := F.eval NAND ![a, b, d]

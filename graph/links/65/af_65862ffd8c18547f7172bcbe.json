@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/complex-network-structure-and-cascades/is-extension.md"}], "id": "af_65862ffd8c18547f7172bcbe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.BarabasiAlbertWanted.IsExtension"}}]}

@@ -11,7 +11,7 @@ Here $dS$ is surface measure and the denominator is the surface area of that sph
 ## Depends on
 
 - [Closure of a subset](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
 - [Spherical mean](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/spherical-mean.md): the linked unit-sphere formula is stated for $n\ge2$. For $n=1$, normalized surface measure on the two endpoints gives each weight $1/2$, as on Kinnunen’s p. 128.
@@ -19,12 +19,14 @@ Here $dS$ is surface measure and the denominator is the surface area of that sph
 
 ## Proof depends on
 
+
 - [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): for the printed $C^2$ argument, write the mean on the fixed unit sphere. Near any $0<r<\rho_x$, the derivative of $u(x+r\omega)$ is $\nabla u(x+r\omega)\cdot\omega$, uniformly bounded there by compactness. The unit sphere has finite surface measure, so differentiation under its integral is justified.
 - [Green's first identity](../green-s-identities-and-green-s-functions/first-green-identity.md): with constant test function one this gives the flux of the gradient through a sphere as the integral of the Laplacian over its ball. For $C^2$ data, the derivative of the spherical mean is this flux divided by the sphere area. It vanishes for $0<r<\rho_x$ under the hypothesis; a Laplacian of either strict sign near $x$ would contradict this.
+- [Radius derivative of the spherical mean](spherical-mean-radius-derivative.md)
 
 ## Expansion
 
-Attach the radius-derivative identity for spherical means from the proof of Kinnunen’s Theorem 4.45 and the convolution step for continuous data posed as an exercise in the proof of Theorem 4.47, p. 130, keeping the center-dependent radii of Remark 4.48.
+Justify the convolution approximation for continuous data posed as an exercise in the proof of Kinnunen’s Theorem 4.47, p. 130, under the local hypothesis of Remark 4.48. At each center $x$, the spherical identity holds for every $0<r<\rho_x$; the smoothing argument must not assume a common positive lower bound for the admissible radii on compact subsets.
 
 ## Related topics
 

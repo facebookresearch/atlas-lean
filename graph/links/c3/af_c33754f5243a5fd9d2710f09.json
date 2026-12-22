@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/region-quadtree/quadtree-carrier-and-structural-invariants/height-children-le.md"}], "id": "af_c33754f5243a5fd9d2710f09", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.QTree.height_children_le"}}]}

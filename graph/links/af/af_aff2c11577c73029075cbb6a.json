@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lp-spaces/inclusions-between-lp-spaces/weighted-integral.md"}], "id": "af_aff2c11577c73029075cbb6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.LpProbability.weightedIntegral"}}]}

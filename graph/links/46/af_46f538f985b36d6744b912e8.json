@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/automated-deduction/herbrand-models-suffice-for-clause-sets.md"}], "id": "af_46f538f985b36d6744b912e8", "object": [{"location": {"declaration": "MathlibExt.Logic.HerbrandModelsWanted.herbrand_model_iff_isSatisfiable"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/restriction-homology/restriction-cycles-iso-naturality.md"}], "id": "af_8fb261e278e2a9abbc178504", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.restrictionCyclesIso_naturality"}}]}

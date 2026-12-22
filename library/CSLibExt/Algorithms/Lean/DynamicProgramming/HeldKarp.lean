@@ -177,11 +177,6 @@ theorem mem_filter_lists_iff (s : α) (S : Finset α) (j : α) {L : List α} :
   simp [List.toFinset_val, hnd.2.dedup]
 
 omit [IsOrderedAddMonoid R] in
-theorem minPathCost_le {d : α → α → R} {s : α} {S : Finset α} {j : α} {L : List α}
-    (h : IsHamiltonianPath s S j L) : minPathCost d s S j ≤ pathFrom d s L :=
-  Finset.inf_le ((mem_filter_lists_iff s S j).2 h)
-
-omit [IsOrderedAddMonoid R] in
 theorem le_minPathCost {d : α → α → R} {s : α} {S : Finset α} {j : α} {c : WithTop R}
     (h : ∀ L, IsHamiltonianPath s S j L → c ≤ pathFrom d s L) : c ≤ minPathCost d s S j :=
   Finset.le_inf fun L hL => h L ((mem_filter_lists_iff s S j).1 hL)
@@ -240,14 +235,16 @@ theorem isLeast_minPathCost (d : α → α → R) {s : α} {S : Finset α} {j : 
     ⟨L₀, (mem_filter_lists_iff s S j).2 hL₀⟩ fun L => ((pathFrom d s L : R) : WithTop R)
   refine ⟨⟨L, (mem_filter_lists_iff s S j).1 hL, hmin.symm⟩, ?_⟩
   rintro _ ⟨L', hL', rfl⟩
-  exact minPathCost_le hL'
+  exact Finset.inf_le ((mem_filter_lists_iff s S j).2 hL')
 
 omit [IsOrderedAddMonoid R] in
 theorem minPathCost_pair (d : α → α → R) {s j : α} (hjs : j ≠ s) :
     minPathCost d s {s, j} j = d s j := by
   apply le_antisymm
   · have h : IsHamiltonianPath s {s, j} j [j] := ⟨by simp [hjs.symm], by simp, rfl⟩
-    simpa [pathFrom] using minPathCost_le (d := d) h
+    have hle : minPathCost d s {s, j} j ≤ pathFrom d s [j] :=
+      Finset.inf_le ((mem_filter_lists_iff s {s, j} j).2 h)
+    simpa [pathFrom] using hle
   · apply le_minPathCost
     rintro L ⟨hnd, hS, -⟩
     rw [List.nodup_cons] at hnd
@@ -345,14 +342,16 @@ theorem minPathCost_eq_inf (d : α → α → R) {s : α} {S : Finset α} {j : �
     rw [minPathCost_add]
     refine Finset.le_inf fun L hL => ?_
     rw [mem_filter_lists_iff] at hL
-    have h := minPathCost_le (d := d) (isHamiltonianPath_append_singleton hj hL)
+    have h : minPathCost d s S j ≤ pathFrom d s (L ++ [j]) :=
+      Finset.inf_le ((mem_filter_lists_iff s S j).2 (isHamiltonianPath_append_singleton hj hL))
     rw [pathFrom_append, hL.2.2] at h
     simpa [pathFrom] using h
   · refine le_minPathCost fun L hL => ?_
     obtain ⟨i, hi, L', hL', rfl⟩ := isHamiltonianPath_split hjs hcard hL
     calc (S \ {s, j}).inf (fun i => minPathCost d s (S.erase j) i + d i j)
         ≤ minPathCost d s (S.erase j) i + d i j := Finset.inf_le hi
-      _ ≤ pathFrom d s L' + d i j := add_le_add_left (minPathCost_le hL') _
+      _ ≤ pathFrom d s L' + d i j :=
+        add_le_add_left (Finset.inf_le ((mem_filter_lists_iff s (S.erase j) i).2 hL')) _
       _ = pathFrom d s (L' ++ [j]) := by
         rw [pathFrom_append, hL'.2.2]
         simp [pathFrom]
@@ -429,7 +428,8 @@ theorem optimalTourCost_eq_inf [Fintype α] (d : α → α → R) (s : α)
       ⟨hnd', by ext x; simpa using hall' x, hlast⟩
     calc (Finset.univ.erase s).inf (fun j => minPathCost d s Finset.univ j + d j s)
         ≤ minPathCost d s Finset.univ i + d i s := Finset.inf_le (by simp [his])
-      _ ≤ pathFrom d s (B ++ A) + d i s := add_le_add_left (minPathCost_le hpath) _
+      _ ≤ pathFrom d s (B ++ A) + d i s :=
+        add_le_add_left (Finset.inf_le ((mem_filter_lists_iff s Finset.univ i).2 hpath)) _
       _ = tourCost d (s :: (B ++ A)) := by
         simp only [tourCost]
         rw [pathFrom_append d s (B ++ A) [s], hlast]

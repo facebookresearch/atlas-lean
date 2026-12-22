@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/exists-norm-to-lp-top-le-mul-sqrt-norm-t.md"}], "id": "af_22d2f3e22f3f828f67ab8b77", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.AgmonInequalitySchwartzLineWanted.exists_norm_toLp_top_le_mul_sqrt_norm_toLp_two_mul_sqrt_deriv"}}]}

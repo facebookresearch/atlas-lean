@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/equations-of-state-of-gases/vd-wsecond-virial-coeff-eq-zero-iff.md"}], "id": "af_ffe850f932d215fa86a62113", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.GasEquations.vdWSecondVirialCoeff_eq_zero_iff"}}]}

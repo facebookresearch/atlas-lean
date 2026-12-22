@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/clustering/k-clustering-sum-mem-np.md"}], "id": "af_f846667075e762e2201c21e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KClusteringSum.kClusteringSum_mem_NP"}}]}

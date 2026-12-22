@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/maximum-subarray-problem/exists-sum-eq-of-max-subarray-sum.md"}], "id": "af_98cf578ce1bb1adc0c6341a3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.exists_sum_eq_of_maxSubarraySum"}}]}
