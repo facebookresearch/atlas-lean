@@ -16,3 +16,9 @@ Cumulative distribution functions and their continuity points, quantile function
 - [Properties of distribution functions](properties-of-distribution-functions/README.md)
 - [Joint laws with given margins](joint-laws-with-given-margins/README.md)
 - [Extreme-value distributions](extreme-value-distributions/README.md): from an exact maximum to a limiting law and a high-threshold model.
+- [Uniform convergence of distribution functions](uniform-convergence-of-distribution-functions/README.md)
+- [Computing a return level from a GEV block model](gev-exceedance-eq-iff-return-level.md)
+- [Limit laws of maxima of independent identically distributed variables](iid-maximum/README.md)
+- [Block exceedance probability from the conditional excess distribution](measure-real-maximum-gt-eq-of-threshold.md)
+- [Range of joint success for two binary maps under atom caps](paired-seed-capped-output-region/README.md)
+- [Gumbel limit of exponential sample maxima](tendsto-measure-real-exponential-maximum.md)

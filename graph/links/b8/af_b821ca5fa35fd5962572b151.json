@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/single-machine-sequencing/instance-data/deadline.md"}], "id": "af_b821ca5fa35fd5962572b151", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.SequencingToMinimizeTardyTasks.deadline"}}]}

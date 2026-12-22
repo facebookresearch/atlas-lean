@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/memoryless.md"}], "id": "af_882d2746d52d5e853df22a61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Probabilistic.MarkovDecisionProcessWanted.Adversary.Memoryless"}}]}

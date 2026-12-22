@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/sequence/seam-exact.md"}], "id": "af_3aa11840e742228b63f0dfa2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MobiusSeam.seam_exact"}}]}

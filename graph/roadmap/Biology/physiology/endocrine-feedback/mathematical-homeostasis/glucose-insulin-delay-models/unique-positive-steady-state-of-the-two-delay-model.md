@@ -23,7 +23,7 @@ This is the first part of the source's Proposition 3.2(i). The source reads the 
 ## Proof depends on
 
 - [Two-delay glucose–insulin model](two-delay-glucose-insulin-model.md)
-- [Intermediate value theorem](../../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md), applied to $-H$ on a finite interval for existence of a root
+- [Intermediate value theorem](../../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md), applied to $-H$ on a finite interval for existence of a root
 
 ## Expansion
 

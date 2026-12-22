@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/van-genuchten-water-retention-curve/van-genuchten-water-content-mem-ioc.md"}], "id": "af_05ed6f93d68340695a82540a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.vanGenuchten_waterContent_mem_Ioc"}}]}

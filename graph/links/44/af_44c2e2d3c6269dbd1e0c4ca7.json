@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/has-deriv-at-second-order-absol-b.md"}], "id": "af_44c2e2d3c6269dbd1e0c4ca7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Kinetics.hasDerivAt_secondOrderABSolB"}}]}

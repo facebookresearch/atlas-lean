@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/stable-and-tiny-pointer-hash-tables/key-count.md"}], "id": "af_6624ff688788b4123c6805da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StableHashTable.keyCount"}}]}

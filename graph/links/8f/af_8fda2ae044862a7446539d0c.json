@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/algebra-valued-two-sided-monadic-bar-constructio/algebra-left-module.md"}], "id": "af_8fda2ae044862a7446539d0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.algebraLeftModule"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/avl-tree/balance-eq-mk-node-of-le.md"}], "id": "af_cb76f53fab36a337b65a0377", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AvlTree.balance_eq_mkNode_of_le"}}]}

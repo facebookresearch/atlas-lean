@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/ranking-and-adwords/bid-ratio-le-iff.md"}], "id": "af_b67db5f89d5b4a4e6609de6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.AdWords.Instance.bidRatio_le_iff"}}]}

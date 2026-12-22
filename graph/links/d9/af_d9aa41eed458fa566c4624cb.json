@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regrets-and-cycling-in-matrix-games/cycle-row-regret-of-mod-four-eq-zero.md"}], "id": "af_d9aa41eed458fa566c4624cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MatrixGameCycling.cycle_rowRegret_of_mod_four_eq_zero"}}]}

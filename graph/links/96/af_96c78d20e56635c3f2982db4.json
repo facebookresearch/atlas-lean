@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dc-power-flow/grounded-weighted-laplacian-pos-def.md"}], "id": "af_96c78d20e56635c3f2982db4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LosslessDCFlowModel.grounded_weightedLaplacian_posDef"}}]}

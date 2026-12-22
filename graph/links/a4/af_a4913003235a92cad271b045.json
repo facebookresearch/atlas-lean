@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/simplicial-and-cosimplicial-reedy-boundaries/reedy-factor-direct-map.md"}], "id": "af_a4913003235a92cad271b045", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategory.reedy_factor_directMap"}}]}

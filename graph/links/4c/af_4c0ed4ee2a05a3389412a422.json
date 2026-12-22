@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/elementary-chains-and-their-unions/to-transfinite-spec.md"}], "id": "af_4c0ed4ee2a05a3389412a422", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.ElementaryChain.InvariantSpec.toTransfiniteSpec"}}]}

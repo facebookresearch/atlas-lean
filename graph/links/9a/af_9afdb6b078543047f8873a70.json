@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-computation-tree-logic/exists-until-order-hom.md"}], "id": "af_9afdb6b078543047f8873a70", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.existsUntilOrderHom"}}]}

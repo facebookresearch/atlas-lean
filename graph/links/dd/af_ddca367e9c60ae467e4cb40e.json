@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/exists-variational-solution.md"}], "id": "af_ddca367e9c60ae467e4cb40e", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CeaLemma.exists_variationalSolution"}}]}

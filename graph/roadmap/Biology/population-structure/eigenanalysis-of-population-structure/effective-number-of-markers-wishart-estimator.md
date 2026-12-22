@@ -23,7 +23,7 @@ $$L_1 = m \hat n \hat\sigma^2, \qquad 2 L_2 + L_1^2 = m (m + 2)\, \hat n (\hat n
 
 ## Proof depends on
 
-- [The square of a standard normal variable is chi-square with one degree of freedom](../../../Probability/distributions/continuous/chi-square-distribution/gaussian-real-map-sq.md)
+- [The square of a standard normal variable is chi-square with one degree of freedom](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/gaussian-real-map-sq.md)
 
 ## Expansion
 

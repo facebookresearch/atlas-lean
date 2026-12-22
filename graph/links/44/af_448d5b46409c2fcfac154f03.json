@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/beth-definability-theorem.md"}], "id": "af_448d5b46409c2fcfac154f03", "extensions": {"org.atlas-wiki": {"held": {"declaration": "Cslib.Logic.FOLBethWanted.fol_beth_definability", "reason": "false", "issue": 20635}}}}
