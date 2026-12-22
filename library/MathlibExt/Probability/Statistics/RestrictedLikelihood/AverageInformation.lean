@@ -218,7 +218,7 @@ theorem fisher_eq (X : Matrix n p ℝ) (A : r → Matrix n n ℝ) (σ : r → �
            rw [Matrix.mul_assoc, pvp, trace_mul_comm]; simp only [T, Matrix.mul_assoc]
   have hm : (T * P) *ᵥ (X *ᵥ b) = 0 := by
     rw [mulVec_mulVec, Matrix.mul_assoc, px, Matrix.mul_zero, zero_mulVec]
-  have hint := integrable_quadratic_multivariateGaussian (toLp 2 (X *ᵥ b)) 0 V (T * P) hv.posSemidef
+  have hint := integrable_quadratic_multivariateGaussian (toLp 2 (X *ᵥ b)) 0 V (T * P)
   have hq := integral_quadratic_multivariateGaussian (toLp 2 (X *ᵥ b)) 0 V (T * P) hv.posSemidef
   simp only [sub_zero] at hint hq
   simp only [fisher, observed_eq X A σ hv hx hs]

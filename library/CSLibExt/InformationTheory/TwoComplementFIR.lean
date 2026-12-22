@@ -1009,7 +1009,7 @@ public theorem twoComplementWordsImplementFIR
           (SaturatingRoundHalfUp.signedMaxCode w) (fun k => (hc k).toInt)
           (fun k => (xc k).toInt) := hto_eq.trans hcode_eq
     refine ⟨hfir_no, ?hex⟩
-    have hbound := fixed_point_fir_error_bound q w m hw h x
+    have hbound := fixed_point_fir_error_bound q w m h x
       (fun k => (hc k).toInt) (fun k => (xc k).toInt) hdx hdh hfir_no
     refine ⟨decode q (firCode q (SaturatingRoundHalfUp.signedMinCode w)
       (SaturatingRoundHalfUp.signedMaxCode w) (fun k => (hc k).toInt)

@@ -139,10 +139,10 @@ theorem bic_eq_of_minimizer {S T : M m} (hS : S.PosDef) (hT : T.PosDef) (n k : �
 open MathlibExt.InformationTheory.VectorGaussianKL
   (integrable_quadratic_multivariateGaussian integral_quadratic_multivariateGaussian)
 
-private lemma dev_integrable (p q : Parameter m) {S T : M m} (hS : S.PosDef) (hT : T.PosDef) :
+private lemma dev_integrable (p q : Parameter m) {S T : M m} :
     Integrable (fun z ↦ deviance S T z q) (sampleLaw p S T) := by
-  have hx := integrable_quadratic_multivariateGaussian p.means.1 q.means.1 S S⁻¹ hS.posSemidef
-  have hy := integrable_quadratic_multivariateGaussian p.means.2 q.means.2 T T⁻¹ hT.posSemidef
+  have hx := integrable_quadratic_multivariateGaussian p.means.1 q.means.1 S S⁻¹
+  have hy := integrable_quadratic_multivariateGaussian p.means.2 q.means.2 T T⁻¹
   simpa only [deviance, sampleLaw, Parameter.means, ofLp_sub, Pi.add_def] using
     (hx.comp_fst _).add (hy.comp_snd _)
 
@@ -156,8 +156,8 @@ theorem expected_deviance (p q : Parameter m) {S T : M m} (hS : S.PosDef) (hT : 
   have hdev (z : E m × E m) : deviance S T z q = f z.1 + g z.2 := by
     simp only [deviance, f, g, Parameter.means, ofLp_sub]
   simp_rw [hdev]
-  have hx := integrable_quadratic_multivariateGaussian p.means.1 q.means.1 S S⁻¹ hS.posSemidef
-  have hy := integrable_quadratic_multivariateGaussian p.means.2 q.means.2 T T⁻¹ hT.posSemidef
+  have hx := integrable_quadratic_multivariateGaussian p.means.1 q.means.1 S S⁻¹
+  have hy := integrable_quadratic_multivariateGaussian p.means.2 q.means.2 T T⁻¹
   rw [integral_add (hx.comp_fst _) (hy.comp_snd _), integral_fun_fst f, integral_fun_snd g]
   simp only [f, g, probReal_univ, one_smul, integral_quadratic_multivariateGaussian _ _ _ _
     hS.posSemidef, integral_quadratic_multivariateGaussian _ _ _ _ hT.posSemidef,
@@ -286,7 +286,7 @@ theorem five_true_count_probability_tendsto_zero : Tendsto (fun n : ℕ ↦
   have htwo : p.invalid.card = 2 := by rw [(five_alternative_fit hpos).1]; decide
   have hthree : fiveTruth.invalid.card = 3 := by rw [five_plurality.1]; decide
   refine (prob_le_tail (sampleLaw fiveTruth S S) (fun z ↦ dev_nonneg hS hS z p)
-    (dev_integrable fiveTruth p hS hS) _ hlog (fun z hz ↦ ?_)).trans ?_
+    (dev_integrable fiveTruth p) _ hlog (fun z hz ↦ ?_)).trans ?_
   · have hlow := le_bic (S := S) (T := S) (n := n) (k := 3) (z := z)
         (F := {q | q.invalid.card = 3}) ⟨fiveTruth, hthree⟩ (fun q _ ↦ dev_nonneg hS hS z q)
     have hu := bic_le hS hS n 2 z (F := {q | q.invalid.card = 2}) (p := p) htwo
@@ -395,7 +395,7 @@ theorem support_selection_of_uniform_separation (p : Parameter m) (S T : ℕ →
     let D := fun z ↦ deviance (S n) (T n) z p
     let bad := {z | Real.log n ≤ D z}
     have hb : P.real bad ≤ (2 * m) / Real.log n := by
-      refine (prob_le_tail P (fun z ↦ dev_nonneg hS hT z p) (dev_integrable p p hS hT) bad
+      refine (prob_le_tail P (fun z ↦ dev_nonneg hS hT z p) (dev_integrable p p) bad
         hlog (fun _ h ↦ h)).trans_eq ?_
       rw [expected_deviance _ _ hS hT]
       simp [deviance, Parameter.means]
