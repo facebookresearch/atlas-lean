@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/det-mul-det-comp.md"}], "id": "af_d71c3f4982bd5f1fb259c34d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.Basis.det_mul_det_compₛₗ"}}]}

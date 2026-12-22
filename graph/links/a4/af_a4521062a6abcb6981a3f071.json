@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/indian-buffet-process/expected-ones-eq-mul-entry-prob.md"}], "id": "af_a4521062a6abcb6981a3f071", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Bayesian.BetaBernoulliFeatures.expectedOnes_eq_mul_entry_prob"}}]}

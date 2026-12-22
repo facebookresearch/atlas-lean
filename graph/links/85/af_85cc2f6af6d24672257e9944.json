@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/donoho-stark-uncertainty-principle/norm-sq-le-of-dft-fun-eq-zero-of-not-mem.md"}], "id": "af_85cc2f6af6d24672257e9944", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.FiniteAbelianUncertainty.norm_sq_le_of_dftFun_eq_zero_of_notMem"}}]}

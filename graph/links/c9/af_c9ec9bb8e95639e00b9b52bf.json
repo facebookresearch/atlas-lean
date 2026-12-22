@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/environmental-and-resource-economics/climate-economy-models/satisfies-first-order-conditions.md"}], "id": "af_c9ec9bb8e95639e00b9b52bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.CumulativeEmissionsWanted.SatisfiesFirstOrderConditions"}}]}

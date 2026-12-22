@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/ring-sheaf-map-operations/completion-map.md"}], "id": "af_fb5a6165d036fc2f0935683b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.RingSheafMapOperations.completionMap"}}]}

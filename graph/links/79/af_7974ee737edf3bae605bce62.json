@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/lyapunov-schmidt-reduction-for-turing-pattern-br/ker-proj.md"}], "id": "af_7974ee737edf3bae605bce62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringBranchesPDE.kerProj"}}]}

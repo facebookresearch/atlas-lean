@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/mem-atoms.md"}], "id": "af_f7c4562b703fb69575b210e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.NormalProgram.mem_atoms"}}]}

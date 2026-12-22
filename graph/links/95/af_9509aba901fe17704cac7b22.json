@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/double-tree-approximation-for-metric-tsp/desc-k-root.md"}], "id": "af_9509aba901fe17704cac7b22", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MetricTSP.descK_root"}}]}

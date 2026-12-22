@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/lottery-destination-sum-eq-source-sum.md"}], "id": "af_5b4f461dfebb75b3a7f791d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RochetLottery.lottery_destination_sum_eq_source_sum"}}]}

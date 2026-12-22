@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/worst-case-characterizations-of-one-way-functions/eval.md"}], "id": "af_c4124f39c36c8baf311a96ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Computability.RandomAccess.eval"}}]}

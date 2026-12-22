@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/disk-jet-restriction/jet-restriction-of-factorization-uncurry.md"}], "id": "af_a36ef784ef5f780e44cbbd8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.DiskJet.jetRestrictionOfFactorization_uncurry"}}]}

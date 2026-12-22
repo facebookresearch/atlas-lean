@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/katz-betti-bounds/affine-variety.md"}], "id": "af_7bedbe0a534ad6ea5492bbd9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.KatzBettiBounds.affineVariety"}}]}

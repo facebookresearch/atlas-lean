@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/words-morphisms-and-patterns/subword-histories/is-letter-restricted.md"}], "id": "af_112663cdc57b4802d314fda5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SubwordHistoryWanted.IsLetterRestricted"}}]}

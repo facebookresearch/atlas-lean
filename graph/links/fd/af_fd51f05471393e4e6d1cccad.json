@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/ackermann-s-reduction-to-equality-logic/realize-and.md"}], "id": "af_fd51f05471393e4e6d1cccad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Ackermann.EqFormula.realize_and"}}]}

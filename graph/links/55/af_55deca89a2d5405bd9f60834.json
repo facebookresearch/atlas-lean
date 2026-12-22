@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/cyclic-tuple-coordinates/append-comp-swap-nat-add.md"}], "id": "af_55deca89a2d5405bd9f60834", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Fin.append_comp_swap_natAdd"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-winding-rev-match/owr-left-region-subset-of-exterior.md"}], "id": "af_1ba8c04ff60f7451b4f4ee3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.owr_leftRegion_subset_of_exterior"}}]}

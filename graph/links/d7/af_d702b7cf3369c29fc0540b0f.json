@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/elliptic-curve-cryptography/elliptic-curve-signatures-and-key-agreement/hash-to-integer.md"}], "id": "af_d702b7cf3369c29fc0540b0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.ECDSA.hashToInteger"}}]}

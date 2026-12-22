@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/adaptive-martingale-tail-bounds/measure-real-exists-le-sum-of-has-cond-s.md"}], "id": "af_34688fdc52c6632644e0175e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.measureReal_exists_le_sum_of_hasCondSubgaussianMGF"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-04/add-b-encode-nat.md"}], "id": "af_3ea4ff9e9f9318d95ad321a3", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.SSVerify.addB_encodeNat"}}]}

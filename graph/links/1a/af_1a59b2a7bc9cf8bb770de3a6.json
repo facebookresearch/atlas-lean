@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/nilradical-reduction-of-commutative-algebras/mk-mem-ker-reduction-pi-map-iff.md"}], "id": "af_1a59b2a7bc9cf8bb770de3a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.mk_mem_ker_reductionPiMap_iff"}}]}

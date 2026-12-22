@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-data-and-inversion/spatial-interpolation-weights/interpolation-mem-range.md"}], "id": "af_3543c7b1469214416a3ef1ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.interpolation_mem_range"}}]}

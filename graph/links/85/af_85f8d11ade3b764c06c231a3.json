@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/invariant-laws-and-extensions/measure-eq-zero-or-one.md"}], "id": "af_85f8d11ade3b764c06c231a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.IsExtremeInvariant.measure_eq_zero_or_one"}}]}

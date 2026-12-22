@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/parameter-leibniz/parameter-pushout-mem-marking-iff.md"}], "id": "af_82d06a018028fd2565d6176e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.parameterPushout_mem_marking_iff"}}]}
