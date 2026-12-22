@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/relative-annihilator/le-left-annihilator-modulo.md"}], "id": "af_90f5d6819efee6b5f47c901a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalSubalgebra.le_leftAnnihilatorModulo"}}]}

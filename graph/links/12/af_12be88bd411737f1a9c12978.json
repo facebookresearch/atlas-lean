@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-01/latent-heat-flux-and-evaporation/evaporation-nonneg.md"}], "id": "af_12be88bd411737f1a9c12978", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.evaporation_nonneg"}}]}

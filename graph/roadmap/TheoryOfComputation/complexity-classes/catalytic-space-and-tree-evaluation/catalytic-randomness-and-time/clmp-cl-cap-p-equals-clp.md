@@ -8,11 +8,14 @@ Given $L\in\mathsf{CL}\cap\mathsf{P}$ with $\mathsf{CL}$ machine $M$ ($s = O(\lo
 
 ## Depends on
 
-- [Polynomial time on multi-tape machines](../../time-and-space-classes-on-multi-tape-machines/p.md)
-- [Polynomial-time catalytic logspace CLP and zero-error polynomial-time catalytic logspace CZPLP](polynomial-time-catalytic-logspace-classes.md)
+- [Polynomial time on multi-tape machines](../../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
+- [Catalytic logspace (CL)](cl.md)
+- [Polynomial-time catalytic logspace (CLP)](clp.md)
 
 ## Proof depends on
 
+- [CLP is contained in CL](clp-subset-cl.md)
+- [CLP is contained in P](clp-subset-p.md)
 - [Cook–Li–Mertz–Pyne compress-or-compute: a long-running catalytic computation compresses its own tape](clmp-runtime-compress-or-compute.md)
 
 ## Sources

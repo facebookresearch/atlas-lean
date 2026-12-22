@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/tumour-phylogenies-and-copy-number-evolution/interval-adjacency-graph.md"}], "id": "af_72eef98ef23e383db3f71c2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.AlternatingEulerianTours.IntervalAdjacencyGraph"}}]}

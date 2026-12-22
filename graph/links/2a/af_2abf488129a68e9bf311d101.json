@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/graph-class-recognition-and-order-dimension/is-bk-vpg.md"}], "id": "af_2abf488129a68e9bf311d101", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.BkVPGRecognition.IsBkVPG"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/policy/found-new-run-preserves-ready-to-push.md"}], "id": "af_6a6735583d2963935c702b9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.foundNewRun_preserves_readyToPush"}}]}

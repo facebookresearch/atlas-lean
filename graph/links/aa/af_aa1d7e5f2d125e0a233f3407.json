@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/engineering-isq-dimensions-and-unit-conversions/stress-dim-dim-scale-round-trip.md"}], "id": "af_aa1d7e5f2d125e0a233f3407", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.EngineeringQuantities.stressDim_dimScale_round_trip"}}]}

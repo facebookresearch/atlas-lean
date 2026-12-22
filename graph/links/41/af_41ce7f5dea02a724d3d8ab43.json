@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/kan-extensions-and-dense-functors/cofree-diagrams-from-products/discrete-cofree-limit-iso.md"}], "id": "af_41ce7f5dea02a724d3d8ab43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.discreteCofreeLimitIso"}}]}

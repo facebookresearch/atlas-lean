@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/top-level-cut-elimination/exists-steps-not-cut.md"}], "id": "af_c7eb7632a127cf56616ed5c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ClassicalProcesses.HasType.exists_steps_not_cut"}}]}

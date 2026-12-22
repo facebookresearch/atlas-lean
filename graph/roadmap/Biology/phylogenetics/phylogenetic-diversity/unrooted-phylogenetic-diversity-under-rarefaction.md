@@ -16,8 +16,8 @@ A segment lies in the spanning subtree exactly when the sample hits both sides o
 
 ## Proof depends on
 
-- [Marked items in a uniform random sample](../../../Probability/distributions/discrete/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md)
-- [Variance of a finite sum](../../../Probability/moments/variance-of-a-finite-sum/variance-sum.md)
+- [Marked items in a uniform random sample](../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md)
+- [Variance of a finite sum](../../../Probability/moments/variances-and-covariances/variance-of-a-finite-sum/variance-sum.md)
 
 ## Sources
 

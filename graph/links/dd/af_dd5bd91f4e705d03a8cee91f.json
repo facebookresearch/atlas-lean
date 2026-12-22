@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/component-groups-and-periods-of-modular-curves/character-lattice/degree-on.md"}], "id": "af_dd5bd91f4e705d03a8cee91f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.degreeOn"}}]}

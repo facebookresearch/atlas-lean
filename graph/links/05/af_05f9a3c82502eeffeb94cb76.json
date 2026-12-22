@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/primality-and-modular-arithmetic/modular-exponentiation/modular-exponentiation-ret-mod-base.md"}], "id": "af_05f9a3c82502eeffeb94cb76", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ModularExponentiation.modularExponentiation_ret_mod_base"}}]}

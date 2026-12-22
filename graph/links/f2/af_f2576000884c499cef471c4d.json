@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/negative-tensor-normalizations/negative-coefficient.md"}], "id": "af_f2576000884c499cef471c4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.NegativeTensorNormalizations.negativeCoefficient"}}]}

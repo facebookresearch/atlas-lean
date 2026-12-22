@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/pole-placement/exists-is-hurwitz-add-mul.md"}], "id": "af_83f943f40937d7c5d72f4291", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.exists_isHurwitz_add_mul"}}]}

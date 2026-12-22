@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/lossless-decomposition-and-normal-forms/is-bcnf-of-mem-bcnf-decomposition.md"}], "id": "af_6ad7025814a09f607e3d1e05", "object": [{"location": {"declaration": "Cslib.Databases.isBCNF_of_mem_bcnfDecomposition"}}]}

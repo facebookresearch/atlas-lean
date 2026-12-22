@@ -16,7 +16,7 @@ There is no algorithm that decides whether an asynchronous program with cancel h
 
 
 - [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-- [Halting is undecidable](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Clocked resetting machine](clocked-reset-machine.md)
 - [Clocked resetting converts reachability to bounded infinite computation](clocked-reset-bounded-computation.md)
 - [Weak counter-machine simulation by a program with cancel](cancel-weak-simulation-program.md)

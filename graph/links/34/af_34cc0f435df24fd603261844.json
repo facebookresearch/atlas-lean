@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/free-and-cofree-endpoints-for-replacement-frames/left-degree-zero-iso-hom.md"}], "id": "af_34cc0f435df24fd603261844", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FramingEndpoints.leftDegreeZeroIso_hom"}}]}

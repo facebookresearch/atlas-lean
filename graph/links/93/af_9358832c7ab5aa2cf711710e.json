@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/two-mul-log-sobolev-constant-le-spectral.md"}], "id": "af_9358832c7ab5aa2cf711710e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.two_mul_logSobolevConstant_le_spectralGap"}}]}

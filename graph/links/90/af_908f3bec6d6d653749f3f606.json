@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/busy-beaver/machine-bounds.md"}], "id": "af_908f3bec6d6d653749f3f606", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BusyBeaverWanted.busyBeaverSteps_three_wanted.machine_bounds"}}]}

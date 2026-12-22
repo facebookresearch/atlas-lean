@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/descents-peaks-and-valleys-of-parking-functions/dyck-word-to-two-row-tableau-row-entries.md"}], "id": "af_28792018602b799a416a1900", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.dyckWordToTwoRowTableau_row_entries"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/try-preds-mono.md"}], "id": "af_9d895ca02935732ef5f21c2b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BipartiteMatching.tryPreds_mono"}}]}

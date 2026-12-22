@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/is-spectral-expander.md"}], "id": "af_295dc260b1c71bf9dce8c805", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SpectralExpander.IsSpectralExpander"}}]}

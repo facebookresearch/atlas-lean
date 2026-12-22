@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/2-satisfiability/eq-or-eq-of-length-le-two.md"}], "id": "af_278e3237fb2a859cfadf8ca6", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.TwoSAT.eq_or_eq_of_length_le_two"}}]}

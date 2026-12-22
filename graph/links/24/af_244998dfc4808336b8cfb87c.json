@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/to-measure-eq-sum-dirac.md"}], "id": "af_244998dfc4808336b8cfb87c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Convexity.StdSimplex.toMeasure_eq_sum_dirac"}}]}
