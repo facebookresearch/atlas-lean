@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/weight/right-square.md"}], "id": "af_88a1e8bd8a2a586ba558da89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.ScalarWeight.rightSquare"}}]}

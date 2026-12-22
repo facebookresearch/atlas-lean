@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/structural-causal-models-and-counterfactuals/sum-law-filter.md"}], "id": "af_46654e704f16d722e4769421", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.SCM.sum_law_filter"}}]}

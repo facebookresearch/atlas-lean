@@ -123,11 +123,6 @@ noncomputable abbrev insGrammar : ContextFreeGrammar (T ⊕ T') where
 
 variable {g}
 
-theorem insGrammar_rule_of_mem {r : ContextFreeRule T' g.NT} (hr : r ∈ g.rules) :
-    (⟨some (some r.input), r.output.flatMap (insSymbol (T := T) g)⟩ :
-      ContextFreeRule (T ⊕ T') (Option (Option g.NT))) ∈ (insGrammar (T := T) g).rules :=
-  Finset.mem_union_left _ (Finset.mem_image_of_mem _ hr)
-
 theorem insGrammar_rule_start :
     (⟨some none, [.nonterminal (some (some g.initial)), .nonterminal none]⟩ :
       ContextFreeRule (T ⊕ T') (Option (Option g.NT))) ∈ (insGrammar (T := T) g).rules :=
@@ -157,7 +152,7 @@ theorem insGrammar_derives_flatMap {x y : List (Symbol T' g.NT)} (h : g.Derives 
   | tail _ hstep ih =>
       obtain ⟨r, hr, hrew⟩ := hstep
       obtain ⟨p, q, rfl, rfl⟩ := ContextFreeRule.rewrites_iff.mp hrew
-      refine ih.trans_produces ⟨_, insGrammar_rule_of_mem hr, ?_⟩
+      refine ih.trans_produces ⟨_, Finset.mem_union_left _ (Finset.mem_image_of_mem _ hr), ?_⟩
       have h := ContextFreeRule.rewrites_of_exists_parts
         (⟨some (some r.input), r.output.flatMap (insSymbol (T := T) g)⟩ :
           ContextFreeRule (T ⊕ T') (Option (Option g.NT)))

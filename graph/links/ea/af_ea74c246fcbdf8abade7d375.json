@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/rank-width-and-vertex-minors/has-clique-width-at-most.md"}], "id": "af_ea74c246fcbdf8abade7d375", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.HasCliqueWidthAtMost"}}]}

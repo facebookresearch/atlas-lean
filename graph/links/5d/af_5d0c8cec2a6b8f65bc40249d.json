@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/rank-width-and-vertex-minors/has-rank-width-at-most-local-complement.md"}], "id": "af_5d0c8cec2a6b8f65bc40249d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.hasRankWidthAtMost_localComplement_iff"}}]}

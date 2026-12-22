@@ -27,7 +27,7 @@ stated order. (The count is carried out here; Kirschmer's table gives the order.
 
 ## Informally uses
 
-- [Trace form criterion for étale algebras](../../../RingTheory/algebras-and-differentials/tale-algebras-and-the-trace-form/trace-form-nondegenerate-iff-etale.md), for the nondegeneracy of the trace form of the finite separable, hence étale, extension $\mathbb{F}_{q^2}/\mathbb{F}_q$
+- [Trace form criterion for étale algebras](../../../RingTheory/algebras-and-differentials/norms-traces-and-discriminants/tale-algebras-and-the-trace-form/trace-form-nondegenerate-iff-etale.md), for the nondegeneracy of the trace form of the finite separable, hence étale, extension $\mathbb{F}_{q^2}/\mathbb{F}_q$
 - [A polynomial over an integral domain has at most as many roots as its degree](../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md), for the kernel of the norm
 
 ## Sources

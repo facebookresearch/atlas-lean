@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-quarantine-and-vaccination-with-distributed-delay/nonneg.md"}], "id": "af_45d7c7440d5c85b5f598e02b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MemoryDrivenSVQI.IsSolution.nonneg"}}]}

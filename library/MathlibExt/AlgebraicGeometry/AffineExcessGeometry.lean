@@ -101,7 +101,7 @@ instance quotientMorphismClosed (A : Type) [CommRing A] [Algebra ℂ A]
   IsClosedImmersion.spec_of_surjective
     (CommRingCat.ofHom (Ideal.Quotient.mk I)) (Ideal.Quotient.mk_surjective)
 
-variable (S : Type) [CommRing S] [Algebra ℂ S] (E : Type) [AddCommGroup E] [Module S E]
+variable (S : Type) [CommRing S] [Algebra ℂ S] (E : Type) [AddCommMonoid E] [Module S E]
 
 /-- The affine scheme `Spec (Sym_S E^∨)` of an `S`-module `E`. For a finite
 projective `E` this is the total space of the vector bundle of `E`; for other

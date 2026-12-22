@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/gaussian-smoothing/bdd-smooth.md"}], "id": "af_fb25de44818ba4cbc65ddb06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.GaussianSmoothing.BddSmooth"}}]}

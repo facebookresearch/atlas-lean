@@ -17,7 +17,7 @@ where $s_n$ is the positive square root for large $n$. Then $(X_n-a_n)/s_n$ tend
 - [Characteristic-function limit for generalised quasi-powers](characteristic-function-limit-for-generalised-quasi-powers.md)
 - [Lévy's continuity theorem](../../../../../Probability/characteristic-functions/levy-continuity-theorem/levy-continuity-of-char-fun.md)
 - [Fourier transform of a Gaussian on a real inner product space](../../../../../Analysis/harmonic-analysis/time-frequency-representations/gaussian-fourier-transform.md)
-- [Continuous cdf gaussian Real](../../../../../Probability/distributions/continuous/continuity-of-the-gaussian-cdf/continuous-cdf-gaussian-real.md)
+- [Continuous cdf gaussian Real](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/continuity-of-the-gaussian-cdf/continuous-cdf-gaussian-real.md)
 - [Convergence to a continuous distribution function is uniform](../../../../../Probability/distributions/distribution-functions/uniform-convergence-of-distribution-functions/convergence-to-a-continuous-distribution-function-is-uniform.md)
 
 ## Proof outline

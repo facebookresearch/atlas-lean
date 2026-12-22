@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/representability-of-matroids/space-eq-bot-of-is-loop.md"}], "id": "af_fac5b435e545939595cf6712", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.MultilinearRepresentation.space_eq_bot_of_isLoop"}}]}

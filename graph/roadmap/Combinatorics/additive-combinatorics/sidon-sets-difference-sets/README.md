@@ -18,3 +18,6 @@ Sidon and B_h-sets (bounds, counts, greedy and thick constructions, isolated sum
 - [Singer's difference set theorem](singer-cyclic-difference-set-exists.md)
 - [Sumsets of dense Sidon sets modulo m (Erdős Problem 154)](erdos-problem154/README.md)
 - [Pairs of Sidon sets with disjoint differences (Erdős Problem 43)](erdos-problem43/README.md)
+- [Difference set with 192 elements and the multiplier conjecture](difference-set-multiplier-conjecture/README.md)
+- [B₂ sets with r representations versus difference sets (Erdős Problem 863)](erdos-problem863/README.md)
+- [Sidon Diameter](exists-card-sq-sub-le-max-sub-min.md)

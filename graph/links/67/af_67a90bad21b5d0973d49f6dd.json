@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-specification/is-hyperliveness.md"}], "id": "af_67a90bad21b5d0973d49f6dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Temporal.IsHyperliveness"}}]}

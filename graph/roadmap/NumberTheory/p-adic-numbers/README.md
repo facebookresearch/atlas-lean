@@ -2,6 +2,9 @@
 
 p-adic integers and expansions, valuations of integer sequences, Hensel lifting, Strassmann's theorem, Hilbert symbols, p-adic gamma, local fields.
 
+- [Continuous characters of the p-adic integers](continuous-characters-of-the-p-adic-integers/README.md)
+- [Mahler expansions of continuous functions](mahler-expansions-of-continuous-functions/README.md)
+- [Amice transform of p-adic measures](amice-transform-of-p-adic-measures/README.md)
 - [2-adic odd part of factorials of powers of two](2-adic-odd-part-of-factorials-of-powers-of-two/README.md)
 - [Absolute values on fields](absolute-values-on-fields/README.md)
 - [Local fields: units, extensions and formal groups](local-fields-units-and-extensions/README.md)

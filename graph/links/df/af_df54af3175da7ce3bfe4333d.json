@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/alphabet-logic.md"}], "id": "af_df54af3175da7ce3bfe4333d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.TreeIterationEqualLevelWanted.AlphabetLogic"}}]}

@@ -496,6 +496,24 @@ private lemma represents_X : Represents (X : ℤ⟦X⟧) id := by
   intro τ
   simpa +contextual [coeff_X, apply_ite, ite_mul] using hasSum_ite_eq (1 : ℕ) (𝕢 τ)
 
+/-- For the integral Euler products `f k = ∏ m ≥ 1, (1 - X ^ (k*m))`, the product
+`f 4 ^ 3 * f 9 ^ 3` splits as `f 3 * f 6 ^ 4 * f 12 + X ^ 3 * f 1 ^ 3 * f 36 ^ 3`. -/
+public lemma qEulerProduct_three_six_twelve :
+    𝔣 4 ^ 3 * 𝔣 9 ^ 3 = 𝔣 3 * 𝔣 6 ^ 4 * 𝔣 12 + X ^ 3 * 𝔣 1 ^ 3 * 𝔣 36 ^ 3 := by
+  have h1 := represents_euler 1 one_ne_zero
+  simp only [pow_one] at h1
+  have h3 := represents_euler 3 (by decide)
+  have h4 := represents_euler 4 (by decide)
+  have h6 := represents_euler 6 (by decide)
+  have h9 := represents_euler 9 (by decide)
+  have h12 := represents_euler 12 (by decide)
+  have h36 := represents_euler 36 (by decide)
+  have lhs := (h4.pow 3).mul (h9.pow 3)
+  have rhs := ((h3.mul (h6.pow 4)).mul h12).add
+    (((represents_X.pow 3).mul (h1.pow 3)).mul (h36.pow 3))
+  exact lhs.eq_of_eval rhs fun q hq ↦ (eq_sub_iff_add_eq.mp
+    (euler_three_six_twelve_identity q hq)).symm
+
 private lemma euler_six_pow_seven_series :
     𝔣 6 ^ 7 =
       𝔣 3 * (𝔣 4 ^ 3 * rescale (-1 : ℤ) (𝔣 9) ^ 3 +

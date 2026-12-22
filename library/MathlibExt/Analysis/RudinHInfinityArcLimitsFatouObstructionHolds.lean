@@ -55,6 +55,8 @@ region. Finally, it restricts the limit to the rotated arc.
 
 * `MathlibExt.Analysis.RudinHInfinityArcLimitsWanted.fatouObstruction_holds`: existence of a
   limit along some rotated non-tangential arc for every bounded analytic function on the unit disc.
+* `MathlibExt.Analysis.RudinHInfinityArcLimitsWanted.conjecture_refuted`: applying the obstruction
+  to the radial segment from `1` to `1 / 2` refutes the proposed failure of all rotated limits.
 
 ## References
 
@@ -381,5 +383,114 @@ public theorem fatouObstruction_holds : fatouObstruction
   intro z
   change g (ω * (ω⁻¹ * z)) = g z
   rw [← mul_assoc, mul_inv_cancel₀ hω0, one_mul]
+
+/-- The real segment $[1/2,1]$ in the complex plane is a non-tangential arc at $1$.
+
+Source: ATLAS, `MathlibExtTest.Analysis.RudinHInfinityArcLimitsFatouObstructionHolds`,
+radial segment example. -/
+public theorem segment_isNonTangentialArc :
+    IsNonTangentialArc (Complex.ofReal '' Set.Icc (1 / 2 : ℝ) 1) := by
+  refine ⟨⟨1, by norm_num, by simp⟩, ⟨(1 / 2 : ℂ), ?_, by norm_num⟩, ?_,
+    isCompact_Icc.image Complex.continuous_ofReal,
+    (isConnected_Icc (by norm_num : (1 / 2 : ℝ) ≤ 1)).image _
+      Complex.continuous_ofReal.continuousOn, ?_, 1, zero_lt_one, ?_⟩
+  · exact ⟨1 / 2, by norm_num, by norm_num⟩
+  · rintro z ⟨⟨r, hr, rfl⟩, hne⟩
+    have hr0 : 0 ≤ r := by linarith [hr.1]
+    have hrne : r ≠ 1 := by
+      intro h
+      apply hne
+      simp [h]
+    simpa [Metric.mem_ball, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr0]
+      using lt_of_le_of_ne hr.2 hrne
+  · let param : ContinuousMap (Set.Icc (0 : ℝ) 1) ℂ :=
+      ⟨fun t => Complex.ofReal (1 - (t : ℝ) / 2),
+        Complex.continuous_ofReal.comp
+          (continuous_const.sub (continuous_subtype_val.div_const 2))⟩
+    refine ⟨param, ?_, ?_, ?_⟩
+    · intro a b hab
+      apply Subtype.ext
+      have h : 1 - (a : ℝ) / 2 = 1 - (b : ℝ) / 2 := Complex.ofReal_injective hab
+      linarith
+    · ext z
+      constructor
+      · rintro ⟨t, rfl⟩
+        refine ⟨1 - (t : ℝ) / 2, ?_, rfl⟩
+        constructor <;> linarith [t.property.1, t.property.2]
+      · rintro ⟨r, hr, rfl⟩
+        refine ⟨⟨2 * (1 - r), ?_⟩, ?_⟩
+        · constructor <;> linarith [hr.1, hr.2]
+        · change Complex.ofReal (1 - 2 * (1 - r) / 2) = Complex.ofReal r
+          congr 1
+          linarith
+    · change Complex.ofReal (1 - (0 : ℝ) / 2) = 1
+      norm_num
+  · rintro z ⟨r, hr, rfl⟩
+    have hr0 : 0 ≤ r := by linarith [hr.1]
+    have h1r : 0 ≤ 1 - r := sub_nonneg.mpr hr.2
+    have hn : ‖(1 : ℂ) - (r : ℂ)‖ = 1 - r := by
+      rw [← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg h1r]
+    simp only [hn, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr0, one_mul, le_refl]
+
+/--
+**Bounded analytic functions without limits along all rotated non-tangential arcs.**
+For every non-tangential arc $\gamma$ at $1$ there is a bounded analytic function $g$ on the unit
+disc whose limit along $e^{i\theta}\gamma$ at $e^{i\theta}$ fails to exist for every real $\theta$:
+the answer "yes" to Problem 5.76 for every non-tangential arc.
+
+Source claims: W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*, Fiftieth
+Anniversary Edition (2019), arXiv:1809.07200v2, p. 112. Problem 5.76: "Let $\gamma$ be a
+non-tangential arc that lies in $\mathbb{D}$ except for one endpoint at $z = 1$, and define
+$\gamma_\theta = e^{i\theta}\gamma$, $\theta \in [0, 2\pi)$. Does there exist a function
+$g \in H^\infty$ such that $\lim_{z \to e^{i\theta},\, z \in \gamma_\theta} g(z)$ exists for no
+value of $\theta$? (See Rudin [684].) If $\gamma$ is tangential, the answer is 'yes', see
+Collingwood and Lohwater [172, p. 43]. (W. Rudin; communicated by K. F. Barth)" Update 5.76: "No
+progress on this problem has been reported to us. We note that this problem is not clearly
+formulated, as the general form of Fatou's theorem says that the angular limit exists for almost all
+point on $\mathbb{T}$, see Collingwood and Lohwater [172, p. 21]."
+
+Source: W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*, Fiftieth Anniversary
+Edition (2019), arXiv:1809.07200v2, Problem 5.76 and Update 5.76, p. 112.
+-/
+def conjecture : Prop :=
+  ∀ γ : Set ℂ, IsNonTangentialArc γ →
+    ∃ g : ℂ → ℂ, IsBoundedAnalytic g ∧ ∀ θ : ℝ,
+      ¬ ∃ l : ℂ, Filter.Tendsto g
+        (𝓝[rotateSet γ θ \ {Complex.exp (θ * Complex.I)}]
+          (Complex.exp (θ * Complex.I))) (𝓝 l)
+
+/-- The negation of `conjecture` (unregistered companion). -/
+def disprovedConjecture : Prop := ¬conjecture
+
+/--
+**Negation of the 'yes' answer to Hayman–Lingham Problem 5.76, as a statement.**
+This is the statement that there is a non-tangential arc $\gamma$ at $1$ (an injective continuous
+image of $[0,1]$ starting at $1$, otherwise in the open unit disc, inside a Stolz angle
+$|1 - z| \le K(1 - |z|)$ with $K > 0$) such that for every bounded analytic function $g$ on the unit
+disc there is a real angle $\theta$ for which the limit of $g(w)$ as $w \to e^{i\theta}$ with
+$w \in e^{i\theta}\gamma \setminus \{e^{i\theta}\}$ exists in $\mathbb{C}$.
+
+Source claims: W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*, Fiftieth
+Anniversary Edition (2019), arXiv:1809.07200v2, p. 112. Problem 5.76: "Let $\gamma$ be a
+non-tangential arc that lies in $\mathbb{D}$ except for one endpoint at $z = 1$, and define
+$\gamma_\theta = e^{i\theta}\gamma$, $\theta \in [0, 2\pi)$. Does there exist a function
+$g \in H^\infty$ such that $\lim_{z \to e^{i\theta},\, z \in \gamma_\theta} g(z)$ exists for no
+value of $\theta$? (See Rudin [684].) If $\gamma$ is tangential, the answer is 'yes', see
+Collingwood and Lohwater [172, p. 43]. (W. Rudin; communicated by K. F. Barth)" Update 5.76: "No
+progress on this problem has been reported to us. We note that this problem is not clearly
+formulated, as the general form of Fatou's theorem says that the angular limit exists for almost all
+point on $\mathbb{T}$, see Collingwood and Lohwater [172, p. 21]."
+
+Source: W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*, Fiftieth Anniversary
+Edition (2019), arXiv:1809.07200v2, Problem 5.76 and Update 5.76, p. 112; the statement above is
+derived from the remark in Update 5.76. E. F. Collingwood and A. J. Lohwater, *The Theory of Cluster
+Sets*, Cambridge Univ. Press (1966), p. 21, as cited there.
+-/
+public theorem conjecture_refuted : ¬ conjecture := by
+  intro h
+  obtain ⟨g, hg, hfail⟩ := h _ segment_isNonTangentialArc
+  obtain ⟨θ, hlim⟩ := fatouObstruction_holds _ segment_isNonTangentialArc g hg
+  exact hfail θ hlim
 
 end MathlibExt.Analysis.RudinHInfinityArcLimitsWanted

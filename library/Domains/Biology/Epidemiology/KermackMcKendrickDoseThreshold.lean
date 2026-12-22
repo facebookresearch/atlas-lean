@@ -374,11 +374,15 @@ is `S(0) exp(-J∞)`. The reproduction number is defined without imposing global
 
 This statement records the defining laws as hypotheses and their formulas as conclusions;
 it asserts no existence or final-size threshold theorem. All time and age conditions concern
-`[0, ∞)`, with the differential law on its interior. Continuity of `S` at the initial time
-and local integrability make the integrated differential law meaningful. The integral
-hypotheses explicitly rule out undefined Bochner integrals. Survival normalization `P(0)=1`
-and continuity of `J₀` are as in Section 2.1 and after (2.23), respectively. Onset uses the
-first-reaching convention at a possible dose plateau.
+`[0, ∞)`, with the differential law on its interior `(0, ∞)`. It assumes `S(0) ≥ 0`, `I ≥ 0` on
+`[0, ∞)`, `0 ≤ P ≤ 1`, a.e. nonnegative `κ` (with no separate measurability assumption on `κ`),
+nondecreasing `J₀` (`J₀(0) = 0` follows at `t = 0`), continuity of `S` on `[0, ∞)`, and the
+explicit local/Volterra integrability hypotheses ruling out undefined Bochner integrals; survival
+normalization `P(0) = 1` and continuity of `J₀` are not hypotheses here. Onset uses the
+first-reaching convention at a possible dose plateau. The extended reproduction number is defined
+in `[0, ∞]` via the lower Lebesgue integral of the positive part of `P κ` (the supremum over
+nonnegative measurable simple functions below it, with `0 · ∞ = 0`), and equals the real integral
+`S(0) ∫₀^∞ P(a) κ(a) da` whenever `P κ` is integrable on `[0, ∞)`.
 
 Source: Joan Ponce and Horst R. Thieme, "A Kermack–McKendrick type epidemic model with double
 threshold phenomenon (and a possible application to Covid-19)", Journal of Mathematical
@@ -395,12 +399,8 @@ public theorem dose_threshold_epidemic
     (hIint : ∀ t, 0 ≤ t → IntervalIntegrable I volume 0 t)
     (hJ : ∀ t, 0 ≤ t → J t = ∫ s in 0..t, I s)
     (hP : ∀ a, 0 ≤ a → 0 ≤ P a ∧ P a ≤ 1)
-    (hPmono : AntitoneOn P (Ici 0)) (hP₀ : P 0 = 1)
-    (hκmeas : AEStronglyMeasurable κ (volume.restrict (Ici 0)))
     (hκnonneg : ∀ᵐ a ∂volume.restrict (Ici 0), 0 ≤ κ a)
-    (hκbounded : eLpNormEssSup κ (volume.restrict (Ici 0)) < ⊤)
-    (hJ₀cont : ContinuousOn J₀ (Ici 0))
-    (hJ₀mono : MonotoneOn J₀ (Ici 0)) (hJ₀zero : J₀ 0 = 0)
+    (hJ₀mono : MonotoneOn J₀ (Ici 0))
     (hνint : ∀ y, 0 ≤ y →
       IntegrableOn (fun m => doseResponse (max (y - m) 0)) (Ici 0) ν)
     (hvolterraInt : ∀ t, 0 ≤ t → IntervalIntegrable

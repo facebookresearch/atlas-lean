@@ -19,3 +19,6 @@ Dirichlet and unitary convolution, completely multiplicative and additive functi
 - [Additive functions large at prime powers (Erdős Problem 897)](erdos-problem897/README.md)
 - [Multiplicativity from the Hecke recursion](hecke-recursion/README.md)
 - [Monotone multiplicative and additive functions](monotone-rigidity/README.md)
+
+- [Convolution with zeta sums over divisors](convolution-with-zeta-sums-over-divisors/README.md)
+- [Complete multiplicativity of Liouville’s function](complete-multiplicativity-of-liouville-s-functio/README.md)

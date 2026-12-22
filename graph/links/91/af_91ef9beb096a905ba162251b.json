@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/characteristic-roots-of-delay-equations/critical-frequency-sq-mul.md"}], "id": "af_91ef9beb096a905ba162251b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ShiftedExponentialDelay.criticalFrequency_sq_mul"}}]}

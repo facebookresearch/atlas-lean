@@ -40,4 +40,4 @@ example (x : ℕ) (hx : 2 ≤ x) : HasBinomialForm (2 ^ x - 1) (2 ^ x) := by
 example : ∃ α k : ℕ, (∃ i, α = 2 ^ i) ∧
     Nat.digits 15 (2 ^ 14) = (List.range (k + 1)).map fun i => α * k.choose i := by
   obtain ⟨α, k, hα, hk, hd⟩ := hasBinomialForm_two_pow 14 4 3 2 (by decide) (by decide) (by decide)
-  exact ⟨α, k, (binomialForm_two_pow_base 14 15 α k (by decide) hα hk hd).2, hd⟩
+  exact ⟨α, k, (binomialForm_two_pow_base 14 15 α k hk hd).2, hd⟩

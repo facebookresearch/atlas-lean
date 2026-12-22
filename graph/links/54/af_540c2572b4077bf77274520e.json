@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/quadratic-weil-nonintegral-ratios.md"}], "id": "af_540c2572b4077bf77274520e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.quadratic_weil_nonintegral_ratios"}}]}

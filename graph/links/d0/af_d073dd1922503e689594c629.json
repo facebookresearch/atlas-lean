@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/exists-pos-integral-eq-zero.md"}], "id": "af_d073dd1922503e689594c629", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RunningIntegralZero.exists_pos_integral_eq_zero"}}]}
