@@ -19,15 +19,15 @@ Exact values of $D$ at any sequence of distinct positive frequencies tending to 
 
 ## Depends on
 
-- [Parseval's identity on the circle](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
+- [Parseval's identity on the circle](../../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
 
 ## Proof depends on
 
-- [Multidimensional Itô formula and covariation](../../../../Probability/stochastic-calculus/it-s-formula/multidimensional-ito-formula-and-covariation.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
-- [Locally uniform limits of holomorphic functions are holomorphic](../../../complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md)
-- [Identity theorem for agreement on a sequence](../../../complex-analysis/cauchy-theory/local-normal-form-of-holomorphic-functions/identity-theorem-for-agreement-on-a-sequence.md)
+- [Multidimensional Itô formula and covariation](../../../../../Probability/stochastic-calculus/it-s-formula/multidimensional-ito-formula-and-covariation.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
+- [Locally uniform limits of holomorphic functions are holomorphic](../../../../complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md)
+- [Identity theorem for agreement on a sequence](../../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/identity-theorem-for-agreement-on-a-sequence.md)
 
 ## Expansion
 
@@ -35,7 +35,7 @@ A good expansion links:
 
 - A page stating that a weak probability solution in the stated class exists, given by the law of the diffusion with drift $(v(y)\cos(\Omega t),0)$ and diffusion matrix $\sqrt{2\kappa}\,I_2$ started from the product law.
 - A page stating that the weak identity extends to test functions $p(x)e(y)$ with $p$ a polynomial of degree at most two, for solutions whose second longitudinal moment is bounded on compact time intervals.
-- A page stating that, for such solutions, the transverse marginal stays uniform and the longitudinal mean stays constant; [Fejér's theorem](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fejer.md) gives the density of trigonometric polynomials this uses.
+- A page stating that, for such solutions, the transverse marginal stays uniform and the longitudinal mean stays constant; [Fejér's theorem](../../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fejer.md) gives the density of trigonometric polynomials this uses.
 - A page stating that the mixed moments $\int(x-\bar x)e^{-iny}\,du_t$ equal $v_n\int_0^te^{-a_{|n|}(t-s)}\cos(\Omega s)\,ds$.
 - A page stating the variance identity $V(t)-V_0-2\kappa t=2\sum_{n\ge1}S_n\int_0^t\cos(\Omega s)\int_0^se^{-a_n(s-r)}\cos(\Omega r)\,dr\,ds$.
 - A page stating that the Fourier coefficients of a smooth function on the circle satisfy $|v_n|\le\|v''\|_\infty/n^2$.
