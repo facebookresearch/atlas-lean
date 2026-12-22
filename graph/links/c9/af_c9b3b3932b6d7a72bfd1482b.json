@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/bond-pricing/bond-cash-flow.md"}], "id": "af_c9b3b3932b6d7a72bfd1482b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.bondCashFlow"}}]}

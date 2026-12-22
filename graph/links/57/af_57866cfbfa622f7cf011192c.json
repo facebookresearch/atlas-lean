@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/alternating-trace-eq-homology-trace.md"}], "id": "af_57866cfbfa622f7cf011192c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ChainComplex.alternating_trace_eq_homology_trace"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/map-grade-involution.md"}], "id": "af_f98c98b18849dfee4993c7f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GradedAlgHom.map_gradeInvolution"}}]}

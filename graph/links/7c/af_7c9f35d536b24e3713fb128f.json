@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/localization-of-categories/coaugmented-reflection/unit-hom-equiv-target.md"}], "id": "af_7c9f35d536b24e3713fb128f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.CoaugmentedReflection.unitHomEquiv_target"}}]}

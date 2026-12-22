@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/decode-stmt.md"}], "id": "af_29aa332fee4262b6664af15c", "object": [{"location": {"declaration": "Cslib.Turing.Universal.decodeStmt"}}]}

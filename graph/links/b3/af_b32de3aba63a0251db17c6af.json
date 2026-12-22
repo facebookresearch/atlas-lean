@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/resolution/exists-tree-derivation.md"}], "id": "af_b32de3aba63a0251db17c6af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.ResolutionProof.exists_treeDerivation"}}]}

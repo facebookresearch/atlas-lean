@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/directed-submodule-colimit/i-sup-map.md"}], "id": "af_386c9b09041aa7d4e7f6fb54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.DirectedSubmoduleColimit.iSupMap"}}]}

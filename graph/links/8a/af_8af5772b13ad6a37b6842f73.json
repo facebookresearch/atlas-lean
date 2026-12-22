@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/lamport-clocks/happens-before-irrefl.md"}], "id": "af_8af5772b13ad6a37b6842f73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.LamportClock.happensBefore_irrefl"}}]}

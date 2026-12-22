@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/soft-score-quantization/integer-table.md"}], "id": "af_26dc8d50d40600d4aad95a32", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.SoftScoreQuantization.integerTable"}}]}

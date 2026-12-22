@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/waring-figurate/exists-two-squares-add-triangular.md"}], "id": "af_13273a60b0614487ea88340f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Nat.exists_two_squares_add_triangular"}}]}

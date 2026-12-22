@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/voronoi-diagrams/mem-voronoi-nearest-sites-iff.md"}], "id": "af_200e28625f196fcf891e1cbe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.mem_voronoiNearestSites_iff"}}]}

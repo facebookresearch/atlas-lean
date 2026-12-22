@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/brownian-dyadic-control/brownian-dyadic-threshold.md"}], "id": "af_15707c08fe09cde8a8dbca53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.brownianDyadicThreshold"}}]}

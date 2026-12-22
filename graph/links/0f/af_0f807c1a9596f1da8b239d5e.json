@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/largest-and-smallest-eigenvalues/charpoly-is-real-rooted.md"}], "id": "af_0f807c1a9596f1da8b239d5e", "object": [{"location": {"declaration": "Matrix.IsHermitian.charpoly_isRealRooted"}}]}

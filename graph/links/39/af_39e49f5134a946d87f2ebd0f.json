@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/adjointable/isometry-to-continuous-linear-map.md"}], "id": "af_39e49f5134a946d87f2ebd0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.isometry_toContinuousLinearMap"}}]}

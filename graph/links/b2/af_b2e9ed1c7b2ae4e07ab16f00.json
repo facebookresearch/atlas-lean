@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/fermat-factoring-close-primes.md"}], "id": "af_b2e9ed1c7b2ae4e07ab16f00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.fermat_factoring_close_primes"}}]}

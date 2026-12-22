@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/rabin-karp-algorithm/rabin-karp-matches-nil-pattern.md"}], "id": "af_5ce6a51564124c0bdb4589a0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.rabinKarpMatches_nil_pattern"}}]}

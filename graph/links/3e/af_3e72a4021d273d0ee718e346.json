@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/catalan-numbers-lattice-paths/dyck-paths-lattice-walks/lgv-path-weight-append-cons.md"}], "id": "af_3e72a4021d273d0ee718e346", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lgvPathWeight_append_cons"}}]}

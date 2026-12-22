@@ -6,6 +6,7 @@ In the [network model](network-model-and-feasible-rate-allocations.md), assume e
 
 ## Depends on
 
+- [Network model and feasible rate allocations](network-model-and-feasible-rate-allocations.md)
 - [Max-min fair rate allocations](max-min-fair-rate-allocations.md)
 
 ## Proof depends on

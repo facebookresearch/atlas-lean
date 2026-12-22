@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/real-iio-value-law-eq-of-eq-on-icc.md"}], "id": "af_15f4963eef802e3a5a963857", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.real_Iio_valueLaw_eq_of_eqOn_Icc"}}]}

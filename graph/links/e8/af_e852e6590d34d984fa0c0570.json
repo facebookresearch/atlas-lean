@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/domination-in-rook-graphs/rook-domination-polynomial-eq-symmetric.md"}], "id": "af_e852e6590d34d984fa0c0570", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.RookDominationPolynomial.rookDominationPolynomial_eq_symmetric"}}]}

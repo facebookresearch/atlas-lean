@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/representations-of-groups/twists-of-representations-by-a-character/twist-by-character-apply.md"}], "id": "af_443e27c6ad4e7554bc68dbe6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Representation.twistByCharacter_apply"}}]}

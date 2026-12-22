@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/weighted-interval-scheduling/is-optimal-schedule.md"}], "id": "af_19d2b4eb9e1107bdf3a803cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.WeightedIntervalScheduling.IsOptimalSchedule"}}]}
