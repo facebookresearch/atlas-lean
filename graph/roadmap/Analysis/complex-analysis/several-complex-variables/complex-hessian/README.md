@@ -16,3 +16,7 @@
 ## Tangential types under maps
 
 - [Holomorphic maps preserve the two hypersurface tangent types](holomorphic-maps-preserve-hypersurface-tangent-types.md)
+
+## Holomorphic pullbacks
+
+- [Holomorphic pullbacks preserve plurisubharmonicity](holomorphic-pullbacks-preserve-plurisubharmonicity.md)
