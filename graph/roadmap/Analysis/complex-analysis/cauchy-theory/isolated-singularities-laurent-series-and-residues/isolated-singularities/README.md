@@ -16,3 +16,4 @@
 - [Meromorphic functions in normal form](meromorphic-normal-form.md)
 - [Order of a meromorphic function at a point](meromorphic-order-at.md)
 - [Order of a meromorphic quotient](order-of-a-meromorphic-quotient.md)
+- [The logarithmic term of the modulus at a zero or pole](the-logarithmic-term-of-the-modulus-at-a-zero-or-pole.md)
