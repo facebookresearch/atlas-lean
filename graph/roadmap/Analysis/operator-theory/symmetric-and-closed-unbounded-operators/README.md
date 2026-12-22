@@ -12,6 +12,7 @@ Operators defined on a subspace of a complex Hilbert space: symmetric operators 
 - [Closable operator and its closure](closable-operator-and-closure.md)
 - [Common domain for a sum of unbounded spectral integrals](common-domain-for-a-sum-of-unbounded-spectral-integrals.md)
 - [Graph-norm criterion for closedness, and the closure as the smallest closed extension](graph-norm-and-smallest-closed-extension.md)
+- [Half-resolvent test for relative form boundedness](half-resolvent-test-for-relative-form-boundedness.md)
 - [Closedness of the adjoint, and the closure as the double adjoint](adjoint-is-closed-and-closure-is-double-adjoint.md)
 - [Adjoint and closure of the inverse of a densely defined operator](adjoint-and-closure-of-the-inverse.md)
 - [Essentially self-adjoint operator and core](essentially-self-adjoint-operator-and-core.md)
