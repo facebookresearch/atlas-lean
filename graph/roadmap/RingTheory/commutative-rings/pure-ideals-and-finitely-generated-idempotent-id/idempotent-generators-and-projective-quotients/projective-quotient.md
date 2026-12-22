@@ -13,12 +13,12 @@ Projective means that module maps out of $R/I$ lift across surjective $R$-linear
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md)
+- [Ideal of a ring](../../ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../ideals-and-ideal-operations/quotient-ring.md)
 - [Quotient module](../../../../Algebra/modules/quotient-module.md), for the quotient considered as a module.
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Submodule](../../../../Algebra/modules/submodule.md), applied to complementary submodules of the regular module $R$.
-- [Ideal criterion for flatness of a module over a commutative ring](../../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md), for flatness of the quotient as an $R$-module.
+- [Ideal criterion for flatness of a module over a commutative ring](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md), for flatness of the quotient as an $R$-module.
 - [Projectivity via a section of the canonical free cover](../../../../Algebra/modules/finite-presentations-of-modules/projective-modules-and-the-canonical-free-cover.md), for projectivity of $R/I$ in condition 1.
 - [Idempotent element for a multiplication](../../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotent-element.md), for the idempotent $e$ in condition 4.
 

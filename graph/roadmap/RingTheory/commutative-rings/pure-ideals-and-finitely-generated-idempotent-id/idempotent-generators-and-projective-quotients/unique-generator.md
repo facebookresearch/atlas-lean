@@ -9,7 +9,7 @@ The uniqueness concerns idempotent generators, not all generators of the princip
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../ideal.md), for the principal ideal of multiples of one element.
+- [Ideal of a ring](../../ideals-and-ideal-operations/ideal.md), for the principal ideal of multiples of one element.
 - [Finitely generated module](../../../modules/finitely-generated-module.md), applied to $I$ as an $R$-module.
 - [Idempotent element for a multiplication](../../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotent-element.md), for the idempotent generator $e$.
 
