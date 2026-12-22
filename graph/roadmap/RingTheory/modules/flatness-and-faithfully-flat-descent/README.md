@@ -17,3 +17,4 @@ Flat and faithfully flat modules and algebras: tensor criteria, the local criter
 - [Miracle flatness](miracle-flatness/README.md)
 - [Finite type descends along faithfully flat, finitely presented algebras](of-faithfully-flat-of-finite-presentatio-2.md)
 - [Finite presentation descends along faithfully flat, finitely presented algebras](of-faithfully-flat-of-finite-presentatio.md)
+- [Faithfully flat ring maps](faithfully-flat-ring-maps/README.md)
