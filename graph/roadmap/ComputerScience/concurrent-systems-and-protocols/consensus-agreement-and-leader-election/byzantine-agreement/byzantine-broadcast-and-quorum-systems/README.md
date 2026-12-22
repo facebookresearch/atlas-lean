@@ -8,6 +8,3 @@
 - [Uniform threshold quorum family and crash-fault quorum axioms](uniform-threshold-quorum-family.md)
 - [Byzantine intersection failure at n = 3, f = 1 and tight quorum separation from crash faults](byzantine-equivocation-counterexample-and-crash-separation.md)
 - [Basic HotStuff quorum certificates, phases, and safeNode predicate](hotstuff-quorum-certificates-and-locking-model.md)
-- [Safety of Basic HotStuff](safety-of-basic-hotstuff.md)
-- [Liveness, optimistic responsiveness, and linear view change of HotStuff](hotstuff-responsiveness-and-linear-view-change.md)
-- [Three-chain commit rule and safety of Chained HotStuff](chained-hotstuff-three-chain-commit-rule.md)
