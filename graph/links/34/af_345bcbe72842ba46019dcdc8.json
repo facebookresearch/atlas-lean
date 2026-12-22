@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/identity-and-associativity-of-induction/triple-hom-ext.md"}], "id": "af_345bcbe72842ba46019dcdc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.triple_hom_ext"}}]}

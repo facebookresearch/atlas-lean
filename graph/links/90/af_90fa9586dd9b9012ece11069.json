@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/cbc-mac/length-ext-forger.md"}], "id": "af_90fa9586dd9b9012ece11069", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Modes.lengthExtForger"}}]}

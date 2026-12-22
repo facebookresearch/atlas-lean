@@ -12,13 +12,13 @@ Given a learned policy $\pi_\theta$:
 
 ## Depends on
 
-- [Maximal controlled invariant set and safety controllers on finite systems](../../../../Analysis/control-theory/discrete-time-systems-and-safety/maximal-controlled-invariant-set-and-safety-controllers-on-f.md)
-- [Runtime safety shield (simplex) over discrete dynamics](../../../../Analysis/control-theory/discrete-time-systems-and-safety/runtime-safety-shield-over-discrete-dynamics.md)
+- [Maximal controlled invariant set and safety controllers on finite systems](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/maximal-controlled-invariant-set-and-safety-controllers-on-f.md)
+- [Runtime safety shield (simplex) over discrete dynamics](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/runtime-safety-shield-over-discrete-dynamics.md)
 
 ## Proof depends on
 
-- [Maximal controlled invariant set and safety controllers on finite systems](../../../../Analysis/control-theory/discrete-time-systems-and-safety/maximal-controlled-invariant-set-and-safety-controllers-on-f.md)
-- [Runtime safety shield (simplex) over discrete dynamics](../../../../Analysis/control-theory/discrete-time-systems-and-safety/runtime-safety-shield-over-discrete-dynamics.md)
+- [Maximal controlled invariant set and safety controllers on finite systems](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/maximal-controlled-invariant-set-and-safety-controllers-on-f.md)
+- [Runtime safety shield (simplex) over discrete dynamics](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/runtime-safety-shield-over-discrete-dynamics.md)
 
 ## Sources
 

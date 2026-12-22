@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/safety-verification/loop-free-path-iff.md"}], "id": "af_4dce7b3a95aa8ab64826cee8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.loopFreePath_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/network-calculus/concatenation-of-service-curves.md"}], "id": "af_b1e48e9a4f198f6bb35e90a7", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"atlas": "Cslib.Algorithms.Networking.NetworkCalculus.serviceCurve_concat", "relation": "weaker"}]}}}

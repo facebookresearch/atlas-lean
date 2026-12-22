@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/lists-and-multisets/adjacent-inversion/adjacent-inversion.md"}], "id": "af_0e2d0ed8318524261ed70b02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "List.adjacentInversion"}}]}

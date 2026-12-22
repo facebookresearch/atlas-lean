@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/delay-differential-equations/add-one-eq-mul-exp-of-add-period.md"}], "id": "af_edf9f0083a694bd53dbf85f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.DiscreteDelay.add_one_eq_mul_exp_of_add_period"}}]}

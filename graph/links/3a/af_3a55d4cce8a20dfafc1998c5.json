@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/gibbs-states-and-phase-transitions/peierls-argument-for-the-ising-model/the-peierls-bound-on-the-square-lattice/outer-contour-fill-nonvacuous.md"}], "id": "af_3a55d4cce8a20dfafc1998c5", "object": [{"location": {"declaration": "StatMech.Ising.outerContourFill_nonvacuous"}}]}

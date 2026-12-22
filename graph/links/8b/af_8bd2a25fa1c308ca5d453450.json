@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/integer-dimension/is-zero-singular-homology-int-punit.md"}], "id": "af_8bd2a25fa1c308ca5d453450", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.isZero_singularHomologyInt_punit"}}]}

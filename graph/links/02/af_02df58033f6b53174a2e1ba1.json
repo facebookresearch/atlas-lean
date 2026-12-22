@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/perm-splice.md"}], "id": "af_02df58033f6b53174a2e1ba1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Hierholzer.perm_splice"}}]}

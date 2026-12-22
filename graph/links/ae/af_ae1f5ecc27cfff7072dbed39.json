@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/string-sequence-and-phylogeny-problems/tree-comparison-and-phylogeny/consensus-dec.md"}], "id": "af_ae1f5ecc27cfff7072dbed39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ParentChildConsensus.consensusDec"}}]}

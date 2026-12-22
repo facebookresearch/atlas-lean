@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/tensor-products-and-module-products/pi-left-tensor-iso.md"}], "id": "af_f3a5b7965121c698c726b72c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.piLeftTensorIso"}}]}

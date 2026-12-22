@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/directed-acyclic-graphs/minimal-layering/exists-unique-tight-layering.md"}], "id": "af_d7a1d530b531850244c1ea4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.IsAcyclic.existsUnique_tightLayering"}}]}

@@ -18,7 +18,7 @@ OpenAI's manuscript "The symmetric Mahler conjecture and its equality cases" (Se
 
 ## Depends on
 - [Hanner polytope](is-hanner-polytope.md), whose unit-segment and linear-equivalence closure must be compared to the source's interval and outer-linear-image convention.
-- [Polar set](../../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set.md).
+- [Polar set](../../../../Analysis/convex-analysis-and-variations/convex-cones-polars-and-convex-topology/polar-sets/polar-set.md).
 
 ## Proof depends on
 
