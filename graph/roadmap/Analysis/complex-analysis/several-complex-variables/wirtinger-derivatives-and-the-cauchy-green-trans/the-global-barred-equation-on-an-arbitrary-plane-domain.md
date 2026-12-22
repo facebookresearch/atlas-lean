@@ -8,7 +8,7 @@ Equivalently, $H^{0,1}_{\bar\partial}(U)=0$: every smooth form $g\,d\bar z$ is c
 
 ## Depends on
 
-- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md): the given open set is connected; it need not be a disc or simply connected.
+- [Is Plane Domain](../../geometric-function-theory/univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md): the given open set is connected; it need not be a disc or simply connected.
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the coefficient and the solution are smooth over the real scalars on the domain, not necessarily up to its boundary.
 - [The Wirtinger derivative with respect to z̄](../hartogs-extension-theorem/bar-deriv.md): the operator here is the barred Wirtinger derivative in one complex variable.
 - [Dolbeault complex and cohomology](../../../../AlgebraicGeometry/hodge-theory/kahler-hodge-theory/dolbeault-complex-and-cohomology.md): there are no $(0,2)$-forms in one complex dimension. Thus $H^{0,1}$ is the space of smooth $(0,1)$-forms modulo barred differentials of smooth functions.
