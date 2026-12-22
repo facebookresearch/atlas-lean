@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/contracts-and-rational-cryptography/additive-combinatorial-contracts/share-profit.md"}], "id": "af_2a7ed403b02364b9c1f932b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.AdditiveContracts.Model.shareProfit"}}]}

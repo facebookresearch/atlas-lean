@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/generation-intensities-of-branching-processes/intensity.md"}], "id": "af_af16c59af109759b10c79fee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MarkedBranching.intensity"}}]}

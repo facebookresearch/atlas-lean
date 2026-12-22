@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/automata-on-infinite-trees/mem-theory.md"}], "id": "af_d738bf6f3cdb2b9a0ef6af87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.S2S.mem_theory"}}]}

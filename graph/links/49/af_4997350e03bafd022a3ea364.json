@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/end-scalar-restriction/tensor-extension.md"}], "id": "af_4997350e03bafd022a3ea364", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.EndScalarRestriction.tensorExtension"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/generation-intensities-of-branching-processes/drift-total.md"}], "id": "af_1d61b3d36c9e9add259e4b64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MarkedBranching.drift_total"}}]}

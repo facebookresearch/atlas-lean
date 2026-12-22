@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/bayes-updating-and-posterior-consistency-for-fin/post-weight.md"}], "id": "af_ce0cb3c755c95a0a240e35c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Bayesian.postWeight"}}]}

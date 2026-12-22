@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/mean-field-games/weights-is-prob.md"}], "id": "af_dc1d2226a3f42e06fd9bf73e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MeanFieldEquilibrium.weights_isProb"}}]}

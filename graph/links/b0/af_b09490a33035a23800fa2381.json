@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/rough-paths-and-path-signatures/rough-paths-and-the-extension-theorem/has-finite-pvariation.md"}], "id": "af_b09490a33035a23800fa2381", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PathSignature.HasFinitePVariation"}}]}

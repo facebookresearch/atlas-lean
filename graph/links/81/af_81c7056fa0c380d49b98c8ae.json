@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-processes/stochastic-heat-equation-and-kpz/locally-ucconverges.md"}], "id": "af_81c7056fa0c380d49b98c8ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.KPZFixedPointWanted.LocallyUCConverges"}}]}

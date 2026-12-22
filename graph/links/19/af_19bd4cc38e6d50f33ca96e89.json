@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/relative-cyclic-gluing/source-compatible-projection.md"}], "id": "af_19bd4cc38e6d50f33ca96e89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.RelativeCyclicGluing.sourceCompatibleProjection"}}]}

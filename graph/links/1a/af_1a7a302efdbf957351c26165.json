@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/davenport-schinzel-sequences/inverse-ackermann-level-one.md"}], "id": "af_1a7a302efdbf957351c26165", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.DavenportSchinzel.inverseAckermannLevel_one"}}]}

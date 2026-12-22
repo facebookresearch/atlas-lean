@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-generators/prgindistinguishable.md"}], "id": "af_8f76b0e8012b1396bbd3d94d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PRG.PRGIndistinguishable"}}]}

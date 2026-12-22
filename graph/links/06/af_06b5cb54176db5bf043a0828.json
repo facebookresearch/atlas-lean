@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/topological-codes/site-commute-logical-z.md"}], "id": "af_06b5cb54176db5bf043a0828", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PlanarSurfaceCode.site_commute_logicalZ"}}]}

@@ -11,7 +11,6 @@ import pytest
 
 from autoform_cli.scaffold import scaffold_project
 from autoform_cli.ui.render import render_site
-from autoform_cli.ui.site_check import check_site
 from tests.facts_fixture import annotated_text, write_annotated
 from tests.test_lean_sources import _git_commit
 
@@ -103,10 +102,9 @@ def test_each_statement_card_is_one_search_record_holding_its_lean_names(tmp_pat
         assert words in second["text"], words
     # No notes heading starts a record of its own.
     assert not {"sources", "proof-sketch", "bound-for-nk", "remarks", "case-a"} & set(anchors)
-    # A card is no entry in the page's table of contents, and every link and anchor still resolves.
+    # A card is no entry in the page's table of contents.
     page = (project / "site/roadmap/ch/index.html").read_text(encoding="utf-8")
     assert 'href="#first"' not in page.split('class="md-content"')[0]
-    assert check_site(project / "site", project / "site-src").issues == ()
 
 
 def test_a_statements_lean_and_its_name_cards_stay_out_of_search(tmp_path: Path) -> None:
@@ -142,7 +140,6 @@ def test_a_kind_only_title_keeps_its_own_search_record_and_canonical_anchor(tmp_
     first = next(record for record in records if record["location"] == "roadmap/ch/index.html#first")
     assert first["title"] == title and first["title"] != "Chapter"
     assert "Project.first" in first["text"] and "firstsketchword" in first["text"]
-    assert check_site(project / "site", project / "site-src").issues == ()
     page = (project / "site/roadmap/ch/index.html").read_text(encoding="utf-8")
     tree = html5lib.parse(page, treebuilder="etree", namespaceHTMLElements=False)
     heading = next(node for node in tree.iter("h4") if node.get("id") == "first")

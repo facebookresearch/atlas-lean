@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/primitive-roots-and-orders/primitive-roots-modulo-prime-powers/primitive-root-pow-add-mul-prime-pow.md"}], "id": "af_6a1f26abd5e0b206eb6acf4c", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.GaussPrimitiveRoots.primitiveRoot_pow_add_mul_prime_pow"}}]}

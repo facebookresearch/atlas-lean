@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/homotopy/eval-zero-homotopic-eval-one.md"}], "id": "af_2d32302bbcad8857d9d30299", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousMap.evalZero_homotopic_evalOne"}}]}

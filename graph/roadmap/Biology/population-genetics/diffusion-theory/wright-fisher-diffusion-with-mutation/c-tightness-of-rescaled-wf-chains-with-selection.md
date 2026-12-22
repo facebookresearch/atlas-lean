@@ -19,7 +19,7 @@ Hence the step processes $t \mapsto X^M_{\lfloor tM \rfloor}$ are C-tight in $D(
 
 ## Proof depends on
 
-- [Tightness of interpolated rescaled WF chains in C([0,T])](../wright-fisher-semigroup-and-moment-duality/tightness-of-interpolated-rescaled-wf-chains-in.md)
+- [Tightness of interpolated rescaled WF chains in C([0,T])](../construction-and-markov-properties-of-wright-fisher/wright-fisher-semigroup-and-moment-duality/tightness-of-interpolated-rescaled-wf-chains-in.md)
 - [Neutral Wright–Fisher transition matrix](../../wright-fisher-markov-chain/wright-fisher.md)
 - [Prokhorov's theorem: tight sets of probability measures are relatively compact](../../../../Probability/convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
 
@@ -27,7 +27,7 @@ Hence the step processes $t \mapsto X^M_{\lfloor tM \rfloor}$ are C-tight in $D(
 
 1. The fourth-moment bound, from the binomial sampling and the drift of the chain.
 2. The jump bound, by a union bound over the $\lfloor MT \rfloor$ generations with a one-generation fourth-moment bound $C/M^2$.
-3. C-tightness from the two bounds, and the reduction for $\alpha = \theta = 0$ to [the tightness of the neutral interpolated chains](../wright-fisher-semigroup-and-moment-duality/tightness-of-interpolated-rescaled-wf-chains-in.md).
+3. C-tightness from the two bounds, and the reduction for $\alpha = \theta = 0$ to [the tightness of the neutral interpolated chains](../construction-and-markov-properties-of-wright-fisher/wright-fisher-semigroup-and-moment-duality/tightness-of-interpolated-rescaled-wf-chains-in.md).
 
 ## Sources
 

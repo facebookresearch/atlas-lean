@@ -31,7 +31,7 @@ Order $k$ means that this tends to zero on indicators of measurable sets as the 
 - [Hölder's integral inequality](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md) applied to the absolute values, and [density of simple functions](../../../../MeasureTheory/lp-spaces/density-of-simple-functions-in-lp/lp-simple-functions-dense.md).
 - [Almost-everywhere semiconjugacy passes to iterates](../../kolmogorov-sinai-entropy/iterate-comp-ae-eq.md) for the identity at every chosen time.
 - [The shift preserves the product probability](../measure-preserving-shift.md) in the one-sided model; on either index set the translated finite-coordinate marginals have the same law and determine the measure.
-- [Independent π-systems generate independent sigma-algebras](../../../../Probability/foundations/independent-events-and-random-variables/pi-systems-and-independence/i-indep.md) for the disjoint coordinate blocks. The [one-sided cylinder and far-future identity](../measure-cylinder-inter-preimage-iterate.md) is its two-block shift application.
+- [Independent π-systems generate independent sigma-algebras](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/pi-systems-and-independence/i-indep.md) for the disjoint coordinate blocks. The [one-sided cylinder and far-future identity](../measure-cylinder-inter-preimage-iterate.md) is its two-block shift application.
 
 ## Sources
 

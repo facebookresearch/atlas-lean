@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/direct-sums-of-operators/is-compact-operator-prod-map-iff.md"}], "id": "af_4e07fa327fdce080213d37df", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Operator.DirectSumOperators.isCompactOperator_prodMap_iff"}}]}

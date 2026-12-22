@@ -18,7 +18,7 @@ This is an umbrella frontier node. A complete expansion adds self-contained page
 ## Depends on
 
 - [Stabilizer-nullity lower bound on non-Clifford $T$-count](stabilizer-nullity-lower-bound-on-non-clifford-t-count.md)
-- [Probability-one complete factoring with a fixed finite quantum gate set](../../../ComputerScience/quantum-algorithms/exact-factoring-over-a-fixed-gate-set.md)
+- [Probability-one complete factoring with a fixed finite quantum gate set](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/exact-factoring-over-a-fixed-gate-set.md)
 
 ## Proof depends on
 

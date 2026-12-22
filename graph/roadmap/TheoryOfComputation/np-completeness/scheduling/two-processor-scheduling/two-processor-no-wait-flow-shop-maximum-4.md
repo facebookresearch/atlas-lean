@@ -16,7 +16,7 @@ The proof has two independent parts: [TWO-PROCESSOR NO-WAIT FLOW-SHOP MAXIMUM LA
 - [TWO-PROCESSOR NO-WAIT FLOW-SHOP MAXIMUM LATENESS belongs to NP](two-processor-no-wait-flow-shop-maximum-4-2.md)
 - [SAT reduces to TWO-PROCESSOR NO-WAIT FLOW-SHOP MAXIMUM LATENESS](sat-dec-poly-many-one-red-two-processor-7.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

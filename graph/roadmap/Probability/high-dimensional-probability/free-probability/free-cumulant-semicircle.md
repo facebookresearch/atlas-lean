@@ -13,7 +13,7 @@ otherwise.
 
 ## Informally uses
 
-- [The moments of the semicircle law count noncrossing pair partitions](../wigner-s-semicircle-law/integral-pow-semicircle-real-eq-card-non.md):
+- [The moments of the semicircle law count noncrossing pair partitions](../random-matrices/wigner-s-semicircle-law/integral-pow-semicircle-real-eq-card-non.md):
   the moments in combinatorial form.
 - [Free cumulants of a moment sequence](free-cumulant.md): the recursion the induction runs on.
 
