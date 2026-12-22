@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-column-quasi-iso-reduction/cycles-column-boundaries-augmentation.md"}], "id": "af_0e2eb45730d1c941ee3ddac2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.cyclesColumnBoundariesAugmentation"}}]}

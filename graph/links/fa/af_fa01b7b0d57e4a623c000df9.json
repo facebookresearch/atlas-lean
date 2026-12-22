@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/computation-tree-logic/exists-finally.md"}], "id": "af_fa01b7b0d57e4a623c000df9", "object": [{"location": {"declaration": "Cslib.CTL.Formula.existsFinally"}}]}

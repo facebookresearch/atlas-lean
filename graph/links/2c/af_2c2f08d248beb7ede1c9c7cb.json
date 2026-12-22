@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/ideal-hom/smul-quotient-one.md"}], "id": "af_2c2f08d248beb7ede1c9c7cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.smul_quotientOne"}}]}

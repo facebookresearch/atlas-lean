@@ -21,7 +21,7 @@ Here atomic means that every nonzero nonunit is a finite product of irreducibles
 - [Prime elements in a commutative monoid with zero](../../../Algebra/divisibility-and-gcd/prime-elements.md)
 - [Irreducible elements in a monoid](../../../Algebra/divisibility-and-gcd/irreducible-elements.md)
 - [Unique factorization tested by products of primes](prime-factor-test.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 
 ## Proof depends on
 
@@ -31,10 +31,10 @@ Here atomic means that every nonzero nonunit is a finite product of irreducibles
 - [Prime elements that remain nonzero nonunits after localization](primes-after-localization.md)
 - [Localization preserves unique factorization of the multiplicative monoid](localization-preserves-factorization.md)
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Prime two-sided ideal](../../../Algebra/associative-algebras/jacobson-s-commutativity-theorem/is-prime-ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 
 ## Expansion
 

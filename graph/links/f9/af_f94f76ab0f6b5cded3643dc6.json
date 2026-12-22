@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionary-dynamics-and-revision-protocols/ipc-protocol.md"}], "id": "af_f94f76ab0f6b5cded3643dc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ImpartialPairwiseComparison.ipcProtocol"}}]}

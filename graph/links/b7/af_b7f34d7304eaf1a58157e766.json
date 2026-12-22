@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/von-neumann-morgenstern-expected-utility-theorem/strict-pref.md"}], "id": "af_b7f34d7304eaf1a58157e766", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExpectedUtility.StrictPref"}}]}

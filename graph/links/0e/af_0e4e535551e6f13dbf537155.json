@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-birth-death-chains-and-moment-closure/moment-witness.md"}], "id": "af_0e4e535551e6f13dbf537155", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.FiniteActivePopulation.Moment.momentWitness"}}]}

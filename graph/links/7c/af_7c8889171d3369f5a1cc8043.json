@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exact-colimits/homology-colimit-iso.md"}], "id": "af_7c8889171d3369f5a1cc8043", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.homologyColimitIso"}}]}

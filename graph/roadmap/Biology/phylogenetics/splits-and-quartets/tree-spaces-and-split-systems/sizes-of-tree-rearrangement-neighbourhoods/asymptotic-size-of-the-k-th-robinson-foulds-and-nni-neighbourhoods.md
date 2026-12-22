@@ -8,15 +8,11 @@ $$|N^k_{RF}(T)|=\frac{2^k n^k}{k!}\Big(1+C_{T,k}\,n^{-1}+O(n^{-2})\Big),\qquad -
 
 $$|N^k_{NNI}(T)|=\frac{2^k n^k}{k!}\Big(1+D_{T,k}\,n^{-1}+O(n^{-2})\Big),\qquad -\frac{3k(k+1)}{2}\le D_{T,k}\le 3k(k-2).$$
 
-So to first order both neighbourhood sizes depend only on $n$ and $k$, and shape enters at relative order $1/n$.
+Here the constants implied by $O(n^{-2})$ depend only on $k$, not on $T$. So to first order both neighbourhood sizes depend only on $n$ and $k$, and shape enters at relative order $1/n$.
 
 ## Remarks
 
-In the source, Section 4 prints, for $T \in UB(n, c)$, "$|N_{NNI}^3(T)| = \frac{4}{3}n^3 - 8n^2 - \frac{70}{3}n + 8cn + 12p_3(T) + 164$, where $p_3(T)$ is the number of internal paths of length three in $T$", proved in its Appendix A. As printed, it fails: see the Expansion.
-
-## Expansion
-
-- Check (derived, not stated in the source) that for $n = 5$ ($c = 2$, $p_3 = 0$) this formula gives $94$, more than the $15$ trees in $UB(5)$, and that a brute-force count for $n = 4, \dots, 9$ differs from it by exactly $46c$ in every class.
+The source's claims beyond the statement above. Section 4 of the source states, for $T \in UB(n, c)$, that $|N_{NNI}^3(T)| = \frac{4}{3}n^3 - 8n^2 - \frac{70}{3}n + 8cn + 12p_3(T) + 164$, with $p_3(T)$ counting the length-three internal paths of $T$, proved in its Appendix A; as printed this fails, since for $n = 5$ it exceeds the number of trees in $UB(5)$.
 
 ## Sources
 

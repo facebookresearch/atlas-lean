@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/emptiness-problem-for-linear-bounded-automata/forall-not-halts-on-fence-iff.md"}], "id": "af_6cd3ff2b5a482fff7dd1ee7d", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.forall_not_haltsOn_fence_iff"}}]}

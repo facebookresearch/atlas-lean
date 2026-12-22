@@ -1,0 +1,15 @@
+# Nonnegativity of the auxiliary functions $H_1, \ldots, H_{10}$
+
+- [A lower bound for the derivative of $\Phi$](phi-derivative-lower-bound.md)
+- [A lower bound for $\Phi$](phi-lower-bound.md)
+- [$\Phi(\log\log n)$ is at most $\log p_n$](phi-of-log-log-from-dusarts-bound.md)
+- [Nonnegativity of $H_1$](h1-nonnegative.md)
+- [Nonnegativity of $H_2$](h2-nonnegative.md)
+- [Nonnegativity of $H_3$](h3-nonnegative.md)
+- [Nonnegativity of $H_4$](h4-nonnegative.md)
+- [Nonnegativity of $H_5$](h5-nonnegative.md)
+- [Nonnegativity of $H_6$](h6-nonnegative.md)
+- [Nonnegativity of $H_7$](h7-nonnegative.md)
+- [Nonnegativity of $H_8$](h8-nonnegative.md)
+- [Nonnegativity of $H_9$](h9-nonnegative.md)
+- [Nonnegativity of $H_{10}$](h10-nonnegative.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/junction-only-path-fitting/feasible.md"}], "id": "af_0e67c0ce48e3425e97d0e0cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.OffsetFlow.Feasible"}}]}

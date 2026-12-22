@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/monotone-chain-convex-hull-algorithm/lower-hull-sublist.md"}], "id": "af_6fc6638006b2ae3009029332", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.lowerHull_sublist"}}]}

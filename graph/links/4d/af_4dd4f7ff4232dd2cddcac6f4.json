@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/double-ended-queue/peek-front.md"}], "id": "af_4dd4f7ff4232dd2cddcac6f4", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Deque.peekFront"}}]}

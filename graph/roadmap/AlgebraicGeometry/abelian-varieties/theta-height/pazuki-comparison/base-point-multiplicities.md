@@ -2,13 +2,13 @@
 
 Let $K$ be a number field, $S = \operatorname{Spec} \mathcal{O}_K$, $\pi \colon \mathcal{X} \to S$ a
 flat quasi-projective integral scheme whose generic fibre $\mathcal{X}_K$ is smooth, and
-$\overline{\mathcal{L}}$ a [hermitian line bundle](../../../arakelov-geometry/arithmetic-variety.md)
+$\overline{\mathcal{L}}$ a [hermitian line bundle](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-variety.md)
 on $\mathcal{X}$. For a section $P$ of $\pi$ put
 
 $$h_{\overline{\mathcal{L}}}(P) = \frac{1}{[K : \mathbb{Q}]} \widehat{\deg} \bigl( P^*
 \overline{\mathcal{L}} \bigr),$$
 
-with $\widehat{\deg}$ the [arithmetic degree](../../../arakelov-geometry/arithmetic-intersection-numbers.md)
+with $\widehat{\deg}$ the [arithmetic degree](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md)
 on $S$. Let $\overline{\mathcal{F}}$ be a hermitian vector bundle on $S$ with $\mathcal{F} \subset
 \pi_* \mathcal{L}$ such that $\mathcal{L}_K$ is generated over $\mathcal{X}_K$ by its global sections
 in $\mathcal{F}_K \subset H^0(\mathcal{X}_K, \mathcal{L}_K)$.
@@ -46,9 +46,9 @@ $\mathbb{P}^N(K)$.
 
 ## Depends on
 
-- [Arithmetic varieties and hermitian vector bundles](../../../arakelov-geometry/arithmetic-variety.md),
+- [Arithmetic varieties and hermitian vector bundles](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-variety.md),
   for hermitian line and vector bundles
-- [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-numbers.md),
+- [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md),
   for $\widehat{\deg}$
 - [ℓ²-height of a point of projective space](../../../../NumberTheory/heights-mahler-measure/l2-height-of-projective-points.md),
   for the comparison of $h_{\overline{\mathcal{F}}}$ with $h_2$
@@ -59,4 +59,4 @@ $\mathbb{P}^N(K)$.
   <https://doi.org/10.24033/bsmf.2623>: §4.1, pp. 34–35 (the height $h_{\overline{\mathcal{L}}}$, the
   subscheme $\mathcal{B}_{\mathcal{F}}$, equations (5) and (6), the height $h_{\overline{\mathcal{F}}}$
   and the map $i_K$); §2.1, p. 25 (the convention $\mathbb{P}(E) = \operatorname{Proj}
-  \operatorname{Sym}(\check E)$); the numbering agrees with arXiv:0907.1458v2.
+  \operatorname{Sym}(\check E)$); the numbering agrees with arXiv:0907.1458v2. (not read; unverified)

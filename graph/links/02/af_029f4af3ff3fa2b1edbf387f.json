@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/actuarial-mathematics/b-hlmann-moments-in-a-finite-mixture/sample-kernel.md"}], "id": "af_029f4af3ff3fa2b1edbf387f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteMixture.sampleKernel"}}]}

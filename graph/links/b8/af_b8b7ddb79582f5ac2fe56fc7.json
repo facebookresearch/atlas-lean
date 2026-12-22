@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/higgs-bundles/manifold-component-module-maps/component-pushforward.md"}], "id": "af_b8b7ddb79582f5ac2fe56fc7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ManifoldComponentModuleMaps.componentPushforward"}}]}

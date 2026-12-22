@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/universal-hashing/pair-equiv-apply-fst.md"}], "id": "af_da34fa3732b5cef3aba4f27f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UniversalHashing.pairEquiv_apply_fst"}}]}

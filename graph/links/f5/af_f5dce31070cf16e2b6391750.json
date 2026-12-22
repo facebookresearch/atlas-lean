@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-up-to-protocol-equivalence/part-03/subst-endpoint.md"}], "id": "af_f5dce31070cf16e2b6391750", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Conversion.HasType.subst_endpoint"}}]}

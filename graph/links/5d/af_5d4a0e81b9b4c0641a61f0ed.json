@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/eilenberg-moore-categories/kleisli-comp.md"}], "id": "af_5d4a0e81b9b4c0641a61f0ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MixedDistributiveLaw.IsCoalgebraCompatible.kleisli_comp"}}]}
