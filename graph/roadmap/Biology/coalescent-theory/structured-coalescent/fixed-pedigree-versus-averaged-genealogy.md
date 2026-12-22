@@ -8,16 +8,27 @@ the product of $2^{-g}$ for each lineage to reach that ancestor and $1/2$ for th
 
 ## Depends on
 
+- [Finite pedigrees with ordered parents](../../quantitative-genetics/pedigree-kinship-and-inbreeding/pedigree.md)
+- [Mendelian choices of parental gene copies](../../quantitative-genetics/pedigree-kinship-and-inbreeding/coins.md)
+- [Independence of a family of random variables](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Ancestral paths to a given ancestor](../../quantitative-genetics/pedigree-kinship-and-inbreeding/paths-to.md)
+- [Regular conditional distribution as a probability kernel](../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 - [Cannings model of a haploid population](../multiple-merger-coalescents/cannings-models/cannings-model.md)
+- [Offspring numbers $\nu_i$ of a parent map](../multiple-merger-coalescents/cannings-models/offspring.md)
 - [Coalescence probability of a Cannings model](../multiple-merger-coalescents/cannings-models/coal-prob.md)
+- [Finite-dimensional distributions of Kingman's coalescent](../multiple-merger-coalescents/kingman-limit-of-cannings-models/kingman-fdd.md)
+
+## Proof depends on
+
+- [Independence of events determined by disjoint blocks of coordinates](../../../Probability/foundations/independence-and-zero-one-laws/product-blocks/pi-inter-eq-mul-of-depends-on.md)
+- [Cannings pair coalescence probability in terms of the second offspring factorial moment](../multiple-merger-coalescents/kingman-limit-of-cannings-models/coal-prob-eq-pair-coalescence.md)
+- [Equality of offspring factorial moments across parents](../multiple-merger-coalescents/kingman-limit-of-cannings-models/factorial-moment-eq.md)
 
 ## Expansion
 
-1. Pedigrees, Mendelian transmission of one gene copy per parent, and the conditional law of the genealogy of a sample given the pedigree.
-2. The averaged law over random Wright–Fisher pedigrees and its Kingman limit.
-3. The coalescence probability $2^{-(2g+1)}$ at a single first common pedigree ancestor in generation $g$ reached through a single line of descent from each individual; more generally $k_Ak_B/2^{2g+1}$ when the ancestor is reached through $k_A$ and $k_B$ lines of descent, and the sum over several common ancestors.
-4. Explicit small pedigrees (sibs, cousins, unrelated pairs) where the conditional coalescence-time law differs from the averaged one.
-5. Dependence between unlinked loci induced by a shared pedigree.
+1. The conditional law of a sample genealogy under Mendelian transmission of one gene copy per parent in a fixed pedigree, and the dependence between unlinked loci induced by averaging over a shared pedigree.
+2. The coalescence probability in the first generation $g$ with common pedigree ancestors: $2^{-(2g+1)}$ for a single ancestor reached by one path from each individual, $k_Ak_B/2^{2g+1}$ for $k_A$ and $k_B$ paths to that ancestor from the two individuals, and the sum of these contributions for several common ancestors. Zero probability of coalescence in the first three generations for samples with no sibs, first cousins or second cousins.
+3. The law of the genealogy averaged over random Wright–Fisher pedigrees and its Kingman limit. Differences between the conditional and averaged coalescence-time laws in explicit small pedigrees of sibs, cousins and unrelated pairs.
 
 ## Sources
 
