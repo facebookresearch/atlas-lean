@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/approximate-cores/cost-core-lp-optimum-attained.md"}], "id": "af_742278ad3577439c433c692e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ApproximateCore.costCoreLP_optimum_attained"}}]}

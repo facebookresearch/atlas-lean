@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/flow-value-proportional-lift.md"}], "id": "af_a9983b815805cd5202d8ab22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.ArcNetwork.flowValue_proportionalLift"}}]}

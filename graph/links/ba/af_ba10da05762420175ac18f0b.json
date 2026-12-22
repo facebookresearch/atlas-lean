@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generative-classifiers/categorical-distributions-maximum-likelihood-and/mle.md"}], "id": "af_ba10da05762420175ac18f0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Categorical.mle"}}]}

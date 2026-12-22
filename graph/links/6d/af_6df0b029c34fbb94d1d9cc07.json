@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/seminorm/to-ring-seminorm-apply.md"}], "id": "af_6df0b029c34fbb94d1d9cc07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarSeminorm.toRingSeminorm_apply"}}]}

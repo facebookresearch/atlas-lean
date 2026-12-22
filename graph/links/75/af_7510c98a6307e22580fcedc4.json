@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/tree-diet-treewidth-reduction/mem-cell-colorings.md"}], "id": "af_7510c98a6307e22580fcedc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.TreeDiet.RootedBagTree.mem_cellColorings"}}]}

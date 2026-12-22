@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/logic-problems/sat-dec-poly-many-one-red-horn-core.md"}], "id": "af_b9299c793a3523977f56b133", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.HornCore.satDec_polyManyOneRed_hornCore"}}]}

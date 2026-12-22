@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/finite-root-stacks/universal-root-weight-lines/reindexed-generator.md"}], "id": "af_761f43fc8076fef9df7f7603", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.UniversalRootWeightLines.reindexedGenerator"}}]}

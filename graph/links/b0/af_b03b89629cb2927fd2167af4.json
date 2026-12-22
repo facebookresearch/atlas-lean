@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/sat-iff-restrict-of-unit.md"}], "id": "af_b03b89629cb2927fd2167af4", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.sat_iff_restrict_of_unit"}}]}

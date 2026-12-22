@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/qr-factorization/is-upper-triangular-qr-r.md"}], "id": "af_ff98b50306dfd94ac7d818c7", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.QR.isUpperTriangular_qrR"}}]}

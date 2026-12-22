@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/labeled-bond-percolation/independent-bond-percolation-with-edge-labels/cayley.md"}], "id": "af_9d2007652236e707e34c7956", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LabelledBondPercolation.cayley"}}]}

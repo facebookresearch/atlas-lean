@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/weighted-sachs-coefficient-theorem/contribution.md"}], "id": "af_1cfcfcffb1fdc12664be72ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.Sachs.contribution"}}]}

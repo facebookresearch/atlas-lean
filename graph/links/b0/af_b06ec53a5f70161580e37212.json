@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/mg1-queue/workload-at-arrival-eq-of-same-arrivals.md"}], "id": "af_b06ec53a5f70161580e37212", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Queueing.workloadAtArrival_eq_of_same_arrivals"}}]}

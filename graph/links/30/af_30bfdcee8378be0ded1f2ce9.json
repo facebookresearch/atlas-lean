@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/bilateral-trade/buyer-dsic.md"}], "id": "af_30bfdcee8378be0ded1f2ce9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.BilateralTrade.BuyerDSIC"}}]}

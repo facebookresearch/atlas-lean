@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/approximate-point-spectrum/is-approximate-eigenvalue-of-mem-spectru.md"}], "id": "af_44fa3e1d1dcdfc479ae658ff", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.NormalApproximateSpectrum.isApproximateEigenvalue_of_mem_spectrum"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/traversal-of-implicit-binary-trees/round-nil-iterate.md"}], "id": "af_99fa765335d5fe0be14bab11", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinaryBranching.round_nil_iterate"}}]}

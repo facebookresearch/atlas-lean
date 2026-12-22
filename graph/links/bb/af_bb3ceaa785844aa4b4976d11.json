@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/is-coarse-correlated-eq-empirical.md"}], "id": "af_bb3ceaa785844aa4b4976d11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NoRegretDynamics.isCoarseCorrelatedEq_empirical"}}]}

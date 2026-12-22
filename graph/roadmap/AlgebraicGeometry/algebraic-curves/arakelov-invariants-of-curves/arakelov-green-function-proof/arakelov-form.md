@@ -1,6 +1,6 @@
 # The Arakelov $(1,1)$-form
 
-Let $X$ be a compact connected Riemann surface of [genus](../../jacobians-of-compact-riemann-surfaces/genus.md) $g \ge 1$. The form
+Let $X$ be a compact connected Riemann surface of [genus](../../jacobians-and-compactified-jacobians/jacobians-of-compact-riemann-surfaces/genus.md) $g \ge 1$. The form
 $(\omega, \eta) \mapsto \frac{i}{2} \int_X \omega \wedge \overline{\eta}$ is a hermitian inner
 product on the space $H^0(X, \Omega^1_X)$ of holomorphic differentials. For an orthonormal basis
 $(\omega_1, \ldots, \omega_g)$, the form
@@ -15,7 +15,7 @@ The independence holds because two orthonormal bases differ by a unitary matrix,
 
 ## Depends on
 
-- [Genus of a compact Riemann surface](../../jacobians-of-compact-riemann-surfaces/genus.md)
+- [Genus of a compact Riemann surface](../../jacobians-and-compactified-jacobians/jacobians-of-compact-riemann-surfaces/genus.md)
 
 ## Proof depends on
 

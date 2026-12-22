@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-total-augmentation-quasi-iso/augmentation-bicomplex-map-col-zero.md"}], "id": "af_8d3cf61c9b53cfa914e37173", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.augmentationBicomplexMap_colZero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/constant-group-schemes/comp-hom-eq-to-unit-comp-of-iso-constant.md"}], "id": "af_eaa3fdc4eb158b59afecb901", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.comp_hom_eq_toUnit_comp_of_iso_constant"}}]}

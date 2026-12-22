@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/galois-characters-of-dirichlet-characters/sum-rep-spec.md"}], "id": "af_9fba0e74f48968001f8b7abb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirichletCharacter.sumRep_spec"}}]}
