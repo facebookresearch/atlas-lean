@@ -2872,7 +2872,7 @@ private lemma phase1 (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0)) (
       (gronwallBound_mono le_rfl hMres0 K.2 hs₂.2) hε.le) hsmall
   have key := MathlibExt.Analysis.ODE.TubeBootstrap.tube_bootstrap
     (v := fun _ => fastField g h γ α u)
-    (f := f) (g := gt) (g' := g') (K := K) (ε := ε * Mres) (δ := 0) (margin := 1) hs₂.1
+    (f := f) (g := gt) (g' := g') (K := K) (ε := ε * Mres) (δ := 0) (margin := 1) (T := s₂)
     (mul_nonneg hε.le hMres0) one_pos hsmall'
     (fun t ht => hK.mono (hball t (hsub₂ ht))) (hfc.mono hsub₂)
     (fun t ht => ((hasDerivAt_const t σ₀).prodMk (hx t ht.1)).hasDerivWithinAt)
