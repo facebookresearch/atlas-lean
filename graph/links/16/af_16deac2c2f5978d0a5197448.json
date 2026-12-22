@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/join-processing/matching-databases.md"}], "id": "af_16deac2c2f5978d0a5197448", "object": [{"location": {"declaration": "Cslib.Databases.Matching.MatchingDatabase", "module": "CSLibExt.Databases.Matching"}}]}

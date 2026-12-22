@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/comparability-union/is-union-of-comparability-graphs-bot.md"}], "id": "af_6cecc9d134fa5651e9b9b7f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.isUnionOfComparabilityGraphs_bot"}}]}

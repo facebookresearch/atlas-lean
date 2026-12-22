@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/paths-avoiding-closed-walks/beacon-flood-fill/ocov-beacon-mem-exterior.md"}], "id": "af_8f2b788982c05413a0949c80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.ocov_beacon_mem_exterior"}}]}

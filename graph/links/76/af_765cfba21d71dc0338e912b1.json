@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/generalized-eigenspaces-and-nilpotent-endomorphisms/locally-finite/locally-finite-submodule.md"}], "id": "af_765cfba21d71dc0338e912b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.End.locallyFiniteSubmodule"}}]}

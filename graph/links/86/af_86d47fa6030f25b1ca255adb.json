@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/rich-lines-and-the-szemer-di-trotter-bound/plane-order.md"}], "id": "af_86d47fa6030f25b1ca255adb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.SzemerediTrotter.IncidenceAlgebra.planeOrder"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/eq.md"}], "id": "af_9698628ac80e4273efd65674", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent.SitePatterns.IsIsmlEstimate.eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-attitude-and-reaction-wheels/rate-trajectory-unsaturated.md"}], "id": "af_81c76485df171b5e9b748b35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.GuidanceTracking.rateTrajectory_unsaturated"}}]}

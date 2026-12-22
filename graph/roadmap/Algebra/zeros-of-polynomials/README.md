@@ -2,6 +2,7 @@
 
 Location, counting and multiplicity of the zeros of polynomials: real-rootedness, stability, interlacing, root bounds and Sturm sequences.
 
+- [Subspace polynomials over finite fields](subspace-polynomials-over-finite-fields/README.md)
 - [L1 norm and root bounds for polynomials](l1-norm-and-root-bounds-for-polynomials/README.md)
 - [Parity-change bound on real zeros](parity-change-bound-on-real-zeros/README.md)
 - [Real roots of cubics](real-roots-of-cubics/README.md)
@@ -23,3 +24,5 @@ Location, counting and multiplicity of the zeros of polynomials: real-rootedness
 - [Two positive roots of a real quadratic](set-of-pos-quadratic-eq-zero-eq-pair.md)
 - [A double positive root of a real quadratic](set-of-pos-quadratic-eq-zero-eq-singleto.md)
 - [Roots of a weighted bivariate polynomial lie near prescribed branches](exists-branch-near-root.md)
+- [Irreducibility in degrees two and three](irreducibility-in-degrees-two-and-three/README.md)
+- [Rolle’s bound on real polynomial roots](rolle-s-bound-on-real-polynomial-roots/README.md)

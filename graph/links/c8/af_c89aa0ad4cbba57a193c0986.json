@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-01/has-deriv-at-ph-cif.md"}], "id": "af_c89aa0ad4cbba57a193c0986", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGrayPHFamily.hasDerivAt_phCif"}}]}

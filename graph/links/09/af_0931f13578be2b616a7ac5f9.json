@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/signed-vector-measures/singular-variation-add/mutually-singular-iff-variations.md"}], "id": "af_0931f13578be2b616a7ac5f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.VectorMeasure.mutuallySingular_iff_variations"}}]}

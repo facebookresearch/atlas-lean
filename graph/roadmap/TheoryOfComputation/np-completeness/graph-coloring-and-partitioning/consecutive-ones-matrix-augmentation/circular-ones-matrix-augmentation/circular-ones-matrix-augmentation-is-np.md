@@ -16,7 +16,7 @@ The proof has two independent parts: [CIRCULAR ONES MATRIX AUGMENTATION belongs 
 - [CIRCULAR ONES MATRIX AUGMENTATION belongs to NP](circular-ones-matrix-augmentation-mem-np.md)
 - [SAT reduces to CIRCULAR ONES MATRIX AUGMENTATION](sat-dec-poly-many-one-red-circular-ones.md)
 - [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

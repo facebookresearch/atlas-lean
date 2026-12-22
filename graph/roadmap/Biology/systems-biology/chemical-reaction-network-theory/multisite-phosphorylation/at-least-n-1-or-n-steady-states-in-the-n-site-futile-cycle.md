@@ -13,7 +13,7 @@ Wang and Sontag (Theorem 1) prove it by reducing the steady states to the positi
 
 ## Proof depends on
 
-- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 
 ## Sources
 

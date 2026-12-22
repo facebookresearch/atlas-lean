@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/reimer-inequality/reimer-symmetric-box-compression/rit-box-iter-down-comp-mono.md"}], "id": "af_3c0e4bc263d4c5baa5795792", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.rit_box_iterDownComp_mono"}}]}

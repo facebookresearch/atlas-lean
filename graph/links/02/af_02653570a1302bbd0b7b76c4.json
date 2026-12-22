@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/symmetric-matrix.md"}], "id": "af_02653570a1302bbd0b7b76c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.WignerMatrixMomentsWanted.symmetricMatrix"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/random-access-machines/mem-ram-eval-of-halted.md"}], "id": "af_06cb1d1df85c90994182bb5a", "object": [{"location": {"declaration": "Cslib.Decidability.mem_ramEval_of_halted"}}]}

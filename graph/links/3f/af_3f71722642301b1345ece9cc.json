@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/endocrine-feedback/mathematical-homeostasis/sleep-wake-models/sleep-map.md"}], "id": "af_3f71722642301b1345ece9cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TwoProcessCircleMapWanted.sleepMap"}}]}

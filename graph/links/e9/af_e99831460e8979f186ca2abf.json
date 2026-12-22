@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/density-and-counting-of-counter-languages/pushdown-action.md"}], "id": "af_e99831460e8979f186ca2abf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CountingRegularWanted.PushdownAction"}}]}

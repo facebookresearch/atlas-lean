@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/semilocal-coinduced/valuation-apply-of-smul-eq.md"}], "id": "af_9c4ac632d4b49132ed2cb4d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.PlaceTransport.valuation_apply_of_smul_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/three-coloring-of-coverings-by-convex-homothets/conjecture-refuted.md"}], "id": "af_c419d30a282e09cb2226ae8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.ConvexHomothetThreeColoringWanted.conjecture_refuted"}}]}

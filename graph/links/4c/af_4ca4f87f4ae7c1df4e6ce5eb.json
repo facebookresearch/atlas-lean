@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/sheaf-local-ext-scalars/scalar-map.md"}], "id": "af_4ca4f87f4ae7c1df4e6ce5eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.SheafLocalExtScalars.scalarMap"}}]}

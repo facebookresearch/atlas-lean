@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/krull-dimension/ring-krull-dim-quotient-span-singleton-l.md"}], "id": "af_6c73066e528235b1c8c13598", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.ringKrullDim_quotient_span_singleton_le_one"}}]}

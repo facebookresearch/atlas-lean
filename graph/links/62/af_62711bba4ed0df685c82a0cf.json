@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/missing-outcomes-the-observed-data-map-mcar-and/missing-completely-at-random.md"}], "id": "af_62711bba4ed0df685c82a0cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.MissingCompletelyAtRandom"}}]}
