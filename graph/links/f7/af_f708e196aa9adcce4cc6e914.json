@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-induction-and-invariant-principles-for/satisfies-at-always.md"}], "id": "af_f708e196aa9adcce4cc6e914", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.satisfiesAt_always"}}]}

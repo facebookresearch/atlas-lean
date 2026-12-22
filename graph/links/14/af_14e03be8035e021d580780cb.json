@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/encryption-from-hard-core-predicates/predictor.md"}], "id": "af_14e03be8035e021d580780cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.HardCoreEncryption.predictor"}}]}

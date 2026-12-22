@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/categories-of-internal-modules/scalar-restriction-hom.md"}], "id": "af_7356a9aed64177ccc5f7360b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ModuleObj.scalarRestriction_hom"}}]}

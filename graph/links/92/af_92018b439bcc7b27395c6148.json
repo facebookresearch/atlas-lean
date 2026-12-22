@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/meromorphic-torsor-completion/completed-right.md"}], "id": "af_92018b439bcc7b27395c6148", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MeromorphicTorsorCompletion.completedRight"}}]}

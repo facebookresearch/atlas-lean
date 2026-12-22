@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/test-function-pullbacks/affine-precomp.md"}], "id": "af_0a15e8993fb5a5422e504b0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TestFunction.affinePrecomp"}}]}

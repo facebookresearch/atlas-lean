@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/hypercontractivity-moments-and-gaussian-analysis/noisy-projection-moment.md"}], "id": "af_661859dffee2045446084b13", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.noisy_projection_moment"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/fast-swap-regret-and-correlated-equilibria/day-loss.md"}], "id": "af_196cd7e3fc3a7d3785ad8eb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.MultiscaleHedge.dayLoss"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/minimum-uncovering-branching/binary-matrix.md"}], "id": "af_a03169163545dfb4583d44e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MultiStatePerfectPhylogeny.CompleteTree.binaryMatrix"}}]}

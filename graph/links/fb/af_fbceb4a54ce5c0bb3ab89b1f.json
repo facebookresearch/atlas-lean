@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/langevin-monte-carlo/measurable-lmc-update.md"}], "id": "af_fbceb4a54ce5c0bb3ab89b1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LangevinMonteCarlo.measurable_lmcUpdate"}}]}

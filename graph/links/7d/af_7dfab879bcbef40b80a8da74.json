@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/finitely-undecidable-iff-finset.md"}], "id": "af_7dfab879bcbef40b80a8da74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.finitelyUndecidable_iff_finset"}}]}

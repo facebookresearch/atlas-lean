@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/simplicial-and-cosimplicial-reedy-boundaries/reedy.md"}], "id": "af_eb1813bfe1db4d5f0f69ff27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategory.reedy"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/haar-measure/unit-add-torus-volume/eq-volume-of-is-add-left-invariant.md"}], "id": "af_c5378053878149a86466c17d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UnitAddTorus.eq_volume_of_isAddLeftInvariant"}}]}

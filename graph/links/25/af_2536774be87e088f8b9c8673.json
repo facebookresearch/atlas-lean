@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/variable-elimination-and-belief-propagation/marginal-eq-belief.md"}], "id": "af_2536774be87e088f8b9c8673", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.TreeModel.marginal_eq_belief"}}]}

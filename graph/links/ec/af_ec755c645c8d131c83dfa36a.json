@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/competitive-paging/lru-competitive.md"}], "id": "af_ec755c645c8d131c83dfa36a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.PagingSourceEndpoint.lru_competitive"}}]}

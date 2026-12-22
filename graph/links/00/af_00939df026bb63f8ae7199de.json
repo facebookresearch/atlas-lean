@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/kakeya-sets/kakeya-direction-dimension/conjecture.md"}], "id": "af_00939df026bb63f8ae7199de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.KakeyaDirectionDimensionWanted.conjecture"}}]}

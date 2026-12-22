@@ -10,7 +10,7 @@ Here $\exp$ acts on matrices, and the imaginary part of $\log z$ lies between $-
 
 ## Depends on
 
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 - [Exponential of a complex square matrix](matrix-exponential.md)
 
 ## Sources

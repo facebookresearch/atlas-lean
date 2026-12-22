@@ -31,7 +31,7 @@ Jordan's lemma on the two pairs of projectors $(\Pi, U^\dagger \tilde{\Pi} U)$ a
 
 ## Depends on
 
-- [Block encoding](../../../ComputerScience/quantum-algorithms/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/is-block-encoding.md)
+- [Block encoding](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/is-block-encoding.md)
 - [Quantum signal processing (QSP) theorem](quantum-signal-processing-theorem.md)
 
 ## Proof depends on
