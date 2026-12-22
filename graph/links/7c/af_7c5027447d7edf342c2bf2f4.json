@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/constraint-satisfaction-problems/binary-constraint-satisfaction/con-check.md"}], "id": "af_7c5027447d7edf342c2bf2f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Karp.CspVerify.conCheck"}}]}

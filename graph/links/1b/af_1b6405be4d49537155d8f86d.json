@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/nuclear-magnetic-resonance/excess-fraction-abs-lt-one.md"}], "id": "af_1b6405be4d49537155d8f86d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.QuantitativeNMR.excessFraction_abs_lt_one"}}]}

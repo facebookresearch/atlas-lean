@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/multigrid-methods/correction-mul-vec-prolongation.md"}], "id": "af_75af99bcd137e7bab6551e13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.TwoGridLevel.correction_mulVec_prolongation"}}]}

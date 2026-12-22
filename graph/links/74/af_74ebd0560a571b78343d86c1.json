@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-thickening/path-vertex-comp.md"}], "id": "af_74ebd0560a571b78343d86c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialThickening.pathVertex_comp"}}]}

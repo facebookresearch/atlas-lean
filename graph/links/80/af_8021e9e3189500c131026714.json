@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/add-sub-add-conj-transpose-of-from-block.md"}], "id": "af_8021e9e3189500c131026714", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.PosSemidef.add_sub_add_conjTranspose_of_fromBlocks"}}]}

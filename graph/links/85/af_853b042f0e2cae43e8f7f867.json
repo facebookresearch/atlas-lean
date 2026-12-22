@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/bayes-updating-and-posterior-consistency-for-fin/bern-pmf.md"}], "id": "af_853b042f0e2cae43e8f7f867", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Bayesian.bernPMF"}}]}

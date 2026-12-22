@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/multivariable-calculus/euler-s-identity-for-positively-homogeneous-func/sum-mul-fderiv-single.md"}], "id": "af_7f16af926b133d6f1718f85c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsHomogeneousOnPosOrthant.sum_mul_fderiv_single"}}]}

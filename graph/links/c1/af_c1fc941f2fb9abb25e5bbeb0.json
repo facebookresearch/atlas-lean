@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/pivot-side.md"}], "id": "af_c1fc941f2fb9abb25e5bbeb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.TopEdgeLabeling.pivotSide"}}]}

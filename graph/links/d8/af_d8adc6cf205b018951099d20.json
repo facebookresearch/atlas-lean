@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/allelic-imbalance-overdispersion/likelihood-share-weight.md"}], "id": "af_d8adc6cf205b018951099d20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.HLAReadLikelihoodWanted.likelihoodShareWeight"}}]}

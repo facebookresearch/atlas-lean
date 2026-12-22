@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/x-fast-trie/prefix-of.md"}], "id": "af_80cf6b755e970f52288dcd98", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.XFastTrie.prefixOf"}}]}

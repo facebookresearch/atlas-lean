@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-functions/card-mac-wins-mul-le.md"}], "id": "af_6cbc18f735a52c55a6badabe", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.card_macWins_mul_le"}}]}
