@@ -9,14 +9,14 @@ Here the forward weak equation means $\iint (u\varphi_t-u u_x\varphi_x)\,dx\,dt=
 
 ## Depends on
 
-- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Test function on an open set](../../elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Test function on an open set](../../../elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
 ## Proof depends on
 
-- [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
-- [Weak time derivative on the cylinder](../../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-time-deriv-on.md)
-- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
+- [Weak time derivative on the cylinder](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-time-deriv-on.md)
+- [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
 ## Expansion
 
