@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/additivity-of-derived-functors/left-derived-zero.md"}], "id": "af_0c99ef3b21160dabdc1a5621", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTrans.leftDerived_zero"}}]}

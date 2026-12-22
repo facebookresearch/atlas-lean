@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/church-encodings-in-pure-system-f/succ-tm-typed.md"}], "id": "af_893c5d5e0d5555ec96fedb9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.succTm_typed"}}]}

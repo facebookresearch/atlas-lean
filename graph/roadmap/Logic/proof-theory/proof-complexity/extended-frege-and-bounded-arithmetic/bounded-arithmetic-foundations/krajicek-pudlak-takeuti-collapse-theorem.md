@@ -13,11 +13,11 @@ Let $i \ge 1$ be an integer (for $i = 0$, take $\mathrm{PV}_1$ in place of $T^0_
 
 - [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
 - [Bounded quantifier hierarchy and the polynomial hierarchy](bounded-quantifier-hierarchy-and-ph.md)
-- [The KPT witnessing theorem](../../../../../TheoryOfComputation/hierarchy-theorems-and-barriers/meta-complexity-barriers-and-unprovability/bounded-arithmetic-and-witnessing/kpt-witnessing-theorem.md)
+- [The KPT witnessing theorem](../../../../../TheoryOfComputation/computational-complexity/hierarchy-theorems-and-barriers/meta-complexity-barriers-and-unprovability/bounded-arithmetic-and-witnessing/kpt-witnessing-theorem.md)
 
 ## Proof depends on
 
-- [The KPT witnessing theorem](../../../../../TheoryOfComputation/hierarchy-theorems-and-barriers/meta-complexity-barriers-and-unprovability/bounded-arithmetic-and-witnessing/kpt-witnessing-theorem.md)
+- [The KPT witnessing theorem](../../../../../TheoryOfComputation/computational-complexity/hierarchy-theorems-and-barriers/meta-complexity-barriers-and-unprovability/bounded-arithmetic-and-witnessing/kpt-witnessing-theorem.md)
 - [Buss's conservation theorem for S^{i+1}_2 over T^i_2](buss-conservation-s2-over-t2.md)
 - [Hierarchy inclusions between S^i_2 and T^i_2](inclusions-between-s2i-and-t2i.md)
 

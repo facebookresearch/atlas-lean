@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/has-matrix-multiplication-rank-exponent-2.md"}], "id": "af_fc8f4a9a80045e6a14ede1ba", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.MatrixMultiplicationExponent.hasMatrixMultiplicationRankExponent_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/optimal-robust-and-adaptive-control/robust-and-h-infinity-control/discrete-time-dissipation-inequality-and-an-l2-gain-certificate.md"}], "id": "af_db218fd6883047cfdd3213ad", "object": [{"location": {"declaration": "ControlTheory.StateSpaceCoeffs.discrete_time_dissipation_gain_certificate"}}]}

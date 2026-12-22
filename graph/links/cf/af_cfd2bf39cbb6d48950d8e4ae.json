@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/ridge-estimate.md"}], "id": "af_cfd2bf39cbb6d48950d8e4ae", "object": [{"location": {"declaration": "Cslib.MachineLearning.LeastSquares.ridgeEstimate"}}]}

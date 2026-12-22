@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/memory-models-and-coherence/cache-coherence-invariants.md"}], "id": "af_4a700dad3764f76e49df2f9b", "object": [{"location": {"declaration": "CSLibExt.CacheCoherence.Epoch.CoherentHistory"}}]}

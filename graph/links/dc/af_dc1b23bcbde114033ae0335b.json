@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/repdigits-reverse-multiples/oeis-a083753/no-high-power-palindrome-holds.md"}], "id": "af_dc1b23bcbde114033ae0335b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA083753Wanted.noHighPowerPalindrome_holds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/fano-vanishing-filtrations/ideal-vanishing-unit-iff.md"}], "id": "af_bd08a9cf7fdd9a9808fa8fa0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FanoVanishingFiltrations.idealVanishing_unit_iff"}}]}

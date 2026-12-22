@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/descent-compatible-cut-multisets/descent-boundaries-card-le.md"}], "id": "af_6883e7c65d6c9158d145f411", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.descentBoundaries_card_le"}}]}

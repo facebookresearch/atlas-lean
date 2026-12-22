@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/evaluation-and-reindexing-of-functor-valued-simp/uncurry-map.md"}], "id": "af_b805897ebc01394a833de8c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Data.uncurryMap"}}]}

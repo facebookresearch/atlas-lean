@@ -53,6 +53,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Basic
 import Mathlib.Topology.Basic
 public import MathlibExt.Analysis.Ramanujan.Part1Ch9Entry21Piseries2
 public import MathlibExt.Analysis.Ramanujan.Part1Ch9Entry32Lambertdivisor
+import MathlibExt.Analysis.Ramanujan.SinSinc
 
 @[expose] public section
 
@@ -70,6 +71,8 @@ namespace Entry17Sec
 
 open scoped Nat Real BigOperators Interval Polynomial ContDiff
 open Asymptotics Filter Finset Complex Topology MeasureTheory
+
+open MathlibExt.Analysis.Ramanujan.SinSinc (sin_eq_mul_sinc)
 
 noncomputable section
 
@@ -380,14 +383,6 @@ private lemma entry17_sinc_pos_of_mem_Icc {θ : ℝ}
   rw [abs_of_nonneg hθ0]
   linarith [Real.pi_pos]
 
-private lemma entry17_sin_eq_mul_sinc (θ : ℝ) :
-    Real.sin θ = θ * Real.sinc θ := by
-  by_cases h0 : θ = 0
-  · subst h0
-    simp only [Real.sin_zero, Real.sinc_zero, zero_mul]
-  · rw [Real.sinc_of_ne_zero h0]
-    field_simp
-
 private def entry17XG (x : ℝ) : ℝ :=
   x * Real.log x + x * Real.log (Real.sinc x) - x * Real.log (Real.cos x)
 
@@ -440,7 +435,7 @@ private lemma entry17_X_eq_XG_on (x : ℝ) (hx : x ∈ Set.Icc 0 (Real.pi / 4)) 
     unfold chapter9XLogAbsTan entry17XG
     simp only [h0, ite_false]
     rw [abs_of_pos htan]
-    have hsin_eq := entry17_sin_eq_mul_sinc x
+    have hsin_eq := sin_eq_mul_sinc x
     have hlogsin : Real.log (Real.sin x)
         = Real.log x + Real.log (Real.sinc x) := by
       rw [hsin_eq, Real.log_mul h0 (ne_of_gt hsinc)]

@@ -5,6 +5,7 @@ The resultant gives one scalar. Higher orders keep polynomial information from p
 - [Subresultants in the strict degree gap of one division step](subresultant-single-step-vanishing.md)
 - [A degree drop forces vanishing for the preceding pair of remainders](subresultant-consecutive-pair-vanishing.md)
 - [Comparison of an input subresultant with one from a later remainder pair](subresultant-iterated-comparison.md)
+- [The shifted coefficient block for a subresultant](shifted-coefficient-block.md)
 
 ## Determinants and coefficients
 

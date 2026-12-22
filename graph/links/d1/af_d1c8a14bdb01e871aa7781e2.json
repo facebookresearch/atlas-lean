@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/global-behaviour-of-the-sir-model/has-deriv-within-at-sir-curve-iff.md"}], "id": "af_d1c8a14bdb01e871aa7781e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SIR.hasDerivWithinAt_sirCurve_iff"}}]}

@@ -10,6 +10,10 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.RevenueCurveIntegral
 public import MathlibExt.GameTheory.MechanismDesign.RightSlopeIntegral
+import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.Lemma8
+
+open MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing (measurable_vTail
+  prod_sub_prod_le_sum vTail vTail_mem)
 
 @[expose] public section
 
@@ -46,44 +50,9 @@ open MeasureTheory Set Filter Topology
 
 namespace MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
 
-/-- The tail `x ↦ Pr[Φ ≥ x]` of a curve's virtual law. -/
-private noncomputable def vTail (r : ℝ → ℝ) (x : ℝ) : ℝ := (virtualLaw r).real (Ici x)
-
-private lemma vTail_mem (r : ℝ → ℝ) (x : ℝ) : vTail r x ∈ Icc (0 : ℝ) 1 :=
-  ⟨measureReal_nonneg, measureReal_le_one⟩
-
-private lemma measurable_vTail (r : ℝ → ℝ) : Measurable (vTail r) := by
-  have h : Antitone (vTail r) := fun x y hxy => measureReal_mono (Ici_subset_Ici.mpr hxy)
-  exact h.measurable
-
 /-- The virtual objective with a special mass `r₀`. -/
 private noncomputable def vObj {n : ℕ} (r₀ : ℝ) (r : Fin n → ℝ → ℝ) : ℝ :=
   r₀ + ∑ i, r i 0 + ∫ x in Ioi 0, (1 - ∏ i, (1 - vTail (r i) x))
-
-private theorem prod_sub_prod_le_sum : ∀ {n : ℕ} (x y : Fin n → ℝ), (∀ i, 0 ≤ y i) →
-    (∀ i, y i ≤ x i) → (∀ i, x i ≤ 1) → ∏ i, x i - ∏ i, y i ≤ ∑ i, (x i - y i)
-  | 0, _, _, _, _, _ => by simp
-  | n + 1, x, y, hy, hyx, hx1 => by
-    rw [Fin.prod_univ_succ, Fin.prod_univ_succ, Fin.sum_univ_succ]
-    have ih := prod_sub_prod_le_sum (fun i => x i.succ) (fun i => y i.succ) (fun i => hy _)
-      (fun i => hyx _) (fun i => hx1 _)
-    have hX : ∏ i : Fin n, x i.succ ≤ 1 :=
-      Finset.prod_le_one₀ (fun i _ => (hy _).trans (hyx _)) (fun i _ => hx1 _)
-    have hY : 0 ≤ ∏ i : Fin n, y i.succ := Finset.prod_nonneg fun i _ => hy _
-    have h0 := hy 0
-    have h01 := hyx 0
-    have hx0 := hx1 0
-    have hS : 0 ≤ ∑ i : Fin n, (x i.succ - y i.succ) :=
-      Finset.sum_nonneg fun i _ => sub_nonneg.mpr (hyx _)
-    have e : x 0 * ∏ i : Fin n, x i.succ - y 0 * ∏ i : Fin n, y i.succ =
-        (x 0 - y 0) * ∏ i : Fin n, x i.succ +
-          y 0 * (∏ i : Fin n, x i.succ - ∏ i : Fin n, y i.succ) := by
-      ring
-    have h1 := mul_le_mul_of_nonneg_left hX (sub_nonneg.mpr h01)
-    have h2 := mul_le_mul_of_nonneg_left ih h0
-    have h3 : y 0 * ∑ i : Fin n, (x i.succ - y i.succ) ≤ ∑ i : Fin n, (x i.succ - y i.succ) := by
-      nlinarith
-    linarith
 
 variable {r : ℝ → ℝ}
 

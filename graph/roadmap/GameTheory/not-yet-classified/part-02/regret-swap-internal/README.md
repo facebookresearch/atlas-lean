@@ -10,6 +10,5 @@
 
 ## External regret does not bound swap regret
 
-- [Zero external regret with swap regret $3m$](exists-external-regret-eq-zero-swap-regr.md)
 - [The ratio of swap to external regret is unbounded](exists-external-regret-pos-lt-swap-regre.md)
 - [No bound on swap regret in terms of external regret](not-exists-swap-regret-le-external-regre.md)
