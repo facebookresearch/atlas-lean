@@ -15,11 +15,10 @@ The entries of a Witt vector over $\mathbb F_p$ belong to a field of characteris
 - [The residue of an infinite Witt vector modulo a prime power](finite-residues.md): used to build the forward map.
 - [Residues of an infinite Witt vector agree on reduction](compatibility-of-residues.md): the compatibility that defines the forward map.
 
-## In Mathlib
+## Background
 
-- Compatible maps into the finite Witt rings give a map into the infinite Witt ring: [WittVector.lift](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Truncated.lean#L436 "WittVector.lift"), unique by [WittVector.lift_unique](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Truncated.lean#L457 "WittVector.lift_unique").
-- Every finite Witt vector is the truncation of an infinite one: [WittVector.truncate_surjective](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Truncated.lean#L296 "WittVector.truncate_surjective").
-- Frobenius after Verschiebung multiplies by the prime: [WittVector.frobenius_verschiebung](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Identities.lean#L43 "WittVector.frobenius_verschiebung").
+- [Finite truncations of p-typical Witt vectors](../finite-truncations-of-p-typical-witt-vectors/README.md)
+- [Frobenius after Verschiebung on Witt vectors](../../frobenius-and-verschiebung-on-witt-vectors/frobenius-and-verschiebung-identities/README.md)
 
 ## Sources
 

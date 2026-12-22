@@ -8,7 +8,7 @@ The forward map assigns to a Witt vector the $p$-adic integer specified by its c
 
 ## Related results
 
-- Compatible maps into the finite Witt rings determine a unique map: [WittVector.lift](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Truncated.lean#L436 "WittVector.lift") and [WittVector.lift_unique](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Truncated.lean#L457 "WittVector.lift_unique") in Mathlib.
+- [Compatible maps into the finite Witt rings determine a unique map](../finite-truncations-of-p-typical-witt-vectors/compatible-maps-into-the-tower.md)
 
 ## Sources
 

@@ -8,7 +8,7 @@ by first retaining the first $n$ Witt coordinates, then applying the inverse of 
 
 ## Related results
 
-- Every finite Witt vector lifts to an infinite Witt vector: [WittVector.truncate_surjective](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Truncated.lean#L296 "WittVector.truncate_surjective") in Mathlib.
+- [Every finite Witt vector lifts to an infinite Witt vector](../finite-truncations-of-p-typical-witt-vectors/projection-onto-finite-length.md)
 
 ## Sources
 
