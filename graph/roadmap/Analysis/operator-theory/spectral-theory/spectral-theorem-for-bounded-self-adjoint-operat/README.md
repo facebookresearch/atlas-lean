@@ -9,6 +9,7 @@ A vector $v$ and its scalar spectral measure give coordinates on the part of the
 - [Spectral theorem for bounded self-adjoint operators, multiplication form](bounded-self-adjoint-spectral-multiplica.md)
 - [Changing the generator of a cyclic spectral model](changing-the-cyclic-generator.md)
 - [Spectral basis size in two dimensions](spectral-basis-size-in-two-dimensions/README.md)
+- [Weak convergence of scalar spectral measures under strong resolvent convergence](weak-convergence-of-scalar-spectral-measures.md)
 
 ## Sources
 
