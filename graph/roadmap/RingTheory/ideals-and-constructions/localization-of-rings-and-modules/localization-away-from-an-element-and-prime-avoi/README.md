@@ -1,5 +1,11 @@
 # Localization away from an element and prime avoidance
 
+## Denominators
+
+- [Clearing denominators in a finite family](clearing-denominators-in-a-finite-family/README.md)
+
+## Other results
+
 - [Successive principal localizations invert the product](successive-principal-localizations.md)
 - [Inverting a nonzero element preserves the domain property](domain-after-inverting-a-nonzero-element.md)
 - [Presenting a principal localization by adjoining one inverse](polynomial-models-for-localization/README.md)
