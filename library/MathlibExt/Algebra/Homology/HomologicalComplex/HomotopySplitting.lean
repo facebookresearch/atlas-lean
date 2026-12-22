@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Algebra.Homology.HomologicalComplex.Splitting
 public import MathlibExt.Algebra.Homology.HomologicalComplex.SplitHomology
 
 /-!
@@ -139,8 +138,10 @@ theorem Splitting.ofHomotopyEquiv_ofZero_hom (hK : ∀ i j, K.d i j = 0)
       -e.homotopyInvHomId.hom i j := by
   simp only [ofHomotopyEquiv_hom, ofZero_hom, comp_zero, zero_comp, add_zero]
 
-/-- Transporting the zero splitting through a homotopy equivalence is the existing
-zero-differential homotopy-equivalence splitting, with the equivalence reversed. -/
+/-- Let $K$ and $L$ be complexes of the same shape in a preadditive category, with every
+differential of $K$ zero. For a homotopy equivalence $e : K \simeq L$, transporting the zero
+splitting of $K$ along $e$ gives the same splitting of $L$ as applying
+`Splitting.ofZeroDifferentialHomotopyEquiv` to the reverse equivalence `e.symm`. -/
 theorem Splitting.ofZero_ofHomotopyEquiv_eq_ofZeroDifferentialHomotopyEquiv
     (hK : ∀ i j, K.d i j = 0) (e : HomotopyEquiv K L) :
     (Splitting.ofZero hK).ofHomotopyEquiv e =
