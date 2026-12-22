@@ -349,8 +349,7 @@ norms use uniform probability on the four columns. The same $p$ and $\varepsilon
 such law and matrix.
 
 Source: OpenAI, *A strict four-row permanent inequality and permutation moments*, unpublished
-preprint (26 September 2026), Theorem 1.1, p. 2
-(https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-strict-four-row-permanent-inequality-and-permutation-moments-September-26-2026/main.pdf#page=2). -/
+preprint (26 September 2026), Theorem 1.1, p. 2 (not read; unverified). -/
 theorem robust_four_row_permanent : ∃ p : ℝ, 4 / 3 < p ∧ p < 2 ∧ ∃ ε : ℝ, 0 < ε ∧
     ∀ ν : Law, ν.totalVariation < ε → ν.UniformMarginals →
     ∀ A : Matrix (Fin 4) (Fin 4) ℝ, (∀ i j, 0 ≤ A i j) →
