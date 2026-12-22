@@ -26,6 +26,7 @@ $$
 
 ## Depends on
 
+- [Airy distribution of the Brownian excursion area](airy-distribution-of-brownian-excursion-area.md)
 - [Louchard–Takács Laplace transform of the Airy distribution](louchard-takacs-laplace-transform-of-airy-distribution.md)
 
 ## Proof depends on
@@ -36,5 +37,5 @@ $$
 ## Sources
 
 - L. Takács, *A Bernoulli excursion and its various applications*, Adv. Appl. Probab. 23(3) (1991), 557–585, Theorem 5, [Cambridge Core](https://doi.org/10.2307/1427622).
-- S. Janson, *Brownian excursion area, Wright's constants in graph enumeration, and other Brownian areas*, Probab. Surv. 4 (2007), 80–145, Sections 6–8, [Project Euclid](https://doi.org/10.1214/07-PS104).
+- S. Janson, *Brownian excursion area, Wright's constants in graph enumeration, and other Brownian areas*, Probab. Surv. 4 (2007), 80–145, Section 14, equation (92), and Section 15, equations (93)–(97), [Project Euclid](https://doi.org/10.1214/07-PS104).
 - S. Janson and G. Louchard, *Tail estimates for the Brownian excursion area and other Brownian areas*, Electron. J. Probab. 12 (2007), 1600–1632, [Project Euclid](https://doi.org/10.1214/EJP.v12-471).

@@ -33,4 +33,4 @@ $$
 
 - G. Louchard, *Kac's formula, Lévy's local time and Brownian excursion*, J. Appl. Probab. 21(3) (1984), 479–499, [Cambridge Core](https://doi.org/10.2307/3213611).
 - L. Takács, *A Bernoulli excursion and its various applications*, Adv. Appl. Probab. 23(3) (1991), 557–585, Section 3, [Cambridge Core](https://doi.org/10.2307/1427622).
-- S. Janson, *Brownian excursion area, Wright's constants in graph enumeration, and other Brownian areas*, Probab. Surv. 4 (2007), 80–145, Theorem 14 and Section 8, [Project Euclid](https://doi.org/10.1214/07-PS104).
+- S. Janson, *Brownian excursion area, Wright's constants in graph enumeration, and other Brownian areas*, Probab. Surv. 4 (2007), 80–145, Section 13, equations (80) and (81), and Appendix C.4, [Project Euclid](https://doi.org/10.1214/07-PS104).
