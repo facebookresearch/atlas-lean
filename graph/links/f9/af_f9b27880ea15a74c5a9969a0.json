@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/choices-and-stability-in-contract-markets/hospital-optimal.md"}], "id": "af_f9b27880ea15a74c5a9969a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.Market.hospitalOptimal"}}]}

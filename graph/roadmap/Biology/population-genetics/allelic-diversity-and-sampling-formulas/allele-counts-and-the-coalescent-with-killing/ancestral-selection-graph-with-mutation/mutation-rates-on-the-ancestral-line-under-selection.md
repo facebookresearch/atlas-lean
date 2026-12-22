@@ -16,7 +16,7 @@ so, compared with the neutral rates $u\nu_0, u\nu_1$, beneficial mutations are o
 ## Depends on
 
 - [Absorption probabilities with killing versus stationary tails with catastrophes](absorption-probabilities-with-killing-versus-stationary-tails-with-catastrophes.md)
-- [Stationary law of the pruned lookdown ancestral selection graph line count](../../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/stationary-law-of-the-pruned-lookdown-asg-line-c.md)
+- [Non-explosion and stationarity of the pruned lookdown line count](../../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/non-explosion-and-stationary-law-of-the-pruned-line-count.md)
 
 ## Expansion
 

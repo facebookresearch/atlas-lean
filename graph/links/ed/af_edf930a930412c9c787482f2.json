@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/is-hodge-tate-iff-has-fixed-basis.md"}], "id": "af_edf930a930412c9c787482f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Representation.isHodgeTate_iff_hasFixedBasis"}}]}

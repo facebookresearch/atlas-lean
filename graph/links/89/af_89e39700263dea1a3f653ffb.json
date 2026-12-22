@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/rabin-and-streett-automata/accepts-run-iff-not-streett.md"}], "id": "af_89e39700263dea1a3f653ffb", "object": [{"location": {"declaration": "Cslib.Automata.NA.Rabin.acceptsRun_iff_not_streett"}}]}

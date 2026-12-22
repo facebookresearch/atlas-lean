@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/coherent-and-compact-retracts/successors/source-map.md"}], "id": "af_930b6d67c18aa1fc689cbffc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CoherentRetracts.PrefixSplitSuccessor.sourceMap"}}]}

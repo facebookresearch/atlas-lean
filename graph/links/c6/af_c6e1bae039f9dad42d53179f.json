@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/nonlinear-equations-and-optimisation-methods/quasi-newton-methods/bfgs-update-pos.md"}], "id": "af_c6e1bae039f9dad42d53179f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.QuasiNewton.bfgsUpdate_pos"}}]}

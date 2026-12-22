@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/equivalent-tape-representations/to-tape-write-2.md"}], "id": "af_0ad8e537f84c29c9ea2cc73b", "object": [{"location": {"declaration": "Cslib.Turing.BiTape.toTape_write"}}]}

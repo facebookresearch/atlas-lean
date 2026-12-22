@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/nonlinear-controllability-and-stabilisation/is-piecewise-constant-trajectory.md"}], "id": "af_608eb2a71cb2db33ff186639", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.IsPiecewiseConstantTrajectory"}}]}

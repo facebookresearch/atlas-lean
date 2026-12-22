@@ -13,19 +13,19 @@ A row-stochastic matrix $P$ gives transition probabilities, not the probability 
 ## Depends on
 
 - [Kolmogorov–Sinai entropy](../kolmogorov-sinai-entropy/ks-entropy.md)
-- [Finite transition matrices and kernels](../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/bridge-between-finite-chain-encodings.md)
-- [Stationary probability](../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
+- [Finite transition matrices and kernels](../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/bridge-between-finite-chain-encodings.md)
+- [Stationary probability](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
 - [One-sided shift](../mixing/shift.md)
 - [Bilateral shift](../mixing/two-sided-shift.md)
 - [Mixing of a measured system](../mixing/is-mixing.md)
 
 ## Proof depends on
 
-- [Ergodicity from Cesàro correlations on a generating class](../orbit-averages-in-discrete-and-continuous-time/ergodicity-from-visit-frequencies.md)
+- [Ergodicity from Cesàro correlations on a generating class](../ergodic-theorems-and-averages/orbit-averages-in-discrete-and-continuous-time/visit-frequency-tests-of-ergodicity/ergodicity-from-visit-frequencies.md)
 - [Consistent finite-dimensional laws](../../../Probability/foundations/kolmogorov-extension-theorem/kolmogorov-extension.md)
-- [State frequencies on an irreducible class, including the periodic case](../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/occupation-strong-law-for-a-finite-irreducible-markov-chain.md)
-- [Primitive stochastic powers](../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/tendsto-pow-apply.md)
-- [Pointwise ergodic theorem](../birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
+- [State frequencies on an irreducible class, including the periodic case](../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/occupation-strong-law-for-a-finite-irreducible-markov-chain.md)
+- [Primitive stochastic powers](../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/tendsto-pow-apply.md)
+- [Pointwise ergodic theorem](../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
 - [One-sided generator theorem](../kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-strong-g.md)
 - [Bilateral generator theorem](../kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-generato.md)
 - [Information in finite observations](information-in-orbit-names.md)

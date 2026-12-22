@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/wavefront-sets-worked-capstone/u-minus.md"}], "id": "af_6987cef37196caa35a277084", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Distribution.SokhotskiPlemeljWanted.uMinus"}}]}

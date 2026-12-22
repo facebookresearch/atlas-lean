@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/soundness-and-completeness-of-normal-modal-logic/of-model-to-model.md"}], "id": "af_4fbd9c1e178e4f940da9d14f", "object": [{"location": {"declaration": "Cslib.Modal.KripkeModel.ofModel_toModel"}}]}

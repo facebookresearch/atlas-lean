@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-programs-and-certificates/water-filling-certificate/power-feasible.md"}], "id": "af_0bc7937db0bf47018fa31e46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.WaterFillingCertificate.powerFeasible"}}]}

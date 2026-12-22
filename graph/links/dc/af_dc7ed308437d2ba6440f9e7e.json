@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/hematopoietic-and-cellular-homeostasis/age-structured-maturation-and-distributed-delay/delay-kernel.md"}], "id": "af_dc7ed308437d2ba6440f9e7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.McKendrickMaturationWanted.delayKernel"}}]}

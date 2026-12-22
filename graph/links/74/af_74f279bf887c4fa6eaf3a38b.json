@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/pcp-verifiers-and-local-tests/uniform-seed-information.md"}], "id": "af_74f279bf887c4fa6eaf3a38b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LocalTestWanted.uniformSeedInformation"}}]}

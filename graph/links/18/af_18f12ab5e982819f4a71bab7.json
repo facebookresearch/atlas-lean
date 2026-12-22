@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/radius-weighted-functional-le-iff.md"}], "id": "af_18f12ab5e982819f4a71bab7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SubsphereRegression.radiusWeightedFunctional_le_iff"}}]}

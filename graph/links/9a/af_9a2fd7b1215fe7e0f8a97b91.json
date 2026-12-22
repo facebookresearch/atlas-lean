@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/binary-polynomial-arithmetic-on-bitvectors/adjoin-root-equiv-xor.md"}], "id": "af_9a2fd7b1215fe7e0f8a97b91", "object": [{"location": {"declaration": "BitVec.adjoinRootEquiv_xor"}}]}

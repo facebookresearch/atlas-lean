@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-power-site/product-source-op-equiv-inverse-map.md"}], "id": "af_5f6ae33f5adcf2a6e19f4b1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FinitePowerSite.productSourceOpEquiv_inverse_map"}}]}

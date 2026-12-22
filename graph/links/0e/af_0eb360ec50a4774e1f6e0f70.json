@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/shannon-perfect-secrecy/quantum-one-time-pad.md"}], "id": "af_0eb360ec50a4774e1f6e0f70", "object": [{"location": {"declaration": "Cslib.Crypto.QuantumOneTimePad.quantumOneTimePad"}}]}

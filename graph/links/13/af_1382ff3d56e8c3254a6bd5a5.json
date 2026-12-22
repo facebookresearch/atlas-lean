@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/likelihood-and-parsimony/evolutionary-conservation-scores/continuous-binom-tail.md"}], "id": "af_1382ff3d56e8c3254a6bd5a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.continuous_binomTail"}}]}

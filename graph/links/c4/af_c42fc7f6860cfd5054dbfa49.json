@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-up-to-protocol-equivalence/part-04/head-preservation.md"}], "id": "af_c42fc7f6860cfd5054dbfa49", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Conversion.HasType.head_preservation"}}]}

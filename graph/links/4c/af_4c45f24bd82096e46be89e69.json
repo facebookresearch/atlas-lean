@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/bounded-post-correspondence-problem/well-formed.md"}], "id": "af_4c45f24bd82096e46be89e69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.BoundedPostCorrespondence.WellFormed"}}]}
