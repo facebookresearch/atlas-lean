@@ -1,4 +1,7 @@
 # Pushdown automata
+- [Simple types over the tree sort](simple-types-over-tree-sort.md)
+- [Deterministic higher-order recursion scheme](higher-order-recursion-scheme.md)
+- [Value tree of a higher-order recursion scheme](recursion-scheme-value-tree.md)
 
 ## Automata
 

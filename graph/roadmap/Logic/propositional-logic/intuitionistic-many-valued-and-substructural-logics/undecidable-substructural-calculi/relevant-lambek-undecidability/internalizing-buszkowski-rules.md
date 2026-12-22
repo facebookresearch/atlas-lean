@@ -19,11 +19,16 @@ The right-division case used in §4 has $\Pi\to A$ in the $/$-only language, and
 
 ## Proof depends on
 
+
 - [Cut is admissible for Buszkowski rule extensions](cut-admissibility.md)
+- [Marked-code simulation of the first Buszkowski rule](simulate-first-buszkowski-rule.md)
+- [Marked-code simulation of the second Buszkowski rule](simulate-second-buszkowski-rule.md)
+- [Right-division calculus with a set of marked antecedent formulas](right-division-marked-set-calculus.md)
+- [Normal form for right-division derivations with marked rule codes](normalize-marked-rule-code-derivations.md)
 
 ## Expansion
 
-The proof simulates the two rule forms with the marked right-division codes. For the converse, add a prerequisite for the source's normalization of right-division derivations with a set of marked formulas in the antecedent: the left modality rule is put next to the right-division left rule with the same active formula, giving the two code cases on pp. 12–13. The general two-division statement also needs the proof prerequisites for sequents containing left division.
+For the right-division converse, isolate the cut-based decoding of the two normalized configurations: the first uses $p\to r/q$ derived from the first Buszkowski rule, and the second uses $p/q\to r$ derived from the second Buszkowski rule. In each case admissible cuts recover the conclusion with the marked prefix removed (§4, p. 13). For sequents containing left division, account for both left-division rules in the forward simulation, extend the set-based calculus and its normalization to those rules, and handle them in the converse induction.
 
 ## Sources
 

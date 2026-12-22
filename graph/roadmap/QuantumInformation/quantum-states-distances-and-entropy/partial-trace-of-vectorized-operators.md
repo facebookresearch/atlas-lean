@@ -15,11 +15,7 @@ $$
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-- Prove that $\operatorname{vec}(uv^{\mathsf T})=u\otimes v$ for $u\in X$ and $v\in Y$ (Watrous, 2019, Chapter 1, equation (1.129) applied to $\bar v$, p. 23).
+- [Vectorization of an outer product](vectorization-of-an-outer-product.md): the pure tensor formula
 
 ## Sources
 

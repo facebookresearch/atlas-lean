@@ -57,11 +57,6 @@ theorem exists_lift_of_surjective {B C : Type*} [CommRing B] [CommRing C] (π : 
 
 variable {A : Type*} [CommRing A]
 
--- Membership in `I ^ m • ⊤` for the module `A` itself.
-theorem mem_pow_smul_top {I : Ideal A} {m : ℕ} {x : A} :
-    x ∈ I ^ m • (⊤ : Submodule A A) ↔ x ∈ I ^ m := by
-  rw [Ideal.smul_eq_mul, Ideal.mul_top]
-
 /-- **Lifting a representation of order prime to the residue characteristic over a complete
 ring.** Let `H` be a finite group, `A` a commutative ring in which `|H|` is invertible, and `𝔪` an
 ideal of `A` for which `A` is `𝔪`-adically complete and separated. Every homomorphism
@@ -124,7 +119,7 @@ theorem exists_lift_of_isAdicComplete (𝔪 : Ideal A) [IsAdicComplete 𝔪 A] {
   -- the limits
   have hlim : ∀ x i j, ∃ L : A, ∀ k, r k x i j ≡ L [SMOD 𝔪 ^ k • (⊤ : Submodule A A)] :=
     fun x i j ↦ IsPrecomplete.prec (I := 𝔪) inferInstance fun {m k} hmk ↦ by
-      rw [SModEq.sub_mem, mem_pow_smul_top, ← neg_sub, neg_mem_iff]
+      rw [SModEq.sub_mem, Ideal.smul_eq_mul, Ideal.mul_top, ← neg_sub, neg_mem_iff]
       exact Ideal.pow_le_pow_right (by omega) (hrk m k hmk x i j)
   choose L hL using hlim
   let M : H → Matrix n n A := fun x ↦ Matrix.of (L x)
@@ -136,7 +131,7 @@ theorem exists_lift_of_isAdicComplete (𝔪 : Ideal A) [IsAdicComplete 𝔪 A] {
     rw [RingHom.mapMatrix_apply, map_apply, ← hr, Ideal.Quotient.eq]
     change L x i j - r m x i j ∈ _
     have h1 := hL x i j (m + 1)
-    rw [SModEq.sub_mem, mem_pow_smul_top] at h1
+    rw [SModEq.sub_mem, Ideal.smul_eq_mul, Ideal.mul_top] at h1
     have := (𝔪 ^ (m + 1)).sub_mem (hr1 m x i j) h1
     rwa [sub_sub_sub_cancel_left] at this
   -- separatedness
@@ -146,7 +141,7 @@ theorem exists_lift_of_isAdicComplete (𝔪 : Ideal A) [IsAdicComplete 𝔪 A] {
     ext i j
     rw [← sub_eq_zero]
     refine IsHausdorff.haus (I := 𝔪) inferInstance _ fun k ↦ ?_
-    rw [SModEq.sub_mem, sub_zero, mem_pow_smul_top]
+    rw [SModEq.sub_mem, sub_zero, Ideal.smul_eq_mul, Ideal.mul_top]
     have := congrArg (fun Z ↦ Z i j) (h k)
     simp only [RingHom.mapMatrix_apply, map_apply] at this
     exact Ideal.pow_le_pow_right (by omega) (Ideal.Quotient.eq.mp this)

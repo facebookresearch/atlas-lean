@@ -41,12 +41,13 @@ between the input thresholds `Vil` and `Vih` and whose
 three-valued observation is `none`, can occur only after its
 budget has expired. That inclusion is proved by contraposition
 from the within-budget observation. If each budget-expiry event
-has an exponential tail bound `c * exp (-budget_i / tau)` in the
-extended nonnegative reals, the finite union bound, with no
-independence assumption, bounds the probability of any invalid
-observation by `min (1, sum_i c * exp (-budget_i / tau))`; equal
-budgets give `min (1, N * c * exp (-b / tau))`, where `N` is the
-number of observations. The tail bound is a hypothesis throughout,
+has an exponential tail bound `ENNReal.ofReal (c * exp (-budget_i / tau))`
+(i.e. `max (c * exp (-budget_i / tau), 0)` in `ℝ≥0∞`, clamping negative values to `0`),
+the finite union bound with no independence or measurability assumption bounds the
+measure of any invalid observation by `∑_i max (c * exp (-budget_i / tau), 0)` for any
+measure, and by `min (1, ∑_i max (c * exp (-budget_i / tau), 0))` for a probability
+measure; equal budgets give `min (1, N * max (c * exp (-b / tau), 0))`, where `N` is
+the number of observations. The tail bound is a hypothesis throughout,
 not a consequence of a device model, and no finite deterministic
 resolution deadline is inferred from it.
 
@@ -205,12 +206,12 @@ lemma invalidEvent_subset_resolutionExceedsEvent {Ω : Type*} [MeasurableSpace �
     resolutionTime budget idealVoltage noise observedVoltage expectedBit hmodel i ω hmem
 
 /-- Per-index tail bound for an invalid observation, from its
-budget-expiry tail bound, under the settling model with `Vol < Vil < Vih < Voh` and a
-probability measure `μ`, for any reals `c` and `tau`. `ENNReal.ofReal` sends a negative value
+budget-expiry tail bound, under the settling model with `Vol < Vil < Vih < Voh` and an
+arbitrary measure `μ`, for any reals `c` and `tau`. `ENNReal.ofReal` sends a negative value
 to `0`, and `tau = 0` gives `exp 0 = 1` (with `x / 0 = 0`); the invalid event need not be
 measurable (`μ` is then its outer measure). -/
 lemma measure_invalidEvent_le_of_tail {Ω : Type*} [MeasurableSpace Ω]
-    {ι : Type*} (μ : Measure Ω) [IsProbabilityMeasure μ] (Vil Vih Vol Voh : ℝ)
+    {ι : Type*} (μ : Measure Ω) (Vil Vih Vol Voh : ℝ)
     (hVol : Vol < Vil) (hVilVih : Vil < Vih) (hVoh : Vih < Voh)
     (resolutionTime : ι → Ω → ℝ) (budget : ι → ℝ)
     (idealVoltage : ι → Ω → ℝ) (noise : ι → Ω → ℝ)
@@ -232,21 +233,20 @@ lemma measure_invalidEvent_le_of_tail {Ω : Type*} [MeasurableSpace Ω]
 /-! ## D. Tail bounds and the finite union bound -/
 
 /-- **Finite union bound, unequal budgets.** For finitely many observations under the settling
-model with `Vol < Vil < Vih < Voh`, with measurable invalid
-events and a per-index exponential tail bound with `0 ≤ c`, `0 < tau` and nonnegative
-budgets, the probability of any
-invalid observation is at most the sum of the tail bounds. No
-independence is assumed. -/
+model with `Vol < Vil < Vih < Voh`, an arbitrary measure `μ` (outer measure if events are not
+measurable), arbitrary real `c` and budgets `budget i`, and `0 < tau`, if each budget-expiry
+event has measure at most `ENNReal.ofReal (c * exp (-budget i / tau))` (clamped at `0` when
+`c < 0`), then the measure of the union of invalid events is at most
+`∑ i, ENNReal.ofReal (c * exp (-budget i / tau))`. No independence or measurability is assumed. -/
 lemma measure_biUnion_invalidEvent_le_sum {Ω : Type*} [MeasurableSpace Ω]
-    {ι : Type*} [Fintype ι] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    {ι : Type*} [Fintype ι] (μ : Measure Ω)
     (Vil Vih Vol Voh : ℝ) (hVol : Vol < Vil) (hVilVih : Vil < Vih)
     (hVoh : Vih < Voh) (resolutionTime : ι → Ω → ℝ) (budget : ι → ℝ)
     (idealVoltage : ι → Ω → ℝ) (noise : ι → Ω → ℝ)
     (observedVoltage : ι → Ω → ℝ) (expectedBit : ι → Ω → Bool)
     (hmodel : settlingGuarantee Vil Vih Vol Voh resolutionTime budget
       idealVoltage noise observedVoltage expectedBit)
-    (hmeas : ∀ i : ι, MeasurableSet (invalidEvent Vil Vih observedVoltage i))
-    (c tau : ℝ) (hc : 0 ≤ c) (htau : 0 < tau) (hb : ∀ i : ι, 0 ≤ budget i)
+    (c tau : ℝ) (_htau : 0 < tau)
     (htail : ∀ i : ι, μ (resolutionExceedsEvent resolutionTime budget i) ≤
       ENNReal.ofReal (c * Real.exp (-budget i / tau))) :
     μ (⋃ i : ι, invalidEvent Vil Vih observedVoltage i) ≤
@@ -262,12 +262,13 @@ lemma measure_biUnion_invalidEvent_le_sum {Ω : Type*} [MeasurableSpace Ω]
           resolutionTime budget idealVoltage noise observedVoltage expectedBit hmodel c tau
           i (htail i)
 
-/-- **Synchronizer observation budget.** The capped finite union bound
-for any invalid observation, under the settling model with `Vol < Vil < Vih < Voh`, measurable
-invalid events and the exponential resolution tail with `0 ≤ c`, `0 < tau` and nonnegative
-budgets: the union bound capped at one, the total
-probability of the space. This carries the pointwise
-invalid-implies-unresolved inclusion and needs no independence. -/
+/-- **Synchronizer observation budget.** The capped finite union bound for any invalid
+observation, under the settling model with `Vol < Vil < Vih < Voh`, a probability measure `μ`
+(outer measure if events are not measurable), arbitrary real `c` and budgets `budget i`, and
+`0 < tau`: if each budget-expiry event has measure at most
+`ENNReal.ofReal (c * exp (-budget i / tau))`, then the measure of the union of invalid events is
+at most `min 1 (∑ i, ENNReal.ofReal (c * exp (-budget i / tau)))`. No independence or
+measurability is assumed. -/
 lemma anyInvalid_measure_le_min_one_sum {Ω : Type*} [MeasurableSpace Ω]
     {ι : Type*} [Fintype ι] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (Vil Vih Vol Voh : ℝ) (hVol : Vol < Vil) (hVilVih : Vil < Vih)
@@ -276,8 +277,7 @@ lemma anyInvalid_measure_le_min_one_sum {Ω : Type*} [MeasurableSpace Ω]
     (observedVoltage : ι → Ω → ℝ) (expectedBit : ι → Ω → Bool)
     (hmodel : settlingGuarantee Vil Vih Vol Voh resolutionTime budget
       idealVoltage noise observedVoltage expectedBit)
-    (hmeas : ∀ i : ι, MeasurableSet (invalidEvent Vil Vih observedVoltage i))
-    (c tau : ℝ) (hc : 0 ≤ c) (htau : 0 < tau) (hb : ∀ i : ι, 0 ≤ budget i)
+    (c tau : ℝ) (htau : 0 < tau)
     (htail : ∀ i : ι, μ (resolutionExceedsEvent resolutionTime budget i) ≤
       ENNReal.ofReal (c * Real.exp (-budget i / tau))) :
     μ (⋃ i : ι, invalidEvent Vil Vih observedVoltage i) ≤
@@ -287,14 +287,15 @@ lemma anyInvalid_measure_le_min_one_sum {Ω : Type*} [MeasurableSpace Ω]
         ≤ μ Set.univ := measure_mono (Set.subset_univ _)
       _ = 1 := measure_univ
   · exact measure_biUnion_invalidEvent_le_sum μ Vil Vih Vol Voh hVol hVilVih hVoh
-      resolutionTime budget idealVoltage noise observedVoltage expectedBit hmodel hmeas c tau
-      hc htau hb htail
+      resolutionTime budget idealVoltage noise observedVoltage expectedBit hmodel c tau
+      htau htail
 
 /-- **Equal budgets.** For finitely many observations, `N` of them, whose budgets all equal one
-`b ≥ 0`, under the settling model with `Vol < Vil < Vih < Voh`, a probability measure `μ`,
-measurable invalid events and the exponential tail bound with `0 ≤ c` and `0 < tau`, the
-probability of any invalid observation is at most `min (1, N * c * exp (-b / tau))`, the
-product taken in the extended nonnegative reals. -/
+real `b`, under the settling model with `Vol < Vil < Vih < Voh`, a probability measure `μ` (outer
+measure if events are not measurable), arbitrary real `c`, and `0 < tau`, if each budget-expiry
+event has measure at most `ENNReal.ofReal (c * exp (-b / tau))`, then the measure of the union of
+invalid events is at most `min 1 (N * ENNReal.ofReal (c * exp (-b / tau)))` (i.e.
+`min (1, N * max (c * exp (-b / tau), 0))`). No independence or measurability is assumed. -/
 lemma measure_biUnion_invalidEvent_le_min_one_card_mul {Ω : Type*}
     [MeasurableSpace Ω] {ι : Type*} [Fintype ι] (μ : Measure Ω)
     [IsProbabilityMeasure μ]
@@ -304,8 +305,7 @@ lemma measure_biUnion_invalidEvent_le_min_one_card_mul {Ω : Type*}
     (observedVoltage : ι → Ω → ℝ) (expectedBit : ι → Ω → Bool)
     (hmodel : settlingGuarantee Vil Vih Vol Voh resolutionTime budget
       idealVoltage noise observedVoltage expectedBit)
-    (hmeas : ∀ i : ι, MeasurableSet (invalidEvent Vil Vih observedVoltage i))
-    (c tau b : ℝ) (hc : 0 ≤ c) (htau : 0 < tau) (hb : 0 ≤ b)
+    (c tau b : ℝ) (htau : 0 < tau)
     (hbudget : ∀ i : ι, budget i = b)
     (htail : ∀ i : ι, μ (resolutionExceedsEvent resolutionTime budget i) ≤
       ENNReal.ofReal (c * Real.exp (-budget i / tau))) :
@@ -321,7 +321,7 @@ lemma measure_biUnion_invalidEvent_le_min_one_card_mul {Ω : Type*}
     · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   have hmain := anyInvalid_measure_le_min_one_sum μ Vil Vih Vol Voh hVol
     hVilVih hVoh resolutionTime budget idealVoltage noise observedVoltage expectedBit hmodel
-    hmeas c tau hc htau (fun i => by rw [hbudget i]; exact hb) htail
+    c tau htau htail
   rwa [hsum] at hmain
 
 /-! ## E. Validation cases -/

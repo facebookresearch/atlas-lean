@@ -2,6 +2,8 @@
 
 Norms and traces of algebras, determinants of multiplication maps and resultants, trace forms of étale algebras, and discriminants under change of basis and through Jacobian presentations. Discriminant ideals and the different in extensions of Dedekind domains are under ramification.
 
+- [The discriminant in quadratic coordinates](the-discriminant-in-quadratic-coordinates/README.md)
+- [Quadratic algebras over commutative rings](quadratic-algebras-over-commutative-rings/README.md)
 - [Norm and trace of algebras](norm-and-trace-of-algebras/README.md)
 - [Étale algebras and the trace form](tale-algebras-and-the-trace-form/README.md)
 - [Discriminants under a change of basis](discriminant-change-of-basis.md)

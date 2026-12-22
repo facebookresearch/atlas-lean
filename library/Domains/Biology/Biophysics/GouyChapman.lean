@@ -8,12 +8,15 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
 /-!
-# The negative-charge Gouy–Chapman branch
+# The Gouy–Chapman profile for nonpositive surface charge
+
+At zero surface charge the reduced charge and profile vanish without any positivity assumptions.
 
 For a `1:1` electrolyte with `e, ε, k_B, T, C₀ > 0` and surface charge density `σ < 0`, use the
 SI Bjerrum length `ℓ_B = e² / (4π ε k_B T)` and Debye length `λ_D = √(ε k_B T / (2 e² C₀))`.
@@ -52,7 +55,21 @@ noncomputable def reducedCharge (e ε kB T C₀ σ : ℝ) : ℝ :=
 noncomputable def chargeRatio (e ε kB T C₀ σ : ℝ) : ℝ :=
   e / (2 * Real.pi * bjerrum e ε kB T * σ) / debye e ε kB T C₀
 
+/-- The **Gouy–Chapman profile** `Φ(X) = 2 ln((1 + g e^{-X}) / (1 - g e^{-X}))`. -/
+noncomputable def gcProfile (g X : ℝ) : ℝ :=
+  2 * Real.log ((1 + g * Real.exp (-X)) / (1 - g * Real.exp (-X)))
+
 end
+
+/-- **The uncharged surface** (Tokmakoff, Section 6.7): for any `e, ε, k_B, T, C₀` and `σ = 0`,
+`h = 0`, hence `g = h / (2 + √(4 + h²)) = 0` and the profile `gcProfile 0` vanishes identically.
+
+Source: Tokmakoff, Section 6.7. -/
+public theorem profile_eq_zero_of_uncharged (e ε kB T C₀ : ℝ) :
+    reducedCharge e ε kB T C₀ 0 = 0 ∧
+      reducedCharge e ε kB T C₀ 0 / (2 + Real.sqrt (4 + reducedCharge e ε kB T C₀ 0 ^ 2)) = 0 ∧
+      ∀ X, gcProfile 0 X = 0 := by
+  simp [reducedCharge, gcProfile]
 
 /-- **Reduced charge in SI parameters.** For positive `e`, `ε`, `kB`, `T` and `C₀`, substitution
 of the Bjerrum and Debye lengths gives `h = σ / √(2 ε kB T C₀)`, independent of `e`. -/

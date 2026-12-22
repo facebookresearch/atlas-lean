@@ -10,11 +10,11 @@ $$
 
 - [Field](../../../rings-and-fields/field.md)
 - [Univariate skew-polynomial Ore ring](../../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/skew-polynomial-ore-ring.md)
-- [A monic greatest common right divisor has a left Bézout expression](right-gcd.md)
+- [A monic greatest common right divisor has a left Bézout expression](right-gcd-bezout.md)
 
 ## Proof depends on
 
-- [A monic greatest common right divisor has a left Bézout expression](right-gcd.md)
+- [A monic greatest common right divisor has a left Bézout expression](right-gcd-bezout.md)
 - [Left Ore condition and skew field of fractions](../../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/left-ore-condition-and-skew-fraction-field.md)
 - [The twisted convolution product of skew polynomials](twisted-convolution.md)
 

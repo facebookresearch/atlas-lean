@@ -38,84 +38,6 @@ private theorem half_succ (k : ℕ) :
     gutkovskiy (k + 1) / 2 = gutkovskiy k / 2 + gutkovskiy k % 2 := by
   rw [← sum_mod_two_eq, ← sum_mod_two_eq, Finset.sum_range_succ]
 
-/-- Monotonicity of Gutkovskiy's sequence, from its parity-sum formula. -/
-private theorem le_succ (k : ℕ) : gutkovskiy k ≤ gutkovskiy (k + 1) := by
-  have h := half_succ k
-  omega
-
-/-- Successive terms of Gutkovskiy's sequence differ by at most one. -/
-private theorem step (n : ℕ) :
-    gutkovskiy n ≤ gutkovskiy (n + 1) ∧ gutkovskiy (n + 1) ≤ gutkovskiy n + 1 := by
-  induction n using Nat.strongRecOn with
-  | ind n ih =>
-    cases n with
-    | zero => simp [gutkovskiy_initial.1, gutkovskiy_initial.2.1]
-    | succ n =>
-      have hprev := ih n (by omega)
-      let i := gutkovskiy n / 2
-      let j := gutkovskiy (n + 1) / 2
-      have hij : i ≤ j ∧ j ≤ i + 1 := by dsimp [i, j]; omega
-      have hi : i ≤ n := (Nat.div_le_self _ _).trans (gutkovskiy_le n)
-      have hj : j ≤ n + 1 := (Nat.div_le_self _ _).trans (gutkovskiy_le (n + 1))
-      have hgi := (gutkovskiy_le i).trans hi
-      have hgj := (gutkovskiy_le j).trans hj
-      have h₁ : gutkovskiy (n + 1) = n + 1 - gutkovskiy i := gutkovskiy_succ n
-      have h₂ : gutkovskiy (n + 2) = n + 2 - gutkovskiy j := gutkovskiy_succ (n + 1)
-      by_cases heq : i = j
-      · rw [← heq] at h₂
-        change gutkovskiy (n + 1) ≤ gutkovskiy (n + 2) ∧
-          gutkovskiy (n + 2) ≤ gutkovskiy (n + 1) + 1
-        omega
-      · have hnext : j = i + 1 := by omega
-        have hgap := ih i (by omega)
-        rw [hnext] at h₂
-        change gutkovskiy (n + 1) ≤ gutkovskiy (n + 2) ∧
-          gutkovskiy (n + 2) ≤ gutkovskiy (n + 1) + 1
-        omega
-
-/-- Starting from the even value at `2 * k + gutkovskiy k`, the next two
-recurrence calls both read `gutkovskiy k`. -/
-private theorem at_digit_of_even (k : ℕ)
-    (h : gutkovskiy (2 * k + gutkovskiy k) = 2 * k) (d : ℕ) (hd : d ≤ 2) :
-    gutkovskiy (2 * k + gutkovskiy k + d) = 2 * k + d := by
-  let t := 2 * k + gutkovskiy k
-  change gutkovskiy t = 2 * k at h
-  have h₁ : gutkovskiy (t + 1) = 2 * k + 1 := by
-    rw [gutkovskiy_succ, h, Nat.mul_div_cancel_left _ (by decide : 0 < 2)]
-    dsimp [t]
-    omega
-  have h₂ : gutkovskiy (t + 2) = 2 * k + 2 := by
-    rw [gutkovskiy_succ (t + 1), h₁, show (2 * k + 1) / 2 = k by omega]
-    dsimp [t]
-    omega
-  rcases (show d = 0 ∨ d = 1 ∨ d = 2 by omega) with rfl | rfl | rfl
-  · exact h
-  · exact h₁
-  · exact h₂
-
-/-- The values of Gutkovskiy's sequence at the three positions starting
-at `2 * k + gutkovskiy k`. -/
-private theorem at_digit (k d : ℕ) (hd : d ≤ 2) :
-    gutkovskiy (2 * k + gutkovskiy k + d) = 2 * k + d := by
-  apply at_digit_of_even k _ d hd
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    let t := 2 * k + gutkovskiy k
-    have h₂ : gutkovskiy (t + 2) = 2 * k + 2 := at_digit_of_even k ih 2 le_rfl
-    have h₃ : gutkovskiy (t + 3) = t + 3 - gutkovskiy (k + 1) := by
-      rw [gutkovskiy_succ (t + 2), h₂, show (2 * k + 2) / 2 = k + 1 by omega]
-    have hm : gutkovskiy (t + 2) ≤ gutkovskiy (t + 3) := le_succ (t + 2)
-    rw [h₂, h₃] at hm
-    have hi := le_succ k
-    rcases eq_or_lt_of_le hi with heq | hlt
-    · rw [show 2 * (k + 1) + gutkovskiy (k + 1) = t + 2 by dsimp [t]; omega, h₂]
-      omega
-    · have hinc : gutkovskiy (k + 1) = gutkovskiy k + 1 := by dsimp [t] at hm; omega
-      rw [show 2 * (k + 1) + gutkovskiy (k + 1) = t + 3 by dsimp [t]; omega, h₃, hinc]
-      dsimp [t]
-      omega
-
 /-- Each block of the morphism, read in Gutkovskiy's parities. -/
 private theorem block (i j : ℕ) (hj : j < 2 + 2 * (gutkovskiy i % 2)) :
     (if gutkovskiy i % 2 = 0 then [0, 1] else [0, 0, 1, 0]).getD j 0 =
@@ -125,11 +47,11 @@ private theorem block (i j : ℕ) (hj : j < 2 + 2 * (gutkovskiy i % 2)) :
   · simp only [hp, ite_true]
     have hj' : j < 2 := by omega
     interval_cases j
-    · have h := at_digit i 0 (by decide)
+    · have h := gutkovskiy_at_digit i 0 (by decide)
       rw [show 2 * i + 2 * (gutkovskiy i / 2) + 0 = 2 * i + gutkovskiy i + 0 by omega, h]
       change (0 : ℕ) = (2 * i + 0) % 2
       omega
-    · have h := at_digit i 1 (by decide)
+    · have h := gutkovskiy_at_digit i 1 (by decide)
       rw [show 2 * i + 2 * (gutkovskiy i / 2) + 1 = 2 * i + gutkovskiy i + 1 by omega, h]
       change (1 : ℕ) = (2 * i + 1) % 2
       omega
@@ -141,28 +63,28 @@ private theorem block (i j : ℕ) (hj : j < 2 + 2 * (gutkovskiy i % 2)) :
     have hj' : j < 4 := by omega
     have hdiff : gutkovskiy (k + 1) = gutkovskiy k + 1 := by
       have hhalf := half_succ k
-      have hstep := step k
+      have hstep := gutkovskiy_step k
       omega
     interval_cases j
-    · have h := at_digit k 2 le_rfl
+    · have h := gutkovskiy_at_digit k 2 le_rfl
       have hEq : 2 * (k + 1) + 2 * (gutkovskiy (k + 1) / 2) + 0 =
           2 * k + gutkovskiy k + 2 := by omega
       rw [hEq, h]
       change (0 : ℕ) = (2 * k + 2) % 2
       omega
-    · have h := at_digit (k + 1) 0 (by decide)
+    · have h := gutkovskiy_at_digit (k + 1) 0 (by decide)
       have hEq : 2 * (k + 1) + 2 * (gutkovskiy (k + 1) / 2) + 1 =
           2 * (k + 1) + gutkovskiy (k + 1) + 0 := by omega
       rw [hEq, h]
       change (0 : ℕ) = (2 * (k + 1) + 0) % 2
       omega
-    · have h := at_digit (k + 1) 1 (by decide)
+    · have h := gutkovskiy_at_digit (k + 1) 1 (by decide)
       have hEq : 2 * (k + 1) + 2 * (gutkovskiy (k + 1) / 2) + 2 =
           2 * (k + 1) + gutkovskiy (k + 1) + 1 := by omega
       rw [hEq, h]
       change (1 : ℕ) = (2 * (k + 1) + 1) % 2
       omega
-    · have h := at_digit (k + 1) 2 le_rfl
+    · have h := gutkovskiy_at_digit (k + 1) 2 le_rfl
       have hEq : 2 * (k + 1) + 2 * (gutkovskiy (k + 1) / 2) + 3 =
           2 * (k + 1) + gutkovskiy (k + 1) + 2 := by omega
       rw [hEq, h]

@@ -86,7 +86,7 @@ lemma psiExt_innerEdge (d n : ℕ) (ψ : ConfigSpace (Sym2 (boxVerts d (n + 1)))
   have hmem : innerEdge d n e ∈ Set.range (innerEdge d n) := ⟨e, rfl⟩
   rw [dite_eq_left hmem]
   congr 1
-  exact innerEdge_injective d n hmem.choose_spec
+  exact Sym2.map.injective (boxVertIncl_injective d n) hmem.choose_spec
 
 lemma psiExt_eq_psi_of_not_range (d n : ℕ) (ψ : ConfigSpace (Sym2 (boxVerts d (n + 1))))
     (ω : ConfigSpace (Sym2 (boxVerts d n))) {e : Sym2 (boxVerts d (n + 1))}
@@ -559,7 +559,8 @@ lemma edgeProduct_psiExt (d n : ℕ) {p : ℝ} (ψ : ConfigSpace (Sym2 (boxVerts
     (fun e => e ∈ Set.range (innerEdge d n))]
   congr 1
   · rw [← innerEdge_image_edgeFinset,
-      Finset.prod_image (fun a _ b _ h => innerEdge_injective d n h)]
+      Finset.prod_image (g := innerEdge d n)
+        (fun _ _ _ _ h => Sym2.map.injective (boxVertIncl_injective d n) h)]
     refine Finset.prod_congr rfl (fun e _ => ?_)
     rw [psiExt_innerEdge]
   · refine Finset.prod_congr rfl (fun e he => ?_)

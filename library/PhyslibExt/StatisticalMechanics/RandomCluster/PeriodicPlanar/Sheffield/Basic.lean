@@ -1323,6 +1323,18 @@ lemma PeriodicGraph.hasUniqueInfiniteCluster_configTranslate
       (P.reachable_configTranslate z omega a0 b0).mpr hab
 
 omit [Countable V] in
+/-- **An almost surely unique infinite cluster exists almost surely.** Let `P` be a periodic graph
+and `mu` a probability measure on its configurations. If the configurations with a unique infinite
+open cluster have measure one, then so do the configurations with an infinite open cluster. -/
+lemma PeriodicGraph.hasInfiniteCluster_measure_eq_one_of_unique
+    (P : PeriodicGraph V) (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1) :
+    mu {omega | P.HasInfiniteCluster omega} = 1 := by
+  apply le_antisymm prob_le_one
+  rw [← hunique]
+  exact measure_mono fun _ h => h.1
+
+omit [Countable V] in
 lemma PeriodicGraph.clusterInfinite_isIncreasing
     (P : PeriodicGraph V) (x : V) :
     IsIncreasing {omega : ConfigSpace (Sym2 V) |
@@ -2070,10 +2082,7 @@ lemma exists_primal_dual_fundamental_clusterInfinite_pos
     (∃ w ∈ Pdual.fundamentalDomain,
       0 < D.dualMeasure mu
         {eta | (Pdual.cluster eta w).Infinite}) := by
-  have hprimalExists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hprimal]
-    exact measure_mono fun omega h => h.1
+  have hprimalExists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hprimal
   have hleft := P.exists_fundamental_clusterInfinite_pos
     mu hTI hprimalExists
   let : IsProbabilityMeasure (D.dualMeasure mu) :=

@@ -28,6 +28,8 @@ the endpoint equations `V^#_{βγ}(ξ) = V^#_{βδ}(ξ)` and `V^#_{αδ}(ξ) = V
 
 ## Main declarations
 
+* `MetaMathlibExt.moebius_fixedPoint_eq_iff`: the fixed points of `V^#_{βγ}` where its
+  denominator is nonzero, for `β ≠ 2`.
 * `MetaMathlibExt.moebius_dual_endpoint_ne_neg_one`: the two δ-branches disagree at `-1`.
 * `MetaMathlibExt.moebius_dual_central_equations`: the endpoint equations at `ξ`, with nonzero
   denominators, force `α + αδ + δ = β + γ + βδ`; if moreover `ξ = V^#_{αγ}(η)`, they force a
@@ -47,12 +49,30 @@ relation. For the second, multiply `α (1 + δ) (2 + ξ) = 1 + γ` by `2α + 1 +
 ## Implementation notes
 
 The proof of the central equations uses `β < 1` only through `2 - β ≠ 0` and `γ > -1` only through
-`1 + γ ≠ 0`. Its unused hypotheses `hα` and `hδ` retain their names for named arguments.
+`1 + γ ≠ 0`; `hα` and `hδ` are omitted there, and `hα` is omitted in `moebius_naturalDual_singular`.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt
+
+/-- **Fixed points of a Moebius dual branch.** Let $\beta, \gamma, \eta$ be real numbers with
+$\beta \ne 2$ and $3 - 2\beta + (2 - \beta)\eta \ne 0$. Then
+$(-2 + 2\beta + \gamma + (-1 + \beta + \gamma)\eta)/(3 - 2\beta + (2 - \beta)\eta) = \eta$
+if and only if $\eta = -1$ or $\eta = (-2 + 2\beta + \gamma)/(2 - \beta)$.
+
+The paper's further side conditions on $\beta$ and $\gamma$ are not used.
+
+Source: Fritz Schweiger, *A Remark on Singular Duals of Moebius Maps*, INTEGERS 24 (2024),
+Article A17, Lemma 1 (`integers-2024-A17-lem-1`). -/
+theorem moebius_fixedPoint_eq_iff (β γ η : ℝ) (hβ : β ≠ 2)
+    (hden : 3 - 2 * β + (2 - β) * η ≠ 0) :
+    (-2 + 2 * β + γ + (-1 + β + γ) * η) / (3 - 2 * β + (2 - β) * η) = η ↔
+      η = -1 ∨ η = (-2 + 2 * β + γ) / (2 - β) := by
+  have hfactor : η * (3 - 2 * β + (2 - β) * η) - (-2 + 2 * β + γ + (-1 + β + γ) * η) =
+      (η + 1) * (η * (2 - β) - (-2 + 2 * β + γ)) := by ring
+  rw [div_eq_iff hden, eq_comm, ← sub_eq_zero, hfactor, mul_eq_zero, add_eq_zero_iff_eq_neg,
+    sub_eq_zero, eq_div_iff (sub_ne_zero.mpr hβ.symm)]
 
 /-- **Moebius dual branches disagree at −1.** Let $\alpha, \beta, \delta$ be real numbers with
 $\alpha > 0$, $\beta < 1$ and $\delta \ge 0$, and define the dual branches
@@ -78,9 +98,9 @@ theorem moebius_dual_endpoint_ne_neg_one (α β δ : ℝ) (hα : 0 < α) (hβ : 
   have hαden : 2 * α + 1 + α * (-1) ≠ 0 := by linarith only [hα]
   linarith only [(eq_div_iff hαden).mp heq, hδ]
 
-set_option linter.unusedVariables false in
 /-- **Central equations for natural duals of Moebius maps.** Let $\alpha, \beta, \gamma, \delta$
-and $\xi$ be real numbers with $\alpha > 0$, $\beta < 1$, $\gamma > -1$ and $\delta \ge 0$. Define
+and $\xi$ be real numbers with $\beta < 1$ and $\gamma > -1$ (the source also takes $\alpha > 0$
+and $\delta \ge 0$, which are not needed here). Define
 the dual branches
 $V^\#_{\alpha\gamma}(y) = (\gamma - 2\alpha - \alpha y)/(2\alpha + 1 + \alpha y)$,
 $V^\#_{\alpha\delta}(y) = (2\alpha\delta - 1 + \alpha\delta y)/(2\alpha + 1 + \alpha y)$,
@@ -99,8 +119,8 @@ $\alpha^2\gamma + \alpha^2\gamma\delta + 2\alpha + \beta + \beta\gamma + 2\alpha
 
 Source: Fritz Schweiger, *A Remark on Singular Duals of Moebius Maps*, INTEGERS 24 (2024),
 Article A17, Lemma 3 (`integers-2024-A17-lem-3`). -/
-theorem moebius_dual_central_equations (α β γ δ ξ : ℝ) (hα : 0 < α) (hβ : β < 1)
-    (hγ : -1 < γ) (hδ : 0 ≤ δ) :
+theorem moebius_dual_central_equations (α β γ δ ξ : ℝ) (hβ : β < 1)
+    (hγ : -1 < γ) :
     let dualαγ : ℝ → ℝ := fun y => (γ - 2 * α - α * y) / (2 * α + 1 + α * y)
     let dualαδ : ℝ → ℝ := fun y => (2 * α * δ - 1 + α * δ * y) / (2 * α + 1 + α * y)
     let dualβγ : ℝ → ℝ := fun y =>
@@ -139,8 +159,9 @@ theorem moebius_dual_central_equations (α β γ δ ξ : ℝ) (hα : 0 < α) (h�
     α * (α * (1 + δ) - (1 + γ)) * hη
 
 /-- **Singularity of natural duals of Moebius maps (algebraic form).** Let
-$\alpha, \beta, \gamma, \delta$ be real numbers with $\alpha > 0$, $\beta < 1$, $\gamma > -1$ and
-$\delta \ge 0$. Define the dual branches
+$\alpha, \beta, \gamma, \delta$ be real numbers with $\beta < 1$, $\gamma > -1$ and
+$\delta \ge 0$ (the source also takes $\alpha > 0$, which is not needed here).
+Define the dual branches
 $V^\#_{\alpha\gamma}(y) = (\gamma - 2\alpha - \alpha y)/(2\alpha + 1 + \alpha y)$,
 $V^\#_{\alpha\delta}(y) = (2\alpha\delta - 1 + \alpha\delta y)/(2\alpha + 1 + \alpha y)$,
 $V^\#_{\beta\gamma}(y) = (2\beta + \gamma - 2 + (\beta + \gamma - 1) y)/
@@ -157,7 +178,7 @@ $[\eta, \xi]$ reduces to a single point.
 
 Source: Fritz Schweiger, *A Remark on Singular Duals of Moebius Maps*, INTEGERS 24 (2024),
 Article A17, Theorem 1 (`integers-2024-A17-thm-1`). -/
-theorem moebius_naturalDual_singular (α β γ δ : ℝ) (hα : 0 < α) (hβ : β < 1)
+theorem moebius_naturalDual_singular (α β γ δ : ℝ) (hβ : β < 1)
     (hγ : -1 < γ) (hδ : 0 ≤ δ) :
     let dualαγ : ℝ → ℝ := fun y => (γ - 2 * α - α * y) / (2 * α + 1 + α * y)
     let dualαδ : ℝ → ℝ := fun y => (2 * α * δ - 1 + α * δ * y) / (2 * α + 1 + α * y)
@@ -170,7 +191,7 @@ theorem moebius_naturalDual_singular (α β γ δ : ℝ) (hα : 0 < α) (hβ : �
     2 * α + 1 + α * η ≠ 0 → 3 - 2 * β + (2 - β) * ξ ≠ 0 → 2 * α + 1 + α * ξ ≠ 0 →
       dualβγ ξ = dualβδ ξ → dualαδ ξ = dualαγ ξ → ξ = η := by
   intro dualαγ dualαδ dualβγ dualβδ η ξ hηden hβden hαden hβeq hαeq
-  have hcentral := (moebius_dual_central_equations α β γ δ ξ hα hβ hγ hδ
+  have hcentral := (moebius_dual_central_equations α β γ δ ξ hβ hγ
     hβden hαden hβeq hαeq).1
   -- Subtract the first central equation from the cleared α-branch equation and cancel 1 + δ.
   have hαξ : α * (1 + ξ) = 1 - β := by
