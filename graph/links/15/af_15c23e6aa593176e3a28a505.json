@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/pharmacodynamic-response-models/response-eq.md"}], "id": "af_15c23e6aa593176e3a28a505", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.Pharmacodynamics.response_eq"}}]}

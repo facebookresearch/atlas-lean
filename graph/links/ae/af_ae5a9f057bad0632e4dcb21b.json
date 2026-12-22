@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/line-segment-intersection-reporting/height.md"}], "id": "af_ae5a9f057bad0632e4dcb21b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.BentleyOttmann.height"}}]}

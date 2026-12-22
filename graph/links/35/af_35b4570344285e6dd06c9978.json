@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homogeneous-subcomplex/lift-through-mono.md"}], "id": "af_35b4570344285e6dd06c9978", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.liftThroughMono"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pseudomanifold/is-normal-pseudomanifold.md"}], "id": "af_605394d8fdef784aa8fda056", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PreAbstractSimplicialComplex.IsNormalPseudomanifold"}}]}

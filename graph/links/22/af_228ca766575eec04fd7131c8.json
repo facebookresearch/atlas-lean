@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/hodgkin-huxley-model/cont-diff-vtrap.md"}], "id": "af_228ca766575eec04fd7131c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.HodgkinHuxley.contDiff_vtrap"}}]}

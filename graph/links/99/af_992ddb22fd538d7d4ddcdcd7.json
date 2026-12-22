@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/tm2-halts-on-iff-eval-dom.md"}], "id": "af_992ddb22fd538d7d4ddcdcd7", "object": [{"location": {"declaration": "Cslib.Decidability.tm2HaltsOn_iff_eval_dom"}}]}

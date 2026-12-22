@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/pointwise-representation/coefficient-vector-clm.md"}], "id": "af_2abe572fbb1bd8c4cbcdf825", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.coefficientVectorCLM"}}]}

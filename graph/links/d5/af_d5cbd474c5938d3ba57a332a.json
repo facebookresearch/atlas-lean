@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/round-cake/exists-equal-motion.md"}], "id": "af_d5cbd474c5938d3ba57a332a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.RoundCake.exists_equal_motion"}}]}

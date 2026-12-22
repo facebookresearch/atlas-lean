@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/additive-folded-multiplier/forward.md"}], "id": "af_14da8b0a87ab38d36b9901a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.AdditiveFoldedMultiplier.forward"}}]}

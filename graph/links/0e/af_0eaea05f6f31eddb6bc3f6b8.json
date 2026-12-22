@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavior-driven-mosquito-control/jacobian.md"}], "id": "af_0eaea05f6f31eddb6bc3f6b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.BreedingSiteControlGame.jacobian"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/fixed-support/tsupport-supported-to-cc-subset.md"}], "id": "af_c2f5747860bc50dbeaeeaf65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BoundedContinuousFunction.tsupport_supportedToCc_subset"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/invariant-theory/integrally-closed/is-integrally-closed-of-is-integrally-cl.md"}], "id": "af_048f0158056d63300c45ade5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Algebra.IsInvariant.isIntegrallyClosed_of_isIntegrallyClosed"}}]}

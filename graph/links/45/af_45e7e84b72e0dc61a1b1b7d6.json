@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/cond-exp-indicator.md"}], "id": "af_45e7e84b72e0dc61a1b1b7d6", "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteMarkovChain.IsFiniteMarkovChain.condExp_indicator"}}]}

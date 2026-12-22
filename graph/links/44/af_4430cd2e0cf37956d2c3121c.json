@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/transcendence-irrationality/erdos-problem1051/growth-condition.md"}], "id": "af_4430cd2e0cf37956d2c3121c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem1051Wanted.GrowthCondition"}}]}

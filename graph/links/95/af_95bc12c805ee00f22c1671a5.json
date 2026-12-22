@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/soft-threshold-le.md"}], "id": "af_95bc12c805ee00f22c1671a5", "object": [{"location": {"declaration": "Cslib.MachineLearning.LeastSquares.softThreshold_le"}}]}

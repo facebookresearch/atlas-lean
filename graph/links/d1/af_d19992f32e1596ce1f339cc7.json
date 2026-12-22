@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/bifurcation-of-turing-pattern-branches/exists-solution.md"}], "id": "af_d19992f32e1596ce1f339cc7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringBranches.IsNeumannEigenvalue.exists_solution"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/maximum-of-x-e-x-and-small-argument-asymptotics/convex-on-mul-exp-neg-mul.md"}], "id": "af_470669ae6b2bc24f0acb0d9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.convexOn_mul_exp_neg_mul"}}]}

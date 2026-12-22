@@ -5,7 +5,7 @@ A commutative ring $R$ with identity is *Noetherian* if it satisfies the ascendi
 ## Depends on
 
 - [Ring, not necessarily with an identity element](../../Algebra/rings-and-fields/ring.md)
-- [Ideal of a ring](../commutative-rings/ideal.md)
+- [Ideal of a ring](../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 
 ## Sources

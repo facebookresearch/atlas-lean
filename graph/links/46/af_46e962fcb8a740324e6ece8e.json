@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/exact-rational-linear-algebra/dyadic-scale.md"}], "id": "af_46e962fcb8a740324e6ece8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Numerical.RationalPrefix.dyadicScale"}}]}

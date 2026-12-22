@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/based-cwcomplex/base-cell.md"}], "id": "af_41c7fdf649387f4612e08e44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BasedCWComplex.baseCell"}}]}

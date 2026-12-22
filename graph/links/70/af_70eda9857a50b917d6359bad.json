@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/work-span-model-and-brent-s-theorem/level-schedule-length.md"}], "id": "af_70eda9857a50b917d6359bad", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.Brent.levelSchedule_length"}}]}
