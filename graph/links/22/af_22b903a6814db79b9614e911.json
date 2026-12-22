@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/inference-and-comparison/multiple-consensus-trees/split-support.md"}], "id": "af_22b903a6814db79b9614e911", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.MultipleConsensusTrees.splitSupport"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/common-prior-peer-prediction/interim-payoff-id.md"}], "id": "af_06286db77e292567376132cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PeerPrediction.SignalModel.interimPayoff_id"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/class-group-residue-hom.md"}], "id": "af_853553f4ae49594b7be31a70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.classGroupResidueHom"}}]}

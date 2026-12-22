@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/expectation-maximization-algorithm/elbo-posterior-eq.md"}], "id": "af_a958c1405a84644c55c7beae", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.ExpectationMaximization.elbo_posterior_eq"}}]}

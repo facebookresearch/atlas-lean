@@ -15,8 +15,8 @@ The proof has two independent parts: [BIN PACKING belongs to NP for every fixed 
 
 - [BIN PACKING belongs to NP for every fixed number `K ≥ 2` of bins](bin-packing-fixed-bins-mem-np.md)
 - [PARTITION reduces to BIN PACKING for every fixed number `K ≥ 2` of bins](partition-dec-poly-many-one-red-bin-pack-2.md)
-- [PARTITION is NP-complete](../../partition-problem/partition-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [PARTITION is NP-complete](../../partition-subset-sum-and-knapsack-problems/partition-problem/partition-np-complete.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

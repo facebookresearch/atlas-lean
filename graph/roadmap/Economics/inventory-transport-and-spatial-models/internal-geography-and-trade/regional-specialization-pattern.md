@@ -14,7 +14,7 @@ In the [small open economy with internal geography](small-open-economy-with-inte
 
 ## Proof depends on
 
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Sources
 

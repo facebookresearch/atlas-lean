@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/kummer-character/kummer-char-apply.md"}], "id": "af_f7bcbe93bc9ba4f51a097438", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.LevelArith.kummerChar_apply"}}]}

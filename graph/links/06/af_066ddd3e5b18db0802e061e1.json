@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/work-span-model-and-brent-s-theorem/mul-complete-le.md"}], "id": "af_066ddd3e5b18db0802e061e1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.Brent.Schedule.mul_complete_le"}}]}

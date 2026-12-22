@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-unification/elim.md"}], "id": "af_764bf98f527270f8ca4d8aed", "object": [{"location": {"declaration": "Cslib.Unification.UnifySpec.elim"}}]}

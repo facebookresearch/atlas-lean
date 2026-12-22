@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/lobachevsky-function-and-ideal-tetrahedra/lobachevsky-triangle-swap.md"}], "id": "af_dead8deb24751f34311b06b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.lobachevskyTriangle_swap"}}]}

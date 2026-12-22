@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/primitive-recursive-list-operations/computable-pred-of-primrec-bool.md"}], "id": "af_2416fb37720db63ea3a318a8", "object": [{"location": {"declaration": "Cslib.Decidability.computablePred_of_primrec_bool"}}]}

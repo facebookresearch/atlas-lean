@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/worst-case-characterizations-of-one-way-functions/seed-oracle.md"}], "id": "af_51dc43d0685db7b9fe840cb8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Computability.RandomAccess.seedOracle"}}]}

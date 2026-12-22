@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/signed-vector-measures/regular-signed-measure-subspace-and-continuous-i/signed-integral-dual-add.md"}], "id": "af_e9d4d451414897e0e9d92d0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.RegularSignedMeasure.signedIntegralDual_add"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/rings-trees-quorums-and-clocks/fragment.md"}], "id": "af_c7119107bf593cf6ba9dea7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.GallagerHumbletSpira.State.fragment"}}]}

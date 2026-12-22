@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/unimodality-of-h-vectors/hibi-weighted-simplex-interior-nonempty.md"}], "id": "af_4d447e815827989be312ec97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.hibiWeightedSimplex_interior_nonempty"}}]}

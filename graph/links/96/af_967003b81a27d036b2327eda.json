@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/signal-processing/first-order-complementary-filter-responses/first-order-low-pass.md"}], "id": "af_967003b81a27d036b2327eda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ControlTheory.firstOrderLowPass"}}]}

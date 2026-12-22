@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/unordered-rooted-tree-alignment/admissible.md"}], "id": "af_dda469affe0e247c1b3f31c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UnorderedTreeAlignment.admissible"}}]}

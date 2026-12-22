@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/le-hamming-norm-encode.md"}], "id": "af_96ef6ef25dcdb66863ccc115", "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.le_hammingNorm_encode"}}]}

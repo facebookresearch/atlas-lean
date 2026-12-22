@@ -17,4 +17,4 @@ Build witness trees with respect to lopsidependence. Consecutive resamplings of 
 
 ## Sources
 
-- Robin A. Moser and Gábor Tardos, "A Constructive Proof of the General Lovász Local Lemma", Journal of the ACM 57(2), 2010. (not read; unverified)
+- Robin A. Moser and Gábor Tardos, "A Constructive Proof of the General Lovász Local Lemma", Journal of the ACM 57(2), 2010.

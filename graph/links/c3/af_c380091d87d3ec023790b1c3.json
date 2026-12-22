@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/finite-ownership-algebra-for-typing-transport/rekey-insert.md"}], "id": "af_c380091d87d3ec023790b1c3", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.rekey_insert"}}]}

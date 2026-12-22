@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-05/skip-fail.md"}], "id": "af_b269819353db33e122376a42", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.SSVerify.skip_fail"}}]}

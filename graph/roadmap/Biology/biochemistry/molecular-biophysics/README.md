@@ -6,6 +6,7 @@ Mathematical models of biomolecular kinetics and nonequilibrium thermodynamics: 
 
 - [Aggregation kinetics](aggregation-kinetics/README.md): moment equations for filament assembly.
 - [Dissipation inference and coarse-graining](dissipation-inference-and-coarse-graining/README.md): irreversibility from waiting-time statistics of semi-Markov processes.
+- [Semi-Markov jump processes and their irreversibility](semi-markov-jump-process/README.md)
 
 ## Existing foundations to reuse
 

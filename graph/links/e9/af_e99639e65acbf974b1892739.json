@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/majorization-bounds-for-sums-of-convex-functions/sum-eq-mul-add-iff-of-sum-eq.md"}], "id": "af_e99639e65acbf974b1892739", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StrictConvexOn.sum_eq_mul_add_iff_of_sum_eq"}}]}

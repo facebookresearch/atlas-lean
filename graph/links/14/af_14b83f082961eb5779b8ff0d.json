@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/infinite-products-of-complex-numbers/reordering-an-absolutely-convergent-complex-product.md"}], "id": "af_14b83f082961eb5779b8ff0d", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "Equiv.hasProd_iff", "relation": "variant"}]}}}

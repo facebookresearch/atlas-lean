@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/proper-scoring-rules/is-proper-iff-convex-on-expected-score-s.md"}], "id": "af_7945c83cb6c739f30aae197e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ProperScoring.isProper_iff_convexOn_expectedScore_subgradient"}}]}

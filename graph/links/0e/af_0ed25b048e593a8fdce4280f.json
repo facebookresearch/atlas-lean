@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/gene-regulatory-network-dynamics/wagner-model-of-transcriptional-network-development/expression-cube.md"}], "id": "af_0ed25b048e593a8fdce4280f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ContinuousWagnerWanted.expressionCube"}}]}
