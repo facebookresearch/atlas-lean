@@ -12,3 +12,4 @@
 ## Big Witt vectors and binomial rings
 
 - [Binomial rings, integer-valued polynomials and big Witt vectors](binomial-rings-and-integer-valued-polynomials/README.md)
+- [Witt vectors of the prime field and the p-adic integers](witt-vectors-of-the-prime-field/README.md)
