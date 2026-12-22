@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/golden-ratio-base/pow-add-prev.md"}], "id": "af_5ce0d66a8579c9d33ed9b65a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.BasePhiRepresentations.pow_add_prev"}}]}

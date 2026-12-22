@@ -19,8 +19,8 @@ public import MathlibExt.AlgebraicTopology.ModelCategory.MonoidalUnitReplacement
 
 A functorial cofibrant replacement `Q` with natural trivial fibration `q` gives the maps
 `Q(𝟙) ⊗ QX ⟶ X` and `QX ⊗ Q(𝟙) ⟶ X` by the replacement maps and coefficient unitors.
-The tensor criteria imply that these maps are weak for every object `X`: a unit witness
-transfers its two tensor conditions to `q_𝟙` inside each proof.
+Under `TensorCriteria C`, both maps are weak equivalences for every object `X`. Each proof
+transfers the two tensor conditions of a unit witness to `q_𝟙`.
 
 Localization makes these natural maps invertible. Their factorizations through the homotopy
 category give the left and right unitors of the derived tensor, whose unit is the image of
@@ -117,53 +117,53 @@ def rightUnitRaw (d : CofibrantReplacementData (C := C)) :
   whiskerRight (rightUnitOriginal d) π ≫ (π).leftUnitor.hom
 
 omit [TensorCriteria C] in
-/-- The complete localized left component is the same actual original unit map. -/
+/-- At `X`, the left unit comparison is `π.map ((leftUnitOriginal d).app X)`. -/
 theorem leftUnitRaw_app (d : CofibrantReplacementData (C := C)) (X : C) :
     (leftUnitRaw d).app X = (π).map ((leftUnitOriginal d).app X) := by
   dsimp [leftUnitRaw]
   simp
 
 omit [TensorCriteria C] in
-/-- The complete localized right component retains the same original unit map. -/
+/-- At `X`, the right unit comparison is `π.map ((rightUnitOriginal d).app X)`. -/
 theorem rightUnitRaw_app (d : CofibrantReplacementData (C := C)) (X : C) :
     (rightUnitRaw d).app X = (π).map ((rightUnitOriginal d).app X) := by
   dsimp [rightUnitRaw]
   simp
 
-/-- The projected left-unit comparison is invertible for every original `X`, because its point-
-set composite is weak under the tensor criteria and the chosen Q-unit witness. -/
+/-- Under `TensorCriteria C`, the localized left unit comparison is invertible at every
+`X : C`. The proof of `leftUnitOriginal_weak` takes a witness from `TensorCriteria.unitWitness`
+and transfers it to `d.q.app (𝟙_ C)` using `WeakUnitWitness.withReplacement`. -/
 theorem leftUnitRaw_isIso (d : CofibrantReplacementData (C := C)) (X : C) :
     IsIso ((leftUnitRaw d).app X) := by
   rw [leftUnitRaw_app]
   exact Localization.inverts (π) (weakEquivalences C) _ (leftUnitOriginal_weak d X)
 
-/-- The projected right-unit comparison is invertible for every original `X`, because the tensor
-criteria and chosen Q-unit witness make its point-set composite weak. This is an isomorphism
-assertion in `Ho`. -/
+/-- Under `TensorCriteria C`, the localized right unit comparison is invertible at every
+`X : C`. The proof of `rightUnitOriginal_weak` takes a witness from `TensorCriteria.unitWitness`
+and transfers it to `d.q.app (𝟙_ C)` using `WeakUnitWitness.withReplacement`. -/
 theorem rightUnitRaw_isIso (d : CofibrantReplacementData (C := C)) (X : C) :
     IsIso ((rightUnitRaw d).app X) := by
   rw [rightUnitRaw_app]
   exact Localization.inverts (π) (weakEquivalences C) _ (rightUnitOriginal_weak d X)
 
-/-- The projections of the original weak left-unit composites form a natural isomorphism in
-`Ho`, for the supplied data and transported Q-unit witness. -/
+/-- Under `TensorCriteria C`, localizing the left unit maps for the cofibrant replacement
+`d` gives a natural isomorphism `(raw d).obj (𝟙_ C) ≅ π`. -/
 def leftUnitRawIso (d : CofibrantReplacementData (C := C)) :
     (raw d).obj (𝟙_ C) ≅ π := by
   let _ : ∀ X, IsIso ((leftUnitRaw d).app X) := leftUnitRaw_isIso d
   let _ : IsIso (leftUnitRaw d) := NatIso.isIso_of_isIso_app _
   exact asIso (leftUnitRaw d)
 
-/-- The projections of the original weak right-unit composites form a natural isomorphism in
-`Ho`; their inverses are taken after localization. -/
+/-- Under `TensorCriteria C`, localizing the right unit maps for the cofibrant replacement
+`d` gives a natural isomorphism `(raw d).flip.obj (𝟙_ C) ≅ π`. -/
 def rightUnitRawIso (d : CofibrantReplacementData (C := C)) :
     (raw d).flip.obj (𝟙_ C) ≅ π := by
   let _ : ∀ X, IsIso ((rightUnitRaw d).app X) := rightUnitRaw_isIso d
   let _ : IsIso (rightUnitRaw d) := NatIso.isIso_of_isIso_app _
   exact asIso (rightUnitRaw d)
 
-/-- For supplied replacement data and tensor criteria, lift the projected left-unit natural
-isomorphism to all homotopy objects and arrows, with unit object `π(𝟙_ C)` and the original
-Q-unit map. -/
+/-- Under `TensorCriteria C`, lift `leftUnitRawIso d` along the localization `π` to obtain
+the left unitor on `Ho` with unit `π(𝟙_ C)`. The unit of `C` need not be cofibrant. -/
 def derivedLeftUnitor (d : CofibrantReplacementData (C := C)) :
     (tensor d).obj ((π).obj (𝟙_ C)) ≅ 𝟭 Ho := by
   let _ : Localization.Lifting π (weakEquivalences C) ((raw d).obj (𝟙_ C))
@@ -174,9 +174,8 @@ def derivedLeftUnitor (d : CofibrantReplacementData (C := C)) :
   exact Localization.liftNatIso π (weakEquivalences C) ((raw d).obj (𝟙_ C)) π
     ((tensor d).obj ((π).obj (𝟙_ C))) (𝟭 Ho) (leftUnitRawIso d)
 
-/-- For supplied replacement data and tensor criteria, lift the projected right-unit natural
-isomorphism to all homotopy objects and arrows, without assuming the ordinary tensor unit
-cofibrant. -/
+/-- Under `TensorCriteria C`, lift `rightUnitRawIso d` along the localization `π` to obtain
+the right unitor on `Ho` with unit `π(𝟙_ C)`. The unit of `C` need not be cofibrant. -/
 def derivedRightUnitor (d : CofibrantReplacementData (C := C)) :
     (tensor d).flip.obj ((π).obj (𝟙_ C)) ≅ 𝟭 Ho := by
   let _ : Localization.Lifting π (weakEquivalences C) ((raw d).flip.obj (𝟙_ C))

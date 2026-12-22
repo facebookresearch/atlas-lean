@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/bit-stream/bits-to-octets-be-to-bits-be-append.md"}], "id": "af_59eaa8bf01cdd8523365bad8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "List.bitsToOctetsBE_toBitsBE_append"}}]}

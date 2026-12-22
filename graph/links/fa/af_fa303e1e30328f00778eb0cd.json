@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/existence-of-competitive-equilibrium/excess-demand.md"}], "id": "af_fa303e1e30328f00778eb0cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEquilibriumExistence.ExchangeEconomy.excessDemand"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/compact/compact-star-subalgebra.md"}], "id": "af_561e1c15c08836902b2f2f99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.compactStarSubalgebra"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/odd-independent-sets/empty-or-odd.md"}], "id": "af_a268a159614fceab727bacc9", "object": [{"location": {"declaration": "SimpleGraph.IsOddIndependent.empty_or_odd"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/financial-accounting/depreciation-schedules/floor-book-value-succ-le.md"}], "id": "af_26d9673a2a42e6b3872c2285", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Accounting.floorBookValue_succ_le"}}]}

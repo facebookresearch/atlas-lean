@@ -16,8 +16,8 @@ For $k=0$, $V\equiv1$ and the statement is the martingale property of $f(X_t)-f(
 
 ## Proof depends on
 
-- [Conditional expectation](../../foundations/conditional-expectation/README.md)
-- [Global existence and uniqueness for globally Lipschitz ODEs](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
+- [Conditional expectation](../../foundations/conditional-expectation-and-conditioning/conditional-expectation/README.md)
+- [Global existence and uniqueness for globally Lipschitz ODEs](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
 
 ## Expansion
 

@@ -10,16 +10,18 @@ Let $k$ be a field and $N$ a normal subgroup of a group $G$. Suppose the restric
 - [Inertia group of a module](inertia-group.md)
 - [Stabilizer of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md)
 - [Induce Scalars](../../../../Algebra/categories-of-algebraic-structures/modules/induction-and-restriction-of-scalars/induce-scalars.md)
-- [Balanced](../../../../LinearAlgebra/multilinear-algebra/balanced-tensor-products-over-a-possibly-noncomm/balanced.md)
+- [Balanced](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/balanced-tensor-products-over-a-possibly-noncomm/balanced.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 
 ## Proof depends on
 
 - [Semisimplicity and the sum of all simple submodules](semisimple-iff-sum-of-simple-submodules.md)
+- [A translate is isomorphic to the twisted module](translate-isomorphic-to-twist.md)
+- [Transitive decomposition into homogeneous components](transitive-decomposition-into-homogeneous-components.md)
 
 ## Expansion
 
-Proof inputs to attach for arbitrary groups: the transitive decomposition into homogeneous components, the identification of a translated simple module with a twist, and recognition of induction from a transitive direct sum (Szechtman, proof of Theorem 3.2(b–d), p. 5).
+Prove that if $V$ is the direct sum of the $G$-translates of an $FH$-submodule, with $G$ permuting them transitively, then $V$ is induced from it, for arbitrary groups (Szechtman, proof of Theorem 3.2(d), p. 5 of the arXiv version).
 
 ## Sources
 

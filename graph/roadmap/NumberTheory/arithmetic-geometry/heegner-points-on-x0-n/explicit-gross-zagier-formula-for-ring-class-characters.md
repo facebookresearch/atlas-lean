@@ -1,6 +1,6 @@
 # Explicit Gross–Zagier formula for ring class characters
 
-Let $E$ be an elliptic curve over $\mathbb{Q}$ of conductor $N$, let $\varphi = \sum_{n \ge 1} a_n q^n$ be the newform of weight $2$ and level $\Gamma_0(N)$ attached to $E$, normalized by $a_1 = 1$, and let $f \colon X_0(N) \to E$ be a [modular parametrization](../../modular-forms-q-series/modular-forms/modular-parametrization-of-an-elliptic-curve.md) that sends the cusp $\infty$ to the origin $O$, of degree $\deg f$. Let $K$ be an imaginary quadratic field of discriminant $D$, let $c \ge 1$ be an integer, let $\mathcal{O}_c = \mathbb{Z} + c\,\mathcal{O}_K$ be the order of conductor $c$ in $K$, with Picard group $\mathrm{Pic}(\mathcal{O}_c)$ and [ring class field](../../algebraic-number-theory/adeles-class-field-theory/ring-class-fields/ring-class-field.md) $H_c$, and let $\chi$ be a primitive character of $\mathrm{Pic}(\mathcal{O}_c)$, which is a character of $\mathrm{Gal}(H_c/K)$ through the [Galois group of the ring class field](../../algebraic-number-theory/adeles-class-field-theory/ring-class-fields/ring-class-field-galois-group.md). Assume:
+Let $E$ be an elliptic curve over $\mathbb{Q}$ of conductor $N$, let $\varphi = \sum_{n \ge 1} a_n q^n$ be the newform of weight $2$ and level $\Gamma_0(N)$ attached to $E$, normalized by $a_1 = 1$, and let $f \colon X_0(N) \to E$ be a [modular parametrization](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/modular-parametrization-of-an-elliptic-curve.md) that sends the cusp $\infty$ to the origin $O$, of degree $\deg f$. Let $K$ be an imaginary quadratic field of discriminant $D$, let $c \ge 1$ be an integer, let $\mathcal{O}_c = \mathbb{Z} + c\,\mathcal{O}_K$ be the order of conductor $c$ in $K$, with Picard group $\mathrm{Pic}(\mathcal{O}_c)$ and [ring class field](../../algebraic-number-theory/adeles-class-field-theory/ring-class-fields/ring-class-field.md) $H_c$, and let $\chi$ be a primitive character of $\mathrm{Pic}(\mathcal{O}_c)$, which is a character of $\mathrm{Gal}(H_c/K)$ through the [Galois group of the ring class field](../../algebraic-number-theory/adeles-class-field-theory/ring-class-fields/ring-class-field-galois-group.md). Assume:
 
 1. $(c, N) = 1$, no prime divisor $p$ of $N$ is inert in $K$, and every prime $p$ with $p^2 \mid N$ splits in $K$;
 2. for every prime $p$ dividing both $N$ and $D$, $\chi([\mathfrak{p}]) \ne a_p$, where $\mathfrak{p}$ is the prime of $\mathcal{O}_K$ above $p$ and $[\mathfrak{p}]$ is its class in $\mathrm{Pic}(\mathcal{O}_c)$.
@@ -18,7 +18,7 @@ where $\mu(N, D)$ is the number of prime factors of $\gcd(N, D)$, $u = [\mathcal
 $$(\varphi, \varphi)_{\Gamma_0(N)} = \iint_{\Gamma_0(N) \backslash \mathfrak{H}} \lvert \varphi(z) \rvert^2 \, dx \, dy, \qquad z = x + iy,$$
 
 and $\hat h_K\bigl(P_\chi(f)\bigr) = \langle P_\chi(f), P_{\chi^{-1}}(f) \rangle_K$, where
-$P_{\chi^{-1}}(f) = \sum_{[\mathfrak{a}] \in \mathrm{Pic}(\mathcal{O}_c)} f(P_{\mathfrak{a}}) \otimes \chi^{-1}([\mathfrak{a}])$ and $\langle \cdot, \cdot \rangle_K$ is the height pairing of the [Néron–Tate height](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md) of $E$ over $K$, extended $\mathbb{C}$-bilinearly to $E(H_c) \otimes_{\mathbb{Z}} \mathbb{C}$. Heights are taken over $K$, as on the [Gross–Zagier formula](../gross-zagier-formula.md) page.
+$P_{\chi^{-1}}(f) = \sum_{[\mathfrak{a}] \in \mathrm{Pic}(\mathcal{O}_c)} f(P_{\mathfrak{a}}) \otimes \chi^{-1}([\mathfrak{a}])$ and $\langle \cdot, \cdot \rangle_K$ is the height pairing of the [Néron–Tate height](../../../AlgebraicGeometry/abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md) of $E$ over $K$, extended $\mathbb{C}$-bilinearly to $E(H_c) \otimes_{\mathbb{Z}} \mathbb{C}$. Heights are taken over $K$, as on the [Gross–Zagier formula](../gross-zagier-formula.md) page.
 
 ## Expansion
 
@@ -26,11 +26,11 @@ This node is still to be broken down. A good expansion derives it from the sourc
 
 ## Depends on
 
-- [Modular parametrization of an elliptic curve over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-parametrization-of-an-elliptic-curve.md), for $\varphi$, $X_0(N)$ and $f$
+- [Modular parametrization of an elliptic curve over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/modular-parametrization-of-an-elliptic-curve.md), for $\varphi$, $X_0(N)$ and $f$
 - [Complex points of $X_0(N)$ as cyclic $N$-isogenies](complex-points-of-x0-n-as-cyclic-isogenies.md), for the points $P_{\mathfrak{a}}$
 - [Ring class field](../../algebraic-number-theory/adeles-class-field-theory/ring-class-fields/ring-class-field.md), for $H_c$
 - [Galois group of a ring class field](../../algebraic-number-theory/adeles-class-field-theory/ring-class-fields/ring-class-field-galois-group.md), for $\mathrm{Pic}(\mathcal{O}_c) \cong \mathrm{Gal}(H_c/K)$
-- [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md), for $\hat h_K$
+- [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md), for $\hat h_K$
 - [Gross–Zagier formula for the Heegner point](../gross-zagier-formula.md)
 
 ## Proof depends on

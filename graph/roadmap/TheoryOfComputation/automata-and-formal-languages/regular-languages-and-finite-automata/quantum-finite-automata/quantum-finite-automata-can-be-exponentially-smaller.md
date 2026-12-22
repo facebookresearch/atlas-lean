@@ -1,14 +1,17 @@
 # Quantum finite automata can be exponentially smaller than probabilistic ones
 
 For a prime $p$ let $\mathrm{MOD}_p = \{a^j : p \text{ divides } j\}$. Every [probabilistic finite automaton](../../tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/probabilistic-automata-and-cut-point-languages.md) recognizing $\mathrm{MOD}_p$ with bounded error (acceptance probability at least
-$1 - \varepsilon$ on $\mathrm{MOD}_p$ and at most $\varepsilon$ off it, for some $\varepsilon < 1/2$) has at least $p$ states, while for every $\varepsilon > 0$ there is a Moore–Crutchfield [quantum finite automaton](one-way-quantum-finite-automata.md) with $O(\log p)$ states recognizing $\mathrm{MOD}_p$
+$1 - \varepsilon$ on $\mathrm{MOD}_p$ and at most $\varepsilon$ off it, for some $\varepsilon < 1/2$) has at least $p$ states, while for every $\varepsilon > 0$ there is a Moore–Crutchfield [quantum finite automaton](one-way-qfa.md) with $O(\log p)$ states recognizing $\mathrm{MOD}_p$
 with error at most $\varepsilon$ (Ambainis and Freivalds). The quantum automaton runs, in superposition, two-state rotating automata for
 suitably chosen rotation angles $2\pi k/p$.
 
 ## Depends on
 
 - [Probabilistic automata and cut-point languages](../../tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/probabilistic-automata-and-cut-point-languages.md)
-- [One-way quantum finite automata](one-way-quantum-finite-automata.md)
+- [One-way quantum finite automata](one-way-qfa.md)
+- [Measure-once dynamics](dynamics.md)
+- [Acceptance weight](acceptance-weight.md)
+- [Bounded-error recognition](recognizes-with-bounded-error.md)
 
 ## Sources
 

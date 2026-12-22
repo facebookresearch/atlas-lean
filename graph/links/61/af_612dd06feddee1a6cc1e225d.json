@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/cek-machine/to-cek-eq.md"}], "id": "af_612dd06feddee1a6cc1e225d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.CEKCorrect.Represents.toCEK_eq"}}]}

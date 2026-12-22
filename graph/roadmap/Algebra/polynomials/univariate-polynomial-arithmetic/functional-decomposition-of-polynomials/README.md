@@ -5,8 +5,13 @@ A complete functional decomposition writes a polynomial as a composition of inde
 ## Substitution and decompositions
 
 - [Substitution of one univariate polynomial into another](composition.md)
+- [Invertible affine substitution in a polynomial ring](invertible-affine-substitution.md)
 - [Natural degree is multiplicative under polynomial composition](degree.md)
 - [Complete functional decomposition over a coefficient field](complete.md)
+
+## Cards
+
+- [Evaluation of a composite polynomial proceeds from the inside out](evaluation-of-a-composite-polynomial-proceeds-fr/README.md)
 
 ## Sources
 

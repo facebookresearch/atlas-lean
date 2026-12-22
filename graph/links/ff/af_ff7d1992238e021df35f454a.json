@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/proper-holomorphic-maps-from-products/boundary-cluster-test-for-properness.md"}], "id": "af_ff7d1992238e021df35f454a", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "isProperMap_iff_tendsto_cocompact", "relation": "variant"}]}}}

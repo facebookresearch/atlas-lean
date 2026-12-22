@@ -24,7 +24,7 @@ In particular, the center has temperature $50\,^\circ\mathrm C$.
 
 ## Proof depends on
 
-- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): integration of each nonconstant exponential reduces the coefficient to its endpoint values on the hot semicircle.
+- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): integration of each nonconstant exponential reduces the coefficient to its endpoint values on the hot semicircle.
 - [The Poisson integral is harmonic](harmonic-on-nhd-poisson-integral.md): the bounded step datum is integrable on the circle, regardless of how its two junction values are filled in, so its Poisson integral is harmonic in the open disc.
 
 ## Expansion

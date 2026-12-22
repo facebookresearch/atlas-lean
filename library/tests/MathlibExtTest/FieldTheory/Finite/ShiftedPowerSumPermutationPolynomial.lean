@@ -19,12 +19,12 @@ local instance factPrimeThree : Fact (Nat.Prime 3) := ⟨by decide⟩
 
 -- The exponent is not divisible by 4, and the shift induces the cube map.
 example : (∑ n ∈ Icc (1 : ℕ) 21, C ((n : ZMod 5) ^ 1) * X ^ (n + 2)).IsPermutationPolynomial :=
-  isPermutationPolynomial_sum_pow_mul_X_pow_add (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (Or.inl (by decide))
+  isPermutationPolynomial_sum_pow_mul_X_pow_add (by decide) (by decide)
+    (by decide) (by decide) (Or.inl (by decide))
 
 -- The exponent is divisible by 2, and the second branch applies because 9 divides 18.
 example : (∑ n ∈ Icc (1 : ℕ) 19, C ((n : ZMod 3) ^ 2) * X ^ (n + 2)).IsPermutationPolynomial :=
-  isPermutationPolynomial_sum_pow_mul_X_pow_add (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (Or.inr (by decide))
+  isPermutationPolynomial_sum_pow_mul_X_pow_add (by decide) (by decide)
+    (by decide) (by decide) (Or.inr (by decide))
 
 end MetaMathlibExt.ShiftedPowerSumPermutationPolynomialTest

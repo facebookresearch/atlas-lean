@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/decision-trees-and-query-complexity/revealment-construction/lift-cfg.md"}], "id": "af_47989792d49741858d7f1f36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.RevealmentConstruction.liftCfg"}}]}

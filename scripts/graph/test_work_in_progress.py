@@ -42,7 +42,7 @@ T1, T2, T3, T4 = ("af_" + f"{i:024x}" for i in range(1, 5))  # sylow, hardy-wein
 NODE, COMMA_NODE = "Algebra/rings/noetherian", "Combinatorics/graphs/turan, extremal"
 # The checks main's rules require (docs/infra/github-ci.md). RULES is GitHub's answer, which pins each to GitHub Actions
 # (PINNED, as required_checks reads it); most tests let any app report them (REQUIRED).
-CHECKS = ["repository integrity", "build", "check the graph", "source-diagnostics", "guard"]
+CHECKS = ["repository integrity", "build", "check the graph", "guard"]
 ACTIONS = 15368
 RULES = [{"type": "deletion"}, {"type": "merge_queue", "parameters": {"merge_method": "MERGE"}},
          {"type": "required_status_checks", "ruleset_id": 27847151, "parameters": {
@@ -60,9 +60,9 @@ def ago(**delta) -> str:
 
 
 def guard(*conclusions) -> list[dict]:
-    """A head's checks: passed runs of the four other required checks, and guard's runs, oldest first, ending with
+    """A head's checks: passed runs of the three other required checks, and guard's runs, oldest first, ending with
     each of *conclusions* (None: still running)."""
-    return PASSING[:4] + [{"__typename": "CheckRun", "name": "guard", "conclusion": c} for c in conclusions]
+    return PASSING[:3] + [{"__typename": "CheckRun", "name": "guard", "conclusion": c} for c in conclusions]
 
 
 def approved(number: int) -> list[tuple]:
@@ -236,7 +236,7 @@ class Stages(unittest.TestCase):
             pr(11, comments=[("bob", ago(hours=1), "Review claim")]),
             pr(12, author="bob", verdicts=[("bob", "APPROVED", ago(hours=1), f"{12:040x}")]),
             pr(13, author="akiezun", branch="merge/lean/adam", draft=True),  # a merge task, draft or not
-            pr(14, verdicts=approved(14), checks=PASSING[:4]),  # approved, but no guard result at its head
+            pr(14, verdicts=approved(14), checks=PASSING[:3]),  # approved, but no guard result at its head
             cut=cut)
         self.assertEqual(got, {1: ("in-work", ["viviencabannes"]), 2: ("merging", []), 3: ("awaiting-dependency", []),
                                4: ("awaiting-dependency", []), 5: ("needs-maintainer", []),
@@ -253,7 +253,7 @@ class Stages(unittest.TestCase):
                          {1: "ready-to-merge", 2: "awaiting-review", 3: "awaiting-review", 4: "awaiting-review"})
 
     def test_every_required_check_counts_by_its_latest_run_at_the_head(self):
-        # As GitHub's merge rules count them: pull requests skip four of the five, which then pass, but an older run's
+        # As GitHub's merge rules count them: pull requests skip three of the four, which then pass, but an older run's
         # failure, cancellation or stale run at the head still blocks, until a newer run (the rows of a spot check
         # that the list called ready-to-merge while GitHub blocked them).
         def with_(name, *runs):
@@ -261,8 +261,8 @@ class Stages(unittest.TestCase):
             return [c for c in PASSING if c["name"] != name] + [
                 {"__typename": "CheckRun", "name": name, "conclusion": r[0], "databaseId": r[1]} if isinstance(r, tuple)
                 else {"__typename": "CheckRun", "name": name, "conclusion": r} for r in runs]
-        skipped = [dict(c, conclusion="SKIPPED") for c in PASSING[:4]] + PASSING[4:]  # a pull request's run today
-        cases = {1: with_("build", "CANCELLED"), 2: with_("source-diagnostics", "STARTUP_FAILURE"),
+        skipped = [dict(c, conclusion="SKIPPED") for c in PASSING[:3]] + PASSING[3:]  # a pull request's run today
+        cases = {1: with_("build", "CANCELLED"), 2: with_("repository integrity", "STARTUP_FAILURE"),
                  3: with_("check the graph", "FAILURE"), 4: with_("guard", "CANCELLED"), 5: with_("build", "TIMED_OUT"),
                  6: with_("repository integrity", None), 7: [{"__typename": "CheckRun", "name": "build",
                                                               "conclusion": "FAILURE"}],
@@ -270,7 +270,7 @@ class Stages(unittest.TestCase):
                  # the run ids say which is the latest, whatever order GitHub lists the runs in
                  10: with_("build", ("SUCCESS", 30), ("FAILURE", 20)),
                  11: with_("build", ("FAILURE", 30), ("SUCCESS", 20)), 12: with_("build", "CANCELLED", "SKIPPED"),
-                 13: skipped, 14: PASSING[4:],
+                 13: skipped, 14: PASSING[3:],
                  15: PASSING + [{"__typename": "StatusContext", "context": "build", "state": "FAILURE"}],
                  # a stale run is none, whatever a status of the same name says; so is a status GitHub still expects,
                  # and a result GitHub may add one day
@@ -287,7 +287,7 @@ class Stages(unittest.TestCase):
         self.assertEqual({n: (row["stage"], row["checks_failed"], row["checks_missing"], row["checks_pending"])
                           for n, row in rows(progress).items()},
                          {1: ("needs-maintainer", [], ["build"], False),  # cancelled: no result, and not a failure
-                          2: ("awaiting-author", ["source-diagnostics"], [], False),
+                          2: ("awaiting-author", ["repository integrity"], [], False),
                           3: ("awaiting-author", ["check the graph"], [], False),
                           4: ("needs-maintainer", [], ["guard"], False), 5: ("awaiting-author", ["build"], [], False),
                           6: ("ready-to-merge", [], [], True),  # still running: GitHub may yet let it through
@@ -295,7 +295,7 @@ class Stages(unittest.TestCase):
                           8: ("needs-maintainer", [], ["repository integrity"], False),
                           9: ("ready-to-merge", [], [], False), 10: ("ready-to-merge", [], [], False),
                           11: ("awaiting-author", ["build"], [], False), 12: ("ready-to-merge", [], [], False),
-                          13: ("ready-to-merge", [], [], False), 14: ("needs-maintainer", [], CHECKS[:4], False),
+                          13: ("ready-to-merge", [], [], False), 14: ("needs-maintainer", [], CHECKS[:3], False),
                           15: ("awaiting-author", ["build"], [], False),
                           16: ("needs-maintainer", [], ["build"], False),
                           17: ("needs-maintainer", [], ["build"], False),
@@ -414,7 +414,7 @@ class Stages(unittest.TestCase):
                          {1: "awaiting-author", 2: "awaiting-author", 3: "ready-to-merge"})
         # A check main's rules no longer require counts no more: guard's failure goes from the rows read against the
         # old rules, which are read again on the next run.
-        fewer = REQUIRED[:4]
+        fewer = REQUIRED[:3]
         with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
             changed = run(github, previous=read, now=NOW + timedelta(minutes=45), required=fewer)
             after = run(github, previous=changed, now=NOW + timedelta(hours=1), required=fewer)
@@ -424,7 +424,7 @@ class Stages(unittest.TestCase):
                          {1: "awaiting-author", 2: "ready-to-merge", 3: "ready-to-merge"})
         # The same checks pinned to an app are other rules too.
         with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
-            pinned = run(github, previous=after, now=NOW + timedelta(minutes=75), required=PINNED[:4])
+            pinned = run(github, previous=after, now=NOW + timedelta(minutes=75), required=PINNED[:3])
         self.assertEqual({n: row["checks_missing"] for n, row in rows(pinned).items()}, {1: None, 2: None, 3: None})
 
     def test_while_main_s_rules_cannot_be_read_no_row_is_ready_to_merge(self):
@@ -537,7 +537,7 @@ class Stages(unittest.TestCase):
         self.assertEqual((rows(read)[1]["stage"], rows(read)[1]["checks_missing"]), ("ready-to-merge", []))
 
     def test_pending_and_failed_checks(self):
-        running = PASSING[:4] + [{"__typename": "CheckRun", "name": "guard", "conclusion": None}]
+        running = PASSING[:3] + [{"__typename": "CheckRun", "name": "guard", "conclusion": None}]
         rerun = PASSING + [{"__typename": "CheckRun", "name": "build", "conclusion": "FAILURE"}]
         progress = run(FakeGitHub([pr(1, checks=running), pr(2, checks=rerun), pr(3, checks=PASSING[:2]),
                                 pr(4, checks=PASSING[:2], committed=ago(days=2), created=ago(days=2))]))
@@ -782,18 +782,19 @@ class Incremental(unittest.TestCase):
         self.assertEqual(progress["merged"], [])
 
     def test_pending_checks_are_read_again_and_label_writes_are_not(self):
-        running = PASSING[:4] + [{"__typename": "CheckRun", "name": "guard", "conclusion": None}]
+        running = PASSING[:3] + [{"__typename": "CheckRun", "name": "guard", "conclusion": None}]
         first = run(FakeGitHub([pr(1, checks=running), pr(2)]))
         self.assertEqual(first["pending"], [1])
         label_time = work_in_progress.stamp(NOW + timedelta(minutes=2))
-        github = FakeGitHub([pr(1), pr(2, labels=["awaiting-review"], updated=label_time,
+        github = FakeGitHub([pr(1), pr(2, labels=["stage:awaiting-review"], updated=label_time,
                                      timeline=[{"type": "LabeledEvent", "actor": "github-actions", "at": label_time}])])
         with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):  # no row read again just for its age
             second = run(github, previous=first, now=NOW + timedelta(minutes=15))
         self.assertEqual(github.details_read(), [1])
-        self.assertEqual((rows(second)[1]["checks_pending"], rows(second)[2]["labels"]), (False, ["awaiting-review"]))
+        self.assertEqual((rows(second)[1]["checks_pending"], rows(second)[2]["labels"]),
+                         (False, ["stage:awaiting-review"]))
         # A label someone else wrote is a change: the pull request is read again.
-        github = FakeGitHub([pr(1), pr(2, labels=["merging"], updated=label_time,
+        github = FakeGitHub([pr(1), pr(2, labels=["stage:merging"], updated=label_time,
                                      timeline=[{"type": "LabeledEvent", "actor": "mallory", "at": label_time}])])
         with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
             run(github, previous=first, now=NOW + timedelta(minutes=15))
@@ -903,20 +904,23 @@ class Labels(unittest.TestCase):
                 return work_in_progress.main(["--sync-labels", str(path)]), printed.getvalue()
 
     def test_every_wrong_label_is_planned_actionable_stages_first_within_the_budget(self):
-        github = FakeGitHub([pr(1, draft=True, labels=["awaiting-review"]),
-                             pr(2, labels=["merging"], created=ago(hours=5)), pr(3, labels=["awaiting-review"]),
+        github = FakeGitHub([pr(1, draft=True, labels=["stage:awaiting-review"]),
+                             pr(2, labels=["stage:merging"], created=ago(hours=5)),
+                             pr(3, labels=["stage:awaiting-review", "stage:ongoing-work"]),
                              pr(4, verdicts=approved(4)), pr(5, created=ago(hours=6))])
         first = run(github)
-        # Ready-to-merge first, then awaiting-review, the longest waiting first, then the draft; #3's label is right.
-        plan = [{"pr": 4, "label": "ready-to-merge"}, {"pr": 5, "label": "awaiting-review"},
-                {"pr": 2, "label": "awaiting-review"}, {"pr": 1, "label": None}]
+        # stage:ongoing-work, which is set by hand, is no stage label: #3's labels are right.
+        self.assertEqual(rows(first)[3]["labels"], ["stage:awaiting-review"])
+        # Ready-to-merge first, then awaiting-review, the longest waiting first, then the draft.
+        plan = [{"pr": 4, "label": "stage:ready-to-merge"}, {"pr": 5, "label": "stage:awaiting-review"},
+                {"pr": 2, "label": "stage:awaiting-review"}, {"pr": 1, "label": None}]
         self.assertEqual(work_in_progress.label_plan(first), plan)
         # A plan holds what LABEL_WRITES writes put right; the next run reads back the labels written, from the
         # listing alone, and plans only what is left.
         with mock.patch.object(work_in_progress, "LABEL_WRITES", 3):
             self.assertEqual(work_in_progress.label_plan(first), plan[:2])
             written = work_in_progress.stamp(NOW + timedelta(minutes=2))
-            for number, label in ((4, "ready-to-merge"), (5, "awaiting-review")):
+            for number, label in ((4, "stage:ready-to-merge"), (5, "stage:awaiting-review")):
                 github.prs[number]["labels"]["nodes"] = [{"name": label}]
                 github.prs[number].update(updatedAt=written, _timeline=[
                     {"type": "LabeledEvent", "actor": "github-actions", "at": written}])
@@ -926,31 +930,38 @@ class Labels(unittest.TestCase):
             self.assertEqual(work_in_progress.label_plan(second), plan[2:])
 
     def test_the_writer_sends_only_what_is_still_to_change(self):
-        plan = [{"pr": 4, "label": "ready-to-merge"}, {"pr": 2, "label": "awaiting-review"}, {"pr": 1, "label": None}]
-        repository = self.Repository({1: {"awaiting-review"}, 2: {"merging"}})
+        plan = [{"pr": 4, "label": "stage:ready-to-merge"}, {"pr": 2, "label": "stage:awaiting-review"},
+                {"pr": 1, "label": None}]
+        # stage:ongoing-work, which is set by hand, is no stage label: it stays.
+        repository = self.Repository({1: {"stage:awaiting-review", "stage:ongoing-work"}, 2: {"stage:merging"}})
         self.assertEqual(self.sync(plan, repository), (4, 4))  # four writes, a pause after each
         self.assertEqual([call for call in repository.calls if call[1] != "GET"],
-                         [(4, "POST", None), (2, "POST", None), (2, "DELETE", "merging"),
-                          (1, "DELETE", "awaiting-review")])
-        self.assertEqual(repository.labels, {4: {"ready-to-merge"}, 2: {"awaiting-review"}, 1: set()})
+                         [(4, "POST", None), (2, "POST", None), (2, "DELETE", "stage:merging"),
+                          (1, "DELETE", "stage:awaiting-review")])
+        self.assertEqual(repository.labels, {4: {"stage:ready-to-merge"}, 2: {"stage:awaiting-review"},
+                                             1: {"stage:ongoing-work"}})
         # Two plans made before either was applied: the second finds its labels written and sends nothing.
         self.assertEqual(self.sync(plan, repository), (0, 0))
         self.assertEqual(sum(call[1] != "GET" for call in repository.calls), 4)
         # A stage label added since the list read them goes too; one already gone (404) is no refusal, and is paced and
         # counted like any write.
-        repository = self.Repository({4: {"merging"}}, gone={(4, "awaiting-author")})
+        repository = self.Repository({4: {"stage:merging"}}, gone={(4, "stage:awaiting-author")})
         self.assertEqual(self.sync(plan[:1], repository), (3, 3))
-        self.assertEqual(repository.labels[4], {"ready-to-merge"})
+        self.assertEqual(repository.labels[4], {"stage:ready-to-merge"})
         # The budget holds at write time, whatever the plan expected.
         with mock.patch.object(work_in_progress, "LABEL_WRITES", 2):
-            self.assertEqual(self.sync(plan[:1], self.Repository({4: {"merging", "ongoing-review"}})), (2, 2))
-        for bad in ([{"pr": 1, "label": "CLA Signed"}], [{"pr": 1, "add": ["merging"], "remove": []}],
+            self.assertEqual(self.sync(plan[:1], self.Repository({4: {"stage:merging", "stage:ongoing-review"}})),
+                             (2, 2))
+        # Refused: any label but the seven (CLA Signed, a stage's bare name, stage:ongoing-work), another shape, and
+        # more entries than LABEL_WRITES.
+        for bad in ([{"pr": 1, "label": "CLA Signed"}], [{"pr": 1, "label": "merging"}],
+                    [{"pr": 1, "label": "stage:ongoing-work"}], [{"pr": 1, "add": ["stage:merging"], "remove": []}],
                     [{"pr": n, "label": None} for n in range(1, work_in_progress.LABEL_WRITES + 2)]):
             with self.assertRaises(work_in_progress.Failure):
                 self.sync(bad, self.Repository({}))
 
     def test_the_writer_stops_passing_once_the_shared_rest_budget_falls_below_half(self):
-        plan = [{"pr": n, "label": "merging"} for n in (1, 2, 3)]
+        plan = [{"pr": n, "label": "stage:merging"} for n in (1, 2, 3)]
         # A read and a write each: 502, 501, 500, then 499 left after the second write, below half of 1,000.
         repository = self.Repository({}, remaining=503)
         with self.assertRaisesRegex(work_in_progress.Paused, r"below half \(499 of 1000 left\): stopped after 2 label"):
@@ -965,7 +976,7 @@ class Labels(unittest.TestCase):
                          (0, f"labels: {said}\n::notice title=work-in-progress::{said}\n"))
 
     def test_a_refusal_stops_the_writer_and_fails_its_step_with_a_warning(self):
-        plan = [{"pr": n, "label": "merging"} for n in (1, 2, 3)]
+        plan = [{"pr": n, "label": "stage:merging"} for n in (1, 2, 3)]
         for refuse, said in (((1, 403), "HTTP 403 on #1 after 0 label writes"),
                              ((3, 429), "HTTP 429 on #3 after 2 label writes")):
             with self.assertRaisesRegex(work_in_progress.Failure, said):
@@ -1436,7 +1447,7 @@ class CIWorkLists(unittest.TestCase):
             # Due: built 3 hours ago or more and changed since its commit; the inputs are exactly what the steps read.
             ran, _, log = decide(FAKE_LIST=listed(5), FAKE_DIFF="1")
             self.assertTrue(ran)
-            inputs = ("graph scripts/taxonomy.json scripts/card-moves.jsonl scripts/mathgraph-map.jsonl "
+            inputs = ("graph scripts/card-moves.jsonl scripts/mathgraph-map.jsonl "
                       "scripts/card-moves.d library/MathlibExt library/CSLibExt library/PhyslibExt library/Domains "
                       "library/WantedExt lakefile.toml lake-manifest.json lean-toolchain autoform scripts/graph "
                       "scripts/checks/list_v2_modules.sh .github/workflows/ci.yml")
@@ -1740,6 +1751,344 @@ class ClaimsListedLater(unittest.TestCase):
             daily.append(outcome(progress))
         self.assertEqual(daily, [(True, None, []), (True, None, []), (False, 7, [T1])])
         self.assertEqual(outcome(sooner), daily[-1])
+
+
+class ReadBudget(unittest.TestCase):
+    """The details phase reads the pull requests the list holds no row for whatever it costs, then the others while
+    the points left stay at RATE_RESERVE or more and for DETAIL_SECONDS at most; the pending and updated ones it leaves
+    keep their rows and are carried in `pending`, which the next run reads first. Queries go PACE seconds apart, and
+    one that GitHub's rate limits refuse is sent again after the wait its headers ask for, within bounds."""
+    LATER = NOW + timedelta(minutes=15)
+
+    class GitHub(FakeGitHub):
+        """FakeGitHub with GitHub's points and a clock: each query costs a point of `remaining` and takes *seconds*;
+        those of the ranks in *refused* (from 1) raise Limited, as GraphQL does once its retries run out."""
+
+        def __init__(self, prs, remaining=10_000, seconds=0.0, refused=()):
+            super().__init__(prs)
+            self.remaining, self.seconds, self.refused, self.sent, self.now = remaining, seconds, set(refused), 0, 0.0
+
+        def __call__(self, query, variables):
+            self.sent += 1
+            self.now += self.seconds
+            if self.sent in self.refused:
+                raise work_in_progress.Limited("refused")
+            self.remaining -= 1
+            return super().__call__(query, variables)
+
+        def clock(self):
+            return self.now
+
+        def batches(self):
+            """The numbers each query that read pull requests in full asked for, in order."""
+            return [[int(n) for n in re.findall(r"p(\d+): pullRequest\(", query)] for query, _ in self.queries
+                    if "pullRequest(number" in query]
+
+    class Clock:
+        """time.time, time.monotonic and time.sleep without the wait: `slept` keeps each sleep."""
+
+        def __init__(self):
+            self.now, self.slept = 1_800_000_000.0, []
+
+        def time(self):
+            return self.now
+
+        def monotonic(self):
+            return self.now - 1_799_000_000.0
+
+        def sleep(self, seconds):
+            self.slept.append(seconds)
+            self.now += seconds
+
+    @staticmethod
+    def answers(*script):
+        """A stand-in for request, and the URLs it was called with: each call answers the next (status, headers,
+        GraphQL answer[, body]) of *script*, an HTTP error raised as urllib raises it, with that body, when the status
+        is not 200."""
+        calls = []
+
+        def request(url, token=None, data=None, method=None, received=None):
+            status, headers, answer, *body = script[len(calls)]
+            calls.append(url)
+            if status != 200:
+                raise work_in_progress.urllib.error.HTTPError(url, status, "refused", headers,
+                                                              io.BytesIO(body[0]) if body else None)
+            if received is not None:
+                received.update(headers)
+            return json.dumps(answer).encode()
+        return request, calls
+
+    @staticmethod
+    def served(github, refusals):
+        """A stand-in for request that answers GraphQL from *github* (a FakeGitHub), but the calls whose rank (from 1)
+        *refusals* maps to an HTTP status, refused with it and no header."""
+        sent = []
+
+        def request(url, token=None, data=None, method=None, received=None):
+            sent.append(url)
+            if len(sent) in refusals:
+                raise work_in_progress.urllib.error.HTTPError(url, refusals[len(sent)], "refused", {}, None)
+            asked = json.loads(data)
+            answer = github(asked["query"], asked["variables"])
+            return json.dumps({"data": {"rateLimit": {"cost": 1, "remaining": 900}, "repository": answer}}).encode()
+        return request
+
+    @staticmethod
+    def changed(numbers=range(1, 26)):
+        """The pull requests *numbers*, each updated five minutes after NOW to claim T2."""
+        return [pr(n, body=f"Tasks: {T2}", updated=work_in_progress.stamp(NOW + timedelta(minutes=5))) for n in numbers]
+
+    def later(self, github, previous, now=LATER):
+        """The run at *now* after *previous* against *github*, and what it printed."""
+        said = io.StringIO()
+        with contextlib.redirect_stderr(said):
+            built = work_in_progress.index(github, tasks_json(), copy.deepcopy(previous), None, None, OWNERS, now,
+                                           entries=ENTRIES, required=REQUIRED, clock=github.clock)
+        return work_in_progress.check(built, tasks_json(), NAMES), said.getvalue()
+
+    def test_what_the_points_or_the_time_left_do_not_cover_is_carried_and_the_window_moves_on(self):
+        first = run(FakeGitHub([pr(n) for n in range(1, 26)]))
+        for github, why in ((self.GitHub(self.changed(), remaining=work_in_progress.RATE_RESERVE + 2), "points"),
+                            (self.GitHub(self.changed(), seconds=work_in_progress.DETAIL_SECONDS * 0.4), "time")):
+            with self.subTest(why=why):  # the listing and two queries of details, then the budget is spent
+                second, said = self.later(github, first)
+                self.assertEqual(github.batches(), [list(range(1, 11)), list(range(11, 21))])  # by verified_at, number
+                self.assertEqual((second["pending"], second["indexed_through"]),
+                                 ([21, 22, 23, 24, 25], work_in_progress.stamp(self.LATER)))
+                # No claim is dropped: a row carried is its previous row, claims included; a row read is new.
+                self.assertEqual([rows(second)[n] for n in range(21, 26)], [rows(first)[n] for n in range(21, 26)])
+                self.assertEqual(rows(second)[1]["claims"]["tasks"], [T2])
+                self.assertIn(f"details: read 20, carried 5 (budget: {why})\n", said)
+
+    def test_the_next_run_reads_the_carried_rows_first_and_they_leave_pending_once_read(self):
+        first = run(FakeGitHub([pr(n) for n in range(1, 26)]))
+        second, _ = self.later(self.GitHub(self.changed(), remaining=work_in_progress.RATE_RESERVE + 2), first)
+        github = self.GitHub(self.changed())
+        third, said = self.later(github, second, self.LATER + timedelta(minutes=15))
+        self.assertEqual(github.batches(), [[21, 22, 23, 24, 25, 1]])  # then the daily read
+        self.assertEqual((third["pending"], [rows(third)[n]["claims"]["tasks"] for n in range(21, 26)]),
+                         ([], [[T2]] * 5))
+        self.assertIn("details: read 6, carried 0\n", said)
+
+    def test_pull_requests_with_no_row_to_keep_are_read_whatever_the_budget(self):
+        first = run(FakeGitHub([pr(n) for n in range(1, 13)]))
+        later = work_in_progress.stamp(NOW + timedelta(minutes=5))
+        github = self.GitHub([p for p in self.changed(range(1, 13)) if p["number"] != 3]
+                             + [pr(3, state="MERGED", merged=later, updated=later, body=f"Tasks: {T3}"),  # merged
+                                pr(40, body=f"Tasks: {T4}", created=later)],  # opened
+                             remaining=work_in_progress.RATE_RESERVE)  # below the reserve once the listing is read
+        second, said = self.later(github, first)
+        self.assertEqual(github.batches(), [[40, 3]])  # in queries of their own: no row with a row rides along
+        merged = [(m["pr"], m["claims"]["tasks"]) for m in second["merged"]]
+        self.assertEqual((rows(second)[40]["claims"]["tasks"], merged), ([T4], [(3, [T3])]))
+        known = [1, 2] + list(range(4, 13))
+        self.assertEqual(second["pending"], known)
+        self.assertEqual([rows(second)[n] for n in known], [rows(first)[n] for n in known])
+        self.assertIn("details: read 2, carried 11 (budget: points)\n", said)
+
+    def test_a_refusal_past_its_retries_fails_the_listing_and_cuts_the_details_short(self):
+        first = run(FakeGitHub([pr(n) for n in range(1, 26)]))
+        with self.assertRaises(work_in_progress.Limited):  # in the listing: the run publishes nothing
+            self.later(self.GitHub(self.changed(), refused={1}), first)
+        github = self.GitHub(self.changed(), refused={3})  # the second query of details
+        second, said = self.later(github, first)
+        self.assertEqual(github.batches(), [list(range(1, 11))])
+        self.assertEqual((second["pending"], second["indexed_through"]),
+                         (list(range(11, 26)), work_in_progress.stamp(self.LATER)))
+        self.assertEqual([rows(second)[n] for n in range(11, 26)], [rows(first)[n] for n in range(11, 26)])
+        self.assertIn("details: read 10, carried 15 (budget: rate limit)\n", said)
+
+    def test_a_query_the_rate_limits_refuse_is_sent_again_no_sooner_than_asked(self):
+        ok = (200, {}, {"data": {"rateLimit": {"cost": 1, "remaining": 900}, "repository": {"x": 1}}})
+        wall = self.Clock().time()
+        reset = {"x-ratelimit-remaining": "0", "x-ratelimit-reset": str(int(wall) + 20)}
+        secondary = b'{"message": "You have exceeded a secondary rate limit."}'
+        cases = {"403, Retry-After": ((403, {"Retry-After": "7"}, None), 7.0),
+                 "429, Retry-After": ((429, {"Retry-After": "3"}, None), 3.0),
+                 "Retry-After with leading zeros": ((403, {"Retry-After": "000045"}, None), 45.0),
+                 "Retry-After as a date": ((403, {"Retry-After": work_in_progress.email.utils.formatdate(
+                     wall + 30, usegmt=True)}, None), 30.0),
+                 "no points left": ((403, reset, None), 20.0),
+                 "secondary limit": ((403, {}, None, secondary), 60.0),
+                 "RATE_LIMITED": ((200, reset, {"errors": [{"type": "RATE_LIMITED", "message": "x"}]}), 20.0)}
+        for case, (refusal, wait) in cases.items():
+            with self.subTest(case=case):
+                clock = self.Clock()
+                request, calls = self.answers(refusal, ok, ok)
+                api = work_in_progress.GraphQL("t", sleep=clock.sleep, clock=clock.monotonic, wall=clock.time)
+                with mock.patch.object(work_in_progress, "request", request), mock.patch("sys.stderr"):
+                    self.assertEqual((api("q", {}), api("q", {})), ({"x": 1}, {"x": 1}))
+                # The wait asked for, then PACE between the two queries.
+                self.assertEqual((clock.slept, len(calls), api.remaining), ([wait, work_in_progress.PACE], 3, 900))
+
+    def test_a_wait_past_the_bounds_gives_the_query_up_at_once_and_other_refusals_stop_the_run(self):
+        for after, slept in (("600", []), ("0000000600", []), ("9" * 20, []), ("200", []), ("50", [50.0, 50.0, 50.0]),
+                             ("110", [110.0, 110.0])):
+            with self.subTest(after=after):  # over RETRY_WAIT, however written; RETRIES; then past RETRY_TOTAL
+                clock, said = self.Clock(), io.StringIO()
+                request, calls = self.answers(*[(403, {"Retry-After": after}, None)] * 5)
+                api = work_in_progress.GraphQL("t", sleep=clock.sleep, clock=clock.monotonic, wall=clock.time)
+                with mock.patch.object(work_in_progress, "request", request), contextlib.redirect_stderr(said), \
+                        self.assertRaises(work_in_progress.Limited):
+                    api("q", {})
+                self.assertEqual((clock.slept, len(calls)), (slept, len(slept) + 1))
+                self.assertIn("graphql: rate limited (HTTP 403); x-ratelimit-remaining -, x-ratelimit-reset -, "
+                              f"retry-after {after if len(after) <= 12 else '-'}\n", said.getvalue())
+        for status in (403, 502):  # a 403 that names no rate limit refuses the token itself: no retry
+            with self.subTest(status=status):
+                clock = self.Clock()
+                request, calls = self.answers((status, {}, None, b'{"message": "Resource not accessible"}'))
+                with mock.patch.object(work_in_progress, "request", request), \
+                        self.assertRaisesRegex(work_in_progress.Failure, f"HTTP {status}") as caught:
+                    work_in_progress.GraphQL("t", sleep=clock.sleep, clock=clock.monotonic, wall=clock.time)("q", {})
+                self.assertEqual((type(caught.exception), clock.slept, len(calls)), (work_in_progress.Failure, [], 1))
+
+    def test_a_403_that_names_no_rate_limit_fails_the_run_in_the_listing_and_in_the_details(self):
+        first = run(FakeGitHub([pr(n) for n in range(1, 4)]))
+        for rank in (1, 2):  # the listing's page; the first query of details
+            with self.subTest(rank=rank):
+                clock = self.Clock()
+                api = work_in_progress.GraphQL("t", sleep=clock.sleep, clock=clock.monotonic, wall=clock.time)
+                request = self.served(self.GitHub(self.changed(range(1, 4))), {rank: 403})
+                with mock.patch.object(work_in_progress, "request", request), mock.patch("sys.stderr"), \
+                        self.assertRaisesRegex(work_in_progress.Failure, "HTTP 403") as caught:
+                    work_in_progress.index(api, tasks_json(), copy.deepcopy(first), None, None, OWNERS, self.LATER,
+                                           entries=ENTRIES, required=REQUIRED)
+                self.assertIs(type(caught.exception), work_in_progress.Failure)  # no carry: the run publishes nothing
+
+    @staticmethod
+    def before_the_prefix():
+        """The list the indexer wrote before the stage labels took their prefix, for three open pull requests that
+        carry the old awaiting-review label: this indexer's, with its labels as they were then, the one difference in
+        that format (as a list that indexer made shows)."""
+        old = work_in_progress.LABEL_PREFIX + "awaiting-review"
+        progress = run(FakeGitHub([pr(n, labels=[old]) for n in (1, 2, 3)]))
+        for row in progress["rows"]:
+            row["labels"] = [label.removeprefix(work_in_progress.LABEL_PREFIX) for label in row["labels"]]
+        return progress
+
+    def test_carried_and_untouched_rows_of_a_list_from_before_the_stage_prefix_drop_its_labels(self):
+        old = self.before_the_prefix()
+        self.assertEqual([row["labels"] for row in old["rows"]], [["awaiting-review"]] * 3)
+        later = work_in_progress.stamp(NOW + timedelta(minutes=5))  # the old labels deleted, which updates the PRs
+        github = self.GitHub([pr(1, updated=later), pr(2, updated=later), pr(3)],
+                             remaining=work_in_progress.RATE_RESERVE + 1)  # the listing and one query of details
+        with mock.patch.object(work_in_progress, "HEAVY", 1):
+            second, _ = self.later(github, old)  # check() passed
+        self.assertEqual((github.batches(), second["pending"]), ([[1]], [2]))  # #1 read, #2 carried, #3 untouched
+        self.assertEqual([rows(second)[n]["labels"] for n in (1, 2, 3)], [[], [], []])
+        self.assertEqual([rows(second)[n]["claims"] for n in (2, 3)], [rows(old)[n]["claims"] for n in (2, 3)])
+
+    def test_a_carried_draft_pushed_just_before_its_lapse_keeps_its_claim(self):
+        import next_task
+        pushed = work_in_progress.stamp(NOW - work_in_progress.DRAFT_LAPSE + timedelta(minutes=10))
+        first = run(FakeGitHub([pr(1, body=f"Tasks: {T2}"),
+                                pr(9, draft=True, created=ago(days=8), committed=pushed, updated=pushed)]))
+        pushed = work_in_progress.stamp(NOW + timedelta(minutes=5))  # pushed again: a full read sees it, a carry not
+        changed = [pr(1, body=f"Tasks: {T2}", updated=pushed),
+                   pr(9, draft=True, created=ago(days=8), committed=pushed, updated=pushed)]
+        with mock.patch.object(work_in_progress, "HEAVY", 1):
+            carried, _ = self.later(self.GitHub(changed, remaining=work_in_progress.RATE_RESERVE + 1), first)
+            control, _ = self.later(self.GitHub(changed), first)
+        self.assertEqual((carried["pending"], control["pending"]), ([9], []))
+        for progress in (first, carried, control):
+            self.assertEqual((rows(progress)[9]["lapsed"], T1 in next_task.claimed(progress)[0]), (False, True))
+
+    @staticmethod
+    def asked(number, acted, **fields):
+        """Awaiting its author, after a change request at its head nine days ago; last pushed at *acted*."""
+        return pr(number, created=ago(days=10), committed=work_in_progress.stamp(acted),
+                  updated=work_in_progress.stamp(acted), **fields,
+                  verdicts=[("akiezun", "CHANGES_REQUESTED", ago(days=9), f"{number:040x}")])
+
+    def test_a_carried_row_is_not_newly_offered_or_handed_over_and_one_taken_over_stays_so(self):
+        asked = self.asked
+        silent = NOW - work_in_progress.AUTHOR_LAPSE + timedelta(minutes=10)  # not quite a week
+        first = run(FakeGitHub([asked(5, NOW - timedelta(days=10)), pr(6, "outsider"),
+                                asked(9, silent, body=f"Tasks: {T3}"),
+                                asked(11, NOW - timedelta(days=10), body=f"Tasks: {T4}")]))  # offered
+        self.assertEqual([(rows(first)[n]["takeover"], rows(first)[n]["taken_over_by"]) for n in (5, 9, 11)],
+                         [(False, 6), (False, None), (True, None)])
+        replied = NOW + timedelta(minutes=5)  # their authors push: rows a run cannot afford to read again
+        opened = work_in_progress.stamp(replied)
+        github = self.GitHub([asked(5, replied), pr(6, "outsider"), asked(9, replied, body=f"Tasks: {T3}"),
+                              asked(11, replied, body=f"Tasks: {T4}"),
+                              pr(20, "outsider", body=f"Tasks: {T3}", created=opened),
+                              pr(21, "outsider", body=f"Tasks: {T4}", created=opened)],
+                             remaining=work_in_progress.RATE_RESERVE + 1)  # the listing and the new pull requests
+        second, _ = self.later(github, first)
+        self.assertEqual((github.batches(), second["pending"]), ([[21, 20]], [5, 9, 11]))
+        self.assertEqual([(rows(second)[n]["takeover"], rows(second)[n]["taken_over_by"]) for n in (5, 9, 11)],
+                         [(False, 6), (False, None), (True, None)])
+
+    def test_a_handover_stands_only_while_its_taker_takes_it_over_and_a_carried_claim_starts_none(self):
+        import next_task
+        later, stalling = NOW + timedelta(minutes=5), NOW - work_in_progress.AUTHOR_LAPSE + timedelta(minutes=10)
+        long_silent, changed = NOW - timedelta(days=10), work_in_progress.stamp(NOW + timedelta(minutes=5))
+        cases = {  # before, then the run's pull requests, the one carried, and the tasks a control holds
+            "its taker closed": ([self.asked(5, long_silent), pr(6, "outsider")],
+                                 [self.asked(5, later), pr(6, "outsider", state="CLOSED", updated=changed)], 5, {T1}),
+            "its taker, read, no longer claims its task": (
+                [pr(6, "outsider"), self.asked(7, long_silent)],
+                [pr(6, "outsider", body="No claim.", updated=changed), self.asked(7, later)], 7, {T1}),
+            "a carried claim, dropped since": (
+                [self.asked(5, stalling, body=f"Tasks: {T1} {T2}"), pr(6, "outsider")],  # #5 stalls in between
+                [self.asked(5, stalling, body=f"Tasks: {T1} {T2}"), pr(6, "outsider", body="No claim.",
+                                                                       updated=changed)], 6, {T1, T2}),
+        }
+        for case, (before, after, carried, held) in cases.items():
+            with self.subTest(case=case), mock.patch.object(work_in_progress, "HEAVY", 1):
+                first = run(FakeGitHub(before))
+                budget = work_in_progress.RATE_RESERVE + (carried == 7)  # the listing, and #6 for the second case
+                short, _ = self.later(self.GitHub(after, remaining=budget), first)
+                control, _ = self.later(self.GitHub(after), first)
+                self.assertEqual((carried in short["pending"], carried in control["pending"]), (True, False))
+                # The picker holds what a full read holds, and these tasks.
+                self.assertEqual(next_task.claimed(short)[0], next_task.claimed(control)[0])
+                self.assertLessEqual(held, next_task.claimed(short)[0])
+
+    def test_rows_least_recently_read_go_first_so_a_carried_one_is_read_on_the_next_run(self):
+        running = guard(None)  # a required check still running at every read
+        first = run(FakeGitHub([pr(n, checks=running) for n in range(1, 11)] + [pr(11)]))
+        later = work_in_progress.stamp(NOW + timedelta(minutes=5))
+
+        def github():  # one query of details a run
+            return self.GitHub([pr(n, checks=running) for n in range(1, 11)] + [pr(11, body=f"Tasks: {T2}",
+                                                                                   updated=later)],
+                               remaining=work_in_progress.RATE_RESERVE + 1)
+        second, _ = self.later(github(), first)
+        self.assertEqual(second["pending"], list(range(1, 12)))  # #11 carried
+        third_github = github()
+        third, _ = self.later(third_github, second, self.LATER + timedelta(minutes=15))
+        self.assertEqual(third_github.batches(), [[11] + list(range(1, 10))])
+        self.assertEqual((third["pending"], rows(third)[11]["claims"]["tasks"]), (list(range(1, 11)), [T2]))
+
+    def test_a_run_that_carries_publishes_its_new_indexed_through_even_with_nothing_else_new(self):
+        first = run(FakeGitHub([pr(n) for n in range(1, 4)]), required=PINNED)
+        github = self.GitHub(self.changed(range(1, 4)), remaining=work_in_progress.RATE_RESERVE)  # no points to read
+
+        def request(url, token=None, *more, **named):
+            if url.startswith(work_in_progress.RELEASE):  # no cut or legacy claims published
+                raise work_in_progress.urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+            return json.dumps(RULES).encode()  # main's rules
+        written, mark = [], work_in_progress.stamp(NOW + timedelta(minutes=30))
+        token = mock.patch.dict(work_in_progress.os.environ, dict.fromkeys(["GITHUB_TOKEN"], "t"))
+        with tempfile.TemporaryDirectory() as temp, token, mock.patch.object(work_in_progress, "request", request), \
+                mock.patch.object(work_in_progress, "GraphQL", lambda token: github), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            folder, previous = Path(temp), first
+            (folder / "tasks.json.gz").write_bytes(work_tasks.dump(tasks_json()))
+            for _ in range(2):  # the second run lists from `mark`, finds nothing new and carries the same rows
+                (folder / "previous.json").write_text(json.dumps(previous))
+                (folder / "out.json.gz").unlink(missing_ok=True)
+                self.assertEqual(work_in_progress.main(["--output", str(folder / "out.json.gz"), "--tasks",
+                                                        str(folder / "tasks.json.gz"), "--previous",
+                                                        str(folder / "previous.json")]), 0)
+                written.append(json.loads(gzip.decompress((folder / "out.json.gz").read_bytes())))
+                previous = dict(written[-1], indexed_through=mark)
+        self.assertEqual([progress["pending"] for progress in written], [[1, 2, 3], [1, 2, 3]])
+        self.assertTrue(work_in_progress.unchanged(written[1], written[0]))  # nothing new but the checkpoint
+        self.assertGreater(written[1]["indexed_through"], mark)
 
 
 if __name__ == "__main__":

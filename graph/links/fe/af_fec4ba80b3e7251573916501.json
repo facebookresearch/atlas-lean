@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/volumes-of-hyperbolic-tetrahedra/upper-half-space-volume/hyperbolic-volume.md"}], "id": "af_fec4ba80b3e7251573916501", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UpperHalfSpace.hyperbolicVolume"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/depth-and-regular-sequences/is-domain-of-is-reduced-of-is-integrally.md"}], "id": "af_7d1f39e1262255e8ae91bdfd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.isDomain_of_isReduced_of_isIntegrallyClosed"}}]}

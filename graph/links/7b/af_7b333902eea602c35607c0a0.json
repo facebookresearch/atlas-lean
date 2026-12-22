@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/multiplication-formula-predicates-for-division-p/x-coord-or-zero.md"}], "id": "af_7b333902eea602c35607c0a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.Point.xCoordOrZero"}}]}

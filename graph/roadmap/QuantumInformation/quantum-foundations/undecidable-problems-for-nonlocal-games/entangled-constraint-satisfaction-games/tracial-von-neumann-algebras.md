@@ -1,12 +1,12 @@
 # Tracial von Neumann algebras
 
-Let $H$ be a separable complex [Hilbert space](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md), and let $B(H)$ denote its algebra of [bounded linear operators](../../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md). For a subset $S\subseteq B(H)$, its commutant is
+Let $H$ be a separable complex [Hilbert space](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md), and let $B(H)$ denote its algebra of [bounded linear operators](../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md). For a subset $S\subseteq B(H)$, its commutant is
 
 $$
 S'=\{y\in B(H):xy=yx\text{ for every }x\in S\}.
 $$
 
-Let $M\subseteq B(H)$ be a von Neumann algebra: a $^*$-subalgebra of $B(H)$ with $M=M''$, where $M''=(M')'$. Write $1$ for its identity and $x^*$ for the [adjoint](../../../../Analysis/operator-theory/bounded-operators/hilbert-adjoint-operator.md) of $x\in M$.
+Let $M\subseteq B(H)$ be a von Neumann algebra: a $^*$-subalgebra of $B(H)$ with $M=M''$, where $M''=(M')'$. Write $1$ for its identity and $x^*$ for the [adjoint](../../../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md) of $x\in M$.
 
 A tracial von Neumann algebra is a pair $(M,\tau)$ in which $\tau:M\to\mathbb C$ is a positive linear functional with $\tau(1)=1$ and the following properties:
 
@@ -23,8 +23,8 @@ $$
 ## Depends on
 
 - [Hilbert space](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../../../../Analysis/operator-theory/bounded-operators/hilbert-adjoint-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 
 ## Proof depends on
 

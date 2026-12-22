@@ -20,18 +20,21 @@ public import MathlibExt.NumberTheory.DiophantineApproximation.SquarePyramidalEq
 
 /-! # Square roots of cubic polynomials modulo one
 
-Statement-only requests from Dong, Saettone, Song and Zaharescu's equidistribution paper on
-square pyramidal numbers: the Kuipers–Niederreiter second-derivative exponential-sum bound they
-quote, and their uniform distribution modulo one of `√q(n)` for a cubic `q` with positive leading
-coefficient. Weyl's criterion (their Lemma 5) is `MetaMathlibExt.weyl_criterion` in
+The remaining requests concern uniform distribution modulo one of `√q(n)` for a cubic `q`
+with positive leading coefficient and distance estimates for square pyramidal numbers.
+The second-derivative bound `MetaMathlibExt.norm_sum_exp_two_pi_I_le_of_iteratedDeriv_two`
+is proved in `MathlibExt/NumberTheory/DiophantineApproximation/SecondDerivativeTest.lean`.
+Weyl's criterion is `MetaMathlibExt.weyl_criterion` in
 `MathlibExt/NumberTheory/DiophantineApproximation/WeylCriterion.lean`.
 
 The main theorems concern `a_n = |P_n - y_n²|` (OEIS A351830), the distance from the square
 pyramidal number `P_n = 1² + ⋯ + n²` to the nearest square; the definitions of `a_n`, `A(x)` and
 `M_k(x)` were read from the arXiv version (arXiv:2412.10097v2), whose error terms
 (`O(x^{17/12})`, `O_k(x^{3k/2 + 11/12})`) are weaker than the journal statements given here.
-Proposition 9 and Lemmas 10 and 11 (`d_n = ‖√P_n‖`, the Fourier expansion of `‖u‖^k` and the
-unweighted sum `G_k`) exist only in the journal version and were read from its TeX source.
+The distribution of the distance to the nearest integer and its power sums are treated in
+`MathlibExt.NumberTheory.DiophantineApproximation.SquarePyramidalEquidistribution` and
+`MathlibExt.NumberTheory.DiophantineApproximation.SquarePyramidalMoments`, respectively.
+The Fourier expansion is `MetaMathlibExt.dist_round_pow_fourier_expansion`.
 -/
 
 open Filter
@@ -39,27 +42,6 @@ open Filter
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Second-derivative test for exponential sums.** Let $a < b$ be integers, let $\rho > 0$,
-and let $f : \mathbb{R} \to \mathbb{R}$ be twice continuously differentiable, with either
-$f''(t) \ge \rho$ for every $t \in [a, b]$ or $f''(t) \le -\rho$ for every $t \in [a, b]$. Then
-$$\Bigl|\sum_{n=a}^{b} e(f(n))\Bigr| \le \bigl(|f'(b) - f'(a)| + 2\bigr)
-\Bigl(\frac{4}{\sqrt{\rho}} + 3\Bigr),$$
-where $e(x) = e^{2\pi i x}$.
-
-Here $f$ is $C^2$ on all of $\mathbb{R}$; every $C^2$ function on $[a, b]$ extends to one, so
-this loses nothing.
-
-Source: Anji Dong, Katerina Saettone, Kendra Song and Alexandru Zaharescu, *An Equidistribution
-Result for Differences Associated with Square Pyramidal Numbers*, Journal of Integer Sequences 29
-(2026), Article 26.5.5, Lemma 4 (`jis-2026-26.5.5-lem-4`), quoted there from Kuipers and
-Niederreiter, *Uniform Distribution of Sequences*, Thm. 2.7. -/
-public theorem_wanted norm_sum_exp_two_pi_I_le_of_iteratedDeriv_two {a b : ℤ} (hab : a < b)
-    {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) {ρ : ℝ} (hρ : 0 < ρ)
-    (hf'' : (∀ t ∈ Set.Icc (a : ℝ) b, ρ ≤ deriv (deriv f) t) ∨
-      (∀ t ∈ Set.Icc (a : ℝ) b, deriv (deriv f) t ≤ -ρ)) :
-    ‖∑ n ∈ Finset.Icc a b, Complex.exp (2 * Real.pi * Complex.I * (f n : ℂ))‖ ≤
-      (|deriv f b - deriv f a| + 2) * (4 / Real.sqrt ρ + 3)
 
 /-- **Square roots of cubics with positive leading coefficient are uniformly distributed modulo
 one.** Let $q(t) = a t^3 + b t^2 + c t + d$ with real coefficients $a, b, c, d$ and $a > 0$,
@@ -94,22 +76,6 @@ public theorem_wanted exists_sqrt_cubic_equidistributed_mod_one {a b c d : ℝ} 
           C * (|(γ : ℝ)| ^ (1 / 2 : ℝ) * (N : ℝ) ^ (3 / 4 : ℝ) + |(γ : ℝ)| * (N : ℝ) ^ (1 / 2 : ℝ) +
             |(γ : ℝ)| ^ (-(1 / 2) : ℝ) * (N : ℝ) ^ (1 / 4 : ℝ) + 1)
 
-/-- **Average distance from square pyramidal numbers to the nearest square.** Let $a_n$ be the
-distance from the $n$-th square pyramidal number to the nearest square, and for real $x \ge 1$
-let $A(x) = \frac{1}{x} \sum_{1 \le n \le x} a_n$. There is a real constant $C$ such that for
-every real $x \ge 1$,
-$$\Bigl|A(x) - \frac{x^{3/2}}{5\sqrt{3}}\Bigr| \le C x^{5/4},$$
-that is, $A(x) = x^{3/2} / (5\sqrt{3}) + O(x^{5/4})$ with an absolute implied constant.
-
-Source: Anji Dong, Katerina Saettone, Kendra Song and Alexandru Zaharescu, *An Equidistribution
-Result for Differences Associated with Square Pyramidal Numbers*, Journal of Integer Sequences 29
-(2026), Article 26.5.5, Theorem 1 (`jis-2026-26.5.5-thm-1`); arXiv:2412.10097v2 states the error
-`O(x^{17/12})`. -/
-public theorem_wanted squarePyramidalSquareDistance_average_asymptotic :
-    ∃ C : ℝ, ∀ x : ℝ, 1 ≤ x →
-      |(1 / x) * ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (squarePyramidalSquareDistance n : ℝ) -
-          x ^ (3 / 2 : ℝ) / (5 * Real.sqrt 3)| ≤ C * x ^ (5 / 4 : ℝ)
-
 /-- **Moments of the distance from square pyramidal numbers to the nearest square.** Let $a_n$
 be the distance from the $n$-th square pyramidal number to the nearest square, and for a
 positive integer $k$ and real $x \ge 1$ let $M_k(x) = \sum_{1 \le n \le x} a_n^k$. For every
@@ -126,25 +92,6 @@ public theorem_wanted squarePyramidalSquareDistance_moment_asymptotic (k : ℕ) 
           x ^ (3 / 2 * (k : ℝ) + 1) /
             ((3 : ℝ) ^ ((k : ℝ) / 2) * (3 / 2 * (k : ℝ) + 1) * ((k : ℝ) + 1))| ≤
         C * x ^ (3 / 2 * (k : ℝ) + 3 / 4)
-
-/-- **Power sums of the distance from the square root of a square pyramidal number to the nearest
-integer.** Let $P_n$ be the $n$-th square pyramidal number and write
-$\|x\| = |x - \operatorname{round}(x)|$ for the distance from a real $x$ to the nearest integer.
-For every positive integer $k$ there is a real constant $C_k$ such that for every real $t \ge 1$,
-$$\Bigl|\sum_{1 \le n \le t} \|\sqrt{P_n}\|^k - \frac{t}{2^k (k + 1)}\Bigr| \le C_k t^{3/4},$$
-that is, with $\mu_k = 1/(2^k (k + 1))$ and $G_k(t) = \sum_{1 \le n \le t} \|\sqrt{P_n}\|^k$,
-one has $G_k(t) = \mu_k t + O_k(t^{3/4})$.
-
-The source writes $h(n) = \sqrt{n(n+1)(2n+1)/6}$, which is $\sqrt{P_n}$.
-
-Source: Anji Dong, Katerina Saettone, Kendra Song and Alexandru Zaharescu, *An Equidistribution
-Result for Differences Associated with Square Pyramidal Numbers*, Journal of Integer Sequences 29
-(2026), Article 26.5.5, Lemma 11 (`jis-2026-26.5.5-lem-11`). -/
-public theorem_wanted sum_dist_round_sqrt_squarePyramidal_pow (k : ℕ) (hk : 1 ≤ k) :
-    ∃ C : ℝ, ∀ t : ℝ, 1 ≤ t →
-      |∑ n ∈ Finset.Icc 1 ⌊t⌋₊, |Real.sqrt (squarePyramidalNumber n) -
-            round (Real.sqrt (squarePyramidalNumber n))| ^ k -
-          t / (2 ^ k * ((k : ℝ) + 1))| ≤ C * t ^ (3 / 4 : ℝ)
 
 end
 

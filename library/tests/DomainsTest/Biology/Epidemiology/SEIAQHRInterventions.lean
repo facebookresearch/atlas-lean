@@ -120,7 +120,8 @@ theorem dfe_isSolution {p : Parameters} (hp : p.IsAdmissible) :
   refine ⟨fun t _ => by rw [h0]; exact hasDerivAt_const t (dfe p), fun j => ?_, ?_⟩
   · rcases j with j | j
     · simp [dfe]
-    · fin_cases j <;> simp [dfe, hp.Sstar_pos.le, hp.Sqstar_nonneg]
+    · have hSq0 : 0 ≤ p.Sqstar := div_nonneg (mul_nonneg hp.Λ_pos.le hp.ω_nonneg) hp.den_pos.le
+      fin_cases j <;> simp [dfe, hp.Sstar_pos.le, hSq0]
   · have := Sstar_add_Sqstar hp.μ_pos.ne'
       (by linarith [hp.ε_nonneg, hp.ω_nonneg, hp.μ_pos] : p.ε + p.ω + p.μ ≠ 0)
     simp [dfe, Fintype.sum_sum_type, Fin.sum_univ_three, this]

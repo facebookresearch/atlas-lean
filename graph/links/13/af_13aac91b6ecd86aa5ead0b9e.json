@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/standard-scoring-rules/is-lub-range-lmsr-loss.md"}], "id": "af_13aac91b6ecd86aa5ead0b9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LMSR.isLUB_range_lmsrLoss"}}]}

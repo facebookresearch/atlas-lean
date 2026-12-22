@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/finite-ownership-algebra-for-typing-transport/bind-union.md"}], "id": "af_26f323498c592f5b47773c95", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.bind_union"}}]}

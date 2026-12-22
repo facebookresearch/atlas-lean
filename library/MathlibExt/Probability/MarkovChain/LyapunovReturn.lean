@@ -377,7 +377,7 @@ $$\varepsilon \Bigl(1 - \frac{V(x)}{L + n \delta}\Bigr) \le P_x(S_n \in A) = \ka
 
 Source: derived here, by induction on $n$. The bound has the form of the second part of Lemma 2
 of S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014) 2249–2291,
-PMC4153982, which is stated there for their genome-size chain, with $V = \log$ and
+PMC4153982 (not read; unverified), which is stated there for their genome-size chain, with $V = \log$ and
 $A = \{s \le \tilde s\}$. -/
 theorem mul_one_sub_div_le_pow_apply (hA : MeasurableSet A) {V : S → ℝ} (hV0 : ∀ x, 0 ≤ V x)
     {δ : ℝ} (hδ : 0 < δ)

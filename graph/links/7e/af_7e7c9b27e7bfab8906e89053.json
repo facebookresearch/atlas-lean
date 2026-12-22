@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/arrow-s-impossibility-theorem/exists-eq-ballot-of-unanimous-of-is-iia.md"}], "id": "af_7e7c9b27e7bfab8906e89053", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.ArrowWanted.exists_eq_ballot_of_unanimous_of_isIIA"}}]}

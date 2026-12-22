@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/divisor-totient-functions/the-sum-of-divisors-function/divisor-power-sums/sigma-two-pow-add-one.md"}], "id": "af_9e40ee0c87b1a795692efdb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sigma_two_pow_add_one"}}]}

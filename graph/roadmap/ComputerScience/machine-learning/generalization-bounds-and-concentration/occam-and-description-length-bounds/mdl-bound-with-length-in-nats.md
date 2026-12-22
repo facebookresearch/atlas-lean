@@ -14,14 +14,14 @@ By Kraft's inequality the weights $w(h) = 2^{-|d(h)|}$ sum to at most $1$. Hoeff
 
 ## Depends on
 
-- [Minimum description length bound](../../pac-learning/minimum-description-length-bound.md)
+- [Minimum description length bound](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/minimum-description-length-bound.md)
 - [Kraft's inequality for prefix codes](../../../../InformationTheory/source-coding/kraft-mcmillan-lengths.md)
 
 ## Proof depends on
 
 - [Kraft's inequality for prefix codes](../../../../InformationTheory/source-coding/kraft-mcmillan-lengths.md)
 - [Two-sided Hoeffding inequality for averages of bounded variables](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
-- [Nonuniform learnability and structural risk minimization](../../pac-learning/nonuniform-learnability-and-structural-risk-minimization.md)
+- [Nonuniform learnability and structural risk minimization](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/nonuniform-learnability-and-structural-risk-minimization.md)
 
 ## Sources
 

@@ -49,8 +49,6 @@ theorem arity_pos (h : ℕ) : 0 < arity h := by
   | zero => decide
   | succ h ih => exact Nat.mul_pos ih ih
 
-theorem batch_pos (h : ℕ) : 0 < batch h := pow_pos (arity_pos h) _
-
 /-- The batch at height `h + 1` is the square of the batch at height `h`:
 `batch (h + 1) = batch h * batch h`. -/
 theorem batch_succ (h : ℕ) : batch (h + 1) = batch h * batch h := by

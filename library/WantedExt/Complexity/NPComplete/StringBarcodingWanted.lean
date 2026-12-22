@@ -18,11 +18,7 @@ doi:10.1145/565196.565229).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Card
+public import CSLibExt.Complexity.NPComplete.StringBarcoding
 
 @[expose] public section
 
@@ -48,45 +44,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Only membership in `Cslib.Complexity.NP` remains wanted here. The reduction
+`satDec_polyManyOneRed_stringBarcoding` is proved in
+`CSLibExt.Complexity.NPComplete.StringBarcoding`.
 -/
-
-/-- An instance: the alphabet size `|Σ|`, the strings `v₁, ..., vₙ`, and the bound `K`. -/
-abbrev StringBarcodingInstance := ℕ × List (List ℕ) × ℕ
-
-/-- Well-formedness of an instance: the strings are over `Σ` and pairwise distinct (`V` is a
-set). -/
-def WellFormed (i : StringBarcodingInstance) : Prop :=
-  (∀ v ∈ i.2.1, ∀ a ∈ v, a < i.1) ∧ i.2.1.Nodup
-
-/-- A testing set of at most `K` strings over `Σ` exists: a set `Π` such that any two
-distinct strings of `V` are separated by some `π ∈ Π` occurring as a substring in exactly one
-of them. -/
-def StringBarcodingFeasible (i : StringBarcodingInstance) : Prop :=
-  ∃ P : Finset (List ℕ), P.card ≤ i.2.2 ∧ (∀ π ∈ P, ∀ a ∈ π, a < i.1) ∧
-    ∀ v ∈ i.2.1, ∀ w ∈ i.2.1, v ≠ w → ∃ π ∈ P, ¬ (π <:+: v ↔ π <:+: w)
-
-open Classical in
-/-- STRING BARCODING as a decision problem over bitstrings. -/
-noncomputable def stringBarcodingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := StringBarcodingInstance) x with
-  | some i => decide (WellFormed i ∧ StringBarcodingFeasible i)
-  | none => false
 
 /-- **STRING BARCODING belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem_wanted stringBarcoding_mem_NP :
     stringBarcodingDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to STRING BARCODING.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Lancia and Rizzi (2006); Rash and Gusfield (2002). -/
-public theorem_wanted satDec_polyManyOneRed_stringBarcoding :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec stringBarcodingDec
 
 end MetaMathlibExt.Complexity.NPComplete.StringBarcoding
