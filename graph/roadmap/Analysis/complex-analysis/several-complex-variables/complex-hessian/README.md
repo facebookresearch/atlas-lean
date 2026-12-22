@@ -16,3 +16,6 @@
 ## Tangential types under maps
 
 - [Holomorphic maps preserve the two hypersurface tangent types](holomorphic-maps-preserve-hypersurface-tangent-types.md)
+## Data on real hypersurfaces
+
+- [Testing smooth and real-analytic hypersurface data in graph coordinates](testing-smooth-and-real-analytic-hypersurface-data-in-graph-coordinates.md)
