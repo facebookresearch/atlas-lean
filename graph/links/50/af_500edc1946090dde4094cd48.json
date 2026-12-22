@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/fuelled-interpreter-for-imp/exec.md"}], "id": "af_500edc1946090dde4094cd48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.exec"}}]}

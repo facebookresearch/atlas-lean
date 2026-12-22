@@ -15,7 +15,7 @@ constructions. Every module using either command must directly import
 `Batteries.Util.ProofWanted`. Do not use `sorry`, `sorryAx`, `admit`, custom
 axioms, or `native_decide` here. Reuse the proved models' definitions rather
 than duplicating them here.
-[Library roles](../docs/contributing/reviewing.md#library-roles) says what
+[Library roles](../../docs/contributing/code-style.md#library-roles) says what
 WantedExt may import, and what may import it.
 
 Proved results leave WantedExt. A pull request that proves a wanted statement,

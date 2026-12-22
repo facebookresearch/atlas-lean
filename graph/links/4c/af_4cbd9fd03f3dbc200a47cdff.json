@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/paging-and-k-server/exists-trace-of-mtr.md"}], "id": "af_4cbd9fd03f3dbc200a47cdff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.KServer.exists_trace_of_MTr"}}]}

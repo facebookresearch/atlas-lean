@@ -378,8 +378,6 @@ theorem den_pos : 0 < p.μ * (p.ε + p.ω + p.μ) :=
   mul_pos hp.μ_pos (by linarith [hp.ε_nonneg, hp.ω_nonneg, hp.μ_pos])
 theorem Sstar_pos : 0 < p.Sstar :=
   div_pos (mul_pos hp.Λ_pos (by linarith [hp.ε_nonneg, hp.μ_pos])) hp.den_pos
-theorem Sqstar_nonneg : 0 ≤ p.Sqstar :=
-  div_nonneg (mul_nonneg hp.Λ_pos.le hp.ω_nonneg) hp.den_pos.le
 
 -- `R_c ≥ 0` for admissible parameters.
 theorem Rc_nonneg : 0 ≤ Rc p := by
@@ -1463,7 +1461,8 @@ private theorem entire_eq_dfe {p : Parameters} (hp : p.IsAdmissible) (hRc : Rc p
   have hμ := hp.μ_pos
   have hεωμ : p.ε + p.ω + p.μ ≠ 0 := by linarith [hp.ε_nonneg, hp.ω_nonneg]
   have hSS := Sstar_add_Sqstar hμ.ne' hεωμ
-  have hS0 := hp.Sstar_pos; have hSq0 := hp.Sqstar_nonneg
+  have hS0 := hp.Sstar_pos
+  have hSq0 : 0 ≤ p.Sqstar := div_nonneg (mul_nonneg hp.Λ_pos.le hp.ω_nonneg) hp.den_pos.le
   -- no force of infection
   have hlam : ∀ s, forceOfInfection p (φ s) = 0 := by
     intro s
@@ -1633,8 +1632,7 @@ theorem tendsto_dfe {p : Parameters} (hp : p.IsAdmissible) (hRc : Rc p ≤ 1)
     ring
   -- the ω-limit points lie in the feasible region, have `S ≤ S*`, and `L = ℓ`
   have hωΩ : ∀ y, MapClusterPt y atTop x → y ∈ feasibleRegion p := fun y hy =>
-    MathlibExt.Analysis.ODE.mem_of_mapClusterPt_of_eventually_mem hy hK.isClosed
-      ((eventually_ge_atTop 0).mono hΩ)
+    hK.isClosed.mem_of_mapClusterPt hy ((eventually_ge_atTop 0).mono hΩ)
   have hωS : ∀ y, MapClusterPt y atTop x → y (.inr 0) ≤ p.Sstar := by
     intro y hy
     refine _root_.le_of_forall_pos_le_add fun η hη => ?_
@@ -1647,19 +1645,16 @@ theorem tendsto_dfe {p : Parameters} (hp : p.IsAdmissible) (hRc : Rc p ≤ 1)
       have := susceptible_sub_le hp hx hΩ t h2
       change x t (.inr 0) ≤ p.Sstar + η
       linarith
-    exact MathlibExt.Analysis.ODE.mem_of_mapClusterPt_of_eventually_mem hy
-      (isClosed_le (continuous_apply _) continuous_const) hev
+    exact (isClosed_le (continuous_apply _) continuous_const).mem_of_mapClusterPt hy hev
   have hcont : Continuous (lyapunov p) := by unfold lyapunov; fun_prop
   have hωL : ∀ y, MapClusterPt y atTop x → lyapunov p y = ℓ := by
     intro y hy
     have hy' := MapClusterPt.continuousAt_comp hcont.continuousAt hy
     refine le_antisymm (_root_.le_of_forall_pos_le_add fun η hη => ?_)
       (_root_.le_of_forall_pos_le_add fun η hη => ?_)
-    · exact MathlibExt.Analysis.ODE.mem_of_mapClusterPt_of_eventually_mem hy'
-        (isClosed_le continuous_id continuous_const)
+    · exact (isClosed_le continuous_id continuous_const).mem_of_mapClusterPt hy'
         (hLlim.eventually (eventually_le_nhds (by linarith : ℓ < ℓ + η)))
-    · have := MathlibExt.Analysis.ODE.mem_of_mapClusterPt_of_eventually_mem hy'
-        (isClosed_le continuous_const continuous_id)
+    · have := (isClosed_le continuous_const continuous_id).mem_of_mapClusterPt hy'
         (hLlim.eventually (eventually_ge_nhds (by linarith : ℓ - η < ℓ)))
       have h' : ℓ - η ≤ lyapunov p y := this
       linarith
@@ -1818,7 +1813,8 @@ theorem unstable_of_one_lt_Rc {p : Parameters} (hp : p.IsAdmissible) (hRc : 1 < 
     (by linarith [hp.ε_nonneg, hp.ω_nonneg, hp.μ_pos] : p.ε + p.ω + p.μ ≠ 0)
   have hx₀Ω : x₀ ∈ feasibleRegion p := by
     refine ⟨fun j => ?_, ?_⟩
-    · rcases j with j | j <;> fin_cases j <;> simp [hx₀, hd.le, hdS, hp.Sqstar_nonneg]
+    · have hSq0 : 0 ≤ p.Sqstar := div_nonneg (mul_nonneg hp.Λ_pos.le hp.ω_nonneg) hp.den_pos.le
+      rcases j with j | j <;> fin_cases j <;> simp [hx₀, hd.le, hdS, hSq0]
     · simp [hx₀, Fintype.sum_sum_type, Fin.sum_univ_five, Fin.sum_univ_three]
       linarith
   have hx₀d : ‖x₀ - dfe p‖ ≤ d := by

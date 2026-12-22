@@ -200,6 +200,17 @@ public theorem mem_restrictedSignedSumset_iff (h : ℕ) (A : Finset ℤ) (x : �
         simp [hzero]
       exact (sum_coeff_mul_eq hBA hNB hout hcformula).symm
 
+/-- **Negation preserves restricted signed sumset membership.** If $x$ lies in the restricted
+signed $h$-fold sumset of a finite set of integers $A$, then so does $-x$. -/
+public theorem signed_neg {h : ℕ} {A : Finset ℤ} {x : ℤ} (hx : x ∈ restrictedSignedSumset h A) :
+    -x ∈ restrictedSignedSumset h A := by
+  obtain ⟨c, hc, hcount, rfl⟩ := (mem_restrictedSignedSumset_iff h A x).mp hx
+  refine (mem_restrictedSignedSumset_iff h A _).mpr ⟨fun i => -c i, ?_, ?_, ?_⟩
+  · intro i hi
+    rcases hc i hi with h | h | h <;> simp [h]
+  · simpa only [abs_neg] using hcount
+  · simp [neg_mul, Finset.sum_neg_distrib]
+
 end
 
 private theorem mem_restrictedSignedSumset_support {h : ℕ} {A : Finset ℤ} {x : ℤ} :

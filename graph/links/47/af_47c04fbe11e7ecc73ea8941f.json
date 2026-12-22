@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/tau-sq-hat-to-nnreal.md"}], "id": "af_47c04fbe11e7ecc73ea8941f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.LogNormalDispersionShrinkage.tauSqHat_toNNReal"}}]}

@@ -38,6 +38,8 @@ nonzero eigenfunction gives an equation for the climate speed.
 - `stepIndex_steps`: for $L \ge 0$ and $c > 0$, a point $x$ of the patch has $n(x) = k$, for an
   integer $k \ge 1$, exactly when $L/2 - kc < x \le L/2 - (k - 1)c$, and $n$ takes the values
   $1, \dots, \lfloor L/c \rfloor + 1$ on the patch.
+- `stepIndex_last_step` and `stepIndex_positive_steps`: the last step can consist of just the
+  left endpoint. Exactly $\lceil L/c \rceil$ steps have positive length.
 - `eigenfunction_eq`: for the top-hat kernel and $0 < c \le 2\beta - L$, every eigenfunction for an
   eigenvalue $\lambda \ne 0$ is the step function
   $u(x) = \frac{B}{\lambda}\sum_{i < n(x)} (q/\lambda)^i$ on the patch, with $q = R(1 - p)$ and
@@ -191,6 +193,80 @@ theorem stepIndex_steps {L c : ℝ} (hL : 0 ≤ L) (hc : 0 < c) :
       have : (0 : ℝ) ≤ (k - 1) * c := mul_nonneg (by linarith) hc.le
       linarith
     refine ⟨_, hx, (stepIndex_eq_iff_aux hc hx hk1).2 ⟨by nlinarith, le_rfl⟩⟩
+
+/-- **Last step of the exit time.** For $L \ge 0$ and $c > 0$, put $m = \lfloor L/c \rfloor$.
+The points of the patch with exit time $m+1$ form $[-L/2,L/2-mc]$. If $L/c$ is an integer,
+this interval consists of the left endpoint alone. Derived here from `stepIndex_steps`. -/
+theorem stepIndex_last_step {L c : ℝ} (hL : 0 ≤ L) (hc : 0 < c) :
+    let m := ⌊L / c⌋₊
+    let last := {x ∈ Icc (-(L / 2)) (L / 2) | stepIndex L c x = m + 1}
+    last = Icc (-(L / 2)) (L / 2 - m * c) ∧ (L / c = m → last = {-(L / 2)}) := by
+  intro m last
+  have hlt : L < ((m : ℝ) + 1) * c := (div_lt_iff₀ hc).mp (Nat.lt_floor_add_one _)
+  have hmc : 0 ≤ (m : ℝ) * c := mul_nonneg (Nat.cast_nonneg m) hc.le
+  have heq : last = Icc (-(L / 2)) (L / 2 - m * c) := by
+    ext x
+    have hstep := fun hx => (stepIndex_steps hL hc).1 x hx (m + 1) (Nat.succ_pos m)
+    simp only [Nat.cast_add, Nat.cast_one, add_sub_cancel_right] at hstep
+    constructor
+    · rintro ⟨hx, hn⟩
+      exact ⟨hx.1, ((hstep hx).mp hn).2⟩
+    · rintro ⟨hlo, hhi⟩
+      have hx : x ∈ Icc (-(L / 2)) (L / 2) := ⟨hlo, by linarith⟩
+      exact ⟨hx, (hstep hx).mpr ⟨by linarith, hhi⟩⟩
+  refine ⟨heq, fun hint => ?_⟩
+  have h := (div_eq_iff hc.ne').mp hint
+  rw [heq, show L / 2 - m * c = -(L / 2) by linarith, Set.Icc_self]
+
+/-- **Positive-length steps of the exit time.** For $L \ge 0$ and $c > 0$, the exit times whose
+level sets in the patch have positive Lebesgue measure are exactly $1,\ldots,\lceil L/c \rceil$,
+so there are $\lceil L/c \rceil$ such steps. Derived here from `stepIndex_steps`. -/
+theorem stepIndex_positive_steps {L c : ℝ} (hL : 0 ≤ L) (hc : 0 < c) :
+    let steps := {j : ℕ | 0 < volume {x ∈ Icc (-(L / 2)) (L / 2) | stepIndex L c x = j}}
+    steps = Set.Icc 1 ⌈L / c⌉₊ ∧ steps.ncard = ⌈L / c⌉₊ := by
+  intro steps
+  suffices heq : steps = Set.Icc 1 ⌈L / c⌉₊ by
+    refine ⟨heq, ?_⟩
+    rw [heq, ← Finset.coe_Icc, Set.ncard_coe_finset, Nat.card_Icc, Nat.add_sub_cancel]
+  ext j
+  change 0 < volume {x ∈ Icc (-(L / 2)) (L / 2) | stepIndex L c x = j} ↔ 1 ≤ j ∧ j ≤ ⌈L / c⌉₊
+  obtain ⟨hstep, hrange⟩ := stepIndex_steps hL hc
+  cases j with
+  | zero =>
+    constructor
+    · intro h
+      obtain ⟨x, hx, hn⟩ := nonempty_of_measure_ne_zero h.ne'
+      have hm : 0 ∈ stepIndex L c '' Icc (-(L / 2)) (L / 2) := ⟨x, hx, hn⟩
+      rw [hrange] at hm
+      exact absurd hm.1 (by decide)
+    · exact fun h => absurd h.1 (by decide)
+  | succ k =>
+    rw [and_iff_right (show 1 ≤ k + 1 by omega), Nat.add_one_le_iff, Nat.lt_ceil, lt_div_iff₀ hc]
+    have hpiece := fun x hx => hstep x hx (k + 1) (Nat.succ_pos k)
+    simp only [Nat.cast_add, Nat.cast_one, add_sub_cancel_right] at hpiece
+    constructor
+    · intro h
+      have hsub : {x ∈ Icc (-(L / 2)) (L / 2) | stepIndex L c x = k + 1} ⊆
+          Icc (-(L / 2)) (L / 2 - k * c) := by
+        rintro x ⟨hx, hn⟩
+        exact ⟨hx.1, ((hpiece x hx).mp hn).2⟩
+      have hpos := h.trans_le (measure_mono hsub)
+      rw [Real.volume_Icc, ENNReal.ofReal_pos] at hpos
+      linarith
+    · intro h
+      -- The open left endpoint avoids counting a singleton when the ratio is integral.
+      let a := max (-(L / 2)) (L / 2 - (k + 1) * c)
+      have ha : a < L / 2 - k * c := max_lt (by linarith) (by linarith)
+      have hpos : 0 < volume (Ioc a (L / 2 - k * c)) := by
+        rw [Real.volume_Ioc, ENNReal.ofReal_pos, sub_pos]
+        exact ha
+      apply hpos.trans_le
+      apply measure_mono
+      rintro x ⟨hlo, hhi⟩
+      obtain ⟨hl, hr⟩ := max_lt_iff.mp hlo
+      have hkc := mul_nonneg (Nat.cast_nonneg (α := ℝ) k) hc.le
+      have hx : x ∈ Icc (-(L / 2)) (L / 2) := ⟨hl.le, by linarith⟩
+      exact ⟨hx, (hpiece x hx).mpr ⟨hr, hhi⟩⟩
 
 private theorem stepIndex_add {L c x : ℝ} (hc : 0 < c) (hx : x ∈ Icc (-(L / 2)) (L / 2))
     (hxc : x + c ∈ Icc (-(L / 2)) (L / 2)) :

@@ -209,9 +209,12 @@ private theorem summable_of_mem {Q : ℕ → ℝ}
   have := (hbij.mapsTo hε).1
   simp only [tsum_eq_zero_of_not_summable hns, lt_irrefl] at this
 
-/-- **The fundamental sequence is geometric.** Under the hypotheses of the main theorem,
-`Q k = Q 0 ^ (k + 1)` and the maximal block starting at `s` has value `Q 0 ^ s`. -/
-private theorem geom (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0) {Q : ℕ → ℝ} (hQ : StrictAnti Q)
+/-- **The fundamental sequence is geometric.** For a list of length at least two with nonzero
+first digit, if evaluation at a strictly decreasing sequence `Q` in `(0, 1)` maps the
+`L`-star collection bijectively onto `(0, 1)`, then `Q k = Q 0 ^ (k + 1)` and the maximal
+block starting at `s` has value `Q 0 ^ s`. -/
+public theorem geometric_of_bijOn_lStarCollection
+    (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0) {Q : ℕ → ℝ} (hQ : StrictAnti Q)
     (hQ01 : ∀ n, 0 < Q n ∧ Q n < 1)
     (hbij : Set.BijOn (fun ε : ℕ → ℕ => ∑' k, (ε k : ℝ) * Q k) (lStarCollection L)
       (Set.Ioo 0 1)) :
@@ -288,7 +291,7 @@ private theorem eq_glue_of_mem (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0) {Q 
     ∃ η ∈ lStarCollection L, ε' = glue b α η ∧
       ∑' k, (ε' k : ℝ) * Q k =
         ∑ k ∈ range b, (α k : ℝ) * Q k + Q 0 ^ b * ∑' k, (η k : ℝ) * Q k := by
-  have hgeom := (geom hL he hQ hQ01 hbij).1
+  have hgeom := (geometric_of_bijOn_lStarCollection hL he hQ hQ01 hbij).1
   set H := ∑ k ∈ range b, (α k : ℝ) * Q k
   set y := ∑' k, (ε' k : ℝ) * Q k
   have hω : 0 < Q 0 ^ b := pow_pos (hQ01 0).1 b
@@ -315,7 +318,7 @@ private theorem tsum_split (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0) {Q : �
     ∑' k, (η k : ℝ) * Q k = ∑ k ∈ range b, (η k : ℝ) * Q k +
       Q 0 ^ b * ∑' k, (η (k + b) : ℝ) * Q k ∧ 0 ≤ ∑' k, (η (k + b) : ℝ) * Q k ∧
       ∑' k, (η (k + b) : ℝ) * Q k < 1 := by
-  have hgeom := (geom hL he hQ hQ01 hbij).1
+  have hgeom := (geometric_of_bijOn_lStarCollection hL he hQ hQ01 hbij).1
   obtain ⟨hs, hnn, hlt⟩ := summable_tsum_lt_one hQ01 hbij (isLStarBlockSum_shift hη hb)
   have hglue : glue b η (fun i => η (i + b)) = η := by
     funext i
@@ -336,7 +339,7 @@ private theorem exists_eq_maxLStarBlock_of_near_one (hL : 2 ≤ L.length) (he : 
     ∃ δ > 0, δ ≤ 1 ∧ ∀ η ∈ lStarCollection L, 1 - δ < ∑' k, (η k : ℝ) * Q k →
       ∀ i ≤ m, η i = maxLStarBlock L 0 i := by
   classical
-  obtain ⟨hgeom, hβ⟩ := geom hL he hQ hQ01 hbij
+  obtain ⟨hgeom, hβ⟩ := geometric_of_bijOn_lStarCollection hL he hQ hQ01 hbij
   have hnn (ε : ℕ → ℕ) (k : ℕ) : 0 ≤ (ε k : ℝ) * Q k :=
     mul_nonneg (Nat.cast_nonneg _) (hQ01 k).1.le
   set S := ∑ k ∈ range (m + 1), (maxLStarBlock L 0 k : ℝ) * Q k
@@ -535,7 +538,7 @@ public theorem exists_prefix_eq_of_lStar_near (L : List ℕ) (hL : 2 ≤ L.lengt
       (∀ ε' ∈ lStarCollection L, ∑' k, (ε k : ℝ) * Q k - δ < ∑' k, (ε' k : ℝ) * Q k →
         ∑' k, (ε' k : ℝ) * Q k < ∑' k, (ε k : ℝ) * Q k → ∀ i ≤ n, ε' i = lStarInf L ε i) := by
   classical
-  have hgeom := (geom hL he hQ hQ01 hbij).1
+  have hgeom := (geometric_of_bijOn_lStarCollection hL he hQ hQ01 hbij).1
   have hω (b : ℕ) : 0 < Q 0 ^ b := pow_pos (hQ01 0).1 b
   obtain ⟨hε0, I, hI⟩ := hε
   obtain ⟨b, hnb, hb⟩ := exists_free_index hI n

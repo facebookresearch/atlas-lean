@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/many-to-many-orders/pref-le-of-blair-le.md"}], "id": "af_4a3701c5dfe35f04a13f22be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ManyToManyMatching.Market.prefLE_of_blairLE"}}]}

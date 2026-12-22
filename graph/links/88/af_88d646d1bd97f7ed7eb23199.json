@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/shuffle-factorization-by-ordered-value-blocks/sorted-block-shuffle.md"}], "id": "af_88d646d1bd97f7ed7eb23199", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.sortedBlockShuffle"}}]}

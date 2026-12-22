@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/multiple-testing/adaptive-shrinkage-and-local-false-sign-rate/mean-lfsr.md"}], "id": "af_49202db815ea8e5d0328c5da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.LocalFalseDiscoveryRateWanted.meanLFSR"}}]}

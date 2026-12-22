@@ -52,7 +52,7 @@ $g_n(1+nq)/(1+q)^n$ and $g_n\mathbf{1}_{\{q=0\}}$ tends to zero as $n\to\infty$.
 The tests themselves need not converge.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
-Exercise 7.15, p. 65. -/
+Exercise 7.15, p. 65 (not read; unverified). -/
 theorem binomial_ratio_zero_set_l1 {X : Type*} [MeasurableSpace X] {μ : Measure X}
     {q : X → ℝ} (hq : Measurable q) (h0 : ∀ x, 0 ≤ q x) {g : ℕ → X → ℝ} {G : X → ℝ}
     (hg : ∀ n, AEMeasurable (g n) μ) (hG : Integrable G μ) (hb : ∀ n, ∀ᵐ x ∂μ, |g n x| ≤ G x) :
@@ -96,7 +96,7 @@ For each positive integer $n$, integrate $(1+nx^2)(1+x^2)^{-n}\log(2+\cos(x/n))$
 to one. The resulting real numbers converge to zero as $n$ tends to infinity.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
-Exercise 7.15, p. 65; Exercise 7.16; hint headed Exercise 7.15, p. 426. -/
+Exercise 7.15, p. 65; Exercise 7.16; hint headed Exercise 7.15, p. 426 (not read; unverified). -/
 theorem quadratic_binomial_ratio_log_cos_tendsto_zero :
     Tendsto (fun n : ℕ ↦ ∫ x in (0 : ℝ)..1, (1 + n * x ^ 2) / (1 + x ^ 2) ^ n *
       log (2 + cos (x / n))) atTop (𝓝 0) := by

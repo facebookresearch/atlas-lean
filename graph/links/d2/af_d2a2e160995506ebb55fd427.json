@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/synchronous-transducer-state-actions/deterministic-iff-exists-table.md"}], "id": "af_d2a2e160995506ebb55fd427", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.SynchronousAutomaton.deterministic_iff_exists_table"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/properties-of-morphisms/exists-unique-comp-eq-of-is-nilpotent-ke.md"}], "id": "af_fe83cc48ba2ff42dd1f26d24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Etale.existsUnique_comp_eq_of_isNilpotent_ker"}}]}

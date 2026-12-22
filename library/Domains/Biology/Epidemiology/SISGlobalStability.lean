@@ -14,6 +14,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Domains.Biology.Epidemiology.VolterraFunction
 
 /-!
 # Global stability of the SIS endemic equilibrium via a Lyapunov function
@@ -77,6 +78,8 @@ Lyapunov function.
 
 open Real Filter Set
 open scoped Topology
+open MathlibExt.Biology.Epidemiology.SEIRVital (volterra volterra_nonneg
+  volterra_eq_zero_iff sq_le_volterra)
 
 namespace MathlibExt.Biology.Epidemiology.SIS
 
@@ -91,22 +94,6 @@ noncomputable def lyapunov (β γ N S I : ℝ) : ℝ :=
 
 /-! ### The scalar Volterra function `x - a - a log (x / a)` -/
 
-/-- `x - a - a log (x / a) ≥ 0` for `a, x > 0` (from `log y ≤ y - 1`). -/
-private theorem volterra_nonneg {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
-    0 ≤ x - a - a * log (x / a) := by
-  have h := mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (div_pos hx ha)) ha.le
-  have e : a * (x / a - 1) = x - a := by field_simp
-  linarith
-
-/-- `x - a - a log (x / a) = 0` only at `x = a` (from `log y < y - 1` for `y ≠ 1`). -/
-private theorem volterra_eq_zero_iff {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
-    x - a - a * log (x / a) = 0 ↔ x = a := by
-  refine ⟨fun h => by_contra fun hne => ?_, fun h => by simp [h, div_self ha.ne']⟩
-  have hne' : x / a ≠ 1 := fun h1 => hne (by rw [div_eq_one_iff_eq ha.ne'] at h1; exact h1)
-  have h2 := mul_lt_mul_of_pos_left (Real.log_lt_sub_one_of_pos (div_pos hx ha) hne') ha
-  have e : a * (x / a - 1) = x - a := by field_simp
-  linarith
-
 /-- Upper bound `x - a - a log (x / a) ≤ (x - a)² / x` (from `log y ≥ 1 - 1 / y`). -/
 private theorem volterra_le {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
     x - a - a * log (x / a) ≤ (x - a) ^ 2 / x := by
@@ -114,47 +101,6 @@ private theorem volterra_le {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
   have e : a * (1 - (x / a)⁻¹) = a - a ^ 2 / x := by field_simp
   have e2 : (x - a) ^ 2 / x = x - 2 * a + a ^ 2 / x := by field_simp; ring
   linarith
-
-private theorem hasDerivAt_volterra {a s : ℝ} (ha : 0 < a) (hs : 0 < s) :
-    HasDerivAt (fun x => x - a - a * log (x / a)) (1 - a / s) s := by
-  have hl : HasDerivAt (fun x => log (x / a)) (1 / a / (s / a)) s :=
-    ((hasDerivAt_id' s).div_const a).log (div_pos hs ha).ne'
-  convert ((hasDerivAt_id' s).sub_const a).sub (hl.const_mul a) using 1
-  field_simp
-
-/-- Lower bound `(x - a)² ≤ 2 M (x - a - a log (x / a))` for `0 < x ≤ M`, `0 < a ≤ M`: the
-difference has derivative `2 (x - a) (M - x) / x`, so it is minimal (`= 0`) at `x = a`. -/
-private theorem sq_le_volterra {a x M : ℝ} (ha : 0 < a) (hx : 0 < x) (haM : a ≤ M)
-    (hxM : x ≤ M) : (x - a) ^ 2 ≤ 2 * M * (x - a - a * log (x / a)) := by
-  let φ : ℝ → ℝ := fun y => 2 * M * (y - a - a * log (y / a)) - (y - a) ^ 2
-  have hφa : φ a = 0 := by simp [φ, div_self ha.ne']
-  have hd : ∀ y, 0 < y → HasDerivAt φ (2 * (y - a) * (M - y) / y) y := by
-    intro y hy
-    have := ((hasDerivAt_volterra ha hy).const_mul (2 * M)).sub
-      (((hasDerivAt_id' y).sub_const a).pow 2)
-    convert this using 1
-    field_simp
-    ring
-  suffices 0 ≤ φ x by simp only [φ] at this; linarith
-  rcases le_total a x with hax | hxa
-  · have hmono : MonotoneOn φ (Icc a x) := by
-      refine monotoneOn_of_hasDerivWithinAt_nonneg (f' := fun y => 2 * (y - a) * (M - y) / y)
-        (convex_Icc a x)
-        (fun y hy => (hd y (by linarith [hy.1])).continuousAt.continuousWithinAt)
-        (fun y hy => ?_) (fun y hy => ?_) <;> rw [interior_Icc] at hy
-      · exact (hd y (by linarith [hy.1])).hasDerivWithinAt
-      · exact div_nonneg (mul_nonneg (by linarith [hy.1]) (by linarith [hy.2])) (by linarith [hy.1])
-    linarith [hmono ⟨le_rfl, hax⟩ ⟨hax, le_rfl⟩ hax]
-  · have hanti : AntitoneOn φ (Icc x a) := by
-      refine antitoneOn_of_hasDerivWithinAt_nonpos (f' := fun y => 2 * (y - a) * (M - y) / y)
-        (convex_Icc x a)
-        (fun y hy => (hd y (by linarith [hy.1])).continuousAt.continuousWithinAt)
-        (fun y hy => ?_) (fun y hy => ?_) <;> rw [interior_Icc] at hy
-      · exact (hd y (by linarith [hy.1])).hasDerivWithinAt
-      · exact div_nonpos_of_nonpos_of_nonneg
-          (mul_nonpos_of_nonpos_of_nonneg (by linarith [hy.2]) (by linarith [hy.2]))
-          (by linarith [hy.1])
-    linarith [hanti ⟨le_rfl, hxa⟩ ⟨hxa, le_rfl⟩ hxa]
 
 /-- On `x + y = a + b`, the sum of the two Volterra functions is at most
 `(x - a)² (x + y) / (x y)`. -/
@@ -208,7 +154,8 @@ theorem lyapunov_eq_zero_iff (hγ : 0 < γ) (hγβ : γ < β) (hN : 0 < N) {S I 
     (hI : 0 < I) : lyapunov β γ N S I = 0 ↔ S = N * γ / β ∧ I = N * (1 - γ / β) := by
   have h1 := volterra_nonneg (endemicS_pos hγ hγβ hN) hS
   have h2 := volterra_nonneg (endemicI_pos hγ hγβ hN) hI
-  rw [lyapunov, add_eq_zero_iff_of_nonneg h1 h2, volterra_eq_zero_iff (endemicS_pos hγ hγβ hN) hS,
+  change volterra (N * γ / β) S + volterra (N * (1 - γ / β)) I = 0 ↔ _
+  rw [add_eq_zero_iff_of_nonneg h1 h2, volterra_eq_zero_iff (endemicS_pos hγ hγβ hN) hS,
     volterra_eq_zero_iff (endemicI_pos hγ hγβ hN) hI]
 
 /-- **The Lyapunov derivative is nonpositive**: `-β (S - S*)² / S ≤ 0` for `β ≥ 0`, `S > 0`,
@@ -317,6 +264,7 @@ theorem persistence {t : ℝ} (ht : 0 ≤ t) :
   have hpos := h.pos_of_pos (hγ.trans hγβ).le hγ.le hN hS hS0 hI0 ht
   have hV := h.lyapunov_le_initial hγ hγβ hN hS hS0 hI0 ht
   have hgS := volterra_nonneg (endemicS_pos hγ hγβ hN) hpos.1
+  rw [volterra] at hgS
   set a := N * (1 - γ / β)
   set V0 := lyapunov β γ N (S 0) (I 0)
   have hgI : I t - a - a * log (I t / a) ≤ V0 := by unfold lyapunov at hV; linarith
@@ -385,6 +333,7 @@ private theorem sq_sub_le_lyapunov {t : ℝ} (ht : 0 ≤ t) :
   have h1 := sq_le_volterra (endemicI_pos hγ hγβ hN) hpos.2 (endemicI_le hγ hγβ hN)
     (by linarith [hpos.1])
   have h2 := volterra_nonneg (endemicS_pos hγ hγβ hN) hpos.1
+  rw [volterra] at h1 h2
   unfold lyapunov
   nlinarith
 

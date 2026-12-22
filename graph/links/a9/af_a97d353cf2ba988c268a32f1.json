@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/membership-and-equation-problems/signed-evaluation-surjective.md"}], "id": "af_a97d353cf2ba988c268a32f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.SubmonoidMembership.signedEvaluation_surjective"}}]}

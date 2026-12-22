@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/median-and-closest-permutation-problems/scaffolding-count.md"}], "id": "af_360362c99d619e22eecbcd5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.ScaffoldingCount.scaffoldingCount"}}]}

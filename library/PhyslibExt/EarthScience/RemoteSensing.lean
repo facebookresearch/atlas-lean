@@ -88,12 +88,11 @@ private theorem weighted_hasDerivAt (κ j I : ℝ → ℝ) (hκ : Continuous κ)
   rw [← heq]
   exact h
 
-set_option linter.unusedVariables false in
 /-- Integrating-factor identity for `I' = -kappa*I + j`: for continuous `kappa`, `j`,
-an `I` solving the equation at every `t` with `I 0 = I0`, and `L >= 0`, with
+an `I` solving the equation at every `t` with `I 0 = I0`, and any real `L`, with
 `mu(s) = exp(∫ x in 0..s, kappa x)`, the weighted endpoint satisfies
 `mu(L) * I(L) = I0 + ∫ s in 0..L, mu(s) * j(s)`. -/
-theorem integrating_factor {κ j I : ℝ → ℝ} {L I0 : ℝ} (hL : 0 ≤ L)
+theorem integrating_factor {κ j I : ℝ → ℝ} {L I0 : ℝ}
     (hκ : Continuous κ) (hj : Continuous j)
     (hODE : ∀ t : ℝ, HasDerivAt I (-κ t * I t + j t) t)
     (hI0 : I 0 = I0) :
@@ -120,18 +119,18 @@ theorem integrating_factor {κ j I : ℝ → ℝ} {L I0 : ℝ} (hL : 0 ≤ L)
   linarith
 
 /-- Explicit Duhamel form: for continuous `kappa`, `j`, an `I` solving
-`I' = -kappa*I + j` at every `t` with `I 0 = I0`, and `L >= 0`, dividing the
+`I' = -kappa*I + j` at every `t` with `I 0 = I0`, and any real `L`, dividing the
 integrating-factor identity by `mu(L)` and using
 `∫ x in 0..L, kappa = ∫ x in 0..s + ∫ x in s..L`,
 `I(L) = I0*exp(-∫_0^L kappa) + ∫_0^L j(s)*exp(-∫_s^L kappa) ds`. This is
 the integral solution of Liou (2002), Eq. (1.4.19); see the References. -/
-theorem explicit_form {κ j I : ℝ → ℝ} {L I0 : ℝ} (hL : 0 ≤ L)
+theorem explicit_form {κ j I : ℝ → ℝ} {L I0 : ℝ}
     (hκ : Continuous κ) (hj : Continuous j)
     (hODE : ∀ t : ℝ, HasDerivAt I (-κ t * I t + j t) t)
     (hI0 : I 0 = I0) :
     I L = I0 * Real.exp (-∫ x in (0:ℝ)..L, κ x)
       + ∫ s in (0:ℝ)..L, j s * Real.exp (-∫ x in s..L, κ x) := by
-  have hIF := integrating_factor hL hκ hj hODE hI0
+  have hIF := integrating_factor (L := L) hκ hj hODE hI0
   have hsplit : ∀ s : ℝ, (∫ x in (0:ℝ)..L, κ x)
       = (∫ x in (0:ℝ)..s, κ x) + ∫ x in s..L, κ x := by
     intro s
@@ -167,12 +166,12 @@ theorem explicit_form {κ j I : ℝ → ℝ} {L I0 : ℝ} (hL : 0 ≤ L)
   linear_combination hIF
 
 /-- Finite-basis affine observation operator: for continuous `kappa` and `b i`
-(`i ∈ s`), `L >= 0`, and an `I` solving `I' = -kappa*I + j` at every `t` with
+(`i ∈ s`), any real `L`, and an `I` solving `I' = -kappa*I + j` at every `t` with
 `I 0 = I0`, if `j = ∑ i in s, a i * b i`,
 then `I(L) = I0*exp(-∫_0^L kappa) + ∑ i in s, a i * w i` where
 `w i = ∫_0^L b i(s)*exp(-∫_s^L kappa) ds`. -/
 theorem finite_basis {κ : ℝ → ℝ} {ι : Type*} (s : Finset ι)
-    (a : ι → ℝ) (b : ι → ℝ → ℝ) {L I0 : ℝ} (hL : 0 ≤ L)
+    (a : ι → ℝ) (b : ι → ℝ → ℝ) {L I0 : ℝ}
     (hκ : Continuous κ) (hb : ∀ i ∈ s, Continuous (b i))
     {I : ℝ → ℝ}
     (hODE : ∀ t : ℝ, HasDerivAt I (-κ t * I t + ∑ i ∈ s, a i * b i t) t)
@@ -181,8 +180,8 @@ theorem finite_basis {κ : ℝ → ℝ} {ι : Type*} (s : Finset ι)
       + ∑ i ∈ s, a i * (∫ t in (0:ℝ)..L, b i t * Real.exp (-∫ x in t..L, κ x)) := by
   have hj : Continuous fun t => ∑ i ∈ s, a i * b i t :=
     continuous_finsetSum s fun i hi => continuous_const.mul (hb i hi)
-  have hex := explicit_form (j := fun t => ∑ i ∈ s, a i * b i t)
-    hL hκ hj hODE hI0
+  have hex := explicit_form (j := fun t => ∑ i ∈ s, a i * b i t) (L := L)
+    hκ hj hODE hI0
   have h1 : ∀ t : ℝ, (∑ i ∈ s, a i * b i t) * Real.exp (-∫ x in t..L, κ x)
       = ∑ i ∈ s, a i * (b i t * Real.exp (-∫ x in t..L, κ x)) := by
     intro t
@@ -227,16 +226,16 @@ theorem finite_basis {κ : ℝ → ℝ} {ι : Type*} (s : Finset ι)
   rw [hex, add_left_cancel_iff]
   exact hgoal
 
-/-- Witness `kappa = 1, j = 0, I0 = 1`: for `L >= 0` and an `I` solving
+/-- Witness `kappa = 1, j = 0, I0 = 1`: for any real `L` and an `I` solving
 `I' = -I` at every `t` with `I 0 = 1`, the explicit form gives
 `I(L) = exp(-L)`. Stated as an integral evaluation plus the
 explicit-form conclusion for a solution with zero source. -/
-theorem witness {I : ℝ → ℝ} {L : ℝ} (hL : 0 ≤ L)
+theorem witness {I : ℝ → ℝ} {L : ℝ}
     (hODE : ∀ t : ℝ, HasDerivAt I (-(1:ℝ) * I t + (0:ℝ)) t)
     (hI0 : I 0 = 1) :
     I L = Real.exp (-L) := by
-  have hex := explicit_form (κ := fun _ => (1:ℝ)) (j := fun _ => (0:ℝ))
-    hL continuous_const continuous_const hODE hI0
+  have hex := explicit_form (κ := fun _ => (1:ℝ)) (j := fun _ => (0:ℝ)) (L := L)
+    continuous_const continuous_const hODE hI0
   have hex2 : I L = 1 * Real.exp (-∫ x in (0:ℝ)..L, (1:ℝ))
       + ∫ s in (0:ℝ)..L, (0:ℝ) * Real.exp (-∫ x in s..L, (1:ℝ)) := hex
   have hint1 : (∫ x in (0:ℝ)..L, (1:ℝ)) = L := by simp

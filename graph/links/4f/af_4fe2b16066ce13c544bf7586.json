@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/factorization-of-the-observed-law-over-c-compone/q-factor.md"}], "id": "af_4fe2b16066ce13c544bf7586", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.qFactor"}}]}

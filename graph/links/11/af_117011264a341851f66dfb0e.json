@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/eigenvalue.md"}], "id": "af_117011264a341851f66dfb0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.EisensteinBasis.EisData.eigenvalue"}}]}

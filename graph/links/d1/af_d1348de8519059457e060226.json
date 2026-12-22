@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/characteristic-functions/characteristic-function-of-a-weighted-chi-square/weighted-chi-sq-zero.md"}], "id": "af_d1348de8519059457e060226", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.WeightedChiSquare.weightedChiSq_zero"}}]}

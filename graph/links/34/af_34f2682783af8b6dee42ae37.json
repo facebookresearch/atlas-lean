@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/exists-unique-is-pivotal-weighted-game.md"}], "id": "af_34f2682783af8b6dee42ae37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.WeightedVoting.existsUnique_isPivotal_weightedGame"}}]}

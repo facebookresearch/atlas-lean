@@ -15,7 +15,7 @@ Both shifts use $c_\ell$, even in the identity for $A_{\ell+1}$. These equalitie
 ## Proof depends on
 
 - [Product rule for partial derivatives](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): on smooth compactly supported tests the products have potentials $w_\ell^2+w_\ell'$ and $w_\ell^2-w_\ell'$, respectively. Only the inverse-square coefficient changes after subtracting $c_\ell^2$.
-- [Polar decomposition of a closed densely defined operator](../../../Analysis/operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md): apply the closed-operator result to $Q_\ell$ and to its adjoint to obtain self-adjoint nonnegative products. This step alone does not identify which radial boundary condition their domains select.
+- [Polar decomposition of a closed densely defined operator](../../../Analysis/operator-theory/spectral-theory/spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md): apply the closed-operator result to $Q_\ell$ and to its adjoint to obtain self-adjoint nonnegative products. This step alone does not identify which radial boundary condition their domains select.
 
 ## Expansion
 

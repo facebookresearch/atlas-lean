@@ -19,7 +19,7 @@ In the setting of [no-entry inequalities and demand ratios at fixed transport co
 
 - [No-entry inequalities and demand ratios at fixed transport costs](no-entry-inequalities-and-demand-ratios.md)
 - [Richer countries demand relatively more high quality at equal variety](log-supermodular-quality-demand.md)
-- [Dominated convergence theorem](../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
+- [Dominated convergence theorem](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
 
 ## Sources
 

@@ -88,7 +88,7 @@ example : ∃ c : ℕ+ → Fin 2,
     subst d
     norm_num [round_eq]
   have hceil : Nat.ceil ((2 * (1 / 2 : ℝ))⁻¹) = 1 := by norm_num
-  have h := two_coloring_avoids_long_DAP {1} (by simp) (1 / 2) (1 / 2)
+  have h := two_coloring_avoids_long_DAP {1} (1 / 2) (1 / 2)
     (by norm_num) hsep
   rwa [hceil] at h
 

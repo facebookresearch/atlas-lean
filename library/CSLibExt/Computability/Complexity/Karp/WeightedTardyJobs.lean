@@ -15,6 +15,7 @@ import CSLibExt.Computability.Complexity.Karp.PartitionComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Copy
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Permutation
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 
 /-!
 # WEIGHTED NUMBER OF TARDY JOBS is NP-complete
@@ -52,6 +53,8 @@ JOBS (1||sum w_j U_j); R. M. Karp, "Reducibility among combinatorial problems", 
 *Complexity of Computer Computations* (1972), 85–103: JOB SEQUENCING (problem 19, p. 95) and
 KNAPSACK ∝ SEQUENCING (p. 100).
 -/
+
+open Cslib.Complexity.PolynomialEncoding (blocks_delimit)
 
 namespace MetaMathlibExt.Complexity.NPComplete.WeightedTardyJobs
 
@@ -707,6 +710,20 @@ private theorem transform_encodeSS (as : List ℕ) (t : ℕ) (h : as ≠ [] ∨ 
   rw [ite_eq_right hn]
   rfl
 
+/-- **Writing jobs with a common due date in polynomial time.** There is a polynomial-time
+bit-string map taking the canonical encoding of a natural number `t` paired with a nonempty
+list of natural numbers `as` to the encoding of the jobs `(a, t, a)` for `a` in `as`, in order,
+paired with bound `t`. -/
+public theorem exists_polyTime_commonDueDate :
+    ∃ f : List Bool → List Bool, ComplexityTheory.IsPolyTime f ∧
+      ∀ (as : List ℕ) (t : ℕ), as ≠ [] →
+        f (bitEncode (t, as)) = bitEncode (as.map (fun a => (a, t, a)), t) := by
+  refine ⟨transform, transform_poly, fun as t h => ?_⟩
+  have he : bitEncode (t, as) = encodeSS as t := by
+    change delimit (encodeNat t) ++ ((as.map encodeNat).map delimit).flatten = _
+    simp only [encodeSS, List.flatMap_def, List.map_map, Function.comp_def]
+  rw [he, transform_encodeSS as t (.inl h)]
+
 private theorem transform_noSS : transform noSS = [] := by decide
 
 private theorem reduce_correct (x : List Bool) :
@@ -833,29 +850,6 @@ private def pack (ps : List (List Bool)) : List Bool := (ps.map delimit).flatten
 private theorem pack_cons (p : List Bool) (ps : List (List Bool)) :
     pack (p :: ps) = delimit p ++ pack ps := rfl
 
-private theorem parse_pack_prefix (p r : List Bool) :
-    undelimitBlocks (delimit p ++ r) = (undelimitBlocks r).map (p :: ·) := by
-  cases hr : undelimitBlocks r with
-  | some ps =>
-    have he : r = pack ps := Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hr
-    rw [he, ← pack_cons]
-    exact undelimitBlocks_flatten_delimit (p :: ps)
-  | none =>
-    cases hp : undelimitBlocks (delimit p ++ r) with
-    | none => rfl
-    | some ps =>
-      have he : delimit p ++ r = pack ps :=
-        Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hp
-      cases ps with
-      | nil => cases p <;> simp [delimit, pack] at he
-      | cons q qs =>
-        rw [pack_cons] at he
-        have hh := congrArg undelimit he
-        simp only [undelimit_delimit, Option.some.injEq, Prod.mk.injEq] at hh
-        rw [hh.2] at hr
-        rw [pack, undelimitBlocks_flatten_delimit qs] at hr
-        contradiction
-
 private def decodeJob (p : List Bool) : Option Job :=
   (undelimit p).bind fun (a, r) =>
     (undelimit r).map fun (d, b) => (decodeNat a, decodeNat d, decodeNat b)
@@ -892,7 +886,7 @@ private theorem decodeJobs_frame (p r : List Bool) :
     decodeJobs (delimit p ++ r) =
       (decodeJob p).bind fun j => (decodeJobs r).map (j :: ·) := by
   unfold decodeJobs
-  rw [parse_pack_prefix]
+  rw [blocks_delimit]
   cases h : undelimitBlocks r with
   | none => cases decodeJob p <;> rfl
   | some ps =>

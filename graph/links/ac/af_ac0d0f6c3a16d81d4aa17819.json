@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/bayesian-fine-mapping-and-colocalization/causal-log-lik.md"}], "id": "af_ac0d0f6c3a16d81d4aa17819", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.SingleCausalProfileLikelihood.causalLogLik"}}]}

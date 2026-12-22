@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/eulerian-circuits/exists-is-eulerian.md"}], "id": "af_36c929cd717683456ae3b0bb", "object": [{"location": {"declaration": "SimpleGraph.Connected.exists_isEulerian"}}]}

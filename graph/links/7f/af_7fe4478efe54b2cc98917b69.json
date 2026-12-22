@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/star-completion/completion-star-ring-eq-non-unital.md"}], "id": "af_7fe4478efe54b2cc98917b69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniformSpace.Completion.completionStarRing_eq_nonUnital"}}]}

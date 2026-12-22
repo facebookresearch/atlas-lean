@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/linear-time-string-transforms-on-the-word-ram/invert-table-bwt-eq-invert.md"}], "id": "af_afdb8ba658dbecd0e7edee72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.BWT.invertTable_bwt_eq_invert"}}]}

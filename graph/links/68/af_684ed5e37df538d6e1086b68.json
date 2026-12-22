@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/quotient-hom-colimit/quotient-hom-cocone-comp-gamma-iso-hom.md"}], "id": "af_684ed5e37df538d6e1086b68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Torsion.quotientHomCocone_comp_gammaIso_hom"}}]}

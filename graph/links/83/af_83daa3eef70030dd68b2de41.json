@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/marginal-likelihood-estimation/integral-power-posterior.md"}], "id": "af_83daa3eef70030dd68b2de41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Sampling.integral_powerPosterior"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/nash-williams-arboricity-theorem/nash-williams-arboricity.md"}], "id": "af_3f3f694483107a958a369596", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.NashWilliamsWanted.nash_williams_arboricity"}}]}

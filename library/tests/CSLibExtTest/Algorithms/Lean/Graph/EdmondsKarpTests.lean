@@ -336,4 +336,17 @@ example (candidate : Flow 4) (feasible : IsFeasible branchingCapacity 0 3 candid
     flowValue 0 candidate ≤ flowValue 0 (edmondsKarp branchingCapacity 0 3) :=
   edmondsKarp_maximal branchingCapacity (by decide) candidate feasible
 
+/-- The edges of a three-vertex path are its two consecutive pairs. -/
+example : pathEdges ([0, 1, 2] : List ℕ) = [(0, 1), (1, 2)] := rfl
+
+example : (pathEdges ([0, 1, 2] : List ℕ)).length = 2 := by
+  rw [length_pathEdges]
+  rfl
+
+/-- A shortest augmenting path in the branching network visits at most its four vertices. -/
+example (path : List (Fin 4))
+    (result : shortestPath (residualGraph branchingCapacity (zeroFlow 4)) 0 3 = some path) :
+    path.length ≤ 4 :=
+  length_le_of_shortestPath result
+
 end Cslib.Algorithms.Lean.EdmondsKarpTests

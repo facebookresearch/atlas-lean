@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/denoted-const-term.md"}], "id": "af_79c6107ec1e59fa29d46318f", "object": [{"location": {"declaration": "Cslib.Language.KleeneConverse.denoted_constTerm"}}]}
