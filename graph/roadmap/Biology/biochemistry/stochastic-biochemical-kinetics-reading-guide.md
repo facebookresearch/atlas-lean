@@ -7,7 +7,7 @@ A stationary law answers a third question. For stochastic mass-action kinetics w
 ## Depends on
 
 - [Gillespie direct method (stochastic simulation algorithm)](../systems-biology/stochastic-biochemical-dynamics/gillespie-direct-method.md)
-- [Stochastic deficiency zero theorem](../systems-biology/stochastic-reaction-networks/stochastic-complex-balance-and-deficiency-zero/stochastic-deficiency-zero-theorem.md)
+- [Stochastic deficiency zero theorem](../systems-biology/stochastic-reaction-networks-and-simulation/stochastic-reaction-networks/stochastic-complex-balance-and-deficiency-zero/stochastic-deficiency-zero-theorem.md)
 
 ## Sources
 
@@ -130,7 +130,7 @@ These 99 publications are ordered by year. A link to a mathematical article iden
 - [Accurate Chemical Master Equation Solution Using Multi-Finite Buffers](<https://doi.org/10.1137/15m1034180>). *Multiscale Modeling & Simulation*.
 - [Elimination of intermediate species in multiscale stochastic reaction networks](<https://doi.org/10.1214/15-aap1166>). *The Annals of Applied Probability*.
 - [Intercellular Variability in Protein Levels from Stochastic Expression and Noisy Cell Cycle Processes](<https://doi.org/10.1371/journal.pcbi.1004972>). *PLOS Computational Biology*.
-- [Product-Form Poisson-Like Distributions and Complex Balanced Reaction Systems](<https://doi.org/10.1137/15m1029916>). *SIAM Journal on Applied Mathematics*. Cited on the roadmap: [Stochastic complex balance is equivalent to deterministic complex balance](../systems-biology/stochastic-reaction-networks/stochastic-complex-balance-and-deficiency-zero/stochastic-complex-balance-is-equivalent-to-deterministic-complex-balance.md).
+- [Product-Form Poisson-Like Distributions and Complex Balanced Reaction Systems](<https://doi.org/10.1137/15m1029916>). *SIAM Journal on Applied Mathematics*. Cited on the roadmap: [Stochastic complex balance is equivalent to deterministic complex balance](../systems-biology/stochastic-reaction-networks-and-simulation/stochastic-reaction-networks/stochastic-complex-balance-and-deficiency-zero/stochastic-complex-balance-is-equivalent-to-deterministic-complex-balance.md).
 - [Stochastic Simulation of Biomolecular Networks in Dynamic Environments](<https://doi.org/10.1371/journal.pcbi.1004923>). *PLOS Computational Biology*.
 
 ### 2017
@@ -143,7 +143,7 @@ These 99 publications are ordered by year. A link to a mathematical article iden
 
 - [Large deviations theory for Markov jump models of chemical reaction networks](<https://doi.org/10.1214/17-aap1344>). *The Annals of Applied Probability*.
 - [Linear mapping approximation of gene regulatory networks with stochastic dynamics](<https://doi.org/10.1038/s41467-018-05822-0>). *Nature Communications*.
-- [Non-explosivity of Stochastically Modeled Reaction Networks that are Complex Balanced](<https://doi.org/10.1007/s11538-018-0473-8>). *Bulletin of Mathematical Biology*. Cited on the roadmap: [Non-explosivity of complex-balanced stochastic reaction networks](../systems-biology/stochastic-reaction-networks/non-explosivity-of-complex-balanced-stochastic-reaction-networks.md).
+- [Non-explosivity of Stochastically Modeled Reaction Networks that are Complex Balanced](<https://doi.org/10.1007/s11538-018-0473-8>). *Bulletin of Mathematical Biology*. Cited on the roadmap: [Non-explosivity of complex-balanced stochastic reaction networks](../systems-biology/stochastic-reaction-networks-and-simulation/stochastic-reaction-networks/non-explosivity-of-complex-balanced-stochastic-reaction-networks.md).
 - [Some Network Conditions for Positive Recurrence of Stochastically Modeled Reaction Networks](<https://doi.org/10.1137/17m1161427>). *SIAM Journal on Applied Mathematics*.
 
 ### 2019

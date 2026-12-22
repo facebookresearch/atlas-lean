@@ -18,7 +18,7 @@ The last equation is the proteome allocation constraint: with proteome fractions
 
 ## Expansion
 
-*Prerequisite.* The mass-balance and bound constraints are the [feasible fluxes of flux balance analysis](../../stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md) with right-hand side $b=0$; the problem adds the allocation constraint and maximizes $\lambda$.
+*Prerequisite.* The mass-balance and bound constraints are the [feasible fluxes of flux balance analysis](../../stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md) with right-hand side $b=0$; the problem adds the allocation constraint and maximizes $\lambda$.
 
 *Model assumptions behind the constraint.* The linear dependences $\phi_R=\phi_{R,0}+w_R\lambda$, $\phi_C=\phi_{C,0}+w_Cv_C$ and $\phi_i=\phi_{i,0}+w_i|v_i|$ are modelling assumptions motivated by measurements in carbon-limited growth of *Escherichia coli*; the absolute value charges a protein cost for either net direction of a reversible reaction. The source relates $w_C$ to Michaelis–Menten intake kinetics, $w_C=w_{C,0}(1+K_{M,g}/[g])$ at external sugar concentration $[g]$, and takes $w_i=1/\kappa_{\mathrm{cat},i}$, $\phi_{i,0}=0$ for an irreversible saturated enzyme. Numerical values of the weights and of $\phi_{\max}$ are fitted parameters, not part of the definition.
 
@@ -26,7 +26,7 @@ The last equation is the proteome allocation constraint: with proteome fractions
 
 Statement prerequisites:
 
-- [Feasible fluxes of flux balance analysis](../../stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md)
+- [Feasible fluxes of flux balance analysis](../../stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md)
 
 ## Sources
 

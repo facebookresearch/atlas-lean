@@ -14,7 +14,7 @@ A **rate-optimal** solution is a maximizer $x^*_r$ of $c^{\mathsf T}x$ over $P$,
 
 ## Depends on
 
-- [Optimal value of flux balance analysis](../../stochastic-mass-action-metabolic-control-and-flu/fba-value.md)
+- [Optimal value of flux balance analysis](../../stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/fba-value.md)
 
 ## Remarks
 

@@ -5,7 +5,7 @@ with finite species set `S` and finite reaction set `ρ`, let `κ ∈ ℝ^ρ` wi
 `r`, and let `c ∈ ℝ^S`, with `c_s > 0` for every `s`, be
 [complex balanced](../../../Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
 for `κ`. Write `π_c` for the
-[product-form Poisson weights](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/poisson-weight.md)
+[product-form Poisson weights](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/poisson-weight.md)
 and `μ_p` for the [measure with mass function](count-law.md) `p`. Let `(Ω, P)` be a probability
 space and `X : ℝ × Ω → ℕ^S` a jointly measurable process such that:
 

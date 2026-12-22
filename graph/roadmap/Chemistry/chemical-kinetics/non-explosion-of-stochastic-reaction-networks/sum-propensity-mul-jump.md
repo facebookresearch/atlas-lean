@@ -10,7 +10,7 @@ $$
 = L V(x) + \lambda(x)\, V(x),
 $$
 
-with the [state after $r$ fires](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/fire.md)
+with the [state after $r$ fires](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/fire.md)
 computed by truncated subtraction. The left side is $\lambda(x)$ times the mean of $V$ at the next
 state, the mean over the [jump kernel](jump-pmf.md) at $x$; when $\lambda(x) = 0$ both sides of the
 identity are $0$.

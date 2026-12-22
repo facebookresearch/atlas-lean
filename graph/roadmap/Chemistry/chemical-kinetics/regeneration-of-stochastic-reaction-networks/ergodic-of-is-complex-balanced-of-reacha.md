@@ -4,7 +4,7 @@ Let $N$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polyn
 $\rho$ of reactions, $\kappa \in \mathbb{R}^\rho$ with $\kappa_r \ge 0$ for every $r$, and
 $c \in \mathbb{R}^S$ with $c_s > 0$ for every $s$ that is
 [complex balanced](../../../Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md) for $\kappa$. Let $\lambda_r$ be the
-[mass-action propensities](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/propensity.md) and consider the
+[mass-action propensities](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/propensity.md) and consider the
 [stochastic mass-action network](mass-action.md) of $N$ and $\kappa$, with
 [generator](../non-explosion-of-stochastic-reaction-networks/generator.md)
 $L V(x) = \sum_r \lambda_r(x) \bigl(V(x - \mathrm{src}(r) + \mathrm{prod}(r)) - V(x)\bigr)$,
@@ -32,7 +32,7 @@ and path $X$:
 $$\frac{1}{t} \int_0^t f(X^x_s)\, ds \to \sum_{y \in \mathbb{N}^S} \pi_c(y)\, f(y) \quad
 (t \to \infty),$$
 
-where the [product-form Poisson weights](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/poisson-weight.md)
+where the [product-form Poisson weights](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/poisson-weight.md)
 $\pi_c(x) = \prod_{s \in S} c_s^{x_s} e^{-c_s} / x_s!$ (with $0^0 = 1$) form a probability law on
 $\mathbb{N}^S$. The integral is the [occupation integral](../ergodic-theorem-for-complex-balanced-reaction-ne/occupation.md) of $f$.
 A return may be a jump $x_0 \to x_0$ by a reaction with $\mathrm{src}(r) = \mathrm{prod}(r)$.
