@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/random-coverings-of-the-circle/random-arcs-cover-iff-shepp.md"}], "id": "af_c3ed1821e394e821339a83cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.RandomArcCoveringErdosProblem526Wanted.randomArcsCoverIffShepp"}}]}

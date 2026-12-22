@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/level-three-modulus-and-the-deuring-form/level-three-ordinate-map.md"}], "id": "af_261a7ada99d2148fc8c93850", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.levelThreeOrdinate_map"}}]}

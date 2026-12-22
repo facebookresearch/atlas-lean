@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/vertex-state-de-bruijn-graph-compaction/eval-congr.md"}], "id": "af_fee9b95be8282ec1fd18fe5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.FlankingVertexAutomaton.eval_congr"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/point-cutoff/exists-point-cutoff.md"}], "id": "af_11f857ff50e518d8c9296685", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZeroAtInftyContinuousMap.exists_point_cutoff"}}]}

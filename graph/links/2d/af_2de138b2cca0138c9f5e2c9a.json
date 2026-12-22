@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/prefix/map-comp-2.md"}], "id": "af_2de138b2cca0138c9f5e2c9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.PrefixGluing.Family.map_comp"}}]}

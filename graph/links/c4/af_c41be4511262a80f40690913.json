@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/chemical-reaction-network-theory/mass-action-field.md"}], "id": "af_c41be4511262a80f40690913", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.DisguisedToricFluxParametrizationWanted.EGraph.massActionField"}}]}

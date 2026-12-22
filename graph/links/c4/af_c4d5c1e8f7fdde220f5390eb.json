@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/augmentation-ideal-filtration-zero.md"}], "id": "af_c4d5c1e8f7fdde220f5390eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgHom.augmentationIdealFiltration_zero"}}]}

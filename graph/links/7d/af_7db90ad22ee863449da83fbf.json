@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/power-series-quotients-and-subrings/initial-forms-of-two-variable-power-series/initial-form-add.md"}], "id": "af_7db90ad22ee863449da83fbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.initialForm_add"}}]}

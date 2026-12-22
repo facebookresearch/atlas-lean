@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/expectation-maximization-algorithm/weight-update-valid.md"}], "id": "af_0612de1641f7adc61d3d96a9", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.ExpectationMaximization.weightUpdate_valid"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/prime-indexed-primes/nth-prime-is-equivalent-mul-log.md"}], "id": "af_13e30d37934d11358b88d953", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.nth_prime_isEquivalent_mul_log"}}]}

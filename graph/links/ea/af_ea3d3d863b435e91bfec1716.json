@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/fixation-and-absorption-in-the-wright-fisher-dif/one-sub.md"}], "id": "af_ea3d3d863b435e91bfec1716", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Diffusion.IsWrightFisherSolution.one_sub"}}]}

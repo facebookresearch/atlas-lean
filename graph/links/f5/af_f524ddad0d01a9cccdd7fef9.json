@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/dvrgraded-section-families/with-line-aut.md"}], "id": "af_f524ddad0d01a9cccdd7fef9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DVRGradedSectionFamilies.TwoModels.withLineAut"}}]}

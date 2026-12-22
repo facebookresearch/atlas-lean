@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/horn-satisfiability/horn-sat-eq-true-iff.md"}], "id": "af_0a993636898e5675355dfae2", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.Horn.hornSat_eq_true_iff"}}]}

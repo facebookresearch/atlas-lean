@@ -12,7 +12,7 @@ Let $G$ be a finite game as above and let $C_i(x; a)$ denote the expected cost t
 
 ## Proof depends on
 
-- [Support characterization of mixed best responses](../support-characterization-of-mixed-best-responses.md)
+- [Best-response (support) condition](../../best-response-condition.md)
 
 ## Sources
 

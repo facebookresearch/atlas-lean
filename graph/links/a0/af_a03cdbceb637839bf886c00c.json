@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-prefix-sums/pair-list.md"}], "id": "af_a03cdbceb637839bf886c00c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.PrefixSum.pairList"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/corestriction/nonempty.md"}], "id": "af_1853dd269c69f15576abd5da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "groupCohomology.Cores.Transversal.nonempty"}}]}

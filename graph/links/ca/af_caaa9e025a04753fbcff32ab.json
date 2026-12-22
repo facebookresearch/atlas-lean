@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/hochschild-presentation/boundary-two-exact.md"}], "id": "af_caaa9e025a04753fbcff32ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KaehlerDifferential.Hochschild.boundaryTwo_exact"}}]}

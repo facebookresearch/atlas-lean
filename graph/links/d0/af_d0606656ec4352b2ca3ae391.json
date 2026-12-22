@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/max-dp-nil-nil.md"}], "id": "af_d0606656ec4352b2ca3ae391", "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.AlignmentAutomaton.maxDP_nil_nil"}}]}

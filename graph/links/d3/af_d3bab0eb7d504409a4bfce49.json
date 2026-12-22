@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/may-s-theorem-and-independence-of-the-conditions/majority.md"}], "id": "af_d3bab0eb7d504409a4bfce49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.May.majority"}}]}

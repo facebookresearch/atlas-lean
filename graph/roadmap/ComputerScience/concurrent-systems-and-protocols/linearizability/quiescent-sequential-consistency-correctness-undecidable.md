@@ -10,18 +10,23 @@ For quiescent consistency without the per-process order constraint, the same pap
 
 ## Depends on
 
+
 - [Sequential consistency of concurrent histories](../shared-memory-objects/shared-memory-synchronization/sequential-consistency-of-concurrent-histories.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Commutation closure for quiescent sequential consistency](qsc-commutation-closure.md)
 
 ## Proof depends on
 
+
 - [The Post correspondence problem is undecidable](../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [Equal decoded projections detect Post correspondence solutions](qsc-pcp-equal-projections.md)
+- [The comparison language's closure detects unequal projections](qsc-unequal-projections-closure.md)
 
 ## Expansion
 
-Under QSC events of different processes commute while events of one process do not, so correctness is containment in a rational trace language whose independence relation is not transitive, a situation in which containment is undecidable in general. The proof of Theorem 10 reduces the Post correspondence problem: from an instance $\alpha_1, \dots, \alpha_n$, $\beta_1, \dots, \beta_n$ it builds an implementation whose runs let two processes produce the letters of $\alpha_{i_1} \cdots \alpha_{i_k}$ and $\beta_{i_1} \cdots \beta_{i_k}$ as invocation and response pairs inside one end-to-end quiescent block, so that some run has equal decoded projections exactly when the instance has a solution (Lemma 13), and a specification whose language, closed under the commutations that QSC permits, contains every implementation run with unequal projections (Lemma 14). What matters is that closure, not the specification's own language. The source's wrapper events and its representatives of the specification's runs need adjusting to meet the legality assumption for each process (Lemma 14 writes the runs as $\sigma'\,e\,\hat e$).
+QSC allows swaps across processes but not within one process or across a quiescence marker. When two processes have events, independence is nontransitive: an event of the first process is independent of an event of the second in both directions, but not of itself. Lemma 5 gives undecidability of inclusion for general rational trace languages with nontransitive independence; that result does not establish undecidability for legal implementations and sequential specifications.
 
-A good expansion links a page for this reduction, with a wrapper that respects per-process legality and the specification described through the closure under QSC rewrites.
+The PCP language calculation in Lemma 13 detects a solution by equality of the two decoded projections of the unwrapped word. The comparison construction preceding Lemma 14 detects inequality in the commutation closure of its unwrapped language, not in the ordinary language of sequential representatives. The full reduction requires a wrapper that keeps each nonempty implementation history in one end-to-end quiescent block without overlapping invocations on a process. The source's wrapper shares a process with encoded operations, so a wrapped word need not be legal, and placing the wrapper pair at the end of a specification representative need not preserve that process's event order. The reduction must verify Assumptions 1–4 for the resulting automata, account for the empty history, and show that the marked QSC closure of the sequential specification admits precisely the nonempty implementation histories with unequal decoded projections. This last equivalence connects correctness to the absence of a PCP solution.
 
 ## Sources
 

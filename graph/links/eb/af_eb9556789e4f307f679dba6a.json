@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/diophantine-recurrences/squares-in-fibonacci-and-lucas-sequences/lucas-number-six-mul-add-mod-four.md"}], "id": "af_eb9556789e4f307f679dba6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lucasNumber_six_mul_add_mod_four"}}]}

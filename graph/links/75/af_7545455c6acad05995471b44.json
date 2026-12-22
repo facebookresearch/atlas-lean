@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-multi-tape-turing-machines/computes-iff-exists-eval-steps.md"}], "id": "af_7545455c6acad05995471b44", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.Code.computes_iff_exists_evalSteps"}}]}
