@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/fargues-fontaine-curves/relative-witt-frobenius/frobenius-test-iso.md"}], "id": "af_5714b08c9c0244b1c40e1557", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RelativeWittFrobenius.frobeniusTestIso"}}]}

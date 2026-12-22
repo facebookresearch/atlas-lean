@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/finite-computations-for-grid-tilings/cell-r2-eq-nat-cast.md"}], "id": "af_a8f74c45cacbf63d7a4a70c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.cellR2_eq_natCast"}}]}

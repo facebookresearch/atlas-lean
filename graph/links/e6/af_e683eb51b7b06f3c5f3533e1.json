@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/exists-terminal-word.md"}], "id": "af_e683eb51b7b06f3c5f3533e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.EDT0L.System.exists_terminal_word"}}]}

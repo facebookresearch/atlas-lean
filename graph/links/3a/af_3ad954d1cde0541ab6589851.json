@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/finite-galois-extensions/invariant-fraction-field/base-aut.md"}], "id": "af_3ad954d1cde0541ab6589851", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicCurve.SemilinearAut.baseAut"}}]}

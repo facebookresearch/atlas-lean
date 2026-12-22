@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/prismatic-sites-and-comparisons/relative-prismatic-site/frobenius-presheaf.md"}], "id": "af_888603573ff1d9922c163e75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RelativePrismaticSite.frobeniusPresheaf"}}]}

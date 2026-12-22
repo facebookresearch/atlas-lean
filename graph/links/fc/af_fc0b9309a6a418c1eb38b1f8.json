@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/pullbacks-pushouts-and-cartesian-squares/coproduct-pushout/iso-hom-inl.md"}], "id": "af_fc0b9309a6a418c1eb38b1f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.CoproductPushout.iso_hom_inl"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/profile-hidden-markov-models/emission-sweep-spec.md"}], "id": "af_fbce8e8b429a000171badd33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.ForwardOnlyExpectedCounts.emissionSweep_spec"}}]}

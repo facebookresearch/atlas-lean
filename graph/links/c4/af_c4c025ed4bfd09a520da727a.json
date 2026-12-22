@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/fixed-points-antipodal-maps/brouwer-fixed-point-theorem/map-weights-apply.md"}], "id": "af_c4c025ed4bfd09a520da727a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.BrouwerFixedPoint.map_weights_apply"}}]}

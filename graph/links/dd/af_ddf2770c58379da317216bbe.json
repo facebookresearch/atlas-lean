@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/superexponential-tightness-and-product-ldps/of-real-exp-le-inv-two-pow-mul.md"}], "id": "af_ddf2770c58379da317216bbe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LDPProduct.ofReal_exp_le_inv_two_pow_mul"}}]}

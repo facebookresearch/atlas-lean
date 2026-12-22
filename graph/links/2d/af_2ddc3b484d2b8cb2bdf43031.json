@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/excess-degree-law/excess-degree-inverse.md"}], "id": "af_2ddc3b484d2b8cb2bdf43031", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.excessDegree_inverse"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/frames-in-hilbert-spaces/frame-operator-apply.md"}], "id": "af_b85b2dd2bbbfa06f7f7ebd05", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.FiniteFrame.frameOperator_apply"}}]}

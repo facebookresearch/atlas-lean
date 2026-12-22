@@ -13,7 +13,7 @@ and the derivative is $f'(z_0) = \frac{\partial f}{\partial x}(z_0)$. Writing $f
 ## Depends on
 
 - [Complex derivative at a point](complex-derivative.md)
-- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): applied to the real components $u$ and $v$ where the coordinate derivatives exist.
+- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): applied to the real components $u$ and $v$ where the coordinate derivatives exist.
 
 ## Related topics
 

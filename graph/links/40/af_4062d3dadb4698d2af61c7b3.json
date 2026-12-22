@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/signed-vector-measures/complex-measures/conjugate-regular-complex-measure-coe.md"}], "id": "af_4062d3dadb4698d2af61c7b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.VectorMeasure.conjugateRegularComplexMeasure_coe"}}]}

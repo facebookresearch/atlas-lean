@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/internal-hom/ihom-hom-ext-uncurry.md"}], "id": "af_a9fe436b0bcde24f0cc017a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.ihom_hom_ext_uncurry"}}]}

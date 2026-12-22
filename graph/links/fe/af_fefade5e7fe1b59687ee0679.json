@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/multiple-choice-knapsack-problem/exists-eq-of-best-covering-eq-coe.md"}], "id": "af_fefade5e7fe1b59687ee0679", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MultipleChoiceKnapsack.exists_eq_of_bestCovering_eq_coe"}}]}

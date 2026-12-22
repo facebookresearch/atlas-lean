@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/separated-completion/separated-completion-cstar-algebra.md"}], "id": "af_2c0f97d7309face02fa2b55d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.separatedCompletionCStarAlgebra"}}]}
