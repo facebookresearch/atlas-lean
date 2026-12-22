@@ -8,6 +8,7 @@ Legendre duality, the equivalence of Euler–Lagrange and Hamiltonian dynamics, 
 - [Legendre Symplectic Form](legendre-symplectic-form.md)
 - [Legendre transform and hyperregular Lagrangians](legendre-transform-and-hyperregular-lagrangian.md)
 - [Equivalence of Euler–Lagrange and Hamiltonian dynamics](euler-lagrange-hamilton-equivalence.md)
+- [Action multipliers need not give nonholonomic motion](action-multipliers-need-not-give-nonholonomic-motion.md)
 - [Poisson manifolds and Hamiltonian vector fields](poisson-manifold-and-hamiltonian-vector-fields.md)
 - [Weinstein splitting and symplectic foliation of Poisson manifolds](symplectic-foliation-and-casimir-invariance.md)
 - [Geometric Hamilton–Jacobi theorem](hamilton-jacobi-equation-and-lagrangian-submanifolds.md)
