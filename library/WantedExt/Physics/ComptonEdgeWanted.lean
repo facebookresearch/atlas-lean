@@ -18,9 +18,12 @@ open Filter Real Set Topology
 
 namespace WantedExt.Physics
 
-/-- A photon of energy $E > 0$ scatters off a free electron initially at rest. Let $m > 0$
-be its mass, $c > 0$ the speed of light and $\varepsilon = E/(mc^2)$. Over photon angles
-$0 \leq \theta \leq \pi$, the recoil energy $E - E'(\theta)$ has maximum
+/-- A photon of energy $E > 0$ scatters off a free electron of mass $m > 0$ initially at rest.
+Let $c > 0$ be the speed of light and put $\varepsilon = E/(mc^2)$. At scattering angle
+$\theta \in [0,\pi]$, the photon leaves with energy
+$E'(\theta) = E/(1+\varepsilon(1-\cos\theta))$.
+
+On this interval the electron's recoil energy $E - E'(\theta)$ has maximum
 $2\varepsilon E/(1+2\varepsilon)$, strictly between zero and $E$. Only backscattering
 attains it. The outgoing photon then carries the gap $E/(1+2\varepsilon)$ to the photopeak.
 For fixed $m,c$ this gap increases strictly to $mc^2/2$ from below as $E$ tends to infinity.
