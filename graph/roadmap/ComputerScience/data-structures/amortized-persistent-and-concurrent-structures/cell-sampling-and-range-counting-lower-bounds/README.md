@@ -8,3 +8,4 @@
 - [Epoch-wise cell sampling for weighted range counting](epochwise-cell-sampling.md)
 - [Larsen's static lower bound for polynomial evaluation](polynomial-evaluation-lower-bound.md)
 - [Larsen's lower bound for dynamic range counting](dynamic-range-counting-lower-bound.md)
+- [Yao's theorem: optimal cell-probe complexity of static membership (Should Tables Be Sorted?)](yao-should-tables-be-sorted.md)

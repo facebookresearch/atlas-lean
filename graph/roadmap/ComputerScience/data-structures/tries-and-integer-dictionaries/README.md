@@ -11,3 +11,4 @@ Tries, radix tries, suffix arrays and trees, van Emde Boas trees, x-fast/y-fast 
 - [Y-fast trie](y-fast-trie/README.md)
 - [Fusion Trees](fusion-trees/README.md)
 - [Recursive van Emde Boas Trees](recursive-van-emde-boas-trees/README.md)
+- [Beame–Fich theorem: tight cell-probe bounds for static predecessor search](beame-fich-predecessor-search.md)
