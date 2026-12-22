@@ -17,7 +17,7 @@ These are identities in $L^2(\mathbb R^3)$; the derivative is taken in that spac
 
 ## Proof depends on
 
-- [Change of variables to spherical coordinates](../../../../real-functions/multivariable-calculus/integral-comp-spherical-symm.md)
+- [Change of variables to spherical coordinates](../../../../real-functions/multivariable-calculus/integration-in-several-variables/integral-comp-spherical-symm.md)
 - [Fourier inversion formula](../../../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 
 ## Expansion

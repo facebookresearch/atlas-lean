@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/knuth-morris-pratt-algorithm/size.md"}], "id": "af_977c21befeae5b9192bbed71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Array.PrefixTable.size"}}]}

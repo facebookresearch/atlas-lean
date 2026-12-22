@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/stochastic-policies-and-discounted-occupancy/policy-reward.md"}], "id": "af_5614da2b0b14406c39dc2292", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.Simplex.policyReward"}}]}

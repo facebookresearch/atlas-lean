@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/parity-check-log-odds/variable-llr.md"}], "id": "af_1bba62d10b38f177c158c2fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.ParityCheckLogOdds.variable_llr"}}]}

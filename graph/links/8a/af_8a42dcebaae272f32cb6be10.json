@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/rectilinear-steiner-trees/spanning-costs.md"}], "id": "af_8a42dcebaae272f32cb6be10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RectilinearSteiner.spanningCosts"}}]}

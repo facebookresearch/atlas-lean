@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/global-progress-for-session-typing-with-prioriti/reachable-empty.md"}], "id": "af_f7b0438d63653cde99f4785a", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.RankedType.reachable_empty"}}]}

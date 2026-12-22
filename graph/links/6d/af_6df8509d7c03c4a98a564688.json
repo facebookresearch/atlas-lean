@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/online-bipartite-matching/greedy-pick.md"}], "id": "af_6df8509d7c03c4a98a564688", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.MatchingLowerBound.greedyPick"}}]}

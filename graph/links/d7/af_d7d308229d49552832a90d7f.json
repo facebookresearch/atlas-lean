@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/sum-factorial-mul-factorial-div.md"}], "id": "af_d7d308229d49552832a90d7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.sum_factorial_mul_factorial_div"}}]}

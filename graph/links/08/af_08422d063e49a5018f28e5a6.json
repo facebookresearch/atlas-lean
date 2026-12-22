@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/weighted-coends-and-ends/coend-characteristic-equation-transport/target-insertion.md"}], "id": "af_08422d063e49a5018f28e5a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Enriched.CoendEquationTransport.TargetInsertion"}}]}

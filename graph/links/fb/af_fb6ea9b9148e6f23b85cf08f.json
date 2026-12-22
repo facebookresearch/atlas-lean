@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/adelic-finite-point-norm-models/vector-height.md"}], "id": "af_fb6ea9b9148e6f23b85cf08f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AdelicFinitePointNormModels.vectorHeight"}}]}

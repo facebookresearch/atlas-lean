@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/closed-combinatorial-surface-meshes/chi.md"}], "id": "af_52cdadea466775b7077932e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.SurfaceMesh.chi"}}]}

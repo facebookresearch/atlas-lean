@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/p-adic-pontryagin-duals/exists-is-open-subgroup-forall-apply-mul.md"}], "id": "af_b85cd05c7d2ed82fb7d03dda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocallyConstant.exists_isOpen_subgroup_forall_apply_mul_eq_of_hasCompactSupport"}}]}

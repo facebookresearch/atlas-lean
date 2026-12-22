@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/sum-char-fun-singleton-le.md"}], "id": "af_63d1186d0eab48e139cc7dcf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.IsCohesive.sum_charFun_singleton_le"}}]}

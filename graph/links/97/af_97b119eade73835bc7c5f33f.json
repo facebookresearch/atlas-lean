@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/reflection-calculus-and-worms/not-worm-lt-zero-zero.md"}], "id": "af_97b119eade73835bc7c5f33f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.RC.not_wormLt_zero_zero"}}]}

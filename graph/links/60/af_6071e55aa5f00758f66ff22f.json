@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-tree/is-prefix-of-map-some-prefix-append-none.md"}], "id": "af_6071e55aa5f00758f66ff22f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixTree.isPrefix_of_map_some_prefix_append_none"}}]}

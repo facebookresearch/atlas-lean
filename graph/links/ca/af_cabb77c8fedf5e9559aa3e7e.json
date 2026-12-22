@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/common-prior-peer-prediction/forall-cond-interim-deviate-lt-iff.md"}], "id": "af_cabb77c8fedf5e9559aa3e7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PeerPrediction.SignalModel.forall_condInterim_deviate_lt_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/allelic-diversity-and-sampling-formulas/chao-lee-estimator/dirichlet-posterior.md"}], "id": "af_38a61e2292f0a90a53875ac0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.ChaoLeeEstimator.dirichlet_posterior"}}]}

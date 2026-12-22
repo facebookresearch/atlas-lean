@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/tomographic-imaging/photon-observation-law/photon-not-identify-of-kernel.md"}], "id": "af_5a4b3c53ef0f99aa32875014", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.BiomedicalImaging.PhotonObservation.photon_not_identify_of_kernel"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/iterated-log/iterated-log-two-le-of-le-mul-pow.md"}], "id": "af_afeb47ed8b95f3603392d62b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.iteratedLog_two_le_of_le_mul_pow"}}]}

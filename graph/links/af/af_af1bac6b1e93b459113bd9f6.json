@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/eval-bool-iff-exists-satisfies-tseitin.md"}], "id": "af_af1bac6b1e93b459113bd9f6", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.evalBool_iff_exists_satisfies_tseitin"}}]}
