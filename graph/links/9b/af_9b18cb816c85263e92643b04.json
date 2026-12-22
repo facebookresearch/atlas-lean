@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/insecurity-of-textbook-rsa/attack-msgs-is-unit.md"}], "id": "af_9b18cb816c85263e92643b04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.attackMsgs_isUnit"}}]}

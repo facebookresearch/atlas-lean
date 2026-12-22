@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/no-repeat-horizon/exists-play-visiting-all.md"}], "id": "af_601282f159fa7241c055d230", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NoRepeat.exists_play_visiting_all"}}]}

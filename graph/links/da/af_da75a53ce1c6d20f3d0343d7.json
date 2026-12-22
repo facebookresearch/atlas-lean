@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/fixed-points-domain-theory/bounded-reachability-in-finite-relations/reach-within-fin.md"}], "id": "af_da75a53ce1c6d20f3d0343d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Relation.reachWithinFin"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/localized-lattices/bounded-zero-eq.md"}], "id": "af_60a0611b6c3e9a7a8d22ca38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.LocalizedLattices.boundedZero_eq"}}]}

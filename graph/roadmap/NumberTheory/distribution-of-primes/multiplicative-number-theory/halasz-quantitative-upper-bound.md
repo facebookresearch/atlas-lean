@@ -18,13 +18,13 @@ When $f$ is completely multiplicative, Granville and Soundararajan (2003, Coroll
 
 ## Depends on
 
-- [1-bounded function](../../arithmetic-functions/multiplicative-functions/multiplicative-functions-in-short-intervals/is-one-bounded.md)
+- [1-bounded function](../../arithmetic-functions/multiplicative-functions/mean-values-and-correlations/multiplicative-functions-in-short-intervals/is-one-bounded.md)
 - [Multiplicative arithmetic functions](../../arithmetic-functions/multiplicative-functions/completely-multiplicative-functions/is-multiplicative.md)
 - [Pretentious distance between $1$-bounded multiplicative functions](pretentious-distance-multiplicative.md)
 
 ## Proof depends on
 
-- [1-bounded function](../../arithmetic-functions/multiplicative-functions/multiplicative-functions-in-short-intervals/is-one-bounded.md)
+- [1-bounded function](../../arithmetic-functions/multiplicative-functions/mean-values-and-correlations/multiplicative-functions-in-short-intervals/is-one-bounded.md)
 - [Multiplicative arithmetic functions](../../arithmetic-functions/multiplicative-functions/completely-multiplicative-functions/is-multiplicative.md)
 - [Pretentious distance between $1$-bounded multiplicative functions](pretentious-distance-multiplicative.md)
 

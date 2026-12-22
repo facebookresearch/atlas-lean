@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/lazy-sampling-and-the-prp-prf-switching-lemma/lazy-switching.md"}], "id": "af_9d1dbb78bc68b5c810a5a8d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.LazySampling.lazy_switching"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-01/is-vertex-cover-to-graph-iff.md"}], "id": "af_8167fbd077dfc78fbfa0efbf", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.isVertexCover_toGraph_iff"}}]}

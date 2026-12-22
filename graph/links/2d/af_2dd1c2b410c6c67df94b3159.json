@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/refinement/refmap-sound-total.md"}], "id": "af_2dd1c2b410c6c67df94b3159", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.refmap_sound_total"}}]}

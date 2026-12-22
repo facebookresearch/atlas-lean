@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/optimal-binary-search-tree/optimal-bst-time-bounds.md"}], "id": "af_03286e89d10ca1bee27e05c7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OptimalBST.optimalBST_time_bounds"}}]}

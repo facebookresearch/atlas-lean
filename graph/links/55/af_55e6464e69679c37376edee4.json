@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/independence-polynomial-of-claw-free-graphs/is-claw-free-iff-not-is-ind-contained.md"}], "id": "af_55e6464e69679c37376edee4", "object": [{"location": {"declaration": "SimpleGraph.isClawFree_iff_not_isIndContained"}}]}

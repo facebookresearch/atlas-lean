@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/molecular-timing-of-copy-number-gains/integral-ratio-posterior.md"}], "id": "af_3292c7749ca37ef289c08b80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.BetaBinomialAncestorDating.integral_ratioPosterior"}}]}

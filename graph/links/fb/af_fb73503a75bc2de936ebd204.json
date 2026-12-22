@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/kernels-images-complements-and-exactness/is-compl-map-subtype-add-subtype-comp.md"}], "id": "af_fb73503a75bc2de936ebd204", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Submodule.isCompl_map_subtype_add_subtype_comp"}}]}

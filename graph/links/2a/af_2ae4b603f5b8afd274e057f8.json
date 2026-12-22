@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/topological-sorting/indegree.md"}], "id": "af_2ae4b603f5b8afd274e057f8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TopologicalSort.indegree"}}]}

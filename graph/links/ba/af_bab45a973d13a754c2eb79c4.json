@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/perfect-code-block-error/block-error-eq.md"}], "id": "af_bab45a973d13a754c2eb79c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PerfectCodeBlockError.blockError_eq"}}]}

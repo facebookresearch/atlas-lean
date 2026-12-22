@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/lifting-properties-and-factorization-systems/isofibration/exists-iso-lift.md"}], "id": "af_943e7905ffbaacc97e8c4827", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.exists_iso_lift"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-systems-for-the-integers/mem-sumset-iff.md"}], "id": "af_fa87b66df17170e5c230d792", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.CanonicalIntegerData.mem_sumset_iff"}}]}

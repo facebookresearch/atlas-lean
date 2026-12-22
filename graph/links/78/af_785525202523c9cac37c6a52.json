@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/revenue-maximization-with-multiple-items/two-good-marginals-realizable.md"}], "id": "af_785525202523c9cac37c6a52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.twoGood_marginals_realizable"}}]}

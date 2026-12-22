@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/two-layer-neural-networks-and-barron-space/path-norm.md"}], "id": "af_8e68c5ba1607ba24c397a6a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.GeneralizationBounds.pathNorm"}}]}

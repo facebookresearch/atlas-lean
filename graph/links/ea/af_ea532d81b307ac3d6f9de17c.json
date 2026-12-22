@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/linear-bandits/regret-of-linucb-on-the-confidence-event.md"}], "id": "af_ea532d81b307ac3d6f9de17c", "object": [{"location": {"declaration": "Cslib.MachineLearning.LinearBandit.IsLinUCB.regret_le"}}]}

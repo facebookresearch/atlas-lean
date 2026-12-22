@@ -23,6 +23,8 @@ $$
 
 ## Expansion
 
+- Prove that for matrices $A, C, U, V$ over a commutative ring such that $A$, $C$, and $C^{-1} + V A^{-1} U$ are invertible, $(A + U C V)^{-1} = A^{-1} - A^{-1} U (C^{-1} + V A^{-1} U)^{-1} V A^{-1}$ (The mathlib Community, 2026, `Matrix.add_mul_mul_inv_eq_sub`).
+
 Decomposing this frontier capture result into modular ready concept pages requires:
 
 1. **Composite spatial-inertia transport and positive definiteness.** Transport the target spatial inertia $M_t \succ 0$ to the end-effector grasp point via the adjoint map and prove $H_{\mathrm{comp}} = H + J^\top M_t J \succ 0$ and $M_t^{-1} + J H^{-1} J^\top \succ 0$.
@@ -45,3 +47,4 @@ Decomposing this frontier capture result into modular ready concept pages requir
 
 - K. Yoshida, D. Dimitrov, and H. Nakanishi, *On the capture of tumbling satellite by a space robot*, Proceedings of the 2006 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 4127–4132, [doi:10.1109/IROS.2006.281880](https://doi.org/10.1109/IROS.2006.281880), Sections II–III (Impulse–momentum impact model and post-capture momentum distribution).
 - A. Flores-Abad, O. Ma, K. Pham, and S. Ulrich, *A review of space robotics technologies for on-orbit servicing*, Progress in Aerospace Sciences 68 (2014), 1–26, [doi:10.1016/j.paerosci.2014.03.002](https://doi.org/10.1016/j.paerosci.2014.03.002), Section 4 (Capture dynamics and post-capture detumbling).
+- The mathlib Community (2026), [`Matrix.add_mul_mul_inv_eq_sub`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean#L616 "Matrix.add_mul_mul_inv_eq_sub").

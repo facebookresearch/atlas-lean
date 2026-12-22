@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-specification/is-ksafety-iff.md"}], "id": "af_1897c1359a11bb8fdd8262e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Temporal.isKSafety_iff"}}]}

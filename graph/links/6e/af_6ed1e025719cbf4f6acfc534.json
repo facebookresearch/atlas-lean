@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/kinetic-theory-fluctuations-and-transport/gaussian-real-eq-with-density-gauss.md"}], "id": "af_6ed1e025719cbf4f6acfc534", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EinsteinBrownianMotion.gaussianReal_eq_withDensity_gauss"}}]}

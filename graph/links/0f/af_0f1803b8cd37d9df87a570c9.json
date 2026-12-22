@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/higgs-bundles/manifold-component-module-maps/restrict-operator.md"}], "id": "af_0f1803b8cd37d9df87a570c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ManifoldComponentModuleMaps.restrictOperator"}}]}

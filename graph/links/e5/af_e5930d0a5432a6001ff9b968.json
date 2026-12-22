@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/optimal-strategies-of-a-zero-sum-matrix-game-for/zero-sum-actions.md"}], "id": "af_e5930d0a5432a6001ff9b968", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ZeroSumOptimal.zeroSumActions"}}]}

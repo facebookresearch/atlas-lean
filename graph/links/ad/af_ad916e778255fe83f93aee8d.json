@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/gaussian-selection/conditional-mean-shift-eq-zero-of-covari.md"}], "id": "af_ad916e778255fe83f93aee8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.conditionalMeanShift_eq_zero_of_covariance_eq_zero"}}]}

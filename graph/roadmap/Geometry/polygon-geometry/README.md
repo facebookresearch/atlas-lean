@@ -1,5 +1,6 @@
 # Polygon geometry
 
-Polygons in affine and Euclidean spaces: quadrilaterals, cyclic polygons and figures erected on polygon sides.
+Polygons described by cyclically indexed vertices, the geometry of quadrilaterals, and reflected paths in polygonal rooms.
 
-- [Polygons and quadrilaterals](polygons/README.md)
+- [Polygons in affine spaces](polygons-in-affine-spaces/README.md)
+- [Euclidean polygon geometry](polygons/README.md)

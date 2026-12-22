@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/divisibility-factorization/largest-proper-divisor/max-proper-divisors-eq-coe-iff.md"}], "id": "af_ef5895d37806112785fbfd54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.max_properDivisors_eq_coe_iff"}}]}

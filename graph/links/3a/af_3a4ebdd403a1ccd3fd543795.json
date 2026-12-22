@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/part-04/choose-middle-half.md"}], "id": "af_3a4ebdd403a1ccd3fd543795", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.BreuschWanted.Internal.choose_middle_half"}}]}
