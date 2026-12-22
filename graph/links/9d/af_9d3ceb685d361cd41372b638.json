@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/exists-pow-apply-pos-last.md"}], "id": "af_9d3ceb685d361cd41372b638", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BirthDeathChain.exists_pow_apply_pos_last"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/is-coisotropic-2.md"}], "id": "af_f8537d360b14ae6f67e57c79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.IsLagrangian.isCoisotropic"}}]}

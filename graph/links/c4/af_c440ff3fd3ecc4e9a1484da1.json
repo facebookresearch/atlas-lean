@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/selective-sweeps/pair-sum-const.md"}], "id": "af_c440ff3fd3ecc4e9a1484da1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.KimNielsenOmega.pairSum_const"}}]}

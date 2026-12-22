@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/multiplication-and-tensor-valued-first-order-lin/first-order-mul.md"}], "id": "af_6ccedf4df51cea4a2844e57c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.firstOrderMul"}}]}

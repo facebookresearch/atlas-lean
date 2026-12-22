@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/coordinate-norms-and-isometries/l1-metric.md"}], "id": "af_4e7bf34077b70acd724a830e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finsupp.l1Metric"}}]}

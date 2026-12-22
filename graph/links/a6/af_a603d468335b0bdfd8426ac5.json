@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/oblique-shock-waves/conservation-residual.md"}], "id": "af_a603d468335b0bdfd8426ac5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Physics.conservationResidual"}}]}

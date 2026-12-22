@@ -16,8 +16,8 @@ All other off-diagonal rates are zero. A completion that sends a customer back t
 ## Proof depends on
 
 - [Exponential interarrival times of a Poisson process](../../point-processes/poisson-processes/has-law-interarrival.md)
-- [The memoryless property characterizes the exponential law](../../distributions/continuous/exponential-distribution/memoryless-property-characterizes-the-exponential-law.md)
-- [Competing exponential clocks](../../distributions/continuous/exponential-distribution/competing-exponential-clocks.md)
+- [The memoryless property characterizes the exponential law](../../distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/memoryless-property-characterizes-the-exponential-law.md)
+- [Competing exponential clocks](../../distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/competing-exponential-clocks.md)
 - [Non-explosion criteria and Kolmogorov equations on a countable state space](../../markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/non-explosion-criteria-and-kolmogorov-equations.md): use the bounded-rate criterion for the sum of the displayed exit rates.
 
 ## Expansion

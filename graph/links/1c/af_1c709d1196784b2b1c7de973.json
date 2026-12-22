@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generalization-bounds-and-concentration/rademacher-complexity/sqrt-mul-empirical-l2-dist.md"}], "id": "af_1c709d1196784b2b1c7de973", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Rademacher.sqrt_mul_empiricalL2Dist"}}]}

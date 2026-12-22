@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/typed-trace-support-for-merge-movement/temp-to-main-memcpy-traced.md"}], "id": "af_81b8c0ad8c993c240f1a0ad2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.tempToMainMemcpyTraced?"}}]}

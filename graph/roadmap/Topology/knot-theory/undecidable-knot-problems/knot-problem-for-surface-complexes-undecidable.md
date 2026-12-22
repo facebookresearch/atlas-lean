@@ -10,17 +10,28 @@ Conventions: knotting is defined through simplicial isotopies in subdivisions of
 
 ## Depends on
 
+
 - [Finite abstract simplicial complex](../../../Combinatorics/polytopes-simplicial-complexes/rational-homology-of-simplicial-complexes/is-simplicial-complex.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [m-complete for the recursively enumerable sets](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-complete.md)
 
 ## Proof depends on
 
+
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/novikov-unsolvable.md)
+- [The simple polygonal curve associated with a word](annular-word-curve.md)
+- [Stillwell’s surface complex of a finite presentation](surface-complex-of-presentation.md)
+- [An elementary word edit gives a simplicial isotopy](word-edits-give-triangle-moves.md)
+- [Word curves realize the presented fundamental group](presentation-complex-fundamental-group.md)
 
 ## Expansion
 
-The set of unknotted pairs is recursively enumerable: for a fixed subdivision there are only finitely many simplicial isotopies to search, and one runs through successive barycentric subdivisions. Completeness comes from a reduction of the word problem for finitely presented groups. Given a presentation $G$ and a word $w$, one builds, following Dehn's realization of a presentation by a $2$-complex, a surface complex $K(G)$ from annuli $A_i$, one for each generator, meeting along a common transverse segment, a square, and disks $D_j$, one for each relator. The word $w$ is realized as a simple curve $c(w)$ running around the annuli. Isotopies across the disks insert or delete relators in the word, and isotopies within the annuli insert or delete trivial relators, so $c(w)$ is unknotted in $K(G)$ if and only if $w = 1$ in $G$. Since there are finitely presented groups with unsolvable word problem, knotting is undecidable. A good expansion links the construction of $K(G)$ and $c(w)$ and the analysis of simplicial isotopies of $c(w)$ (Theorem 1 of the source).
+The linked construction pages specify how the annuli, square, and relator disks form $K(G)$ and how a word gives the simple closed curve $c(w)$. The elementary-edit lemma treats both a slide across a relator disk and the insertion or removal of an adjacent inverse pair within the annular part. The fundamental-group computation identifies the based homotopy class of $c(w)$ with the element represented by $w$.
+
+Recognizability still requires the search argument. Start with a triangulation compatible with the input curve. At each fixed subdivision, search the finite graph of simple closed edge paths joined by triangle moves for a vertex that bounds an embedded disk; this uses a decision procedure for disk bounding. Run these searches on successive barycentric subdivisions. The sufficiently fine subdivision criterion ensures that an unknotted curve is eventually detected.
+
+To assemble the reduction, give the effective input-to-output construction, choosing rational coordinates for the word arcs and attaching arcs. For the forward implication, show that a word representing the identity reduces to the empty word by relator edits and insertions or deletions of adjacent inverse pairs. Realize all the moves in a common sufficiently fine triangulation; the empty word gives the boundary of the square. For the reverse implication, use the fundamental-group computation together with the facts that triangle moves preserve the free homotopy class and that a disk boundary is null-homotopic. This yields the many-one reduction. Completeness requires a recursively enumerable hardness result for the finite-presentation word problem; the existing Novikov–Boone dependency supplies the undecidability consequence.
 
 ## Sources
 

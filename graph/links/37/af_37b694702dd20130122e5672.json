@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/coeff-equiv-decompress-polynomial.md"}], "id": "af_37b694702dd20130122e5672", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.MLKEM.coeffEquiv_decompressPolynomial"}}]}

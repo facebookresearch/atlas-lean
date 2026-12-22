@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/ext-and-tor/classes-of-short-exact-extensions/split.md"}], "id": "af_28cbb87f9c61b0688d6e3717", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortExactSequence.WithEndpoints.split"}}]}

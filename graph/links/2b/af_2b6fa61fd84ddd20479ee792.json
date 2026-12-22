@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/group-actions/torsors-under-group-actions/exists-equivariant-equiv-iff-commuting-h.md"}], "id": "af_2b6fa61fd84ddd20479ee792", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulAction.exists_equivariant_equiv_iff_commutingHom_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-complex-homology/epi-to-cycles-of-exact-at.md"}], "id": "af_4fbe5fad9244b36e8978d254", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.epi_toCycles_of_exactAt"}}]}
