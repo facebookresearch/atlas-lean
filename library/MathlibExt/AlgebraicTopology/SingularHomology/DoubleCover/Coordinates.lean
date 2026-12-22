@@ -205,8 +205,7 @@ base simplex to both sheets with the same coefficient and add the two lifts. Thi
 chain map, independently of their ordering.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.H, Example 3H.3, printed p. 329, for integral chains. The map
-with arbitrary module coefficients is derived here. -/
+author's online edition, §3.H, Example 3H.3, printed p. 329, for integral chains. -/
 def invariantLift : chains V X ⟶ chains V E :=
   IsCoveringMap.Transfer.chainTransfer p V c.covering c.finite_fibre
 
