@@ -16,10 +16,16 @@ $$
 ## Proof depends on
 
 - [The orbits of a group action partition the set acted on](../../../permutation-groups/group-actions/orbits-partition.md) — Chua, §7, p. 32.
+- [Burnside's lemma: counting orbits by fixed points](../../../permutation-groups/group-actions/burnside-lemma.md) — Cameron, §5, proof of Proposition 5.1(a), pp. 7–8.
+- [Orbit–stabilizer formula: the length of an orbit is the index of a stabilizer](../../../permutation-groups/group-actions/orbit-stabilizer-formula.md) — Chua, §7, p. 33.
 
 ## Expansion
 
-Prerequisites to attach: the orbit-counting lemma in Cameron’s proof of Proposition 5.1(a), pp. 7–8, and the orbit–stabilizer formula in Chua’s proof, §7, p. 33.
+- Prove that $\langle \pi_X, 1_G \rangle_G = \frac{1}{|G|} \sum_{g \in G} \pi_X(g) = \frac{1}{|G|} \sum_{g \in G} |\operatorname{Fix}_g(X)|$ (Chua, 2016, Section 7, Definition (Permutation character), p. 32, and proof of the last lemma on p. 32, p. 33).
+- Prove that for a finite group $G$ acting on a finite set $X$ with $N = |X/G|$ orbits, $\sum_{g \in G} |\operatorname{Fix}_g(X)| = N \cdot |G|$ ([Burnside's lemma: counting orbits by fixed points](../../../permutation-groups/group-actions/burnside-lemma.md)).
+- Prove that writing $X = X_1 \sqcup \dots \sqcup X_\ell$ as the disjoint union of its $G$-orbits splits the permutation character as $\pi_X = \pi_{X_1} + \dots + \pi_{X_\ell}$ (stated without proof in Chua, 2016, Section 7, p. 32).
+- Prove by double counting $\{(g, x) \in G \times X : g \cdot x = x\}$ that $\sum_{g \in G} |\operatorname{Fix}_g(X)| = \sum_{x \in X} |G_x|$ (Chua, 2016, Section 7, p. 33).
+- Prove that for any $x \in X$, the index $[G : G_x]$ of the stabilizer $G_x$ equals $|G \cdot x|$ ([Orbit–stabilizer formula: the length of an orbit is the index of a stabilizer](../../../permutation-groups/group-actions/orbit-stabilizer-formula.md)).
 
 ## Sources
 
