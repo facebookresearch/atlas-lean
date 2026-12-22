@@ -17,3 +17,4 @@ Courant–Fischer, Weyl, Ky Fan, Cauchy interlacing, Schur–Horn, Eckart–Youn
 - [Eckart–Young theorem in operator norm](eckart-young-best-rank-approx-operator-n.md)
 - [Singular values after left or right composition by a bounded operator](singular-values-after-left-or-right-composition.md)
 - [Refined Ritz vectors for quadratic eigenvalue problems](refined-ritz/README.md)
+- [Strict variational index for two Robin endpoints](strict-variational-index-for-two-robin-endpoints.md)
