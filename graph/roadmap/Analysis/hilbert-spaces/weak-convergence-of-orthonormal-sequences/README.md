@@ -6,6 +6,5 @@
 - [Fourier coefficients along an orthonormal sequence tend to $0$](tendsto-inner-at-top-zero.md)
 - [An orthonormal sequence tends weakly to $0$](tendsto-apply-at-top-zero.md)
 - [An orthonormal sequence does not converge strongly to $0$](not-tendsto-at-top-zero.md)
-- [Weak convergence from boundedness and convergence on a dense set](weak-convergence-from-boundedness-and-a-dense-set.md)
 - [Weak Cauchy sequences in a separable Hilbert space are bounded](weak-cauchy-sequences-are-bounded.md)
 - [Weak Cauchy sequences in a separable Hilbert space converge weakly](weak-cauchy-sequences-converge-weakly.md)

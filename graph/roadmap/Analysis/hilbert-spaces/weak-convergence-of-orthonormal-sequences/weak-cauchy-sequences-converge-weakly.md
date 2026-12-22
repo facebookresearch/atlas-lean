@@ -10,7 +10,7 @@ Let $H$ be a separable complex Hilbert space, with inner product $\langle \cdot,
 
 ## Proof depends on
 
-- [Weak convergence from boundedness and convergence on a dense set](weak-convergence-from-boundedness-and-a-dense-set.md): apply the dense-set criterion to the span of the countable Hilbert basis.
+- [Testing weak convergence on a dense subset of a Hilbert space](../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/weak-limits-in-square-integrable-functions/testing-weak-convergence-on-a-dense-set.md): apply the dense-set criterion to the span of the countable Hilbert basis.
 - [A separable Hilbert space admits a countable Hilbert basis](../separable-hilbert-spaces/exists-countable-hilbert-basis.md)
 - [Characterizations of a maximal orthonormal family](../separable-hilbert-spaces/characterizations-of-a-maximal-orthonormal-family.md): expansion of a vector in an orthonormal basis.
 - [Weak Cauchy sequences in a separable Hilbert space are bounded](weak-cauchy-sequences-are-bounded.md)
