@@ -30,9 +30,8 @@ is a group isomorphism $R \rtimes_\theta S \to D_n$.
 
 Sources: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf),
 version 4.01 (2025), Example 3.9(a), Definition 3.8 and the preceding construction,
-p. 46, and Example 1.17, pp. 13–14; K. Conrad,
-[*Semidirect products*](https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf),
-Example 3.10, p. 6. -/
+p. 46, and Example 1.17, pp. 13–14; K. Conrad, *Semidirect products*,
+Example 3.10, p. 6 (not read; unverified). -/
 theorem_wanted exists_mulEquiv_rotations_reflection (n : ℕ) (_hn : 2 ≤ n) :
     let D := DihedralGroup n
     let r : D := DihedralGroup.r 1
