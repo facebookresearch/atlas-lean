@@ -31,6 +31,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
 public import Mathlib.NumberTheory.ModularForms.Discriminant
+import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.DiscriminantPowers
 import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.FrickeModularity
 import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.LevelOneHauptmodul
 
@@ -57,6 +58,7 @@ open ModularForm
 open Polynomial
 open Real.Polynomial
 open scoped Topology Manifold MatrixGroups ModularForm
+open FrickeFunctions.DiscriminantPowers (isBoundedAtImInfty_mul_discPow_mono)
 
 namespace Aux
 open Aux
@@ -183,29 +185,6 @@ private theorem mdifferentiable_eq_zero_or_eq_zero_of_mul_eq_zero {f g : ℍ →
 end HBridge
 
 section JfFacts
-
-private lemma isBoundedAtImInfty_discriminant : IsBoundedAtImInfty (⇑CuspForm.discriminant : ℍ →
-    ℂ) :=
-  (CuspFormClass.zero_at_infty CuspForm.discriminant).boundedAtFilter
-
-private lemma isBoundedAtImInfty_discPow (n : ℕ) :
-    IsBoundedAtImInfty (⇑CuspForm.discriminant ^ n : ℍ → ℂ) := by
-  induction n with
-  | zero => exact pow_zero (⇑CuspForm.discriminant : ℍ → ℂ) ▸ Filter.const_boundedAtFilter _ (1 : ℂ)
-  | succ k ih =>
-    rw [pow_succ]
-    exact ih.mul isBoundedAtImInfty_discriminant
-
-private lemma IsBoundedAtImInfty.mul_discPow_mono {f : ℍ → ℂ} {m m' : ℕ} (hm : m ≤ m')
-    (h : IsBoundedAtImInfty (f * ⇑CuspForm.discriminant ^ m)) :
-    IsBoundedAtImInfty (f * ⇑CuspForm.discriminant ^ m') := by
-  have hshape : (f * ⇑CuspForm.discriminant ^ m' : ℍ → ℂ) =
-      (f * ⇑CuspForm.discriminant ^ m) * ⇑CuspForm.discriminant ^ (m' - m) := by
-    funext τ
-    simp only [Pi.mul_apply, Pi.pow_apply]
-    rw [mul_assoc, ← pow_add, Nat.add_sub_cancel' hm]
-  rw [hshape]
-  exact h.mul (isBoundedAtImInfty_discPow (m' - m))
 
 variable {jf : ℍ → ℂ}
   (hjf : ∀ τ : ℍ, jf τ = ModularForm.E₄ τ ^ 3 / ModularForm.discriminant τ)
@@ -634,7 +613,7 @@ private theorem exists_monicRel_j_of_mdifferentiable_levelFraction_of_deps
       rw [CuspForm.coe_discriminant]
       exact hmq q
     rw [hq]
-    exact IsBoundedAtImInfty.mul_discPow_mono (Finset.le_sup (Finset.mem_univ q)) h1
+    exact isBoundedAtImInfty_mul_discPow_mono (Finset.le_sup (Finset.mem_univ q)) h1
   obtain ⟨P, -, hP⟩ := orbit_integral_over_j orb M hR3 hperm hhol hbd
   set d := Fintype.card (Matrix.SpecialLinearGroup (Fin 2) ℤ ⧸ CongruenceSubgroup.Gamma N) with hd
   refine ⟨d, fun i => P (i : ℕ), fun τ => ?_⟩
