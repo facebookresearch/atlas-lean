@@ -13,6 +13,7 @@ public import Domains.Biology.ComputationalBiology.TopologicalRNAStructures
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.SetTheory.Cardinal.Finite
+public import Domains.Biology.ComputationalBiology.CanonicalArcDiagramReturnsReturnCountEqMulSub
 
 /-!
 # Return locations in canonical arc diagrams
@@ -31,52 +32,8 @@ the sum of the counts over all return positions. This retains the count's leadin
 
 namespace WantedExt.Biology.ComputationalBiology.CanonicalArcDiagramReturnsWanted
 
-open Domains.Biology.ComputationalBiology.TopologicalRNAStructures (IsStructure)
-open MetaMathlibExt (PartialChordDiagram)
 open Filter
 open scoped Asymptotics
-
-variable {n : ℕ}
-
-/-- A `k`-crossing has distinct increasing left endpoints followed by distinct increasing
-right endpoints, paired in the same order.
-
-Source: E. Y. Jin and C. M. Reidys, *Irreducibility in RNA structures*, arXiv:0902.3784,
-§1 (definition of a `k`-crossing). -/
-def HasCrossing (D : PartialChordDiagram n) (k : ℕ) : Prop :=
-  ∃ l r : Fin k → Fin n, StrictMono l ∧ StrictMono r ∧
-    (∀ s t, l s < r t) ∧ ∀ t, D.val (l t) = r t
-
-/-- A `k`-noncrossing diagram with minimum arc length four and minimum stack length `σ`.
-The arc and stack requirements are those of `TopologicalRNAStructures.IsStructure`.
-
-Source: E. Y. Jin and C. M. Reidys, *Irreducibility in RNA structures*, arXiv:0902.3784,
-§1 (definition of a `k`-noncrossing, `σ`-canonical structure). -/
-def IsCanonical (D : PartialChordDiagram n) (k σ : ℕ) : Prop :=
-  ¬ HasCrossing D k ∧ IsStructure 4 σ D
-
-/-- The one-based position `i` is a return when it is the right endpoint of an arc and
-no arc crosses the cut immediately after it. The endpoint condition excludes gaps.
-
-Source: E. Y. Jin and C. M. Reidys, *Irreducibility in RNA structures*, arXiv:0902.3784,
-§1 and §4 (irreducible subdiagrams and their right endpoints). -/
-def HasReturn (D : PartialChordDiagram n) (i : ℕ) : Prop :=
-  (∃ j : Fin n, j.val + 1 = i ∧ D.val j < j) ∧
-    ∀ j : Fin n, j.val < i → (D.val j).val < i
-
-/-- The number `Tₖ,σ(n)` of canonical diagrams at length `n`.
-
-Source: E. Y. Jin and C. M. Reidys, *Irreducibility in RNA structures*, arXiv:0902.3784,
-§4 (the coefficients of the total generating function). -/
-noncomputable def diagramCount (k σ n : ℕ) : ℕ :=
-  Nat.card {D : PartialChordDiagram n // IsCanonical D k σ}
-
-/-- The number of canonical diagrams at length `n` with a return at one-based position `i`.
-
-Source: E. Y. Jin and C. M. Reidys, *Irreducibility in RNA structures*, arXiv:0902.3784,
-§4 (the count `aᵢ(n)`). -/
-noncomputable def returnCount (k σ n i : ℕ) : ℕ :=
-  Nat.card {D : PartialChordDiagram n // IsCanonical D k σ ∧ HasReturn D i}
 
 /-- Probability of a return at one-based position `i` under uniform sampling at length `n`.
 
@@ -91,19 +48,6 @@ noncomputable def returnProbability (k σ n i : ℕ) : ℝ :=
 Source: E. Y. Jin and C. M. Reidys, *Irreducibility in RNA structures*, arXiv:0902.3784,
 §4, Proposition 2. -/
 noncomputable def exponent (k : ℕ) : ℝ := ((k : ℝ) - 1) ^ 2 + ((k : ℝ) - 1) / 2
-
-/-- For `2 ≤ k`, `1 ≤ σ`, and `1 ≤ i ≤ n`, the number of canonical diagrams of length `n`
-with a return at position `i` is `Tₖ,σ(n - i) * (Tₖ,σ(i) - Tₖ,σ(i - 1))`.
-
-The prefix ending at `i` must not be obtained from a length-`i-1` diagram by appending an
-isolated vertex. The suffix is an arbitrary length-`n-i` diagram.
-
-Source: E. Y. Jin and C. M. Reidys, *Irreducibility in RNA structures*, arXiv:0902.3784,
-proof of Proposition 2 (the count in the numerator of equation (7.7)). -/
-theorem_wanted returnCount_eq_mul_sub (k σ n i : ℕ) :
-    2 ≤ k → 1 ≤ σ → 1 ≤ i → i ≤ n →
-    returnCount k σ n i =
-      diagramCount k σ (n - i) * (diagramCount k σ i - diagramCount k σ (i - 1))
 
 /-- Return-location asymptotics for a uniform sample. For `2 ≤ k` and `1 ≤ σ`, assume
 `0 < c`, `0 < α < 1`, and `Tₖ,σ(n) ~ c * n^(-μ) * α^(-n)`, where `μ = exponent k`.
