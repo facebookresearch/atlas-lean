@@ -16,12 +16,12 @@ Tail and expectation bounds for the extreme eigenvalues of random Hermitian matr
 
 ## Related topics
 
-- [Lieb's concavity theorem](../../../LinearAlgebra/positive-definite-matrices/lieb-s-concavity-theorem/README.md)
+- [Lieb's concavity theorem](../../../LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/lieb-s-concavity-theorem/README.md)
 - [Eigenvalues and spectral norm of Hermitian matrices](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/README.md)
 - [Hoeffding's inequality](../hoeffding-s-inequality/README.md)
 - [Cramér's theorem](../../large-deviations/cram-r-s-theorem/README.md)
 - [Peierls and Klein inequalities](../../../Analysis/operator-theory/eigenvalue-inequalities/peierls-and-klein-inequalities/README.md)
 - [Randomized range finder](../../../LinearAlgebra/matrix-decompositions/randomized-range-finder/README.md)
 - [Kadison–Singer problem](../../../Analysis/operator-algebras/kadison-singer-problem/README.md)
-- [Wigner's semicircle law](../../high-dimensional-probability/wigner-s-semicircle-law/README.md)
+- [Wigner's semicircle law](../../high-dimensional-probability/random-matrices/wigner-s-semicircle-law/README.md)
 - [Generalization bounds and concentration](../../../ComputerScience/machine-learning/generalization-bounds-and-concentration/README.md)

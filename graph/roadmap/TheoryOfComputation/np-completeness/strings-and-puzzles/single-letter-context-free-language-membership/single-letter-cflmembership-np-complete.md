@@ -15,8 +15,8 @@ The proof has two independent parts: [SINGLE-LETTER CONTEXT-FREE LANGUAGE MEMBER
 
 - [SINGLE-LETTER CONTEXT-FREE LANGUAGE MEMBERSHIP belongs to NP](single-letter-cflmembership-mem-np.md)
 - [SUBSET SUM reduces to SINGLE-LETTER CONTEXT-FREE LANGUAGE MEMBERSHIP](subset-sum-dec-poly-many-one-red-single.md)
-- [SUBSET-SUM is NP-complete](../../number-and-packing-problems/subset-sum/part-06/subset-sum-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [SUBSET-SUM is NP-complete](../../number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-06/subset-sum-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

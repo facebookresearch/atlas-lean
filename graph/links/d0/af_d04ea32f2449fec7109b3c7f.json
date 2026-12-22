@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/face-numbers-of-convex-polytopes/steinitz-lemma.md"}], "id": "af_d04ea32f2449fec7109b3c7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.FaceNumbersWanted.steinitz_lemma"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/ranked-labeled-histories-of-coalescent-trees/lineage-fmatrix.md"}], "id": "af_f1f04392e5bd8f370c172153", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.lineageFMatrix"}}]}

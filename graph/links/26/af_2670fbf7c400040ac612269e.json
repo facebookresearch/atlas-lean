@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cochain-graded-pairing-homology-laws/homology-unit-class.md"}], "id": "af_2670fbf7c400040ac612269e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.CochainGradedPairing.homologyUnitClass"}}]}

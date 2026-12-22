@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/passive-pipe-networks-on-an-arc-incidence-matrix/pipe-flow-equations-series.md"}], "id": "af_deba41ed3f6ce4c11917f69e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Hydraulics.PipeNetwork.pipeFlowEquations_series"}}]}

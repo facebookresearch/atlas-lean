@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/is-totally-unimodular-of-signing.md"}], "id": "af_a4fbd686a5d82cdfcc03e733", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.isTotallyUnimodular_of_signing"}}]}

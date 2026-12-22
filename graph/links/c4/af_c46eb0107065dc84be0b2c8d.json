@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/ramsey-theory/schur-rado-theorems/exists-monochromatic-two-dilates.md"}], "id": "af_c46eb0107065dc84be0b2c8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PNat.exists_monochromatic_two_dilates"}}]}

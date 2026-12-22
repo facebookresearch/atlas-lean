@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/sift-down-time-le.md"}], "id": "af_8d40d809704820f7a762af30", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.siftDown_time_le"}}]}

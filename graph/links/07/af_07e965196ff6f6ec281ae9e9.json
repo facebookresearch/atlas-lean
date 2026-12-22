@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/arrhenius-law/has-deriv-within-at-log-inv-of-eq-on.md"}], "id": "af_07e965196ff6f6ec281ae9e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.ArrheniusConductance.hasDerivWithinAt_log_inv_of_eqOn"}}]}

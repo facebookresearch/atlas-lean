@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/bifurcation-of-turing-pattern-branches/exists-pattern-branch.md"}], "id": "af_49672ecd5e418eec711c3193", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringBranches.exists_patternBranch"}}]}

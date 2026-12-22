@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/finite-sample-bound-for-the-1-nearest-neighbor-rule.md"}], "id": "af_d1ba9cce3996332073540bf5", "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.expected_error_oneNearestNeighbor_le"}}]}

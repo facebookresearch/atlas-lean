@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reedy-map-factorization-data.md"}], "id": "af_998dcfb9c97ed150c7ed9d1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.reedyMapFactorizationData"}}]}

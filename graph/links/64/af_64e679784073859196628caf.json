@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/testing-and-runtime-verification/prefix-verdict-eq-violated-iff.md"}], "id": "af_64e679784073859196628caf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Word.prefixVerdict_eq_violated_iff"}}]}

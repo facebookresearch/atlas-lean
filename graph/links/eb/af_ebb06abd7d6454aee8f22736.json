@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/interatomic-pair-potentials/born-lande-energy.md"}], "id": "af_ebb06abd7d6454aee8f22736", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PairPotentials.bornLandeEnergy"}}]}

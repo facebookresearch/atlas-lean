@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/extensive-form-and-sequence-form/well-formed.md"}], "id": "af_50d6ee28b36f2c6f96c8fc06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExtensiveFormGameWanted.WellFormed"}}]}

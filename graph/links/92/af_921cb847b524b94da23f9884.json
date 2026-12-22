@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/dijkstra-priority-queue-costs/run-with-queue.md"}], "id": "af_921cb847b524b94da23f9884", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.DijkstraPriorityQueue.runWithQueue"}}]}

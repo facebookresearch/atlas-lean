@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/logic-programs/is-supported.md"}], "id": "af_ce6430f49d958a5b993ef47c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.SupportedModelsWanted.IsSupported"}}]}

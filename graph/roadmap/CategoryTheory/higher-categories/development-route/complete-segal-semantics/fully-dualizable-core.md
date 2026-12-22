@@ -8,7 +8,8 @@ Full dualizability is membership in the essential image of Cᶠᵈ → C. The un
 
 - [Maximal cores and their derived universal mapping property](maximal-core-universal-map.md)
 - [Recursive full dualizability on actual cells](recursive-full-dualizability.md)
-- [All-arity symmetric monoidal higher functor semantics](symmetric-monoidal-semantics.md)
+- [Strong symmetric monoidal functors of complete Segal models](gamma-strong-functors.md)
+- [Truncation and extension of symmetric monoidal Segal spaces](gamma-truncation-extension.md)
 - [Quasicategory cores, equivalences and lifting](../../../../Topology/simplicial-homotopy-theory/development-route/quasicategory-core-equivalences.md)
 
 ## Expansion

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/symmetric-functions-q-analogues/unimodal-and-log-concave-sequences/is-log-concave-iff-mul-le-sq.md"}], "id": "af_d852b5e6b456dd2ceba262b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Sequences.Unimodal.isLogConcave_iff_mul_le_sq"}}]}

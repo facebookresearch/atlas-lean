@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/sensitivity-of-the-reproduction-number/normalized-sensitivity.md"}], "id": "af_29a04382eab8a2df41f34243", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.NormalizedForwardSensitivityWanted.normalizedSensitivity"}}]}

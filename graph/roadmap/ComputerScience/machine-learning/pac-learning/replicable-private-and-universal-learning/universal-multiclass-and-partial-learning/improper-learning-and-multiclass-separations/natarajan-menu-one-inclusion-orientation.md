@@ -14,13 +14,13 @@ Because multiclass shifting can increase the Natarajan dimension itself, the pro
 
 - [One-inclusion hypergraphs, orientations and out-degree](../list-learning-and-multiclass-pseudo-cubes/one-inclusion-hypergraph.md)
 - [Multiclass shifting controls projections and average degree while dimensions can rise](multiclass-shifting-controls-projections-and-average-degree.md)
-- [Natarajan's lemma](../../../sample-complexity-and-combinatorial-dimensions/multiclass-learning-dimensions/natarajans-lemma.md)
+- [Natarajan's lemma](../../../sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/multiclass-learning-dimensions/natarajans-lemma.md)
 
 ## Proof depends on
 
 - [Multiclass shifting controls projections and average degree while dimensions can rise](multiclass-shifting-controls-projections-and-average-degree.md)
-- [Natarajan's lemma](../../../sample-complexity-and-combinatorial-dimensions/multiclass-learning-dimensions/natarajans-lemma.md)
-- [Edge density and bounded-outdegree orientations of one-inclusion graphs](../../../sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/one-inclusion-graph-edge-density.md)
+- [Natarajan's lemma](../../../sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/multiclass-learning-dimensions/natarajans-lemma.md)
+- [Edge density and bounded-outdegree orientations of one-inclusion graphs](../../../sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/one-inclusion-graph-edge-density.md)
 
 ## Sources
 

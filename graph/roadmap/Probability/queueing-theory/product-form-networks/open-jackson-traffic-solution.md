@@ -15,10 +15,10 @@ where the matrix series converges entrywise and starts with $P^0=I$.
 
 ## Proof depends on
 
-- [Absorption is certain when every state reaches the absorbing set](../../markov-chains/absorption-probabilities-of-finite-markov-chains/sum-lim-under-pow-apply-eq-one.md): use the routing chain with the exterior made absorbing.
-- [Invertibility of $I-K$ when the spectral radius is below one](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-unit-one-sub-of-spectral-radius-lt-on.md)
-- [Neumann series under a spectral radius below one](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md)
-- [Entrywise nonnegativity of the inverse in the Neumann series](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/inv-one-sub-nonneg.md): the sign of the inverse in the traffic formula.
+- [Absorption is certain when every state reaches the absorbing set](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/absorption-probabilities-of-finite-markov-chains/sum-lim-under-pow-apply-eq-one.md): use the routing chain with the exterior made absorbing.
+- [Invertibility of $I-K$ when the spectral radius is below one](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-unit-one-sub-of-spectral-radius-lt-on.md)
+- [Neumann series under a spectral radius below one](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md)
+- [Entrywise nonnegativity of the inverse in the Neumann series](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/inv-one-sub-nonneg.md): the sign of the inverse in the traffic formula.
 
 ## Expansion
 

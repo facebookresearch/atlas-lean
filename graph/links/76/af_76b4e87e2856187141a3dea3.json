@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/derived-stacks/simplicial-algebra-geometry/pi-zero.md"}], "id": "af_76b4e87e2856187141a3dea3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SimplicialAlgebraGeometry.piZero"}}]}

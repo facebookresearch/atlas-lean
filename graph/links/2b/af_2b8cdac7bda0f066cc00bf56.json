@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/power-of-two-nim/nim-sum.md"}], "id": "af_2b8cdac7bda0f066cc00bf56", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PowerOfTwoNim.nimSum"}}]}

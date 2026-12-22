@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/blackwell-approachability/sq-succ-mul-inf-dist-average-le.md"}], "id": "af_6887afa700d6ae70691d299c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BlackwellApproachability.sq_succ_mul_infDist_average_le"}}]}

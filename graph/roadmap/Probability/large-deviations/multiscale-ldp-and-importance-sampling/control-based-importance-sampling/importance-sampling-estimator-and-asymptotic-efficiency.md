@@ -31,12 +31,12 @@ which ensures the relative error $\sqrt{\operatorname{Var}(\hat{\theta}^\varepsi
 ## Depends on
 
 - [Freidlin–Wentzell large deviation principle for small-noise diffusions](../freidlin-wentzell-small-noise-ldp/freidlin-wentzell-ldp-for-small-noise-sdes.md)
-- [Girsanov's theorem for bounded progressive drift](../../../stochastic-calculus/it-s-formula/girsanov-change-of-measure-for-bounded-drift.md)
+- [Girsanov's theorem for bounded progressive drift](../../../stochastic-calculus/it-s-formula/girsanov-theorem-for-bounded-progressive-drift.md)
 
 ## Proof depends on
 
 - [Freidlin–Wentzell large deviation principle for small-noise diffusions](../freidlin-wentzell-small-noise-ldp/freidlin-wentzell-ldp-for-small-noise-sdes.md)
-- [Girsanov's theorem for bounded progressive drift](../../../stochastic-calculus/it-s-formula/girsanov-change-of-measure-for-bounded-drift.md)
+- [Girsanov's theorem for bounded progressive drift](../../../stochastic-calculus/it-s-formula/girsanov-theorem-for-bounded-progressive-drift.md)
 
 ## Sources
 

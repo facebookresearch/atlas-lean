@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/regev-and-dual-regev-encryption/dual-regev-correctness.md"}], "id": "af_7e4924af16325e49e108bffb", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.DualRegev.decryption_correctness"}}]}

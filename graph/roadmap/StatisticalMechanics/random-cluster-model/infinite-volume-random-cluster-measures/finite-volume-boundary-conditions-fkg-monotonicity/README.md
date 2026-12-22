@@ -1,0 +1,27 @@
+# Finite-volume measures: boundary conditions, FKG and monotonicity
+
+Random-cluster measures in finite volume: boundary conditions and wirings, the domain Markov property, positive association (FKG) and monotonicity in the box, in q and in the edge parameters.
+
+- [The random-cluster measure on active edges with boundary wiring](the-random-cluster-measure-on-active-edges-with/README.md)
+- [Active-edge marginals of the boundary-conditioned random-cluster measure](active-edge-marginals-of-the-boundary-conditione/README.md)
+- [The random-cluster measure on the edges of a subgraph](the-random-cluster-measure-on-the-edges-of-a-sub/README.md)
+- [Monotonicity of the random-cluster measure in q](monotonicity-of-the-random-cluster-measure-in-q/README.md)
+- [Absorbing edges into the wired boundary](absorbing-edges-into-the-wired-boundary/README.md)
+- [The wired box measure as a conditional measure on the next box](the-wired-box-measure-as-a-conditional-measure-o/README.md)
+- [Boundary conditions induced on a box by the outer annulus](boundary-conditions-induced-on-a-box-by-the-oute/README.md)
+- [The FKG inequality for measurable increasing events from clopen ones](the-fkg-inequality-for-measurable-increasing-eve/README.md)
+- [Monotonicity of the inhomogeneous random-cluster measure in the edge parameters](monotonicity-of-the-inhomogeneous-random-cluster/README.md)
+- [Projection onto the explored clusters of a set of roots](projection-onto-the-explored-clusters-of-a-set-o/README.md)
+- [Free boundary condition after exploring the root clusters](free-boundary-condition-after-exploring-the-root/README.md)
+- [Event probabilities through closed-off edge configurations](event-probabilities-through-closed-off-edge-conf/README.md)
+- [Domain Markov property for edge subgraphs](domain-markov-property-for-edge-subgraphs/README.md)
+- [Wired random-cluster measures decrease with the box](wired-random-cluster-measures-decrease-with-the/README.md)
+- [The free $q = 2$ random-cluster measures increase with the box](the-free-q-2-random-cluster-measures-increase-wi/README.md)
+- [Local events as signed combinations of increasing events](local-events-as-signed-combinations-of-increasin/README.md)
+- [Random-cluster measures on edge-indexed multigraphs with a boundary wiring](random-cluster-measures-on-edge-indexed-multigra/README.md)
+- [Lumping parallel edges into a single edge](lumping-parallel-edges-into-a-single-edge/README.md)
+- [The FKG inequality for the inhomogeneous random-cluster model](the-fkg-inequality-for-the-inhomogeneous-random/README.md)
+- [Domination of an inner wired FK measure by an outer one](domination-of-an-inner-wired-fk-measure-by-an-ou/README.md)
+- [Positive association of the random-cluster measure](positive-association-of-the-random-cluster-measu/README.md)
+- [Free Nested Decreasing](fk-prob-free-nested-decreasing-le.md)
+- [Off Centre Event Law](ocd-cond-bc-prob-inner-event-eq-of-point.md)

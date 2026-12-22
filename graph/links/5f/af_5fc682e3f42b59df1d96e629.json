@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/ill-posed-problems-and-regularization/eq-adjoint-apply-of-regularized-normal-e.md"}], "id": "af_5fc682e3f42b59df1d96e629", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.eq_adjoint_apply_of_regularized_normal_eq"}}]}
