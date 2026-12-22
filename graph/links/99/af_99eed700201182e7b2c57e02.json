@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/binary-polar-transform/symmetric-capacity.md"}], "id": "af_99eed700201182e7b2c57e02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.PolarTransform.symmetricCapacity"}}]}

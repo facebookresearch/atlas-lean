@@ -7,7 +7,7 @@ In Woodall's reduction, as recalled by Fulek, suppose no graph consisting of two
 ## Depends on
 
 - [Topological thrackle drawing](../topological-thrackle-drawing.md).
-- [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md).
+- [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycle-covers/cycle.md).
 
 ## Proof depends on
 

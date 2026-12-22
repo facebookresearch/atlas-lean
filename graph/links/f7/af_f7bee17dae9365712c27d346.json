@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/naive-string-matching/naive-matches-time-le.md"}], "id": "af_f7bee17dae9365712c27d346", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.naiveMatches_time_le"}}]}

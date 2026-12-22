@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-algorithms/replacing-a-ctl-state-subformula-by-a-fresh-atom.md"}], "id": "af_aa13e7b9b7f3bd3c75ab3d04", "object": [{"location": {"declaration": "Cslib.CTLStar.stateSat_pathSat_replace_state_subformula"}}]}

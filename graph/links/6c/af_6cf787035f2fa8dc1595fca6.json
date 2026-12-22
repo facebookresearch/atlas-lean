@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/ranking-and-retrieval-evaluation/rel-lik.md"}], "id": "af_6cf787035f2fa8dc1595fca6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.BinaryIndependenceModel.relLik"}}]}

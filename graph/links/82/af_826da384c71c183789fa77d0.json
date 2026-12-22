@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/local-spectral-high-dimensional-expanders/uniform.md"}], "id": "af_826da384c71c183789fa77d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.PureWeightedComplexOfRank.uniform"}}]}

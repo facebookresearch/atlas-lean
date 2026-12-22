@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/mccaskill-partition-function-for-rna-folding/waterman-number.md"}], "id": "af_26828f4347e6f34c51c10874", "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.PartitionFunction.watermanNumber"}}]}

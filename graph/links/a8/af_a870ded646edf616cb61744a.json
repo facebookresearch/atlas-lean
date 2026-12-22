@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/computable-reduction-of-context-free-grammars/is-reduced-reduce.md"}], "id": "af_a870ded646edf616cb61744a", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.isReduced_reduce"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-zero-unit/parameter-zero-is-terminal.md"}], "id": "af_3f60deedaf70daea3cc1ee92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.parameterZeroIsTerminal"}}]}

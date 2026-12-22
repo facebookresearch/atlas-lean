@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjunction-comparison-heq/left-adjoint-uniq.md"}], "id": "af_2daf98e8b1846183a86e97f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.AdjunctionComparisonHEq.leftAdjointUniq"}}]}

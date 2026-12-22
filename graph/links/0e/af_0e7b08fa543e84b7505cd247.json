@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/k-induction-for-labelled-transition-systems/k-induction-finite-run.md"}], "id": "af_0e7b08fa543e84b7505cd247", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.k_induction_finiteRun"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/short-exact-sequences/map-functor.md"}], "id": "af_4e4f5d101df900bb8c2cbd6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.mapFunctor"}}]}

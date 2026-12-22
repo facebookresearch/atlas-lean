@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/restriction-and-smoothing/upper-bound-infinity-holds.md"}], "id": "af_66d0a064abee1e6f07a4c47f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SphereRestrictionExponentWanted.upperBoundInfinity_holds"}}]}

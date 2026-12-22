@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/g-del-s-completeness-theorem/free-var-finset-on-bounded-formula.md"}], "id": "af_7b753b0c4e7cd68dc0c0ea7c", "object": [{"location": {"declaration": "Cslib.Logic.FOL.freeVarFinset_onBoundedFormula"}}]}

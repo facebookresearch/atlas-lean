@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/elastic-net-regression/linear-score.md"}], "id": "af_d9371803706cd7cdb71ac714", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.ElasticNet.linearScore"}}]}
