@@ -7,6 +7,8 @@ The competitive firm: production sets and profit maximization, the profit and co
 - [Cost function](cost-function/README.md)
 - [Hotelling's lemma](hotelling-s-lemma/README.md)
 - [Law of supply](law-of-supply/README.md)
+- [Nonsubstitution theorem](nonsubstitution-theorem/README.md)
 - [Product exhaustion theorem](product-exhaustion-theorem/README.md)
+- [Production–cost duality](production-cost-duality/README.md)
 - [Profit function](profit-function/README.md)
 - [Profit-maximizing production plan](is-profit-max.md)

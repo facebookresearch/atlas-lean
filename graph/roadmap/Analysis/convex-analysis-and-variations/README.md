@@ -11,6 +11,7 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 - [Convex functions](convex-functions/README.md)
 - [Projections, regularization and variational inequalities](projections-regularization-and-variational-inequalities/README.md)
 
+- [Quasiconcave programming](quasiconcave-programming/README.md)
 
 ## Related topics
 
